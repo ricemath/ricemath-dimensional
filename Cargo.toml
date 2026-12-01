@@ -1,6 +1,6 @@
 [package]
 name = "ricemath-dimensional"
-version = "0.0.0"
+version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
 description = "Dimensional analysis for f32 and f64: dimensions of the SI base quantities, exact rank and rational nullspace of a dimension matrix, Buckingham pi groups, the text form of a dimension, and named dimensionless numbers (Reynolds, Prandtl, Nusselt, Grashof, Mach, ...) with a catalog of their definitions. no_std, no allocation, bit-identical on every platform through libm."
