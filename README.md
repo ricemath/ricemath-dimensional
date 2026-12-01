@@ -4,7 +4,7 @@ Rust dimensional analysis for engineers and scientists: compute Buckingham pi (Ï
 
 ## What you can compute
 
-These guide paths are reserved for the next documentation rows; the pages are not present yet.
+Use the [guide index and question-to-function map](docs/guide/index.md) to choose a function.
 
 - [Find Buckingham pi groups from repeating variables](docs/guide/buckingham-pi-groups.md).
 - [Compute dimension matrix rank and integer nullspace](docs/guide/dimension-matrix-rank-and-nullspace.md).
