@@ -1,6 +1,28 @@
 # Changelog
 
-## Unreleased
+## 0.1.0 (not yet published)
+
+Functions of release 0.1 (33):
+
+- `matrix`: `rank`, `product_dimension`.
+- `nullspace`: `nullspace_basis`.
+- `pi`: `default_repeating`, `pi_groups`.
+- `notation`: `format_dimension`, `parse_dimension`.
+- `catalog`: `catalog`, `find` (with the types `Number` and `Factor`).
+- `flow`: `reynolds`, `reynolds_kinematic`, `mach`, `froude`, `euler`.
+- `forces`: `strouhal`, `knudsen`, `weber`, `capillary`, `bond`.
+- `mass`: `schmidt`, `sherwood`, `lewis`, `mass_peclet`.
+- `heat`: `prandtl`, `nusselt`, `biot`, `peclet`, `stanton`, `fourier`.
+- `convection`: `grashof`, `rayleigh`, `richardson`, `eckert`.
+
+Added after the seed:
+
+- The modules `nullspace`, `pi`, `notation`, `catalog`, `forces`, `mass`, `heat` and `convection`.
+- Re-exports of the functions and catalog types at the crate root.
+- The validation report: `examples/validation_report.rs` replays the fixtures and writes
+  `docs/validation-report.json`; the gate compares it with the committed file.
+
+The seed:
 
 - Repository seeded (gate, rules, licences, lint standard v1).
 - Shared API: the sealed `Float` trait (f32, f64, libm `sqrt`, `frexp`, `ldexp`), `Error` with the input

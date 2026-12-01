@@ -1,10 +1,7 @@
 # PLAN: ricemath-dimensional
 
-Status: seeded. The seed holds the shared API (float trait, error type and input rules, the scaled product
-of powers, exact rationals, the dimension type, the reduced row echelon form), the modules `matrix` and
-`flow`, the oracle fixtures of every planned function, the specs, the stubs and the gate. The SkyBuild
-factory writes the other modules row by row (section "Rows"). Nothing is published; the crate has
-`publish = false`.
+Status: all rows of release 0.1 (section "Rows") are done. The owner decides and then publishes
+(`docs/release-checklist-0.1.md`). Nothing is published; the crate has `publish = false`.
 
 Plan row: MEAS-3 (`ricemathplan/domains/meas-uncertainty-units.md`): "Buckingham π groups from a
 dimension matrix (rational nullspace), named dimensionless numbers catalog (Re, Pr, Nu, Gr, Ma, Bi, ...)
@@ -118,7 +115,45 @@ All lists are comma-separated. The decoders are in `tests/common/mod.rs` (`ints`
 
 ## Accuracy table
 
-ACCURACY: the release row fills this table from `docs/validation-report.json`.
+From `docs/validation-report.json`: the largest route O error of each function and type, in units of
+`eps * |o| + tiny` of its fixture row (the bound of a row is `k` of these units). `exact`: the results
+are compared as exact values.
+
+| Function | f64 | f32 |
+|---|---|---|
+| `catalog` | exact | exact |
+| `find` | exact | exact |
+| `rank` | exact | exact |
+| `product_dimension` | exact | exact |
+| `nullspace_basis` | exact | exact |
+| `default_repeating` | exact | exact |
+| `pi_groups` | exact | exact |
+| `format_dimension` | exact | exact |
+| `parse_dimension` | exact | exact |
+| `reynolds` | 7.947e-1 | 3.629e-1 |
+| `reynolds_kinematic` | 8.773e-1 | 3.883e-1 |
+| `mach` | 0.000e0 | 2.475e-1 |
+| `froude` | 0.000e0 | 5.825e-1 |
+| `euler` | 5.625e-1 | 4.986e-1 |
+| `strouhal` | 7.500e-1 | 1.875e-1 |
+| `knudsen` | 0.000e0 | 3.020e-1 |
+| `weber` | 0.000e0 | 3.687e-1 |
+| `capillary` | 8.936e-1 | 5.030e-1 |
+| `bond` | 5.099e-1 | 6.865e-1 |
+| `schmidt` | 0.000e0 | 4.613e-1 |
+| `sherwood` | 0.000e0 | 4.906e-1 |
+| `lewis` | 0.000e0 | 1.107e-1 |
+| `mass_peclet` | 0.000e0 | 3.369e-1 |
+| `prandtl` | 8.308e-1 | 4.101e-1 |
+| `nusselt` | 0.000e0 | 2.517e-1 |
+| `biot` | 0.000e0 | 3.906e-1 |
+| `peclet` | 0.000e0 | 2.646e-1 |
+| `stanton` | 0.000e0 | 3.203e-1 |
+| `fourier` | 7.284e-1 | 1.110e-1 |
+| `grashof` | 7.336e-1 | 1.022e0 |
+| `rayleigh` | 5.323e-1 | 6.498e-1 |
+| `richardson` | 0.000e0 | 5.389e-1 |
+| `eckert` | 5.035e-1 | 2.747e-1 |
 
 ## Fixture rule for the rows
 
