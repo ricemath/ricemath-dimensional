@@ -1,7 +1,7 @@
 //! Buckingham pi groups for a chosen set of repeating variables.
 //!
-//! Status: planned. Row `PI-GROUPS` writes this module and its test file `tests/pi.rs`, and
-//! sets `status: implemented` in `spec/pi.yaml`. Nothing else is in this file yet.
+//! Status: implemented. Row `PI-GROUPS` writes this module and its test file `tests/pi.rs`, and
+//! sets `status: implemented` in `spec/pi.yaml`.
 //!
 //! Functions to write (keep the signatures exactly; the spec file holds the formulas, the
 //! input rules, the citations and the routes):
@@ -45,3 +45,205 @@
 //!
 //! Test the independence of `repeating` with `Echelon::new` of the repeating variables alone
 //! (rank equal to `repeating.len()`).
+
+use crate::dimension::Dimension;
+use crate::error::{Error, invalid};
+use crate::matrix::{Echelon, MAX_VARIABLES, check_variables};
+use crate::rational::Rational;
+
+/// The pivot columns of the dimension matrix: the default repeating variables.
+///
+/// Writes the `r = rank` pivot columns of [`Echelon::new`]`(vars)` (the first independent
+/// variables in index order) to `out[0..r]` and returns `r`.
+///
+/// ```
+/// use ricemath_dimensional::Dimension;
+/// use ricemath_dimensional::pi::default_repeating;
+/// // Area, length and time: the pivots are area (column 0) and time (column 2).
+/// let vars = [Dimension::AREA, Dimension::LENGTH, Dimension::TIME];
+/// let mut out = [0_usize; 3];
+/// assert_eq!(default_repeating(&vars, &mut out), Ok(2));
+/// assert_eq!(out[0], 0);
+/// assert_eq!(out[1], 2);
+/// ```
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] (`vars`) when `vars` breaks the input rule of [`check_variables`]
+/// (1 to 16 variables, every exponent at most 16 in magnitude); (`out`) when `out` holds
+/// fewer than `rank` indices.
+pub fn default_repeating(vars: &[Dimension], out: &mut [usize]) -> Result<usize, Error> {
+    check_variables(vars)?;
+    let form = Echelon::new(vars)?;
+    let rank = form.rank();
+    if out.len() < rank {
+        return Err(invalid("out", "must hold rank indices"));
+    }
+    for (slot, &pivot) in out.iter_mut().zip(form.pivots()) {
+        *slot = pivot;
+    }
+    Ok(rank)
+}
+
+/// The Buckingham pi groups of `repeating`, with exact rational exponents.
+///
+/// One group for each variable `q` that is not repeating, in increasing order of `q`. Group
+/// `g` is `vars[q] * prod_j vars[repeating[j]]^a_j`. The exponents `a_j` solve
+/// `sum_j a_j * vars[repeating[j]] = -vars[q]` exactly (the repeating columns first, then
+/// the reduced row echelon form: `a_j = -R[j][p]`). They are written to `out[g]`:
+/// `out[g][q] = 1`, `out[g][repeating[j]] = a_j`, and every other entry is 0. Returns
+/// `k = vars.len() - rank`. Rows of `out` from `k` on are not changed.
+///
+/// Checked in this order: [`check_variables`]`(vars)`; then `repeating` (each index is less
+/// than `n`, no index is twice, the length is the rank, and the repeating variables are
+/// independent); then `out.len() >= k`. An empty `repeating` is valid when the rank is 0.
+///
+/// ```
+/// use ricemath_dimensional::pi::pi_groups;
+/// use ricemath_dimensional::{Dimension, Rational, MAX_VARIABLES};
+/// // Area, length and time. Repeating area and time: length has exponent -1/2 on area.
+/// let vars = [Dimension::AREA, Dimension::LENGTH, Dimension::TIME];
+/// let mut out = [[Rational::ZERO; MAX_VARIABLES]; 1];
+/// assert_eq!(pi_groups(&vars, &[0, 2], &mut out), Ok(1));
+/// assert_eq!(out[0][0], Rational::new(-1, 2).unwrap());
+/// assert_eq!(out[0][1], Rational::ONE);
+/// assert_eq!(out[0][2], Rational::ZERO);
+/// ```
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] (`vars`) when `vars` breaks the input rule of [`check_variables`];
+/// (`repeating`) when an index is not less than `n`, an index is twice, the length is not the
+/// rank, or the repeating variables are not independent; (`out`) when `out` holds fewer than
+/// `vars.len() - rank` groups. [`Error::NoValue`] when a rational exponent does not fit in
+/// its integer type.
+pub fn pi_groups(
+    vars: &[Dimension],
+    repeating: &[usize],
+    out: &mut [[Rational; MAX_VARIABLES]],
+) -> Result<usize, Error> {
+    check_variables(vars)?;
+    let rank = Echelon::new(vars)?.rank();
+    check_repeating(vars, repeating, rank)?;
+    let groups = vars.len() - rank;
+    if out.len() < groups {
+        return Err(invalid("out", "must hold n - rank groups"));
+    }
+    let (width, columns, origin) = permuted(vars, repeating);
+    let form = Echelon::new(columns.get(..width).unwrap_or(&[]))?;
+    for (offset, row) in out.iter_mut().enumerate().take(groups) {
+        let at = rank + offset;
+        let variable = origin.get(at).copied().unwrap_or(0);
+        fill_row(row, &form, repeating, variable, at)?;
+    }
+    Ok(groups)
+}
+
+/// Input rule of `repeating`: range, no duplicate, count equal to `rank`, independent.
+fn check_repeating(vars: &[Dimension], repeating: &[usize], rank: usize) -> Result<(), Error> {
+    let mut seen = [false; MAX_VARIABLES];
+    for &index in repeating {
+        if index >= vars.len() {
+            return Err(invalid(
+                "repeating",
+                "an index is not less than the number of variables",
+            ));
+        }
+        let Some(flag) = seen.get_mut(index) else {
+            return Err(invalid(
+                "repeating",
+                "an index is not less than the number of variables",
+            ));
+        };
+        if *flag {
+            return Err(invalid("repeating", "an index is twice in it"));
+        }
+        *flag = true;
+    }
+    if repeating.len() != rank {
+        return Err(invalid("repeating", "must hold rank indices"));
+    }
+    if repeating_rank(vars, repeating)? != rank {
+        return Err(invalid(
+            "repeating",
+            "the repeating variables are not independent",
+        ));
+    }
+    Ok(())
+}
+
+/// The rank of the repeating variables alone. An empty set has rank 0.
+fn repeating_rank(vars: &[Dimension], repeating: &[usize]) -> Result<usize, Error> {
+    if repeating.is_empty() {
+        return Ok(0);
+    }
+    let mut columns = [Dimension::DIMENSIONLESS; MAX_VARIABLES];
+    for (slot, &index) in columns.iter_mut().zip(repeating) {
+        if let Some(var) = vars.get(index) {
+            *slot = *var;
+        }
+    }
+    let width = repeating.len();
+    let slice = columns.get(..width).unwrap_or(&[]);
+    Ok(Echelon::new(slice)?.rank())
+}
+
+/// Repeating columns first, then the other variables in increasing index order.
+fn permuted(
+    vars: &[Dimension],
+    repeating: &[usize],
+) -> (usize, [Dimension; MAX_VARIABLES], [usize; MAX_VARIABLES]) {
+    let mut columns = [Dimension::DIMENSIONLESS; MAX_VARIABLES];
+    let mut origin = [0_usize; MAX_VARIABLES];
+    let mut pos = 0_usize;
+    for &index in repeating {
+        pos = store(&mut columns, &mut origin, pos, vars, index);
+    }
+    for index in 0..vars.len() {
+        if !repeating.contains(&index) {
+            pos = store(&mut columns, &mut origin, pos, vars, index);
+        }
+    }
+    (pos, columns, origin)
+}
+
+/// Writes variable `index` at column `pos` and returns the next column.
+fn store(
+    columns: &mut [Dimension; MAX_VARIABLES],
+    origin: &mut [usize; MAX_VARIABLES],
+    pos: usize,
+    vars: &[Dimension],
+    index: usize,
+) -> usize {
+    if let Some(var) = vars.get(index) {
+        if let Some(slot) = columns.get_mut(pos) {
+            *slot = *var;
+        }
+    }
+    if let Some(slot) = origin.get_mut(pos) {
+        *slot = index;
+    }
+    pos + 1
+}
+
+/// Group of the free variable `variable` at permuted column `at`: exponent 1 there,
+/// `a_j = -e.entry(j, at)` on the repeating variables, and 0 everywhere else.
+fn fill_row(
+    row: &mut [Rational; MAX_VARIABLES],
+    form: &Echelon,
+    repeating: &[usize],
+    variable: usize,
+    at: usize,
+) -> Result<(), Error> {
+    row.fill(Rational::ZERO);
+    for (pivot, &index) in repeating.iter().enumerate() {
+        let exponent = form.entry(pivot, at).checked_neg()?;
+        if let Some(slot) = row.get_mut(index) {
+            *slot = exponent;
+        }
+    }
+    if let Some(slot) = row.get_mut(variable) {
+        *slot = Rational::ONE;
+    }
+    Ok(())
+}
