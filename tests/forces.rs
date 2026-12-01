@@ -61,20 +61,20 @@ macro_rules! properties {
     ($name:ident, $t:ty) => {
         #[test]
         fn $name() {
-            let sr = strouhal(3.0 as $t, 0.7, 1.3).unwrap();
-            let kn = knudsen(0.3 as $t, 0.7).unwrap();
-            let we = weber(1.2 as $t, 3.0, 0.7, 0.9).unwrap();
-            let bo = bond(1.2 as $t, 3.0, 0.7, 0.9).unwrap();
-            assert_eq!(strouhal(3.0 as $t, 1.4, 1.3).unwrap().to_bits(), (2.0 * sr).to_bits());
-            assert_eq!(knudsen(0.3 as $t, 1.4).unwrap().to_bits(), (0.5 * kn).to_bits());
-            assert_eq!(weber(1.2 as $t, 3.0, 1.4, 0.9).unwrap().to_bits(), (2.0 * we).to_bits());
-            assert_eq!(bond(1.2 as $t, 3.0, 1.4, 0.9).unwrap().to_bits(), (4.0 * bo).to_bits());
-            assert_eq!(bond(-1.2 as $t, 3.0, 0.7, 0.9).unwrap().to_bits(), (-bo).to_bits());
+            let sr = strouhal::<$t>(3.0, 0.7, 1.3).unwrap();
+            let kn = knudsen::<$t>(0.3, 0.7).unwrap();
+            let we = weber::<$t>(1.2, 3.0, 0.7, 0.9).unwrap();
+            let bo = bond::<$t>(1.2, 3.0, 0.7, 0.9).unwrap();
+            assert_eq!(strouhal::<$t>(3.0, 1.4, 1.3).unwrap().to_bits(), (2.0 * sr).to_bits());
+            assert_eq!(knudsen::<$t>(0.3, 1.4).unwrap().to_bits(), (0.5 * kn).to_bits());
+            assert_eq!(weber::<$t>(1.2, 3.0, 1.4, 0.9).unwrap().to_bits(), (2.0 * we).to_bits());
+            assert_eq!(bond::<$t>(1.2, 3.0, 1.4, 0.9).unwrap().to_bits(), (4.0 * bo).to_bits());
+            assert_eq!(bond::<$t>(-1.2, 3.0, 0.7, 0.9).unwrap().to_bits(), (-bo).to_bits());
             assert!(bo > 0.0);
-            assert_eq!(strouhal(0.0 as $t, 1.0, 2.0).unwrap().to_bits(), 0);
-            assert_eq!(weber(1.0 as $t, 0.0, 2.0, 3.0).unwrap().to_bits(), 0);
-            assert_eq!(capillary(1.0 as $t, 0.0, 2.0).unwrap().to_bits(), 0);
-            assert_eq!(bond(0.0 as $t, 1.0, 2.0, 3.0).unwrap().to_bits(), 0);
+            assert_eq!(strouhal::<$t>(0.0, 1.0, 2.0).unwrap().to_bits(), 0);
+            assert_eq!(weber::<$t>(1.0, 0.0, 2.0, 3.0).unwrap().to_bits(), 0);
+            assert_eq!(capillary::<$t>(1.0, 0.0, 2.0).unwrap().to_bits(), 0);
+            assert_eq!(bond::<$t>(0.0, 1.0, 2.0, 3.0).unwrap().to_bits(), 0);
         }
     };
 }
