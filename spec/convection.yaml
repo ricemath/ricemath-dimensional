@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: convection
 module: convection
-status: planned
+status: implemented
 row: HEAT-TRANSFER-AND-CONVECTION
 functions: [grashof, rayleigh, richardson, eckert]
 signatures: |
