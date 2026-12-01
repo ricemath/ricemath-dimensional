@@ -296,3 +296,50 @@ fn guide_index_covers_readme_tasks_and_local_links_resolve() {
         }
     }
 }
+
+#[test]
+fn heat_transfer_and_convection_numbers_block_1() -> Result<(), ricemath_dimensional::Error> {
+    use ricemath_dimensional::{Error, biot, eckert, grashof, nusselt};
+    let h = 3.0_f64; // W/(m² K), heat transfer coefficient
+    let length = 2.0; // m
+    let fluid_k = 4.0; // W/(m K)
+    let solid_k = 8.0; // W/(m K)
+    assert_eq!(nusselt(h, length, fluid_k)?.to_bits(), 1.5_f64.to_bits());
+    assert_eq!(biot(h, length, solid_k)?.to_bits(), 0.75_f64.to_bits());
+    // g (m/s²), beta (K^-1), temperature difference (K), l (m), nu (m²/s)
+    assert_eq!(grashof(2.0_f64, 1.0, -4.0, 2.0, 4.0)?.to_bits(), (-4.0_f64).to_bits());
+    assert!(matches!(eckert(2.0_f64, 4.0, 0.0), Err(Error::InvalidInput { name: "dt", .. })));
+    Ok(())
+}
+
+#[test]
+fn mass_transfer_dimensionless_numbers_block_1() -> Result<(), ricemath_dimensional::Error> {
+    use ricemath_dimensional::{Error, lewis, mass_peclet, schmidt, sherwood};
+    let nu = 2.0_f64; // m²/s, kinematic viscosity
+    let d = 4.0; // m²/s, mass diffusivity
+    let alpha = 8.0; // m²/s, thermal diffusivity
+    let hm = 3.0; // m/s, mass transfer coefficient
+    let length = 2.0; // m
+    assert_eq!(schmidt(nu, d)?.to_bits(), 0.5_f64.to_bits());
+    assert_eq!(lewis(alpha, d)?.to_bits(), 2.0_f64.to_bits());
+    assert_eq!(sherwood(hm, length, d)?.to_bits(), 1.5_f64.to_bits());
+    assert_eq!(mass_peclet(0.0_f64, length, d)?.to_bits(), 0.0_f64.to_bits());
+    assert!(matches!(schmidt(nu, 0.0), Err(Error::InvalidInput { name: "d", .. })));
+    Ok(())
+}
+
+#[test]
+fn lookup_dimensionless_number_definitions_block_1() -> Result<(), ricemath_dimensional::Error> {
+    use ricemath_dimensional::{Dimension, Error, catalog, find};
+    let re = find("Re")?;
+    assert_eq!(re.name, "Reynolds number");
+    assert_eq!(re.function, "reynolds");
+    assert_eq!(re.definition, "rho v l / mu");
+    assert_eq!(catalog().len(), 23);
+    let froude = find("Fr")?;
+    assert_eq!(froude.denominator, 2);
+    let speed = froude.factors.iter().find(|factor| factor.name == "v");
+    assert!(speed.is_some_and(|factor| factor.dimension == Dimension::SPEED && factor.exponent == 2));
+    assert!(matches!(find("re"), Err(Error::InvalidInput { name: "symbol", .. })));
+    Ok(())
+}
