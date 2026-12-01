@@ -42,8 +42,9 @@ use crate::scaled::ratio;
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] names the first nonfinite argument or the first with
-/// `nu <= 0` or `d <= 0`. [`Error::NoValue`] means the result overflows the chosen float type.
+/// [`Error::InvalidInput`] names the first argument in signature order that is nonfinite
+/// or violates the bounds: `nu <= 0` or `d <= 0`.
+/// [`Error::NoValue`] means the result overflows the chosen float type.
 ///
 /// # Examples
 ///
@@ -76,8 +77,9 @@ pub fn schmidt<T: Float>(nu: T, d: T) -> Result<T, Error> {
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] names the first nonfinite argument or the first with
-/// `hm < 0`, `l <= 0`, or `d <= 0`. [`Error::NoValue`] means the result overflows the chosen float type.
+/// [`Error::InvalidInput`] names the first argument in signature order that is nonfinite
+/// or violates the bounds: `hm < 0`, `l <= 0`, or `d <= 0`.
+/// [`Error::NoValue`] means the result overflows the chosen float type.
 ///
 /// # Examples
 ///
@@ -110,8 +112,9 @@ pub fn sherwood<T: Float>(hm: T, l: T, d: T) -> Result<T, Error> {
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] names the first nonfinite argument or the first with
-/// `alpha <= 0` or `d <= 0`. [`Error::NoValue`] means the result overflows the chosen float type.
+/// [`Error::InvalidInput`] names the first argument in signature order that is nonfinite
+/// or violates the bounds: `alpha <= 0` or `d <= 0`.
+/// [`Error::NoValue`] means the result overflows the chosen float type.
 ///
 /// # Examples
 ///
@@ -144,8 +147,9 @@ pub fn lewis<T: Float>(alpha: T, d: T) -> Result<T, Error> {
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] names the first nonfinite argument or the first with
-/// `v < 0`, `l <= 0`, or `d <= 0`. [`Error::NoValue`] means the result overflows the chosen float type.
+/// [`Error::InvalidInput`] names the first argument in signature order that is nonfinite
+/// or violates the bounds: `v < 0`, `l <= 0`, or `d <= 0`.
+/// [`Error::NoValue`] means the result overflows the chosen float type.
 ///
 /// # Examples
 ///

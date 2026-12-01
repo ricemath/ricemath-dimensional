@@ -63,8 +63,9 @@ use crate::scaled::ratio;
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] names the first nonfinite argument or the first with
-/// `f < 0`, `l <= 0`, or `v <= 0`. [`Error::NoValue`] means the result overflows the chosen float type.
+/// [`Error::InvalidInput`] names the first argument in signature order that is nonfinite
+/// or violates the bounds: `f < 0`, `l <= 0`, or `v <= 0`.
+/// [`Error::NoValue`] means the result overflows the chosen float type.
 ///
 /// # Examples
 ///
@@ -97,8 +98,9 @@ pub fn strouhal<T: Float>(f: T, l: T, v: T) -> Result<T, Error> {
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] names the first nonfinite argument or the first with
-/// `lambda <= 0` or `l <= 0`. [`Error::NoValue`] means the result overflows the chosen float type.
+/// [`Error::InvalidInput`] names the first argument in signature order that is nonfinite
+/// or violates the bounds: `lambda <= 0` or `l <= 0`.
+/// [`Error::NoValue`] means the result overflows the chosen float type.
 ///
 /// # Examples
 ///
@@ -130,8 +132,9 @@ pub fn knudsen<T: Float>(lambda: T, l: T) -> Result<T, Error> {
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] names the first nonfinite argument or the first with
-/// `rho <= 0`, `v < 0`, `l <= 0`, or `sigma <= 0`. [`Error::NoValue`] means the result overflows the chosen float type.
+/// [`Error::InvalidInput`] names the first argument in signature order that is nonfinite
+/// or violates the bounds: `rho <= 0`, `v < 0`, `l <= 0`, or `sigma <= 0`.
+/// [`Error::NoValue`] means the result overflows the chosen float type.
 ///
 /// # Examples
 ///
@@ -165,8 +168,9 @@ pub fn weber<T: Float>(rho: T, v: T, l: T, sigma: T) -> Result<T, Error> {
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] names the first nonfinite argument or the first with
-/// `mu <= 0`, `v < 0`, or `sigma <= 0`. [`Error::NoValue`] means the result overflows the chosen float type.
+/// [`Error::InvalidInput`] names the first argument in signature order that is nonfinite
+/// or violates the bounds: `mu <= 0`, `v < 0`, or `sigma <= 0`.
+/// [`Error::NoValue`] means the result overflows the chosen float type.
 ///
 /// # Examples
 ///
@@ -199,8 +203,9 @@ pub fn capillary<T: Float>(mu: T, v: T, sigma: T) -> Result<T, Error> {
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] names the first nonfinite argument or the first with
-/// `g <= 0`, `l <= 0`, or `sigma <= 0`. [`Error::NoValue`] means the result overflows the chosen float type.
+/// [`Error::InvalidInput`] names the first argument in signature order that is nonfinite
+/// or violates the bounds: `g <= 0`, `l <= 0`, or `sigma <= 0`.
+/// [`Error::NoValue`] means the result overflows the chosen float type.
 ///
 /// # Examples
 ///
