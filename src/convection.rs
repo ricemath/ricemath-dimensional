@@ -1,8 +1,6 @@
 //! Named numbers of free convection and heating by flow: Grashof, Rayleigh, Richardson and Eckert.
 //!
-//! Status: implemented. Row `HEAT-TRANSFER-AND-CONVECTION` writes this module and its test file
-//! `tests/convection.rs`, and
-//! sets `status: implemented` in `spec/convection.yaml`. Nothing else is in this file yet.
+//! Status: implemented. Row `HEAT-TRANSFER-AND-CONVECTION`.
 //!
 //! Functions to write (keep the signatures exactly; the spec file holds the formulas, the
 //! input rules, the citations and the routes):
