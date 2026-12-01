@@ -53,11 +53,8 @@ use crate::scaled::ratio;
 
 /// The Grashof number `Gr = g beta dt l^3 / nu^2`, computed by the scaled method.
 ///
-/// `g` must be finite and positive.
-/// `beta` must be finite with any sign.
-/// `dt` must be finite with any sign.
-/// `l` must be finite and positive.
-/// `nu` must be finite and positive.
+/// `g`, `l`, `nu` must be finite and positive.
+/// `beta`, `dt` must be finite with any sign.
 ///
 /// # Examples
 ///
@@ -68,8 +65,7 @@ use crate::scaled::ratio;
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] names the first argument that breaks its rule;
-/// [`Error::NoValue`] means the result is not finite in the type.
+/// [`Error::InvalidInput`] names the first invalid argument; [`Error::NoValue`] means overflow.
 pub fn grashof<T: Float>(g: T, beta: T, dt: T, l: T, nu: T) -> Result<T, Error> {
     let g = check("g", g, Rule::Positive)?;
     let beta = check("beta", beta, Rule::Finite)?;
@@ -81,17 +77,12 @@ pub fn grashof<T: Float>(g: T, beta: T, dt: T, l: T, nu: T) -> Result<T, Error> 
 
 /// The Rayleigh number `Ra = g beta dt l^3 / (nu alpha)`, computed by the scaled method.
 ///
-/// `g` must be finite and positive.
-/// `beta` must be finite with any sign.
-/// `dt` must be finite with any sign.
-/// `l` must be finite and positive.
-/// `nu` must be finite and positive.
-/// `alpha` must be finite and positive.
+/// `g`, `l`, `nu`, `alpha` must be finite and positive.
+/// `beta`, `dt` must be finite with any sign.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] names the first argument that breaks its rule;
-/// [`Error::NoValue`] means the result is not finite in the type.
+/// [`Error::InvalidInput`] names the first invalid argument; [`Error::NoValue`] means overflow.
 pub fn rayleigh<T: Float>(g: T, beta: T, dt: T, l: T, nu: T, alpha: T) -> Result<T, Error> {
     let g = check("g", g, Rule::Positive)?;
     let beta = check("beta", beta, Rule::Finite)?;
@@ -104,16 +95,12 @@ pub fn rayleigh<T: Float>(g: T, beta: T, dt: T, l: T, nu: T, alpha: T) -> Result
 
 /// The Richardson number `Ri = g beta dt l / v^2`, computed by the scaled method.
 ///
-/// `g` must be finite and positive.
-/// `beta` must be finite with any sign.
-/// `dt` must be finite with any sign.
-/// `l` must be finite and positive.
-/// `v` must be finite and positive.
+/// `g`, `l`, `v` must be finite and positive.
+/// `beta`, `dt` must be finite with any sign.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] names the first argument that breaks its rule;
-/// [`Error::NoValue`] means the result is not finite in the type.
+/// [`Error::InvalidInput`] names the first invalid argument; [`Error::NoValue`] means overflow.
 pub fn richardson<T: Float>(g: T, beta: T, dt: T, l: T, v: T) -> Result<T, Error> {
     let g = check("g", g, Rule::Positive)?;
     let beta = check("beta", beta, Rule::Finite)?;
@@ -131,13 +118,12 @@ pub fn richardson<T: Float>(g: T, beta: T, dt: T, l: T, v: T) -> Result<T, Error
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] names the first argument that breaks its rule;
-/// [`Error::NoValue`] means the result is not finite in the type.
+/// [`Error::InvalidInput`] names the first invalid argument; [`Error::NoValue`] means overflow.
 pub fn eckert<T: Float>(v: T, cp: T, dt: T) -> Result<T, Error> {
     let v = check("v", v, Rule::NonNegative)?;
     let cp = check("cp", cp, Rule::Positive)?;
     let dt = check("dt", dt, Rule::Finite)?;
-    if !(dt.abs() > T::ZERO) {
+    if dt.abs() <= T::ZERO {
         return Err(invalid("dt", "must not be 0"));
     }
     ratio(&[v, v], &[cp, dt])
