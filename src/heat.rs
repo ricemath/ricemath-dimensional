@@ -1,6 +1,6 @@
 //! Named numbers of heat transfer: Prandtl, Nusselt, Biot, Peclet, Stanton and Fourier.
 //!
-//! Status: planned. Row `HEAT-TRANSFER-AND-CONVECTION` writes this module and its test file
+//! Status: implemented. Row `HEAT-TRANSFER-AND-CONVECTION` writes this module and its test file
 //! `tests/heat.rs`, and
 //! sets `status: implemented` in `spec/heat.yaml`. Nothing else is in this file yet.
 //!
@@ -52,3 +52,118 @@
 //! argument and the reason "must not be 0" (no `==` on floats: test `!(x.abs() > T::ZERO)`).
 //! A value that is not finite in the type is `Error::NoValue` (`ratio` does this). Copy the
 //! docs and tests of `crate::flow` (seed).
+
+use crate::error::{Error, Rule, check};
+use crate::float::Float;
+use crate::scaled::ratio;
+
+/// The Prandtl number `Pr = cp mu / k`, computed by the scaled method.
+///
+/// `cp` must be finite and positive.
+/// `mu` must be finite and positive.
+/// `k` must be finite and positive.
+///
+/// # Examples
+///
+/// ```
+/// let value = ricemath_dimensional::heat::prandtl(2.0_f64, 3.0, 4.0).unwrap();
+/// assert_eq!(value.to_bits(), 1.5_f64.to_bits());
+/// ```
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] names the first argument that breaks its rule;
+/// [`Error::NoValue`] means the result is not finite in the type.
+pub fn prandtl<T: Float>(cp: T, mu: T, k: T) -> Result<T, Error> {
+    let cp = check("cp", cp, Rule::Positive)?;
+    let mu = check("mu", mu, Rule::Positive)?;
+    let k = check("k", k, Rule::Positive)?;
+    ratio(&[cp, mu], &[k])
+}
+
+/// The Nusselt number `Nu = h l / k`, computed by the scaled method.
+///
+/// `h` must be finite and nonnegative.
+/// `l` must be finite and positive.
+/// `k` must be finite and positive.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] names the first argument that breaks its rule;
+/// [`Error::NoValue`] means the result is not finite in the type.
+pub fn nusselt<T: Float>(h: T, l: T, k: T) -> Result<T, Error> {
+    let h = check("h", h, Rule::NonNegative)?;
+    let l = check("l", l, Rule::Positive)?;
+    let k = check("k", k, Rule::Positive)?;
+    ratio(&[h, l], &[k])
+}
+
+/// The Biot number `Bi = h l / k`, computed by the scaled method.
+///
+/// `h` must be finite and nonnegative.
+/// `l` must be finite and positive.
+/// `k` must be finite and positive.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] names the first argument that breaks its rule;
+/// [`Error::NoValue`] means the result is not finite in the type.
+pub fn biot<T: Float>(h: T, l: T, k: T) -> Result<T, Error> {
+    let h = check("h", h, Rule::NonNegative)?;
+    let l = check("l", l, Rule::Positive)?;
+    let k = check("k", k, Rule::Positive)?;
+    ratio(&[h, l], &[k])
+}
+
+/// The Peclet number `Pe = v l / alpha`, computed by the scaled method.
+///
+/// `v` must be finite and nonnegative.
+/// `l` must be finite and positive.
+/// `alpha` must be finite and positive.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] names the first argument that breaks its rule;
+/// [`Error::NoValue`] means the result is not finite in the type.
+pub fn peclet<T: Float>(v: T, l: T, alpha: T) -> Result<T, Error> {
+    let v = check("v", v, Rule::NonNegative)?;
+    let l = check("l", l, Rule::Positive)?;
+    let alpha = check("alpha", alpha, Rule::Positive)?;
+    ratio(&[v, l], &[alpha])
+}
+
+/// The Stanton number `St = h / (rho v cp)`, computed by the scaled method.
+///
+/// `h` must be finite and nonnegative.
+/// `rho` must be finite and positive.
+/// `v` must be finite and positive.
+/// `cp` must be finite and positive.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] names the first argument that breaks its rule;
+/// [`Error::NoValue`] means the result is not finite in the type.
+pub fn stanton<T: Float>(h: T, rho: T, v: T, cp: T) -> Result<T, Error> {
+    let h = check("h", h, Rule::NonNegative)?;
+    let rho = check("rho", rho, Rule::Positive)?;
+    let v = check("v", v, Rule::Positive)?;
+    let cp = check("cp", cp, Rule::Positive)?;
+    ratio(&[h], &[rho, v, cp])
+}
+
+/// The Fourier number `Fo = alpha t / l^2`, computed by the scaled method.
+///
+/// `alpha` must be finite and positive.
+/// `t` must be finite and nonnegative.
+/// `l` must be finite and positive.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] names the first argument that breaks its rule;
+/// [`Error::NoValue`] means the result is not finite in the type.
+pub fn fourier<T: Float>(alpha: T, t: T, l: T) -> Result<T, Error> {
+    let alpha = check("alpha", alpha, Rule::Positive)?;
+    let t = check("t", t, Rule::NonNegative)?;
+    let l = check("l", l, Rule::Positive)?;
+    ratio(&[alpha, t], &[l, l])
+}
