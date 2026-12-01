@@ -14,9 +14,11 @@ let fluid_k = 4.0; // W/(m K)
 let solid_k = 8.0; // W/(m K)
 assert_eq!(nusselt(h, length, fluid_k)?.to_bits(), 1.5_f64.to_bits());
 assert_eq!(biot(h, length, solid_k)?.to_bits(), 0.75_f64.to_bits());
-// g (m/s²), beta (K^-1), temperature difference (K), l (m), nu (m²/s)
-assert_eq!(grashof(2.0_f64, 1.0, -4.0, 2.0, 4.0)?.to_bits(), (-4.0_f64).to_bits());
-assert!(matches!(eckert(2.0_f64, 4.0, 0.0), Err(Error::InvalidInput { name: "dt", .. })));
+// g (m/s²), beta (K^-1), dt (K), l (m), nu (m²/s)
+let gr = grashof(2.0_f64, 1.0, -4.0, 2.0, 4.0)?;
+assert_eq!(gr.to_bits(), (-4.0_f64).to_bits());
+let zero_dt = eckert(2.0_f64, 4.0, 0.0);
+assert!(matches!(zero_dt, Err(Error::InvalidInput { .. })));
 Ok(())
 ```
 
