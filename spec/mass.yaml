@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: mass
 module: mass
-status: planned
+status: implemented
 row: FLUID-FORCES-AND-MASS-TRANSFER
 functions: [schmidt, sherwood, lewis, mass_peclet]
 signatures: |

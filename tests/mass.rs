@@ -48,20 +48,28 @@ fn mass_peclet_replays() {
 }
 
 fn close<T: Float>(a: T, b: T) {
-    assert!((a - b).abs() <= T::from_f64(16.0) * T::EPSILON * a.abs().max(b.abs()));
+    let scale = if a.abs() > b.abs() { a.abs() } else { b.abs() };
+    assert!((a - b).abs() <= T::from_f64(16.0) * T::EPSILON * scale);
 }
 
 fn identities<T: Float>() {
     // Test numbers in a coherent unit system; no material property data.
     let (rho, v, l, mu, alpha, d) = (2.5, 1.3, 0.7, 0.9, 0.6, 0.11);
     let (rho, v, l, mu, alpha, d) = (
-        T::from_f64(rho), T::from_f64(v), T::from_f64(l),
-        T::from_f64(mu), T::from_f64(alpha), T::from_f64(d),
+        T::from_f64(rho),
+        T::from_f64(v),
+        T::from_f64(l),
+        T::from_f64(mu),
+        T::from_f64(alpha),
+        T::from_f64(d),
     );
     let nu = mu / rho;
     let sc = schmidt(nu, d).unwrap();
     close(sc, lewis(alpha, d).unwrap() * (nu / alpha));
-    close(mass_peclet(v, l, d).unwrap(), reynolds(rho, v, l, mu).unwrap() * sc);
+    close(
+        mass_peclet(v, l, d).unwrap(),
+        reynolds(rho, v, l, mu).unwrap() * sc,
+    );
     close(sherwood(v, l, d).unwrap(), mass_peclet(v, l, d).unwrap());
 }
 
