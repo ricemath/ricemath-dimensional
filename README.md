@@ -71,11 +71,11 @@ the table gives SI examples. The crate does not convert units or supply property
 | `schmidt` | Schmidt number (unit 1) | nu, d (m²/s) | Scaled product of powers. |
 | `sherwood` | Sherwood number (unit 1) | hm (m/s), l (m), d (m²/s) | Scaled product of powers. |
 | `lewis` | Lewis number (unit 1) | alpha, d (m²/s) | Scaled product of powers. |
-| `mass_peclet` | Mass transfer peclet number (unit 1) | v (m/s), l (m), d (m²/s) | Scaled product of powers. |
+| `mass_peclet` | Mass transfer Peclet number (unit 1) | v (m/s), l (m), d (m²/s) | Scaled product of powers. |
 | `prandtl` | Prandtl number (unit 1) | cp (J/(kg K)), mu (Pa s), k (W/(m K)) | Scaled product of powers. |
 | `nusselt` | Nusselt number (unit 1) | h (W/(m² K)), l (m), fluid k (W/(m K)) | Scaled product of powers. |
 | `biot` | Biot number (unit 1) | h (W/(m² K)), l (m), solid k (W/(m K)) | Scaled product of powers. |
-| `peclet` | Heat transfer peclet number (unit 1) | v (m/s), l (m), alpha (m²/s) | Scaled product of powers. |
+| `peclet` | Heat transfer Peclet number (unit 1) | v (m/s), l (m), alpha (m²/s) | Scaled product of powers. |
 | `stanton` | Stanton number (unit 1) | h (W/(m² K)), rho (kg/m³), v (m/s), cp (J/(kg K)) | Scaled product of powers. |
 | `fourier` | Fourier number (unit 1) | alpha (m²/s), t (s), l (m) | Scaled product of powers. |
 | `grashof` | Grashof number (unit 1) | g (m/s²), beta (K^-1), dt (K), l (m), nu (m²/s) | Scaled product of powers. |
