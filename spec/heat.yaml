@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: heat
 module: heat
-status: planned
+status: implemented
 row: HEAT-TRANSFER-AND-CONVECTION
 functions: [prandtl, nusselt, biot, peclet, stanton, fourier]
 signatures: |
