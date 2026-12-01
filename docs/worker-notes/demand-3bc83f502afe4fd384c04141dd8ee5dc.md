@@ -9,6 +9,8 @@ Why: the stub names the signatures, input order, and Gauss-Jordan method; fixtur
 Read the stub, matrix model, fixture layout, and oracle `pi_o` (repeating columns first, then RREF; `a_j = -entry`). Next: write `tests/pi.rs` so it fails, then implement.
 
 `cargo test --test pi` failed as required: `default_repeating` and `pi_groups` are unresolved. Next: implement both from the module method and set the spec status.
+
+Replay and route P tests passed (44/23/21 and 159/88/71, dimensionless, default set, -1/2). Next: clippy, doctests, and `tools/gate.sh`.
 - 2026-12-01T09:15:29Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-3bc83f502afe4fd384c04141dd8ee5dc.md.
 - 2026-12-01T09:16:29Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-3bc83f502afe4fd384c04141dd8ee5dc.md.
 - 2026-12-01T09:17:29Z launcher: no commit for 60 s; 210 s elapsed. Files changed so far: docs/worker-notes/demand-3bc83f502afe4fd384c04141dd8ee5dc.md.
