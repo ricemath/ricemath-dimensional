@@ -51,19 +51,29 @@ use crate::scaled::ratio;
 
 /// The Grashof number `Gr = g beta dt l^3 / nu^2`, computed by the scaled method.
 ///
-/// `g`, `l`, `nu` must be finite and positive.
-/// `beta`, `dt` must be finite with any sign.
-///
-/// # Examples
-///
-/// ```
-/// let value = ricemath_dimensional::convection::grashof(2.0_f64, 0.5, 4.0, 2.0, 2.0).unwrap();
-/// assert_eq!(value.to_bits(), 8.0_f64.to_bits());
-/// ```
+/// # Usage
+/// Compare thermal buoyancy with viscosity; use [`rayleigh`] to include heat diffusion.
+/// In coherent SI units, `g` is m/s², `beta` is K⁻¹, `dt` is K, `l` is m,
+/// and `nu` is m²/s. All inputs must be finite; `g`, `l`, `nu` > 0.
+/// `beta` and `dt` may have either sign or be zero. Use a temperature difference,
+/// not absolute temperature; do not pass dynamic viscosity as `nu`.
+/// Choose `f64` if inputs or the result exceed finite `f32` range; the same rules
+/// apply to both types. No unit conversion is performed.
 ///
 /// # Errors
+/// [`Error::InvalidInput`] for any nonfinite input, or `g`, `l`, or `nu` <= 0,
+/// naming the first invalid argument in signature order.
+/// [`Error::NoValue`] if the result overflows the chosen float type.
 ///
-/// [`Error::InvalidInput`] names the first invalid argument; [`Error::NoValue`] means overflow.
+/// # Examples
+/// ```
+/// use ricemath_dimensional::grashof;
+/// let value = grashof(2.0_f64, 0.5, 4.0, 2.0, 2.0).unwrap(); // Test numbers in SI units.
+/// assert!((value - (8.0)).abs() <= 16.0 * f64::EPSILON * (8.0_f64).abs());
+/// ```
+///
+/// # See also
+/// [`rayleigh`] includes thermal diffusivity; [`richardson`] compares buoyancy with flow inertia.
 pub fn grashof<T: Float>(g: T, beta: T, dt: T, l: T, nu: T) -> Result<T, Error> {
     let g = check("g", g, Rule::Positive)?;
     let beta = check("beta", beta, Rule::Finite)?;
@@ -75,12 +85,29 @@ pub fn grashof<T: Float>(g: T, beta: T, dt: T, l: T, nu: T) -> Result<T, Error> 
 
 /// The Rayleigh number `Ra = g beta dt l^3 / (nu alpha)`, computed by the scaled method.
 ///
-/// `g`, `l`, `nu`, `alpha` must be finite and positive.
-/// `beta`, `dt` must be finite with any sign.
+/// # Usage
+/// Compare thermal buoyancy with viscous and thermal diffusion; use [`grashof`]
+/// when only viscous diffusion is relevant. In coherent SI units, `g` is m/s²,
+/// `beta` is K⁻¹, `dt` is K, `l` is m, and `nu`, `alpha` are m²/s.
+/// All inputs must be finite; `g`, `l`, `nu`, `alpha` > 0; `beta`, `dt` may have
+/// either sign or be zero. Use a temperature difference, not absolute temperature.
+/// Choose `f64` if inputs or the result exceed finite `f32` range; the same rules
+/// apply to both types. No unit conversion is performed.
 ///
 /// # Errors
+/// [`Error::InvalidInput`] for any nonfinite input, or `g`, `l`, `nu`, or `alpha` <= 0,
+/// naming the first invalid argument in signature order.
+/// [`Error::NoValue`] if the result overflows the chosen float type.
 ///
-/// [`Error::InvalidInput`] names the first invalid argument; [`Error::NoValue`] means overflow.
+/// # Examples
+/// ```
+/// use ricemath_dimensional::rayleigh;
+/// let value = rayleigh(2.0_f64, 0.5, 4.0, 2.0, 2.0, 1.0).unwrap(); // Test numbers in SI units.
+/// assert!((value - (16.0)).abs() <= 16.0 * f64::EPSILON * (16.0_f64).abs());
+/// ```
+///
+/// # See also
+/// [`grashof`] omits thermal diffusion; [`crate::prandtl`] gives the ratio relating Ra to Gr.
 pub fn rayleigh<T: Float>(g: T, beta: T, dt: T, l: T, nu: T, alpha: T) -> Result<T, Error> {
     let g = check("g", g, Rule::Positive)?;
     let beta = check("beta", beta, Rule::Finite)?;
@@ -93,12 +120,29 @@ pub fn rayleigh<T: Float>(g: T, beta: T, dt: T, l: T, nu: T, alpha: T) -> Result
 
 /// The Richardson number `Ri = g beta dt l / v^2`, computed by the scaled method.
 ///
-/// `g`, `l`, `v` must be finite and positive.
-/// `beta`, `dt` must be finite with any sign.
+/// # Usage
+/// Compare thermal buoyancy with flow inertia; use [`grashof`] for viscous effects.
+/// In coherent SI units, `g` is m/s², `beta` is K⁻¹, `dt` is K, `l` is m,
+/// and `v` is m/s. All inputs must be finite; `g`, `l`, `v` > 0.
+/// `beta` and `dt` may have either sign or be zero. Zero speed is invalid;
+/// use a temperature difference, not absolute temperature.
+/// Choose `f64` if inputs or the result exceed finite `f32` range; the same rules
+/// apply to both types. No unit conversion is performed.
 ///
 /// # Errors
+/// [`Error::InvalidInput`] for any nonfinite input, or `g`, `l`, or `v` <= 0,
+/// naming the first invalid argument in signature order.
+/// [`Error::NoValue`] if the result overflows the chosen float type.
 ///
-/// [`Error::InvalidInput`] names the first invalid argument; [`Error::NoValue`] means overflow.
+/// # Examples
+/// ```
+/// use ricemath_dimensional::richardson;
+/// let value = richardson(2.0_f64, 0.5, 4.0, 2.0, 2.0).unwrap(); // Test numbers in SI units.
+/// assert!((value - (2.0)).abs() <= 16.0 * f64::EPSILON * (2.0_f64).abs());
+/// ```
+///
+/// # See also
+/// [`grashof`] compares buoyancy with viscosity; [`crate::froude`] uses gravity without thermal expansion.
 pub fn richardson<T: Float>(g: T, beta: T, dt: T, l: T, v: T) -> Result<T, Error> {
     let g = check("g", g, Rule::Positive)?;
     let beta = check("beta", beta, Rule::Finite)?;
@@ -110,13 +154,29 @@ pub fn richardson<T: Float>(g: T, beta: T, dt: T, l: T, v: T) -> Result<T, Error
 
 /// The Eckert number `Ec = v^2 / (cp dt)`, computed by the scaled method.
 ///
-/// `v` must be finite and nonnegative.
-/// `cp` must be finite and positive.
-/// `dt` must be finite with any sign and nonzero.
+/// # Usage
+/// Compare kinetic energy with sensible heat; use [`richardson`] for thermal buoyancy.
+/// In coherent SI units, `v` is m/s, `cp` is J/(kg K), and `dt` is K.
+/// All inputs must be finite; `v` >= 0, `cp` > 0, and `dt` != 0 with either sign.
+/// Zero speed is valid, but zero temperature difference is not. Use a temperature
+/// difference, not absolute temperature.
+/// Choose `f64` if inputs or the result exceed finite `f32` range; the same rules
+/// apply to both types. No unit conversion is performed.
 ///
 /// # Errors
+/// [`Error::InvalidInput`] for any nonfinite input, or `v` < 0, `cp` <= 0, or `dt` = 0,
+/// naming the first invalid argument in signature order.
+/// [`Error::NoValue`] if the result overflows the chosen float type.
 ///
-/// [`Error::InvalidInput`] names the first invalid argument; [`Error::NoValue`] means overflow.
+/// # Examples
+/// ```
+/// use ricemath_dimensional::eckert;
+/// let value = eckert(2.0_f64, 2.0, 4.0).unwrap(); // Test numbers in SI units.
+/// assert!((value - (0.5)).abs() <= 16.0 * f64::EPSILON * (0.5_f64).abs());
+/// ```
+///
+/// # See also
+/// [`richardson`] measures thermal buoyancy; [`crate::stanton`] measures heat transfer relative to flow.
 pub fn eckert<T: Float>(v: T, cp: T, dt: T) -> Result<T, Error> {
     let v = check("v", v, Rule::NonNegative)?;
     let cp = check("cp", cp, Rule::Positive)?;
