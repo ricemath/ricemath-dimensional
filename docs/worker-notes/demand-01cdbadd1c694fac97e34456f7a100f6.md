@@ -2,3 +2,5 @@ I will inspect the inherited forces implementation and the owner-requested modul
 I will keep the forces module, tests, and spec in this row and restore mass paths to the authorized base where needed.
 I will verify fixture replay and property coverage, then run the declared project gate.
 I will record changes and validation here without changing the task plan or git metadata.
+Confirmed the inherited forces code and coverage match the stub; restored the mass module and spec to dev-001 and removed its row test as the owner split requests. Next: demonstrate base failure and run forces tests.
+The forces tests failed against the base stub with missing imports as required, then all seven tests passed with the inherited implementation (0.02 s). Next: run the complete project gate, including no_std and lint checks.
