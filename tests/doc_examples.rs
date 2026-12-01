@@ -19,12 +19,23 @@ fn readme_examples_match_executable_tests() {
     // Given a README Rust block, its body must equal the body of its executable test.
     let source = include_str!("doc_examples.rs");
     let mut count = 0;
-    for (index, section) in include_str!("../README.md").split("```rust\n").skip(1).enumerate() {
+    for (index, section) in include_str!("../README.md")
+        .split("```rust\n")
+        .skip(1)
+        .enumerate()
+    {
         let body = section.split("```").next().unwrap_or_default();
-        let signature = format!("fn readme_block_{}() -> Result<(), ricemath_dimensional::Error> {{\n", index + 1);
+        let signature = format!(
+            "fn readme_block_{}() -> Result<(), ricemath_dimensional::Error> {{\n",
+            index + 1
+        );
         let test = source.split(&signature).nth(1).unwrap_or_default();
         let test_body = test.split("\n}").next().unwrap_or_default();
-        let normalized = test_body.lines().map(|line| line.strip_prefix("    ").unwrap_or(line)).collect::<Vec<_>>().join("\n");
+        let normalized = test_body
+            .lines()
+            .map(|line| line.strip_prefix("    ").unwrap_or(line))
+            .collect::<Vec<_>>()
+            .join("\n");
         assert_eq!(body.trim_end(), normalized);
         count += 1;
     }
@@ -38,17 +49,74 @@ fn readme_indexes_every_root_function() {
     let mut count = 0;
     for declaration in include_str!("../src/lib.rs").split("\npub use ").skip(1) {
         let declaration = declaration.split(';').next().unwrap_or_default();
-        if let Some((_, names)) = declaration.split_once('{') {
-            for name in names.trim_end_matches('}').split(',').map(str::trim) {
-                if name.starts_with(char::is_lowercase) {
-                    let prefix = format!("| `{name}` |");
-                    assert_eq!(readme.lines().filter(|line| line.starts_with(&prefix)).count(), 1, "{name}");
-                    count += 1;
-                }
+        let names = declaration.split_once('{').map_or_else(
+            || declaration.rsplit("::").next().unwrap_or_default(),
+            |(_, names)| names.trim_end_matches('}'),
+        );
+        for name in names.split(',').map(str::trim) {
+            if name.starts_with(char::is_lowercase) {
+                let prefix = format!("| `{name}` |");
+                assert_eq!(
+                    readme
+                        .lines()
+                        .filter(|line| line.starts_with(&prefix))
+                        .count(),
+                    1,
+                    "{name}"
+                );
+                count += 1;
             }
         }
     }
     assert_eq!(count, 33);
     assert!(readme.contains("Main inputs (SI units)"));
     assert!(readme.contains("dimensionless (unit 1)"));
+}
+
+#[test]
+fn metadata_meets_search_limits() {
+    // Given package and repository metadata, descriptions and search lists meet their limits.
+    let package = include_str!("../Cargo.toml");
+    let repository = include_str!("../docs/metadata.toml");
+    for (text, limit) in [(package, 200), (repository, 350)] {
+        let description = text
+            .lines()
+            .find_map(|line| line.strip_prefix("description = \""))
+            .unwrap_or_default()
+            .trim_end_matches('"');
+        assert!(!description.is_empty());
+        assert!(description.chars().count() <= limit);
+    }
+    for (text, key, limit) in [(package, "keywords", 5), (repository, "topics", 20)] {
+        let prefix = format!("{key} = [");
+        let list = text
+            .lines()
+            .find_map(|line| line.strip_prefix(&prefix))
+            .unwrap_or_default();
+        let values = list
+            .trim_end_matches(']')
+            .split(',')
+            .map(|item| item.trim().trim_matches('"'))
+            .collect::<Vec<_>>();
+        assert!(!values.is_empty() && values.len() <= limit);
+        assert!(values.iter().all(|item| {
+            !item.is_empty()
+                && item
+                    .chars()
+                    .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-')
+        }));
+    }
+    assert!(package.contains("categories = [\"science\", \"mathematics\", \"no-std\"]"));
+    let phrases = repository
+        .split("search_phrases = [")
+        .nth(1)
+        .unwrap_or_default();
+    assert!(
+        (10..=20).contains(
+            &phrases
+                .lines()
+                .filter(|line| line.trim().starts_with('"'))
+                .count()
+        )
+    );
 }
