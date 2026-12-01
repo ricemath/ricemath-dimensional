@@ -1,8 +1,8 @@
 //! Named numbers of fluid forces: Strouhal, Knudsen, Weber, capillary and Bond.
 //!
-//! Status: planned. Row `FLUID-FORCES-AND-MASS-TRANSFER` writes this module and its test file
+//! Status: implemented. Row `FLUID-FORCES-AND-MASS-TRANSFER` writes this module and its test file
 //! `tests/forces.rs`, and
-//! sets `status: implemented` in `spec/forces.yaml`. Nothing else is in this file yet.
+//! sets `status: implemented` in `spec/forces.yaml`.
 //!
 //! Functions to write (keep the signatures exactly; the spec file holds the formulas, the
 //! input rules, the citations and the routes):
@@ -46,3 +46,94 @@
 //! argument and the reason "must not be 0" (no `==` on floats: test `!(x.abs() > T::ZERO)`).
 //! A value that is not finite in the type is `Error::NoValue` (`ratio` does this). Copy the
 //! docs and tests of `crate::flow` (seed).
+
+use crate::error::{Error, Rule, check};
+use crate::float::Float;
+use crate::scaled::ratio;
+
+/// The Strouhal number `Sr = f l / v`.
+///
+/// Frequency `f` is finite and nonnegative; length `l` and speed `v` are finite and positive.
+///
+/// # Examples
+///
+/// ```
+/// // Test numbers in a coherent system of units.
+/// let value = ricemath_dimensional::forces::strouhal(3.0_f64, 2.0, 4.0).unwrap();
+/// assert_eq!(value.to_bits(), 1.5_f64.to_bits());
+/// ```
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] names the first argument that breaks its rule;
+/// [`Error::NoValue`] when the result is not finite in the type.
+pub fn strouhal<T: Float>(f: T, l: T, v: T) -> Result<T, Error> {
+    let f = check("f", f, Rule::NonNegative)?;
+    let l = check("l", l, Rule::Positive)?;
+    let v = check("v", v, Rule::Positive)?;
+    ratio(&[f, l], &[v])
+}
+
+/// The Knudsen number `Kn = lambda / l`.
+///
+/// Mean free path `lambda` and length `l` are finite and positive.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] names the first argument that breaks its rule;
+/// [`Error::NoValue`] when the result is not finite in the type.
+pub fn knudsen<T: Float>(lambda: T, l: T) -> Result<T, Error> {
+    let lambda = check("lambda", lambda, Rule::Positive)?;
+    let l = check("l", l, Rule::Positive)?;
+    ratio(&[lambda], &[l])
+}
+
+/// The Weber number `We = rho v^2 l / sigma`.
+///
+/// Density `rho`, length `l` and surface tension `sigma` are finite and positive; speed `v`
+/// is finite and nonnegative.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] names the first argument that breaks its rule;
+/// [`Error::NoValue`] when the result is not finite in the type.
+pub fn weber<T: Float>(rho: T, v: T, l: T, sigma: T) -> Result<T, Error> {
+    let rho = check("rho", rho, Rule::Positive)?;
+    let v = check("v", v, Rule::NonNegative)?;
+    let l = check("l", l, Rule::Positive)?;
+    let sigma = check("sigma", sigma, Rule::Positive)?;
+    ratio(&[rho, v, v, l], &[sigma])
+}
+
+/// The capillary number `Ca = mu v / sigma`.
+///
+/// Viscosity `mu` and surface tension `sigma` are finite and positive; speed `v` is finite
+/// and nonnegative.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] names the first argument that breaks its rule;
+/// [`Error::NoValue`] when the result is not finite in the type.
+pub fn capillary<T: Float>(mu: T, v: T, sigma: T) -> Result<T, Error> {
+    let mu = check("mu", mu, Rule::Positive)?;
+    let v = check("v", v, Rule::NonNegative)?;
+    let sigma = check("sigma", sigma, Rule::Positive)?;
+    ratio(&[mu, v], &[sigma])
+}
+
+/// The Bond number `Bo = drho g l^2 / sigma`.
+///
+/// Density difference `drho` is finite with any sign; gravity `g`, length `l` and surface
+/// tension `sigma` are finite and positive.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] names the first argument that breaks its rule;
+/// [`Error::NoValue`] when the result is not finite in the type.
+pub fn bond<T: Float>(drho: T, g: T, l: T, sigma: T) -> Result<T, Error> {
+    let drho = check("drho", drho, Rule::Finite)?;
+    let g = check("g", g, Rule::Positive)?;
+    let l = check("l", l, Rule::Positive)?;
+    let sigma = check("sigma", sigma, Rule::Positive)?;
+    ratio(&[drho, g, l, l], &[sigma])
+}
