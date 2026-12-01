@@ -56,8 +56,12 @@ fn dimensions() -> [Dimension; 27] {
         Dimension::THERMAL_CONDUCTIVITY,
         Dimension::HEAT_TRANSFER_COEFFICIENT,
         Dimension::EXPANSION_COEFFICIENT,
-        Dimension { exponents: [i32::MAX, i32::MIN, 0, 1, -1, 7, -7] },
-        Dimension { exponents: [i32::MIN; 7] },
+        Dimension {
+            exponents: [i32::MAX, i32::MIN, 0, 1, -1, 7, -7],
+        },
+        Dimension {
+            exponents: [i32::MIN; 7],
+        },
     ]
 }
 
@@ -73,28 +77,63 @@ fn round_trip_and_buffer_boundaries() {
         let mut short = vec![0_u8; len - 1];
         assert!(matches!(
             format_dimension(d, &mut short),
-            Err(Error::InvalidInput { name: "buf", reason: "is too short for the text" })
+            Err(Error::InvalidInput {
+                name: "buf",
+                reason: "is too short for the text"
+            })
         ));
     }
 }
 
 #[test]
 fn separators_and_temperature_aliases() {
-    for text in ["M*L^-1*T^-2", "M L^-1 T^-2", "  M  L^-1 T^-2 ", "·* M··L^-1* T^-2 ·"] {
+    for text in [
+        "M*L^-1*T^-2",
+        "M L^-1 T^-2",
+        "  M  L^-1 T^-2 ",
+        "·* M··L^-1* T^-2 ·",
+    ] {
         assert_eq!(parse_dimension(text), Ok(Dimension::PRESSURE));
     }
     for text in ["Theta", "Θ"] {
         assert_eq!(parse_dimension(text), Ok(Dimension::TEMPERATURE));
     }
-    assert_eq!(parse_dimension("Theta^+01 Θ^-1"), Ok(Dimension::DIMENSIONLESS));
+    assert_eq!(
+        parse_dimension("Theta^+01 Θ^-1"),
+        Ok(Dimension::DIMENSIONLESS)
+    );
     assert_eq!(parse_dimension("L L L"), Ok(Dimension::VOLUME));
     assert_eq!(parse_dimension("I^-1 I"), Ok(Dimension::DIMENSIONLESS));
 }
 
 #[test]
 fn invalid_grammar_and_checked_sums() {
-    for text in ["", " *· ", "1 M", "M 1", "1 1", "M\tL", "M/L", "M.L", "m", "θ", "M^", "M^+", "M^--1", "M^１", "M^1^2", "M^2147483648", "M^-2147483649"] {
-        assert!(matches!(parse_dimension(text), Err(Error::InvalidInput { name: "text", .. })), "{text:?}");
+    for text in [
+        "",
+        " *· ",
+        "1 M",
+        "M 1",
+        "1 1",
+        "M\tL",
+        "M/L",
+        "M.L",
+        "m",
+        "θ",
+        "M^",
+        "M^+",
+        "M^--1",
+        "M^１",
+        "M^1^2",
+        "M^2147483648",
+        "M^-2147483649",
+    ] {
+        assert!(
+            matches!(
+                parse_dimension(text),
+                Err(Error::InvalidInput { name: "text", .. })
+            ),
+            "{text:?}"
+        );
     }
     for text in ["M^2147483647 M", "M^-2147483648 M^-1"] {
         assert!(matches!(parse_dimension(text), Err(Error::NoValue { .. })));
