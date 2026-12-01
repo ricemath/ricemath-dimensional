@@ -58,6 +58,10 @@ fn given_result_return_when_checked_then_errors_section_is_required() {
     );
     let output = check(&(DOCS.to_owned() + "/// # Errors\n/// Invalid input.\n" + signature));
     assert!(output.status.success(), "{output:?}");
+    let output = check(&(DOCS.to_owned()
+        + "pub fn callback<F: Fn() -> ()>(f: F) -> Result<(), E> { loop {} }"));
+    assert_eq!(output.status.code(), Some(1));
+    assert!(String::from_utf8(output.stdout).unwrap().contains("missing # Errors"));
 }
 
 #[test]
@@ -76,6 +80,7 @@ fn given_valid_docs_when_checked_then_attributes_and_non_result_returns_pass() {
 fn given_non_items_and_unattached_docs_when_checked_then_only_public_items_count() {
     let source = "// pub fn comment() {}\n/* pub fn block() {} */\nconst TEXT: &str = r#\"pub fn string() {}\"#;\nfn private() {}\npub(crate) fn internal() {}\n";
     assert!(check(source).status.success());
+    assert!(check("/* outer /* nested */ pub fn still_comment() {} */").status.success());
     let output = check(&(DOCS.to_owned() + "struct Other;\npub fn bare() {}"));
     assert_eq!(output.status.code(), Some(1));
     let output =
