@@ -1,0 +1,20 @@
+description = "Rust dimensional analysis with exact rational Buckingham pi groups, dimension matrix rank and nullspace, SI dimension notation, and Reynolds, Mach, Prandtl, Nusselt and other dimensionless numbers. Supports f32, f64 and no_std without allocation."
+topics = ["rust", "dimensional-analysis", "buckingham-pi", "dimensionless-numbers", "reynolds-number", "mach-number", "prandtl-number", "nusselt-number", "heat-transfer", "mass-transfer", "fluid-mechanics", "nullspace", "rational-arithmetic", "gauss-jordan", "si-dimensions", "no-std", "embedded", "scientific-computing"]
+search_phrases = [
+  "Rust dimensional analysis",
+  "Buckingham pi theorem calculator Rust",
+  "exact rational dimension matrix nullspace",
+  "dimension matrix rank Rust",
+  "repeating variables pi groups",
+  "compute Reynolds number from dynamic viscosity",
+  "Reynolds number kinematic viscosity Rust",
+  "Mach and Froude number Rust",
+  "Weber Bond capillary numbers",
+  "Prandtl Nusselt Biot numbers Rust",
+  "Grashof Rayleigh Richardson numbers",
+  "Schmidt Sherwood Lewis mass transfer",
+  "heat and mass transfer Peclet number",
+  "parse SI base dimension exponents",
+  "dimensionless number definitions catalog",
+  "no_std dimensional analysis without allocation",
+]
