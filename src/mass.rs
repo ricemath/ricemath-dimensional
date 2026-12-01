@@ -1,8 +1,8 @@
 //! Named numbers of mass transfer: Schmidt, Sherwood, Lewis and the mass transfer Peclet number.
 //!
-//! Status: planned. Row `FLUID-FORCES-AND-MASS-TRANSFER` writes this module and its test file
+//! Status: implemented. Row `FLUID-FORCES-AND-MASS-TRANSFER` writes this module and its test file
 //! `tests/mass.rs`, and
-//! sets `status: implemented` in `spec/mass.yaml`. Nothing else is in this file yet.
+//! sets `status: implemented` in `spec/mass.yaml`.
 //!
 //! Functions to write (keep the signatures exactly; the spec file holds the formulas, the
 //! input rules, the citations and the routes):
@@ -42,3 +42,75 @@
 //! argument and the reason "must not be 0" (no `==` on floats: test `!(x.abs() > T::ZERO)`).
 //! A value that is not finite in the type is `Error::NoValue` (`ratio` does this). Copy the
 //! docs and tests of `crate::flow` (seed).
+
+use crate::error::{Error, Rule, check};
+use crate::float::Float;
+use crate::scaled::ratio;
+
+/// The Schmidt number `Sc = nu / d`.
+///
+/// Kinematic viscosity `nu` and mass diffusivity `d` are finite and positive.
+///
+/// # Examples
+///
+/// ```
+/// // Test numbers in a coherent system of units.
+/// let value = ricemath_dimensional::mass::schmidt(3.0_f64, 2.0).unwrap();
+/// assert_eq!(value.to_bits(), 1.5_f64.to_bits());
+/// ```
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] names the first argument that breaks its rule;
+/// [`Error::NoValue`] when the result is not finite in the type.
+pub fn schmidt<T: Float>(nu: T, d: T) -> Result<T, Error> {
+    let nu = check("nu", nu, Rule::Positive)?;
+    let d = check("d", d, Rule::Positive)?;
+    ratio(&[nu], &[d])
+}
+
+/// The Sherwood number `Sh = hm l / d`.
+///
+/// Transfer coefficient `hm` is finite and nonnegative; length `l` and mass diffusivity `d`
+/// are finite and positive.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] names the first argument that breaks its rule;
+/// [`Error::NoValue`] when the result is not finite in the type.
+pub fn sherwood<T: Float>(hm: T, l: T, d: T) -> Result<T, Error> {
+    let hm = check("hm", hm, Rule::NonNegative)?;
+    let l = check("l", l, Rule::Positive)?;
+    let d = check("d", d, Rule::Positive)?;
+    ratio(&[hm, l], &[d])
+}
+
+/// The Lewis number `Le = alpha / d`.
+///
+/// Thermal diffusivity `alpha` and mass diffusivity `d` are finite and positive.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] names the first argument that breaks its rule;
+/// [`Error::NoValue`] when the result is not finite in the type.
+pub fn lewis<T: Float>(alpha: T, d: T) -> Result<T, Error> {
+    let alpha = check("alpha", alpha, Rule::Positive)?;
+    let d = check("d", d, Rule::Positive)?;
+    ratio(&[alpha], &[d])
+}
+
+/// The mass transfer Peclet number `Pe_m = v l / d`.
+///
+/// Speed `v` is finite and nonnegative; length `l` and mass diffusivity `d` are finite and
+/// positive.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] names the first argument that breaks its rule;
+/// [`Error::NoValue`] when the result is not finite in the type.
+pub fn mass_peclet<T: Float>(v: T, l: T, d: T) -> Result<T, Error> {
+    let v = check("v", v, Rule::NonNegative)?;
+    let l = check("l", l, Rule::Positive)?;
+    let d = check("d", d, Rule::Positive)?;
+    ratio(&[v, l], &[d])
+}

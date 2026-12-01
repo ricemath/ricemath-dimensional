@@ -3,7 +3,7 @@
 mod common;
 
 use common::Out;
-use ricemath_dimensional::mass::{schmidt, sherwood, lewis, mass_peclet};
+use ricemath_dimensional::mass::{lewis, mass_peclet, schmidt, sherwood};
 use ricemath_dimensional::{Error, Float};
 
 fn x_schmidt<T: Float>(a: &[T], _: &str) -> Result<Out<T>, Error> {
@@ -12,8 +12,14 @@ fn x_schmidt<T: Float>(a: &[T], _: &str) -> Result<Out<T>, Error> {
 
 #[test]
 fn schmidt_replays() {
-    assert_eq!(common::replay::<f64, _>("schmidt", x_schmidt).counts(), (20, 8, 12));
-    assert_eq!(common::replay::<f32, _>("schmidt", x_schmidt).counts(), (20, 8, 12));
+    assert_eq!(
+        common::replay::<f64, _>("schmidt", x_schmidt).counts(),
+        (20, 8, 12)
+    );
+    assert_eq!(
+        common::replay::<f32, _>("schmidt", x_schmidt).counts(),
+        (20, 8, 12)
+    );
 }
 
 fn x_sherwood<T: Float>(a: &[T], _: &str) -> Result<Out<T>, Error> {
@@ -22,8 +28,14 @@ fn x_sherwood<T: Float>(a: &[T], _: &str) -> Result<Out<T>, Error> {
 
 #[test]
 fn sherwood_replays() {
-    assert_eq!(common::replay::<f64, _>("sherwood", x_sherwood).counts(), (25, 12, 13));
-    assert_eq!(common::replay::<f32, _>("sherwood", x_sherwood).counts(), (25, 12, 13));
+    assert_eq!(
+        common::replay::<f64, _>("sherwood", x_sherwood).counts(),
+        (25, 12, 13)
+    );
+    assert_eq!(
+        common::replay::<f32, _>("sherwood", x_sherwood).counts(),
+        (25, 12, 13)
+    );
 }
 
 fn x_lewis<T: Float>(a: &[T], _: &str) -> Result<Out<T>, Error> {
@@ -32,8 +44,14 @@ fn x_lewis<T: Float>(a: &[T], _: &str) -> Result<Out<T>, Error> {
 
 #[test]
 fn lewis_replays() {
-    assert_eq!(common::replay::<f64, _>("lewis", x_lewis).counts(), (20, 8, 12));
-    assert_eq!(common::replay::<f32, _>("lewis", x_lewis).counts(), (20, 8, 12));
+    assert_eq!(
+        common::replay::<f64, _>("lewis", x_lewis).counts(),
+        (20, 8, 12)
+    );
+    assert_eq!(
+        common::replay::<f32, _>("lewis", x_lewis).counts(),
+        (20, 8, 12)
+    );
 }
 
 fn x_mass_peclet<T: Float>(a: &[T], _: &str) -> Result<Out<T>, Error> {
@@ -42,8 +60,14 @@ fn x_mass_peclet<T: Float>(a: &[T], _: &str) -> Result<Out<T>, Error> {
 
 #[test]
 fn mass_peclet_replays() {
-    assert_eq!(common::replay::<f64, _>("mass_peclet", x_mass_peclet).counts(), (25, 12, 13));
-    assert_eq!(common::replay::<f32, _>("mass_peclet", x_mass_peclet).counts(), (25, 12, 13));
+    assert_eq!(
+        common::replay::<f64, _>("mass_peclet", x_mass_peclet).counts(),
+        (25, 12, 13)
+    );
+    assert_eq!(
+        common::replay::<f32, _>("mass_peclet", x_mass_peclet).counts(),
+        (25, 12, 13)
+    );
 }
 
 // Route P: Sc = Le * (nu / alpha), including unequal diffusivities and exact zero factors.
