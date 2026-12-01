@@ -73,6 +73,22 @@ impl Dimension {
     pub const EXPANSION_COEFFICIENT: Self = Self::new(0, 0, 0, 0, -1, 0, 0);
 
     /// The dimension `M^m L^l T^t I^i Θ^theta N^n J^j`.
+    ///
+    /// # Usage
+    /// Construct a dimension from integer exponents in the order mass, length, time,
+    /// current, temperature, amount, luminous intensity. Every `i32` value is valid.
+    /// These are dimensionless exponents, not measured quantities or unit scales.
+    /// Use [`Self::product`] to combine existing dimensions; this constructor does not
+    /// apply the narrower exponent limits of matrix algorithms.
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_dimensional::Dimension;
+    /// assert_eq!(Dimension::new(0, 1, -1, 0, 0, 0, 0), Dimension::SPEED);
+    /// ```
+    ///
+    /// # See also
+    /// [`Self::product`] adds exponents; [`Self::power`] multiplies exponents by an integer.
     #[must_use]
     pub const fn new(m: i32, l: i32, t: i32, i: i32, theta: i32, n: i32, j: i32) -> Self {
         Self {
@@ -81,6 +97,21 @@ impl Dimension {
     }
 
     /// True when every exponent is 0.
+    ///
+    /// # Usage
+    /// Check whether a dimension has no base-quantity powers; all `i32` exponents
+    /// are accepted. Use [`Self::quotient`] first to compare two dimensions as a ratio.
+    /// This checks dimensions only: it does not check a numerical value or convert units.
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_dimensional::Dimension;
+    /// assert!(Dimension::DIMENSIONLESS.is_dimensionless());
+    /// assert!(!Dimension::LENGTH.is_dimensionless());
+    /// ```
+    ///
+    /// # See also
+    /// [`Self::quotient`] forms a ratio's dimension; [`Self::power`] scales exponents.
     #[must_use]
     pub fn is_dimensionless(self) -> bool {
         self.exponents.iter().all(|&e| e == 0)
@@ -102,27 +133,72 @@ impl Dimension {
 
     /// The dimension of the product of two quantities (the exponents add).
     ///
-    /// # Errors
+    /// # Usage
+    /// Combine two dimensions by adding corresponding integer exponents.
+    /// Both operands accept the full `i32` range; they encode powers, not unit scales.
+    /// Use [`Self::quotient`] for division; multiplying dimensions does not multiply
+    /// measured values or convert their units.
     ///
-    /// [`Error::NoValue`] when an exponent leaves `i32`.
+    /// # Errors
+    /// [`Error::NoValue`] when a pairwise sum is outside `i32` range.
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_dimensional::Dimension;
+    /// assert_eq!(Dimension::SPEED.product(Dimension::TIME)?, Dimension::LENGTH);
+    /// # Ok::<(), ricemath_dimensional::Error>(())
+    /// ```
+    ///
+    /// # See also
+    /// [`Self::quotient`] subtracts exponents; [`Self::power`] repeats a product.
     pub fn product(self, other: Self) -> Result<Self, Error> {
         self.zip_with(other, i32::checked_add)
     }
 
     /// The dimension of the quotient `self / other` (the exponents subtract).
     ///
-    /// # Errors
+    /// # Usage
+    /// Divide dimensions by subtracting the exponents of `other` from `self`.
+    /// Both operands accept the full `i32` range; exponents have no measurement units.
+    /// Order matters: reversing operands gives the inverse dimension.
+    /// Use [`Self::product`] for multiplication; no numerical values are divided.
     ///
-    /// [`Error::NoValue`] when an exponent leaves `i32`.
+    /// # Errors
+    /// [`Error::NoValue`] when a pairwise difference is outside `i32` range.
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_dimensional::Dimension;
+    /// assert_eq!(Dimension::LENGTH.quotient(Dimension::TIME)?, Dimension::SPEED);
+    /// # Ok::<(), ricemath_dimensional::Error>(())
+    /// ```
+    ///
+    /// # See also
+    /// [`Self::product`] adds exponents; [`Self::is_dimensionless`] checks a resulting ratio.
     pub fn quotient(self, other: Self) -> Result<Self, Error> {
         self.zip_with(other, i32::checked_sub)
     }
 
     /// The dimension of the power `self^k` (the exponents times `k`).
     ///
-    /// # Errors
+    /// # Usage
+    /// Raise a dimension to an integer power; all exponents and `k` accept `i32` values.
+    /// Exponents and `k` are dimensionless integers, not measured quantities.
+    /// Negative `k` gives an inverse power; zero gives the dimensionless result.
+    /// Fractional powers are not supported; use [`Self::product`] for two different dimensions.
     ///
-    /// [`Error::NoValue`] when an exponent leaves `i32`.
+    /// # Errors
+    /// [`Error::NoValue`] when an exponent multiplied by `k` is outside `i32` range.
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_dimensional::Dimension;
+    /// assert_eq!(Dimension::LENGTH.power(3)?, Dimension::VOLUME);
+    /// # Ok::<(), ricemath_dimensional::Error>(())
+    /// ```
+    ///
+    /// # See also
+    /// [`Self::product`] combines two dimensions; [`Self::quotient`] divides them.
     pub fn power(self, k: i32) -> Result<Self, Error> {
         self.zip_with(Self::DIMENSIONLESS, |a, _| a.checked_mul(k))
     }
