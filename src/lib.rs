@@ -11,11 +11,6 @@
 //! definition and the dimensions of the factors of each named number. Every float function is
 //! generic over the sealed trait [`Float`] and returns a value or an [`Error`].
 //!
-//! This crate is at its start: `PLAN.md` in the repository lists the rows that build it.
-//! Today the modules [`matrix`] and [`flow`] are written. Each other function module holds the
-//! description of the functions that a row writes; functions are called by their module path,
-//! for example `ricemath_dimensional::flow::reynolds`.
-//!
 //! Every analysis function and the catalog types are available at the crate root:
 //!
 //! ```
@@ -80,10 +75,17 @@ pub use float::Float;
 pub use matrix::{Echelon, MAX_EXPONENT, MAX_VARIABLES};
 pub use rational::Rational;
 
-// Root-level re-exports of the functions. A function row adds nothing here: the report row of
-// release 0.1 adds the re-exports of the functions that the other rows wrote.
+// Root-level functions and catalog types.
+pub use catalog::{Factor, Number, catalog, find};
+pub use convection::{eckert, grashof, rayleigh, richardson};
 pub use flow::{euler, froude, mach, reynolds, reynolds_kinematic};
+pub use forces::{bond, capillary, knudsen, strouhal, weber};
+pub use heat::{biot, fourier, nusselt, peclet, prandtl, stanton};
+pub use mass::{lewis, mass_peclet, schmidt, sherwood};
 pub use matrix::{product_dimension, rank};
+pub use notation::{format_dimension, parse_dimension};
+pub use nullspace::nullspace_basis;
+pub use pi::{default_repeating, pi_groups};
 
 /// The crate version, from `Cargo.toml`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
