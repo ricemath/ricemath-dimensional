@@ -6,3 +6,4 @@ Run focused tests first, then the complete gate including strict rustdoc link ch
 The gate already runs strict rustdoc. The graph index is empty, so direct reads are required. Public const methods need sections too.
 Added Rust regression tests first; checking the expected failures before implementing the checker.
 Checker tests now pass except the crate audit, which correctly finds seven undocumented const methods. Added their sections and executable examples.
+Focused Rust tests pass in 0.19 seconds; Ruff needs no baseline changes. Full gate is running with the new check.
