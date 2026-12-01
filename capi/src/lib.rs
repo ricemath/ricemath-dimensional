@@ -290,7 +290,10 @@ mod tests {
                 let (mut y64, mut y32) = (f64::from(UNSET), UNSET);
                 assert_eq!((row.c64)(&wide(args), &raw mut y64), RM_DIMENSIONAL_OK);
                 assert_eq!((row.c32)(args, &raw mut y32), RM_DIMENSIONAL_OK);
-                assert_eq!(Ok(y64.to_bits()), (row.core64)(&wide(args)).map(f64::to_bits));
+                assert_eq!(
+                    Ok(y64.to_bits()),
+                    (row.core64)(&wide(args)).map(f64::to_bits)
+                );
                 assert_eq!(Ok(y32.to_bits()), (row.core32)(args).map(f32::to_bits));
             }
         }
@@ -336,17 +339,26 @@ mod tests {
     fn zero_difference_overflow_and_null() {
         let mut y = f64::from(UNSET);
         let mut z = UNSET;
-        // SAFETY: each pointer is null or points to a live local.
-        unsafe {
-            assert_eq!(rm_dimensional_eckert(1.0, 1.0, 0.0, &raw mut y), 769);
-            assert_eq!(rm_dimensional_eckert_f32(1.0, 1.0, 0.0, &raw mut z), 769);
-            assert_eq!(rm_dimensional_reynolds(1e300, 1e300, 1.0, 1e-300, &raw mut y), 2);
-            assert_eq!(rm_dimensional_reynolds_f32(1e30, 1e30, 1.0, 1e-30, &raw mut z), 2);
-            let null = core::ptr::null_mut();
-            assert_eq!(rm_dimensional_reynolds(1.0, 1.0, 1.0, 1.0, null), 1283);
-            // The null check comes before the checks of the core.
-            assert_eq!(rm_dimensional_reynolds(f64::NAN, 1.0, 1.0, 1.0, null), 1283);
-        }
+        let null = core::ptr::null_mut();
+        // SAFETY: the pointer is to a live local.
+        let code = unsafe { rm_dimensional_eckert(1.0, 1.0, 0.0, &raw mut y) };
+        assert_eq!(code, 769);
+        // SAFETY: the pointer is to a live local.
+        let code = unsafe { rm_dimensional_eckert_f32(1.0, 1.0, 0.0, &raw mut z) };
+        assert_eq!(code, 769);
+        // SAFETY: the pointer is to a live local.
+        let code = unsafe { rm_dimensional_reynolds(1e300, 1e300, 1.0, 1e-300, &raw mut y) };
+        assert_eq!(code, 2);
+        // SAFETY: the pointer is to a live local.
+        let code = unsafe { rm_dimensional_reynolds_f32(1e30, 1e30, 1.0, 1e-30, &raw mut z) };
+        assert_eq!(code, 2);
+        // SAFETY: a null pointer is permitted.
+        let code = unsafe { rm_dimensional_reynolds(1.0, 1.0, 1.0, 1.0, null) };
+        assert_eq!(code, 1283);
+        // The null check comes before the checks of the core.
+        // SAFETY: a null pointer is permitted.
+        let code = unsafe { rm_dimensional_reynolds(f64::NAN, 1.0, 1.0, 1.0, null) };
+        assert_eq!(code, 1283);
         assert_eq!(y.to_bits(), f64::from(UNSET).to_bits());
         assert_eq!(z.to_bits(), UNSET.to_bits());
     }
