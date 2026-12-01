@@ -138,14 +138,13 @@ fn metadata_meets_search_limits() {
 }
 
 #[test]
-fn first_four_readme_guides_match_executable_tests() {
-    // Given the first four README tasks, when read, then each guide has a tested Rust example.
+fn all_readme_guides_match_executable_tests() {
+    // Given README tasks, when read, then every guide has a matching executable example.
     let source = include_str!("doc_examples.rs");
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     for link in include_str!("../README.md")
         .lines()
         .filter(|line| line.starts_with("- [") && line.contains("docs/guide/"))
-        .take(4)
     {
         let path = link
             .split("](")
@@ -265,4 +264,35 @@ fn reynolds_mach_and_flow_numbers_block_1() -> Result<(), ricemath_dimensional::
         mach(speed, sound_speed)?
     );
     Ok(())
+}
+
+#[test]
+fn guide_index_covers_readme_tasks_and_local_links_resolve() {
+    // Given README tasks, when indexed, then all pages and local link targets exist.
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let index = std::fs::read_to_string(root.join("docs/guide/index.md"))
+        .expect("guide index must exist");
+    assert!(index.contains("## Which function do I need?"));
+    let readme = include_str!("../README.md");
+    for link in readme.split("](docs/guide/").skip(1) {
+        let page = link.split(')').next().unwrap_or_default();
+        assert!(index.contains(page), "index missing {page}");
+    }
+    let mut pages = vec![root.join("README.md")];
+    for entry in std::fs::read_dir(root.join("docs/guide")).expect("guide directory") {
+        let path = entry.expect("guide entry").path();
+        if path.extension().is_some_and(|extension| extension == "md") {
+            pages.push(path);
+        }
+    }
+    for path in pages {
+        let text = std::fs::read_to_string(&path).expect("Markdown page");
+        let parent = path.parent().expect("page directory");
+        for link in text.split("](").skip(1) {
+            let target = link.split(')').next().unwrap_or_default();
+            assert!(!target.contains("://"), "external link: {target}");
+            let file = target.split('#').next().unwrap_or_default();
+            assert!(parent.join(file).exists(), "{}: {target}", path.display());
+        }
+    }
 }
