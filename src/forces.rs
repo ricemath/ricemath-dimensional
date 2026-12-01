@@ -53,20 +53,31 @@ use crate::scaled::ratio;
 
 /// The Strouhal number `Sr = f l / v`.
 ///
-/// Frequency `f` is finite and nonnegative; length `l` and speed `v` are finite and positive.
+/// # Usage
+///
+/// Compare an oscillation frequency with the flow transit rate; use [`crate::weber`]
+/// for inertia versus surface tension instead. In SI, `f` is in Hz, `l` in m, `v` in m/s.
+/// All inputs must be finite: `f >= 0`, `l > 0`, `v > 0`.
+/// Use frequency in cycles per second, not angular frequency; zero speed is invalid.
+/// Use one coherent unit system; choose `f64` if inputs or results exceed finite `f32` range.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] names the first nonfinite argument or the first with
+/// `f < 0`, `l <= 0`, or `v <= 0`. [`Error::NoValue`] means the result overflows the chosen float type.
 ///
 /// # Examples
 ///
 /// ```
-/// // Test numbers in a coherent system of units.
-/// let value = ricemath_dimensional::forces::strouhal(3.0_f64, 2.0, 4.0).unwrap();
+/// use ricemath_dimensional::strouhal;
+/// // Illustrative SI test numbers, not material property data.
+/// let value = strouhal(3.0_f64, 2.0, 4.0).unwrap();
 /// assert_eq!(value.to_bits(), 1.5_f64.to_bits());
 /// ```
 ///
-/// # Errors
+/// # See also
 ///
-/// [`Error::InvalidInput`] names the first argument that breaks its rule;
-/// [`Error::NoValue`] when the result is not finite in the type.
+/// [`crate::weber`] compares inertia with surface tension; [`crate::reynolds`] with viscosity.
 pub fn strouhal<T: Float>(f: T, l: T, v: T) -> Result<T, Error> {
     let f = check("f", f, Rule::NonNegative)?;
     let l = check("l", l, Rule::Positive)?;
@@ -76,12 +87,31 @@ pub fn strouhal<T: Float>(f: T, l: T, v: T) -> Result<T, Error> {
 
 /// The Knudsen number `Kn = lambda / l`.
 ///
-/// Mean free path `lambda` and length `l` are finite and positive.
+/// # Usage
+///
+/// Compare a molecular mean free path with a characteristic length; use [`crate::reynolds`]
+/// for inertia versus viscosity instead. In SI, `lambda` and `l` are in m.
+/// Both inputs must be finite and strictly positive.
+/// Do not mix length units or pass zero mean free path.
+/// Use one coherent unit system; choose `f64` if inputs or results exceed finite `f32` range.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] names the first argument that breaks its rule;
-/// [`Error::NoValue`] when the result is not finite in the type.
+/// [`Error::InvalidInput`] names the first nonfinite argument or the first with
+/// `lambda <= 0` or `l <= 0`. [`Error::NoValue`] means the result overflows the chosen float type.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_dimensional::knudsen;
+/// // Illustrative SI test numbers, not material property data.
+/// let value = knudsen(2.0_f64, 4.0).unwrap();
+/// assert_eq!(value.to_bits(), 0.5_f64.to_bits());
+/// ```
+///
+/// # See also
+///
+/// [`crate::reynolds`] compares inertial and viscous effects.
 pub fn knudsen<T: Float>(lambda: T, l: T) -> Result<T, Error> {
     let lambda = check("lambda", lambda, Rule::Positive)?;
     let l = check("l", l, Rule::Positive)?;
@@ -90,13 +120,31 @@ pub fn knudsen<T: Float>(lambda: T, l: T) -> Result<T, Error> {
 
 /// The Weber number `We = rho v^2 l / sigma`.
 ///
-/// Density `rho`, length `l` and surface tension `sigma` are finite and positive; speed `v`
-/// is finite and nonnegative.
+/// # Usage
+///
+/// Compare inertia with surface tension; use [`capillary`] for viscous effects instead.
+/// In SI, `rho` is in kg/m³, `v` in m/s, `l` in m, and `sigma` in N/m.
+/// All inputs must be finite: `rho > 0`, `v >= 0`, `l > 0`, `sigma > 0`.
+/// Pass speed, not speed squared; zero speed gives zero but zero surface tension is invalid.
+/// Use one coherent unit system; choose `f64` if inputs or results exceed finite `f32` range.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] names the first argument that breaks its rule;
-/// [`Error::NoValue`] when the result is not finite in the type.
+/// [`Error::InvalidInput`] names the first nonfinite argument or the first with
+/// `rho <= 0`, `v < 0`, `l <= 0`, or `sigma <= 0`. [`Error::NoValue`] means the result overflows the chosen float type.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_dimensional::weber;
+/// // Illustrative SI test numbers, not material property data.
+/// let value = weber(3.0_f64, 2.0, 4.0, 2.0).unwrap();
+/// assert_eq!(value.to_bits(), 24.0_f64.to_bits());
+/// ```
+///
+/// # See also
+///
+/// [`capillary`] uses viscosity; [`bond`] uses gravity rather than inertia.
 pub fn weber<T: Float>(rho: T, v: T, l: T, sigma: T) -> Result<T, Error> {
     let rho = check("rho", rho, Rule::Positive)?;
     let v = check("v", v, Rule::NonNegative)?;
@@ -107,13 +155,31 @@ pub fn weber<T: Float>(rho: T, v: T, l: T, sigma: T) -> Result<T, Error> {
 
 /// The capillary number `Ca = mu v / sigma`.
 ///
-/// Viscosity `mu` and surface tension `sigma` are finite and positive; speed `v` is finite
-/// and nonnegative.
+/// # Usage
+///
+/// Compare viscous effects with surface tension; use [`weber`] for inertia instead.
+/// In SI, dynamic viscosity `mu` is in Pa·s, `v` in m/s, and `sigma` in N/m.
+/// All inputs must be finite: `mu > 0`, `v >= 0`, `sigma > 0`.
+/// Do not substitute kinematic viscosity for `mu`; zero speed gives zero.
+/// Use one coherent unit system; choose `f64` if inputs or results exceed finite `f32` range.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] names the first argument that breaks its rule;
-/// [`Error::NoValue`] when the result is not finite in the type.
+/// [`Error::InvalidInput`] names the first nonfinite argument or the first with
+/// `mu <= 0`, `v < 0`, or `sigma <= 0`. [`Error::NoValue`] means the result overflows the chosen float type.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_dimensional::capillary;
+/// // Illustrative SI test numbers, not material property data.
+/// let value = capillary(3.0_f64, 2.0, 4.0).unwrap();
+/// assert_eq!(value.to_bits(), 1.5_f64.to_bits());
+/// ```
+///
+/// # See also
+///
+/// [`weber`] uses inertia; [`bond`] uses gravity rather than viscosity.
 pub fn capillary<T: Float>(mu: T, v: T, sigma: T) -> Result<T, Error> {
     let mu = check("mu", mu, Rule::Positive)?;
     let v = check("v", v, Rule::NonNegative)?;
@@ -123,13 +189,31 @@ pub fn capillary<T: Float>(mu: T, v: T, sigma: T) -> Result<T, Error> {
 
 /// The Bond number `Bo = drho g l^2 / sigma`.
 ///
-/// Density difference `drho` is finite with any sign; gravity `g`, length `l` and surface
-/// tension `sigma` are finite and positive.
+/// # Usage
+///
+/// Compare gravity with surface tension; use [`weber`] for flow inertia instead.
+/// In SI, `drho` is in kg/m³, `g` in m/s², `l` in m, and `sigma` in N/m.
+/// All inputs must be finite: `drho` has any sign, `g > 0`, `l > 0`, `sigma > 0`.
+/// Pass the density difference, not one density; its sign is preserved and zero gives zero.
+/// Use one coherent unit system; choose `f64` if inputs or results exceed finite `f32` range.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] names the first argument that breaks its rule;
-/// [`Error::NoValue`] when the result is not finite in the type.
+/// [`Error::InvalidInput`] names the first nonfinite argument or the first with
+/// `g <= 0`, `l <= 0`, or `sigma <= 0`. [`Error::NoValue`] means the result overflows the chosen float type.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_dimensional::bond;
+/// // Illustrative SI test numbers, not material property data.
+/// let value = bond(3.0_f64, 2.0, 4.0, 2.0).unwrap();
+/// assert_eq!(value.to_bits(), 48.0_f64.to_bits());
+/// ```
+///
+/// # See also
+///
+/// [`weber`] compares inertia with surface tension; [`capillary`] compares viscosity.
 pub fn bond<T: Float>(drho: T, g: T, l: T, sigma: T) -> Result<T, Error> {
     let drho = check("drho", drho, Rule::Finite)?;
     let g = check("g", g, Rule::Positive)?;

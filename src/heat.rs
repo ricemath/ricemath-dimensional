@@ -57,18 +57,31 @@ use crate::scaled::ratio;
 
 /// The Prandtl number `Pr = cp mu / k`, computed by the scaled method.
 ///
-/// `cp`, `mu`, `k` must be finite and positive.
+/// # Usage
+///
+/// Compare momentum diffusivity with thermal diffusivity; use [`crate::schmidt`]
+/// for mass diffusion instead. In SI, `cp` is in J/(kg·K), `mu` in Pa·s, `k` in W/(m·K).
+/// All inputs must be finite and strictly positive.
+/// Use dynamic viscosity, not kinematic viscosity; zero conductivity is invalid.
+/// Use one coherent unit system; choose `f64` if inputs or results exceed finite `f32` range.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] names the first nonfinite argument or the first with
+/// `cp <= 0`, `mu <= 0`, or `k <= 0`. [`Error::NoValue`] means the result overflows the chosen float type.
 ///
 /// # Examples
 ///
 /// ```
-/// let value = ricemath_dimensional::heat::prandtl(2.0_f64, 3.0, 4.0).unwrap();
+/// use ricemath_dimensional::prandtl;
+/// // Illustrative SI test numbers, not material property data.
+/// let value = prandtl(2.0_f64, 3.0, 4.0).unwrap();
 /// assert_eq!(value.to_bits(), 1.5_f64.to_bits());
 /// ```
 ///
-/// # Errors
+/// # See also
 ///
-/// [`Error::InvalidInput`] names the first invalid argument; [`Error::NoValue`] means overflow.
+/// [`crate::schmidt`] uses mass diffusivity; [`peclet`] includes flow speed and length.
 pub fn prandtl<T: Float>(cp: T, mu: T, k: T) -> Result<T, Error> {
     let cp = check("cp", cp, Rule::Positive)?;
     let mu = check("mu", mu, Rule::Positive)?;
@@ -78,12 +91,31 @@ pub fn prandtl<T: Float>(cp: T, mu: T, k: T) -> Result<T, Error> {
 
 /// The Nusselt number `Nu = h l / k`, computed by the scaled method.
 ///
-/// `h` must be finite and nonnegative.
-/// `l`, `k` must be finite and positive.
+/// # Usage
+///
+/// Compare convective heat transfer with conduction in a fluid; use [`biot`]
+/// for conduction in a solid instead. In SI, `h` is in W/(m²·K), `l` in m, `k` in W/(m·K).
+/// All inputs must be finite: `h >= 0`, `l > 0`, `k > 0`.
+/// Use the fluid conductivity, not the solid conductivity; zero `h` gives zero.
+/// Use one coherent unit system; choose `f64` if inputs or results exceed finite `f32` range.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] names the first invalid argument; [`Error::NoValue`] means overflow.
+/// [`Error::InvalidInput`] names the first nonfinite argument or the first with
+/// `h < 0`, `l <= 0`, or `k <= 0`. [`Error::NoValue`] means the result overflows the chosen float type.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_dimensional::nusselt;
+/// // Illustrative SI test numbers, not material property data.
+/// let value = nusselt(3.0_f64, 2.0, 4.0).unwrap();
+/// assert_eq!(value.to_bits(), 1.5_f64.to_bits());
+/// ```
+///
+/// # See also
+///
+/// [`biot`] uses solid conductivity; [`stanton`] normalizes by heat capacity flow.
 pub fn nusselt<T: Float>(h: T, l: T, k: T) -> Result<T, Error> {
     let h = check("h", h, Rule::NonNegative)?;
     let l = check("l", l, Rule::Positive)?;
@@ -93,12 +125,31 @@ pub fn nusselt<T: Float>(h: T, l: T, k: T) -> Result<T, Error> {
 
 /// The Biot number `Bi = h l / k`, computed by the scaled method.
 ///
-/// `h` must be finite and nonnegative.
-/// `l`, `k` must be finite and positive.
+/// # Usage
+///
+/// Compare surface heat transfer with conduction inside a solid; use [`nusselt`]
+/// for fluid conduction instead. In SI, `h` is in W/(m²·K), `l` in m, `k` in W/(m·K).
+/// All inputs must be finite: `h >= 0`, `l > 0`, `k > 0`.
+/// Use the solid conductivity, not the fluid conductivity; zero length is invalid.
+/// Use one coherent unit system; choose `f64` if inputs or results exceed finite `f32` range.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] names the first invalid argument; [`Error::NoValue`] means overflow.
+/// [`Error::InvalidInput`] names the first nonfinite argument or the first with
+/// `h < 0`, `l <= 0`, or `k <= 0`. [`Error::NoValue`] means the result overflows the chosen float type.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_dimensional::biot;
+/// // Illustrative SI test numbers, not material property data.
+/// let value = biot(3.0_f64, 2.0, 4.0).unwrap();
+/// assert_eq!(value.to_bits(), 1.5_f64.to_bits());
+/// ```
+///
+/// # See also
+///
+/// [`nusselt`] uses fluid conductivity; [`fourier`] measures diffusion over time.
 pub fn biot<T: Float>(h: T, l: T, k: T) -> Result<T, Error> {
     let h = check("h", h, Rule::NonNegative)?;
     let l = check("l", l, Rule::Positive)?;
@@ -108,12 +159,31 @@ pub fn biot<T: Float>(h: T, l: T, k: T) -> Result<T, Error> {
 
 /// The Peclet number `Pe = v l / alpha`, computed by the scaled method.
 ///
-/// `v` must be finite and nonnegative.
-/// `l`, `alpha` must be finite and positive.
+/// # Usage
+///
+/// Compare heat advection with thermal diffusion; use [`crate::mass_peclet`]
+/// for mass transport instead. In SI, `v` is in m/s, `l` in m, `alpha` in m²/s.
+/// All inputs must be finite: `v >= 0`, `l > 0`, `alpha > 0`.
+/// Use thermal diffusivity, not conductivity; zero speed gives zero.
+/// Use one coherent unit system; choose `f64` if inputs or results exceed finite `f32` range.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] names the first invalid argument; [`Error::NoValue`] means overflow.
+/// [`Error::InvalidInput`] names the first nonfinite argument or the first with
+/// `v < 0`, `l <= 0`, or `alpha <= 0`. [`Error::NoValue`] means the result overflows the chosen float type.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_dimensional::peclet;
+/// // Illustrative SI test numbers, not material property data.
+/// let value = peclet(3.0_f64, 2.0, 4.0).unwrap();
+/// assert_eq!(value.to_bits(), 1.5_f64.to_bits());
+/// ```
+///
+/// # See also
+///
+/// [`crate::mass_peclet`] uses mass diffusivity; [`fourier`] uses elapsed time instead of speed.
 pub fn peclet<T: Float>(v: T, l: T, alpha: T) -> Result<T, Error> {
     let v = check("v", v, Rule::NonNegative)?;
     let l = check("l", l, Rule::Positive)?;
@@ -123,12 +193,31 @@ pub fn peclet<T: Float>(v: T, l: T, alpha: T) -> Result<T, Error> {
 
 /// The Stanton number `St = h / (rho v cp)`, computed by the scaled method.
 ///
-/// `h` must be finite and nonnegative.
-/// `rho`, `v`, `cp` must be finite and positive.
+/// # Usage
+///
+/// Normalize heat transfer by heat capacity flow; use [`nusselt`] for conduction scaling.
+/// In SI, `h` is in W/(m²·K), `rho` in kg/m³, `v` in m/s, and `cp` in J/(kg·K).
+/// All inputs must be finite: `h >= 0`, `rho > 0`, `v > 0`, `cp > 0`.
+/// Use mass-specific heat, not volumetric heat capacity; zero speed is invalid.
+/// Use one coherent unit system; choose `f64` if inputs or results exceed finite `f32` range.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] names the first invalid argument; [`Error::NoValue`] means overflow.
+/// [`Error::InvalidInput`] names the first nonfinite argument or the first with
+/// `h < 0`, `rho <= 0`, `v <= 0`, or `cp <= 0`. [`Error::NoValue`] means the result overflows the chosen float type.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_dimensional::stanton;
+/// // Illustrative SI test numbers, not material property data.
+/// let value = stanton(3.0_f64, 2.0, 1.0, 4.0).unwrap();
+/// assert_eq!(value.to_bits(), 0.375_f64.to_bits());
+/// ```
+///
+/// # See also
+///
+/// [`nusselt`] scales with conductivity; [`peclet`] compares advection with diffusion.
 pub fn stanton<T: Float>(h: T, rho: T, v: T, cp: T) -> Result<T, Error> {
     let h = check("h", h, Rule::NonNegative)?;
     let rho = check("rho", rho, Rule::Positive)?;
@@ -139,12 +228,31 @@ pub fn stanton<T: Float>(h: T, rho: T, v: T, cp: T) -> Result<T, Error> {
 
 /// The Fourier number `Fo = alpha t / l^2`, computed by the scaled method.
 ///
-/// `alpha`, `l` must be finite and positive.
-/// `t` must be finite and nonnegative.
+/// # Usage
+///
+/// Measure thermal diffusion over an elapsed time; use [`peclet`] for flow advection.
+/// In SI, `alpha` is in m²/s, `t` in s, and `l` in m.
+/// All inputs must be finite: `alpha > 0`, `t >= 0`, `l > 0`.
+/// Use thermal diffusivity, not conductivity; pass length, not its square. Zero time gives zero.
+/// Use one coherent unit system; choose `f64` if inputs or results exceed finite `f32` range.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] names the first invalid argument; [`Error::NoValue`] means overflow.
+/// [`Error::InvalidInput`] names the first nonfinite argument or the first with
+/// `alpha <= 0`, `t < 0`, or `l <= 0`. [`Error::NoValue`] means the result overflows the chosen float type.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_dimensional::fourier;
+/// // Illustrative SI test numbers, not material property data.
+/// let value = fourier(2.0_f64, 3.0, 4.0).unwrap();
+/// assert_eq!(value.to_bits(), 0.375_f64.to_bits());
+/// ```
+///
+/// # See also
+///
+/// [`peclet`] uses speed instead of time; [`biot`] compares surface transfer with solid conduction.
 pub fn fourier<T: Float>(alpha: T, t: T, l: T) -> Result<T, Error> {
     let alpha = check("alpha", alpha, Rule::Positive)?;
     let t = check("t", t, Rule::NonNegative)?;

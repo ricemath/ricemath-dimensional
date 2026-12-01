@@ -32,10 +32,31 @@ use crate::scaled::ratio;
 
 /// The Schmidt number `Sc = nu / d`: kinematic viscosity `nu` (P), mass diffusivity `d` (P).
 ///
+/// # Usage
+///
+/// Compare momentum diffusion with mass diffusion; use [`lewis`] for thermal diffusion.
+/// In SI, kinematic viscosity `nu` and mass diffusivity `d` are both in m²/s.
+/// Both inputs must be finite and strictly positive.
+/// Do not pass dynamic viscosity as `nu` or zero diffusivity.
+/// Use one coherent unit system; choose `f64` if inputs or results exceed finite `f32` range.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] with the name of the first argument that breaks its rule;
-/// [`Error::NoValue`] when the value is not finite in the type.
+/// [`Error::InvalidInput`] names the first nonfinite argument or the first with
+/// `nu <= 0` or `d <= 0`. [`Error::NoValue`] means the result overflows the chosen float type.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_dimensional::schmidt;
+/// // Illustrative SI test numbers, not material property data.
+/// let value = schmidt(2.0_f64, 4.0).unwrap();
+/// assert_eq!(value.to_bits(), 0.5_f64.to_bits());
+/// ```
+///
+/// # See also
+///
+/// [`lewis`] uses thermal diffusivity; [`crate::prandtl`] compares momentum and heat diffusion.
 pub fn schmidt<T: Float>(nu: T, d: T) -> Result<T, Error> {
     let nu = check("nu", nu, Rule::Positive)?;
     let d = check("d", d, Rule::Positive)?;
@@ -45,10 +66,31 @@ pub fn schmidt<T: Float>(nu: T, d: T) -> Result<T, Error> {
 /// The Sherwood number `Sh = hm l / d`: mass transfer coefficient `hm` (N), length `l` (P),
 /// mass diffusivity `d` (P).
 ///
+/// # Usage
+///
+/// Compare boundary mass transfer with diffusion; use [`mass_peclet`] for bulk advection.
+/// In SI, mass transfer coefficient `hm` is in m/s, `l` in m, and `d` in m²/s.
+/// All inputs must be finite: `hm >= 0`, `l > 0`, `d > 0`.
+/// Use a transfer coefficient in speed units, not a mass flux; zero `hm` gives zero.
+/// Use one coherent unit system; choose `f64` if inputs or results exceed finite `f32` range.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] with the name of the first argument that breaks its rule;
-/// [`Error::NoValue`] when the value is not finite in the type.
+/// [`Error::InvalidInput`] names the first nonfinite argument or the first with
+/// `hm < 0`, `l <= 0`, or `d <= 0`. [`Error::NoValue`] means the result overflows the chosen float type.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_dimensional::sherwood;
+/// // Illustrative SI test numbers, not material property data.
+/// let value = sherwood(3.0_f64, 2.0, 4.0).unwrap();
+/// assert_eq!(value.to_bits(), 1.5_f64.to_bits());
+/// ```
+///
+/// # See also
+///
+/// [`mass_peclet`] uses bulk speed; [`crate::nusselt`] is the heat transfer analogue.
 pub fn sherwood<T: Float>(hm: T, l: T, d: T) -> Result<T, Error> {
     let hm = check("hm", hm, Rule::NonNegative)?;
     let l = check("l", l, Rule::Positive)?;
@@ -58,10 +100,31 @@ pub fn sherwood<T: Float>(hm: T, l: T, d: T) -> Result<T, Error> {
 
 /// The Lewis number `Le = alpha / d`: thermal diffusivity `alpha` (P), mass diffusivity `d` (P).
 ///
+/// # Usage
+///
+/// Compare thermal diffusion with mass diffusion; use [`schmidt`] for momentum diffusion.
+/// In SI, thermal diffusivity `alpha` and mass diffusivity `d` are both in m²/s.
+/// Both inputs must be finite and strictly positive.
+/// Use thermal diffusivity, not conductivity; zero mass diffusivity is invalid.
+/// Use one coherent unit system; choose `f64` if inputs or results exceed finite `f32` range.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] with the name of the first argument that breaks its rule;
-/// [`Error::NoValue`] when the value is not finite in the type.
+/// [`Error::InvalidInput`] names the first nonfinite argument or the first with
+/// `alpha <= 0` or `d <= 0`. [`Error::NoValue`] means the result overflows the chosen float type.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_dimensional::lewis;
+/// // Illustrative SI test numbers, not material property data.
+/// let value = lewis(2.0_f64, 4.0).unwrap();
+/// assert_eq!(value.to_bits(), 0.5_f64.to_bits());
+/// ```
+///
+/// # See also
+///
+/// [`schmidt`] uses kinematic viscosity; [`crate::prandtl`] compares momentum and heat diffusion.
 pub fn lewis<T: Float>(alpha: T, d: T) -> Result<T, Error> {
     let alpha = check("alpha", alpha, Rule::Positive)?;
     let d = check("d", d, Rule::Positive)?;
@@ -71,10 +134,31 @@ pub fn lewis<T: Float>(alpha: T, d: T) -> Result<T, Error> {
 /// The mass transfer Peclet number `Pe_m = v l / d`: speed `v` (N), length `l` (P),
 /// mass diffusivity `d` (P).
 ///
+/// # Usage
+///
+/// Compare mass advection with diffusion; use [`crate::peclet`] for heat transport.
+/// In SI, `v` is in m/s, `l` in m, and mass diffusivity `d` in m²/s.
+/// All inputs must be finite: `v >= 0`, `l > 0`, `d > 0`.
+/// Do not substitute thermal diffusivity for `d`; zero speed gives zero.
+/// Use one coherent unit system; choose `f64` if inputs or results exceed finite `f32` range.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] with the name of the first argument that breaks its rule;
-/// [`Error::NoValue`] when the value is not finite in the type.
+/// [`Error::InvalidInput`] names the first nonfinite argument or the first with
+/// `v < 0`, `l <= 0`, or `d <= 0`. [`Error::NoValue`] means the result overflows the chosen float type.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_dimensional::mass_peclet;
+/// // Illustrative SI test numbers, not material property data.
+/// let value = mass_peclet(3.0_f64, 2.0, 4.0).unwrap();
+/// assert_eq!(value.to_bits(), 1.5_f64.to_bits());
+/// ```
+///
+/// # See also
+///
+/// [`crate::peclet`] uses thermal diffusivity; [`sherwood`] uses a boundary transfer coefficient.
 pub fn mass_peclet<T: Float>(v: T, l: T, d: T) -> Result<T, Error> {
     let v = check("v", v, Rule::NonNegative)?;
     let l = check("l", l, Rule::Positive)?;
