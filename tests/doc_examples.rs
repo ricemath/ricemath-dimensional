@@ -136,3 +136,34 @@ fn metadata_meets_search_limits() {
         )
     );
 }
+
+#[test]
+fn first_four_readme_guides_match_executable_tests() {
+    // Given the first four README tasks, when read, then each guide has a tested Rust example.
+    let source = include_str!("doc_examples.rs");
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    for link in include_str!("../README.md")
+        .lines()
+        .filter(|line| line.starts_with("- [") && line.contains("docs/guide/"))
+        .take(4)
+    {
+        let path = link.split("](").nth(1).unwrap_or_default().trim_end_matches(").");
+        let guide = std::fs::read_to_string(root.join(path)).expect("README guide must exist");
+        assert!(guide.lines().count() <= 70, "{path}");
+        for section in ["## Compute", "## Inputs", "## Handle errors", "## Accuracy", "## Avoid pitfalls", "## Related"] {
+            assert!(guide.contains(section), "{path}: {section}");
+        }
+        let name = path.trim_start_matches("docs/guide/").trim_end_matches(".md").replace('-', "_");
+        let mut count = 0;
+        for (index, block) in guide.split("```rust\n").skip(1).enumerate() {
+            let body = block.split("```").next().unwrap_or_default();
+            let signature = format!("fn {name}_block_{}() -> Result<(), ricemath_dimensional::Error> {{\n", index + 1);
+            let test = source.split(&signature).nth(1).expect("guide block must have a test");
+            let normalized = test.split("\n}").next().unwrap_or_default().lines()
+                .map(|line| line.strip_prefix("    ").unwrap_or(line)).collect::<Vec<_>>().join("\n");
+            assert_eq!(body.trim_end(), normalized, "{path}");
+            count += 1;
+        }
+        assert!(count > 0, "{path}");
+    }
+}
