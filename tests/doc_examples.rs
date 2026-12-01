@@ -136,3 +136,133 @@ fn metadata_meets_search_limits() {
         )
     );
 }
+
+#[test]
+fn first_four_readme_guides_match_executable_tests() {
+    // Given the first four README tasks, when read, then each guide has a tested Rust example.
+    let source = include_str!("doc_examples.rs");
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    for link in include_str!("../README.md")
+        .lines()
+        .filter(|line| line.starts_with("- [") && line.contains("docs/guide/"))
+        .take(4)
+    {
+        let path = link
+            .split("](")
+            .nth(1)
+            .unwrap_or_default()
+            .trim_end_matches(").");
+        let guide = std::fs::read_to_string(root.join(path)).expect("README guide must exist");
+        assert!(guide.lines().count() <= 70, "{path}");
+        for section in [
+            "## Compute",
+            "## Inputs",
+            "## Handle errors",
+            "## Accuracy",
+            "## Avoid pitfalls",
+            "## Related",
+        ] {
+            assert!(guide.contains(section), "{path}: {section}");
+        }
+        let name = path
+            .trim_start_matches("docs/guide/")
+            .trim_end_matches(".md")
+            .replace('-', "_");
+        let mut count = 0;
+        for (index, block) in guide.split("```rust\n").skip(1).enumerate() {
+            let body = block.split("```").next().unwrap_or_default();
+            let signature = format!(
+                "fn {name}_block_{}() -> Result<(), ricemath_dimensional::Error> {{\n",
+                index + 1
+            );
+            let test = source
+                .split(&signature)
+                .nth(1)
+                .expect("guide block must have a test");
+            let normalized = test
+                .split("\n}")
+                .next()
+                .unwrap_or_default()
+                .lines()
+                .map(|line| line.strip_prefix("    ").unwrap_or(line))
+                .collect::<Vec<_>>()
+                .join("\n");
+            assert_eq!(body.trim_end(), normalized, "{path}");
+            count += 1;
+        }
+        assert!(count > 0, "{path}");
+    }
+}
+
+#[test]
+fn buckingham_pi_groups_block_1() -> Result<(), ricemath_dimensional::Error> {
+    use ricemath_dimensional::{Dimension, MAX_VARIABLES, Rational, default_repeating, pi_groups};
+    let vars = [Dimension::AREA, Dimension::LENGTH]; // m², m; dimensions only
+    let mut repeating = [0; MAX_VARIABLES];
+    let r = default_repeating(&vars, &mut repeating)?;
+    let mut groups = [[Rational::ZERO; MAX_VARIABLES]; MAX_VARIABLES];
+    let count = pi_groups(&vars, &repeating[..r], &mut groups)?;
+    assert_eq!(count, 1);
+    assert_eq!(groups[0][0], Rational::new(-1, 2)?);
+    assert_eq!(groups[0][1], Rational::ONE);
+    println!("Repeating indices: {:?}", &repeating[..r]);
+    println!(
+        "Group exponents (area, length): {:?}",
+        &groups[0][..vars.len()]
+    );
+    Ok(())
+}
+
+#[test]
+fn dimension_matrix_rank_and_nullspace_block_1() -> Result<(), ricemath_dimensional::Error> {
+    use ricemath_dimensional::{
+        Dimension, MAX_VARIABLES, nullspace_basis, product_dimension, rank,
+    };
+    let vars = [Dimension::AREA, Dimension::LENGTH]; // m², m; dimensions only
+    let r = rank(&vars)?;
+    let mut basis = [[0_i64; MAX_VARIABLES]; MAX_VARIABLES];
+    let count = nullspace_basis(&vars, &mut basis)?;
+    assert_eq!(r, 1);
+    assert_eq!(count, vars.len() - r);
+    assert_eq!(&basis[0][..vars.len()], &[-1, 2]);
+    let dimension = product_dimension(&vars, &basis[0][..vars.len()])?;
+    assert_eq!(dimension, Dimension::DIMENSIONLESS);
+    println!(
+        "Rank: {r}; groups: {count}; powers: {:?}",
+        &basis[0][..vars.len()]
+    );
+    Ok(())
+}
+
+#[test]
+fn format_and_parse_dimensions_block_1() -> Result<(), ricemath_dimensional::Error> {
+    use ricemath_dimensional::{Dimension, format_dimension, parse_dimension};
+    let pressure = parse_dimension("M * L^-1 * T^-2")?;
+    assert_eq!(pressure, Dimension::PRESSURE);
+    let mut buffer = [0_u8; 64]; // UTF-8 bytes, not characters
+    let text = format_dimension(pressure, &mut buffer)?;
+    assert_eq!(text, "M L^-1 T^-2");
+    println!("Pressure dimension: {text}");
+    assert_eq!(parse_dimension(text)?, pressure);
+    assert_eq!(parse_dimension("Theta")?, Dimension::TEMPERATURE);
+    assert_eq!(parse_dimension("1")?, Dimension::DIMENSIONLESS);
+    Ok(())
+}
+
+#[test]
+fn reynolds_mach_and_flow_numbers_block_1() -> Result<(), ricemath_dimensional::Error> {
+    use ricemath_dimensional::{mach, reynolds, reynolds_kinematic};
+    let density = 2.0_f64; // kg/m³
+    let speed = 3.0; // m/s
+    let length = 4.0; // m
+    let viscosity = 2.0; // Pa s
+    let sound_speed = 4.0; // m/s
+    let re = reynolds(density, speed, length, viscosity)?;
+    assert!((re - 12.0).abs() < 1e-12);
+    assert_eq!(reynolds_kinematic(speed, length, viscosity / density)?, re);
+    println!(
+        "Re = {re}; Ma = {} (both unit 1)",
+        mach(speed, sound_speed)?
+    );
+    Ok(())
+}
