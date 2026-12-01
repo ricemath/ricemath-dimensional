@@ -6,3 +6,4 @@ Write `tests/pi.rs` first (replay counts and route P), then the functions, then 
 
 Why: the stub names the signatures, input order, and Gauss-Jordan method; fixtures compare exact text, so the implementation must follow that method and not invent values.
 - 2026-12-01T09:15:29Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-3bc83f502afe4fd384c04141dd8ee5dc.md.
+- 2026-12-01T09:16:29Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-3bc83f502afe4fd384c04141dd8ee5dc.md.
