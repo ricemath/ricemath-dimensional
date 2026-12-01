@@ -40,12 +40,32 @@ impl Rational {
         Self { num: n, den: 1 }
     }
 
-    /// The reduced value of `num / den`.
+    /// /// The reduced value of `num / den`.
+    ///
+    /// # Usage
+    ///
+    /// /// Use it to build an exact fraction; for a whole number, [`Rational::from_int`] cannot fail.
+    /// /// The result is in lowest terms with a positive denominator, so `2/-4` is `-1/2`.
+    /// /// `den` must not be 0. Common mistake: passing a float; both arguments are `i64`.
     ///
     /// # Errors
     ///
-    /// [`Error::InvalidInput`] (`divisor`) when `den` is 0; [`Error::NoValue`] when the
-    /// reduced value does not fit (only `i64::MIN` over `-1` and the like).
+    /// /// [`Error::InvalidInput`] (`divisor`) when `den` is 0; [`Error::NoValue`] when the
+    /// /// reduced value does not fit (only `i64::MIN` over `-1` and the like).
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_dimensional::Rational;
+    /// let r = Rational::new(2, -4).unwrap();
+    /// assert_eq!((r.numer(), r.denom()), (-1, 2));
+    /// assert!(Rational::new(1, 0).is_err());
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// /// - [`Rational::from_int`]: a whole number, no error.
+    /// /// - [`Self::checked_div`]: divides two existing fractions.
     pub fn new(num: i64, den: i64) -> Result<Self, Error> {
         Self::reduce(i128::from(num), i128::from(den))
     }
@@ -91,52 +111,152 @@ impl Rational {
         self.den == 1
     }
 
-    /// `self + other`.
+    /// /// `self + other`.
+    ///
+    /// # Usage
+    ///
+    /// /// Use it for exact arithmetic on exponents where a float would round. The operation is exact
+    /// /// and the result is reduced. Both operands are always valid; only a result outside `i64`
+    /// /// fails. Common mistake: ignoring the `Result`; large numerators can overflow.
     ///
     /// # Errors
     ///
-    /// [`Error::NoValue`] when the reduced sum does not fit in `i64`.
+    /// /// [`Error::NoValue`] when the reduced sum does not fit in `i64`.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_dimensional::Rational;
+    /// let half = Rational::new(1, 2).unwrap();
+    /// let third = Rational::new(1, 3).unwrap();
+    /// assert_eq!(half.checked_add(third), Rational::new(5, 6));
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// /// - [`Self::checked_sub`]: the difference.
+    /// /// - [`Self::checked_neg`]: the sign change.
     pub fn checked_add(self, other: Self) -> Result<Self, Error> {
         let (a, b, c, d) = self.wide(other);
         Self::reduce(a * d + c * b, b * d)
     }
 
-    /// `self - other`.
+    /// /// `self - other`.
+    ///
+    /// # Usage
+    ///
+    /// /// Use it for exact arithmetic on exponents where a float would round. The operation is exact
+    /// /// and the result is reduced. Both operands are always valid; only a result outside `i64`
+    /// /// fails. Common mistake: ignoring the `Result`; large numerators can overflow.
     ///
     /// # Errors
     ///
-    /// [`Error::NoValue`] when the reduced difference does not fit in `i64`.
+    /// /// [`Error::NoValue`] when the reduced difference does not fit in `i64`.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_dimensional::Rational;
+    /// let half = Rational::new(1, 2).unwrap();
+    /// let third = Rational::new(1, 3).unwrap();
+    /// assert_eq!(half.checked_sub(third), Rational::new(1, 6));
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// /// - [`Self::checked_add`]: the sum.
+    /// /// - [`Self::checked_neg`]: the sign change.
     pub fn checked_sub(self, other: Self) -> Result<Self, Error> {
         let (a, b, c, d) = self.wide(other);
         Self::reduce(a * d - c * b, b * d)
     }
 
-    /// `self * other`.
+    /// /// `self * other`.
+    ///
+    /// # Usage
+    ///
+    /// /// Use it for exact arithmetic on exponents where a float would round. The operation is exact
+    /// /// and the result is reduced. Both operands are always valid; only a result outside `i64`
+    /// /// fails. Common mistake: ignoring the `Result`; large numerators can overflow.
     ///
     /// # Errors
     ///
-    /// [`Error::NoValue`] when the reduced product does not fit in `i64`.
+    /// /// [`Error::NoValue`] when the reduced product does not fit in `i64`.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_dimensional::Rational;
+    /// let half = Rational::new(1, 2).unwrap();
+    /// let two_thirds = Rational::new(2, 3).unwrap();
+    /// assert_eq!(half.checked_mul(two_thirds), Rational::new(1, 3));
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// /// - [`Self::checked_div`]: the quotient.
+    /// /// - [`Self::checked_neg`]: the sign change.
     pub fn checked_mul(self, other: Self) -> Result<Self, Error> {
         let (a, b, c, d) = self.wide(other);
         Self::reduce(a * c, b * d)
     }
 
-    /// `self / other`.
+    /// /// `self / other`.
+    ///
+    /// # Usage
+    ///
+    /// /// Use it for the exact quotient of two fractions. `other` must not be [`Rational::ZERO`].
+    /// /// The result is reduced with a positive denominator. Common mistake: dividing by a value
+    /// /// that came out as 0 from an earlier step; check with [`Rational::is_zero`].
     ///
     /// # Errors
     ///
-    /// [`Error::InvalidInput`] (`divisor`) when `other` is 0; [`Error::NoValue`] when the
-    /// reduced quotient does not fit in `i64`.
+    /// /// [`Error::InvalidInput`] (`divisor`) when `other` is 0; [`Error::NoValue`] when the
+    /// /// reduced quotient does not fit in `i64`.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_dimensional::Rational;
+    /// let half = Rational::new(1, 2).unwrap();
+    /// let quarter = Rational::new(1, 4).unwrap();
+    /// assert_eq!(half.checked_div(quarter), Ok(Rational::from_int(2)));
+    /// assert!(half.checked_div(Rational::ZERO).is_err());
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// /// - [`Self::checked_mul`]: the product.
+    /// /// - [`Rational::new`]: builds a fraction from two integers.
     pub fn checked_div(self, other: Self) -> Result<Self, Error> {
         let (a, b, c, d) = self.wide(other);
         Self::reduce(a * d, b * c)
     }
 
-    /// `-self`.
+    /// /// `-self`.
+    ///
+    /// # Usage
+    ///
+    /// /// Use it to flip the sign exactly. Only a numerator of `i64::MIN` fails. To subtract
+    /// /// two fractions, call [`Self::checked_sub`] instead. Common mistake: ignoring the `Result`.
     ///
     /// # Errors
     ///
-    /// [`Error::NoValue`] for the numerator `i64::MIN`.
+    /// /// [`Error::NoValue`] for the numerator `i64::MIN`.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_dimensional::Rational;
+    /// let half = Rational::new(1, 2).unwrap();
+    /// assert_eq!(half.checked_neg(), Rational::new(-1, 2));
+    /// assert!(Rational::from_int(i64::MIN).checked_neg().is_err());
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// /// - [`Self::checked_sub`]: subtracts one fraction from another.
+    /// /// - [`Self::checked_add`]: the sum.
     pub fn checked_neg(self) -> Result<Self, Error> {
         Self::reduce(-i128::from(self.num), i128::from(self.den))
     }

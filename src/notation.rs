@@ -47,15 +47,22 @@
 use crate::dimension::{BASE_SYMBOLS, Dimension};
 use crate::error::{Error, invalid, too_large};
 
-/// Formats `M^e0 L^e1 T^e2 I^e3 Θ^e4 N^e5 J^e6` in base order.
+/// /// Formats `M^e0 L^e1 T^e2 I^e3 Θ^e4 N^e5 J^e6` in base order.
+/// ///
+/// /// Zero exponents are omitted, exponent one is implicit, and the dimensionless
+/// /// dimension is `1`. Every `i32` exponent is valid. `buf` must fit the UTF-8 text.
 ///
-/// Zero exponents are omitted, exponent one is implicit, and the dimensionless
-/// dimension is `1`. Every `i32` exponent is valid. `buf` must fit the UTF-8 text.
+/// # Usage
+///
+/// /// Use it to show a [`Dimension`] as text without allocation. To read such text back, call
+/// /// [`parse_dimension`]. Size `buf` for the worst case: `Θ` takes two bytes, and each
+/// /// exponent takes up to 12 bytes with its sign and `^`; 7 symbols and 6 spaces need under 140.
+/// /// Common mistake: a short buffer. The output is a `&str` that borrows `buf`.
 ///
 /// # Errors
 ///
-/// Returns [`Error::InvalidInput`] named `buf` when the buffer is too short,
-/// or [`Error::NoValue`] if the written bytes cannot be interpreted as UTF-8.
+/// /// Returns [`Error::InvalidInput`] named `buf` when the buffer is too short,
+/// /// or [`Error::NoValue`] if the written bytes cannot be interpreted as UTF-8.
 ///
 /// # Examples
 ///
@@ -65,6 +72,10 @@ use crate::error::{Error, invalid, too_large};
 /// let mut buf = [0_u8; 32];
 /// assert_eq!(format_dimension(Dimension::AREA, &mut buf), Ok("L^2"));
 /// ```
+///
+/// # See also
+///
+/// /// - [`parse_dimension`]: the inverse; it reads this text back.
 pub fn format_dimension(d: Dimension, buf: &mut [u8]) -> Result<&str, Error> {
     let mut written = 0;
     for (symbol, exponent) in BASE_SYMBOLS.iter().zip(d.exponents) {
@@ -112,17 +123,38 @@ fn append(buf: &mut [u8], written: &mut usize, text: &[u8]) -> Result<(), Error>
     Ok(())
 }
 
-/// Parses a dimension by adding the integer exponents of each base symbol.
+/// /// Parses a dimension by adding the integer exponents of each base symbol.
+/// ///
+/// /// Accepts the module grammar: separators space, `*`, and `·`; symbols from
+/// /// [`BASE_SYMBOLS`] or `Theta`; optional `^` followed by a signed ASCII decimal
+/// /// `i32`. The token `1` must occur alone. Repeated symbols add with checked sums.
 ///
-/// Accepts the module grammar: separators space, `*`, and `·`; symbols from
-/// [`BASE_SYMBOLS`] or `Theta`; optional `^` followed by a signed ASCII decimal
-/// `i32`. The token `1` must occur alone. Repeated symbols add with checked sums.
+/// # Usage
+///
+/// /// Use it to read a dimension from user text or a config value. To write one, call
+/// /// [`format_dimension`]. Symbols are case-sensitive: `M L T I Θ N J` or `Theta`.
+/// /// Exponents are `i32` with an optional sign. Repeated symbols add: `L L` is `L^2`.
+/// /// Common mistakes: `/` for division (write `L^-1`), a lower-case symbol, and `1` mixed
+/// /// with other tokens.
 ///
 /// # Errors
 ///
-/// Returns [`Error::InvalidInput`] named `text` for an empty input or a token
-/// outside the grammar (including an exponent outside `i32`). Returns
-/// [`Error::NoValue`] if a sum of exponents leaves `i32`.
+/// /// Returns [`Error::InvalidInput`] named `text` for an empty input or a token
+/// /// outside the grammar (including an exponent outside `i32`). Returns
+/// /// [`Error::NoValue`] if a sum of exponents leaves `i32`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_dimensional::Dimension;
+/// use ricemath_dimensional::notation::parse_dimension;
+/// assert_eq!(parse_dimension("M L^-1 T^-2"), Ok(Dimension::PRESSURE));
+/// assert!(parse_dimension("L/T").is_err());
+/// ```
+///
+/// # See also
+///
+/// /// - [`format_dimension`]: the inverse; it writes this text.
 pub fn parse_dimension(text: &str) -> Result<Dimension, Error> {
     let mut tokens = text
         .split([' ', '*', '·'])
