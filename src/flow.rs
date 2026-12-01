@@ -24,17 +24,28 @@ use crate::scaled::{ratio, sqrt_ratio};
 /// The Reynolds number `Re = rho v l / mu`: density `rho` (P), speed `v` (N), length `l` (P),
 /// dynamic viscosity `mu` (P).
 ///
-/// ```
-/// use ricemath_dimensional::flow::reynolds;
-/// // Test numbers: water-like fluid in a 5 cm pipe.
-/// let re = reynolds(998.2_f64, 1.5, 0.05, 1.002e-3).unwrap();
-/// assert!((re - 74_715.568_862_275_45).abs() < 1e-9);
-/// ```
+/// # Usage
+/// Compare inertia with viscosity using dynamic viscosity; use [`reynolds_kinematic`]
+/// when kinematic viscosity is known. In coherent SI units, `rho` is kg/m³,
+/// `v` is m/s, `l` is m, and `mu` is Pa s. All inputs must be finite;
+/// `rho`, `l`, `mu` > 0 and `v` >= 0. Do not substitute kinematic viscosity.
+/// Choose `f64` if inputs or the result exceed finite `f32` range; the same rules
+/// apply to both types. No unit conversion is performed.
 ///
 /// # Errors
+/// [`Error::InvalidInput`] for any nonfinite input, or `rho`, `l`, or `mu` <= 0, or `v` < 0,
+/// naming the first invalid argument in signature order.
+/// [`Error::NoValue`] if the result overflows the chosen float type.
 ///
-/// [`Error::InvalidInput`] with the name of the first argument that breaks its rule;
-/// [`Error::NoValue`] when the value is not finite in the type.
+/// # Examples
+/// ```
+/// use ricemath_dimensional::reynolds;
+/// let value = reynolds(998.2_f64, 1.5, 0.05, 1.002e-3).unwrap(); // Test numbers in SI units.
+/// assert!((value - (74_715.568_862_275_45)).abs() <= 16.0 * f64::EPSILON * (74_715.568_862_275_45_f64).abs());
+/// ```
+///
+/// # See also
+/// [`reynolds_kinematic`] uses kinematic viscosity; [`mach`] compares speed with sound.
 pub fn reynolds<T: Float>(rho: T, v: T, l: T, mu: T) -> Result<T, Error> {
     let rho = check("rho", rho, Rule::Positive)?;
     let v = check("v", v, Rule::NonNegative)?;
@@ -46,10 +57,28 @@ pub fn reynolds<T: Float>(rho: T, v: T, l: T, mu: T) -> Result<T, Error> {
 /// The Reynolds number from the kinematic viscosity, `Re = v l / nu`: speed `v` (N), length
 /// `l` (P), kinematic viscosity `nu` (P).
 ///
-/// # Errors
+/// # Usage
+/// Compute Reynolds number from kinematic viscosity; use [`reynolds`] for density
+/// and dynamic viscosity. In coherent SI units, `v` is m/s, `l` is m, and `nu`
+/// is m²/s. All inputs must be finite; `v` >= 0 and `l`, `nu` > 0.
+/// Do not pass dynamic viscosity in Pa s as `nu`; zero speed is valid.
+/// Choose `f64` if inputs or the result exceed finite `f32` range; the same rules
+/// apply to both types. No unit conversion is performed.
 ///
-/// [`Error::InvalidInput`] with the name of the first argument that breaks its rule;
-/// [`Error::NoValue`] when the value is not finite in the type.
+/// # Errors
+/// [`Error::InvalidInput`] for any nonfinite input, or `v` < 0, or `l` or `nu` <= 0,
+/// naming the first invalid argument in signature order.
+/// [`Error::NoValue`] if the result overflows the chosen float type.
+///
+/// # Examples
+/// ```
+/// use ricemath_dimensional::reynolds_kinematic;
+/// let value = reynolds_kinematic(1.5_f64, 0.05, 1.0e-6).unwrap(); // Test numbers in SI units.
+/// assert!((value - (75_000.0)).abs() <= 16.0 * f64::EPSILON * (75_000.0_f64).abs());
+/// ```
+///
+/// # See also
+/// [`reynolds`] uses dynamic viscosity and density; [`froude`] compares inertia with gravity.
 pub fn reynolds_kinematic<T: Float>(v: T, l: T, nu: T) -> Result<T, Error> {
     let v = check("v", v, Rule::NonNegative)?;
     let l = check("l", l, Rule::Positive)?;
@@ -59,10 +88,28 @@ pub fn reynolds_kinematic<T: Float>(v: T, l: T, nu: T) -> Result<T, Error> {
 
 /// The Mach number `Ma = v / c`: speed `v` (N), speed of sound `c` (P).
 ///
-/// # Errors
+/// # Usage
+/// Compare flow speed with sound speed; use [`froude`] for gravity effects.
+/// Use one coherent unit system, such as m/s for both `v` and `c`.
+/// Both inputs must be finite; `v` >= 0 and `c` > 0.
+/// Zero flow speed is valid; zero sound speed and mixed speed units are not.
+/// Choose `f64` if inputs or the result exceed finite `f32` range; the same rules
+/// apply to both types. No unit conversion is performed.
 ///
-/// [`Error::InvalidInput`] with the name of the first argument that breaks its rule;
-/// [`Error::NoValue`] when the value is not finite in the type.
+/// # Errors
+/// [`Error::InvalidInput`] for any nonfinite input, or `v` < 0 or `c` <= 0,
+/// naming the first invalid argument in signature order.
+/// [`Error::NoValue`] if the result overflows the chosen float type.
+///
+/// # Examples
+/// ```
+/// use ricemath_dimensional::mach;
+/// let value = mach(170.0_f64, 340.0).unwrap(); // Test numbers in SI units.
+/// assert!((value - (0.5)).abs() <= 16.0 * f64::EPSILON * (0.5_f64).abs());
+/// ```
+///
+/// # See also
+/// [`froude`] uses gravity and length; [`reynolds`] measures viscous effects.
 pub fn mach<T: Float>(v: T, c: T) -> Result<T, Error> {
     let v = check("v", v, Rule::NonNegative)?;
     let c = check("c", c, Rule::Positive)?;
@@ -72,16 +119,28 @@ pub fn mach<T: Float>(v: T, c: T) -> Result<T, Error> {
 /// The Froude number `Fr = v / sqrt(g l)`: speed `v` (N), acceleration of gravity `g` (P),
 /// length `l` (P). Computed as `sqrt(v v / (g l))` by the scaled method.
 ///
-/// ```
-/// use ricemath_dimensional::flow::froude;
-/// let fr = froude(3.0_f64, 2.0, 4.5).unwrap(); // 3 / sqrt(9)
-/// assert!((fr - 1.0).abs() <= 2.0 * f64::EPSILON);
-/// ```
+/// # Usage
+/// Compare flow inertia with gravity; use [`mach`] to compare speed with sound.
+/// In coherent SI units, `v` is m/s, `g` is m/s², and `l` is m.
+/// All inputs must be finite; `v` >= 0 and `g`, `l` > 0.
+/// Supply gravity explicitly; zero gravity or zero length is invalid.
+/// Choose `f64` if inputs or the result exceed finite `f32` range; the same rules
+/// apply to both types. No unit conversion is performed.
 ///
 /// # Errors
+/// [`Error::InvalidInput`] for any nonfinite input, or `v` < 0, or `g` or `l` <= 0,
+/// naming the first invalid argument in signature order.
+/// [`Error::NoValue`] if the result overflows the chosen float type.
 ///
-/// [`Error::InvalidInput`] with the name of the first argument that breaks its rule;
-/// [`Error::NoValue`] when the value is not finite in the type.
+/// # Examples
+/// ```
+/// use ricemath_dimensional::froude;
+/// let value = froude(3.0_f64, 2.0, 4.5).unwrap(); // Test numbers in SI units.
+/// assert!((value - (1.0)).abs() <= 16.0 * f64::EPSILON * (1.0_f64).abs());
+/// ```
+///
+/// # See also
+/// [`mach`] uses sound speed; [`crate::richardson`] includes thermal buoyancy.
 pub fn froude<T: Float>(v: T, g: T, l: T) -> Result<T, Error> {
     let v = check("v", v, Rule::NonNegative)?;
     let g = check("g", g, Rule::Positive)?;
@@ -92,10 +151,28 @@ pub fn froude<T: Float>(v: T, g: T, l: T) -> Result<T, Error> {
 /// The Euler number `Eu = dp / (rho v^2)`: pressure difference `dp` (F, any sign), density
 /// `rho` (P), speed `v` (P).
 ///
-/// # Errors
+/// # Usage
+/// Compare a pressure difference with inertial pressure; use [`reynolds`] for viscosity.
+/// In coherent SI units, `dp` is Pa, `rho` is kg/m³, and `v` is m/s.
+/// All inputs must be finite; `dp` may have either sign, and `rho`, `v` > 0.
+/// Use a pressure difference, not absolute pressure; zero speed is invalid.
+/// Choose `f64` if inputs or the result exceed finite `f32` range; the same rules
+/// apply to both types. No unit conversion is performed.
 ///
-/// [`Error::InvalidInput`] with the name of the first argument that breaks its rule;
-/// [`Error::NoValue`] when the value is not finite in the type.
+/// # Errors
+/// [`Error::InvalidInput`] for any nonfinite input, or `rho` or `v` <= 0,
+/// naming the first invalid argument in signature order.
+/// [`Error::NoValue`] if the result overflows the chosen float type.
+///
+/// # Examples
+/// ```
+/// use ricemath_dimensional::euler;
+/// let value = euler(-8.0_f64, 2.0, 2.0).unwrap(); // Test numbers in SI units.
+/// assert!((value - (-1.0)).abs() <= 16.0 * f64::EPSILON * (-1.0_f64).abs());
+/// ```
+///
+/// # See also
+/// [`reynolds`] compares inertia with viscosity; [`froude`] compares inertia with gravity.
 pub fn euler<T: Float>(dp: T, rho: T, v: T) -> Result<T, Error> {
     let dp = check("dp", dp, Rule::Finite)?;
     let rho = check("rho", rho, Rule::Positive)?;

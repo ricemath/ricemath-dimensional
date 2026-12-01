@@ -163,19 +163,20 @@ static NUMBERS: [Number; 23] = [
 
 /// Returns all 23 numbers in the fixed order documented in this module.
 ///
-/// Each number is `prod factor.name^(factor.exponent / denominator)`. There are no inputs.
-/// The returned slice and all its factors have static storage; no allocation is needed.
-///
-/// # Errors
-///
-/// This function cannot fail.
+/// # Usage
+/// Browse definitions and factor dimensions without computing a value; use [`find`]
+/// for one symbol. There are no inputs, units, or numeric precision limits.
+/// The slice and its factors have static storage and need no allocation.
+/// Entries describe formulas, not fluid property data or unit conversions.
 ///
 /// # Examples
-///
 /// ```
-/// use ricemath_dimensional::catalog::catalog;
+/// use ricemath_dimensional::catalog;
 /// assert_eq!(catalog().len(), 23);
 /// ```
+///
+/// # See also
+/// [`find`] looks up one exact symbol; [`crate::reynolds`] computes a cataloged number.
 #[must_use]
 pub fn catalog() -> &'static [Number] {
     &NUMBERS
@@ -183,19 +184,25 @@ pub fn catalog() -> &'static [Number] {
 
 /// Finds a number with the exact symbol, including case and spaces.
 ///
-/// Its definition is `prod factor.name^(factor.exponent / denominator)`.
+/// # Usage
+/// Look up one definition; use [`catalog`] to browse all entries.
+/// `symbol` must exactly match a catalog symbol, such as `Re`; `re` and ` Re`
+/// are unknown. No units or float precision apply to this text lookup.
+/// The definition is `prod factor.name^(factor.exponent / denominator)`.
 ///
 /// # Errors
-///
-/// Returns [`Error::InvalidInput`] with name `symbol` if the symbol is unknown.
+/// [`Error::InvalidInput`] with name `symbol` if the symbol is unknown,
+/// including an empty string, wrong case, or extra spaces.
 ///
 /// # Examples
-///
 /// ```
-/// use ricemath_dimensional::catalog::find;
+/// use ricemath_dimensional::find;
 /// assert_eq!(find("Re")?.function, "reynolds");
 /// # Ok::<(), ricemath_dimensional::Error>(())
 /// ```
+///
+/// # See also
+/// [`catalog`] returns all definitions; [`crate::reynolds`] computes the value for `Re`.
 pub fn find(symbol: &str) -> Result<&'static Number, Error> {
     catalog()
         .iter()
