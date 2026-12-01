@@ -138,14 +138,13 @@ fn metadata_meets_search_limits() {
 }
 
 #[test]
-fn first_four_readme_guides_match_executable_tests() {
-    // Given the first four README tasks, when read, then each guide has a tested Rust example.
+fn all_readme_guides_match_executable_tests() {
+    // Given README tasks, when read, then every guide has a matching executable example.
     let source = include_str!("doc_examples.rs");
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     for link in include_str!("../README.md")
         .lines()
         .filter(|line| line.starts_with("- [") && line.contains("docs/guide/"))
-        .take(4)
     {
         let path = link
             .split("](")
@@ -264,5 +263,100 @@ fn reynolds_mach_and_flow_numbers_block_1() -> Result<(), ricemath_dimensional::
         "Re = {re}; Ma = {} (both unit 1)",
         mach(speed, sound_speed)?
     );
+    Ok(())
+}
+
+#[test]
+fn guide_index_covers_readme_tasks_and_local_links_resolve() {
+    // Given README tasks, when indexed, then all pages and local link targets exist.
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let index =
+        std::fs::read_to_string(root.join("docs/guide/index.md")).expect("guide index must exist");
+    assert!(index.contains("## Which function do I need?"));
+    let readme = include_str!("../README.md");
+    for line in readme
+        .lines()
+        .filter(|line| line.starts_with("- [") && line.contains("docs/guide/"))
+    {
+        let link = line.split("](docs/guide/").nth(1).unwrap_or_default();
+        let page = link.split(')').next().unwrap_or_default();
+        assert!(index.contains(page), "index missing {page}");
+    }
+    let mut pages = vec![root.join("README.md")];
+    for entry in std::fs::read_dir(root.join("docs/guide")).expect("guide directory") {
+        let path = entry.expect("guide entry").path();
+        if path.extension().is_some_and(|extension| extension == "md") {
+            pages.push(path);
+        }
+    }
+    for path in pages {
+        let text = std::fs::read_to_string(&path).expect("Markdown page");
+        let parent = path.parent().expect("page directory");
+        for link in text.split("](").skip(1) {
+            let target = link.split(')').next().unwrap_or_default();
+            assert!(!target.contains("://"), "external link: {target}");
+            let file = target.split('#').next().unwrap_or_default();
+            assert!(parent.join(file).exists(), "{}: {target}", path.display());
+        }
+    }
+}
+
+#[test]
+fn heat_transfer_and_convection_numbers_block_1() -> Result<(), ricemath_dimensional::Error> {
+    use ricemath_dimensional::{Error, biot, eckert, grashof, nusselt};
+    let h = 3.0_f64; // W/(m² K), heat transfer coefficient
+    let length = 2.0; // m
+    let fluid_k = 4.0; // W/(m K)
+    let solid_k = 8.0; // W/(m K)
+    assert_eq!(nusselt(h, length, fluid_k)?.to_bits(), 1.5_f64.to_bits());
+    assert_eq!(biot(h, length, solid_k)?.to_bits(), 0.75_f64.to_bits());
+    // g (m/s²), beta (K^-1), dt (K), l (m), nu (m²/s)
+    let gr = grashof(2.0_f64, 1.0, -4.0, 2.0, 4.0)?;
+    assert_eq!(gr.to_bits(), (-4.0_f64).to_bits());
+    let zero_dt = eckert(2.0_f64, 4.0, 0.0);
+    assert!(matches!(zero_dt, Err(Error::InvalidInput { .. })));
+    Ok(())
+}
+
+#[test]
+fn mass_transfer_dimensionless_numbers_block_1() -> Result<(), ricemath_dimensional::Error> {
+    use ricemath_dimensional::{Error, lewis, mass_peclet, schmidt, sherwood};
+    let nu = 2.0_f64; // m²/s, kinematic viscosity
+    let d = 4.0; // m²/s, mass diffusivity
+    let alpha = 8.0; // m²/s, thermal diffusivity
+    let hm = 3.0; // m/s, mass transfer coefficient
+    let length = 2.0; // m
+    assert_eq!(schmidt(nu, d)?.to_bits(), 0.5_f64.to_bits());
+    assert_eq!(lewis(alpha, d)?.to_bits(), 2.0_f64.to_bits());
+    assert_eq!(sherwood(hm, length, d)?.to_bits(), 1.5_f64.to_bits());
+    assert_eq!(
+        mass_peclet(0.0_f64, length, d)?.to_bits(),
+        0.0_f64.to_bits()
+    );
+    assert!(matches!(
+        schmidt(nu, 0.0),
+        Err(Error::InvalidInput { name: "d", .. })
+    ));
+    Ok(())
+}
+
+#[test]
+fn lookup_dimensionless_number_definitions_block_1() -> Result<(), ricemath_dimensional::Error> {
+    use ricemath_dimensional::{Dimension, Error, catalog, find};
+    let re = find("Re")?;
+    assert_eq!(re.name, "Reynolds number");
+    assert_eq!(re.function, "reynolds");
+    assert_eq!(re.definition, "rho v l / mu");
+    assert_eq!(catalog().len(), 23);
+    let froude = find("Fr")?;
+    assert_eq!(froude.denominator, 2);
+    let speed = froude.factors.iter().find(|factor| factor.name == "v");
+    assert!(
+        speed.is_some_and(|factor| factor.dimension == Dimension::SPEED && factor.exponent == 2)
+    );
+    assert!(matches!(
+        find("re"),
+        Err(Error::InvalidInput { name: "symbol", .. })
+    ));
     Ok(())
 }
