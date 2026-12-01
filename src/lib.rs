@@ -16,6 +16,19 @@
 //! description of the functions that a row writes; functions are called by their module path,
 //! for example `ricemath_dimensional::flow::reynolds`.
 //!
+//! Every analysis function and the catalog types are available at the crate root:
+//!
+//! ```
+//! use ricemath_dimensional::{
+//!     rank, product_dimension, nullspace_basis, default_repeating, pi_groups,
+//!     format_dimension, parse_dimension, catalog, find, Number, Factor,
+//!     reynolds, reynolds_kinematic, mach, froude, euler, strouhal, knudsen,
+//!     weber, capillary, bond, schmidt, sherwood, lewis, mass_peclet, prandtl,
+//!     nusselt, biot, peclet, stanton, fourier, grashof, rayleigh, richardson, eckert,
+//! };
+//! assert_eq!(find("Re").unwrap().function, "reynolds");
+//! ```
+//!
 //! The exact part works in integer and rational arithmetic and has no rounding. The float part
 //! is unit-neutral: the caller gives every quantity in one coherent system of units (for
 //! example SI). It is `no_std` without the default feature `std`. It allocates nothing. All
