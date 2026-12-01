@@ -1,0 +1,28 @@
+ricemath-dimensional
+Copyright (c) 2026 Kevin J. Rice
+Licensed under MIT OR Apache-2.0 (see LICENSE-MIT and LICENSE-APACHE).
+
+Third-party material used to design and check this crate. No third-party code is in this
+repository: the Rust code is written new from the mathematics.
+
+1. Dimensional analysis (Buckingham's pi theorem, the dimension matrix, Gauss-Jordan elimination
+   over the rationals, Hadamard's bound) and the defining products of the named dimensionless
+   numbers, as the seed author recalls the general textbook forms. No book or paper was read for
+   the seed (every citation is read: none). No code of a units or dimensional analysis library
+   (pint, sympy, uom or other) was read.
+
+2. mpmath (Python package), version 1.4.1, BSD-3-Clause
+   Used only to compute the oracle values of the fixtures. No code of it is in this
+   repository; the generator imports it.
+
+3. numpy (Python package), version 2.5.5, BSD-3-Clause, and scipy (Python package), version
+   1.18.1, BSD-3-Clause
+   Used only by the generator: the float32 and float64 mirror of the method that sets the
+   tolerance factors, and route X of the exact part. Their source code was not read.
+
+4. fluids (Python package), version 1.3.1, MIT
+   Called only by the generator for the route X values of the named numbers. Its source code
+   was not read; no code of it is in this repository.
+
+5. libm (Rust crate), the only dependency, MIT OR Apache-2.0 (its own licence files ship with
+   the crate).

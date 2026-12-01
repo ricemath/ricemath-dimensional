@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "ricemath-dimensional"
+version: 0.0.0
+license: "MIT OR Apache-2.0"
+authors:
+  - family-names: "Rice"
+    given-names: "Kevin J."
+abstract: "Dimensional analysis for Rust: dimensions of the SI base quantities, exact rank and rational nullspace of a dimension matrix, Buckingham pi groups, the text form of a dimension, and named dimensionless numbers for f32 and f64 with a catalog of their definitions. no_std and no allocation."

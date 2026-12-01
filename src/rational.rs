@@ -1,0 +1,246 @@
+//! Exact rational numbers with `i64` numerator and denominator, for the exponents of the
+//! dimensionless groups (design point G6 of `PLAN.md`).
+//!
+//! A [`Rational`] is always reduced: the denominator is greater than 0 and the greatest
+//! common divisor of the numerator and the denominator is 1. Each operation computes in
+//! `i128`, reduces, and gives [`Error::NoValue`] when the reduced result does not fit in
+//! `i64`. Division by 0 gives [`Error::InvalidInput`] with the name `divisor`.
+
+use core::fmt;
+
+use crate::error::{Error, invalid, too_large};
+
+/// An exact rational number `numer / denom`, always reduced, `denom > 0`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub struct Rational {
+    num: i64,
+    den: i64,
+}
+
+/// The greatest common divisor of `|a|` and `|b|` (0 when both are 0).
+const fn gcd(a: i128, b: i128) -> u128 {
+    let (mut a, mut b) = (a.unsigned_abs(), b.unsigned_abs());
+    while b != 0 {
+        let r = a % b;
+        a = b;
+        b = r;
+    }
+    a
+}
+
+impl Rational {
+    /// 0.
+    pub const ZERO: Self = Self { num: 0, den: 1 };
+    /// 1.
+    pub const ONE: Self = Self { num: 1, den: 1 };
+
+    /// The integer `n`.
+    #[must_use]
+    pub const fn from_int(n: i64) -> Self {
+        Self { num: n, den: 1 }
+    }
+
+    /// The reduced value of `num / den`.
+    ///
+    /// # Errors
+    ///
+    /// [`Error::InvalidInput`] (`divisor`) when `den` is 0; [`Error::NoValue`] when the
+    /// reduced value does not fit (only `i64::MIN` over `-1` and the like).
+    pub fn new(num: i64, den: i64) -> Result<Self, Error> {
+        Self::reduce(i128::from(num), i128::from(den))
+    }
+
+    /// Reduces `num / den` given in `i128`.
+    fn reduce(num: i128, den: i128) -> Result<Self, Error> {
+        if den == 0 {
+            return Err(invalid("divisor", "must not be 0"));
+        }
+        let g = i128::try_from(gcd(num, den)).map_err(|_| too_large())?;
+        let (mut n, mut d) = (num / g, den / g);
+        if d < 0 {
+            n = n.checked_neg().ok_or_else(too_large)?;
+            d = d.checked_neg().ok_or_else(too_large)?;
+        }
+        Ok(Self {
+            num: i64::try_from(n).map_err(|_| too_large())?,
+            den: i64::try_from(d).map_err(|_| too_large())?,
+        })
+    }
+
+    /// The numerator (its sign is the sign of the value).
+    #[must_use]
+    pub const fn numer(self) -> i64 {
+        self.num
+    }
+
+    /// The denominator (greater than 0).
+    #[must_use]
+    pub const fn denom(self) -> i64 {
+        self.den
+    }
+
+    /// True for 0.
+    #[must_use]
+    pub const fn is_zero(self) -> bool {
+        self.num == 0
+    }
+
+    /// True when the value is an integer (the denominator is 1).
+    #[must_use]
+    pub const fn is_integer(self) -> bool {
+        self.den == 1
+    }
+
+    /// `self + other`.
+    ///
+    /// # Errors
+    ///
+    /// [`Error::NoValue`] when the reduced sum does not fit in `i64`.
+    pub fn checked_add(self, other: Self) -> Result<Self, Error> {
+        let (a, b, c, d) = self.wide(other);
+        Self::reduce(a * d + c * b, b * d)
+    }
+
+    /// `self - other`.
+    ///
+    /// # Errors
+    ///
+    /// [`Error::NoValue`] when the reduced difference does not fit in `i64`.
+    pub fn checked_sub(self, other: Self) -> Result<Self, Error> {
+        let (a, b, c, d) = self.wide(other);
+        Self::reduce(a * d - c * b, b * d)
+    }
+
+    /// `self * other`.
+    ///
+    /// # Errors
+    ///
+    /// [`Error::NoValue`] when the reduced product does not fit in `i64`.
+    pub fn checked_mul(self, other: Self) -> Result<Self, Error> {
+        let (a, b, c, d) = self.wide(other);
+        Self::reduce(a * c, b * d)
+    }
+
+    /// `self / other`.
+    ///
+    /// # Errors
+    ///
+    /// [`Error::InvalidInput`] (`divisor`) when `other` is 0; [`Error::NoValue`] when the
+    /// reduced quotient does not fit in `i64`.
+    pub fn checked_div(self, other: Self) -> Result<Self, Error> {
+        let (a, b, c, d) = self.wide(other);
+        Self::reduce(a * d, b * c)
+    }
+
+    /// `-self`.
+    ///
+    /// # Errors
+    ///
+    /// [`Error::NoValue`] for the numerator `i64::MIN`.
+    pub fn checked_neg(self) -> Result<Self, Error> {
+        Self::reduce(-i128::from(self.num), i128::from(self.den))
+    }
+
+    /// `self - f * p` in one step: computed in `i128` and reduced once, so that the product
+    /// `f * p` does not need to fit in `i64` (design point G6: the elimination step).
+    pub(crate) fn sub_mul(self, f: Self, p: Self) -> Result<Self, Error> {
+        let (a, b) = (i128::from(self.num), i128::from(self.den));
+        let (c, d) = (i128::from(f.num), i128::from(f.den));
+        let (e, g) = (i128::from(p.num), i128::from(p.den));
+        let den = d.checked_mul(g).ok_or_else(too_large)?;
+        let left = a.checked_mul(den).ok_or_else(too_large)?;
+        let right = c
+            .checked_mul(e)
+            .and_then(|ce| ce.checked_mul(b))
+            .ok_or_else(too_large)?;
+        let num = left.checked_sub(right).ok_or_else(too_large)?;
+        Self::reduce(num, b.checked_mul(den).ok_or_else(too_large)?)
+    }
+
+    /// The four parts of `self` and `other` in `i128` (their products cannot overflow).
+    fn wide(self, other: Self) -> (i128, i128, i128, i128) {
+        (
+            i128::from(self.num),
+            i128::from(self.den),
+            i128::from(other.num),
+            i128::from(other.den),
+        )
+    }
+}
+
+impl fmt::Display for Rational {
+    /// `p` for an integer, else `p/q`.
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        if self.den == 1 {
+            write!(f, "{}", self.num)
+        } else {
+            write!(f, "{}/{}", self.num, self.den)
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::Rational;
+    use crate::Error;
+
+    fn r(n: i64, d: i64) -> Rational {
+        Rational::new(n, d).unwrap_or(Rational::ZERO)
+    }
+
+    #[test]
+    fn reduced_form() {
+        assert_eq!((r(6, -4).numer(), r(6, -4).denom()), (-3, 2));
+        assert_eq!(r(0, -5), Rational::ZERO);
+        assert!(r(4, 2).is_integer() && !r(1, 2).is_integer());
+        assert!(Rational::ZERO.is_zero() && !Rational::ONE.is_zero());
+        assert_eq!(Rational::from_int(-7), r(-14, 2));
+        assert!(matches!(
+            Rational::new(1, 0),
+            Err(Error::InvalidInput {
+                name: "divisor",
+                ..
+            })
+        ));
+        assert!(matches!(
+            Rational::new(i64::MIN, -1),
+            Err(Error::NoValue { .. })
+        ));
+        assert_eq!(r(i64::MIN, i64::MIN), Rational::ONE);
+    }
+
+    #[test]
+    fn arithmetic() {
+        let (a, b) = (r(1, 2), r(-2, 3));
+        assert_eq!(a.checked_add(b), Ok(r(-1, 6)));
+        assert_eq!(a.checked_sub(b), Ok(r(7, 6)));
+        assert_eq!(a.checked_mul(b), Ok(r(-1, 3)));
+        assert_eq!(a.checked_div(b), Ok(r(-3, 4)));
+        assert_eq!(b.checked_neg(), Ok(r(2, 3)));
+        assert!(a.checked_div(Rational::ZERO).is_err());
+        assert!(Rational::from_int(i64::MIN).checked_neg().is_err());
+        let big = Rational::from_int(i64::MAX);
+        assert!(matches!(
+            big.checked_add(Rational::ONE),
+            Err(Error::NoValue { .. })
+        ));
+        assert_eq!(big.checked_mul(r(1, i64::MAX)), Ok(Rational::ONE));
+    }
+
+    #[test]
+    fn fused_step() {
+        // 1 - (2^40 / 3) * (3 / 2^40) = 0, with a product that does not fit in i64 unreduced.
+        let f = r(1 << 40, 3);
+        let p = r(3, 1 << 40);
+        assert_eq!(Rational::ONE.sub_mul(f, p), Ok(Rational::ZERO));
+        assert_eq!(r(5, 6).sub_mul(r(1, 2), r(1, 3)), Ok(r(2, 3)));
+    }
+
+    #[cfg(feature = "std")]
+    #[test]
+    fn display() {
+        use std::string::ToString;
+        assert_eq!(r(-3, 6).to_string(), "-1/2");
+        assert_eq!(r(8, 2).to_string(), "4");
+    }
+}

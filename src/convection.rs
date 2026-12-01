@@ -1,0 +1,48 @@
+//! Named numbers of free convection and heating by flow: Grashof, Rayleigh, Richardson and Eckert.
+//!
+//! Status: planned. Row `HEAT-TRANSFER-AND-CONVECTION` writes this module and its test file
+//! `tests/convection.rs`, and
+//! sets `status: implemented` in `spec/convection.yaml`. Nothing else is in this file yet.
+//!
+//! Functions to write (keep the signatures exactly; the spec file holds the formulas, the
+//! input rules, the citations and the routes):
+//!
+//! ```text
+//! pub fn grashof<T: Float>(g: T, beta: T, dt: T, l: T, nu: T) -> Result<T, Error>
+//! pub fn rayleigh<T: Float>(g: T, beta: T, dt: T, l: T, nu: T, alpha: T) -> Result<T, Error>
+//! pub fn richardson<T: Float>(g: T, beta: T, dt: T, l: T, v: T) -> Result<T, Error>
+//! pub fn eckert<T: Float>(v: T, cp: T, dt: T) -> Result<T, Error>
+//! ```
+//!
+//! | Spec | Functions | Fixture |
+//! |---|---|---|
+//! | `spec/convection.yaml` | `grashof`, `rayleigh`, `richardson`, `eckert` | `values.tsv grashof`, ... |
+//!
+//! Each function, its input rules (checked first, in the order of the signature; `P` finite and
+//! greater than 0, `N` finite and not negative, `F` finite, as `crate::error::Rule`) and its
+//! method: one call of `crate::scaled::ratio(num, den)` with the factors in exactly this order
+//! (the tolerances of the fixture rows were measured with a float mirror of this order):
+//!
+//! ```text
+//! grashof: g P, beta F, dt F, l P, nu P; ratio(&[g, beta, dt, l, l, l], &[nu, nu])
+//! rayleigh: g P, beta F, dt F, l P, nu P, alpha P; ratio(&[g, beta, dt, l, l, l], &[nu, alpha])
+//! richardson: g P, beta F, dt F, l P, v P; ratio(&[g, beta, dt, l], &[v, v])
+//! eckert: v N, cp P, dt F, not 0; ratio(&[v, v], &[cp, dt])
+//! ```
+//!
+//! - `grashof`: the Grashof number `Gr = g beta dt l^3 / nu^2`: acceleration of gravity `g`,
+//!   expansion coefficient `beta` (any sign), temperature difference `dt` (any sign), length
+//!   `l`, kinematic viscosity `nu`.
+//! - `rayleigh`: the Rayleigh number `Ra = g beta dt l^3 / (nu alpha)`: as `grashof`, and
+//!   thermal diffusivity `alpha`.
+//! - `richardson`: the Richardson number `Ri = g beta dt l / v^2`: acceleration of gravity `g`,
+//!   expansion coefficient `beta` (any sign), temperature difference `dt` (any sign), length
+//!   `l`, speed `v`.
+//! - `eckert`: the Eckert number `Ec = v^2 / (cp dt)`: speed `v`, specific heat `cp`,
+//!   temperature difference `dt` (any sign, not 0).
+//!
+//! Use `crate::error::check(name, value, rule)` for each argument (it returns the value).
+//! A rule `F, not 0` is `Rule::Finite` and then an explicit test for 0 with the name of the
+//! argument and the reason "must not be 0" (no `==` on floats: test `!(x.abs() > T::ZERO)`).
+//! A value that is not finite in the type is `Error::NoValue` (`ratio` does this). Copy the
+//! docs and tests of `crate::flow` (seed).
