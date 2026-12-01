@@ -1,0 +1,22 @@
+[package]
+name = "ricemath-dimensional-capi"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+description = "C interface of ricemath-dimensional: stateless error codes and the named dimensionless numbers for double and float."
+license = "MIT OR Apache-2.0"
+publish = false
+
+[lib]
+name = "ricemath_dimensional_capi"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[dependencies]
+ricemath-dimensional = { path = "..", default-features = false }
+
+[features]
+default = ["std"]
+std = ["ricemath-dimensional/std"]
+
+[lints]
+workspace = true
