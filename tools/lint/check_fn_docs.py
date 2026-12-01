@@ -12,7 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 SECTIONS = ("# Usage", "# Examples", "# See also")
 NON_CODE = re.compile(
-    r'//[^\n]*|/\*.*?\*/|(?:br|r)(\#*)".*?"\1|"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\\n])\'',
+    r'//[^\n]*|/\*|(?:br|r)(\#*)".*?"\1|"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\\n])\'',
     re.DOTALL,
 )
 PUBLIC_FN = re.compile(
@@ -22,7 +22,24 @@ PUBLIC_FN = re.compile(
 
 def mask_non_code(text: str) -> str:
     """Blank comments and literals without moving source offsets or line numbers."""
-    return NON_CODE.sub(lambda match: re.sub(r"[^\n]", " ", match.group()), text)
+    parts = []
+    position = 0
+    while match := NON_CODE.search(text, position):
+        end = match.end()
+        if match.group() == "/*":
+            depth = 1
+            for marker in re.finditer(r"/\*|\*/", text[end:]):
+                depth += 1 if marker.group() == "/*" else -1
+                if not depth:
+                    end += marker.end()
+                    break
+            else:
+                end = len(text)
+        parts.extend(
+            (text[position : match.start()], re.sub(r"[^\n]", " ", text[match.start() : end]))
+        )
+        position = end
+    return "".join((*parts, text[position:]))
 
 
 def doc_sections(lines: list[str], code_lines: list[str], index: int) -> set[str]:
@@ -57,7 +74,7 @@ def returns_result(signature: str) -> bool:
     for index, char in enumerate(signature):
         if char == "<":
             angle += 1
-        elif char == ">" and angle:
+        elif char == ">" and angle and signature[index - 1] != "-":
             angle -= 1
         elif char == "(" and not angle:
             start = index
