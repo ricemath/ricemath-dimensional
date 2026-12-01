@@ -51,10 +51,25 @@ use crate::error::{Error, invalid};
 use crate::matrix::{Echelon, MAX_VARIABLES, check_variables};
 use crate::rational::Rational;
 
-/// The pivot columns of the dimension matrix: the default repeating variables.
+/// /// The pivot columns of the dimension matrix: the default repeating variables.
+/// ///
+/// /// Writes the `r = rank` pivot columns of [`Echelon::new`]`(vars)` (the first independent
+/// /// variables in index order) to `out[0..r]` and returns `r`.
 ///
-/// Writes the `r = rank` pivot columns of [`Echelon::new`]`(vars)` (the first independent
-/// variables in index order) to `out[0..r]` and returns `r`.
+/// # Usage
+///
+/// /// Use it to pick a valid repeating set for [`pi_groups`] when you have no preference. If you
+/// /// want chosen variables (for example density, speed and length), pass your own indices to
+/// /// [`pi_groups`] instead. `vars` holds 1 to 16 dimensions; `out` needs at least `rank` slots.
+/// /// Common mistake: using the full length of `out` as the count; use the returned rank.
+///
+/// # Errors
+///
+/// /// [`Error::InvalidInput`] (`vars`) when `vars` is empty, holds more than 16 variables, or
+/// /// an exponent is larger than 16 in magnitude; (`out`) when `out` holds fewer than `rank`
+/// /// indices.
+///
+/// # Examples
 ///
 /// ```
 /// use ricemath_dimensional::Dimension;
@@ -67,11 +82,10 @@ use crate::rational::Rational;
 /// assert_eq!(out[1], 2);
 /// ```
 ///
-/// # Errors
+/// # See also
 ///
-/// [`Error::InvalidInput`] (`vars`) when `vars` is empty, holds more than 16 variables, or
-/// an exponent is larger than 16 in magnitude; (`out`) when `out` holds fewer than `rank`
-/// indices.
+/// /// - [`pi_groups`]: builds the groups from this set or from your own.
+/// /// - [`crate::matrix::Echelon::pivots`]: the same indices as a borrowed slice.
 pub fn default_repeating(vars: &[Dimension], out: &mut [usize]) -> Result<usize, Error> {
     check_variables(vars)?;
     let form = Echelon::new(vars)?;
@@ -85,19 +99,37 @@ pub fn default_repeating(vars: &[Dimension], out: &mut [usize]) -> Result<usize,
     Ok(rank)
 }
 
-/// The Buckingham pi groups of `repeating`, with exact rational exponents.
+/// /// The Buckingham pi groups of `repeating`, with exact rational exponents.
+/// ///
+/// /// One group for each variable `q` that is not repeating, in increasing order of `q`. Group
+/// /// `g` is `vars[q] * prod_j vars[repeating[j]]^a_j`. The exponents `a_j` solve
+/// /// `sum_j a_j * vars[repeating[j]] = -vars[q]` exactly (the repeating columns first, then
+/// /// the reduced row echelon form: `a_j = -R[j][p]`). They are written to `out[g]`:
+/// /// `out[g][q] = 1`, `out[g][repeating[j]] = a_j`, and every other entry is 0. Returns
+/// /// `k = vars.len() - rank`. Rows of `out` from `k` on are not changed.
+/// ///
+/// /// Checked in this order: `vars` (1 to 16 variables, every exponent at most 16 in
+/// /// magnitude); then `repeating` (each index is less than `n`, no index is twice, the length
+/// /// is the rank, and the repeating variables are independent); then `out.len() >= k`. An empty
+/// /// `repeating` is valid when the rank is 0.
 ///
-/// One group for each variable `q` that is not repeating, in increasing order of `q`. Group
-/// `g` is `vars[q] * prod_j vars[repeating[j]]^a_j`. The exponents `a_j` solve
-/// `sum_j a_j * vars[repeating[j]] = -vars[q]` exactly (the repeating columns first, then
-/// the reduced row echelon form: `a_j = -R[j][p]`). They are written to `out[g]`:
-/// `out[g][q] = 1`, `out[g][repeating[j]] = a_j`, and every other entry is 0. Returns
-/// `k = vars.len() - rank`. Rows of `out` from `k` on are not changed.
+/// # Usage
 ///
-/// Checked in this order: `vars` (1 to 16 variables, every exponent at most 16 in
-/// magnitude); then `repeating` (each index is less than `n`, no index is twice, the length
-/// is the rank, and the repeating variables are independent); then `out.len() >= k`. An empty
-/// `repeating` is valid when the rank is 0.
+/// /// Use it to build the dimensionless groups of a problem for a repeating set you choose. For
+/// /// a default set, get it from [`default_repeating`]; for integer-only vectors, call
+/// /// [`crate::nullspace::nullspace_basis`]. `repeating` has exactly `rank` distinct indices of
+/// /// independent variables. `out` needs `vars.len() - rank` rows.
+/// /// Common mistake: a repeating set that is dependent (for example length, area and volume).
+///
+/// # Errors
+///
+/// /// [`Error::InvalidInput`] (`vars`) when `vars` is empty, holds more than 16 variables, or
+/// /// an exponent is larger than 16 in magnitude; (`repeating`) when an index is not less than
+/// /// `n`, an index is twice, the length is not the rank, or the repeating variables are not
+/// /// independent; (`out`) when `out` holds fewer than `vars.len() - rank` groups.
+/// /// [`Error::NoValue`] when a rational exponent does not fit in its integer type.
+///
+/// # Examples
 ///
 /// ```
 /// use ricemath_dimensional::pi::pi_groups;
@@ -111,13 +143,11 @@ pub fn default_repeating(vars: &[Dimension], out: &mut [usize]) -> Result<usize,
 /// assert_eq!(out[0][2], Rational::ZERO);
 /// ```
 ///
-/// # Errors
+/// # See also
 ///
-/// [`Error::InvalidInput`] (`vars`) when `vars` is empty, holds more than 16 variables, or
-/// an exponent is larger than 16 in magnitude; (`repeating`) when an index is not less than
-/// `n`, an index is twice, the length is not the rank, or the repeating variables are not
-/// independent; (`out`) when `out` holds fewer than `vars.len() - rank` groups.
-/// [`Error::NoValue`] when a rational exponent does not fit in its integer type.
+/// /// - [`default_repeating`]: a valid repeating set when you have no preference.
+/// /// - [`crate::nullspace::nullspace_basis`]: integer vectors, no repeating set.
+/// /// - [`crate::matrix::product_dimension`]: checks that a group is dimensionless.
 pub fn pi_groups(
     vars: &[Dimension],
     repeating: &[usize],
