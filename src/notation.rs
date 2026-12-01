@@ -1,6 +1,6 @@
 //! The text form of a dimension: format and parse `M L^-1 T^-2`.
 //!
-//! Status: planned. Row `DIMENSION-NOTATION` writes this module and its test file
+//! Status: implemented. Row `DIMENSION-NOTATION` writes this module and its test file
 //! `tests/notation.rs`, and sets `status: implemented` in `spec/notation.yaml`. Nothing else is
 //! in this file yet.
 //!
@@ -43,3 +43,129 @@
 //! Anything else (a tab, '/', '.', a letter that is not a symbol, a non-ASCII digit) is
 //! `Error::InvalidInput` with the name `text`. `parse_dimension(format_dimension(d))` is `d`
 //! for every `d`.
+
+use crate::dimension::{BASE_SYMBOLS, Dimension};
+use crate::error::{Error, invalid, too_large};
+
+/// Formats `M^e0 L^e1 T^e2 I^e3 Θ^e4 N^e5 J^e6` in base order.
+///
+/// Zero exponents are omitted, exponent one is implicit, and the dimensionless
+/// dimension is `1`. Every `i32` exponent is valid. `buf` must fit the UTF-8 text.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] named `buf` when the buffer is too short,
+/// or [`Error::NoValue`] if the written bytes cannot be interpreted as UTF-8.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_dimensional::Dimension;
+/// use ricemath_dimensional::notation::format_dimension;
+/// let mut buf = [0_u8; 32];
+/// assert_eq!(format_dimension(Dimension::AREA, &mut buf), Ok("L^2"));
+/// ```
+pub fn format_dimension(d: Dimension, buf: &mut [u8]) -> Result<&str, Error> {
+    let mut written = 0;
+    for (symbol, exponent) in BASE_SYMBOLS.iter().zip(d.exponents) {
+        if exponent == 0 {
+            continue;
+        }
+        if written != 0 {
+            append(buf, &mut written, b" ")?;
+        }
+        append(buf, &mut written, symbol.as_bytes())?;
+        if exponent != 1 {
+            append(buf, &mut written, b"^")?;
+            if exponent < 0 {
+                append(buf, &mut written, b"-")?;
+            }
+            let mut digits = [0_u8; 11];
+            let mut magnitude = exponent.unsigned_abs();
+            let mut count = 0;
+            for digit in digits.iter_mut().rev() {
+                *digit = b'0' + u8::try_from(magnitude % 10).map_err(|_| too_large())?;
+                magnitude /= 10;
+                count += 1;
+                if magnitude == 0 {
+                    break;
+                }
+            }
+            let text = digits.get(digits.len() - count..).ok_or_else(too_large)?;
+            append(buf, &mut written, text)?;
+        }
+    }
+    if written == 0 {
+        append(buf, &mut written, b"1")?;
+    }
+    core::str::from_utf8(buf.get(..written).ok_or_else(too_large)?).map_err(|_| too_large())
+}
+
+/// Appends bytes to the caller buffer, checking the remaining capacity.
+fn append(buf: &mut [u8], written: &mut usize, text: &[u8]) -> Result<(), Error> {
+    let end = written.checked_add(text.len()).ok_or_else(too_large)?;
+    let target = buf
+        .get_mut(*written..end)
+        .ok_or_else(|| invalid("buf", "is too short for the text"))?;
+    target.copy_from_slice(text);
+    *written = end;
+    Ok(())
+}
+
+/// Parses a dimension by adding the integer exponents of each base symbol.
+///
+/// Accepts the module grammar: separators space, `*`, and `·`; symbols from
+/// [`BASE_SYMBOLS`] or `Theta`; optional `^` followed by a signed ASCII decimal
+/// `i32`. The token `1` must occur alone. Repeated symbols add with checked sums.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] named `text` for an empty input or a token
+/// outside the grammar (including an exponent outside `i32`). Returns
+/// [`Error::NoValue`] if a sum of exponents leaves `i32`.
+pub fn parse_dimension(text: &str) -> Result<Dimension, Error> {
+    let mut tokens = text
+        .split([' ', '*', '·'])
+        .filter(|token| !token.is_empty());
+    let first = tokens.next().ok_or_else(invalid_text)?;
+    if first == "1" {
+        return if tokens.next().is_none() {
+            Ok(Dimension::DIMENSIONLESS)
+        } else {
+            Err(invalid_text())
+        };
+    }
+    let mut dimension = Dimension::DIMENSIONLESS;
+    for token in core::iter::once(first).chain(tokens) {
+        let (symbol, exponent) = match token.split_once('^') {
+            Some((symbol, text)) => (symbol, parse_exponent(text)?),
+            None => (token, 1),
+        };
+        let symbol = if symbol == "Theta" { "Θ" } else { symbol };
+        let (slot, _) = dimension
+            .exponents
+            .iter_mut()
+            .zip(BASE_SYMBOLS)
+            .find(|(_, base)| *base == symbol)
+            .ok_or_else(invalid_text)?;
+        *slot = slot.checked_add(exponent).ok_or_else(too_large)?;
+    }
+    Ok(dimension)
+}
+
+/// Checks ASCII exponent syntax before parsing the bounded integer.
+fn parse_exponent(text: &str) -> Result<i32, Error> {
+    let digits = text
+        .strip_prefix('+')
+        .or_else(|| text.strip_prefix('-'))
+        .unwrap_or(text);
+    if digits.is_empty() || !digits.bytes().all(|digit| digit.is_ascii_digit()) {
+        return Err(invalid_text());
+    }
+    text.parse().map_err(|_| invalid_text())
+}
+
+/// Reports a violation of the dimension text grammar.
+const fn invalid_text() -> Error {
+    invalid("text", "must follow the dimension notation grammar")
+}

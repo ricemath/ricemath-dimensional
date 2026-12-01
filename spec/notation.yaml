@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: notation
 module: notation
-status: planned
+status: implemented
 row: DIMENSION-NOTATION
 functions: [format_dimension, parse_dimension]
 signatures: |
