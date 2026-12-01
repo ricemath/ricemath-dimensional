@@ -16,7 +16,7 @@ NON_CODE = re.compile(
     re.DOTALL,
 )
 PUBLIC_FN = re.compile(
-    r'\bpub\s+(?:(?:const|async|unsafe|extern)\s+)*fn\s+(\w+)\b',
+    r"\bpub\s+(?:(?:const|async|unsafe|extern)\s+)*fn\s+(\w+)\b",
 )
 
 
@@ -54,12 +54,13 @@ def returns_result(signature: str) -> bool:
     # Find the parameter list outside generic bounds, which may contain Fn(...).
     angle = 0
     start = 0
-    for start, char in enumerate(signature):
+    for index, char in enumerate(signature):
         if char == "<":
             angle += 1
         elif char == ">" and angle:
             angle -= 1
         elif char == "(" and not angle:
+            start = index
             break
     depth = 0
     for end in range(start, len(signature)):

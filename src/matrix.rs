@@ -151,12 +151,38 @@ impl Echelon {
     }
 
     /// The rank of the dimension matrix (the number of pivot columns).
+    ///
+    /// # Usage
+    /// Read the number of independent dimensions after elimination.
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_dimensional::{Dimension, Echelon};
+    /// let matrix = Echelon::new(&[Dimension::LENGTH, Dimension::AREA]).unwrap();
+    /// assert_eq!(matrix.rank(), 1);
+    /// ```
+    ///
+    /// # See also
+    /// [`Self::variables`] counts all columns; [`Self::pivots`] identifies independent columns.
     #[must_use]
     pub const fn rank(&self) -> usize {
         self.rank
     }
 
     /// The number of variables `n` (the columns).
+    ///
+    /// # Usage
+    /// Read the number of input variables, including dependent columns.
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_dimensional::{Dimension, Echelon};
+    /// let matrix = Echelon::new(&[Dimension::LENGTH, Dimension::AREA]).unwrap();
+    /// assert_eq!(matrix.variables(), 2);
+    /// ```
+    ///
+    /// # See also
+    /// [`Self::rank`] counts independent columns; [`Self::new`] builds the matrix.
     #[must_use]
     pub const fn variables(&self) -> usize {
         self.variables
