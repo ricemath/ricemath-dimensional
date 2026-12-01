@@ -37,4 +37,18 @@ fn readme_indexes_every_root_function() {
     let readme = include_str!("../README.md");
     let mut count = 0;
     for declaration in include_str!("../src/lib.rs").split("\npub use ").skip(1) {
-        let declaration = declaration.split(
+        let declaration = declaration.split(';').next().unwrap_or_default();
+        if let Some((_, names)) = declaration.split_once('{') {
+            for name in names.trim_end_matches('}').split(',').map(str::trim) {
+                if name.starts_with(char::is_lowercase) {
+                    let prefix = format!("| `{name}` |");
+                    assert_eq!(readme.lines().filter(|line| line.starts_with(&prefix)).count(), 1, "{name}");
+                    count += 1;
+                }
+            }
+        }
+    }
+    assert_eq!(count, 33);
+    assert!(readme.contains("Main inputs (SI units)"));
+    assert!(readme.contains("dimensionless (unit 1)"));
+}
