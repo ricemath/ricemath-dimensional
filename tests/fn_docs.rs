@@ -20,7 +20,12 @@ sys.exit(bool(errors))
         .stderr(Stdio::piped())
         .spawn()
         .unwrap();
-    child.stdin.take().unwrap().write_all(source.as_bytes()).unwrap();
+    child
+        .stdin
+        .take()
+        .unwrap()
+        .write_all(source.as_bytes())
+        .unwrap();
     child.wait_with_output().unwrap()
 }
 
@@ -46,7 +51,11 @@ fn given_result_return_when_checked_then_errors_section_is_required() {
     let signature = "pub fn sample<T: Into<Result<(), E>>>(\n x: T,\n)\n -> core::result::Result<T, E>\nwhere T: Copy { loop {} }";
     let output = check(&(DOCS.to_owned() + signature));
     assert_eq!(output.status.code(), Some(1));
-    assert!(String::from_utf8(output.stdout).unwrap().contains("missing # Errors"));
+    assert!(
+        String::from_utf8(output.stdout)
+            .unwrap()
+            .contains("missing # Errors")
+    );
     let output = check(&(DOCS.to_owned() + "/// # Errors\n/// Invalid input.\n" + signature));
     assert!(output.status.success(), "{output:?}");
 }
@@ -69,7 +78,8 @@ fn given_non_items_and_unattached_docs_when_checked_then_only_public_items_count
     assert!(check(source).status.success());
     let output = check(&(DOCS.to_owned() + "struct Other;\npub fn bare() {}"));
     assert_eq!(output.status.code(), Some(1));
-    let output = check("/// ```\n/// # Usage\n/// # Examples\n/// # See also\n/// ```\npub fn bare() {}");
+    let output =
+        check("/// ```\n/// # Usage\n/// # Examples\n/// # See also\n/// ```\npub fn bare() {}");
     assert_eq!(output.status.code(), Some(1));
 }
 

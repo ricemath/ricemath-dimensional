@@ -35,6 +35,18 @@ impl Rational {
     pub const ONE: Self = Self { num: 1, den: 1 };
 
     /// The integer `n`.
+    ///
+    /// # Usage
+    /// Construct an exact whole number with denominator 1. Every `i64` is valid.
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_dimensional::Rational;
+    /// assert_eq!(Rational::from_int(-3).numer(), -3);
+    /// ```
+    ///
+    /// # See also
+    /// [`Self::new`] constructs a fraction with a chosen denominator.
     #[must_use]
     pub const fn from_int(n: i64) -> Self {
         Self { num: n, den: 1 }
@@ -88,24 +100,74 @@ impl Rational {
     }
 
     /// The numerator (its sign is the sign of the value).
+    ///
+    /// # Usage
+    /// Read the signed numerator of the reduced fraction.
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_dimensional::Rational;
+    /// assert_eq!(Rational::new(2, -4).unwrap().numer(), -1);
+    /// ```
+    ///
+    /// # See also
+    /// [`Self::denom`] reads the positive denominator.
     #[must_use]
     pub const fn numer(self) -> i64 {
         self.num
     }
 
     /// The denominator (greater than 0).
+    ///
+    /// # Usage
+    /// Read the positive denominator after reduction, which can differ from the input.
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_dimensional::Rational;
+    /// assert_eq!(Rational::new(2, -4).unwrap().denom(), 2);
+    /// ```
+    ///
+    /// # See also
+    /// [`Self::numer`] reads the signed numerator.
     #[must_use]
     pub const fn denom(self) -> i64 {
         self.den
     }
 
     /// True for 0.
+    ///
+    /// # Usage
+    /// Test exact zero without a floating-point comparison.
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_dimensional::Rational;
+    /// assert!(Rational::ZERO.is_zero());
+    /// assert!(!Rational::ONE.is_zero());
+    /// ```
+    ///
+    /// # See also
+    /// [`Self::is_integer`] tests whether a fraction is a whole number.
     #[must_use]
     pub const fn is_zero(self) -> bool {
         self.num == 0
     }
 
     /// True when the value is an integer (the denominator is 1).
+    ///
+    /// # Usage
+    /// Test whether a reduced fraction is a whole number, including zero.
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_dimensional::Rational;
+    /// assert!(Rational::new(4, 2).unwrap().is_integer());
+    /// assert!(!Rational::new(1, 2).unwrap().is_integer());
+    /// ```
+    ///
+    /// # See also
+    /// [`Self::from_int`] constructs a whole number; [`Self::denom`] reads the denominator.
     #[must_use]
     pub const fn is_integer(self) -> bool {
         self.den == 1
