@@ -4,3 +4,4 @@ Keep fixture data and runtime behavior unchanged; use only Python standard libra
 Run focused tests first, then the complete gate including strict rustdoc link checks.
 
 The gate already runs strict rustdoc. The graph index is empty, so direct reads are required. Public const methods need sections too.
+Added Rust regression tests first; checking the expected failures before implementing the checker.
