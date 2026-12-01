@@ -284,29 +284,20 @@ mod tests {
     }
 
     #[test]
-    fn outputs_have_the_bits_of_the_core() {
+    fn outputs_have_the_bits_of_the_core_and_the_exact_values() {
         for row in rows() {
-            for args in [row.general, row.exact] {
+            for (args, value) in [(row.general, None), (row.exact, Some(row.value))] {
                 let (mut y64, mut y32) = (f64::from(UNSET), UNSET);
                 assert_eq!((row.c64)(&wide(args), &raw mut y64), RM_DIMENSIONAL_OK);
                 assert_eq!((row.c32)(args, &raw mut y32), RM_DIMENSIONAL_OK);
-                assert_eq!(
-                    Ok(y64.to_bits()),
-                    (row.core64)(&wide(args)).map(f64::to_bits)
-                );
-                assert_eq!(Ok(y32.to_bits()), (row.core32)(args).map(f32::to_bits));
+                let (bits64, bits32) = (y64.to_bits(), y32.to_bits());
+                assert_eq!(Ok(bits64), (row.core64)(&wide(args)).map(f64::to_bits));
+                assert_eq!(Ok(bits32), (row.core32)(args).map(f32::to_bits));
+                if let Some(value) = value {
+                    assert_eq!(bits64, f64::from(value).to_bits());
+                    assert_eq!(bits32, value.to_bits());
+                }
             }
-        }
-    }
-
-    #[test]
-    fn exact_values() {
-        for row in rows() {
-            let (mut y64, mut y32) = (f64::from(UNSET), UNSET);
-            assert_eq!((row.c64)(&wide(row.exact), &raw mut y64), RM_DIMENSIONAL_OK);
-            assert_eq!((row.c32)(row.exact, &raw mut y32), RM_DIMENSIONAL_OK);
-            assert_eq!(y64.to_bits(), f64::from(row.value).to_bits());
-            assert_eq!(y32.to_bits(), row.value.to_bits());
         }
     }
 
@@ -340,25 +331,19 @@ mod tests {
         let mut y = f64::from(UNSET);
         let mut z = UNSET;
         let null = core::ptr::null_mut();
-        // SAFETY: the pointer is to a live local.
-        let code = unsafe { rm_dimensional_eckert(1.0, 1.0, 0.0, &raw mut y) };
-        assert_eq!(code, 769);
-        // SAFETY: the pointer is to a live local.
-        let code = unsafe { rm_dimensional_eckert_f32(1.0, 1.0, 0.0, &raw mut z) };
-        assert_eq!(code, 769);
-        // SAFETY: the pointer is to a live local.
-        let code = unsafe { rm_dimensional_reynolds(1e300, 1e300, 1.0, 1e-300, &raw mut y) };
-        assert_eq!(code, 2);
-        // SAFETY: the pointer is to a live local.
-        let code = unsafe { rm_dimensional_reynolds_f32(1e30, 1e30, 1.0, 1e-30, &raw mut z) };
-        assert_eq!(code, 2);
-        // SAFETY: a null pointer is permitted.
-        let code = unsafe { rm_dimensional_reynolds(1.0, 1.0, 1.0, 1.0, null) };
-        assert_eq!(code, 1283);
-        // The null check comes before the checks of the core.
-        // SAFETY: a null pointer is permitted.
-        let code = unsafe { rm_dimensional_reynolds(f64::NAN, 1.0, 1.0, 1.0, null) };
-        assert_eq!(code, 1283);
+        // SAFETY: each pointer is null or points to a live local.
+        let codes = unsafe {
+            [
+                rm_dimensional_eckert(1.0, 1.0, 0.0, &raw mut y),
+                rm_dimensional_eckert_f32(1.0, 1.0, 0.0, &raw mut z),
+                rm_dimensional_reynolds(1e300, 1e300, 1.0, 1e-300, &raw mut y),
+                rm_dimensional_reynolds_f32(1e30, 1e30, 1.0, 1e-30, &raw mut z),
+                rm_dimensional_reynolds(1.0, 1.0, 1.0, 1.0, null),
+                // The null check comes before the checks of the core.
+                rm_dimensional_reynolds(f64::NAN, 1.0, 1.0, 1.0, null),
+            ]
+        };
+        assert_eq!(codes, [769, 769, 2, 2, 1283, 1283]);
         assert_eq!(y.to_bits(), f64::from(UNSET).to_bits());
         assert_eq!(z.to_bits(), UNSET.to_bits());
     }
