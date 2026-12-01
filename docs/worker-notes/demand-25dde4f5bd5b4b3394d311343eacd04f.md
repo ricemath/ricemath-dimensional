@@ -2,3 +2,5 @@ Implement the public-function rustdoc section check and add it to the project ga
 Add Rust integration coverage for missing sections, Result errors, and valid documentation.
 Keep fixture data and runtime behavior unchanged; use only Python standard library.
 Run focused tests first, then the complete gate including strict rustdoc link checks.
+
+The gate already runs strict rustdoc. The graph index is empty, so direct reads are required. Public const methods need sections too.
