@@ -1,7 +1,10 @@
 //! Replay all validation fixtures and write a deterministic JSON report to the first argument.
 
 #[expect(
-    dead_code, clippy::panic, clippy::indexing_slicing, clippy::unwrap_used,
+    dead_code,
+    clippy::panic,
+    clippy::indexing_slicing,
+    clippy::unwrap_used,
     reason = "shared test helper reused by the validation report example"
 )]
 #[path = "../tests/common/mod.rs"]
@@ -199,4 +202,63 @@ fn main() -> Result<(), Box<dyn core::error::Error>> {
     write_report(&mut out, &entries)?;
     out.flush()?;
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Given all functions, when fixtures replay, then each required type has one entry.
+    #[test]
+    fn covers_all_functions_and_types() {
+        let entries = entries();
+        assert_eq!(entries.len(), 57);
+        for name in catalog()
+            .iter()
+            .map(|n| n.function)
+            .chain(["reynolds_kinematic"])
+        {
+            for kind in ["f64", "f32"] {
+                assert_eq!(
+                    entries
+                        .iter()
+                        .filter(|e| e.name == name && e.kind == kind)
+                        .count(),
+                    1
+                );
+            }
+        }
+        for name in [
+            "catalog",
+            "find",
+            "rank",
+            "product_dimension",
+            "format_dimension",
+            "parse_dimension",
+            "nullspace_basis",
+            "default_repeating",
+            "pi_groups",
+        ] {
+            let matches: Vec<_> = entries.iter().filter(|e| e.name == name).collect();
+            assert_eq!(matches.len(), 1);
+            assert!(
+                matches
+                    .iter()
+                    .all(|e| e.kind == "exact" && e.report.worst == 0.0)
+            );
+        }
+        assert!(entries.iter().all(|e| e.report.rows > 0));
+    }
+
+    /// Given unchanged fixtures, when rendered twice, then bytes match the committed report.
+    #[test]
+    fn output_is_deterministic_and_matches_committed_report() -> io::Result<()> {
+        let mut first = Vec::new();
+        let mut second = Vec::new();
+        write_report(&mut first, &entries())?;
+        write_report(&mut second, &entries())?;
+        assert_eq!(first, second);
+        assert_eq!(first, include_bytes!("../docs/validation-report.json"));
+        Ok(())
+    }
 }
