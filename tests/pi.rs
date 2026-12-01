@@ -5,7 +5,7 @@ mod common;
 
 use common::Out;
 use ricemath_dimensional::pi::{default_repeating, pi_groups};
-use ricemath_dimensional::{Dimension, Error, Rational, BASE_COUNT, MAX_VARIABLES};
+use ricemath_dimensional::{BASE_COUNT, Dimension, Error, MAX_VARIABLES, Rational};
 
 fn default_repeating_text(s: &str) -> Result<Out<f64>, Error> {
     let (vars, rest) = common::variables(s);
@@ -49,7 +49,9 @@ fn dimension_sum(vars: &[Dimension], row: &[Rational], base: usize) -> Rational 
     let mut sum = Rational::ZERO;
     for (var, exponent) in vars.iter().zip(row) {
         let power = Rational::from_int(i64::from(var.exponents[base]));
-        sum = sum.checked_add(exponent.checked_mul(power).unwrap()).unwrap();
+        sum = sum
+            .checked_add(exponent.checked_mul(power).unwrap())
+            .unwrap();
     }
     sum
 }

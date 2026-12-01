@@ -69,9 +69,9 @@ use crate::rational::Rational;
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] (`vars`) when `vars` breaks the input rule of [`check_variables`]
-/// (1 to 16 variables, every exponent at most 16 in magnitude); (`out`) when `out` holds
-/// fewer than `rank` indices.
+/// [`Error::InvalidInput`] (`vars`) when `vars` is empty, holds more than 16 variables, or
+/// an exponent is larger than 16 in magnitude; (`out`) when `out` holds fewer than `rank`
+/// indices.
 pub fn default_repeating(vars: &[Dimension], out: &mut [usize]) -> Result<usize, Error> {
     check_variables(vars)?;
     let form = Echelon::new(vars)?;
@@ -94,9 +94,10 @@ pub fn default_repeating(vars: &[Dimension], out: &mut [usize]) -> Result<usize,
 /// `out[g][q] = 1`, `out[g][repeating[j]] = a_j`, and every other entry is 0. Returns
 /// `k = vars.len() - rank`. Rows of `out` from `k` on are not changed.
 ///
-/// Checked in this order: [`check_variables`]`(vars)`; then `repeating` (each index is less
-/// than `n`, no index is twice, the length is the rank, and the repeating variables are
-/// independent); then `out.len() >= k`. An empty `repeating` is valid when the rank is 0.
+/// Checked in this order: `vars` (1 to 16 variables, every exponent at most 16 in
+/// magnitude); then `repeating` (each index is less than `n`, no index is twice, the length
+/// is the rank, and the repeating variables are independent); then `out.len() >= k`. An empty
+/// `repeating` is valid when the rank is 0.
 ///
 /// ```
 /// use ricemath_dimensional::pi::pi_groups;
@@ -112,11 +113,11 @@ pub fn default_repeating(vars: &[Dimension], out: &mut [usize]) -> Result<usize,
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] (`vars`) when `vars` breaks the input rule of [`check_variables`];
-/// (`repeating`) when an index is not less than `n`, an index is twice, the length is not the
-/// rank, or the repeating variables are not independent; (`out`) when `out` holds fewer than
-/// `vars.len() - rank` groups. [`Error::NoValue`] when a rational exponent does not fit in
-/// its integer type.
+/// [`Error::InvalidInput`] (`vars`) when `vars` is empty, holds more than 16 variables, or
+/// an exponent is larger than 16 in magnitude; (`repeating`) when an index is not less than
+/// `n`, an index is twice, the length is not the rank, or the repeating variables are not
+/// independent; (`out`) when `out` holds fewer than `vars.len() - rank` groups.
+/// [`Error::NoValue`] when a rational exponent does not fit in its integer type.
 pub fn pi_groups(
     vars: &[Dimension],
     repeating: &[usize],
