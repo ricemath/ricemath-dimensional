@@ -1,127 +1,128 @@
 # ricemath-dimensional
 
-Dimensional analysis in Rust: the dimension of a quantity (exponents of the seven SI base quantities), the
-exact rank and rational nullspace of a dimension matrix, Buckingham pi groups for a chosen set of repeating
-variables, the text form of a dimension (`M L^-1 T^-2`), and 24 functions for named dimensionless numbers
-(Reynolds, Mach, Froude, Euler, Strouhal, Weber, Prandtl, Nusselt, Biot, Grashof, Rayleigh, ...) for `f32`
-and `f64`, with a catalog of their definitions. `no_std`, no allocation, no unsafe code, results
-bit-identical on every platform (all float math through `libm`).
+Rust dimensional analysis for engineers and scientists: compute Buckingham pi (π) groups by exact rational Gauss-Jordan elimination and named dimensionless numbers such as Reynolds, Prandtl and Nusselt.
 
-## Status: release 0.1 is ready for the owner's decision
+## What you can compute
 
-All functions of release 0.1 are written (`PLAN.md`). Nothing is on crates.io yet; the crate has
-`publish = false`. The owner steps are in `docs/release-checklist-0.1.md`.
+These guide paths are reserved for the next documentation rows; the pages are not present yet.
 
-The exact functions are checked against two exact routes (Python `Fraction` elimination and integer
-determinants) and numpy and scipy; the named numbers against mpmath at 60 and 100 digits and the Python
-package `fluids`.
+- [Find Buckingham pi groups from repeating variables](docs/guide/buckingham-pi-groups.md).
+- [Compute dimension matrix rank and integer nullspace](docs/guide/dimension-matrix-rank-and-nullspace.md).
+- [Format and parse SI base dimensions](docs/guide/format-and-parse-dimensions.md).
+- [Compute Reynolds, Mach, Froude and fluid force numbers](docs/guide/reynolds-mach-and-flow-numbers.md).
+- [Compute heat transfer and convection numbers](docs/guide/heat-transfer-and-convection-numbers.md).
+- [Compute mass transfer dimensionless numbers](docs/guide/mass-transfer-dimensionless-numbers.md).
+- [Look up dimensionless number definitions and factors](docs/guide/lookup-dimensionless-number-definitions.md).
 
-```rust
-use ricemath_dimensional::Dimension;
-use ricemath_dimensional::flow::reynolds;
-use ricemath_dimensional::matrix::rank;
+## Install and compute a Reynolds number
 
-// Drag on a sphere: force, diameter, speed, density, viscosity: 5 - 3 = 2 groups.
-let vars = [
-    Dimension::FORCE,
-    Dimension::LENGTH,
-    Dimension::SPEED,
-    Dimension::DENSITY,
-    Dimension::DYNAMIC_VISCOSITY,
-];
-assert_eq!(rank(&vars), Ok(3));
+Release 0.1.0 is prepared for the owner's publication decision; it is not published on crates.io.
+After publication, add this dependency to your Cargo.toml:
 
-// Test numbers: water-like fluid at 1.5 m/s in a 5 cm pipe.
-let re = reynolds(998.2_f64, 1.5, 0.05, 1.002e-3).unwrap();
-assert!(re > 7.47e4 && re < 7.48e4);
+```toml
+[dependencies]
+ricemath-dimensional = "0.1.0"
 ```
 
-The pi groups of the same sphere drag problem, with density, speed and diameter as repeating variables:
+Until then, use a local checkout with `ricemath-dimensional = { path = "../ricemath-dimensional" }`.
+The quick start uses test numbers, not material property data. Its body runs in a test that returns `Result<(), ricemath_dimensional::Error>`:
 
 ```rust
-use ricemath_dimensional::{Dimension, MAX_VARIABLES, Rational, pi_groups};
-
-// Order: force, diameter, speed, density, viscosity.
-let vars = [
-    Dimension::FORCE,
-    Dimension::LENGTH,
-    Dimension::SPEED,
-    Dimension::DENSITY,
-    Dimension::DYNAMIC_VISCOSITY,
-];
-let mut out = [[Rational::ZERO; MAX_VARIABLES]; 2];
-assert_eq!(pi_groups(&vars, &[3, 2, 1], &mut out), Ok(2));
-
-// F / (rho v^2 D^2) and mu / (rho v D): one exponent for each variable.
-let expected = [[1_i64, -2, -2, -1, 0], [0, -1, -1, -1, 1]];
-for (group, exponents) in out.iter().zip(expected) {
-    for (got, want) in group.iter().zip(exponents) {
-        assert_eq!(*got, Rational::from_int(want));
-    }
-}
+use ricemath_dimensional::{find, reynolds};
+// Test numbers in SI units; these are not material property data.
+let density = 2.0_f64; // kg/m^3
+let speed = 3.0; // m/s
+let length = 4.0; // m
+let viscosity = 2.0; // Pa s
+let re = reynolds(density, speed, length, viscosity)?;
+assert!((re - 12.0).abs() < 1e-12);
+assert_eq!(find("Re")?.function, "reynolds");
+Ok(())
 ```
 
-A named number from the catalog, then its function. The values are test numbers, not property data:
+## Find a function by quantity
 
-```rust
-use ricemath_dimensional::{find, prandtl};
+All 33 free functions re-exported by [the crate root](src/lib.rs) appear below.
+Numeric named-number results are dimensionless (unit 1). Use one coherent unit system;
+the table gives SI examples. The crate does not convert units or supply property data or correlations.
+`Dimension` stores integer exponents in the order M, L, T, I, Θ, N, J, not numerical values in kg, m or s.
 
-let number = find("Pr").unwrap();
-assert_eq!(number.function, "prandtl");
-assert_eq!(number.definition, "cp mu / k");
+| Function | Returns (units) | Main inputs (SI units) | Note |
+|---|---|---|---|
+| `catalog` | catalog entries (definitions, no units) | none | 23 named numbers; Reynolds has two input forms. |
+| `find` | catalog entry (definition, no units) | symbol (text, case-sensitive) | Exact symbol lookup; unknown symbols are errors. |
+| `rank` | rank (count, unit 1) | variable dimensions (SI base exponents) | Exact rational Gauss-Jordan elimination. |
+| `product_dimension` | product dimension (SI base exponents) | variable dimensions; integer powers (unit 1) | Checked integer exponent sums. |
+| `nullspace_basis` | group count; integer exponents (unit 1) | variable dimensions; caller-owned integer output | Writes primitive integer nullspace vectors. |
+| `default_repeating` | repeating count; indices (unit 1) | variable dimensions; caller-owned index output | Writes the first independent columns. |
+| `pi_groups` | group count; rational exponents (unit 1) | variable dimensions; repeating indices; rational output | Buckingham pi theorem with chosen repeating variables. |
+| `format_dimension` | dimension text (no physical units) | dimension (SI base exponents); UTF-8 byte buffer | Writes to caller buffer; dimensionless is 1. |
+| `parse_dimension` | dimension (SI base exponents) | dimension text, e.g. M L^-1 T^-2 | Accepts Θ or Theta for temperature. |
+| `reynolds` | Reynolds number (unit 1) | rho (kg/m³), v (m/s), l (m), mu (Pa s) | Scaled product of powers. |
+| `reynolds_kinematic` | Reynolds number (unit 1) | v (m/s), l (m), nu (m²/s) | Scaled product of powers. |
+| `mach` | Mach number (unit 1) | v, c (m/s) | Scaled product of powers. |
+| `froude` | Froude number (unit 1) | v (m/s), g (m/s²), l (m) | Square root of the scaled quotient. |
+| `euler` | Euler number (unit 1) | dp (Pa), rho (kg/m³), v (m/s) | Scaled product of powers. |
+| `strouhal` | Strouhal number (unit 1) | f (Hz), l (m), v (m/s) | Scaled product of powers. |
+| `knudsen` | Knudsen number (unit 1) | lambda, l (m) | Scaled product of powers. |
+| `weber` | Weber number (unit 1) | rho (kg/m³), v (m/s), l (m), sigma (N/m) | Scaled product of powers. |
+| `capillary` | Capillary number (unit 1) | mu (Pa s), v (m/s), sigma (N/m) | Scaled product of powers. |
+| `bond` | Bond number (unit 1) | drho (kg/m³), g (m/s²), l (m), sigma (N/m) | Scaled product of powers. |
+| `schmidt` | Schmidt number (unit 1) | nu, d (m²/s) | Scaled product of powers. |
+| `sherwood` | Sherwood number (unit 1) | hm (m/s), l (m), d (m²/s) | Scaled product of powers. |
+| `lewis` | Lewis number (unit 1) | alpha, d (m²/s) | Scaled product of powers. |
+| `mass_peclet` | Mass transfer peclet number (unit 1) | v (m/s), l (m), d (m²/s) | Scaled product of powers. |
+| `prandtl` | Prandtl number (unit 1) | cp (J/(kg K)), mu (Pa s), k (W/(m K)) | Scaled product of powers. |
+| `nusselt` | Nusselt number (unit 1) | h (W/(m² K)), l (m), fluid k (W/(m K)) | Scaled product of powers. |
+| `biot` | Biot number (unit 1) | h (W/(m² K)), l (m), solid k (W/(m K)) | Scaled product of powers. |
+| `peclet` | Heat transfer peclet number (unit 1) | v (m/s), l (m), alpha (m²/s) | Scaled product of powers. |
+| `stanton` | Stanton number (unit 1) | h (W/(m² K)), rho (kg/m³), v (m/s), cp (J/(kg K)) | Scaled product of powers. |
+| `fourier` | Fourier number (unit 1) | alpha (m²/s), t (s), l (m) | Scaled product of powers. |
+| `grashof` | Grashof number (unit 1) | g (m/s²), beta (K^-1), dt (K), l (m), nu (m²/s) | Scaled product of powers. |
+| `rayleigh` | Rayleigh number (unit 1) | g (m/s²), beta (K^-1), dt (K), l (m), nu, alpha (m²/s) | Scaled product of powers. |
+| `richardson` | Richardson number (unit 1) | g (m/s²), beta (K^-1), dt (K), l (m), v (m/s) | Scaled product of powers. |
+| `eckert` | Eckert number (unit 1) | v (m/s), cp (J/(kg K)), dt (K) | Scaled product of powers. |
 
-// Test numbers: cp = 4000, mu = 0.001, k = 0.5.
-let pr = prandtl(4000.0_f64, 0.001, 0.5).unwrap();
-assert!((pr - 8.0).abs() < 1e-12);
-```
+## Handle errors and choose inputs
 
-Units: the named numbers are unit-neutral; give every quantity in one coherent system (for example SI).
-The crate does not convert units.
+Every fallible function returns `Result<_, Error>`. `Error` is non-exhaustive:
 
-## Functions
+- `Error::InvalidInput { name, reason }` identifies the first invalid argument in signature order. NaN and infinity are invalid. Malformed dimension text, unknown catalog symbols, invalid repeating sets and short output buffers also return this error.
+- `Error::NoValue { reason }` reports a floating result that is not finite in the selected type, or an exact result outside its integer range. Parsing a sum of dimension exponents can return this error.
 
-All 33 public functions. The f64 and f32 columns hold the largest route O error from
-`docs/validation-report.json`, in units of `eps * |o| + tiny` of the fixture row (`o` is the oracle value);
-`exact` means that the results are compared as exact values. In the domains, `P` is finite and greater
-than 0, `N` is finite and not negative, `F` is finite with any sign. "Matrix input" is 1 to 16 variables
-with `|exponent| <= 16`.
+Lengths, properties, gravity and denominator speeds must be positive. Numerator speeds,
+frequency, time and transfer coefficients may be zero. Pressure, density and temperature
+differences and expansion coefficients may have either sign; `eckert` requires nonzero `dt`.
+Each [specification](spec/) gives the exact rules in argument order.
+Matrix functions accept 1 to 16 variables with base exponents of magnitude at most 16.
+Output slices must fit the result. Repeating indices must be distinct, in range and independent,
+with their count equal to the rank.
 
-| Function | What it gives | Domain | Method | f64 | f32 |
-|---|---|---|---|---|---|
-| `catalog` | the catalog of the 23 named dimensionless numbers of the crate (symbol, name, function, definition, factors with dimensions and exponents) | 23 entries in a fixed order | static array | exact | exact |
-| `find` | the lookup of a catalog entry by symbol | exact symbol, case-sensitive | exact comparison of the symbol | exact | exact |
-| `rank` | the rank of the dimension matrix (the number of independent dimensions) | matrix input | exact Gauss-Jordan elimination | exact | exact |
-| `product_dimension` | the dimension of a product of powers of the variables | matrix input | exponent sums in `i128` | exact | exact |
-| `nullspace_basis` | a basis of the dimensionless groups: one primitive integer exponent vector for each free column | matrix input; `out.len() >= n - rank` | reduced row echelon form, scaled to primitive integers | exact | exact |
-| `default_repeating` | the default repeating variables (the pivot columns) | matrix input | pivot columns | exact | exact |
-| `pi_groups` | the Buckingham pi groups of a chosen set of repeating variables, with exact rational exponents | matrix input; `rank` distinct independent repeating indices | repeating columns first, then Gauss-Jordan | exact | exact |
-| `format_dimension` | the text form of a dimension (`M L^-1 T^-2`) in a caller buffer | every `i32` exponent; buffer long enough | grammar of design point G7 | exact | exact |
-| `parse_dimension` | the dimension of a text form | text of the G7 grammar; sums within `i32` | grammar of design point G7 | exact | exact |
-| `reynolds` | the Reynolds number from the dynamic viscosity | rho P, v N, l P, mu P | scaled product of powers | 7.947e-1 | 3.629e-1 |
-| `reynolds_kinematic` | the Reynolds number from the kinematic viscosity | v N, l P, nu P | scaled product of powers | 8.773e-1 | 3.883e-1 |
-| `mach` | the Mach number | v N, c P | scaled product of powers | 0.000e0 | 2.475e-1 |
-| `froude` | the Froude number | v N, g P, l P | square root of the scaled quotient | 0.000e0 | 5.825e-1 |
-| `euler` | the Euler number | dp F, rho P, v P | scaled product of powers | 5.625e-1 | 4.986e-1 |
-| `strouhal` | the Strouhal number | f N, l P, v P | scaled product of powers | 7.500e-1 | 1.875e-1 |
-| `knudsen` | the Knudsen number | lambda P, l P | scaled product of powers | 0.000e0 | 3.020e-1 |
-| `weber` | the Weber number | rho P, v N, l P, sigma P | scaled product of powers | 0.000e0 | 3.687e-1 |
-| `capillary` | the capillary number | mu P, v N, sigma P | scaled product of powers | 8.936e-1 | 5.030e-1 |
-| `bond` | the Bond number | drho F, g P, l P, sigma P | scaled product of powers | 5.099e-1 | 6.865e-1 |
-| `schmidt` | the Schmidt number | nu P, d P | scaled product of powers | 0.000e0 | 4.613e-1 |
-| `sherwood` | the Sherwood number | hm N, l P, d P | scaled product of powers | 0.000e0 | 4.906e-1 |
-| `lewis` | the Lewis number | alpha P, d P | scaled product of powers | 0.000e0 | 1.107e-1 |
-| `mass_peclet` | the mass transfer Peclet number | v N, l P, d P | scaled product of powers | 0.000e0 | 3.369e-1 |
-| `prandtl` | the Prandtl number | cp P, mu P, k P | scaled product of powers | 8.308e-1 | 4.101e-1 |
-| `nusselt` | the Nusselt number | h N, l P, k P | scaled product of powers | 0.000e0 | 2.517e-1 |
-| `biot` | the Biot number | h N, l P, k P | scaled product of powers | 0.000e0 | 3.906e-1 |
-| `peclet` | the heat transfer Peclet number | v N, l P, alpha P | scaled product of powers | 0.000e0 | 2.646e-1 |
-| `stanton` | the Stanton number | h N, rho P, v P, cp P | scaled product of powers | 0.000e0 | 3.203e-1 |
-| `fourier` | the Fourier number | alpha P, t N, l P | scaled product of powers | 7.284e-1 | 1.110e-1 |
-| `grashof` | the Grashof number | g P, beta F, dt F, l P, nu P | scaled product of powers | 7.336e-1 | 1.022e0 |
-| `rayleigh` | the Rayleigh number | g P, beta F, dt F, l P, nu P, alpha P | scaled product of powers | 5.323e-1 | 6.498e-1 |
-| `richardson` | the Richardson number | g P, beta F, dt F, l P, v P | scaled product of powers | 0.000e0 | 5.389e-1 |
-| `eckert` | the Eckert number | v N, cp P, dt F and not 0 | scaled product of powers | 5.035e-1 | 2.747e-1 |
+All 24 numeric functions accept `f32` and `f64` through the sealed `Float` trait.
+Choose the type with a suffix such as `2.0_f32` or `2.0_f64`; a result may overflow one type but fit the other.
+Disable the default `std` feature for `no_std`:
+`ricemath-dimensional = { version = "0.1.0", default-features = false }` after publication.
+The crate allocates nothing and uses caller buffers and fixed arrays. Float math uses `libm`.
 
-## Licence
+## Check accuracy and validation coverage
 
-MIT OR Apache-2.0. See `NOTICE` for the third-party material used to design and check it.
+The committed [validation report](docs/validation-report.json) records 660 rows per float type, including 311 error rows each, and 501 exact rows, including 194 error rows.
+Route O uses mpmath for floats and Python Fraction for exact results; route S checks them with logarithmic products or integer determinants.
+Route X has 315 f64, 329 f32 and 196 exact rows from fluids, numpy and scipy; text notation and catalog rows have no independent package check.
+Route P checks properties and identities in Rust tests; the report does not count those tests.
+The largest reported O error is 0.8936 for f64 and 1.022 for f32, in units of `eps * |oracle| + tiny`; these are measured fixture errors, not general relative-error guarantees. Exact results compare without rounding.
+Run `nice -n 10 tools/gate.sh` to replay validation and check examples, lints, docs and host `no_std` tests.
+
+## Trace definitions and citations
+
+The [specifications](spec/) record these mathematical sources with `read: none` and `locator: missing`:
+
+- E. Buckingham's pi theorem and dimensional analysis, in textbook form.
+- Gauss-Jordan elimination over rational numbers and Hadamard's determinant bound, in textbook linear algebra.
+- SI base dimension symbols from the BIPM SI Brochure, as commonly known; no source text was read.
+- Definitions of named numbers from fluid mechanics, heat and mass transfer: Incropera and DeWitt, *Fundamentals of Heat and Mass Transfer*; Bird, Stewart and Lightfoot, *Transport Phenomena*. No source text was read.
+
+[Provenance](PROVENANCE.md) and [NOTICE](NOTICE) record the validation packages and their licences.
+No equation, page or standard number is asserted here beyond the repository's recorded citations.
+
+Licence: MIT OR Apache-2.0, as stated in [Cargo.toml](Cargo.toml); see [LICENSE-MIT](LICENSE-MIT) and [LICENSE-APACHE](LICENSE-APACHE).
