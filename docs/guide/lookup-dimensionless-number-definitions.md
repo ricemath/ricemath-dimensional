@@ -16,8 +16,13 @@ assert_eq!(catalog().len(), 23);
 let froude = find("Fr")?;
 assert_eq!(froude.denominator, 2);
 let speed = froude.factors.iter().find(|factor| factor.name == "v");
-assert!(speed.is_some_and(|factor| factor.dimension == Dimension::SPEED && factor.exponent == 2));
-assert!(matches!(find("re"), Err(Error::InvalidInput { name: "symbol", .. })));
+assert!(
+    speed.is_some_and(|factor| factor.dimension == Dimension::SPEED && factor.exponent == 2)
+);
+assert!(matches!(
+    find("re"),
+    Err(Error::InvalidInput { name: "symbol", .. })
+));
 Ok(())
 ```
 

@@ -16,8 +16,14 @@ let length = 2.0; // m
 assert_eq!(schmidt(nu, d)?.to_bits(), 0.5_f64.to_bits());
 assert_eq!(lewis(alpha, d)?.to_bits(), 2.0_f64.to_bits());
 assert_eq!(sherwood(hm, length, d)?.to_bits(), 1.5_f64.to_bits());
-assert_eq!(mass_peclet(0.0_f64, length, d)?.to_bits(), 0.0_f64.to_bits());
-assert!(matches!(schmidt(nu, 0.0), Err(Error::InvalidInput { name: "d", .. })));
+assert_eq!(
+    mass_peclet(0.0_f64, length, d)?.to_bits(),
+    0.0_f64.to_bits()
+);
+assert!(matches!(
+    schmidt(nu, 0.0),
+    Err(Error::InvalidInput { name: "d", .. })
+));
 Ok(())
 ```
 

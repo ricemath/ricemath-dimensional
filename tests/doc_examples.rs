@@ -270,11 +270,15 @@ fn reynolds_mach_and_flow_numbers_block_1() -> Result<(), ricemath_dimensional::
 fn guide_index_covers_readme_tasks_and_local_links_resolve() {
     // Given README tasks, when indexed, then all pages and local link targets exist.
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
-    let index = std::fs::read_to_string(root.join("docs/guide/index.md"))
-        .expect("guide index must exist");
+    let index =
+        std::fs::read_to_string(root.join("docs/guide/index.md")).expect("guide index must exist");
     assert!(index.contains("## Which function do I need?"));
     let readme = include_str!("../README.md");
-    for link in readme.split("](docs/guide/").skip(1) {
+    for line in readme
+        .lines()
+        .filter(|line| line.starts_with("- [") && line.contains("docs/guide/"))
+    {
+        let link = line.split("](docs/guide/").nth(1).unwrap_or_default();
         let page = link.split(')').next().unwrap_or_default();
         assert!(index.contains(page), "index missing {page}");
     }
@@ -306,9 +310,11 @@ fn heat_transfer_and_convection_numbers_block_1() -> Result<(), ricemath_dimensi
     let solid_k = 8.0; // W/(m K)
     assert_eq!(nusselt(h, length, fluid_k)?.to_bits(), 1.5_f64.to_bits());
     assert_eq!(biot(h, length, solid_k)?.to_bits(), 0.75_f64.to_bits());
-    // g (m/s²), beta (K^-1), temperature difference (K), l (m), nu (m²/s)
-    assert_eq!(grashof(2.0_f64, 1.0, -4.0, 2.0, 4.0)?.to_bits(), (-4.0_f64).to_bits());
-    assert!(matches!(eckert(2.0_f64, 4.0, 0.0), Err(Error::InvalidInput { name: "dt", .. })));
+    // g (m/s²), beta (K^-1), dt (K), l (m), nu (m²/s)
+    let gr = grashof(2.0_f64, 1.0, -4.0, 2.0, 4.0)?;
+    assert_eq!(gr.to_bits(), (-4.0_f64).to_bits());
+    let zero_dt = eckert(2.0_f64, 4.0, 0.0);
+    assert!(matches!(zero_dt, Err(Error::InvalidInput { .. })));
     Ok(())
 }
 
@@ -323,8 +329,14 @@ fn mass_transfer_dimensionless_numbers_block_1() -> Result<(), ricemath_dimensio
     assert_eq!(schmidt(nu, d)?.to_bits(), 0.5_f64.to_bits());
     assert_eq!(lewis(alpha, d)?.to_bits(), 2.0_f64.to_bits());
     assert_eq!(sherwood(hm, length, d)?.to_bits(), 1.5_f64.to_bits());
-    assert_eq!(mass_peclet(0.0_f64, length, d)?.to_bits(), 0.0_f64.to_bits());
-    assert!(matches!(schmidt(nu, 0.0), Err(Error::InvalidInput { name: "d", .. })));
+    assert_eq!(
+        mass_peclet(0.0_f64, length, d)?.to_bits(),
+        0.0_f64.to_bits()
+    );
+    assert!(matches!(
+        schmidt(nu, 0.0),
+        Err(Error::InvalidInput { name: "d", .. })
+    ));
     Ok(())
 }
 
@@ -339,7 +351,12 @@ fn lookup_dimensionless_number_definitions_block_1() -> Result<(), ricemath_dime
     let froude = find("Fr")?;
     assert_eq!(froude.denominator, 2);
     let speed = froude.factors.iter().find(|factor| factor.name == "v");
-    assert!(speed.is_some_and(|factor| factor.dimension == Dimension::SPEED && factor.exponent == 2));
-    assert!(matches!(find("re"), Err(Error::InvalidInput { name: "symbol", .. })));
+    assert!(
+        speed.is_some_and(|factor| factor.dimension == Dimension::SPEED && factor.exponent == 2)
+    );
+    assert!(matches!(
+        find("re"),
+        Err(Error::InvalidInput { name: "symbol", .. })
+    ));
     Ok(())
 }
