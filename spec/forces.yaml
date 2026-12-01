@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: forces
 module: forces
-status: planned
+status: implemented
 row: FLUID-FORCES-AND-MASS-TRANSFER
 functions: [strouhal, knudsen, weber, capillary, bond]
 signatures: |
