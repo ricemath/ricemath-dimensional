@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: pi
 module: pi
-status: planned
+status: implemented
 row: PI-GROUPS
 functions: [default_repeating, pi_groups]
 signatures: |
