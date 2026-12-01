@@ -71,6 +71,22 @@ fn readme_indexes_every_root_function() {
     assert_eq!(count, 33);
     assert!(readme.contains("Main inputs (SI units)"));
     assert!(readme.contains("dimensionless (unit 1)"));
+    let mut remaining = readme;
+    for heading in [
+        "# ricemath-dimensional",
+        "## What you can compute",
+        "## Install and compute a Reynolds number",
+        "## Find a function by quantity",
+        "## Handle errors and choose inputs",
+        "## Check accuracy and validation coverage",
+        "## Trace definitions and citations",
+    ] {
+        assert!(
+            remaining.contains(heading),
+            "missing or misplaced {heading}"
+        );
+        remaining = remaining.split_once(heading).map_or("", |(_, rest)| rest);
+    }
 }
 
 #[test]
@@ -84,7 +100,7 @@ fn metadata_meets_search_limits() {
             .find_map(|line| line.strip_prefix("description = \""))
             .unwrap_or_default()
             .trim_end_matches('"');
-        assert!(!description.is_empty());
+        assert_ne!(description, "");
         assert!(description.chars().count() <= limit);
     }
     for (text, key, limit) in [(package, "keywords", 5), (repository, "topics", 20)] {
