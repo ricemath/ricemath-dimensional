@@ -136,7 +136,11 @@ fn primitive_integers(
         let factor = multiple.checked_div(value.denom()).ok_or_else(too_large)?;
         *slot = value.numer().checked_mul(factor).ok_or_else(too_large)?;
     }
-    let divisor = ints.iter().take(width).copied().try_fold(0_i64, checked_gcd)?;
+    let divisor = ints
+        .iter()
+        .take(width)
+        .copied()
+        .try_fold(0_i64, checked_gcd)?;
     if divisor == 0 {
         return Err(too_large());
     }
@@ -183,8 +187,8 @@ mod tests {
         assert_eq!(checked_lcm(4, 6), Ok(12));
         assert_eq!(checked_lcm(-3, 5), Ok(15));
         assert_eq!(checked_lcm(0, 5), Ok(0));
-        assert!(matches!(checked_gcd(i64::MIN, 1), Err(_)));
-        assert!(matches!(checked_lcm(i64::MIN, 2), Err(_)));
-        assert!(matches!(checked_lcm(i64::MAX, 3), Err(_)));
+        assert!(checked_gcd(i64::MIN, 1).is_err());
+        assert!(checked_lcm(i64::MIN, 2).is_err());
+        assert!(checked_lcm(i64::MAX, 3).is_err());
     }
 }
