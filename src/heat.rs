@@ -67,8 +67,9 @@ use crate::scaled::ratio;
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] names the first nonfinite argument or the first with
-/// `cp <= 0`, `mu <= 0`, or `k <= 0`. [`Error::NoValue`] means the result overflows the chosen float type.
+/// [`Error::InvalidInput`] names the first argument in signature order that is nonfinite
+/// or violates the bounds: `cp <= 0`, `mu <= 0`, or `k <= 0`.
+/// [`Error::NoValue`] means the result overflows the chosen float type.
 ///
 /// # Examples
 ///
@@ -101,8 +102,9 @@ pub fn prandtl<T: Float>(cp: T, mu: T, k: T) -> Result<T, Error> {
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] names the first nonfinite argument or the first with
-/// `h < 0`, `l <= 0`, or `k <= 0`. [`Error::NoValue`] means the result overflows the chosen float type.
+/// [`Error::InvalidInput`] names the first argument in signature order that is nonfinite
+/// or violates the bounds: `h < 0`, `l <= 0`, or `k <= 0`.
+/// [`Error::NoValue`] means the result overflows the chosen float type.
 ///
 /// # Examples
 ///
@@ -135,8 +137,9 @@ pub fn nusselt<T: Float>(h: T, l: T, k: T) -> Result<T, Error> {
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] names the first nonfinite argument or the first with
-/// `h < 0`, `l <= 0`, or `k <= 0`. [`Error::NoValue`] means the result overflows the chosen float type.
+/// [`Error::InvalidInput`] names the first argument in signature order that is nonfinite
+/// or violates the bounds: `h < 0`, `l <= 0`, or `k <= 0`.
+/// [`Error::NoValue`] means the result overflows the chosen float type.
 ///
 /// # Examples
 ///
@@ -169,8 +172,9 @@ pub fn biot<T: Float>(h: T, l: T, k: T) -> Result<T, Error> {
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] names the first nonfinite argument or the first with
-/// `v < 0`, `l <= 0`, or `alpha <= 0`. [`Error::NoValue`] means the result overflows the chosen float type.
+/// [`Error::InvalidInput`] names the first argument in signature order that is nonfinite
+/// or violates the bounds: `v < 0`, `l <= 0`, or `alpha <= 0`.
+/// [`Error::NoValue`] means the result overflows the chosen float type.
 ///
 /// # Examples
 ///
@@ -203,8 +207,9 @@ pub fn peclet<T: Float>(v: T, l: T, alpha: T) -> Result<T, Error> {
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] names the first nonfinite argument or the first with
-/// `h < 0`, `rho <= 0`, `v <= 0`, or `cp <= 0`. [`Error::NoValue`] means the result overflows the chosen float type.
+/// [`Error::InvalidInput`] names the first argument in signature order that is nonfinite
+/// or violates the bounds: `h < 0`, `rho <= 0`, `v <= 0`, or `cp <= 0`.
+/// [`Error::NoValue`] means the result overflows the chosen float type.
 ///
 /// # Examples
 ///
@@ -238,8 +243,9 @@ pub fn stanton<T: Float>(h: T, rho: T, v: T, cp: T) -> Result<T, Error> {
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] names the first nonfinite argument or the first with
-/// `alpha <= 0`, `t < 0`, or `l <= 0`. [`Error::NoValue`] means the result overflows the chosen float type.
+/// [`Error::InvalidInput`] names the first argument in signature order that is nonfinite
+/// or violates the bounds: `alpha <= 0`, `t < 0`, or `l <= 0`.
+/// [`Error::NoValue`] means the result overflows the chosen float type.
 ///
 /// # Examples
 ///
