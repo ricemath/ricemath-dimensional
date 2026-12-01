@@ -1,8 +1,7 @@
 //! A basis of the dimensionless groups: the integer nullspace of the dimension matrix.
 //!
-//! Status: planned. Row `NULLSPACE-BASIS` writes this module and its test file
-//! `tests/nullspace.rs`, and sets `status: implemented` in `spec/nullspace.yaml`. Nothing else
-//! is in this file yet.
+//! Status: implemented. Row `NULLSPACE-BASIS` writes this module and its test file
+//! `tests/nullspace.rs`, and sets `status: implemented` in `spec/nullspace.yaml`.
 //!
 //! Function to write (keep the signature exactly; the spec file holds the formula, the input
 //! rules, the citations and the routes):
@@ -37,3 +36,155 @@
 //!
 //! The entries fit in `i64` (the bound of `crate::matrix`); an entry that does not fit is
 //! `Error::NoValue` all the same (checked arithmetic, no `as` cast).
+
+use crate::dimension::Dimension;
+use crate::error::{Error, invalid, too_large};
+use crate::matrix::{Echelon, MAX_VARIABLES, check_variables};
+use crate::rational::Rational;
+
+/// A basis of the dimensionless groups of `vars`: one primitive integer exponent vector
+/// for each free column of the reduced row echelon form.
+///
+/// `k = vars.len() - rank` vectors are written in `out[0..k]`. Vector `g` holds the
+/// exponents of the variables in entries `0..n` (entries `n..`[`MAX_VARIABLES`] are 0) of
+/// one dimensionless group `prod vars[j]^out[g][j]`. The rows of `out` from `k` on are not
+/// changed.
+///
+/// For each free column `j` in increasing order, `v[j] = 1` and `v[pivots[i]] = -R[i][j]`
+/// (every other entry is 0). That rational vector is multiplied by the least common
+/// multiple of the denominators of its entries, then divided by the greatest common divisor
+/// of the integers. The free entry stays greater than 0.
+///
+/// ```
+/// use ricemath_dimensional::Dimension;
+/// use ricemath_dimensional::matrix::MAX_VARIABLES;
+/// use ricemath_dimensional::nullspace::nullspace_basis;
+/// // Period, length, mass and the acceleration of gravity: T^2 * L^-1 * g.
+/// let vars = [
+///     Dimension::TIME,
+///     Dimension::LENGTH,
+///     Dimension::MASS,
+///     Dimension::ACCELERATION,
+/// ];
+/// let mut out = [[0_i64; MAX_VARIABLES]; 4];
+/// assert_eq!(nullspace_basis(&vars, &mut out), Ok(1));
+/// assert_eq!([out[0][0], out[0][1], out[0][2], out[0][3]], [2, -1, 0, 1]);
+/// ```
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] (`vars`) when `vars` breaks the input rule of [`crate::matrix`]
+/// (1 to 16 variables, each exponent at most 16 in magnitude); (`out`) when `out` holds
+/// fewer than `vars.len() - rank` vectors. [`Error::NoValue`] when an entry does not fit in
+/// `i64`.
+pub fn nullspace_basis(
+    vars: &[Dimension],
+    out: &mut [[i64; MAX_VARIABLES]],
+) -> Result<usize, Error> {
+    check_variables(vars)?;
+    let echelon = Echelon::new(vars)?;
+    let width = echelon.variables();
+    let count = width - echelon.rank();
+    if out.len() < count {
+        return Err(invalid("out", "must hold vars.len() - rank vectors"));
+    }
+    let mut written = 0_usize;
+    for column in 0..width {
+        if echelon.pivots().contains(&column) {
+            continue;
+        }
+        let vector = primitive_for_column(&echelon, column, width)?;
+        let Some(row) = out.get_mut(written) else {
+            return Err(too_large());
+        };
+        *row = vector;
+        written += 1;
+    }
+    Ok(count)
+}
+
+/// The primitive integer vector of free column `free` (entries `width..` are 0).
+fn primitive_for_column(
+    echelon: &Echelon,
+    free: usize,
+    width: usize,
+) -> Result<[i64; MAX_VARIABLES], Error> {
+    let mut values = [Rational::ZERO; MAX_VARIABLES];
+    if let Some(slot) = values.get_mut(free) {
+        *slot = Rational::ONE;
+    }
+    for (row, &pivot) in echelon.pivots().iter().enumerate() {
+        let against = echelon.entry(row, free).checked_neg()?;
+        if let Some(slot) = values.get_mut(pivot) {
+            *slot = against;
+        }
+    }
+    primitive_integers(&values, width)
+}
+
+/// `values[..width]` times the lcm of the denominators, divided by the gcd of the entries.
+fn primitive_integers(
+    values: &[Rational; MAX_VARIABLES],
+    width: usize,
+) -> Result<[i64; MAX_VARIABLES], Error> {
+    let multiple = values
+        .iter()
+        .take(width)
+        .try_fold(1_i64, |acc, value| checked_lcm(acc, value.denom()))?;
+    let mut ints = [0_i64; MAX_VARIABLES];
+    for (slot, value) in ints.iter_mut().zip(values).take(width) {
+        let factor = multiple.checked_div(value.denom()).ok_or_else(too_large)?;
+        *slot = value.numer().checked_mul(factor).ok_or_else(too_large)?;
+    }
+    let divisor = ints.iter().take(width).copied().try_fold(0_i64, checked_gcd)?;
+    if divisor == 0 {
+        return Err(too_large());
+    }
+    for slot in ints.iter_mut().take(width) {
+        *slot = slot.checked_div(divisor).ok_or_else(too_large)?;
+    }
+    Ok(ints)
+}
+
+/// The greatest common divisor of `|a|` and `|b|` (0 when both are 0).
+fn checked_gcd(a: i64, b: i64) -> Result<i64, Error> {
+    let mut x = a.checked_abs().ok_or_else(too_large)?;
+    let mut y = b.checked_abs().ok_or_else(too_large)?;
+    while y != 0 {
+        let remainder = x.checked_rem(y).ok_or_else(too_large)?;
+        x = y;
+        y = remainder;
+    }
+    Ok(x)
+}
+
+/// The least common multiple of `|a|` and `|b|`, or 0 when either is 0.
+fn checked_lcm(a: i64, b: i64) -> Result<i64, Error> {
+    if a == 0 || b == 0 {
+        return Ok(0);
+    }
+    let divisor = checked_gcd(a, b)?;
+    let left = a.checked_abs().ok_or_else(too_large)?;
+    let right = b.checked_abs().ok_or_else(too_large)?;
+    left.checked_div(divisor)
+        .and_then(|quot| quot.checked_mul(right))
+        .ok_or_else(too_large)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{checked_gcd, checked_lcm};
+
+    #[test]
+    fn gcd_and_lcm_use_checked_arithmetic() {
+        assert_eq!(checked_gcd(-6, 15), Ok(3));
+        assert_eq!(checked_gcd(0, -4), Ok(4));
+        assert_eq!(checked_gcd(0, 0), Ok(0));
+        assert_eq!(checked_lcm(4, 6), Ok(12));
+        assert_eq!(checked_lcm(-3, 5), Ok(15));
+        assert_eq!(checked_lcm(0, 5), Ok(0));
+        assert!(matches!(checked_gcd(i64::MIN, 1), Err(_)));
+        assert!(matches!(checked_lcm(i64::MIN, 2), Err(_)));
+        assert!(matches!(checked_lcm(i64::MAX, 3), Err(_)));
+    }
+}
