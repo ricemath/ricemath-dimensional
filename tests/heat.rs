@@ -89,19 +89,19 @@ macro_rules! properties {
         fn $name() {
             for h in [0.0, 1.3, 20.0] {
                 assert_eq!(
-                    nusselt(h as $t, 0.7, 2.3).map(<$t>::to_bits),
-                    biot(h as $t, 0.7, 2.3).map(<$t>::to_bits)
+                    nusselt::<$t>(h, 0.7, 2.3).map(<$t>::to_bits),
+                    biot::<$t>(h, 0.7, 2.3).map(<$t>::to_bits)
                 );
             }
-            let a = fourier(0.13 as $t, 3.7, 0.7).unwrap();
-            let b = fourier(0.13 as $t, 3.7, 1.4).unwrap();
+            let a = fourier::<$t>(0.13, 3.7, 0.7).unwrap();
+            let b = fourier::<$t>(0.13, 3.7, 1.4).unwrap();
             assert_eq!((a * 0.25).to_bits(), b.to_bits());
-            let (rho, v, l, cp, mu, k, h) = (1.7 as $t, 2.3, 0.7, 3.1, 0.13, 0.23, 4.1);
-            let re = ricemath_dimensional::flow::reynolds(rho, v, l, mu).unwrap();
+            let (rho, v, l, cp, mu, k, h) = (1.7, 2.3, 0.7, 3.1, 0.13, 0.23, 4.1);
+            let re = ricemath_dimensional::flow::reynolds::<$t>(rho, v, l, mu).unwrap();
             let pr = prandtl(cp, mu, k).unwrap();
             let pe = peclet(v, l, k / (rho * cp)).unwrap();
             let st = stanton(h, rho, v, cp).unwrap();
-            let nu = nusselt(h, l, k).unwrap();
+            let nu = nusselt::<$t>(h, l, k).unwrap();
             assert!((pe - re * pr).abs() <= 8.0 * <$t>::EPSILON * pe.abs());
             assert!((st - nu / (re * pr)).abs() <= 8.0 * <$t>::EPSILON * st.abs());
         }

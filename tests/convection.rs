@@ -65,23 +65,23 @@ macro_rules! properties {
         fn $name() {
             for beta in [-0.13, 0.0, 0.13] {
                 for dt in [-2.3, 0.0, 2.3] {
-                    let gr = grashof(1.7 as $t, beta, dt, 0.7, 0.31).unwrap();
-                    let ra = rayleigh(1.7 as $t, beta, dt, 0.7, 0.31, 0.23).unwrap();
+                    let gr = grashof::<$t>(1.7, beta, dt, 0.7, 0.31).unwrap();
+                    let ra = rayleigh::<$t>(1.7, beta, dt, 0.7, 0.31, 0.23).unwrap();
                     let expected = gr * (0.31 / 0.23);
                     assert!((ra - expected).abs() <= 8.0 * <$t>::EPSILON * ra.abs());
-                    let ri = richardson(1.7 as $t, beta, dt, 0.7, 2.1).unwrap();
+                    let ri = richardson::<$t>(1.7, beta, dt, 0.7, 2.1).unwrap();
                     for value in [gr, ri] {
                         assert_eq!(value > 0.0, beta * dt > 0.0);
                         assert_eq!(value < 0.0, beta * dt < 0.0);
                     }
                 }
             }
-            let a = grashof(1.7 as $t, 0.13, 2.3, 0.7, 0.31).unwrap();
-            let b = grashof(1.7 as $t, 0.13, 2.3, 1.4, 0.31).unwrap();
+            let a = grashof::<$t>(1.7, 0.13, 2.3, 0.7, 0.31).unwrap();
+            let b = grashof::<$t>(1.7, 0.13, 2.3, 1.4, 0.31).unwrap();
             assert_eq!((a * 8.0).to_bits(), b.to_bits());
             for dt in [0.0, -0.0] {
                 assert!(matches!(
-                    eckert(2.0 as $t, 3.0, dt),
+                    eckert::<$t>(2.0, 3.0, dt),
                     Err(Error::InvalidInput { name: "dt", .. })
                 ));
             }

@@ -59,9 +59,7 @@ use crate::scaled::ratio;
 
 /// The Prandtl number `Pr = cp mu / k`, computed by the scaled method.
 ///
-/// `cp` must be finite and positive.
-/// `mu` must be finite and positive.
-/// `k` must be finite and positive.
+/// `cp`, `mu`, `k` must be finite and positive.
 ///
 /// # Examples
 ///
@@ -72,8 +70,7 @@ use crate::scaled::ratio;
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] names the first argument that breaks its rule;
-/// [`Error::NoValue`] means the result is not finite in the type.
+/// [`Error::InvalidInput`] names the first invalid argument; [`Error::NoValue`] means overflow.
 pub fn prandtl<T: Float>(cp: T, mu: T, k: T) -> Result<T, Error> {
     let cp = check("cp", cp, Rule::Positive)?;
     let mu = check("mu", mu, Rule::Positive)?;
@@ -84,13 +81,11 @@ pub fn prandtl<T: Float>(cp: T, mu: T, k: T) -> Result<T, Error> {
 /// The Nusselt number `Nu = h l / k`, computed by the scaled method.
 ///
 /// `h` must be finite and nonnegative.
-/// `l` must be finite and positive.
-/// `k` must be finite and positive.
+/// `l`, `k` must be finite and positive.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] names the first argument that breaks its rule;
-/// [`Error::NoValue`] means the result is not finite in the type.
+/// [`Error::InvalidInput`] names the first invalid argument; [`Error::NoValue`] means overflow.
 pub fn nusselt<T: Float>(h: T, l: T, k: T) -> Result<T, Error> {
     let h = check("h", h, Rule::NonNegative)?;
     let l = check("l", l, Rule::Positive)?;
@@ -101,13 +96,11 @@ pub fn nusselt<T: Float>(h: T, l: T, k: T) -> Result<T, Error> {
 /// The Biot number `Bi = h l / k`, computed by the scaled method.
 ///
 /// `h` must be finite and nonnegative.
-/// `l` must be finite and positive.
-/// `k` must be finite and positive.
+/// `l`, `k` must be finite and positive.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] names the first argument that breaks its rule;
-/// [`Error::NoValue`] means the result is not finite in the type.
+/// [`Error::InvalidInput`] names the first invalid argument; [`Error::NoValue`] means overflow.
 pub fn biot<T: Float>(h: T, l: T, k: T) -> Result<T, Error> {
     let h = check("h", h, Rule::NonNegative)?;
     let l = check("l", l, Rule::Positive)?;
@@ -118,13 +111,11 @@ pub fn biot<T: Float>(h: T, l: T, k: T) -> Result<T, Error> {
 /// The Peclet number `Pe = v l / alpha`, computed by the scaled method.
 ///
 /// `v` must be finite and nonnegative.
-/// `l` must be finite and positive.
-/// `alpha` must be finite and positive.
+/// `l`, `alpha` must be finite and positive.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] names the first argument that breaks its rule;
-/// [`Error::NoValue`] means the result is not finite in the type.
+/// [`Error::InvalidInput`] names the first invalid argument; [`Error::NoValue`] means overflow.
 pub fn peclet<T: Float>(v: T, l: T, alpha: T) -> Result<T, Error> {
     let v = check("v", v, Rule::NonNegative)?;
     let l = check("l", l, Rule::Positive)?;
@@ -135,14 +126,11 @@ pub fn peclet<T: Float>(v: T, l: T, alpha: T) -> Result<T, Error> {
 /// The Stanton number `St = h / (rho v cp)`, computed by the scaled method.
 ///
 /// `h` must be finite and nonnegative.
-/// `rho` must be finite and positive.
-/// `v` must be finite and positive.
-/// `cp` must be finite and positive.
+/// `rho`, `v`, `cp` must be finite and positive.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] names the first argument that breaks its rule;
-/// [`Error::NoValue`] means the result is not finite in the type.
+/// [`Error::InvalidInput`] names the first invalid argument; [`Error::NoValue`] means overflow.
 pub fn stanton<T: Float>(h: T, rho: T, v: T, cp: T) -> Result<T, Error> {
     let h = check("h", h, Rule::NonNegative)?;
     let rho = check("rho", rho, Rule::Positive)?;
@@ -153,14 +141,12 @@ pub fn stanton<T: Float>(h: T, rho: T, v: T, cp: T) -> Result<T, Error> {
 
 /// The Fourier number `Fo = alpha t / l^2`, computed by the scaled method.
 ///
-/// `alpha` must be finite and positive.
+/// `alpha`, `l` must be finite and positive.
 /// `t` must be finite and nonnegative.
-/// `l` must be finite and positive.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] names the first argument that breaks its rule;
-/// [`Error::NoValue`] means the result is not finite in the type.
+/// [`Error::InvalidInput`] names the first invalid argument; [`Error::NoValue`] means overflow.
 pub fn fourier<T: Float>(alpha: T, t: T, l: T) -> Result<T, Error> {
     let alpha = check("alpha", alpha, Rule::Positive)?;
     let t = check("t", t, Rule::NonNegative)?;
