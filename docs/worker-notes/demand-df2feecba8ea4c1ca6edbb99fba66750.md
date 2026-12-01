@@ -1,6 +1,5 @@
-# Worker notes: demand-df2feecba8ea4c1ca6edbb99fba66750
-
-- 2026-12-01T09:16:17Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: none.
-- 2026-12-01T09:17:17Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-df2feecba8ea4c1ca6edbb99fba66750.md.
-- 2026-12-01T09:18:17Z launcher: no commit for 60 s; 210 s elapsed. Files changed so far: docs/worker-notes/demand-df2feecba8ea4c1ca6edbb99fba66750.md.
-- 2026-12-01T09:19:17Z launcher: no commit for 60 s; 270 s elapsed. Files changed so far: docs/worker-notes/demand-df2feecba8ea4c1ca6edbb99fba66750.md.
+I will implement the forces and mass module rows within the six named source, test, and spec paths.
+I will first write and run replay and property tests to demonstrate the missing functions.
+I will follow the module contracts and use the existing scaled ratio helper.
+I will run the focused Rust tests and the declared gate, recording any failures here.
+This worker note is the additional path explicitly required by the session instructions.
