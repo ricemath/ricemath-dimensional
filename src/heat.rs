@@ -1,8 +1,6 @@
 //! Named numbers of heat transfer: Prandtl, Nusselt, Biot, Peclet, Stanton and Fourier.
 //!
-//! Status: implemented. Row `HEAT-TRANSFER-AND-CONVECTION` writes this module and its test file
-//! `tests/heat.rs`, and
-//! sets `status: implemented` in `spec/heat.yaml`. Nothing else is in this file yet.
+//! Status: implemented. Row `HEAT-TRANSFER-AND-CONVECTION`.
 //!
 //! Functions to write (keep the signatures exactly; the spec file holds the formulas, the
 //! input rules, the citations and the routes):
