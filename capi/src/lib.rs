@@ -331,18 +331,17 @@ mod tests {
         let mut y = f64::from(UNSET);
         let mut z = UNSET;
         let null = core::ptr::null_mut();
-        // SAFETY: each pointer is null or points to a live local.
-        let codes = unsafe {
-            [
-                rm_dimensional_eckert(1.0, 1.0, 0.0, &raw mut y),
-                rm_dimensional_eckert_f32(1.0, 1.0, 0.0, &raw mut z),
-                rm_dimensional_reynolds(1e300, 1e300, 1.0, 1e-300, &raw mut y),
-                rm_dimensional_reynolds_f32(1e30, 1e30, 1.0, 1e-30, &raw mut z),
-                rm_dimensional_reynolds(1.0, 1.0, 1.0, 1.0, null),
-                // The null check comes before the checks of the core.
-                rm_dimensional_reynolds(f64::NAN, 1.0, 1.0, 1.0, null),
-            ]
-        };
+        let rows = rows();
+        let (reynolds, eckert) = (&rows[0], &rows[23]);
+        let codes = [
+            (eckert.c64)(&[1.0, 1.0, 0.0], &raw mut y),
+            (eckert.c32)(&[1.0, 1.0, 0.0], &raw mut z),
+            (reynolds.c64)(&[1e300, 1e300, 1.0, 1e-300], &raw mut y),
+            (reynolds.c32)(&[1e30, 1e30, 1.0, 1e-30], &raw mut z),
+            (reynolds.c64)(&[1.0; 4], null),
+            // The null check comes before the checks of the core.
+            (reynolds.c64)(&[f64::NAN, 1.0, 1.0, 1.0], null),
+        ];
         assert_eq!(codes, [769, 769, 2, 2, 1283, 1283]);
         assert_eq!(y.to_bits(), f64::from(UNSET).to_bits());
         assert_eq!(z.to_bits(), UNSET.to_bits());
