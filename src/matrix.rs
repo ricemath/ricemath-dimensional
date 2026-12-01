@@ -1,0 +1,275 @@
+//! The dimension matrix: its reduced row echelon form, its rank, and the dimension of a product
+//! of powers.
+//!
+//! Status: implemented (seed). The model for the exact rows: the input rule of the variables,
+//! the exact arithmetic, the docs and the tests.
+//!
+//! The dimension matrix of `n` variables has 7 rows (the base quantities, in the order of
+//! [`Dimension::exponents`]) and `n` columns: column `j` is the dimension of variable `j`.
+//!
+//! Input rule of every function that takes `vars` (design point G6 of `PLAN.md`): `1 <= n <=`
+//! [`MAX_VARIABLES`] and every exponent `e` has `|e| <=` [`MAX_EXPONENT`]; else
+//! `Error::InvalidInput` with the name `vars`. With this rule every entry of every step of
+//! the elimination is a quotient of two minors of at most 7 rows, so its numerator and
+//! denominator are at most `(16 sqrt(7))^7 < 2^38` (Hadamard's bound) and the `i128` steps of
+//! [`Rational`] cannot overflow: the exact functions never give `Error::NoValue` from the
+//! elimination.
+//!
+//! | Spec | Functions | Fixture |
+//! |---|---|---|
+//! | `spec/matrix.yaml` | `rank`, `product_dimension` | `exact.tsv rank`, `product_dimension` |
+
+use crate::dimension::{BASE_COUNT, Dimension};
+use crate::error::{Error, invalid, too_large};
+use crate::rational::Rational;
+
+/// The largest number of variables of a dimension matrix (16).
+pub const MAX_VARIABLES: usize = 16;
+
+/// The largest magnitude of an exponent of a variable of a dimension matrix (16).
+pub const MAX_EXPONENT: i32 = 16;
+
+/// Checks the input rule of `vars`.
+pub(crate) fn check_variables(vars: &[Dimension]) -> Result<(), Error> {
+    if vars.is_empty() || vars.len() > MAX_VARIABLES {
+        return Err(invalid("vars", "must hold 1 to 16 variables"));
+    }
+    if vars
+        .iter()
+        .flat_map(|d| d.exponents.iter())
+        .any(|e| e.unsigned_abs() > MAX_EXPONENT.unsigned_abs())
+    {
+        return Err(invalid(
+            "vars",
+            "an exponent is larger than 16 in magnitude",
+        ));
+    }
+    Ok(())
+}
+
+/// The reduced row echelon form of a dimension matrix, in exact rational arithmetic.
+///
+/// Gauss-Jordan elimination column by column: the pivot of a column is the first nonzero
+/// entry at or below the current row; the pivot row is divided by the pivot; the column is
+/// cleared in every other row. The result is unique: the pivot columns are the first
+/// independent columns in index order, and the entries are exact.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Echelon {
+    rows: [[Rational; MAX_VARIABLES]; BASE_COUNT],
+    pivots: [usize; BASE_COUNT],
+    rank: usize,
+    variables: usize,
+}
+
+impl Echelon {
+    /// The reduced row echelon form of the dimension matrix of `vars`.
+    ///
+    /// # Errors
+    ///
+    /// [`Error::InvalidInput`] (`vars`) when `vars` breaks the input rule of the module.
+    pub fn new(vars: &[Dimension]) -> Result<Self, Error> {
+        check_variables(vars)?;
+        let mut rows = [[Rational::ZERO; MAX_VARIABLES]; BASE_COUNT];
+        for (j, d) in vars.iter().enumerate() {
+            for (row, &e) in rows.iter_mut().zip(&d.exponents) {
+                if let Some(slot) = row.get_mut(j) {
+                    *slot = Rational::from_int(i64::from(e));
+                }
+            }
+        }
+        let mut out = Self {
+            rows,
+            pivots: [0; BASE_COUNT],
+            rank: 0,
+            variables: vars.len(),
+        };
+        for column in 0..vars.len() {
+            if out.rank == BASE_COUNT {
+                break;
+            }
+            out.eliminate(column)?;
+        }
+        Ok(out)
+    }
+
+    /// One step of the elimination at `column`.
+    fn eliminate(&mut self, column: usize) -> Result<(), Error> {
+        let r = self.rank;
+        let Some(p) = (r..BASE_COUNT).find(|&i| !self.entry(i, column).is_zero()) else {
+            return Ok(());
+        };
+        self.rows.swap(r, p);
+        let (head, tail) = self.rows.split_at_mut(r);
+        let Some((pivot_row, rest)) = tail.split_first_mut() else {
+            return Err(too_large());
+        };
+        let pivot = pivot_row.get(column).copied().unwrap_or(Rational::ONE);
+        for v in pivot_row.iter_mut() {
+            *v = v.checked_div(pivot)?;
+        }
+        for row in head.iter_mut().chain(rest.iter_mut()) {
+            let f = row.get(column).copied().unwrap_or(Rational::ZERO);
+            if f.is_zero() {
+                continue;
+            }
+            for (v, &p) in row.iter_mut().zip(pivot_row.iter()) {
+                *v = v.sub_mul(f, p)?;
+            }
+        }
+        if let Some(slot) = self.pivots.get_mut(r) {
+            *slot = column;
+        }
+        self.rank += 1;
+        Ok(())
+    }
+
+    /// The rank of the dimension matrix (the number of pivot columns).
+    #[must_use]
+    pub const fn rank(&self) -> usize {
+        self.rank
+    }
+
+    /// The number of variables `n` (the columns).
+    #[must_use]
+    pub const fn variables(&self) -> usize {
+        self.variables
+    }
+
+    /// The pivot columns in increasing order (`rank` values): the first independent
+    /// variables in index order.
+    #[must_use]
+    pub fn pivots(&self) -> &[usize] {
+        self.pivots.get(..self.rank).unwrap_or(&[])
+    }
+
+    /// The entry at `row` (0 to 6) and `column` (0 to `n - 1`); 0 outside the matrix.
+    #[must_use]
+    pub fn entry(&self, row: usize, column: usize) -> Rational {
+        self.rows
+            .get(row)
+            .and_then(|r| r.get(column))
+            .copied()
+            .unwrap_or(Rational::ZERO)
+    }
+}
+
+/// The rank of the dimension matrix of `vars`: the number of independent dimensions. A
+/// complete set of dimensionless groups has `vars.len() - rank` members (Buckingham's
+/// theorem).
+///
+/// ```
+/// use ricemath_dimensional::Dimension;
+/// use ricemath_dimensional::matrix::rank;
+/// // Drag on a sphere: force, diameter, speed, density, dynamic viscosity.
+/// let vars = [
+///     Dimension::FORCE,
+///     Dimension::LENGTH,
+///     Dimension::SPEED,
+///     Dimension::DENSITY,
+///     Dimension::DYNAMIC_VISCOSITY,
+/// ];
+/// assert_eq!(rank(&vars), Ok(3)); // 5 - 3 = 2 groups
+/// ```
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] (`vars`) when `vars` breaks the input rule of the module.
+pub fn rank(vars: &[Dimension]) -> Result<usize, Error> {
+    Echelon::new(vars).map(|e| e.rank())
+}
+
+/// The dimension of the product `prod vars[j]^exponents[j]`: exponent `i` of the result is
+/// `sum_j exponents[j] * vars[j].exponents[i]`, summed exactly in `i128`.
+///
+/// ```
+/// use ricemath_dimensional::Dimension;
+/// use ricemath_dimensional::matrix::product_dimension;
+/// // Reynolds number: density, speed, length, dynamic viscosity^-1.
+/// let vars = [
+///     Dimension::DENSITY,
+///     Dimension::SPEED,
+///     Dimension::LENGTH,
+///     Dimension::DYNAMIC_VISCOSITY,
+/// ];
+/// assert_eq!(product_dimension(&vars, &[1, 1, 1, -1]), Ok(Dimension::DIMENSIONLESS));
+/// ```
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] (`vars`) when `vars` breaks the input rule of the module,
+/// (`exponents`) when `exponents.len() != vars.len()`; [`Error::NoValue`] when an exponent of
+/// the result leaves `i32`.
+pub fn product_dimension(vars: &[Dimension], exponents: &[i64]) -> Result<Dimension, Error> {
+    check_variables(vars)?;
+    if exponents.len() != vars.len() {
+        return Err(invalid("exponents", "must have one exponent per variable"));
+    }
+    let mut out = Dimension::DIMENSIONLESS;
+    for (i, slot) in out.exponents.iter_mut().enumerate() {
+        let mut sum: i128 = 0;
+        for (d, &k) in vars.iter().zip(exponents) {
+            let e = d.exponents.get(i).copied().unwrap_or(0);
+            sum += i128::from(k) * i128::from(e);
+        }
+        *slot = i32::try_from(sum).map_err(|_| too_large())?;
+    }
+    Ok(out)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{Echelon, product_dimension, rank};
+    use crate::Error;
+    use crate::dimension::Dimension;
+    use crate::rational::Rational;
+
+    #[test]
+    fn echelon_of_the_pendulum() {
+        // Period, length, mass, acceleration of gravity.
+        let vars = [
+            Dimension::TIME,
+            Dimension::LENGTH,
+            Dimension::MASS,
+            Dimension::ACCELERATION,
+        ];
+        let e = Echelon::new(&vars).unwrap();
+        assert_eq!((e.rank(), e.variables()), (3, 4));
+        assert_eq!(e.pivots(), &[0, 1, 2]);
+        // Column 3 (g = L T^-2) is 1 * L - 2 * T in the pivot variables.
+        assert_eq!(e.entry(0, 3), Rational::from_int(-2));
+        assert_eq!(e.entry(1, 3), Rational::ONE);
+        assert_eq!(e.entry(2, 3), Rational::ZERO);
+        assert_eq!(e.entry(9, 0), Rational::ZERO);
+    }
+
+    #[test]
+    fn input_rule() {
+        let name = |r: Result<usize, Error>| match r {
+            Err(Error::InvalidInput { name, .. }) => name,
+            _ => "none",
+        };
+        assert_eq!(name(rank(&[])), "vars");
+        assert_eq!(name(rank(&[Dimension::LENGTH; 17])), "vars");
+        assert_eq!(rank(&[Dimension::LENGTH; 16]), Ok(1));
+        assert_eq!(name(rank(&[Dimension::new(0, 17, 0, 0, 0, 0, 0)])), "vars");
+        assert_eq!(rank(&[Dimension::new(16, -16, 0, 0, 0, 0, 0)]), Ok(1));
+        assert_eq!(rank(&[Dimension::DIMENSIONLESS; 3]), Ok(0));
+    }
+
+    #[test]
+    fn products() {
+        let vars = [Dimension::LENGTH, Dimension::TIME];
+        assert_eq!(product_dimension(&vars, &[1, -1]), Ok(Dimension::SPEED));
+        assert!(matches!(
+            product_dimension(&vars, &[1]),
+            Err(Error::InvalidInput {
+                name: "exponents",
+                ..
+            })
+        ));
+        assert!(matches!(
+            product_dimension(&vars, &[1 << 40, 0]),
+            Err(Error::NoValue { .. })
+        ));
+    }
+}
