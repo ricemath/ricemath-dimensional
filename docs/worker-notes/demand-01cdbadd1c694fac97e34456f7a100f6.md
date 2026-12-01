@@ -4,3 +4,4 @@ I will verify fixture replay and property coverage, then run the declared projec
 I will record changes and validation here without changing the task plan or git metadata.
 Confirmed the inherited forces code and coverage match the stub; restored the mass module and spec to dev-001 and removed its row test as the owner split requests. Next: demonstrate base failure and run forces tests.
 The forces tests failed against the base stub with missing imports as required, then all seven tests passed with the inherited implementation (0.02 s). Next: run the complete project gate, including no_std and lint checks.
+All standard and no_std tests passed. A scope check caught truncation by the git output shim during spec restoration; restored exact blobs with the system git reader and verified their hashes. Next: rerun the gate on the final files.
