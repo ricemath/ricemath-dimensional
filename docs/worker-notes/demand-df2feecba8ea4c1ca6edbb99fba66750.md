@@ -3,3 +3,4 @@ I will first write and run replay and property tests to demonstrate the missing 
 I will follow the module contracts and use the existing scaled ratio helper.
 I will run the focused Rust tests and the declared gate, recording any failures here.
 This worker note is the additional path explicitly required by the session instructions.
+Read the contracts and specs; wrote replay counts and f32/f64 property tests. The first run failed on missing imports and test casts; removed the casts and reran before implementation.

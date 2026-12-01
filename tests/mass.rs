@@ -51,13 +51,14 @@ macro_rules! properties {
     ($name:ident, $t:ty) => {
         #[test]
         fn $name() {
-            for (nu, alpha, d) in [(1.7 as $t, 0.3 as $t, 0.07 as $t), (0.13, 2.7, 1.1)] {
-                let sc = schmidt(nu, d).unwrap();
-                let via_le = lewis(alpha, d).unwrap() * (nu / alpha);
+            let cases: [($t, $t, $t); 2] = [(1.7, 0.3, 0.07), (0.13, 2.7, 1.1)];
+            for (nu, alpha, d) in cases {
+                let sc = schmidt::<$t>(nu, d).unwrap();
+                let via_le = lewis::<$t>(alpha, d).unwrap() * (nu / alpha);
                 assert!((sc - via_le).abs() <= 8.0 * <$t>::EPSILON * sc.abs());
             }
-            assert_eq!(sherwood(0.0 as $t, 1.0, 2.0).unwrap().to_bits(), 0);
-            assert_eq!(mass_peclet(0.0 as $t, 1.0, 2.0).unwrap().to_bits(), 0);
+            assert_eq!(sherwood::<$t>(0.0, 1.0, 2.0).unwrap().to_bits(), 0);
+            assert_eq!(mass_peclet::<$t>(0.0, 1.0, 2.0).unwrap().to_bits(), 0);
         }
     };
 }
