@@ -12,12 +12,8 @@ import (
 )
 
 type (
-	out[T Float] struct {
-		value T
-		text  string
-		exact bool
-	}
-	report struct {
+	out[T Float] = any
+	report       struct {
 		rows, errorRows, xRows int
 		worst                  float64
 	}
@@ -166,21 +162,23 @@ func replay[T Float](t replayTester, function string, f func([]T, string) (out[T
 			}
 		}
 		got, e := f(a, r[1])
+		y, isFloat := got.(T)
+		text, isText := got.(string)
 		c.at = fmt.Sprintf("%s %s(%s): ", file, function, r[1])
 		switch {
 		case r[2] != "-":
 			rep.errorRows++
 			c.check(errorMatches(r[2], e), fmt.Sprintf("expected %s got %v", r[2], e))
-		case e != nil || got.exact != exact:
+		case e != nil || (exact && !isText) || (!exact && !isFloat):
 			c.check(false, fmt.Sprintf("wrong kind of result: %+v %v", got, e))
 		case exact:
-			c.check(got.text == r[3], fmt.Sprintf("route O: got %q oracle %q", got.text, r[3]))
+			c.check(text == r[3], fmt.Sprintf("route O: got %q oracle %q", text, r[3]))
 			if r[4] != "-" {
 				rep.xRows++
-				c.check(got.text == r[4] || strings.HasPrefix(got.text, r[4]+","), "route X")
+				c.check(text == r[4] || strings.HasPrefix(text, r[4]+","), "route X")
 			}
 		default:
-			floatChecks[T](r, float64(got.value), &rep, last, c)
+			floatChecks[T](r, float64(y), &rep, last, c)
 		}
 	}
 	c.check(rep.rows > 0, "no rows of "+function)
@@ -191,31 +189,29 @@ func replay[T Float](t replayTester, function string, f func([]T, string) (out[T
 }
 
 func shape2[T Float](f func(T, T) (T, error)) func([]T, string) (out[T], error) {
-	return func(a []T, _ string) (out[T], error) { v, e := f(a[0], a[1]); return out[T]{value: v}, e }
+	return func(a []T, _ string) (out[T], error) { return f(a[0], a[1]) }
 }
 
 func shape3[T Float](f func(T, T, T) (T, error)) func([]T, string) (out[T], error) {
-	return func(a []T, _ string) (out[T], error) { v, e := f(a[0], a[1], a[2]); return out[T]{value: v}, e }
+	return func(a []T, _ string) (out[T], error) { return f(a[0], a[1], a[2]) }
 }
 
 func shape4[T Float](f func(T, T, T, T) (T, error)) func([]T, string) (out[T], error) {
-	return func(a []T, _ string) (out[T], error) { v, e := f(a[0], a[1], a[2], a[3]); return out[T]{value: v}, e }
+	return func(a []T, _ string) (out[T], error) { return f(a[0], a[1], a[2], a[3]) }
 }
 
 func shape5[T Float](f func(T, T, T, T, T) (T, error)) func([]T, string) (out[T], error) {
 	return func(a []T, _ string) (out[T], error) {
-		return valueOut(f(a[0], a[1], a[2], a[3], a[4]))
+		return f(a[0], a[1], a[2], a[3], a[4])
 	}
 }
 
 func shape6[T Float](f func(T, T, T, T, T, T) (T, error)) func([]T, string) (out[T], error) {
 	return func(a []T, _ string) (out[T], error) {
-		return valueOut(f(a[0], a[1], a[2], a[3], a[4], a[5]))
+		return f(a[0], a[1], a[2], a[3], a[4], a[5])
 	}
 }
 
 func selectRows(all [][]string, function string) [][]string {
 	return slices.DeleteFunc(all, func(r []string) bool { return r[0] != function })
 }
-
-func valueOut[T Float](v T, e error) (out[T], error) { return out[T]{value: v}, e }
