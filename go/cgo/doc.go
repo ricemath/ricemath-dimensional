@@ -1,0 +1,16 @@
+// Package dimensionalcgo calls the Rust dimensional analysis library through its
+// C ABI. It requires cgo, a C compiler, and the release static library built by
+// cargo build --release -p ricemath-dimensional-capi. The pure Go package
+// dimensional is the default for portable builds without a native toolchain.
+//
+// This package covers the C header's 24 float functions (float64 and F32 forms),
+// dimensions, rationals, echelon matrices, pi groups, notation and catalog.
+// Each call owns its error record; errors use dimensional's error types.
+// Without cgo only this documentation file is built.
+//
+// Rust functions absent from the C header remain available only in pure Go:
+// Archimedes, Galilei, Morton, Ohnesorge, Dean, Rossby, Ekman, Cauchy,
+// StokesNumber, Hartmann, Jakob, Stefan, Graetz, Boiling, Damkohler,
+// ThieleModulus, MassStanton, MassBiot, RepeatingByPreference, IsRepeatingSet,
+// PiValue and PrototypeValue.
+package dimensionalcgo
