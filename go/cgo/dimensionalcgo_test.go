@@ -197,14 +197,10 @@ func benchmarkVariables(b *testing.B) []Dimension {
 
 func BenchmarkDefaultRepeatingGo(b *testing.B) {
 	vars := benchmarkVariables(b)
-	plain := make([]d.Dimension, len(vars))
-	for i, v := range vars {
-		plain[i] = d.Dimension{Exponents: v.Exponents}
-	}
 	out := make([]int, 16)
 	b.ResetTimer()
 	for b.Loop() {
-		if _, err := d.DefaultRepeating(plain, out); err != nil {
+		if _, err := d.DefaultRepeating(vars, out); err != nil {
 			b.Fatal(err)
 		}
 	}
@@ -244,5 +240,84 @@ func checkFixtureError(t *testing.T, want string, err error) {
 		}
 	} else if !errors.Is(err, d.ErrNoValue) {
 		t.Fatalf("expected no value got %v", err)
+	}
+}
+
+// Given valid and invalid exact inputs, the adapters preserve pure Go results and error fields.
+func TestExactAgreement(t *testing.T) {
+	vars := []Dimension{d.NewDimension(0, 2, 0, 0, 0, 0, 0), d.NewDimension(0, 1, 0, 0, 0, 0, 0)}
+	for _, tc := range []struct {
+		c, g any
+		args []any
+	}{
+		{Rank, d.Rank, []any{vars}},
+		{Rank, d.Rank, []any{[]Dimension(nil)}},
+		{ProductDimension, d.ProductDimension, []any{vars, []int64{2, -1}}},
+		{ProductDimension, d.ProductDimension, []any{vars, []int64(nil)}},
+		{DefaultRepeating, d.DefaultRepeating, []any{vars, make([]int, 2)}},
+		{DefaultRepeating, d.DefaultRepeating, []any{vars, []int(nil)}},
+		{NullspaceBasis, d.NullspaceBasis, []any{vars, [][]int64{make([]int64, 16)}}},
+		{NullspaceBasis, d.NullspaceBasis, []any{vars, [][]int64{{}}}},
+		{PiGroups, d.PiGroups, []any{vars, []int{0}, [][]Rational{make([]Rational, 16)}}},
+		{PiGroups, d.PiGroups, []any{vars, []int{-1}, [][]Rational(nil)}},
+		{ParseDimension, d.ParseDimension, []any{"L^2 T^-1"}},
+		{ParseDimension, d.ParseDimension, []any{"invalid"}},
+		{FormatDimension, d.FormatDimension, []any{vars[0], make([]byte, 3)}},
+		{FormatDimension, d.FormatDimension, []any{vars[0], []byte(nil)}},
+		{Find, d.Find, []any{"Re"}},
+		{Find, d.Find, []any{"unknown"}},
+		{Catalog, d.Catalog, nil},
+	} {
+		// Independent argument copies detect output writes as well as returned values.
+		a, b := make([]reflect.Value, len(tc.args)), make([]reflect.Value, len(tc.args))
+		for i, v := range tc.args {
+			a[i] = reflect.ValueOf(v)
+			b[i] = reflect.ValueOf(clone(v))
+		}
+		c, g := reflect.ValueOf(tc.c).Call(a), reflect.ValueOf(tc.g).Call(b)
+		for i := range c {
+			if c[i].Type().Implements(reflect.TypeFor[error]()) {
+				var ce, ge error
+				if !c[i].IsNil() {
+					ce = c[i].Interface().(error)
+				}
+				if !g[i].IsNil() {
+					ge = g[i].Interface().(error)
+				}
+				if !sameError(ce, ge) {
+					t.Fatalf("exact errors: %v %v", ce, ge)
+				}
+			} else if !reflect.DeepEqual(c[i].Interface(), g[i].Interface()) {
+				t.Fatalf("exact values: %v %v", c[i], g[i])
+			}
+		}
+		for i := range a {
+			if !reflect.DeepEqual(a[i].Interface(), b[i].Interface()) {
+				t.Fatalf("output differs: %v %v", a[i], b[i])
+			}
+		}
+	}
+}
+
+func clone(v any) any {
+	switch a := v.(type) {
+	case []byte:
+		return append(a[:0:0], a...)
+	case []int:
+		return append(a[:0:0], a...)
+	case [][]int64:
+		out := make([][]int64, len(a))
+		for i, r := range a {
+			out[i] = append(r[:0:0], r...)
+		}
+		return out
+	case [][]Rational:
+		out := make([][]Rational, len(a))
+		for i, r := range a {
+			out[i] = append(r[:0:0], r...)
+		}
+		return out
+	default:
+		return v
 	}
 }

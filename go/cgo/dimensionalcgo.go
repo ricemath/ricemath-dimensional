@@ -6,63 +6,38 @@ package dimensionalcgo
 #cgo CFLAGS: -I${SRCDIR}/../../capi/include
 #cgo LDFLAGS: ${SRCDIR}/../../target/release/libricemath_dimensional_capi.a -ldl -lpthread -lm
 #include "ricemath_dimensional.h"
+#define FLOAT_CASES(X) \
+ X(0, reynolds, a[0], a[1], a[2], a[3]) \
+ X(1, reynolds_kinematic, a[0], a[1], a[2]) \
+ X(2, mach, a[0], a[1]) \
+ X(3, froude, a[0], a[1], a[2]) \
+ X(4, euler, a[0], a[1], a[2]) \
+ X(5, strouhal, a[0], a[1], a[2]) \
+ X(6, knudsen, a[0], a[1]) \
+ X(7, weber, a[0], a[1], a[2], a[3]) \
+ X(8, capillary, a[0], a[1], a[2]) \
+ X(9, bond, a[0], a[1], a[2], a[3]) \
+ X(10, prandtl, a[0], a[1], a[2]) \
+ X(11, nusselt, a[0], a[1], a[2]) \
+ X(12, biot, a[0], a[1], a[2]) \
+ X(13, peclet, a[0], a[1], a[2]) \
+ X(14, stanton, a[0], a[1], a[2], a[3]) \
+ X(15, fourier, a[0], a[1], a[2]) \
+ X(16, schmidt, a[0], a[1]) \
+ X(17, sherwood, a[0], a[1], a[2]) \
+ X(18, lewis, a[0], a[1]) \
+ X(19, mass_peclet, a[0], a[1], a[2]) \
+ X(20, grashof, a[0], a[1], a[2], a[3], a[4]) \
+ X(21, rayleigh, a[0], a[1], a[2], a[3], a[4], a[5]) \
+ X(22, richardson, a[0], a[1], a[2], a[3], a[4]) \
+ X(23, eckert, a[0], a[1], a[2])
+#define CALL64(id, name, ...) case id: return rm_dimensional_##name(__VA_ARGS__, out, d);
+#define CALL32(id, name, ...) case id: return rm_dimensional_##name##_f32(__VA_ARGS__, out, d);
 static int32_t dispatch(int id, double *a, double *out, rm_dimensional_error_detail *d) {
- switch (id) {
- case 0: return rm_dimensional_reynolds(a[0], a[1], a[2], a[3], out, d);
- case 1: return rm_dimensional_reynolds_kinematic(a[0], a[1], a[2], out, d);
- case 2: return rm_dimensional_mach(a[0], a[1], out, d);
- case 3: return rm_dimensional_froude(a[0], a[1], a[2], out, d);
- case 4: return rm_dimensional_euler(a[0], a[1], a[2], out, d);
- case 5: return rm_dimensional_strouhal(a[0], a[1], a[2], out, d);
- case 6: return rm_dimensional_knudsen(a[0], a[1], out, d);
- case 7: return rm_dimensional_weber(a[0], a[1], a[2], a[3], out, d);
- case 8: return rm_dimensional_capillary(a[0], a[1], a[2], out, d);
- case 9: return rm_dimensional_bond(a[0], a[1], a[2], a[3], out, d);
- case 10: return rm_dimensional_prandtl(a[0], a[1], a[2], out, d);
- case 11: return rm_dimensional_nusselt(a[0], a[1], a[2], out, d);
- case 12: return rm_dimensional_biot(a[0], a[1], a[2], out, d);
- case 13: return rm_dimensional_peclet(a[0], a[1], a[2], out, d);
- case 14: return rm_dimensional_stanton(a[0], a[1], a[2], a[3], out, d);
- case 15: return rm_dimensional_fourier(a[0], a[1], a[2], out, d);
- case 16: return rm_dimensional_schmidt(a[0], a[1], out, d);
- case 17: return rm_dimensional_sherwood(a[0], a[1], a[2], out, d);
- case 18: return rm_dimensional_lewis(a[0], a[1], out, d);
- case 19: return rm_dimensional_mass_peclet(a[0], a[1], a[2], out, d);
- case 20: return rm_dimensional_grashof(a[0], a[1], a[2], a[3], a[4], out, d);
- case 21: return rm_dimensional_rayleigh(a[0], a[1], a[2], a[3], a[4], a[5], out, d);
- case 22: return rm_dimensional_richardson(a[0], a[1], a[2], a[3], a[4], out, d);
- case 23: return rm_dimensional_eckert(a[0], a[1], a[2], out, d);
- default: return RM_DIMENSIONAL_UNKNOWN_ERROR;
- }
+ switch (id) { FLOAT_CASES(CALL64) default: return RM_DIMENSIONAL_UNKNOWN_ERROR; }
 }
 static int32_t dispatch_f32(int id, float *a, float *out, rm_dimensional_error_detail *d) {
- switch (id) {
- case 0: return rm_dimensional_reynolds_f32(a[0], a[1], a[2], a[3], out, d);
- case 1: return rm_dimensional_reynolds_kinematic_f32(a[0], a[1], a[2], out, d);
- case 2: return rm_dimensional_mach_f32(a[0], a[1], out, d);
- case 3: return rm_dimensional_froude_f32(a[0], a[1], a[2], out, d);
- case 4: return rm_dimensional_euler_f32(a[0], a[1], a[2], out, d);
- case 5: return rm_dimensional_strouhal_f32(a[0], a[1], a[2], out, d);
- case 6: return rm_dimensional_knudsen_f32(a[0], a[1], out, d);
- case 7: return rm_dimensional_weber_f32(a[0], a[1], a[2], a[3], out, d);
- case 8: return rm_dimensional_capillary_f32(a[0], a[1], a[2], out, d);
- case 9: return rm_dimensional_bond_f32(a[0], a[1], a[2], a[3], out, d);
- case 10: return rm_dimensional_prandtl_f32(a[0], a[1], a[2], out, d);
- case 11: return rm_dimensional_nusselt_f32(a[0], a[1], a[2], out, d);
- case 12: return rm_dimensional_biot_f32(a[0], a[1], a[2], out, d);
- case 13: return rm_dimensional_peclet_f32(a[0], a[1], a[2], out, d);
- case 14: return rm_dimensional_stanton_f32(a[0], a[1], a[2], a[3], out, d);
- case 15: return rm_dimensional_fourier_f32(a[0], a[1], a[2], out, d);
- case 16: return rm_dimensional_schmidt_f32(a[0], a[1], out, d);
- case 17: return rm_dimensional_sherwood_f32(a[0], a[1], a[2], out, d);
- case 18: return rm_dimensional_lewis_f32(a[0], a[1], out, d);
- case 19: return rm_dimensional_mass_peclet_f32(a[0], a[1], a[2], out, d);
- case 20: return rm_dimensional_grashof_f32(a[0], a[1], a[2], a[3], a[4], out, d);
- case 21: return rm_dimensional_rayleigh_f32(a[0], a[1], a[2], a[3], a[4], a[5], out, d);
- case 22: return rm_dimensional_richardson_f32(a[0], a[1], a[2], a[3], a[4], out, d);
- case 23: return rm_dimensional_eckert_f32(a[0], a[1], a[2], out, d);
- default: return RM_DIMENSIONAL_UNKNOWN_ERROR;
- }
+ switch (id) { FLOAT_CASES(CALL32) default: return RM_DIMENSIONAL_UNKNOWN_ERROR; }
 }
 */
 import "C"
@@ -303,9 +278,6 @@ func rational(v C.rm_dimensional_rational) Rational {
 // MaxVariables is the maximum matrix column count.
 const MaxVariables = 16
 
-// MaxExponent is the maximum matrix input exponent magnitude.
-const MaxExponent = 16
-
 func nonnull[T any](n int) []T { return make([]T, max(1, n)) }
 func cvars(vars []Dimension) []C.rm_dimensional_dimension {
 	out := nonnull[C.rm_dimensional_dimension](len(vars))
@@ -416,7 +388,7 @@ func chars(text string) []C.char {
 	return out
 }
 
-// FormatDimension writes dimension notation to buf, including its final zero byte.
+// FormatDimension writes dimension notation to buf without a terminator, matching pure Go.
 func FormatDimension(v Dimension, buf []uint8) (string, error) {
 	a := cdim(v)
 	out := nonnull[C.char](len(buf) + 1)
