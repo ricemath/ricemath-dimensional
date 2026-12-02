@@ -1,7 +1,10 @@
 //! Replays scoped fixtures against the Rust core with independent C error positions.
 #![cfg(test)]
 use core::ffi::c_char;
-use ricemath_dimensional::{Dimension, Echelon, Error, Float, Rational, catalog, convection, flow, forces, heat, mass, matrix, notation, nullspace, pi};
+use ricemath_dimensional::{
+    Dimension, Echelon, Error, Float, Rational, catalog, convection, flow, forces, heat, mass,
+    matrix, notation, nullspace, pi,
+};
 use ricemath_dimensional_capi::*;
 use std::collections::BTreeMap;
 
@@ -274,7 +277,22 @@ fn replay_file(file: &str, text: &str, entries: &[Entry], small: bool) -> Decode
 }
 #[test]
 fn replay() -> Decoded<()> {
-    replay_file("values.tsv", include_str!("../../tests/fixtures/values.tsv"), FLOATS, false)?;
-    replay_file("values_f32.tsv", include_str!("../../tests/fixtures/values_f32.tsv"), FLOATS, true)?;
-    replay_file("exact.tsv", include_str!("../../tests/fixtures/exact.tsv"), EXACT, false)
+    replay_file(
+        "values.tsv",
+        include_str!("../../tests/fixtures/values.tsv"),
+        FLOATS,
+        false,
+    )?;
+    replay_file(
+        "values_f32.tsv",
+        include_str!("../../tests/fixtures/values_f32.tsv"),
+        FLOATS,
+        true,
+    )?;
+    replay_file(
+        "exact.tsv",
+        include_str!("../../tests/fixtures/exact.tsv"),
+        EXACT,
+        false,
+    )
 }
