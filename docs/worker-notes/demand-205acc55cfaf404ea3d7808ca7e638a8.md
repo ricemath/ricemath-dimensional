@@ -4,3 +4,4 @@ Validation: demonstrate missing-document failure, run focused Go tests, mutate a
 Read rules, Go API, fixture rows, and gate commands. CodeGraph index is empty; direct reads used.
 Added document tests first; running them before creating the guide to demonstrate failure.
 Document tests failed as expected: docs/go.md does not exist. Added five fixture-based executable examples.
+Guide and exact README paragraph added. Five examples and two document tests are running with the race detector.
