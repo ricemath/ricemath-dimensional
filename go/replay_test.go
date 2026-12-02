@@ -21,10 +21,7 @@ type (
 
 // fileOf selects the fixture for the target precision, including named float types.
 func fileOf[T Float]() string {
-	if is32[T]() {
-		return "values_f32.tsv"
-	}
-	return "values.tsv"
+	return map[bool]string{true: "values_f32.tsv", false: "values.tsv"}[is32[T]()]
 }
 
 func must[V any](v V, e error) V {
@@ -70,9 +67,7 @@ func variables(s string) ([]Dimension, []int64) {
 	for i := range d {
 		for j := range 7 {
 			x := v[1+7*i+j]
-			if x < math.MinInt32 || x > math.MaxInt32 {
-				panic("exponent out of range")
-			}
+			require(x >= math.MinInt32 && x <= math.MaxInt32)
 			d[i].Exponents[j] = int32(x)
 		}
 	}
@@ -83,17 +78,6 @@ func join[D any](items []D) string {
 	return strings.Join(mapped(items, func(v D) string { return fmt.Sprint(v) }), ",")
 }
 func number(s string) float64 { return must(strconv.ParseFloat(s, 64)) }
-
-type replayChecks struct {
-	at       string
-	failures []string
-}
-
-func (c *replayChecks) check(ok bool, message string) {
-	if !ok {
-		c.failures = append(c.failures, c.at+message)
-	}
-}
 
 func errorMatches(want string, got error) bool {
 	var invalid *InvalidInputError
@@ -111,25 +95,22 @@ func checkDecoders() {
 
 // floatChecks applies O: k*(eps*scale+tiny), X: bound+abs(x-o), and P:
 // a decrease may not exceed twice the larger of consecutive bounds. NaN fails.
-func floatChecks[T Float](r []string, y float64, rep *report, last map[string][2]float64, c *replayChecks) {
+func floatChecks[T Float](r []string, y float64, rep *report, last map[string][2]float64, check func(bool, string)) {
 	o, scale, k := number(r[3]), number(r[4]), number(r[5])
-	tiny := 0x1p-1022
-	if is32[T]() {
-		tiny = 0x1p-126
-	}
+	tiny := map[bool]float64{true: 0x1p-126, false: 0x1p-1022}[is32[T]()]
 	unit := float64(epsilon[T]())*scale + tiny
 	bound := k * unit
 	delta := math.Abs(y - o)
 	rep.worst = math.Max(rep.worst, delta/unit)
-	c.check(delta <= bound, fmt.Sprintf("route O: got %g oracle %g bound %g", y, o, bound))
+	check(delta <= bound, fmt.Sprintf("route O: got %g oracle %g bound %g", y, o, bound))
 	if r[6] != "-" {
 		rep.xRows++
 		x := number(r[6])
-		c.check(math.Abs(y-x) <= bound+math.Abs(x-o), "route X")
+		check(math.Abs(y-x) <= bound+math.Abs(x-o), "route X")
 	}
 	if r[7] == "up" {
 		p, ok := last[r[8]]
-		c.check(!ok || p[0]-y <= 2*math.Max(bound, p[1]), "route P: not up")
+		check(!ok || p[0]-y <= 2*math.Max(bound, p[1]), "route P: not up")
 		last[r[8]] = [2]float64{y, bound}
 	}
 }
@@ -147,7 +128,13 @@ func replay[T Float](t replayTester, function string, f func([]T, string) (any, 
 		selected = selectRows(exactRows(), function)
 	}
 	rep := report{}
-	c := &replayChecks{}
+	var at string
+	var failures []string
+	check := func(ok bool, message string) {
+		if !ok {
+			failures = append(failures, at+message)
+		}
+	}
 	last := map[string][2]float64{}
 	for _, r := range selected {
 		rep.rows++
@@ -158,26 +145,26 @@ func replay[T Float](t replayTester, function string, f func([]T, string) (any, 
 		got, e := f(a, r[1])
 		y, isFloat := got.(T)
 		text, isText := got.(string)
-		c.at = fmt.Sprintf("%s %s(%s): ", file, function, r[1])
+		at = fmt.Sprintf("%s %s(%s): ", file, function, r[1])
 		switch {
 		case r[2] != "-":
 			rep.errorRows++
-			c.check(errorMatches(r[2], e), fmt.Sprintf("expected %s got %v", r[2], e))
+			check(errorMatches(r[2], e), fmt.Sprintf("expected %s got %v", r[2], e))
 		case e != nil || (exact && !isText) || (!exact && !isFloat):
-			c.check(false, fmt.Sprintf("wrong kind of result: %+v %v", got, e))
+			check(false, fmt.Sprintf("wrong kind of result: %+v %v", got, e))
 		case exact:
-			c.check(text == r[3], fmt.Sprintf("route O: got %q oracle %q", text, r[3]))
+			check(text == r[3], fmt.Sprintf("route O: got %q oracle %q", text, r[3]))
 			if r[4] != "-" {
 				rep.xRows++
-				c.check(text == r[4] || strings.HasPrefix(text, r[4]+","), "route X")
+				check(text == r[4] || strings.HasPrefix(text, r[4]+","), "route X")
 			}
 		default:
-			floatChecks[T](r, float64(y), &rep, last, c)
+			floatChecks[T](r, float64(y), &rep, last, check)
 		}
 	}
-	c.check(rep.rows > 0, "no rows of "+function)
-	if len(c.failures) > 0 {
-		t.Errorf("failed rows: %s", strings.Join(c.failures, "\n"))
+	check(rep.rows > 0, "no rows of "+function)
+	if len(failures) > 0 {
+		t.Errorf("failed rows: %s", strings.Join(failures, "\n"))
 	}
 	return rep
 }
