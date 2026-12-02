@@ -14,3 +14,5 @@ Fixed Go output comment grouping so both marked examples execute. Linter request
 - 2026-12-02T21:22:40Z launcher: no commit for 60 s; 511 s elapsed. Files changed so far: README.md, docs/go.md, docs/worker-notes/demand-205acc55cfaf404ea3d7808ca7e638a8.md, go/docs_test.go, go/example_test.go.
 - 2026-12-02T21:23:40Z launcher: no commit for 60 s; 571 s elapsed. Files changed so far: README.md, docs/go.md, docs/worker-notes/demand-205acc55cfaf404ea3d7808ca7e638a8.md, go/docs_test.go, go/example_test.go.
 - 2026-12-02T21:24:40Z launcher: no commit for 60 s; 631 s elapsed. Files changed so far: README.md, docs/go.md, docs/worker-notes/demand-205acc55cfaf404ea3d7808ca7e638a8.md, go/docs_test.go, go/example_test.go.
+All five examples and two document tests pass with -race. Gate passed Rust and C checks, then hit a read-only staticcheck cache.
+Rerun uses temporary XDG and golangci caches without changing repository configuration.
