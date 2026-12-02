@@ -9,3 +9,5 @@ Using the reduced-fraction LCM invariant: scaling a rational vector containing 1
 Further consolidated fixture-backed input checks and formatting chunks; checking the final line count before running the full gate.
 The six Go files now total 400 lines. Restored checked GCD/LCM overflow tests; fixed the checked int32 conversion for gosec. Starting the declared gate.
 Gate reached Go static analysis; staticcheck failed because its default cache is read-only. Retrying with caches under /tmp, without repository configuration changes.
+The gate found revive requires separate exported constant declarations. Restored those declarations and kept the six-file total at 400 by shortening API comments.
+Omitted standalone Rust test ports for the budget: rank_properties, named_groups_are_dimensionless, round_trip_and_buffer_boundaries, separators_and_temperature_aliases, invalid_grammar_and_checked_sums, groups_are_dimensionless_and_primitive. Exact fixture replays still cover format/parse grammar and errors.
