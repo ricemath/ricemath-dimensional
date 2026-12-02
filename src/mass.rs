@@ -28,7 +28,7 @@
 //!
 use crate::error::{Error, Rule, check};
 use crate::float::Float;
-use crate::scaled::ratio;
+use crate::scaled::{ratio, sqrt_ratio};
 
 /// The Schmidt number `Sc = nu / d`: kinematic viscosity `nu` (P), mass diffusivity `d` (P).
 ///
@@ -168,4 +168,109 @@ pub fn mass_peclet<T: Float>(v: T, l: T, d: T) -> Result<T, Error> {
     let l = check("l", l, Rule::Positive)?;
     let d = check("d", d, Rule::Positive)?;
     ratio(&[v, l], &[d])
+}
+
+/// The first-order Damköhler number `Da = k l / v`.
+///
+/// # Usage
+/// Compare a first-order reaction rate with advection: `k` is the rate constant (1/s),
+/// `l` the characteristic length (m), and `v` the speed (m/s) in coherent SI units.
+/// All inputs must be finite, with `k >= 0`, `l > 0`, `v > 0`; zero `k` gives zero.
+///
+/// # Errors
+/// [`Error::InvalidInput`] names the first invalid argument in signature order.
+/// [`Error::NoValue`] means the result overflows the float type.
+///
+/// # Examples
+/// ```
+/// use ricemath_dimensional::mass::damkohler;
+/// assert_eq!(damkohler(2.0_f64, 4.0, 1.0).unwrap().to_bits(), 8.0_f64.to_bits());
+/// ```
+///
+/// # See also
+/// [`thiele_modulus`] compares first-order reaction with diffusion.
+pub fn damkohler<T: Float>(k: T, l: T, v: T) -> Result<T, Error> {
+    let k = check("k", k, Rule::NonNegative)?;
+    let l = check("l", l, Rule::Positive)?;
+    let v = check("v", v, Rule::Positive)?;
+    ratio(&[k, l], &[v])
+}
+
+/// The first-order Thiele modulus `phi = l sqrt(k / d)`.
+///
+/// # Usage
+/// Compare first-order reaction with internal diffusion: characteristic length `l` (m),
+/// rate constant `k` (1/s), effective diffusivity `d` (m²/s) in coherent SI units.
+/// All inputs must be finite, with `l >= 0`, `k >= 0`, `d > 0`; zero `l` or `k` gives zero.
+/// The characteristic length convention is supplied by the caller.
+///
+/// # Errors
+/// [`Error::InvalidInput`] names the first invalid argument in signature order.
+/// [`Error::NoValue`] means the result overflows the float type.
+///
+/// # Examples
+/// ```
+/// use ricemath_dimensional::mass::thiele_modulus;
+/// assert_eq!(thiele_modulus(2.0_f64, 4.0, 1.0).unwrap().to_bits(), 4.0_f64.to_bits());
+/// ```
+///
+/// # See also
+/// [`damkohler`] compares first-order reaction with advection.
+pub fn thiele_modulus<T: Float>(l: T, k: T, d: T) -> Result<T, Error> {
+    let l = check("l", l, Rule::NonNegative)?;
+    let k = check("k", k, Rule::NonNegative)?;
+    let d = check("d", d, Rule::Positive)?;
+    sqrt_ratio(&[l, l, k], &[d])
+}
+
+/// The mass transfer Stanton number `St_m = hm / v`.
+///
+/// # Usage
+/// Compare boundary mass transfer with advection, including first-order reaction models.
+/// Transfer coefficient `hm` and speed `v` use coherent speed units (m/s in SI).
+/// Both inputs must be finite, with `hm >= 0`, `v > 0`; zero `hm` gives zero.
+///
+/// # Errors
+/// [`Error::InvalidInput`] names the first invalid argument in signature order.
+/// [`Error::NoValue`] means the result overflows the float type.
+///
+/// # Examples
+/// ```
+/// use ricemath_dimensional::mass::mass_stanton;
+/// assert_eq!(mass_stanton(2.0_f64, 4.0).unwrap().to_bits(), 0.5_f64.to_bits());
+/// ```
+///
+/// # See also
+/// [`sherwood`] compares boundary transfer with diffusion.
+pub fn mass_stanton<T: Float>(hm: T, v: T) -> Result<T, Error> {
+    let hm = check("hm", hm, Rule::NonNegative)?;
+    let v = check("v", v, Rule::Positive)?;
+    ratio(&[hm], &[v])
+}
+
+/// The mass transfer Biot number `Bi_m = hm l / d`.
+///
+/// # Usage
+/// Compare boundary transfer with diffusion in a solid, including first-order reaction models.
+/// Use transfer coefficient `hm` (m/s), length `l` (m), and solid diffusivity `d` (m²/s)
+/// in coherent SI units. All inputs must be finite: `hm >= 0`, `l > 0`, `d > 0`.
+/// Zero `hm` gives zero; use the diffusivity in the solid for this convention.
+///
+/// # Errors
+/// [`Error::InvalidInput`] names the first invalid argument in signature order.
+/// [`Error::NoValue`] means the result overflows the float type.
+///
+/// # Examples
+/// ```
+/// use ricemath_dimensional::mass::mass_biot;
+/// assert_eq!(mass_biot(3.0_f64, 2.0, 4.0).unwrap().to_bits(), 1.5_f64.to_bits());
+/// ```
+///
+/// # See also
+/// [`sherwood`] has the same formula with the boundary mass diffusivity convention.
+pub fn mass_biot<T: Float>(hm: T, l: T, d: T) -> Result<T, Error> {
+    let hm = check("hm", hm, Rule::NonNegative)?;
+    let l = check("l", l, Rule::Positive)?;
+    let d = check("d", d, Rule::Positive)?;
+    ratio(&[hm, l], &[d])
 }
