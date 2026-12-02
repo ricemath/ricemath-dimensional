@@ -58,9 +58,11 @@ fn replay<T: Float>(file: &str) {
         }
     }
     assert_eq!(counts.len(), 4);
-    assert!(counts
-        .values()
-        .all(|&(n, x)| (9..=12).contains(&n) && x == 3));
+    assert!(
+        counts
+            .values()
+            .all(|&(n, x)| (9..=12).contains(&n) && x == 3)
+    );
 }
 fn properties<T: Float>() {
     let one = T::ONE;
