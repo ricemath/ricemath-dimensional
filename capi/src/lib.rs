@@ -466,6 +466,7 @@ unsafe fn load_vars(
     for (i, slot) in list.iter_mut().take(n).enumerate() {
         // SAFETY: the caller gives `n` readable structs.
         let src = vars.wrapping_add(i);
+        // SAFETY: the caller gives `n` readable structs.
         *slot = dimension(unsafe { &*src });
     }
     (list, n)
@@ -1264,7 +1265,7 @@ mod tests {
 
     #[test]
     fn errors_of_each_function() {
-        let (d, a, r) = (cv(&set_d()), cv(&set_a()), cv(&set_r()));
+        let (d, r) = (cv(&set_d()), cv(&set_r()));
         let mut out = Dv { exponents: [9; 7] };
         assert_eq!(
             c_prod(r.as_ptr(), 4, [1, 1, 1].as_ptr(), 3, &raw mut out),
@@ -1295,12 +1296,11 @@ mod tests {
                 771
             );
         }
-        }
+    }
 
     #[test]
     fn errors_of_repeating_and_pi_groups() {
-        let (d, a) = (cv(&set_d()), cv(&set_a()));
-        let _ = d;
+        let a = cv(&set_a());
         let mut n = 7;
         let mut idx = [99_usize; 1];
         assert_eq!(c_rep(a.as_ptr(), 3, idx.as_mut_ptr(), 1, &raw mut n), 769);
