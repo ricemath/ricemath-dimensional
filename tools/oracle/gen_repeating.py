@@ -5,12 +5,11 @@ from __future__ import annotations
 import argparse
 import pathlib
 import sys
+from importlib.metadata import version
+from itertools import chain
 from typing import TYPE_CHECKING
 
-import fluids
-import mpmath
 import numpy as np
-import scipy
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import formulas as fo
@@ -26,15 +25,6 @@ def rank_x(variables: list[list[int]]) -> int:
     return int(np.linalg.matrix_rank(np.array(variables).T)) if variables else 0
 
 
-def greedy(variables: list[list[int]], order: list[int], rank: Callable) -> list[int]:
-    """Keep each column that increases rank in the requested order."""
-    chosen = []
-    for i in order:
-        if rank([variables[j] for j in [*chosen, i]]) > len(chosen):
-            chosen.append(i)
-    return chosen
-
-
 def evaluate(
     variables: list[list[int]], indices: list[int], size: int | None, rank: Callable,
 ) -> str:
@@ -47,7 +37,10 @@ def evaluate(
         raise fo.InputError(name)
     if size is None:
         return str(int(len(indices) == rank(variables) == rank([variables[i] for i in indices])))
-    chosen = greedy(variables, indices, rank)
+    chosen = []
+    for i in indices:
+        if rank([variables[j] for j in (*chosen, i)]) > len(chosen):
+            chosen.append(i)
     if size < len(chosen):
         name = "out"
         raise fo.InputError(name)
@@ -81,12 +74,28 @@ def main() -> None:
     parser.add_argument("--date", required=True)
     date = parser.parse_args().date
     sets = variable_sets()
+    cases = []
+    rng = np.random.default_rng(20261201)
+    for variables in sets:
+        n = len(variables)
+        for order in (list(range(n)), list(reversed(range(n))), rng.permutation(n).tolist()):
+            cases.append((variables, order, n))
+            chosen = [order[i] for i in fo.rref([variables[i] for i in order])[1]]
+            cases.append((variables, chosen, None))
+    variables = sets[0]
+    n = len(variables)
+    for order, size in ((list(range(n)), 0), ([], 0), ([0] * n, 0), ([*range(1, n), n], n)):
+        cases.append((variables, order, size))
+    cases.extend((variables, indices, None) for indices in ([], [0, 0], [n], list(range(n))))
+    for bad in ([], [[0] * 7] * 17, [[17] + [0] * 6], [[-17] + [0] * 6]):
+        cases.extend(((bad, [], 0), (bad, [99, 99], None)))
+    cases.append(([[0, 1, 0, 0, 0, 0, 0], [0, 2, 0, 0, 0, 0, 0], [0, 0, 1, 0, 0, 0, 0]],
+                  [0, 1], None))
     rows = []
-
-    def emit(variables: list[list[int]], indices: list[int], size: int | None) -> None:
+    for variables, indices, size in cases:
         function = "is_repeating_set" if size is None else "repeating_by_preference"
         tail = [len(indices), *indices] if size is None else [*indices, size]
-        args = [len(variables), *(e for v in variables for e in v), *tail]
+        args = [len(variables), *chain.from_iterable(variables), *tail]
         try:
             value = evaluate(variables, indices, size, fo.rank_o)
             x = evaluate(variables, indices, size, rank_x)
@@ -96,27 +105,11 @@ def main() -> None:
             error, value, x = f"InvalidInput:{exc}", "-", "-"
         rows.append("\t".join([function, ",".join(map(str, args)), error, value, x]))
 
-    rng = np.random.default_rng(20261201)
-    for variables in sets:
-        n = len(variables)
-        for order in [list(range(n)), list(reversed(range(n))), rng.permutation(n).tolist()]:
-            emit(variables, order, n)
-            emit(variables, greedy(variables, order, fo.rank_o), None)
-    variables = sets[0]
-    n = len(variables)
-    for order, size in [(list(range(n)), 0), ([], 0), ([0] * n, 0), ([*range(1, n), n], n)]:
-        emit(variables, order, size)
-    for indices in [[], [0, 0], [n], list(range(n))]:
-        emit(variables, indices, None)
-    for bad in [[], [[0] * 7] * 17, [[17] + [0] * 6], [[-17] + [0] * 6]]:
-        emit(bad, [], 0)
-        emit(bad, [99, 99], None)
-    emit([[0, 1, 0, 0, 0, 0, 0], [0, 2, 0, 0, 0, 0, 0], [0, 0, 1, 0, 0, 0, 0]], [0, 1], None)
     header = (
         f"# generator: tools/oracle/gen_repeating.py 1.0; date {date}; "
         f"python {sys.version.split()[0]}; "
-        f"mpmath {mpmath.__version__}; numpy {np.__version__}; scipy {scipy.__version__}; "
-        f"fluids {fluids.__version__}\n"
+        f"mpmath {version('mpmath')}; numpy {np.__version__}; scipy {version('scipy')}; "
+        f"fluids {version('fluids')}\n"
         "# exact; O: greedy Fraction rank; X: greedy numpy.linalg.matrix_rank; "
         "errors: InvalidInput:name\n"
         "# args: n, 7 exponents per variable, order then out.len; or count then repeating indices\n"
