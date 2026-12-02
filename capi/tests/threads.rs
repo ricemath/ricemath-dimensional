@@ -19,8 +19,8 @@ macro_rules! scalar {
 #[rustfmt::skip]
 fn calls() -> [Call;13] {
     [
-        (0,scalar!(rm_dimensional_reynolds(998.2,1.5,0.05,0.001002),-777_f64)),
-        (0,scalar!(rm_dimensional_reynolds_f32(998.2,1.5,0.05,0.001002),-777_f32)),
+        (0,scalar!(rm_dimensional_reynolds(998.2,1.5,0.05,0.001_002),-777_f64)),
+        (0,scalar!(rm_dimensional_reynolds_f32(998.2,1.5,0.05,0.001_002),-777_f32)),
         (0,scalar!(rm_dimensional_rayleigh(8.,2.,4.,2.,4.,8.),-777_f64)),
         (0,|| {
             let vars = [Dimension::TIME,Dimension::LENGTH,Dimension::MASS,Dimension::ACCELERATION].map(|d| dimension_of(&d));
@@ -63,16 +63,11 @@ fn find(s: &str) -> (i32, String) {
     (code, format!("{out:?}"))
 }
 #[test]
+#[rustfmt::skip]
 fn threads() {
     let calls = calls();
-    let baseline = std::thread::scope(|s| {
-        s.spawn(|| calls.iter().map(|(_, f)| f()).collect::<Vec<_>>())
-            .join()
-            .unwrap()
-    });
-    for ((code, _), got) in calls.iter().zip(&baseline) {
-        assert_eq!(*code, got.0);
-    }
+    let baseline = std::thread::scope(|s| s.spawn(|| calls.iter().map(|(_, f)| f()).collect::<Vec<_>>()).join().unwrap());
+    for ((code, _), got) in calls.iter().zip(&baseline) { assert_eq!(*code, got.0); }
     std::thread::scope(|s| {
         for start in 0..4 {
             let (calls, baseline) = (&calls, &baseline);
