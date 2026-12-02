@@ -127,7 +127,10 @@ pub fn repeating_by_preference(
 ) -> Result<usize, Error> {
     check_variables(vars)?;
     if order.len() != vars.len() {
-        return Err(invalid("order", "must be a permutation of the variable indices"));
+        return Err(invalid(
+            "order",
+            "must be a permutation of the variable indices",
+        ));
     }
     check_indices(vars, order, "order")?;
     let mut columns = [Dimension::DIMENSIONLESS; MAX_VARIABLES];
@@ -177,7 +180,10 @@ fn check_indices(vars: &[Dimension], indices: &[usize], name: &'static str) -> R
     let mut seen = [false; MAX_VARIABLES];
     for &index in indices {
         if index >= vars.len() {
-            return Err(invalid(name, "an index is not less than the number of variables"));
+            return Err(invalid(
+                name,
+                "an index is not less than the number of variables",
+            ));
         }
         if let Some(flag) = seen.get_mut(index) {
             if *flag {
