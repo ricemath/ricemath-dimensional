@@ -6,7 +6,6 @@
 //! | Spec | Functions | Fixture |
 //! |---|---|---|
 //! | `spec/mass.yaml` | `schmidt`, `sherwood`, `lewis`, `mass_peclet` | `values.tsv schmidt`, ... |
-//! | `spec/mass2.yaml` | `damkohler`, `thiele_modulus`, `mass_stanton`, `mass_biot` | `mass2.tsv`, ... |
 //!
 //! Each function, its input rules (checked first, in the order of the signature; `P` finite and
 //! greater than 0, `N` finite and not negative, `F` finite, as `crate::error::Rule`) and its
@@ -18,10 +17,6 @@
 //! sherwood: hm N, l P, d P; ratio(&[hm, l], &[d])
 //! lewis: alpha P, d P; ratio(&[alpha], &[d])
 //! mass_peclet: v N, l P, d P; ratio(&[v, l], &[d])
-//! damkohler: k N, l P, v P; ratio(&[k, l], &[v])
-//! thiele_modulus: l N, k N, d P; sqrt_ratio(&[l, l, k], &[d])
-//! mass_stanton: hm N, v P; ratio(&[hm], &[v])
-//! mass_biot: hm N, l P, d P; ratio(&[hm, l], &[d])
 //! ```
 //!
 //! - `schmidt`: the Schmidt number `Sc = nu / d`: kinematic viscosity `nu`, mass diffusivity `d`.
