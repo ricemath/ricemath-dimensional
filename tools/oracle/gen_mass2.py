@@ -1,17 +1,13 @@
 """Generate mass-number rows with mpmath, independent float64 forms and a scaled mirror."""
 from __future__ import annotations
-
 import argparse
 import math
 import pathlib
 import sys
 from importlib import import_module
-
 import numpy as np
-
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import mirror
-
 fluids = import_module("fluids")
 mp = import_module("mpmath")
 scipy = import_module("scipy")
@@ -39,7 +35,7 @@ def cases(name: str, h: float) -> list[list[float]]:
     for i, rule in enumerate(rules):
         if i in (0, len(rules) - 1):
             result.append(base[:i] + [math.nan] * (len(rules) - i))
-        result.append(base[:i] + [0 if rule == "P" else -1] + base[i + 1:])
+        result.append([*base[:i], 0 if rule == "P" else -1, *base[i + 1:]])
     return result
 
 def rows(t: type, h: float) -> list[str]:

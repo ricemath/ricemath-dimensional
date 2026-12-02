@@ -10,7 +10,7 @@
 //!
 //! Each function, its input rules (checked first, in the order of the signature; `P` finite and
 //! greater than 0, `N` finite and not negative, `F` finite, as `crate::error::Rule`) and its
-//! method: one call of `crate::scaled::ratio(num, den)` with the factors in exactly this order
+//! method: one call of `crate::scaled::{ratio, sqrt_ratio}` with factors in exactly this order
 //! (the tolerances of the fixture rows were measured with a float mirror of this order):
 //!
 //! ```text
