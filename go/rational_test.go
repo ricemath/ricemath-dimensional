@@ -34,12 +34,12 @@ func TestRationalReducedForm(t *testing.T) {
 }
 
 func TestRationalArithmetic(t *testing.T) {
-	a, b := r(t, 1, 2), r(t, 1, 3)
+	a, b := r(t, 1, 2), r(t, -2, 3)
 	for _, tc := range []struct {
 		op   func(Rational) (Rational, error)
 		want Rational
 	}{
-		{a.CheckedAdd, r(t, 5, 6)}, {a.CheckedSub, r(t, 1, 6)}, {a.CheckedMul, r(t, 1, 6)}, {a.CheckedDiv, r(t, 3, 2)},
+		{a.CheckedAdd, r(t, -1, 6)}, {a.CheckedSub, r(t, 7, 6)}, {a.CheckedMul, r(t, -1, 3)}, {a.CheckedDiv, r(t, -3, 4)},
 	} {
 		got, err := tc.op(b)
 		if err != nil || got != tc.want {

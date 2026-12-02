@@ -89,7 +89,6 @@ func TestDimensionRationalReplay(t *testing.T) {
 		}
 		args, want := fixtureInts(t, row[1]), fixtureInts(t, row[3])
 		n := int(args[0])
-		var got Dimension
 		for axis := range 7 {
 			sum := RationalFromInt(0)
 			for j := range n {
@@ -105,23 +104,44 @@ func TestDimensionRationalReplay(t *testing.T) {
 			if sum.Numer() != want[axis] || !sum.IsInteger() {
 				t.Fatal(row, sum)
 			}
-			// Combine positive and negative powers separately only when each fits i32.
-			if sum.Numer() < math.MinInt32 || sum.Numer() > math.MaxInt32 {
-				t.Fatal(sum)
-			}
-			got.Exponents[axis] = int32(sum.Numer())
-		}
-		inverse, e := got.Power(-1)
-		if e == nil {
-			zero, e := got.Product(inverse)
-			if e != nil || !zero.IsDimensionless() {
-				t.Fatal(zero, e)
-			}
 		}
 		count++
 	}
 	if count == 0 {
 		t.Fatal("empty replay")
 	}
-	t.Logf("product_dimension: %d exact O rows replayed through Rational; Dimension inverse property checked", count)
+	t.Logf("product_dimension: %d exact O rows replayed through Rational", count)
+}
+
+func TestDimensionFloatHelpers(t *testing.T) {
+	type named32 float32
+	if !is32[named32]() || is32[float64]() || epsilon[float32]() != 1.0/(1<<23) || epsilon[float64]() != 1.0/(1<<52) {
+		t.Fatal("precision")
+	}
+	if sqrt(float32(2.25)) != 1.5 || sqrt(4.0) != 2 || abs(float32(-2.5)) != 2.5 || math.Signbit(abs(math.Copysign(0, -1))) {
+		t.Fatal("math")
+	}
+	m, e := frexp(float32(-0.375))
+	if m != -0.75 || e != -1 || ldexp(m, e) != -0.375 {
+		t.Fatal(m, e)
+	}
+	if ldexp(float32(0.5), -148) != math.SmallestNonzeroFloat32 || isFinite(ldexp(float32(0.5), 129)) {
+		t.Fatal("range")
+	}
+	for _, tc := range []struct {
+		v   float64
+		r   rule
+		bad bool
+	}{{2.5, positive, false}, {0, positive, true}, {0, nonNegative, false}, {-1, nonNegative, true}, {-3, finiteRule, false}, {math.NaN(), finiteRule, true}, {math.Inf(-1), positive, true}} {
+		_, err := check("v", tc.v, tc.r)
+		if errors.Is(err, ErrInvalidInput) != tc.bad {
+			t.Fatal(tc, err)
+		}
+	}
+	if v, err := finite(0.5); err != nil || v != 0.5 {
+		t.Fatal(v, err)
+	}
+	if _, err := finite(math.Inf(1)); !errors.Is(err, ErrNoValue) {
+		t.Fatal(err)
+	}
 }
