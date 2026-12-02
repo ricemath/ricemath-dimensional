@@ -4,3 +4,5 @@ Replay both float widths and supplemental fixtures; port properties within the 8
 Run focused race tests and the declared project gate; leave commits to the launcher.
 - 2026-12-02T18:36:49Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-d3c4fc85e8b84c2fb8151dde4d58ef89.md.
 CodeGraph reports an empty index; direct reads supplied the assigned Rust formulas and tests. Wrote replay and property tests before implementation; checking the missing-function failure next.
+The new tests failed on undefined functions before implementation. All twenty ports are now written with the original factor order and validation rules; focused race tests and Go lint are running. The four Go files total 492 lines, leaving room for broader validation tests.
+Focused race tests passed: 270 main rows plus 80 supplemental rows per precision, with all requested property ports. Go lint found one boolean-style issue, now fixed; using a temporary lint cache because the default cache is read-only. Starting the full gate.

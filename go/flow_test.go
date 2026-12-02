@@ -39,7 +39,7 @@ func flowReplays[T Float](t *testing.T) {
 	}
 }
 
-func TestFlowReplays(t *testing.T) {
+func TestReynoldsReynoldsKinematicMachFroudeEulerReplays(t *testing.T) {
 	t.Run("f64", flowReplays[float64])
 	t.Run("f32", flowReplays[float32])
 }

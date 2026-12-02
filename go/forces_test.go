@@ -128,7 +128,7 @@ func forceProperties[T Float](t *testing.T) {
 	bo := must(Bond(T(1.2), 3, 0.7, 0.9))
 	y, e := Bond(T(-1.2), 3, 0.7, 0.9)
 	checkFlowValue(t, y, e, -bo)
-	if !(bo > 0) {
+	if bo <= 0 {
 		t.Fatal(bo)
 	}
 	for _, tc := range []struct {
