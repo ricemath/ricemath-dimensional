@@ -11,3 +11,4 @@ Lint found two checked-narrowing recognition issues and one preallocation reques
 Rust workspace tests and exact validation report passed. Go lint fixes now use explicit local bounds, with no nolint or baseline changes; the gate continues through no_std checks.
 All Rust workspace and no_std tests passed, plus documentation checks. Resolved the final Go narrowing diagnostic with a terminating fixture bounds check; waiting for cross-language and Go gate stages.
 The gate reached Go static analysis, then failed because staticcheck tried to write its cache outside writable roots. Standalone golangci-lint passes with zero issues. Rerunning the unchanged gate with temporary writable cache locations.
+The gate now passes Go build, vet, formatting, staticcheck, golangci-lint (zero issues), and all Go race tests. Cross builds are the remaining stage; six Go files total 677 lines, below the 800-line limit.
