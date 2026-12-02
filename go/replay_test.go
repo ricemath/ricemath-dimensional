@@ -201,15 +201,11 @@ func shape4[T Float](f func(T, T, T, T) (T, error)) func([]T, string) (out[T], e
 }
 
 func shape5[T Float](f func(T, T, T, T, T) (T, error)) func([]T, string) (out[T], error) {
-	return func(a []T, _ string) (out[T], error) {
-		return f(a[0], a[1], a[2], a[3], a[4])
-	}
+	return func(a []T, _ string) (out[T], error) { return f(a[0], a[1], a[2], a[3], a[4]) }
 }
 
 func shape6[T Float](f func(T, T, T, T, T, T) (T, error)) func([]T, string) (out[T], error) {
-	return func(a []T, _ string) (out[T], error) {
-		return f(a[0], a[1], a[2], a[3], a[4], a[5])
-	}
+	return func(a []T, _ string) (out[T], error) { return f(a[0], a[1], a[2], a[3], a[4], a[5]) }
 }
 
 func selectRows(all [][]string, function string) [][]string {
