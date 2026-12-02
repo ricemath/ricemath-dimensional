@@ -45,7 +45,7 @@ def generate(t: type, date: str) -> str:
     lines = [(f"# gen_heat2.py 1.0; Python {platform.python_version()}; mpmath {mp.__version__}; "
              f"numpy {np.__version__}; scipy {scipy.__version__}; "
              f"fluids {fluids.__version__}; date {date}"),
-             "# O: 60 digits; k: power of two >= max(16, 4*mirror error/(eps*scale+tiny)); X: fluids",
+             "# O: 60 digits; k power of two >= max(16,4*mirror error/(eps*scale+tiny)); X fluids",
              "function\targs\terror\to\tscale\tk\tx\tmono\tgroup"]
     for name, names in NAMES.items():
         base = [1.3, 2.7, 3.1, 4.3][:len(names)]
