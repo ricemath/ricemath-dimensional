@@ -272,18 +272,15 @@ pub fn fourier<T: Float>(alpha: T, t: T, l: T) -> Result<T, Error> {
 /// Compare sensible heat with latent heat of vaporization. `cp` is specific heat,
 /// `dt` is wall minus saturation temperature, and `h_fg` is latent heat.
 /// `cp` and latent heat must be positive; `dt` may have either sign. All inputs must be finite.
-/// Use one coherent unit system. Numbers in the example are test numbers.
 ///
 /// # Errors
 /// [`Error::InvalidInput`] names the first argument violating these rules in signature order.
 /// [`Error::NoValue`] means the result overflows the chosen float type.
-///
 /// # Examples
 /// ```
 /// let y = ricemath_dimensional::heat::jakob(2.0_f64, 3.0, 4.0).unwrap();
 /// assert_eq!(y.to_bits(), 1.5_f64.to_bits());
 /// ```
-///
 /// # See also
 /// [`stefan`] is a related heat transfer number.
 pub fn jakob<T: Float>(cp: T, dt: T, h_fg: T) -> Result<T, Error> {
@@ -299,18 +296,15 @@ pub fn jakob<T: Float>(cp: T, dt: T, h_fg: T) -> Result<T, Error> {
 /// Compare sensible heat with latent heat of melting. `cp` is specific heat,
 /// `dt` is the temperature difference, and `l_f` is latent heat of melting.
 /// `cp` and latent heat must be positive; `dt` may have either sign. All inputs must be finite.
-/// Use one coherent unit system. Numbers in the example are test numbers.
 ///
 /// # Errors
 /// [`Error::InvalidInput`] names the first argument violating these rules in signature order.
 /// [`Error::NoValue`] means the result overflows the chosen float type.
-///
 /// # Examples
 /// ```
 /// let y = ricemath_dimensional::heat::stefan(2.0_f64, 3.0, 4.0).unwrap();
 /// assert_eq!(y.to_bits(), 1.5_f64.to_bits());
 /// ```
-///
 /// # See also
 /// [`jakob`] is a related heat transfer number.
 pub fn stefan<T: Float>(cp: T, dt: T, l_f: T) -> Result<T, Error> {
@@ -326,18 +320,15 @@ pub fn stefan<T: Float>(cp: T, dt: T, l_f: T) -> Result<T, Error> {
 /// Measure thermal entrance development. `v` is speed, `d` is diameter,
 /// `x` is distance from the entrance, and `alpha` is thermal diffusivity.
 /// The first argument must be nonnegative; all others must be positive. All inputs must be finite.
-/// Use one coherent unit system. Numbers in the example are test numbers.
 ///
 /// # Errors
 /// [`Error::InvalidInput`] names the first argument violating these rules in signature order.
 /// [`Error::NoValue`] means the result overflows the chosen float type.
-///
 /// # Examples
 /// ```
 /// let y = ricemath_dimensional::heat::graetz(2.0_f64, 4.0, 8.0, 2.0).unwrap();
 /// assert_eq!(y.to_bits(), 2.0_f64.to_bits());
 /// ```
-///
 /// # See also
 /// [`peclet`] is a related heat transfer number.
 pub fn graetz<T: Float>(v: T, d: T, x: T, alpha: T) -> Result<T, Error> {
@@ -354,18 +345,15 @@ pub fn graetz<T: Float>(v: T, d: T, x: T, alpha: T) -> Result<T, Error> {
 /// Compare heat flux `q` with latent heat transport by mass flux `mass_flux`;
 /// `h_fg` is latent heat of vaporization.
 /// The first argument must be nonnegative; all others must be positive. All inputs must be finite.
-/// Use one coherent unit system. Numbers in the example are test numbers.
 ///
 /// # Errors
 /// [`Error::InvalidInput`] names the first argument violating these rules in signature order.
 /// [`Error::NoValue`] means the result overflows the chosen float type.
-///
 /// # Examples
 /// ```
 /// let y = ricemath_dimensional::heat::boiling(8.0_f64, 2.0, 4.0).unwrap();
 /// assert_eq!(y.to_bits(), 1.0_f64.to_bits());
 /// ```
-///
 /// # See also
 /// [`jakob`] is a related heat transfer number.
 pub fn boiling<T: Float>(q: T, mass_flux: T, h_fg: T) -> Result<T, Error> {

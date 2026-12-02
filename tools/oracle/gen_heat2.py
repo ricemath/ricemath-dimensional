@@ -11,6 +11,7 @@ import sys
 import fluids
 import mpmath as mp
 import numpy as np
+import scipy
 from fluids import core
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
@@ -43,9 +44,10 @@ def generate(t: type, date: str) -> str:
     """Build rows with exact typed arguments and a per-row mirror-derived bound."""
     info = np.finfo(t)
     high = 2.0 ** (int(info.maxexp) * 3 // 4)
-    lines = [f"# gen_heat2.py 1.0; Python {platform.python_version()}; mpmath {mp.__version__}; "
-             f"numpy {np.__version__}; fluids {fluids.__version__}; date {date}",
-             "# O: 60 digits; k: power of two >= max(16, 4*mirror error/(eps*scale+tiny)); X: fluids",
+    lines = [(f"# gen_heat2.py 1.0; Python {platform.python_version()}; mpmath {mp.__version__}; "
+             f"numpy {np.__version__}; scipy {scipy.__version__}; "
+              f"fluids {fluids.__version__}; date {date}"),
+"# O: 60 digits; k: power of two >= max(16, 4*mirror error/(eps*scale+tiny)); X: fluids",
              "function\targs\terror\to\tscale\tk\tx\tmono\tgroup"]
     for name, names in NAMES.items():
         base = [1.3, 2.7, 3.1, 4.3][:len(names)]
@@ -56,7 +58,8 @@ def generate(t: type, date: str) -> str:
         if name == "boiling":
             overflow = [high, 1.0 / high, 1.0 / high]
         signed = base.copy()
-        signed[1 if name in {"jakob", "stefan"} else 0] *= -1 if name in {"jakob", "stefan"} else 1e-30
+        signed_index = 1 if name in {"jakob", "stefan"} else 0
+        signed[signed_index] *= -1 if signed_index else 1e-30
         cases = [(base, "-", "up"), ([2 * base[0], *base[1:]], "-", "up"),
                  (zero, "-", "-"), (signed, "-", "-"), (hard, "-", "-"),
                  (overflow, "NoValue", "-")]
@@ -74,7 +77,11 @@ def generate(t: type, date: str) -> str:
                 err = abs(mp.mpf(mirror.method(t, num, den, 1)) - o) / unit
                 k = 2 ** max(4, math.ceil(math.log2(max(1.0, float(4 * err)))))
                 x = external(name, a)
-                fields[3:7] = [mp.nstr(o, 62), mp.nstr(abs(o), 62), str(k), repr(x) if math.isfinite(x) and abs(mp.mpf(x) - o) <= mp.mpf("1e-9") * abs(o) else "-"]
+                keep = math.isfinite(x) and abs(mp.mpf(x) - o) <= mp.mpf("1e-9") * abs(o)
+                fields[3:7] = [mp.nstr(o, 62), mp.nstr(abs(o), 62), str(k), repr(x) if keep else "-"]
+                if values == hard:
+                    plain = math.prod(num) / math.prod(den)
+                    assert abs(mp.mpf(plain) - o) > k * unit
             lines.append("\t".join(fields))
     return "\n".join(lines) + "\n"
 
