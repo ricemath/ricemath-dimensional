@@ -169,7 +169,7 @@ func TestConcurrentCalls(t *testing.T) {
 	wg.Wait()
 }
 
-func benchmarkVariables(b *testing.B) []Dimension {
+func benchmarkVariables(b *testing.B) ([]Dimension, []int) {
 	b.Helper()
 	table, err := fixture.Read("../../tests/fixtures/exact.tsv")
 	if err != nil {
@@ -192,16 +192,15 @@ func benchmarkVariables(b *testing.B) []Dimension {
 					vars[i].Exponents[j] = int32(v)
 				}
 			}
-			return vars
+			return vars, make([]int, int(numeric(b, fields[len(fields)-1])))
 		}
 	}
 	b.Fatal("no default_repeating row")
-	return nil
+	return nil, nil
 }
 
 func BenchmarkDefaultRepeatingGo(b *testing.B) {
-	vars := benchmarkVariables(b)
-	out := make([]int, 16)
+	vars, out := benchmarkVariables(b)
 	b.ResetTimer()
 	for b.Loop() {
 		if _, err := d.DefaultRepeating(vars, out); err != nil {
@@ -211,8 +210,7 @@ func BenchmarkDefaultRepeatingGo(b *testing.B) {
 }
 
 func BenchmarkDefaultRepeatingCgo(b *testing.B) {
-	vars := benchmarkVariables(b)
-	out := make([]int, 16)
+	vars, out := benchmarkVariables(b)
 	b.ResetTimer()
 	for b.Loop() {
 		if _, err := DefaultRepeating(vars, out); err != nil {
