@@ -74,7 +74,7 @@ def generate(t: type, date: str) -> str:
                 err = abs(mp.mpf(mirror.method(t, num, den, 1)) - o) / unit
                 k = 2 ** max(4, math.ceil(math.log2(max(1.0, float(4 * err)))))
                 x = external(name, a)
-                fields[3:7] = [mp.nstr(o, 62), mp.nstr(abs(o), 62), str(k), repr(x)]
+                fields[3:7] = [mp.nstr(o, 62), mp.nstr(abs(o), 62), str(k), repr(x) if math.isfinite(x) and abs(mp.mpf(x) - o) <= mp.mpf("1e-9") * abs(o) else "-"]
             lines.append("\t".join(fields))
     return "\n".join(lines) + "\n"
 
