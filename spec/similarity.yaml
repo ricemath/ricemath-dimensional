@@ -3,9 +3,7 @@ module: pi
 status: implemented
 row: SIMILARITY-SCALING-PI-VALUE
 functions: [pi_value, prototype_value]
-signatures: |
-  pub fn pi_value<T: Float>(group: &[Rational], values: &[T]) -> Result<T, Error>
-  pub fn prototype_value<T: Float>(group: &[Rational], model: &[T], prototype: &[T], unknown: usize) -> Result<T, Error>
+signatures: "pi_value<T: Float>(group, values); prototype_value<T: Float>(group, model, prototype, unknown)"
 summary: "evaluate a pi group and preserve it in model-to-prototype scaling"
 fixture: ../data/similarity.tsv pi_value
 formula: "pi = product(values_j ^ a_j); x = model_u * product((model_j / prototype_j) ^ (a_j / a_u), j != u)"

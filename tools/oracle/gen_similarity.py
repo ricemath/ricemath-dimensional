@@ -6,16 +6,14 @@ import math
 import pathlib
 import sys
 from fractions import Fraction
-from importlib import import_module
 
+import mpmath as mp
 import numpy as np
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import mirror
 
-mp = import_module("mpmath")
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-
 
 def cases() -> dict[str, list[tuple]]:
     """Use existing exact pi groups plus fractional, extreme and invalid cases."""
@@ -36,9 +34,10 @@ def cases() -> dict[str, list[tuple]]:
     proto = [(h, a, [1.5] * len(h), h.index(2)) for h, a, _, _ in pi]
     hi, lo = 1.125 * 2.0**100, 1.125 * 2.0**-100
     pi += [([1, -1], [2.5, 1.25], None, None),
-           ([32, -32] * 8, [1.125] * 16, None, None),
-           ([32, -32], [hi, hi], None, None), ([32, -32], [lo, lo], None, None),
-           ([32], [hi], None, None), ([32], [lo], None, None),
+           ([32, -32] * 8, [1.125] * 16, None, None)]
+    pi += [(h, a, None, None) for h, a in
+           [([32, -32], [hi, hi]), ([32, -32], [lo, lo]), ([32], [hi]), ([32], [lo])]]
+    pi += [
            ([], [], None, None), ([0] * 17, [1.] * 17, None, None),
            ([33], [1.], None, None), ([0], [0.], None, None),
            ([2], [math.nan], None, None), ([2], [-1.], None, None)]
@@ -53,7 +52,6 @@ def cases() -> dict[str, list[tuple]]:
               ([1], [1.], [1.], 0)]
     return {"pi_value": pi, "prototype_value": proto}
 
-
 def mirror_factors(h: list[int], a: list[float], p: list[float] | None,
                    unknown: int | None) -> tuple[list, list]:
     """Expand factors in method order solely for measuring rounding error."""
@@ -64,7 +62,6 @@ def mirror_factors(h: list[int], a: list[float], p: list[float] | None,
         if p is not None and j != unknown:
             (den if c > 0 else num).extend([p[j]] * abs(c))
     return num, den
-
 
 def row(t: type, name: str, case: tuple) -> str:
     """Evaluate O by exponent powers, X by float64 powers, and k by the mirror."""
@@ -105,7 +102,6 @@ def row(t: type, name: str, case: tuple) -> str:
         args += [*map(repr, p), str(unknown)]
     return "\t".join([name, ",".join(args), error, str(o), str(abs(o)), str(k), x, "-", name])
 
-
 def main() -> None:
     """Write reproducible fixtures with the supplied date and package versions."""
     parser = argparse.ArgumentParser(description=__doc__)
@@ -119,7 +115,6 @@ def main() -> None:
         with mp.workdps(60):
             rows = [row(t, name, case) for name, group in cases().items() for case in group]
         (ROOT / f"tests/data/similarity{suffix}.tsv").write_text(header + "\n".join(rows) + "\n")
-
 
 if __name__ == "__main__":
     main()

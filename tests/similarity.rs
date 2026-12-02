@@ -22,10 +22,8 @@ fn replay<T: Float>(text: &str) {
             prototype_value(&group, &model, &prototype, unknown)
         };
         if let Some(want) = f[2].strip_prefix("InvalidInput:") {
-            assert!(
-                matches!(result, Err(Error::InvalidInput { name, .. }) if name == want),
-                "{line}"
-            );
+            let invalid = matches!(result, Err(Error::InvalidInput { name, .. }) if name == want);
+            assert!(invalid, "{line}");
         } else if f[2] == "NoValue" {
             assert!(matches!(result, Err(Error::NoValue { .. })), "{line}");
         } else {
@@ -35,10 +33,8 @@ fn replay<T: Float>(text: &str) {
             let bound = number(5) * (T::EPSILON.to_f64() * number(4) + T::MIN_POSITIVE.to_f64());
             assert!((y - number(3)).abs() <= bound, "{line}: {y}");
             if f[6] != "-" {
-                assert!(
-                    (y - number(6)).abs() <= bound + (number(6) - number(3)).abs(),
-                    "{line}"
-                );
+                let x = number(6);
+                assert!((y - x).abs() <= bound + (x - number(3)).abs(), "{line}");
             }
         }
     }
@@ -79,7 +75,7 @@ fn validation_order_and_rational_limits() {
     bad(pi_value::<f64>(&[r(1)], &[]), "values");
     bad(prototype_value(&[r(1)], &[], &[], 5), "model");
     bad(prototype_value(&[r(1)], &[1.0], &[], 5), "prototype");
-
+    bad(prototype_value(&[r(1)], &[1.0], &[1.0], 1), "unknown");
     for value in [0.0, -1.0, f64::INFINITY, f64::NEG_INFINITY, f64::NAN] {
         bad(pi_value(&[r(0)], &[value]), "values");
     }
