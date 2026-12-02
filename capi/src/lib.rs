@@ -994,6 +994,7 @@ mod tests {
         assert_eq!(v.to_str().unwrap(), ricemath_dimensional::VERSION);
     }
 
+    use super::rm_dimensional_pi_groups as f_pi;
     use ricemath_dimensional::Dimension as Dim;
 
     type Dv = RmDimensionalDimension;
@@ -1064,7 +1065,7 @@ mod tests {
     fn c_pi(v: &[Dv], r: &[usize], o: &mut [RRow], n: &mut usize) -> i32 {
         let (vp, rp, op) = (v.as_ptr(), r.as_ptr(), o.as_mut_ptr());
         // SAFETY: the tests give pointers to live locals and exact lengths.
-        unsafe { rm_dimensional_pi_groups(vp, v.len(), rp, r.len(), op, o.len(), n, ND) }
+        unsafe { f_pi(vp, v.len(), rp, r.len(), op, o.len(), n, ND) }
     }
 
     #[test]
@@ -1135,16 +1136,7 @@ mod tests {
                 rm_dimensional_product_dimension(v, n, [0; 17].as_ptr(), 1, &raw mut o, ND),
                 rm_dimensional_nullspace_basis(v, n, ir.as_mut_ptr(), 16, &raw mut u, ND),
                 rm_dimensional_default_repeating(v, n, ix.as_mut_ptr(), 7, &raw mut u, ND),
-                rm_dimensional_pi_groups(
-                    v,
-                    n,
-                    [0].as_ptr(),
-                    1,
-                    rr.as_mut_ptr(),
-                    16,
-                    &raw mut u,
-                    ND,
-                ),
+                f_pi(v, n, [0].as_ptr(), 1, rr.as_mut_ptr(), 16, &raw mut u, ND),
             ]
         }
     }
@@ -1152,9 +1144,7 @@ mod tests {
     #[test]
     fn bad_variables_and_codes() {
         let (big, one) = (cv(&[Dim::LENGTH; 17]), cv(&[Dim::LENGTH]));
-        let bad = cv(&[Dim {
-            exponents: [17, 0, 0, 0, 0, 0, 0],
-        }]);
+        let bad = cv(&[Dim { exponents: [17; 7] }]);
         assert_eq!(all_codes(one.as_ptr(), 0), [257; 6]);
         assert_eq!(all_codes(big.as_ptr(), 17), [257; 6]);
         assert_eq!(all_codes(bad.as_ptr(), 1), [257; 6]);
@@ -1191,19 +1181,15 @@ mod tests {
     fn null_pointers() {
         let [d, a] = [set_d(), set_a()].map(|s| cv(&s));
         let (mut n, mut o, mut g) = (7, Dv { exponents: [9; 7] }, [[rat(MARK, 1); 16]]);
-        let (nu, nm, dp, ap) = (
-            core::ptr::null(),
-            core::ptr::null_mut(),
-            d.as_ptr(),
-            a.as_ptr(),
-        );
+        let (nu, nm) = (core::ptr::null(), core::ptr::null_mut());
+        let (dp, ap, np) = (d.as_ptr(), a.as_ptr(), core::ptr::null::<usize>());
         // SAFETY: each null pointer is refused before any read or write.
         let codes = unsafe {
             [
                 rm_dimensional_product_dimension(dp, 5, nu, 0, &raw mut o, ND),
                 rm_dimensional_nullspace_basis(dp, 5, nm, 1, &raw mut n, ND),
                 rm_dimensional_nullspace_basis(dp, 5, nm, 0, &raw mut n, ND),
-                rm_dimensional_pi_groups(
+                f_pi(
                     ap,
                     3,
                     core::ptr::null(),
@@ -1213,7 +1199,7 @@ mod tests {
                     &raw mut n,
                     ND,
                 ),
-                rm_dimensional_pi_groups(ap, 3, [0, 2].as_ptr(), 2, g.as_mut_ptr(), 1, NU, ND),
+                f_pi(ap, 3, [0, 2].as_ptr(), 2, g.as_mut_ptr(), 1, NU, ND),
             ]
         };
         assert_eq!(codes, [771, 771, 771, 771, 1795]);
@@ -1231,7 +1217,7 @@ mod tests {
         let mut d = dirty();
         // SAFETY: the tests give pointers to live locals and exact lengths.
         let code = unsafe {
-            rm_dimensional_pi_groups(
+            f_pi(
                 a.as_ptr(),
                 3,
                 [0, 2].as_ptr(),
