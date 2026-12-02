@@ -17,10 +17,8 @@ func checkVariables(vars []Dimension) error {
 		return &InvalidInputError{Name: "vars", Reason: "must hold 1 to 16 variables"}
 	}
 	for _, d := range vars {
-		for _, e := range d.Exponents {
-			if e < -MaxExponent || e > MaxExponent {
-				return &InvalidInputError{Name: "vars", Reason: "an exponent is larger than 16 in magnitude"}
-			}
+		if slices.Min(d.Exponents[:]) < -MaxExponent || slices.Max(d.Exponents[:]) > MaxExponent {
+			return &InvalidInputError{Name: "vars", Reason: "an exponent is larger than 16 in magnitude"}
 		}
 	}
 	return nil

@@ -6,3 +6,4 @@ The index returned no symbols. Read the existing six files; replacing repeated r
 Focused race tests passed before test consolidation. Consolidating five exact replays into one table and retaining boundary and error checks.
 Replays now share a table. Omitted the larger rank/named-group, full round-trip catalog, and nullspace property sweeps to prioritize the 400-line cap.
 Using the reduced-fraction LCM invariant: scaling a rational vector containing 1 by its least common denominator already yields gcd 1. This removes redundant normalization.
+Further consolidated fixture-backed input checks and formatting chunks; checking the final line count before running the full gate.
