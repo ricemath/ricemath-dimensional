@@ -6,36 +6,18 @@ import pathlib
 import platform
 import sys
 
-import fluids
-import mpmath as mp
-import numpy as np
-import scipy
-from fluids import core
-
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import gen_fixtures as shared
 import mirror
+
+# Reuse the oracle environment imports of the main fixture generator.
+mp = shared.mpmath
+np = shared.np
+core = shared.core
 
 ROOT = pathlib.Path(__file__).resolve().parents[2] / "tests" / "data"
 NAMES = {"jakob": ["cp", "dt", "h_fg"], "stefan": ["cp", "dt", "l_f"],
          "graetz": ["v", "d", "x", "alpha"], "boiling": ["q", "mass_flux", "h_fg"]}
-
-
-def factors(name: str, a: list[float]) -> tuple[list[float], list[float]]:
-    """Return the defining numerator and denominator factors in method order."""
-    if name == "graetz":
-        return [a[0], a[1], a[1]], a[2:]
-    if name == "boiling":
-        return a[:1], a[1:]
-    return a[:2], a[2:]
-
-
-def external(name: str, a: list[float]) -> float:
-    """Call fluids for route X without reading its source."""
-    if name == "graetz":
-        return core.Graetz_heat(*a[:3], alpha=a[3])
-    if name == "boiling":
-        return core.Boiling(a[1], a[0], a[2])
-    return core.Jakob(a[0], a[2], a[1])
 
 
 def generate(t: type, date: str) -> str:
@@ -43,8 +25,8 @@ def generate(t: type, date: str) -> str:
     info = np.finfo(t)
     high = 2.0 ** (int(info.maxexp) * 3 // 4)
     lines = [(f"# gen_heat2.py 1.0; Python {platform.python_version()}; mpmath {mp.__version__}; "
-             f"numpy {np.__version__}; scipy {scipy.__version__}; "
-             f"fluids {fluids.__version__}; date {date}"),
+             f"numpy {np.__version__}; scipy {shared.scipy.__version__}; "
+             f"fluids {shared.fluids.__version__}; date {date}"),
              "# O: 60 digits; k power of two >= max(16,4*mirror error/(eps*scale+tiny)); X fluids",
              "function\targs\terror\to\tscale\tk\tx\tmono\tgroup"]
     for name, names in NAMES.items():
@@ -69,19 +51,25 @@ def generate(t: type, date: str) -> str:
             a = [float(t(v)) for v in values]
             fields = [name, ",".join(map(repr, a)), error, "-", "-", "-", "-", mono, name]
             if error == "-":
-                num, den = factors(name, a)
+                indices = {"jakob": ((0, 1), (2,)), "stefan": ((0, 1), (2,)),
+                           "graetz": ((0, 1, 1), (2, 3)), "boiling": ((0,), (1, 2))}
+                ni, di = indices[name]
+                num, den = [a[i] for i in ni], [a[i] for i in di]
                 o = mp.fprod(map(mp.mpf, num)) / mp.fprod(map(mp.mpf, den))
                 unit = mp.mpf(float(info.eps)) * abs(o) + float(info.tiny)
                 err = abs(mp.mpf(mirror.method(t, num, den, 1)) - o) / unit
                 k = 2 ** max(4, math.ceil(math.log2(max(1.0, float(4 * err)))))
-                x = external(name, a)
+                if name == "graetz":
+                    x = core.Graetz_heat(*a[:3], alpha=a[3])
+                elif name == "boiling":
+                    x = core.Boiling(a[1], a[0], a[2])
+                else:
+                    x = core.Jakob(a[0], a[2], a[1])
                 keep = math.isfinite(x) and abs(mp.mpf(x) - o) <= mp.mpf("1e-9") * abs(o)
                 fields[3:7] = [mp.nstr(o, 61), mp.nstr(abs(o), 61), str(k),
                                repr(x) if keep else "-"]
                 if values == hard:
-                    with np.errstate(all="ignore"):
-                        plain = float(np.prod(np.array(num, dtype=t)) /
-                                      np.prod(np.array(den, dtype=t)))
+                    plain = mirror.plain(t, num, den, 1)
                     assert abs(mp.mpf(plain) - o) > k * unit
             lines.append("\t".join(fields))
     return "\n".join(lines) + "\n"
@@ -92,10 +80,10 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
     date = parser.parse_args().date
-    mp.mp.dps = 60
     ROOT.mkdir(parents=True, exist_ok=True)
-    for t, suffix in [(np.float64, ""), (np.float32, "_f32")]:
-        (ROOT / f"heat2{suffix}.tsv").write_text(generate(t, date), encoding="utf-8")
+    with mp.workdps(60):
+        for t, suffix in ((np.float64, ""), (np.float32, "_f32")):
+            (ROOT / f"heat2{suffix}.tsv").write_text(generate(t, date), encoding="utf-8")
 
 
 if __name__ == "__main__":
