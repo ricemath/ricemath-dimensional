@@ -13,7 +13,7 @@ func TestFormatDimensionReplay(t *testing.T) {
 		for i := range d.Exponents {
 			value := v[i]
 			if value < math.MinInt32 || value > math.MaxInt32 {
-				t.Fatal("fixture exponent outside int32")
+				panic("fixture exponent outside int32")
 			}
 			d.Exponents[i] = int32(value)
 		}
