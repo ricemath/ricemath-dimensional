@@ -6,12 +6,14 @@ import math
 import pathlib
 import sys
 from fractions import Fraction
+from importlib import import_module
 
-import mpmath as mp
 import numpy as np
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import mirror
+
+mp = import_module("mpmath")
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 def cases() -> dict[str, list[tuple]]:
@@ -34,7 +36,7 @@ def cases() -> dict[str, list[tuple]]:
     pi += [([1, -1], [2.5, 1.25], None, None),
            ([32, -32] * 8, [1.125] * 16, None, None)]
     pi += [(h, a, None, None) for h, a in
-           [([32, -32], [hi, hi]), ([32, -32], [lo, lo]), ([32], [hi]), ([32], [lo])]]
+           (([32, -32], [hi, hi]), ([32, -32], [lo, lo]), ([32], [hi]), ([32], [lo]))]
     pi += [
            ([], [], None, None), ([0] * 17, [1.] * 17, None, None),
            ([33], [1.], None, None), ([0], [0.], None, None),
@@ -52,9 +54,10 @@ def cases() -> dict[str, list[tuple]]:
 def mirror_factors(h: list[int], a: list[float], p: list[float] | None,
                    unknown: int | None) -> tuple[list, list]:
     """Expand factors in method order solely for measuring rounding error."""
+    assert p is None or unknown is not None
     num, den = [], []
     for j, (v, power) in enumerate(zip(a, h, strict=True)):
-        c = power if p is None else 2 if j == unknown else power * h[unknown] // 2
+        c = power if unknown is None else 2 if j == unknown else power * h[unknown] // 2
         (num if c > 0 else den).extend([v] * abs(c))
         if p is not None and j != unknown:
             (den if c > 0 else num).extend([p[j]] * abs(c))
