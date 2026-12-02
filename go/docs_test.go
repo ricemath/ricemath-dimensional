@@ -10,15 +10,6 @@ import (
 	"testing"
 )
 
-func readGoDocument(t *testing.T) string {
-	t.Helper()
-	data, err := os.ReadFile("../docs/go.md")
-	if err != nil {
-		t.Fatal(err)
-	}
-	return string(data)
-}
-
 type documentBlock struct {
 	text string
 	line int
@@ -42,16 +33,10 @@ func documentBlocks(text, language string) []documentBlock {
 }
 
 func TestDocsGoHoldsTheExample(t *testing.T) {
-	guide := readGoDocument(t)
-	data, err := os.ReadFile("example_test.go")
-	if err != nil {
-		t.Fatal(err)
-	}
+	guide := string(must(os.ReadFile("../docs/go.md")))
+	data := must(os.ReadFile("example_test.go"))
 	fset := token.NewFileSet()
-	file, err := parser.ParseFile(fset, "example_test.go", data, parser.ParseComments)
-	if err != nil {
-		t.Fatal(err)
-	}
+	file := must(parser.ParseFile(fset, "example_test.go", data, parser.ParseComments))
 	outputs := make(map[string]string)
 	for _, example := range doc.Examples(file) {
 		outputs["Example"+example.Name] = example.Output
@@ -113,11 +98,8 @@ func checkDocumentOutput(t *testing.T, guide, expected string) {
 }
 
 func TestDocsGoNamesEveryFunction(t *testing.T) {
-	guide := readGoDocument(t)
-	file, err := parser.ParseFile(token.NewFileSet(), "pi_test.go", nil, 0)
-	if err != nil {
-		t.Fatal(err)
-	}
+	guide := string(must(os.ReadFile("../docs/go.md")))
+	file := must(parser.ParseFile(token.NewFileSet(), "pi_test.go", nil, 0))
 	count := 0
 	for _, declaration := range file.Decls {
 		function, ok := declaration.(*ast.FuncDecl)
