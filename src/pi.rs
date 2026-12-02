@@ -99,6 +99,102 @@ pub fn default_repeating(vars: &[Dimension], out: &mut [usize]) -> Result<usize,
     Ok(rank)
 }
 
+/// Selects the first independent variables in the supplied preference order.
+///
+/// # Usage
+/// Pass a permutation of all variable indices. The returned rank counts the entries
+/// written to `out`, in preference order; later entries remain unchanged.
+///
+/// # Errors
+/// Returns [`Error::InvalidInput`] for invalid `vars`, then a non-permutation `order`,
+/// then an `out` shorter than the rank, with the corresponding argument name.
+///
+/// # Examples
+/// ```
+/// use ricemath_dimensional::{Dimension, pi::repeating_by_preference};
+/// let vars = [Dimension::AREA, Dimension::LENGTH, Dimension::TIME];
+/// let mut out = [0; 2];
+/// assert_eq!(repeating_by_preference(&vars, &[1, 0, 2], &mut out), Ok(2));
+/// assert_eq!(out, [1, 2]);
+/// ```
+///
+/// # See also
+/// [`default_repeating`] uses index order; [`is_repeating_set`] checks a chosen set.
+pub fn repeating_by_preference(
+    vars: &[Dimension],
+    order: &[usize],
+    out: &mut [usize],
+) -> Result<usize, Error> {
+    check_variables(vars)?;
+    if order.len() != vars.len() {
+        return Err(invalid(
+            "order",
+            "must be a permutation of the variable indices",
+        ));
+    }
+    check_indices(vars, order, "order")?;
+    let mut columns = [Dimension::DIMENSIONLESS; MAX_VARIABLES];
+    for (slot, &index) in columns.iter_mut().zip(order) {
+        *slot = vars.get(index).copied().unwrap_or(Dimension::DIMENSIONLESS);
+    }
+    let form = Echelon::new(columns.get(..vars.len()).unwrap_or(&[]))?;
+    let rank = form.rank();
+    if out.len() < rank {
+        return Err(invalid("out", "must hold rank indices"));
+    }
+    for (slot, &pivot) in out.iter_mut().zip(form.pivots()) {
+        *slot = order.get(pivot).copied().unwrap_or(0);
+    }
+    Ok(rank)
+}
+
+/// Whether the chosen variables form an independent set spanning all dimensions.
+///
+/// # Usage
+/// A set with the wrong count or dependent dimensions returns `false`. An empty
+/// set is valid exactly when all variables are dimensionless.
+///
+/// # Errors
+/// Returns [`Error::InvalidInput`] for invalid `vars`, then for an out-of-range
+/// or duplicate index in `repeating` (name `repeating`).
+///
+/// # Examples
+/// ```
+/// use ricemath_dimensional::{Dimension, pi::is_repeating_set};
+/// let vars = [Dimension::AREA, Dimension::LENGTH, Dimension::TIME];
+/// assert_eq!(is_repeating_set(&vars, &[1, 2]), Ok(true));
+/// assert_eq!(is_repeating_set(&vars, &[0, 1]), Ok(false));
+/// ```
+///
+/// # See also
+/// [`repeating_by_preference`] selects a set; [`pi_groups`] builds its groups.
+pub fn is_repeating_set(vars: &[Dimension], repeating: &[usize]) -> Result<bool, Error> {
+    check_variables(vars)?;
+    check_indices(vars, repeating, "repeating")?;
+    let rank = Echelon::new(vars)?.rank();
+    Ok(repeating.len() == rank && repeating_rank(vars, repeating)? == rank)
+}
+
+/// Validates indices before any rank calculation or output write.
+fn check_indices(vars: &[Dimension], indices: &[usize], name: &'static str) -> Result<(), Error> {
+    let mut seen = [false; MAX_VARIABLES];
+    for &index in indices {
+        if index >= vars.len() {
+            return Err(invalid(
+                name,
+                "an index is not less than the number of variables",
+            ));
+        }
+        if let Some(flag) = seen.get_mut(index) {
+            if *flag {
+                return Err(invalid(name, "an index is twice in it"));
+            }
+            *flag = true;
+        }
+    }
+    Ok(())
+}
+
 /// /// The Buckingham pi groups of `repeating`, with exact rational exponents.
 /// ///
 /// /// One group for each variable `q` that is not repeating, in increasing order of `q`. Group
