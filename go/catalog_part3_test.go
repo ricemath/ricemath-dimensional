@@ -52,7 +52,6 @@ func part3Replay[T Float](t *testing.T) {
 	failIf(t, total != 139, total)
 }
 func TestCatalogConvectionReplay(t *testing.T) { part3Replay[float64](t); part3Replay[float32](t) }
-
 func TestCatalogFactorsAndFind(t *testing.T) {
 	entries := Catalog()
 	failIf(t, len(entries) != 23, len(entries))

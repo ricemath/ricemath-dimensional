@@ -38,11 +38,13 @@ func must[V any](v V, e error) V {
 	}
 	return v
 }
+
 func require(ok bool) {
 	if !ok {
 		panic("invalid fixture or decoder probe")
 	}
 }
+
 func readRows(file, columns string) [][]string {
 	table := must(fixture.Read("../tests/fixtures/" + file))
 	require(strings.Join(table.Columns, "\t") == columns)
@@ -84,7 +86,6 @@ func join[D any](items []D) string {
 	}
 	return strings.Join(p, ",")
 }
-
 func number(s string) float64 { return must(strconv.ParseFloat(s, 64)) }
 func failed(f *[]string, ok bool, message string) {
 	if !ok {
