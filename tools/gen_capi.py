@@ -146,6 +146,15 @@ def function(text: str) -> str:
     return declaration(match[3], f"{match[1]}({parameters})") + ";"
 
 
+def macro_end(lines: list[str], index: int) -> int:
+    """Skip a macro definition, whose template is not an exported signature."""
+    depth = lines[index].count("{") - lines[index].count("}")
+    while depth:
+        index += 1
+        depth += lines[index].count("{") - lines[index].count("}")
+    return index
+
+
 def generate(text: str) -> str:
     """Read supported API items in file order, stopping before Rust tests."""
     lines = text.split("#[cfg(test)]", 1)[0].splitlines()
@@ -155,10 +164,7 @@ def generate(text: str) -> str:
         line = lines[index].strip()
         try:
             if line.startswith("macro_rules!"):
-                depth = line.count("{") - line.count("}")
-                while depth:
-                    index += 1
-                    depth += lines[index].count("{") - lines[index].count("}")
+                index = macro_end(lines, index)
             elif line.startswith("pub const RM_"):
                 output.append(constant(line))
             elif line == "#[repr(C)]":
@@ -177,7 +183,7 @@ def generate(text: str) -> str:
         except (ValueError, KeyError, IndexError) as error:
             raise ValueError(line) from error
         index += 1
-    return "\n".join(output) + '\n#ifdef __cplusplus\n}\n#endif\n#endif\n'
+    return "\n".join(output) + "\n#ifdef __cplusplus\n}\n#endif\n#endif\n"
 
 
 def main() -> int:
