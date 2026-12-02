@@ -7,3 +7,4 @@ Focused Go race tests passed, including float32/float64 primary and generated fi
 The gate passed default Rust tests and documentation tests; no_std checks are in progress. No further source change is needed so far.
 The full gate passed Rust/no_std/C checks and the previously failing Go formatting step. Go lint, race tests, and cross builds remain.
 The gate stopped because staticcheck tried to write its default cache outside the writable sandbox. Rerun with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under /tmp, retaining the working Go build cache.
+Writable temporary caches resolved the sandbox failure. Go lint reports zero issues and the full Go race suite passes; cross builds are running.
