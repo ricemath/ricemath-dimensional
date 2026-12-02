@@ -434,29 +434,37 @@ pub fn echelon_of(e: &Echelon) -> RmDimensionalEchelon {
     out
 }
 
-/// The first `min(len, 17)` variables, so that the core refuses 0 and more than 16.
+/// Runs `f` on the first `min(len, 17)` variables, so that the core refuses 0 and more than 16.
 ///
 /// # Safety
 ///
 /// `vars` is valid for reads of `min(len, 17)` structs.
-unsafe fn load_vars(
+unsafe fn with_vars<T>(
     vars: *const RmDimensionalDimension,
     len: usize,
-) -> ([Dimension; RM_DIMENSIONAL_MAX_VARIABLES + 1], usize) {
+    f: impl FnOnce(&[Dimension]) -> Result<T, Error>,
+) -> Result<T, Fail> {
     let n = len.min(RM_DIMENSIONAL_MAX_VARIABLES + 1);
     let mut list = [Dimension::DIMENSIONLESS; RM_DIMENSIONAL_MAX_VARIABLES + 1];
     for (i, slot) in list.iter_mut().take(n).enumerate() {
         // SAFETY: the caller gives `n` readable structs.
-        let src = vars.wrapping_add(i);
-        // SAFETY: the caller gives `n` readable structs.
-        *slot = dimension(unsafe { &*src });
+        *slot = dimension(unsafe { &*vars.wrapping_add(i) });
     }
-    (list, n)
+    f(list.get(..n).unwrap_or_default()).map_err(Fail::Core)
 }
 
-/// The variables as a slice of the array that `load_vars` made.
-fn used(list: &[Dimension; RM_DIMENSIONAL_MAX_VARIABLES + 1], n: usize) -> &[Dimension] {
-    list.get(..n).unwrap_or_default()
+/// Writes the first `count` of `rows` to `out`, then `count` to `out_count`.
+///
+/// # Safety
+///
+/// `out` is valid for `count` writes and `out_count` for one.
+unsafe fn emit<T: Copy>(out: *mut T, rows: &[T], count: usize, out_count: *mut usize) {
+    for (i, row) in rows.iter().take(count).enumerate() {
+        // SAFETY: `count <= out_len`, and the caller gives `out_len` slots.
+        unsafe { put(out.wrapping_add(i), *row) };
+    }
+    // SAFETY: `out_count` is not null.
+    unsafe { put(out_count, count) };
 }
 
 unsafe fn echelon_form(
@@ -464,11 +472,8 @@ unsafe fn echelon_form(
     vars_len: usize,
     out: *mut RmDimensionalEchelon,
 ) -> Result<(), Fail> {
-    // SAFETY: the export keeps the rules of its `# Safety`.
-    let (list, n) = unsafe { load_vars(vars, vars_len) };
-    let e = Echelon::new(used(&list, n)).map_err(Fail::Core)?;
-    // SAFETY: `out` is not null.
-    unsafe { put(out, echelon_of(&e)) };
+    // SAFETY: the export keeps the rules of its `# Safety`; `out` is not null.
+    unsafe { put(out, echelon_of(&with_vars(vars, vars_len, Echelon::new)?)) };
     Ok(())
 }
 
@@ -478,10 +483,7 @@ unsafe fn rank(
     out: *mut usize,
 ) -> Result<(), Fail> {
     // SAFETY: as above.
-    let (list, n) = unsafe { load_vars(vars, vars_len) };
-    let r = matrix::rank(used(&list, n)).map_err(Fail::Core)?;
-    // SAFETY: `out` is not null.
-    unsafe { put(out, r) };
+    unsafe { put(out, with_vars(vars, vars_len, matrix::rank)?) };
     Ok(())
 }
 
@@ -492,11 +494,10 @@ unsafe fn product_dimension(
     exponents_len: usize,
     out: *mut RmDimensionalDimension,
 ) -> Result<(), Fail> {
-    // SAFETY: as above.
-    let (list, n) = unsafe { load_vars(vars, vars_len) };
     // SAFETY: `exponents` is not null and the caller gives `exponents_len` entries.
     let exps = unsafe { core::slice::from_raw_parts(exponents, exponents_len) };
-    let d = matrix::product_dimension(used(&list, n), exps).map_err(Fail::Core)?;
+    // SAFETY: as above.
+    let d = unsafe { with_vars(vars, vars_len, |v| matrix::product_dimension(v, exps))? };
     // SAFETY: `out` is not null.
     unsafe { put(out, dimension_of(&d)) };
     Ok(())
@@ -509,19 +510,14 @@ unsafe fn nullspace_basis(
     out_len: usize,
     out_count: *mut usize,
 ) -> Result<(), Fail> {
-    // SAFETY: as above.
-    let (list, n) = unsafe { load_vars(vars, vars_len) };
     let mut rows = [[0_i64; RM_DIMENSIONAL_MAX_VARIABLES]; RM_DIMENSIONAL_MAX_VARIABLES];
     let cap = rows
         .get_mut(..out_len.min(RM_DIMENSIONAL_MAX_VARIABLES))
         .unwrap_or_default();
-    let count = nullspace::nullspace_basis(used(&list, n), cap).map_err(Fail::Core)?;
-    for (i, row) in rows.iter().take(count).enumerate() {
-        // SAFETY: `count <= out_len`, and the caller gives `out_len` rows.
-        unsafe { put(out.wrapping_add(i), *row) };
-    }
-    // SAFETY: `out_count` is not null.
-    unsafe { put(out_count, count) };
+    // SAFETY: as above.
+    let count = unsafe { with_vars(vars, vars_len, |v| nullspace::nullspace_basis(v, cap))? };
+    // SAFETY: `count <= out_len`; `out_count` is not null.
+    unsafe { emit(out, &rows, count, out_count) };
     Ok(())
 }
 
@@ -532,19 +528,14 @@ unsafe fn default_repeating(
     out_len: usize,
     out_count: *mut usize,
 ) -> Result<(), Fail> {
-    // SAFETY: as above.
-    let (list, n) = unsafe { load_vars(vars, vars_len) };
     let mut idx = [0_usize; RM_DIMENSIONAL_BASE_COUNT];
     let cap = idx
         .get_mut(..out_len.min(RM_DIMENSIONAL_BASE_COUNT))
         .unwrap_or_default();
-    let count = pi::default_repeating(used(&list, n), cap).map_err(Fail::Core)?;
-    for (i, v) in idx.iter().take(count).enumerate() {
-        // SAFETY: `count <= out_len`, and the caller gives `out_len` entries.
-        unsafe { put(out.wrapping_add(i), *v) };
-    }
-    // SAFETY: `out_count` is not null.
-    unsafe { put(out_count, count) };
+    // SAFETY: as above.
+    let count = unsafe { with_vars(vars, vars_len, |v| pi::default_repeating(v, cap))? };
+    // SAFETY: `count <= out_len`; `out_count` is not null.
+    unsafe { emit(out, &idx, count, out_count) };
     Ok(())
 }
 
@@ -557,25 +548,23 @@ unsafe fn pi_groups(
     out_len: usize,
     out_count: *mut usize,
 ) -> Result<(), Fail> {
-    // SAFETY: as above.
-    let (list, n) = unsafe { load_vars(vars, vars_len) };
     // SAFETY: `repeating` is not null and the caller gives `repeating_len` entries.
     let rep = unsafe { core::slice::from_raw_parts(repeating, repeating_len) };
     let mut rows = [[Rational::ZERO; RM_DIMENSIONAL_MAX_VARIABLES]; RM_DIMENSIONAL_MAX_VARIABLES];
     let cap = rows
         .get_mut(..out_len.min(RM_DIMENSIONAL_MAX_VARIABLES))
         .unwrap_or_default();
-    let count = pi::pi_groups(used(&list, n), rep, cap).map_err(Fail::Core)?;
-    for (i, row) in rows.iter().take(count).enumerate() {
-        let mut c_row = [rational_of(&Rational::ZERO); RM_DIMENSIONAL_MAX_VARIABLES];
+    // SAFETY: as above.
+    let count = unsafe { with_vars(vars, vars_len, |v| pi::pi_groups(v, rep, cap))? };
+    let zero = rational_of(&Rational::ZERO);
+    let mut c_rows = [[zero; RM_DIMENSIONAL_MAX_VARIABLES]; RM_DIMENSIONAL_MAX_VARIABLES];
+    for (c_row, row) in c_rows.iter_mut().zip(&rows) {
         for (d, s) in c_row.iter_mut().zip(row) {
             *d = rational_of(s);
         }
-        // SAFETY: `count <= out_len`, and the caller gives `out_len` rows.
-        unsafe { put(out.wrapping_add(i), c_row) };
     }
-    // SAFETY: `out_count` is not null.
-    unsafe { put(out_count, count) };
+    // SAFETY: `count <= out_len`; `out_count` is not null.
+    unsafe { emit(out, &c_rows, count, out_count) };
     Ok(())
 }
 
@@ -1013,6 +1002,7 @@ mod tests {
     type RRow = [Rv; 16];
     const MARK: i64 = 12345;
     const ND: *mut D = core::ptr::null_mut();
+    const NU: *mut usize = core::ptr::null_mut();
 
     fn cv(v: &[Dim]) -> Vec<Dv> {
         v.iter().map(dimension_of).collect()
@@ -1214,7 +1204,7 @@ mod tests {
                 rm_dimensional_nullspace_basis(dp, 5, nm, 1, &raw mut n, ND),
                 rm_dimensional_nullspace_basis(dp, 5, nm, 0, &raw mut n, ND),
                 rm_dimensional_pi_groups(ap, 3, nu, 0, g.as_mut_ptr(), 1, &raw mut n, ND),
-                rm_dimensional_pi_groups(ap, 3, [0, 2].as_ptr(), 2, g.as_mut_ptr(), 1, nm, ND),
+                rm_dimensional_pi_groups(ap, 3, [0, 2].as_ptr(), 2, g.as_mut_ptr(), 1, NU, ND),
             ]
         };
         assert_eq!(codes, [771, 771, 771, 771, 1795]);
