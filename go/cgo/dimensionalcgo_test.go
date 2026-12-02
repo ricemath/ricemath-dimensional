@@ -114,14 +114,7 @@ func TestFixtureAgreement(t *testing.T) {
 				t.Fatalf("%s %s: Go %v C %v", row[0], row[1], ge, ce)
 			}
 			if row[2] != "-" {
-				if name, ok := strings.CutPrefix(row[2], "InvalidInput:"); ok {
-					var bad *d.InvalidInputError
-					if !errors.As(ce, &bad) || bad.Name != name {
-						t.Fatalf("%s: expected %s got %v", row[0], row[2], ce)
-					}
-				} else if !errors.Is(ce, d.ErrNoValue) {
-					t.Fatalf("expected no value: %v", ce)
-				}
+				checkFixtureError(t, row[2], ce)
 				continue
 			}
 			if ce != nil {
@@ -239,5 +232,17 @@ func BenchmarkCatalogGo(b *testing.B) {
 func BenchmarkCatalogCgo(b *testing.B) {
 	for b.Loop() {
 		catalogSink = Catalog()
+	}
+}
+
+func checkFixtureError(t *testing.T, want string, err error) {
+	t.Helper()
+	if name, ok := strings.CutPrefix(want, "InvalidInput:"); ok {
+		var bad *d.InvalidInputError
+		if !errors.As(err, &bad) || bad.Name != name {
+			t.Fatalf("expected %s got %v", want, err)
+		}
+	} else if !errors.Is(err, d.ErrNoValue) {
+		t.Fatalf("expected no value got %v", err)
 	}
 }

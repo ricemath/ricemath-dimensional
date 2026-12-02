@@ -4,7 +4,8 @@
 // dimensional is the default for portable builds without a native toolchain.
 //
 // This package covers the C header's 24 float functions (float64 and F32 forms),
-// dimensions, rationals, echelon matrices, pi groups, notation and catalog.
+// dimension matrix rank and products, nullspace, pi groups, notation and catalog.
+// Dimension and Rational alias the pure Go types; their methods use pure Go.
 // Each call owns its error record; errors use dimensional's error types.
 // Without cgo only this documentation file is built.
 //
