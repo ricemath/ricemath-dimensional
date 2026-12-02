@@ -12,26 +12,26 @@ type flowCase struct {
 	counts [3]int
 }
 
-func flowCases[T Float]() []flowCase {
-	frX := 13
-	if is32[T]() {
-		frX = 17
-	}
-	return []flowCase{
-		{"Reynolds", Reynolds[T], [3]int{33, 16, 17}},
-		{"ReynoldsKinematic", ReynoldsKinematic[T], [3]int{25, 12, 13}},
-		{"Mach", Mach[T], [3]int{20, 7, 13}},
-		{"Froude", Froude[T], [3]int{28, 11, frX}},
-		{"Euler", Euler[T], [3]int{28, 11, 17}},
-	}
-}
-
 func flowReplays[T Float](t *testing.T) {
-	names := []string{"reynolds", "reynolds_kinematic", "mach", "froude", "euler"}
-	for i, tc := range flowCases[T]() {
+	frX, weX, boX := 13, 15, 12
+	if is32[T]() {
+		frX, weX, boX = 17, 17, 0
+	}
+	for _, tc := range []flowCase{
+		{"reynolds", Reynolds[T], [3]int{33, 16, 17}},
+		{"reynolds_kinematic", ReynoldsKinematic[T], [3]int{25, 12, 13}},
+		{"mach", Mach[T], [3]int{20, 7, 13}},
+		{"froude", Froude[T], [3]int{28, 11, frX}},
+		{"euler", Euler[T], [3]int{28, 11, 17}},
+		{"strouhal", Strouhal[T], [3]int{25, 12, 13}},
+		{"knudsen", Knudsen[T], [3]int{20, 8, 12}},
+		{"weber", Weber[T], [3]int{33, 16, weX}},
+		{"capillary", Capillary[T], [3]int{25, 12, 13}},
+		{"bond", Bond[T], [3]int{33, 16, boX}},
+	} {
 		t.Run(tc.name, func(t *testing.T) {
-			r := replay[T](t, names[i], shape[T](tc.f))
-			t.Logf("%s %s: %+v", fileOf[T](), names[i], r)
+			r := replay[T](t, tc.name, shape[T](tc.f))
+			t.Logf("%s %s: %+v", fileOf[T](), tc.name, r)
 			if [3]int{r.rows, r.errorRows, r.xRows} != tc.counts {
 				t.Fatalf("counts: %+v want %v", r, tc.counts)
 			}
@@ -39,7 +39,7 @@ func flowReplays[T Float](t *testing.T) {
 	}
 }
 
-func TestReynoldsReynoldsKinematicMachFroudeEulerReplays(t *testing.T) {
+func TestReynoldsReynoldsKinematicMachFroudeEulerStrouhalKnudsenWeberCapillaryBondReplays(t *testing.T) {
 	t.Run("f64", flowReplays[float64])
 	t.Run("f32", flowReplays[float32])
 }
