@@ -5,3 +5,5 @@ Confirmed both Go formatters reject the one-line bitsEqual helper; applied gofum
 Both gofumpt and goimports now report no changes; diff whitespace checks pass. Focused race tests and the full gate are running.
 Focused Go race tests passed, including float32/float64 primary and generated fixture replays. The full gate is still running.
 The gate passed default Rust tests and documentation tests; no_std checks are in progress. No further source change is needed so far.
+The full gate passed Rust/no_std/C checks and the previously failing Go formatting step. Go lint, race tests, and cross builds remain.
+The gate stopped because staticcheck tried to write its default cache outside the writable sandbox. Rerun with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under /tmp, retaining the working Go build cache.
