@@ -3,6 +3,8 @@ package dimensional_test
 import (
 	"errors"
 	"fmt"
+
+	dimensional "github.com/ricemath/ricemath-dimensional-rust/go"
 )
 
 func ExampleCatalog() {
