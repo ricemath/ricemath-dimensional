@@ -425,7 +425,10 @@ pub fn pi_value<T: Float>(group: &[Rational], values: &[T]) -> Result<T, Error> 
 /// # See also
 /// [`pi_value`] evaluates the preserved product; [`pi_groups`] constructs groups.
 pub fn prototype_value<T: Float>(
-    group: &[Rational], model: &[T], prototype: &[T], unknown: usize,
+    group: &[Rational],
+    model: &[T],
+    prototype: &[T],
+    unknown: usize,
 ) -> Result<T, Error> {
     let powers = half_powers(group)?;
     check_values(model, group.len(), "model")?;
@@ -443,12 +446,18 @@ fn half_powers(group: &[Rational]) -> Result<[i64; MAX_VARIABLES], Error> {
     }
     let mut powers = [0; MAX_VARIABLES];
     for (slot, &a) in powers.iter_mut().zip(group) {
-        if a.denom() > 2 || a.numer().unsigned_abs() > 2 * MAX_EXPONENT.unsigned_abs().into() {
-            return Err(invalid("group", "exponents must be half-integers of magnitude at most 16"));
+        if a.denom() > 2 || a.numer().unsigned_abs() > 2 * u64::from(MAX_EXPONENT.unsigned_abs()) {
+            return Err(invalid(
+                "group",
+                "exponents must be half-integers of magnitude at most 16",
+            ));
         }
         *slot = a.numer() * (2 / a.denom());
         if slot.abs() > 2 * i64::from(MAX_EXPONENT) {
-            return Err(invalid("group", "exponents must be half-integers of magnitude at most 16"));
+            return Err(invalid(
+                "group",
+                "exponents must be half-integers of magnitude at most 16",
+            ));
         }
     }
     Ok(powers)
@@ -457,11 +466,15 @@ fn check_values<T: Float>(values: &[T], n: usize, name: &'static str) -> Result<
     if values.len() != n {
         return Err(invalid(name, "must have the same length as group"));
     }
-    for &value in values { check(name, value, Rule::Positive)?; }
+    for &value in values {
+        check(name, value, Rule::Positive)?;
+    }
     Ok(())
 }
 fn evaluate<T: Float>(
-    powers: &[i64; MAX_VARIABLES], model: &[T], prototype: Option<(&[T], usize, i64)>,
+    powers: &[i64; MAX_VARIABLES],
+    model: &[T],
+    prototype: Option<(&[T], usize, i64)>,
 ) -> Result<T, Error> {
     let mut num = [T::ONE; 2 + 2 * 16 * 32];
     let mut den = num;
@@ -473,12 +486,24 @@ fn evaluate<T: Float>(
             None => (h, None),
         };
         for _ in 0..c.abs() {
-            let (target, count) = if c > 0 { (&mut num, &mut ni) } else { (&mut den, &mut di) };
-            if let Some(slot) = target.get_mut(*count) { *slot = value; }
+            let (target, count) = if c > 0 {
+                (&mut num, &mut ni)
+            } else {
+                (&mut den, &mut di)
+            };
+            if let Some(slot) = target.get_mut(*count) {
+                *slot = value;
+            }
             *count += 1;
             if let Some(value) = other {
-                let (target, count) = if c > 0 { (&mut den, &mut di) } else { (&mut num, &mut ni) };
-                if let Some(slot) = target.get_mut(*count) { *slot = value; }
+                let (target, count) = if c > 0 {
+                    (&mut den, &mut di)
+                } else {
+                    (&mut num, &mut ni)
+                };
+                if let Some(slot) = target.get_mut(*count) {
+                    *slot = value;
+                }
                 *count += 1;
             }
         }
