@@ -69,6 +69,7 @@ import "C"
 
 import (
 	"fmt"
+
 	d "github.com/ricemath/ricemath-dimensional-rust/go"
 )
 
@@ -84,6 +85,7 @@ func status(code C.int32_t, detail *C.rm_dimensional_error_detail) error {
 		return fmt.Errorf("dimensional cgo status %s (%d)", C.GoString(C.rm_dimensional_error_kind_name(code)), int32(code))
 	}
 }
+
 func call64(id int, a [6]float64) (float64, error) {
 	var args [6]C.double
 	for i, v := range a {
@@ -94,6 +96,7 @@ func call64(id int, a [6]float64) (float64, error) {
 	code := C.dispatch(C.int(id), &args[0], &out, &detail)
 	return float64(out), status(code, &detail)
 }
+
 func call32(id int, a [6]float32) (float32, error) {
 	var args [6]C.float
 	for i, v := range a {
@@ -277,6 +280,7 @@ func NewDimension(m, l, t, i, theta, n, j int32) Dimension {
 
 // IsDimensionless reports whether all exponents are zero.
 func (v Dimension) IsDimensionless() bool { return v == (Dimension{}) }
+
 func cdim(v Dimension) C.rm_dimensional_dimension {
 	var out C.rm_dimensional_dimension
 	for i, x := range v.Exponents {
@@ -284,6 +288,7 @@ func cdim(v Dimension) C.rm_dimensional_dimension {
 	}
 	return out
 }
+
 func dimension(v C.rm_dimensional_dimension) Dimension {
 	var out Dimension
 	for i, x := range v.exponents {
@@ -482,6 +487,7 @@ func DefaultRepeating(vars []Dimension, out []int) (int, error) {
 	}
 	return int(count), nil
 }
+
 func checkRows[T any](out [][]T, count int) error {
 	for _, row := range out[:count] {
 		if len(row) < MaxVariables {
@@ -536,6 +542,7 @@ func PiGroups(vars []Dimension, repeating []int, out [][]Rational) (int, error) 
 	}
 	return int(count), nil
 }
+
 func chars(text string) []C.char {
 	out := nonnull[C.char](len(text))
 	for i := range len(text) {
