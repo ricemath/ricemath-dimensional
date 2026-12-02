@@ -15,7 +15,6 @@ from fluids import core
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import mirror
 
-# Argument names, input rules, ordered numerator and denominator indices, root.
 DEFS = {
     "archimedes": ("rho drho g l mu", "PFPPP", [0, 1, 2, 3, 3, 3], [4, 4], 1),
     "galilei": ("g l nu", "PPP", [0, 1, 1, 1], [2, 2], 1),
@@ -31,7 +30,6 @@ EXTERNAL = {
     "dean": lambda a: core.Dean(a[0] * a[1] * a[2] / a[3], a[2], a[4]),
 }
 
-
 def cases(name: str, h: float) -> list[list[float]]:
     """Cover monotonicity, zeros, intermediate overflow and invalid arguments."""
     names, rules, num, den, _ = DEFS[name]
@@ -46,11 +44,9 @@ def cases(name: str, h: float) -> list[list[float]]:
     result += [[h ** (-1 if p > 0 else 1) for p in powers],
                [h ** (1 if p > 0 else -1) for p in powers]]
     for i in (0, len(rules) - 1):
-        bad = base.copy()
-        bad[i] = math.nan
+        bad = base[:i] + [math.nan] * (len(rules) - i)
         result.append(bad)
     return result
-
 def rows(t: type, h: float) -> list[str]:
     """Measure k against the independent float mirror and emit every generated row."""
     output = []
@@ -85,18 +81,17 @@ def rows(t: type, h: float) -> list[str]:
                       "up" if index < 2 else "-", name]
             output.append("\t".join(fields))
     return output
-
 def main() -> None:
     """Write both reproducible fixture files; the caller supplies the header date."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
     date = parser.parse_args().date
     mp.mp.dps = 60
-    header = (f"# gen_forces2.py 1.0; date {date}; Python {sys.version.split()[0]}\n"
-              f"# mpmath {mp.__version__}; numpy {np.__version__}; "
-              f"scipy {scipy.__version__}; fluids {fluids.__version__}\n"
-              "# O: 60 digits; X: fluids.core; P: mono. k: power of 2 >= max(16, 4 mirror units).\n"
-              "# Bound: k (eps scale + tiny); typed args; five plain-overflow cases per type.\n"
+    header = (f"# gen_forces2.py 1.0; date {date}; Python {sys.version.split()[0]}; "
+              f"mpmath {mp.__version__}; numpy {np.__version__}; "
+              f"scipy {scipy.__version__}; fluids {fluids.__version__}; "
+              "O: 60 digits; X: fluids.core; P: mono. k: power of 2 >= max(16, 4 mirror units). "
+              "Bound: k (eps scale + tiny); typed args; five plain-overflow cases per type.\n"
               "function\targs\terror\to\tscale\tk\tx\tmono\tgroup\n")
     target = pathlib.Path(__file__).resolve().parents[2] / "tests" / "data"
     target.mkdir(exist_ok=True)
