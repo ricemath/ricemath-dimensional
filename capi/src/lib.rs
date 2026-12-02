@@ -10,7 +10,9 @@
 #![cfg_attr(not(feature = "std"), no_std)]
 
 use core::ffi::c_char;
-use ricemath_dimensional::{Error, Float, convection, flow, forces, heat, mass};
+use ricemath_dimensional::{
+    Dimension, Echelon, Error, Float, Rational, convection, flow, forces, heat, mass, matrix, nullspace, pi,
+};
 
 // The core functions return errors and do not panic. A static library is the last Rust artifact of
 // a firmware image, so it must hold the handler. Firmware links one Rust static library only.
@@ -229,6 +231,33 @@ macro_rules! ty {
     (out, $t:ty) => {
         *mut $t
     };
+    (size, $t:ty) => {
+        usize
+    };
+    (in_i64, $t:ty) => {
+        *const i64
+    };
+    (in_size, $t:ty) => {
+        *const usize
+    };
+    (out_size, $t:ty) => {
+        *mut usize
+    };
+    (in_dimension, $t:ty) => {
+        *const RmDimensionalDimension
+    };
+    (out_dimension, $t:ty) => {
+        *mut RmDimensionalDimension
+    };
+    (out_echelon, $t:ty) => {
+        *mut RmDimensionalEchelon
+    };
+    (out_int_rows, $t:ty) => {
+        *mut [i64; RM_DIMENSIONAL_MAX_VARIABLES]
+    };
+    (out_rational_rows, $t:ty) => {
+        *mut [RmDimensionalRational; RM_DIMENSIONAL_MAX_VARIABLES]
+    };
 }
 
 /// Whether an argument is a null pointer; a value is never one.
@@ -236,7 +265,10 @@ macro_rules! is_null {
     (value, $arg:ident) => {
         false
     };
-    (out, $arg:ident) => {
+    (size, $arg:ident) => {
+        false
+    };
+    ($kind:ident, $arg:ident) => {
         $arg.is_null()
     };
 }
@@ -335,6 +367,225 @@ export!("The Grashof number `g beta dt l^3 / nu^2`.", rm_dimensional_grashof, rm
 export!("The Rayleigh number `g beta dt l^3 / (nu alpha)`.", rm_dimensional_rayleigh, rm_dimensional_rayleigh_f32, rayleigh, (g: value, beta: value, dt: value, l: value, nu: value, alpha: value, out: out));
 export!("The Richardson number `g beta dt l / v^2`.", rm_dimensional_richardson, rm_dimensional_richardson_f32, richardson, (g: value, beta: value, dt: value, l: value, v: value, out: out));
 export!("The Eckert number `v^2 / (cp dt)`.", rm_dimensional_eckert, rm_dimensional_eckert_f32, eckert, (v: value, cp: value, dt: value, out: out));
+
+/// The count of base quantities.
+pub const RM_DIMENSIONAL_BASE_COUNT: usize = ricemath_dimensional::BASE_COUNT;
+/// The greatest count of variables.
+pub const RM_DIMENSIONAL_MAX_VARIABLES: usize = ricemath_dimensional::MAX_VARIABLES;
+
+/// A dimension: the exponents of `M L T I Theta N J`.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmDimensionalDimension {
+    /// The exponents of the 7 base quantities.
+    pub exponents: [i32; RM_DIMENSIONAL_BASE_COUNT],
+}
+
+/// An exact fraction.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmDimensionalRational {
+    /// The numerator.
+    pub num: i64,
+    /// The denominator (1 or more).
+    pub den: i64,
+}
+
+/// The reduced dimension matrix of a variable set.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmDimensionalEchelon {
+    /// The entries; row `r` is a base quantity, column `c` a variable; unused entries are 0/1.
+    pub entries: [[RmDimensionalRational; RM_DIMENSIONAL_MAX_VARIABLES]; RM_DIMENSIONAL_BASE_COUNT],
+    /// The `rank` pivot column indexes, then 0.
+    pub pivots: [i32; RM_DIMENSIONAL_BASE_COUNT],
+    /// The rank.
+    pub rank: i32,
+    /// The count of variables.
+    pub variables: i32,
+}
+
+/// The core dimension of the C struct `d`.
+#[must_use]
+pub fn dimension(d: &RmDimensionalDimension) -> Dimension {
+    Dimension { exponents: d.exponents }
+}
+
+/// The C struct of the core dimension `d`.
+#[must_use]
+pub fn dimension_of(d: &Dimension) -> RmDimensionalDimension {
+    RmDimensionalDimension { exponents: d.exponents }
+}
+
+/// The C struct of the core fraction `r`.
+#[must_use]
+pub fn rational_of(r: &Rational) -> RmDimensionalRational {
+    RmDimensionalRational { num: r.numer(), den: r.denom() }
+}
+
+/// The C struct of the core echelon form `e`.
+#[must_use]
+pub fn echelon_of(e: &Echelon) -> RmDimensionalEchelon {
+    let zero = rational_of(&Rational::ZERO);
+    let mut out = RmDimensionalEchelon {
+        entries: [[zero; RM_DIMENSIONAL_MAX_VARIABLES]; RM_DIMENSIONAL_BASE_COUNT],
+        pivots: [0; RM_DIMENSIONAL_BASE_COUNT],
+        rank: i32::try_from(e.rank()).unwrap_or_default(),
+        variables: i32::try_from(e.variables()).unwrap_or_default(),
+    };
+    for (r, row) in out.entries.iter_mut().enumerate() {
+        for (c, item) in row.iter_mut().enumerate() {
+            *item = rational_of(&e.entry(r, c));
+        }
+    }
+    for (slot, p) in out.pivots.iter_mut().zip(e.pivots()) {
+        *slot = i32::try_from(*p).unwrap_or_default();
+    }
+    out
+}
+
+/// The first `min(len, 17)` variables, so that the core refuses 0 and more than 16.
+///
+/// # Safety
+///
+/// `vars` is valid for reads of `min(len, 17)` structs.
+unsafe fn load_vars(
+    vars: *const RmDimensionalDimension,
+    len: usize,
+) -> ([Dimension; RM_DIMENSIONAL_MAX_VARIABLES + 1], usize) {
+    let n = len.min(RM_DIMENSIONAL_MAX_VARIABLES + 1);
+    let mut list = [Dimension::DIMENSIONLESS; RM_DIMENSIONAL_MAX_VARIABLES + 1];
+    for (i, slot) in list.iter_mut().take(n).enumerate() {
+        // SAFETY: the caller gives `n` readable structs.
+        *slot = dimension(unsafe { &*vars.add(i) });
+    }
+    (list, n)
+}
+
+/// The variables as a slice of the array that `load_vars` made.
+fn used(list: &[Dimension; RM_DIMENSIONAL_MAX_VARIABLES + 1], n: usize) -> &[Dimension] {
+    list.get(..n).unwrap_or_default()
+}
+
+unsafe fn echelon_form(vars: *const RmDimensionalDimension, vars_len: usize, out: *mut RmDimensionalEchelon) -> Result<(), Fail> {
+    // SAFETY: the export keeps the rules of its `# Safety`.
+    let (list, n) = unsafe { load_vars(vars, vars_len) };
+    let e = Echelon::new(used(&list, n)).map_err(Fail::Core)?;
+    // SAFETY: `out` is not null.
+    unsafe { put(out, echelon_of(&e)) };
+    Ok(())
+}
+
+unsafe fn rank(vars: *const RmDimensionalDimension, vars_len: usize, out: *mut usize) -> Result<(), Fail> {
+    // SAFETY: as above.
+    let (list, n) = unsafe { load_vars(vars, vars_len) };
+    let r = matrix::rank(used(&list, n)).map_err(Fail::Core)?;
+    // SAFETY: `out` is not null.
+    unsafe { put(out, r) };
+    Ok(())
+}
+
+unsafe fn product_dimension(
+    vars: *const RmDimensionalDimension,
+    vars_len: usize,
+    exponents: *const i64,
+    exponents_len: usize,
+    out: *mut RmDimensionalDimension,
+) -> Result<(), Fail> {
+    // SAFETY: as above.
+    let (list, n) = unsafe { load_vars(vars, vars_len) };
+    // SAFETY: `exponents` is not null and the caller gives `exponents_len` entries.
+    let exps = unsafe { core::slice::from_raw_parts(exponents, exponents_len) };
+    let d = matrix::product_dimension(used(&list, n), exps).map_err(Fail::Core)?;
+    // SAFETY: `out` is not null.
+    unsafe { put(out, dimension_of(&d)) };
+    Ok(())
+}
+
+unsafe fn nullspace_basis(
+    vars: *const RmDimensionalDimension,
+    vars_len: usize,
+    out: *mut [i64; RM_DIMENSIONAL_MAX_VARIABLES],
+    out_len: usize,
+    out_count: *mut usize,
+) -> Result<(), Fail> {
+    // SAFETY: as above.
+    let (list, n) = unsafe { load_vars(vars, vars_len) };
+    let mut rows = [[0_i64; RM_DIMENSIONAL_MAX_VARIABLES]; RM_DIMENSIONAL_MAX_VARIABLES];
+    let cap = rows.get_mut(..out_len.min(RM_DIMENSIONAL_MAX_VARIABLES)).unwrap_or_default();
+    let count = nullspace::nullspace_basis(used(&list, n), cap).map_err(Fail::Core)?;
+    for (i, row) in rows.iter().take(count).enumerate() {
+        // SAFETY: `count <= out_len`, and the caller gives `out_len` rows.
+        unsafe { put(out.add(i), *row) };
+    }
+    // SAFETY: `out_count` is not null.
+    unsafe { put(out_count, count) };
+    Ok(())
+}
+
+unsafe fn default_repeating(
+    vars: *const RmDimensionalDimension,
+    vars_len: usize,
+    out: *mut usize,
+    out_len: usize,
+    out_count: *mut usize,
+) -> Result<(), Fail> {
+    // SAFETY: as above.
+    let (list, n) = unsafe { load_vars(vars, vars_len) };
+    let mut idx = [0_usize; RM_DIMENSIONAL_BASE_COUNT];
+    let cap = idx.get_mut(..out_len.min(RM_DIMENSIONAL_BASE_COUNT)).unwrap_or_default();
+    let count = pi::default_repeating(used(&list, n), cap).map_err(Fail::Core)?;
+    for (i, v) in idx.iter().take(count).enumerate() {
+        // SAFETY: `count <= out_len`, and the caller gives `out_len` entries.
+        unsafe { put(out.add(i), *v) };
+    }
+    // SAFETY: `out_count` is not null.
+    unsafe { put(out_count, count) };
+    Ok(())
+}
+
+unsafe fn pi_groups(
+    vars: *const RmDimensionalDimension,
+    vars_len: usize,
+    repeating: *const usize,
+    repeating_len: usize,
+    out: *mut [RmDimensionalRational; RM_DIMENSIONAL_MAX_VARIABLES],
+    out_len: usize,
+    out_count: *mut usize,
+) -> Result<(), Fail> {
+    // SAFETY: as above.
+    let (list, n) = unsafe { load_vars(vars, vars_len) };
+    // SAFETY: `repeating` is not null and the caller gives `repeating_len` entries.
+    let rep = unsafe { core::slice::from_raw_parts(repeating, repeating_len) };
+    let mut rows = [[Rational::ZERO; RM_DIMENSIONAL_MAX_VARIABLES]; RM_DIMENSIONAL_MAX_VARIABLES];
+    let cap = rows.get_mut(..out_len.min(RM_DIMENSIONAL_MAX_VARIABLES)).unwrap_or_default();
+    let count = pi::pi_groups(used(&list, n), rep, cap).map_err(Fail::Core)?;
+    for (i, row) in rows.iter().take(count).enumerate() {
+        let mut c_row = [rational_of(&Rational::ZERO); RM_DIMENSIONAL_MAX_VARIABLES];
+        for (d, s) in c_row.iter_mut().zip(row) {
+            *d = rational_of(s);
+        }
+        // SAFETY: `count <= out_len`, and the caller gives `out_len` rows.
+        unsafe { put(out.add(i), c_row) };
+    }
+    // SAFETY: `out_count` is not null.
+    unsafe { put(out_count, count) };
+    Ok(())
+}
+
+/// One exported C function without a float type.
+macro_rules! export_exact {
+    ($doc:literal, $name:ident, $adapter:ident, $args:tt) => {
+        export_one!($doc, $name, f64, $adapter, $args);
+    };
+}
+
+export_exact!("The reduced dimension matrix of `vars`.", rm_dimensional_echelon_form, echelon_form, (vars: in_dimension, vars_len: size, out: out_echelon));
+export_exact!("The rank of the dimension matrix of `vars`.", rm_dimensional_rank, rank, (vars: in_dimension, vars_len: size, out: out_size));
+export_exact!("The dimension of the product of `vars` with `exponents`.", rm_dimensional_product_dimension, product_dimension, (vars: in_dimension, vars_len: size, exponents: in_i64, exponents_len: size, out: out_dimension));
+export_exact!("An integer basis of the nullspace; `out_len` counts rows.", rm_dimensional_nullspace_basis, nullspace_basis, (vars: in_dimension, vars_len: size, out: out_int_rows, out_len: size, out_count: out_size));
+export_exact!("The default repeating variable indexes.", rm_dimensional_default_repeating, default_repeating, (vars: in_dimension, vars_len: size, out: out_size, out_len: size, out_count: out_size));
+export_exact!("The pi groups for a repeating set; `out_len` counts rows.", rm_dimensional_pi_groups, pi_groups, (vars: in_dimension, vars_len: size, repeating: in_size, repeating_len: size, out: out_rational_rows, out_len: size, out_count: out_size));
 
 /// The kind of a code.
 #[unsafe(no_mangle)]
