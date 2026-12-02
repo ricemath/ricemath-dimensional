@@ -113,6 +113,12 @@ Route P checks properties and identities in Rust tests; the report does not coun
 The largest reported O error is 0.8936 for f64 and 1.022 for f32, in units of `eps * |oracle| + tiny`; these are measured fixture errors, not general relative-error guarantees. Exact results compare without rounding.
 Run `nice -n 10 tools/gate.sh` to replay validation and check examples, lints, docs and host `no_std` tests.
 
+## C library
+
+The C library `capi/` gives C callers the functions and results of the Rust crate.
+It uses `unsafe` only at the C boundary; the Rust crate has no unsafe code.
+It is not published; see [docs/c-api.md](docs/c-api.md).
+
 ## Trace definitions and citations
 
 The [specifications](spec/) record these mathematical sources with `read: none` and `locator: missing`:
