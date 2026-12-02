@@ -1,15 +1,24 @@
 //! Exact replay and properties of preference-based repeating sets.
 mod common;
-use ricemath_dimensional::pi::{default_repeating, is_repeating_set, pi_groups, repeating_by_preference};
+use ricemath_dimensional::pi::{
+    default_repeating, is_repeating_set, pi_groups, repeating_by_preference,
+};
 use ricemath_dimensional::{Dimension, Error, MAX_VARIABLES, Rational};
 
 fn indices(values: &[i64]) -> Vec<usize> {
-    values.iter().map(|&v| usize::try_from(v).unwrap()).collect()
+    values
+        .iter()
+        .map(|&v| usize::try_from(v).unwrap())
+        .collect()
 }
 
 #[test]
 fn repeating_replays_and_properties() {
-    let data = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/data/repeating.tsv")).unwrap();
+    let data = std::fs::read_to_string(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/tests/data/repeating.tsv"
+    ))
+    .unwrap();
     let mut lines = data.lines().filter(|l| !l.starts_with('#'));
     assert_eq!(lines.next(), Some("function\targs\terror\tvalue\tx"));
     let mut counts = [0; 2];
@@ -46,8 +55,11 @@ fn repeating_replays_and_properties() {
             assert_eq!(result.as_deref(), Ok(fields[3]), "{line}");
             assert_eq!(fields[3], fields[4], "route X: {line}");
         } else {
-            assert!(matches!(result, Err(Error::InvalidInput { name, .. })
-                if Some(name) == fields[2].strip_prefix("InvalidInput:")), "{line}");
+            assert!(
+                matches!(result, Err(Error::InvalidInput { name, .. })
+                if Some(name) == fields[2].strip_prefix("InvalidInput:")),
+                "{line}"
+            );
         }
     }
     assert!(counts.iter().all(|&n| n >= 20));
