@@ -88,8 +88,7 @@ func errorMatches(want string, got error) bool {
 	return errors.Is(got, ErrNoValue)
 }
 
-// floatChecks applies O: k*(eps*scale+tiny), X: bound+abs(x-o), and P:
-// a decrease may not exceed twice the larger of consecutive bounds. NaN fails.
+// floatChecks applies O: k*(eps*scale+tiny), X: bound+abs(x-o), P: twice the larger consecutive bound; NaN fails.
 func floatChecks[T Float](r []string, y float64, rep *report, last map[string][2]float64, check func(bool, string)) {
 	o, scale, k := number(r[3]), number(r[4]), number(r[5])
 	tiny := map[bool]float64{true: 0x1p-126, false: 0x1p-1022}[is32[T]()]
@@ -110,9 +109,7 @@ func floatChecks[T Float](r []string, y float64, rep *report, last map[string][2
 	}
 }
 
-// replay collects all failures in one Errorf beginning "failed rows", fails on
-// missing functions, and returns row/error/X counts and worst O error in bound units.
-// Float rows take precedence; otherwise exact O/X text checks apply.
+// replay aggregates failures as "failed rows", rejects missing functions, and reports counts and worst O error/(eps*scale+tiny); float rows precede exact O/X text checks.
 func replay[T Float](t replayTester, function string, f func([]T, string) (any, error)) report {
 	file, selected := fileOf[T](), selectRows(rows[T](), function)
 	exact := len(selected) == 0
@@ -120,7 +117,7 @@ func replay[T Float](t replayTester, function string, f func([]T, string) (any, 
 		file = "exact.tsv"
 		selected = selectRows(exactRows(), function)
 	}
-	rep := report{}
+	rep := report{rows: len(selected)}
 	at, failures := "", []string{}
 	check := func(ok bool, message string) {
 		if !ok {
@@ -129,7 +126,6 @@ func replay[T Float](t replayTester, function string, f func([]T, string) (any, 
 	}
 	last := map[string][2]float64{}
 	for _, r := range selected {
-		rep.rows++
 		a := []T{}
 		if !exact {
 			a = mapped(must(fixture.Floats(r[1], ",")), func(v float64) T { return T(v) })

@@ -40,12 +40,10 @@ var numbers = []Number{
 	{"Ec", "Eckert number", "eckert", "v^2 / (cp dt)", 1, []Factor{{"v", NewDimension(0, 1, -1, 0, 0, 0, 0), 2}, {"cp", NewDimension(0, 2, -2, 0, -1, 0, 0), -1}, {"dt", NewDimension(0, 0, 0, 0, 1, 0, 0), -1}}},
 }
 
-// Catalog returns the fixed definitions of prod(name^(Exponent/Denominator)).
-// All 23 results are dimensionless; no inputs or errors. Treat the shared slice as read-only.
+// Catalog returns 23 dimensionless prod(name^(Exponent/Denominator)) definitions without errors; treat the shared slice as read-only.
 func Catalog() []Number { return numbers }
 
-// Find returns the dimensionless product definition for an exact symbol (case and spaces count).
-// ErrInvalidInput names symbol when unknown; no numerical units apply. Treat the shared result as read-only.
+// Find returns the dimensionless product for an exact symbol (case and spaces count), or ErrInvalidInput naming symbol; treat the shared result as read-only.
 func Find(symbol string) (*Number, error) {
 	for i := range numbers {
 		if numbers[i].Symbol == symbol {
