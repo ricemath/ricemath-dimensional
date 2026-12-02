@@ -47,8 +47,9 @@
 //! (rank equal to `repeating.len()`).
 
 use crate::dimension::Dimension;
-use crate::error::{Error, invalid};
-use crate::matrix::{Echelon, MAX_VARIABLES, check_variables};
+use crate::error::{Error, Rule, check, invalid};
+use crate::float::Float;
+use crate::matrix::{Echelon, MAX_EXPONENT, MAX_VARIABLES, check_variables};
 use crate::rational::Rational;
 
 /// /// The pivot columns of the dimension matrix: the default repeating variables.
@@ -373,4 +374,114 @@ fn fill_row(
         *slot = Rational::ONE;
     }
     Ok(())
+}
+
+/// Evaluates a pi group with integer or half-integer exponents.
+///
+/// # Usage
+/// Supply positive values in the same order as the group's exponents. Scaled
+/// products avoid intermediate overflow, including before the square root.
+///
+/// # Errors
+/// Returns [`Error::InvalidInput`] for `group` outside 1 to 16 entries or with
+/// exponents outside half-integers of magnitude at most 16, then for `values`
+/// with a different length or nonpositive or nonfinite entries.
+/// Returns [`Error::NoValue`] if the result overflows the float type.
+///
+/// # Examples
+/// ```
+/// use ricemath_dimensional::{Rational, pi::pi_value};
+/// assert_eq!(pi_value(&[Rational::from_int(-1)], &[4.0]), Ok(0.25));
+/// ```
+///
+/// # See also
+/// [`pi_groups`] constructs groups; [`prototype_value`] preserves their values.
+pub fn pi_value<T: Float>(group: &[Rational], values: &[T]) -> Result<T, Error> {
+    let powers = half_powers(group)?;
+    check_values(values, group.len(), "values")?;
+    evaluate(&powers, values, None)
+}
+
+/// Solves for a prototype value that preserves the model's pi group.
+///
+/// # Usage
+/// The unknown exponent must be 1 or -1. All prototype entries must be positive
+/// and finite, including the placeholder at `unknown`; that placeholder is
+/// validated but does not enter the calculation.
+///
+/// # Errors
+/// Returns [`Error::InvalidInput`] for `group` as in [`pi_value`], then `model`,
+/// then `prototype` for length or positivity violations, then `unknown` for an
+/// out-of-range index or an exponent other than 1 or -1.
+/// Returns [`Error::NoValue`] if the result overflows the float type.
+///
+/// # Examples
+/// ```
+/// use ricemath_dimensional::{Rational, pi::prototype_value};
+/// let group = [Rational::ONE, Rational::from_int(-1)];
+/// assert_eq!(prototype_value(&group, &[2.0, 4.0], &[1.0, 8.0], 0), Ok(4.0));
+/// ```
+///
+/// # See also
+/// [`pi_value`] evaluates the preserved product; [`pi_groups`] constructs groups.
+pub fn prototype_value<T: Float>(
+    group: &[Rational], model: &[T], prototype: &[T], unknown: usize,
+) -> Result<T, Error> {
+    let powers = half_powers(group)?;
+    check_values(model, group.len(), "model")?;
+    check_values(prototype, group.len(), "prototype")?;
+    let power = powers.get(unknown).copied().unwrap_or(0);
+    if unknown >= group.len() || power.abs() != 2 {
+        return Err(invalid("unknown", "must index an exponent of 1 or -1"));
+    }
+    evaluate(&powers, model, Some((prototype, unknown, power / 2)))
+}
+
+fn half_powers(group: &[Rational]) -> Result<[i64; MAX_VARIABLES], Error> {
+    if group.is_empty() || group.len() > MAX_VARIABLES {
+        return Err(invalid("group", "must hold 1 to 16 exponents"));
+    }
+    let mut powers = [0; MAX_VARIABLES];
+    for (slot, &a) in powers.iter_mut().zip(group) {
+        if a.denom() > 2 || a.numer().unsigned_abs() > 2 * MAX_EXPONENT.unsigned_abs().into() {
+            return Err(invalid("group", "exponents must be half-integers of magnitude at most 16"));
+        }
+        *slot = a.numer() * (2 / a.denom());
+        if slot.abs() > 2 * i64::from(MAX_EXPONENT) {
+            return Err(invalid("group", "exponents must be half-integers of magnitude at most 16"));
+        }
+    }
+    Ok(powers)
+}
+fn check_values<T: Float>(values: &[T], n: usize, name: &'static str) -> Result<(), Error> {
+    if values.len() != n {
+        return Err(invalid(name, "must have the same length as group"));
+    }
+    for &value in values { check(name, value, Rule::Positive)?; }
+    Ok(())
+}
+fn evaluate<T: Float>(
+    powers: &[i64; MAX_VARIABLES], model: &[T], prototype: Option<(&[T], usize, i64)>,
+) -> Result<T, Error> {
+    let mut num = [T::ONE; 2 + 2 * 16 * 32];
+    let mut den = num;
+    let (mut ni, mut di) = (0, 0);
+    for (j, (&h, &value)) in powers.iter().zip(model).enumerate() {
+        let (c, other) = match prototype {
+            Some((_, unknown, _)) if j == unknown => (2, None),
+            Some((p, _, sign)) => (h * sign, p.get(j).copied()),
+            None => (h, None),
+        };
+        for _ in 0..c.abs() {
+            let (target, count) = if c > 0 { (&mut num, &mut ni) } else { (&mut den, &mut di) };
+            if let Some(slot) = target.get_mut(*count) { *slot = value; }
+            *count += 1;
+            if let Some(value) = other {
+                let (target, count) = if c > 0 { (&mut den, &mut di) } else { (&mut num, &mut ni) };
+                if let Some(slot) = target.get_mut(*count) { *slot = value; }
+                *count += 1;
+            }
+        }
+    }
+    crate::scaled::sqrt_ratio(num.get(..ni).unwrap_or(&[]), den.get(..di).unwrap_or(&[]))
 }
