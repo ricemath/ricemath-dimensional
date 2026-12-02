@@ -984,19 +984,14 @@ mod tests {
             variables: 0,
         }
     }
-    fn set_d() -> Vec<Dim> {
-        let (f, l, s) = (Dim::FORCE, Dim::LENGTH, Dim::SPEED);
-        vec![f, l, s, Dim::DENSITY, Dim::DYNAMIC_VISCOSITY]
-    }
-    fn set_p() -> Vec<Dim> {
-        vec![Dim::TIME, Dim::LENGTH, Dim::MASS, Dim::ACCELERATION]
-    }
-    fn set_a() -> Vec<Dim> {
-        vec![Dim::AREA, Dim::LENGTH, Dim::TIME]
-    }
-    fn set_r() -> Vec<Dim> {
-        let (r, s, l) = (Dim::DENSITY, Dim::SPEED, Dim::LENGTH);
-        vec![r, s, l, Dim::DYNAMIC_VISCOSITY]
+    fn sets() -> [Vec<Dim>; 4] {
+        let (l, t, s) = (Dim::LENGTH, Dim::TIME, Dim::SPEED);
+        [
+            vec![Dim::FORCE, l, s, Dim::DENSITY, Dim::DYNAMIC_VISCOSITY],
+            vec![t, l, Dim::MASS, Dim::ACCELERATION],
+            vec![Dim::AREA, l, t],
+            vec![Dim::DENSITY, s, l, Dim::DYNAMIC_VISCOSITY],
+        ]
     }
 
     fn c_ech(v: &[Dv], o: &mut RmDimensionalEchelon) -> i32 {
@@ -1027,7 +1022,7 @@ mod tests {
 
     #[test]
     fn exact_functions_equal_the_core() {
-        for set in [set_d(), set_p(), set_a()] {
+        for set in sets().into_iter().take(3) {
             let c = cv(&set);
             let mut e = ech(MARK);
             assert_eq!(c_ech(&c, &mut e), 0);
@@ -1057,7 +1052,7 @@ mod tests {
 
     #[test]
     fn exact_values() {
-        let [d, p, a, r] = [set_d(), set_p(), set_a(), set_r()].map(|s| cv(&s));
+        let [d, p, a, r] = sets().map(|s| cv(&s));
         let mut n = 0;
         assert_eq!(c_rank(&d, &mut n, ND), 0);
         assert_eq!(n, 3);
@@ -1119,7 +1114,7 @@ mod tests {
 
     #[test]
     fn codes_of_each_function() {
-        let [d, a, r] = [set_d(), set_a(), set_r()].map(|s| cv(&s));
+        let [d, _, a, r] = sets().map(|s| cv(&s));
         let (mut out, mut n) = (Dv { exponents: [9; 7] }, 7);
         assert_eq!(c_prod(&r, &[1, 1, 1], &mut out), 769);
         assert_eq!(c_prod(&r, &[i64::MAX, 1, 1, -1], &mut out), 2);
@@ -1139,14 +1134,9 @@ mod tests {
 
     #[test]
     fn null_pointers() {
-        let [d, a] = [set_d(), set_a()].map(|s| cv(&s));
+        let [d, _, a, _] = sets().map(|s| cv(&s));
         let (mut n, mut o, mut g) = (7, Dv { exponents: [9; 7] }, [[rat(MARK, 1); 16]]);
-        let (nu, nm, dp, ap) = (
-            core::ptr::null(),
-            core::ptr::null_mut(),
-            d.as_ptr(),
-            a.as_ptr(),
-        );
+        let (nu, nm, dp, ap) = (core::ptr::null(), NU, d.as_ptr(), a.as_ptr());
         let (np, gp, rp) = (core::ptr::null::<usize>(), g.as_mut_ptr(), [0, 2].as_ptr());
         let codes = [
             c!(f_prod(dp, 5, nu, 0, &raw mut o, ND)),
@@ -1161,7 +1151,7 @@ mod tests {
 
     #[test]
     fn details_of_exact_functions() {
-        let [a, one] = [set_a(), vec![Dim::LENGTH]].map(|s| cv(&s));
+        let (a, one) = (cv(&sets()[2]), cv(&[Dim::LENGTH]));
         let (mut n, mut d) = (0, dirty());
         assert_eq!(c_rank(&one[..0], &mut n, &raw mut d), 257);
         check(&d, 257, "vars", "must hold 1 to 16 variables");
@@ -1180,17 +1170,13 @@ mod tests {
         use core::mem::{align_of, offset_of, size_of};
         type E = RmDimensionalEchelon;
         assert_eq!((size_of::<Dv>(), align_of::<Dv>()), (28, 4));
+        let rat_at = (size_of::<Rv>(), offset_of!(Rv, num), offset_of!(Rv, den));
+        assert_eq!((rat_at, size_of::<E>()), ((16, 0, 8), 1832));
+        let at = [offset_of!(E, entries), offset_of!(E, pivots)];
+        assert_eq!(at, [0, 1792]);
         assert_eq!(
-            (size_of::<Rv>(), offset_of!(Rv, num), offset_of!(Rv, den)),
-            (16, 0, 8)
+            (offset_of!(E, rank), offset_of!(E, variables)),
+            (1820, 1824)
         );
-        assert_eq!(size_of::<E>(), 1832);
-        let offsets = [
-            offset_of!(E, entries),
-            offset_of!(E, pivots),
-            offset_of!(E, rank),
-            offset_of!(E, variables),
-        ];
-        assert_eq!(offsets, [0, 1792, 1820, 1824]);
     }
 }
