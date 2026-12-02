@@ -11,8 +11,8 @@
 
 use core::ffi::c_char;
 use ricemath_dimensional::{
-    Dimension, Echelon, Error, Float, Rational, convection, flow, forces, heat, mass, matrix,
-    nullspace, pi,
+    Dimension, Echelon, Error, Float, Rational, catalog, convection, flow, forces, heat, mass, matrix,
+    notation, nullspace, pi,
 };
 
 // The core functions return errors and do not panic. A static library is the last Rust artifact of
@@ -68,6 +68,8 @@ pub fn error_code(e: &Error, inputs: &[&str]) -> i32 {
 enum Fail {
     /// An error of the core.
     Core(Error),
+    /// An input struct error at its C parameter.
+    In(Error, &'static str),
     /// A kind at the C parameter with this name, and the reason.
     At(i32, &'static str, &'static str),
 }
@@ -176,6 +178,11 @@ pub fn fault_of(e: &Error, inputs: &[&str]) -> Fault {
 fn fail_fault(fail: &Fail, names: &[&str]) -> Fault {
     match fail {
         Fail::Core(e) => fault_of(e, names),
+        Fail::In(e, name) => {
+            let mut fault = fault_of(e, names);
+            fault.code = at(fault.code & 255, names.iter().position(|n| n == name));
+            fault
+        }
         Fail::At(kind, name, reason) => Fault {
             code: at(*kind, names.iter().position(|n| n == name)),
             field: name,
@@ -226,6 +233,13 @@ unsafe fn put<T>(out: *mut T, value: T) {
 
 /// The Rust type of an argument kind for the float type `$t`.
 macro_rules! ty {
+    (int32, $t:ty) => { i32 };
+    (int64, $t:ty) => { i64 };
+    (in_rational, $t:ty) => { *const RmDimensionalRational };
+    (out_rational, $t:ty) => { *mut RmDimensionalRational };
+    (out_number, $t:ty) => { *mut RmDimensionalNumber };
+    (in_text, $t:ty) => { *const c_char };
+    (out_text, $t:ty) => { *mut c_char };
     (value, $t:ty) => { $t };
     (out, $t:ty) => { *mut $t };
     (size, $t:ty) => { usize };
@@ -241,6 +255,8 @@ macro_rules! ty {
 
 /// Whether an argument is a null pointer; a value is never one.
 macro_rules! is_null {
+    (int32, $arg:ident) => { false };
+    (int64, $arg:ident) => { false };
     (value, $arg:ident) => {
         false
     };
@@ -530,6 +546,185 @@ export_one!("The dimension of the product of `vars` with `exponents`.", rm_dimen
 export_one!("An integer basis of the nullspace; `out_len` counts rows.", rm_dimensional_nullspace_basis, f64, nullspace_basis, (vars: in_dimension, vars_len: size, out: out_int_rows, out_len: size, out_count: out_size));
 export_one!("The default repeating variable indexes.", rm_dimensional_default_repeating, f64, default_repeating, (vars: in_dimension, vars_len: size, out: out_size, out_len: size, out_count: out_size));
 export_one!("The pi groups for a repeating set; `out_len` counts rows.", rm_dimensional_pi_groups, f64, pi_groups, (vars: in_dimension, vars_len: size, repeating: in_size, repeating_len: size, out: out_rational_rows, out_len: size, out_count: out_size));
+
+/// Capacity of a dimension text, including its final 0 byte.
+pub const RM_DIMENSIONAL_TEXT_SIZE: usize = 99;
+/// Capacity of the factor array of a named number.
+pub const RM_DIMENSIONAL_MAX_FACTORS: usize = 6;
+
+/// A factor of a named number; its name ends with a 0 byte.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmDimensionalFactor {
+    /// The dimension of the factor.
+    pub dimension: RmDimensionalDimension,
+    /// The numerator of its power.
+    pub exponent: i32,
+    /// The argument name, followed by 0 bytes.
+    pub name: [c_char; 8],
+}
+
+/// A named number; every text ends with 0 and unused factors are all 0.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmDimensionalNumber {
+    /// The case-sensitive symbol.
+    pub symbol: [c_char; 8],
+    /// The name of the number.
+    pub name: [c_char; 32],
+    /// The computing function name.
+    pub function: [c_char; 16],
+    /// The defining formula.
+    pub definition: [c_char; 32],
+    /// The common denominator of the factor powers.
+    pub denominator: i32,
+    /// The number of used factors.
+    pub factor_count: i32,
+    /// The factors, followed by zero structs.
+    pub factors: [RmDimensionalFactor; RM_DIMENSIONAL_MAX_FACTORS],
+}
+
+/// Reduces a C fraction, accepting negative denominators.
+///
+/// # Errors
+/// Returns the error of `Rational::new`.
+pub fn rational(r: &RmDimensionalRational) -> Result<Rational, Error> {
+    Rational::new(r.num, r.den)
+}
+
+/// Copies a whole text, including its final 0 byte, or refuses it.
+fn whole_text<const N: usize>(text: &str) -> Option<[c_char; N]> {
+    if text.len() >= N { return None; }
+    let mut out = [0; N];
+    for (d, b) in out.iter_mut().zip(text.bytes()) { *d = c_char::from_ne_bytes([b]); }
+    Some(out)
+}
+
+/// Converts a catalog entry without cutting any text or factors.
+#[must_use]
+pub fn number_of(n: &catalog::Number) -> Option<RmDimensionalNumber> {
+    if n.factors.len() > RM_DIMENSIONAL_MAX_FACTORS { return None; }
+    let zero = RmDimensionalFactor { dimension: dimension_of(&Dimension::DIMENSIONLESS), exponent: 0, name: [0; 8] };
+    let mut factors = [zero; RM_DIMENSIONAL_MAX_FACTORS];
+    for (dst, f) in factors.iter_mut().zip(n.factors) {
+        *dst = RmDimensionalFactor { dimension: dimension_of(&f.dimension), exponent: f.exponent, name: whole_text(f.name)? };
+    }
+    Some(RmDimensionalNumber {
+        symbol: whole_text(n.symbol)?, name: whole_text(n.name)?,
+        function: whole_text(n.function)?, definition: whole_text(n.definition)?,
+        denominator: n.denominator, factor_count: i32::try_from(n.factors.len()).ok()?, factors,
+    })
+}
+
+/// Reads an operand before any output write; all pointers are valid for the stated access.
+macro_rules! binary {
+    ($adapter:ident, $t:ty, $convert:expr, $of:ident, $method:ident) => {
+        unsafe fn $adapter(a: *const $t, b: *const $t, out: *mut $t) -> R {
+            let read = $convert;
+            // SAFETY: the export checked nulls; the caller gives readable structs.
+            let a = read(unsafe { &*a }).map_err(|e| Fail::In(e, "a"))?;
+            // SAFETY: as above; neither input is borrowed when the output is written.
+            let b = read(unsafe { &*b }).map_err(|e| Fail::In(e, "b"))?;
+            let value = a.$method(b).map_err(Fail::Core)?;
+            // SAFETY: the caller gives one writable output struct, possibly an input.
+            unsafe { put(out, $of(&value)) };
+            Ok(())
+        }
+    };
+}
+binary!(dimension_product, Dm, |d| Ok::<_, Error>(dimension(d)), dimension_of, product);
+binary!(dimension_quotient, Dm, |d| Ok::<_, Error>(dimension(d)), dimension_of, quotient);
+binary!(rational_add, Rv, rational, rational_of, checked_add);
+binary!(rational_sub, Rv, rational, rational_of, checked_sub);
+binary!(rational_mul, Rv, rational, rational_of, checked_mul);
+binary!(rational_div, Rv, rational, rational_of, checked_div);
+
+unsafe fn dimension_power(a: *const Dm, k: i32, out: *mut Dm) -> R {
+    // SAFETY: the caller gives a readable input struct.
+    let value = dimension(unsafe { &*a }).power(k).map_err(Fail::Core)?;
+    // SAFETY: the caller gives a writable output struct.
+    unsafe { put(out, dimension_of(&value)) };
+    Ok(())
+}
+unsafe fn rational_new(num: i64, den: i64, out: *mut Rv) -> R {
+    let value = Rational::new(num, den).map_err(Fail::Core)?;
+    // SAFETY: the caller gives a writable output struct.
+    unsafe { put(out, rational_of(&value)) };
+    Ok(())
+}
+unsafe fn rational_neg(a: *const Rv, out: *mut Rv) -> R {
+    // SAFETY: the caller gives a readable input struct.
+    let a = rational(unsafe { &*a }).map_err(|e| Fail::In(e, "a"))?;
+    let value = a.checked_neg().map_err(Fail::Core)?;
+    // SAFETY: the caller gives a writable output struct.
+    unsafe { put(out, rational_of(&value)) };
+    Ok(())
+}
+unsafe fn format_dimension(d: *const Dm, buf: *mut c_char, len: usize, text_len: *mut usize) -> R {
+    let mut tmp = [0; RM_DIMENSIONAL_TEXT_SIZE - 1];
+    let cap = len.saturating_sub(1).min(tmp.len());
+    // SAFETY: the caller gives a readable dimension.
+    let d = dimension(unsafe { &*d });
+    let text = notation::format_dimension(d, tmp.get_mut(..cap).unwrap_or_default()).map_err(Fail::Core)?;
+    for (i, b) in text.bytes().chain(core::iter::once(0)).enumerate() {
+        // SAFETY: formatting succeeded, so text and its terminator fit in the caller buffer.
+        unsafe { put(buf.wrapping_add(i), c_char::from_ne_bytes([b])) };
+    }
+    // SAFETY: the caller gives a writable length.
+    unsafe { put(text_len, text.len()) };
+    Ok(())
+}
+/// Reads bytes of the given length; the caller gives a readable non-null pointer.
+unsafe fn input_text<'a>(p: *const c_char, len: usize, name: &'static str) -> Result<&'a str, Fail> {
+    // SAFETY: the caller guarantees the bytes stay valid for the returned borrow.
+    let bytes = unsafe { core::slice::from_raw_parts(p.cast(), len) };
+    core::str::from_utf8(bytes).map_err(|_| Fail::At(RM_DIMENSIONAL_INVALID_INPUT, name, "the text is not valid UTF-8"))
+}
+unsafe fn parse_dimension(text: *const c_char, len: usize, out: *mut Dm) -> R {
+    // SAFETY: the caller gives `len` readable bytes.
+    let text = unsafe { input_text(text, len, "text")? };
+    let value = notation::parse_dimension(text).map_err(Fail::Core)?;
+    // SAFETY: the caller gives a writable output struct.
+    unsafe { put(out, dimension_of(&value)) };
+    Ok(())
+}
+unsafe fn emit_number(n: &catalog::Number, out: *mut RmDimensionalNumber) -> R {
+    let value = number_of(n).ok_or(Fail::At(RM_DIMENSIONAL_UNKNOWN_ERROR, "", "the catalog entry does not fit the struct"))?;
+    // SAFETY: the caller gives a writable output struct.
+    unsafe { put(out, value) };
+    Ok(())
+}
+unsafe fn catalog_entry(index: usize, out: *mut RmDimensionalNumber) -> R {
+    let n = catalog::catalog().get(index).ok_or(Fail::At(RM_DIMENSIONAL_INVALID_INPUT, "index", "the index is not less than the catalog length"))?;
+    // SAFETY: the caller gives a writable output struct.
+    unsafe { emit_number(n, out) }
+}
+unsafe fn find(symbol: *const c_char, len: usize, out: *mut RmDimensionalNumber) -> R {
+    // SAFETY: the caller gives `len` readable bytes.
+    let text = unsafe { input_text(symbol, len, "symbol")? };
+    let n = catalog::find(text).map_err(Fail::Core)?;
+    // SAFETY: the caller gives a writable output struct.
+    unsafe { emit_number(n, out) }
+}
+macro_rules! export_exact {
+    ($doc:literal, $name:ident, $adapter:ident, $args:tt) => { export_one!($doc, $name, f64, $adapter, $args); };
+}
+export_exact!("The dimension of a product.", rm_dimensional_dimension_product, dimension_product, (a: in_dimension, b: in_dimension, out: out_dimension));
+export_exact!("The dimension of a quotient.", rm_dimensional_dimension_quotient, dimension_quotient, (a: in_dimension, b: in_dimension, out: out_dimension));
+export_exact!("An integer power of a dimension.", rm_dimensional_dimension_power, dimension_power, (a: in_dimension, k: int32, out: out_dimension));
+export_exact!("A reduced exact fraction.", rm_dimensional_rational_new, rational_new, (num: int64, den: int64, out: out_rational));
+export_exact!("The sum of two fractions.", rm_dimensional_rational_checked_add, rational_add, (a: in_rational, b: in_rational, out: out_rational));
+export_exact!("The difference of two fractions.", rm_dimensional_rational_checked_sub, rational_sub, (a: in_rational, b: in_rational, out: out_rational));
+export_exact!("The product of two fractions.", rm_dimensional_rational_checked_mul, rational_mul, (a: in_rational, b: in_rational, out: out_rational));
+export_exact!("The quotient of two fractions.", rm_dimensional_rational_checked_div, rational_div, (a: in_rational, b: in_rational, out: out_rational));
+export_exact!("The negative of a fraction.", rm_dimensional_rational_checked_neg, rational_neg, (a: in_rational, out: out_rational));
+export_exact!("A dimension as text ending with 0.", rm_dimensional_format_dimension, format_dimension, (d: in_dimension, buf: out_text, buf_len: size, text_len: out_size));
+export_exact!("Parses dimension text of a given byte length.", rm_dimensional_parse_dimension, parse_dimension, (text: in_text, text_len: size, out: out_dimension));
+export_exact!("Finds a named number by its symbol bytes.", rm_dimensional_find, find, (symbol: in_text, symbol_len: size, out: out_number));
+export_exact!("A named number at a catalog index.", rm_dimensional_catalog, catalog_entry, (index: size, out: out_number));
+/// The number of catalog entries.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_dimensional_catalog_len() -> usize { catalog::catalog().len() }
 
 /// The kind of a code.
 #[unsafe(no_mangle)]
