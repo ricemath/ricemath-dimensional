@@ -142,6 +142,41 @@ static void errors(void) {
     CHECK(rm_dimensional_catalog(rm_dimensional_catalog_len(), &number, NULL) == 257);
     CHECK(memcmp(&number, &saved, sizeof(number)) == 0);
 }
+static void details(void) {
+    rm_dimensional_error_detail detail;
+    const rm_dimensional_error_detail clear = {0};
+    double out = -777;
+    rm_dimensional_number number;
+    char buf[3];
+    size_t len = 777;
+    const Rat a = {1, 1};
+    const Rat b = {0, 1};
+    const Rat invalid = {1, 0};
+    Rat rat = {777, 1};
+    CHECK(sizeof(detail) == 208);
+    AT(error_detail, code, 0); AT(error_detail, set, 4); AT(error_detail, expected, 8);
+    AT(error_detail, found, 16); AT(error_detail, index, 24); AT(error_detail, expected_value, 32);
+    AT(error_detail, found_value, 40); AT(error_detail, field, 48); AT(error_detail, reason, 80);
+    memset(&detail, 'x', sizeof(detail));
+    CHECK(rm_dimensional_reynolds(1, 1, 1, 0, &out, &detail) == 1025);
+    CHECK(detail.code == 1025 && strcmp(detail.field, "mu") == 0 && detail.reason[0] != '\0' && detail.set == 0);
+    CHECK(rm_dimensional_reynolds(1, 1, 1, 0, &out, NULL) == 1025);
+    CHECK(rm_dimensional_catalog(rm_dimensional_catalog_len(), &number, &detail) == 257);
+    CHECK(detail.code == 257 && strcmp(detail.field, "index") == 0);
+    CHECK(strcmp(detail.reason, "the index is not less than the catalog length") == 0);
+    CHECK(rm_dimensional_catalog(rm_dimensional_catalog_len(), &number, NULL) == 257);
+    CHECK(rm_dimensional_format_dimension(&area, buf, sizeof(buf), &len, &detail) == 513);
+    CHECK(detail.code == 513 && strcmp(detail.field, "buf") == 0 && strcmp(detail.reason, "is too short for the text") == 0);
+    CHECK(rm_dimensional_format_dimension(&area, buf, sizeof(buf), &len, NULL) == 513);
+    CHECK(rm_dimensional_rational_checked_div(&a, &b, &rat, &detail) == 513);
+    CHECK(detail.code == 513 && strcmp(detail.field, "divisor") == 0);
+    CHECK(rm_dimensional_rational_checked_div(&a, &b, &rat, NULL) == 513);
+    CHECK(rm_dimensional_rational_checked_neg(&invalid, &rat, &detail) == 257);
+    CHECK(detail.code == 257 && strcmp(detail.field, "divisor") == 0);
+    CHECK(rm_dimensional_rational_checked_neg(&invalid, &rat, NULL) == 257);
+    CHECK(rm_dimensional_reynolds(1, 1, 1, 1, &out, &detail) == 0);
+    CHECK(memcmp((const unsigned char *)&detail, (const unsigned char *)&clear, sizeof(detail)) == 0);
+}
 static void metadata(void) {
     const char *const names[] = {"ok", "invalid_input", "no_value", "null_pointer", "panic", "unknown_error"};
     CHECK(rm_dimensional_error_kind(1 + 256 * 3) == 1);
@@ -152,6 +187,7 @@ static void metadata(void) {
 }
 int main(void) {
     layouts(); numbers(); matrices(); arithmetic(); text_and_catalog(); errors(); metadata();
+    details();
     printf("%zu checks\n", checks);
     return failed;
 }

@@ -64,16 +64,82 @@ fn expected(e: &Error, f: &str) -> i32 {
         _ => 5,
     }
 }
+const ZERO_DETAIL: RmDimensionalErrorDetail = RmDimensionalErrorDetail {
+    code: 0,
+    set: 0,
+    expected: 0,
+    found: 0,
+    index: 0,
+    expected_value: 0.,
+    found_value: 0.,
+    field: [0; 32],
+    reason: [0; 128],
+};
+fn call<T: Clone + PartialEq>(
+    out: &mut T,
+    marker: &T,
+    invoke: impl Fn(&mut T, *mut RmDimensionalErrorDetail) -> i32,
+) -> (i32, RmDimensionalErrorDetail) {
+    let mut detail = RmDimensionalErrorDetail {
+        code: -1,
+        set: u32::MAX,
+        expected: 77,
+        found: 77,
+        index: 77,
+        expected_value: 77.,
+        found_value: 77.,
+        field: [120; 32],
+        reason: [120; 128],
+    };
+    let code = invoke(out, &raw mut detail);
+    if code != 0 {
+        let mut fresh = marker.clone();
+        assert_eq!(invoke(&mut fresh, core::ptr::null_mut()), code);
+        assert!(fresh == *marker);
+    }
+    (code, detail)
+}
+fn names(f: &str) -> Vec<&str> {
+    let entry = FLOATS.iter().chain(EXACT).find(|e| e.0 == f).unwrap();
+    match f {
+        "rank" | "echelon_form" => vec!["vars", "vars_len", "out"],
+        "product_dimension" => vec!["vars", "vars_len", "exponents", "exponents_len", "out"],
+        "nullspace_basis" | "default_repeating" => {
+            vec!["vars", "vars_len", "out", "out_len", "out_count"]
+        }
+        "pi_groups" => vec![
+            "vars",
+            "vars_len",
+            "repeating",
+            "repeating_len",
+            "out",
+            "out_len",
+            "out_count",
+        ],
+        "format_dimension" => vec!["d", "buf", "buf_len", "text_len"],
+        "parse_dimension" => vec!["text", "text_len", "out"],
+        "find" => vec!["symbol", "symbol_len", "out"],
+        _ => entry.3.iter().map(|p| p.0).chain(["out"]).collect(),
+    }
+}
 fn checked<T: PartialEq>(
     f: &str,
     result: Result<T, Error>,
-    code: i32,
+    (code, detail): (i32, RmDimensionalErrorDetail),
     out: &T,
     marker: &T,
 ) -> Check {
     match result {
-        Ok(want) => ("-".into(), code == 0 && *out == want),
+        Ok(want) => {
+            assert_eq!(detail, ZERO_DETAIL, "{f}: success detail");
+            ("-".into(), code == 0 && *out == want)
+        }
         Err(e) => {
+            assert_eq!(
+                detail,
+                fault_of(&e, &names(f)).detail(),
+                "{f}: error detail"
+            );
             let label = match &e {
                 Error::InvalidInput { name, .. } => format!("InvalidInput:{name}"),
                 Error::NoValue { .. } => "NoValue".into(),
@@ -84,9 +150,11 @@ fn checked<T: PartialEq>(
     }
 }
 macro_rules! c {
-    ($f:ident($($a:expr),* $(,)?)) => {{
-        // SAFETY: inputs and output locals live through the call; lengths match their allocations.
-        unsafe { $f($($a,)* core::ptr::null_mut()) }
+    ($out:ident, $marker:expr; $f:ident($($a:expr),* $(,)?)) => {{
+        call(&mut $out, &$marker, |$out, detail| {
+            // SAFETY: locals live through the call; lengths match their allocations.
+            unsafe { $f($($a,)* detail) }
+        })
     }};
 }
 macro_rules! invoke {
@@ -109,7 +177,10 @@ fn float_row(f: &str, s: &str, small: bool) -> Decoded<Check> {
             let marker = <$t>::from_f64(-777.25);
             let mut out = marker;
             // SAFETY: out is writable and the call holds no input pointers.
-            let code = unsafe { invoke!($n, $c, a, &raw mut out, core::ptr::null_mut()) };
+            let code = call(&mut out, &marker, |out, detail| {
+                // SAFETY: out and detail are writable locals; inputs are scalars.
+                unsafe { invoke!($n, $c, a, &raw mut *out, detail) }
+            });
             checked($name, invoke!($n, $result, a).map(<$t>::to_bits), code, &out.to_bits(), &marker.to_bits())
         }};
     }
@@ -175,20 +246,20 @@ fn text_row(f: &str, s: &str) -> Decoded<Check> {
     if f == "parse_dimension" {
         let marker = dimension_of(&Dimension { exponents: [77;7] });
         let mut out = marker;
-        let code = c!(rm_dimensional_parse_dimension(s.as_ptr().cast(), s.len(), &raw mut out));
+        let code = c!(out, marker; rm_dimensional_parse_dimension(s.as_ptr().cast(), s.len(), &raw mut *out));
         return Ok(checked(f, notation::parse_dimension(s).map(|d| dimension_of(&d)), code, &out, &marker));
     }
     let marker = number_marker();
     let mut out = marker;
     let (result, code) = if f == "find" {
-        (catalog::find(s), c!(rm_dimensional_find(s.as_ptr().cast(), s.len(), &raw mut out)))
+        (catalog::find(s), c!(out, marker; rm_dimensional_find(s.as_ptr().cast(), s.len(), &raw mut *out)))
     } else {
         let index = s.parse::<usize>().map_err(|_| "bad catalog index")?;
-        (Ok(catalog().get(index).ok_or("catalog index out of range")?), c!(rm_dimensional_catalog(index, &raw mut out)))
+        (Ok(catalog().get(index).ok_or("catalog index out of range")?), c!(out, marker; rm_dimensional_catalog(index, &raw mut *out)))
     };
     let converted = result.map(number_of);
     Ok(match converted {
-        Ok(None) => ("-".into(), code == 5 && out == marker),
+        Ok(None) => ("-".into(), code.0 == 5 && out == marker),
         other => checked(f, other.map(|v| v.unwrap()), code, &out, &marker),
     })
 }
@@ -209,7 +280,7 @@ fn exact_row(f: &str, s: &str) -> Decoded<Check> {
         let marker = (777,vec![77;len+2]);
         let mut out = marker.clone();
         let cd = dimension_of(&d);
-        let code = c!(rm_dimensional_format_dimension(&raw const cd,out.1.as_mut_ptr(),len+1,&raw mut out.0));
+        let code = c!(out, marker; rm_dimensional_format_dimension(&raw const cd,out.1.as_mut_ptr(),len+1,&raw mut out.0));
         return Ok(checked(f,result,code,&out,&marker));
     }
     let (vars,rest) = variables(&a)?;
@@ -217,18 +288,18 @@ fn exact_row(f: &str, s: &str) -> Decoded<Check> {
     let (v,n) = (cv.as_ptr(),cv.len());
     if f == "rank" {
         let mut out = 777;
-        let code = c!(rm_dimensional_rank(v,n,&raw mut out));
+        let code = c!(out, 777; rm_dimensional_rank(v,n,&raw mut *out));
         let mut check = checked(f,matrix::rank(&vars),code,&out,&777);
         let marker = RmDimensionalEchelon { entries: [[RmDimensionalRational { num: MARK, den: MARK };16];7], pivots: [77;7], rank:77, variables:77 };
         let mut out = marker;
-        let code = c!(rm_dimensional_echelon_form(v,n,&raw mut out));
+        let code = c!(out, marker; rm_dimensional_echelon_form(v,n,&raw mut *out));
         check.1 &= checked("echelon_form",Echelon::new(&vars).map(|e| echelon_of(&e)),code,&out,&marker).1;
         return Ok(check);
     }
     if f == "product_dimension" {
         let marker = dimension_of(&Dimension { exponents:[77;7] });
         let mut out = marker;
-        let code = c!(rm_dimensional_product_dimension(v,n,rest.as_ptr(),rest.len(),&raw mut out));
+        let code = c!(out, marker; rm_dimensional_product_dimension(v,n,rest.as_ptr(),rest.len(),&raw mut *out));
         return Ok(checked(f,matrix::product_dimension(&vars,rest).map(|d| dimension_of(&d)),code,&out,&marker));
     }
     let len = size(*rest.last().ok_or("missing output length")?)?;
@@ -239,7 +310,7 @@ fn exact_row(f: &str, s: &str) -> Decoded<Check> {
             let convert = $convert;
             let marker = (777,convert(vec![$mark;len+1]));
             let mut out = marker.clone();
-            let code = c!($cf(v,n,$($arg,)*out.1.as_mut_ptr(),len,&raw mut out.0));
+            let code = c!(out, marker; $cf(v,n,$($arg,)*out.1.as_mut_ptr(),len,&raw mut out.0));
             Ok(checked(f,result.map(|k| (k,convert(want))),code,&out,&marker))
         }};
     }
@@ -282,7 +353,7 @@ fn replay_file(file: &str, text: &str, entries: &[Entry], small: bool) -> Decode
     }
     let total = counts.values().fold((0,0),|a,c| (a.0+c.0,a.1+c.1));
     let want = if file == "exact.tsv" { (501,194) } else { (660,311) };
-    println!("{file}: {} rows, {} error rows",total.0,total.1);
+    println!("{file}: {} rows, {} error rows; {} error rows checked with a struct",total.0,total.1,total.1);
     if total != want && failures.len() < 20 { failures.push(format!("{file}: total {total:?}, expected {want:?}")); }
     if failures.is_empty() { Ok(()) } else { Err(failures.join("\n")) }
 }
