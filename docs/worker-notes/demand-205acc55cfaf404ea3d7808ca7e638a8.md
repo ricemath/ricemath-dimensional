@@ -18,3 +18,5 @@ All five examples and two document tests pass with -race. Gate passed Rust and C
 Rerun uses temporary XDG and golangci caches without changing repository configuration.
 Output mutation test completed: a changed catalog output line must fail with its exact line number; original guide is restored.
 Gate rerun passes Go formatting, vet, staticcheck, golangci-lint (zero issues), and all race tests; cross builds are running.
+Cross-target Go builds still running; all host checks passed. No remaining source changes planned.
+Finished: tools/gate.sh exited 0 and ended GATE GREEN, including all five cross builds. Focused examples/document tests and exact-line output mutation check passed; 240 Go lines added.
