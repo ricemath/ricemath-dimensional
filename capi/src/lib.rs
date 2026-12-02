@@ -354,11 +354,8 @@ pub extern "C" fn rm_dimensional_version() -> *const c_char {
 static VERSION_C: [u8; ricemath_dimensional::VERSION.len() + 1] = const {
     let text = ricemath_dimensional::VERSION.as_bytes();
     let mut out = [0u8; ricemath_dimensional::VERSION.len() + 1];
-    let mut i = 0;
-    while i < text.len() {
-        out[i] = text[i];
-        i += 1;
-    }
+    let (head, _) = out.split_at_mut(text.len());
+    head.copy_from_slice(text);
     out
 };
 
@@ -563,75 +560,70 @@ mod tests {
         assert_eq!(offsets, [0, 4, 8, 16, 24, 32, 40, 48, 80]);
     }
 
+    type D = RmDimensionalErrorDetail;
+
+    /// `rm_dimensional_reynolds` with `[rho, v, l, mu]`.
+    fn rey(a: [f64; 4], out: *mut f64, d: *mut D) -> i32 {
+        // SAFETY: the tests give null or pointers to live locals.
+        unsafe { rm_dimensional_reynolds(a[0], a[1], a[2], a[3], out, d) }
+    }
+
+    /// `rm_dimensional_eckert` with `[v, cp, dt]`.
+    fn eck(a: [f64; 3], out: *mut f64, d: *mut D) -> i32 {
+        // SAFETY: the tests give null or pointers to live locals.
+        unsafe { rm_dimensional_eckert(a[0], a[1], a[2], out, d) }
+    }
+
+    /// `rm_dimensional_eckert_f32` with `[v, cp, dt]`.
+    fn eck32(a: [f32; 3], out: *mut f32, d: *mut D) -> i32 {
+        // SAFETY: the tests give null or pointers to live locals.
+        unsafe { rm_dimensional_eckert_f32(a[0], a[1], a[2], out, d) }
+    }
+
+    /// Checks code, field, reason and the unused numbers of `d`.
+    fn check(d: &D, code: i32, field: &str, reason: &str) {
+        assert_eq!((d.code, d.set), (code, 0));
+        assert_eq!(
+            (text(&d.field).as_str(), text(&d.reason).as_str()),
+            (field, reason)
+        );
+        assert_eq!((d.expected, d.found, d.index), (0, 0, 0));
+        assert_eq!(
+            (d.expected_value.to_bits(), d.found_value.to_bits()),
+            (0, 0)
+        );
+    }
+
     #[test]
     fn details_of_error_calls() {
         let null = core::ptr::null_mut();
         let mut out = f64::from(UNSET);
         let mut out32 = UNSET;
         let mut d = dirty();
-        // SAFETY: the pointers are null or point to live locals.
-        let code = unsafe { rm_dimensional_reynolds(1.0, 1.0, 1.0, 0.0, &raw mut out, &raw mut d) };
-        assert_eq!((code, d.code, d.set), (1025, 1025, 0));
-        assert_eq!(text(&d.field), "mu");
-        assert_eq!(text(&d.reason), "must be finite and greater than 0");
-        assert_eq!((d.expected, d.found, d.index), (0, 0, 0));
-        assert_eq!(
-            (d.expected_value.to_bits(), d.found_value.to_bits()),
-            (0, 0)
-        );
-        // SAFETY: as above.
-        assert_eq!(
-            unsafe { rm_dimensional_reynolds(1.0, 1.0, 1.0, 0.0, &raw mut out, null) },
-            1025
-        );
+        assert_eq!(rey([1.0, 1.0, 1.0, 0.0], &raw mut out, &raw mut d), 1025);
+        check(&d, 1025, "mu", "must be finite and greater than 0");
+        assert_eq!(rey([1.0, 1.0, 1.0, 0.0], &raw mut out, null), 1025);
 
         let mut d = dirty();
-        // SAFETY: as above.
-        let code = unsafe { rm_dimensional_eckert_f32(1.0, 1.0, 0.0, &raw mut out32, &raw mut d) };
-        assert_eq!(code, 769);
-        assert_eq!(
-            (text(&d.field).as_str(), text(&d.reason).as_str()),
-            ("dt", "must not be 0")
-        );
-        // SAFETY: as above.
-        assert_eq!(
-            unsafe { rm_dimensional_eckert(1.0, 1.0, 0.0, &raw mut out, &raw mut d) },
-            769
-        );
-
+        assert_eq!(eck32([1.0, 1.0, 0.0], &raw mut out32, &raw mut d), 769);
+        check(&d, 769, "dt", "must not be 0");
         let mut d = dirty();
-        // SAFETY: as above.
-        let code = unsafe {
-            rm_dimensional_reynolds(f64::MAX, f64::MAX, 1.0, 1.0, &raw mut out, &raw mut d)
-        };
-        assert_eq!((code, d.code), (2, 2));
-        assert_eq!(text(&d.field), "");
-        assert_eq!(
-            text(&d.reason),
-            "the result is not a finite value of the type"
-        );
-        // SAFETY: as above.
-        assert_eq!(
-            unsafe { rm_dimensional_reynolds(f64::MAX, f64::MAX, 1.0, 1.0, &raw mut out, null) },
-            2
-        );
+        assert_eq!(eck([1.0, 1.0, 0.0], &raw mut out, &raw mut d), 769);
+        check(&d, 769, "dt", "must not be 0");
+        assert_eq!(eck([1.0, 1.0, 0.0], &raw mut out, null), 769);
+
+        let big = [f64::MAX, f64::MAX, 1.0, 1.0];
+        let mut d = dirty();
+        assert_eq!(rey(big, &raw mut out, &raw mut d), 2);
+        check(&d, 2, "", "the result is not a finite value of the type");
+        assert_eq!(rey(big, &raw mut out, null), 2);
 
         for mu in [1.0, 0.0] {
             let mut d = dirty();
-            // SAFETY: a null `out` is the case under test.
-            let code = unsafe {
-                rm_dimensional_reynolds(1.0, 1.0, 1.0, mu, core::ptr::null_mut::<f64>(), &raw mut d)
-            };
-            assert_eq!((code, d.code), (1283, 1283));
-            assert_eq!(text(&d.field), "out");
-            assert_eq!(text(&d.reason), "the pointer is null");
-            // SAFETY: as above.
-            assert_eq!(
-                unsafe {
-                    rm_dimensional_reynolds(1.0, 1.0, 1.0, mu, core::ptr::null_mut::<f64>(), null)
-                },
-                1283
-            );
+            let no_out = core::ptr::null_mut();
+            assert_eq!(rey([1.0, 1.0, 1.0, mu], no_out, &raw mut d), 1283);
+            check(&d, 1283, "out", "the pointer is null");
+            assert_eq!(rey([1.0, 1.0, 1.0, mu], no_out, null), 1283);
         }
         assert_eq!(out.to_bits(), f64::from(UNSET).to_bits());
         assert_eq!(out32.to_bits(), UNSET.to_bits());
@@ -641,20 +633,12 @@ mod tests {
     fn success_clears_the_detail() {
         let mut out = 0.0_f64;
         let mut d = dirty();
-        // SAFETY: the pointers point to live locals.
-        assert_eq!(
-            unsafe { rm_dimensional_reynolds(1.0, 1.0, 1.0, 1.0, &raw mut out, &raw mut d) },
-            0
-        );
-        assert_eq!(d, RmDimensionalErrorDetail::ZERO);
+        assert_eq!(rey([1.0; 4], &raw mut out, &raw mut d), 0);
+        assert_eq!(d, D::ZERO);
         let mut out32 = 0.0_f32;
         let mut d = dirty();
-        // SAFETY: as above.
-        assert_eq!(
-            unsafe { rm_dimensional_eckert_f32(1.0, 1.0, 1.0, &raw mut out32, &raw mut d) },
-            0
-        );
-        assert_eq!(d, RmDimensionalErrorDetail::ZERO);
+        assert_eq!(eck32([1.0; 3], &raw mut out32, &raw mut d), 0);
+        assert_eq!(d, D::ZERO);
     }
 
     #[test]
@@ -691,57 +675,31 @@ mod tests {
         }
     }
 
+    /// One failed call of the kind `i`; gives its detail.
+    fn failed(i: usize) -> D {
+        let mut d = dirty();
+        let mut out = 0.0_f64;
+        let no_out = core::ptr::null_mut();
+        let code = match i {
+            0 => rey([1.0, 1.0, 1.0, 0.0], &raw mut out, &raw mut d),
+            1 => eck([1.0, 1.0, 0.0], &raw mut out, &raw mut d),
+            2 => rey([1.0; 4], no_out, &raw mut d),
+            _ => rey([f64::MAX, f64::MAX, 1.0, 1.0], &raw mut out, &raw mut d),
+        };
+        assert_eq!(code, d.code);
+        d
+    }
+
     #[test]
     fn threads_keep_their_own_details() {
         std::thread::scope(|s| {
             let jobs: Vec<_> = (0..4)
-                .map(|i| {
-                    s.spawn(move || {
-                        let mut d = dirty();
-                        let mut out = 0.0_f64;
-                        let null = core::ptr::null_mut();
-                        for _ in 0..200 {
-                            // SAFETY: the pointers are null or point to live locals.
-                            let code = unsafe {
-                                match i {
-                                    0 => rm_dimensional_reynolds(
-                                        1.0,
-                                        1.0,
-                                        1.0,
-                                        0.0,
-                                        &raw mut out,
-                                        &raw mut d,
-                                    ),
-                                    1 => rm_dimensional_eckert(
-                                        1.0,
-                                        1.0,
-                                        0.0,
-                                        &raw mut out,
-                                        &raw mut d,
-                                    ),
-                                    2 => rm_dimensional_reynolds(
-                                        1.0, 1.0, 1.0, 1.0, null, &raw mut d,
-                                    ),
-                                    _ => rm_dimensional_reynolds(
-                                        f64::MAX,
-                                        f64::MAX,
-                                        1.0,
-                                        1.0,
-                                        &raw mut out,
-                                        &raw mut d,
-                                    ),
-                                }
-                            };
-                            assert_eq!(code, d.code);
-                        }
-                        (d.code, text(&d.field))
-                    })
-                })
+                .map(|i| s.spawn(move || (0..200).map(|_| failed(i)).last().unwrap()))
                 .collect();
             let got: Vec<_> = jobs.into_iter().map(|j| j.join().unwrap()).collect();
             let want = [(1025, "mu"), (769, "dt"), (1283, "out"), (2, "")];
             for (g, w) in got.iter().zip(want) {
-                assert_eq!((g.0, g.1.as_str()), w);
+                assert_eq!((g.code, text(&g.field).as_str()), w);
             }
         });
     }
