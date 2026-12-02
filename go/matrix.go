@@ -6,11 +6,8 @@ import (
 	"slices"
 )
 
-// MaxVariables is the dimension matrix column limit, a unitless count of 16.
-const MaxVariables = 16
-
-// MaxExponent is the maximum absolute input exponent, a unitless bound of 16.
-const MaxExponent = 16
+// MaxVariables and MaxExponent bound the unitless column count and exponent magnitude.
+const MaxVariables, MaxExponent = 16, 16
 
 func checkVariables(vars []Dimension) error {
 	if len(vars) == 0 || len(vars) > MaxVariables {

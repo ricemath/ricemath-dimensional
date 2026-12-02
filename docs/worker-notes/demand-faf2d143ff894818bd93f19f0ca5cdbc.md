@@ -7,3 +7,5 @@ Focused race tests passed before test consolidation. Consolidating five exact re
 Replays now share a table. Omitted the larger rank/named-group, full round-trip catalog, and nullspace property sweeps to prioritize the 400-line cap.
 Using the reduced-fraction LCM invariant: scaling a rational vector containing 1 by its least common denominator already yields gcd 1. This removes redundant normalization.
 Further consolidated fixture-backed input checks and formatting chunks; checking the final line count before running the full gate.
+The six Go files now total 400 lines. Restored checked GCD/LCM overflow tests; fixed the checked int32 conversion for gosec. Starting the declared gate.
+Gate reached Go static analysis; staticcheck failed because its default cache is read-only. Retrying with caches under /tmp, without repository configuration changes.
