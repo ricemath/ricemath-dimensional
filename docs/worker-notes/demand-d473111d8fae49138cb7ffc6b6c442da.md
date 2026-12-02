@@ -1,0 +1,4 @@
+Implement the C smoke test, runnable documentation example, and C API guide within the task's seven named paths.
+Read the plan and existing C ABI first; use its signatures and layout as the source of truth.
+Run focused C checks, verify deliberate mismatch detection without persisting protected-file changes, and run the project gate.
+Record check counts, new-file lengths, timing, and any blocked validation here for the launcher commit.
