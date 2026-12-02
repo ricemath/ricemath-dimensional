@@ -145,4 +145,13 @@ The gate links it with both libraries and compares both outputs with this block.
 
 <!-- expected output of capi/examples/example.c -->
 ```text
+Re: 74715.5688622755
+Re f32: 74715.6
+rank: 2
+repeating: 0 2
+pi: -1/2 1/1 0/1
+nullspace: 2 -1 0 1
+pressure: M L^-1 T^-2
+catalog: Reynolds number; reynolds; rho v l / mu
+error: 1025; kind 1; invalid_input; position 3; field mu
 ```
