@@ -26,17 +26,15 @@ func checkVariables(vars []Dimension) error {
 	return nil
 }
 
-// Echelon holds the exact reduced row echelon form of the 7-by-n dimension
-// matrix. Entries and pivot indices are unitless; construct with NewEchelon.
+// Echelon holds the unitless exact RREF of the 7-by-n dimension matrix.
 type Echelon struct {
 	rows            [7][MaxVariables]big.Rat
 	pivots          [7]int
 	rank, variables int
 }
 
-// NewEchelon computes RREF(vars) by Gauss-Jordan elimination in column order.
-// Entries are unitless. ErrInvalidInput (vars) means the count is outside 1..16
-// or an exponent exceeds 16 in magnitude; exact elimination cannot overflow.
+// NewEchelon computes unitless RREF(vars) in column order. ErrInvalidInput names
+// vars if its count is outside 1..16 or any |exponent| > 16; elimination cannot overflow.
 func NewEchelon(vars []Dimension) (Echelon, error) {
 	if err := checkVariables(vars); err != nil {
 		return Echelon{}, err
@@ -87,12 +85,10 @@ func (e Echelon) Rank() int { return e.rank }
 // Variables returns the unitless column count n; it cannot fail.
 func (e Echelon) Variables() int { return e.variables }
 
-// Pivots returns the first independent column indices in increasing order.
-// These unitless indices are a copy; the method cannot fail.
+// Pivots copies the increasing unitless independent column indices; it cannot fail.
 func (e Echelon) Pivots() []int { return slices.Clone(e.pivots[:e.rank]) }
 
-// Entry returns the unitless RREF coefficient at row, column, or zero outside
-// the matrix storage (7 rows and 16 columns); it cannot fail.
+// Entry returns a unitless RREF coefficient, or zero outside 7-by-16 storage; it cannot fail.
 func (e Echelon) Entry(row, column int) Rational {
 	if row < 0 || row >= 7 || column < 0 || column >= MaxVariables {
 		return RationalFromInt(0)
@@ -101,17 +97,14 @@ func (e Echelon) Entry(row, column int) Rational {
 	return Rational{num: v.Num().Int64(), den: v.Denom().Int64()}
 }
 
-// Rank computes the unitless number of independent columns of vars.
-// ErrInvalidInput (vars) means the count is outside 1..16 or |exponent| > 16.
+// Rank counts independent columns (unitless); ErrInvalidInput names vars for the matrix rule.
 func Rank(vars []Dimension) (int, error) {
 	e, err := NewEchelon(vars)
 	return e.Rank(), err
 }
 
-// ProductDimension returns prod(vars[j]^exponents[j]) by exact exponent sums.
-// The result describes units; powers are unitless. ErrInvalidInput names vars
-// for its matrix rule, then exponents for a length mismatch. ErrNoValue means
-// a final exponent exceeds int32; intermediate cancellation is exact.
+// ProductDimension computes units prod(vars[j]^exponents[j]) with exact sums.
+// ErrInvalidInput checks vars then exponent count; int32 overflow gives ErrNoValue.
 func ProductDimension(vars []Dimension, exponents []int64) (Dimension, error) {
 	if err := checkVariables(vars); err != nil {
 		return Dimension{}, err

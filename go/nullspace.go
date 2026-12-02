@@ -6,12 +6,9 @@ import (
 	"slices"
 )
 
-// NullspaceBasis writes primitive integer vectors v satisfying vars*v=0, one
-// per free column in order, with positive free entry. Powers are unitless.
-// ErrInvalidInput names vars for its matrix rule, then out if too few rows or
-// a used row holds fewer than 16 entries. Each used row's first 16 entries are
-// overwritten, including zero padding; remaining rows and entries stay intact.
-// ErrNoValue means checked integer normalization overflowed.
+// NullspaceBasis writes primitive unitless vectors v with vars*v=0, positive at each free column.
+// ErrInvalidInput checks vars then out (needs n-rank rows of 16 entries).
+// Used rows get 16 entries; tails stay intact. Integer overflow gives ErrNoValue.
 func NullspaceBasis(vars []Dimension, out [][]int64) (int, error) {
 	e, err := NewEchelon(vars)
 	if err != nil {
@@ -42,49 +39,37 @@ func NullspaceBasis(vars []Dimension, out [][]int64) (int, error) {
 }
 
 func primitiveForColumn(e Echelon, free int) ([MaxVariables]int64, error) {
-	var values [MaxVariables]Rational
-	for i := range values {
-		values[i] = RationalFromInt(0)
-	}
-	values[free] = RationalFromInt(1)
-	for row, pivot := range e.pivots[:e.rank] {
-		v, err := e.Entry(row, free).CheckedNeg()
-		if err != nil {
-			return [MaxVariables]int64{}, err
-		}
-		values[pivot] = v
-	}
-	return primitiveIntegers(values, e.variables)
-}
-
-func primitiveIntegers(values [MaxVariables]Rational, width int) ([MaxVariables]int64, error) {
 	var out [MaxVariables]int64
+	values := make([]Rational, e.rank+1)
+	values[e.rank] = RationalFromInt(1)
 	multiple := int64(1)
-	for _, v := range values[:width] {
-		value, err := checkedLCM(multiple, v.Denom())
+	for row := range e.rank {
+		v := e.Entry(row, free)
+		values[row] = Rational{num: -v.Numer(), den: v.Denom()}
+		var err error
+		multiple, err = checkedLCM(multiple, v.Denom())
 		if err != nil {
 			return out, err
 		}
-		multiple = value
 	}
 	divisor := int64(0)
-	for i, v := range values[:width] {
-		factor := multiple / v.Denom()
-		n := v.Numer()
-		if n > math.MaxInt64/factor || n < math.MinInt64/factor {
+	for i, v := range values {
+		n := new(big.Int).Mul(big.NewInt(v.Numer()), big.NewInt(multiple/v.Denom()))
+		if !n.IsInt64() {
 			return out, tooLarge()
 		}
-		out[i] = n * factor
-		value, err := checkedGCD(divisor, out[i])
+		column := free
+		if i < e.rank {
+			column = e.pivots[i]
+		}
+		out[column] = n.Int64()
+		var err error
+		divisor, err = checkedGCD(divisor, out[column])
 		if err != nil {
 			return out, err
 		}
-		divisor = value
 	}
-	if divisor == 0 {
-		return out, tooLarge()
-	}
-	for i := range width {
+	for i := range out {
 		out[i] /= divisor
 	}
 	return out, nil

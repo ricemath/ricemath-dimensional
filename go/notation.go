@@ -9,9 +9,8 @@ import (
 
 var baseSymbols = [...]string{"M", "L", "T", "I", "Θ", "N", "J"}
 
-// FormatDimension writes M^e0 L^e1 T^e2 I^e3 Θ^e4 N^e5 J^e6 to buf in base
-// order, omitting zero powers and ^1; dimensionless is "1". The text describes
-// units. ErrInvalidInput (buf) means insufficient bytes. Every int32 is valid.
+// FormatDimension writes units M^e0 L^e1 T^e2 I^e3 Θ^e4 N^e5 J^e6, omitting 0 and ^1.
+// Dimensionless is "1"; ErrInvalidInput names buf if too short. Every int32 is valid.
 func FormatDimension(d Dimension, buf []uint8) (string, error) {
 	parts := []string{}
 	for i, exponent := range d.Exponents {
@@ -51,10 +50,8 @@ func appendNotation(buf []byte, written *int, text string) error {
 	return nil
 }
 
-// ParseDimension sums symbol powers from M L T I Θ N J (Theta aliases Θ).
-// Powers are signed ASCII int32 decimals; separators are space, * and ·.
-// The result describes units. ErrInvalidInput (text) means invalid grammar;
-// ErrNoValue means a repeated symbol's running sum exceeds int32.
+// ParseDimension sums unit powers M L T I Θ N J (Theta aliases Θ), separated by space, * or ·.
+// ErrInvalidInput names text for bad grammar; a running int32 sum overflow gives ErrNoValue.
 func ParseDimension(text string) (Dimension, error) {
 	tokens := strings.FieldsFunc(text, func(r rune) bool { return r == ' ' || r == '*' || r == '·' })
 	if len(tokens) == 0 {
