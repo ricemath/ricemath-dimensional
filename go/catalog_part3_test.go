@@ -63,7 +63,8 @@ func TestCatalogFactorsAndFind(t *testing.T) {
 
 func scaledCheck[T Float](t *testing.T, want, tolerance T) func(T, error) {
 	return func(v T, e error) {
-		failIf(t, e != nil || !(abs(v-want) <= tolerance) || (tolerance == 0 && math.Signbit(float64(v)) != math.Signbit(float64(want))), v, e)
+		within := abs(v-want) <= tolerance
+		failIf(t, e != nil || !within || (tolerance == 0 && math.Signbit(float64(v)) != math.Signbit(float64(want))), v, e)
 	}
 }
 
