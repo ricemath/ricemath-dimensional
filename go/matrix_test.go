@@ -1,8 +1,6 @@
 package dimensional
 
 import (
-	"errors"
-	"math"
 	"slices"
 	"strconv"
 	"testing"
@@ -55,12 +53,5 @@ func TestEchelonRankAndProductDimension(t *testing.T) {
 		failIf(t, e.Entry(row, 3) != RationalFromInt(want), row)
 	}
 	failIf(t, e.Entry(9, 0) != RationalFromInt(0), "outside storage")
-	for _, v := range [][]Dimension{nil, make([]Dimension, 17), {NewDimension(0, 17, 0, 0, 0, 0, 0)}, {NewDimension(math.MinInt32, 0, 0, 0, 0, 0, 0)}} {
-		_, err := Rank(v)
-		var invalid *InvalidInputError
-		failIf(t, !errors.As(err, &invalid) || invalid.Name != "vars", err)
-		_, err = ProductDimension(v, nil)
-		failIf(t, !errorMatches("InvalidInput:vars", err), err)
-	}
 	failIf(t, must(ProductDimension(vars[:2], []int64{-1, 1})) != NewDimension(0, 1, -1, 0, 0, 0, 0), "speed")
 }

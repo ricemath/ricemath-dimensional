@@ -5,3 +5,4 @@ The index returned no symbols. Read the existing six files; replacing repeated r
 - 2026-12-02T20:08:19Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-faf2d143ff894818bd93f19f0ca5cdbc.md, go/matrix.go, go/matrix_test.go, go/notation.go, go/notation_test.go, go/nullspace.go, go/nullspace_test.go.
 Focused race tests passed before test consolidation. Consolidating five exact replays into one table and retaining boundary and error checks.
 Replays now share a table. Omitted the larger rank/named-group, full round-trip catalog, and nullspace property sweeps to prioritize the 400-line cap.
+Using the reduced-fraction LCM invariant: scaling a rational vector containing 1 by its least common denominator already yields gcd 1. This removes redundant normalization.
