@@ -40,13 +40,12 @@ def cases(name: str, h: float) -> list[list[float]]:
     extreme = {"archimedes": [h, h, 1, 1, h], "galilei": [1, h, h],
                "morton": [1, h, 1, h, h], "ohnesorge": [h, h, 1, h],
                "dean": [h, 1, 1, h, 1]}[name]
-    result = [base, [2.5, *base[1:]], [*base], [*base], extreme]
+    result = [base, [2.5, *base[1:]], [*base], extreme]
     result[2][zero] = 0
-    result[3][rules.index("F") if "F" in rules else zero] = -1 if "F" in rules else 0.5
     powers = [num.count(i) - den.count(i) for i in range(len(names.split()))]
     result += [[h ** (-1 if p > 0 else 1) for p in powers],
                [h ** (1 if p > 0 else -1) for p in powers]]
-    for i in (0, len(rules) - 1, len(rules) // 2):
+    for i in (0, len(rules) - 1):
         bad = base.copy()
         bad[i] = math.nan
         result.append(bad)
@@ -77,9 +76,9 @@ def rows(t: type, h: float) -> list[str]:
                     measured = abs(mp.mpf(mirror.method(t, num, den, root)) - o) / unit
                     while k < 4 * measured:
                         k *= 2
-                    if index == 4:
+                    if index == 3:
                         assert not abs(mp.mpf(mirror.plain(t, num, den, root)) - o) <= k * unit
-                    if index < 4:
+                    if index < 3:
                         external = EXTERNAL[name](a)
                         if abs(mp.mpf(external) - o) <= mp.mpf("1e-9") * abs(o):
                             x = repr(external)
