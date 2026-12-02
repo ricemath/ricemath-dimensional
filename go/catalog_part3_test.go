@@ -68,17 +68,11 @@ func scaledCheck[T Float](t *testing.T, want, tolerance T) func(T, error) {
 }
 
 func TestScaledExactCases(t *testing.T) {
-	for _, c := range []struct {
-		num, den []float64
-		want     float64
-		root     bool
-	}{{[]float64{3, 4}, []float64{2}, 6, false}, {[]float64{-3}, []float64{.5, .5}, -12, false}, {[]float64{0, 1e300}, []float64{1e-300}, 0, false}, {[]float64{2, 4.5}, []float64{1}, 3, true}, {[]float64{8}, []float64{2}, 2, true}} {
-		f := ratio[float64]
-		if c.root {
-			f = sqrtRatio[float64]
-		}
-		scaledCheck(t, c.want, 0)(f(c.num, c.den))
-	}
+	scaledCheck(t, 6.0, 0)(ratio([]float64{3, 4}, []float64{2}))
+	scaledCheck(t, -12.0, 0)(ratio([]float64{-3}, []float64{.5, .5}))
+	scaledCheck(t, 0.0, 0)(ratio([]float64{0, 1e300}, []float64{1e-300}))
+	scaledCheck(t, 3.0, 0)(sqrtRatio([]float64{2, 4.5}, []float64{1}))
+	scaledCheck(t, 2.0, 0)(sqrtRatio([]float64{8}, []float64{2}))
 }
 
 func TestScaledNoIntermediateOverflow(t *testing.T) {

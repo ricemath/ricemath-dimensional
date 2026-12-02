@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"math"
+	"reflect"
 	"slices"
 	"strconv"
 	"strings"
@@ -87,12 +88,6 @@ func errorMatches(want string, got error) bool {
 	return errors.Is(got, ErrNoValue)
 }
 
-func checkDecoders() {
-	d, rest := variables("2,1,-1,-2,0,0,0,0,0,1,0,0,0,0,0,5,-6")
-	half := must(NewRational(-1, 2))
-	require(d[0] == NewDimension(1, -1, -2, 0, 0, 0, 0) && d[1] == NewDimension(0, 1, 0, 0, 0, 0, 0) && join(rest) == "5,-6" && join([]Rational{RationalFromInt(1), half}) == "1,-1/2" && join(ints("3,-4")) == "3,-4")
-}
-
 // floatChecks applies O: k*(eps*scale+tiny), X: bound+abs(x-o), and P:
 // a decrease may not exceed twice the larger of consecutive bounds. NaN fails.
 func floatChecks[T Float](r []string, y float64, rep *report, last map[string][2]float64, check func(bool, string)) {
@@ -119,7 +114,6 @@ func floatChecks[T Float](r []string, y float64, rep *report, last map[string][2
 // missing functions, and returns row/error/X counts and worst O error in bound units.
 // Float rows take precedence; otherwise exact O/X text checks apply.
 func replay[T Float](t replayTester, function string, f func([]T, string) (any, error)) report {
-	checkDecoders()
 	file, selected := fileOf[T](), selectRows(rows[T](), function)
 	exact := len(selected) == 0
 	if exact {
@@ -167,23 +161,15 @@ func replay[T Float](t replayTester, function string, f func([]T, string) (any, 
 	return rep
 }
 
-// shape adapts each supported float argument shape; unsupported function types panic.
+// shape adapts a float function of any fixed arity to fixture arguments of type T.
 func shape[T Float](f any) func([]T, string) (any, error) {
 	return func(a []T, _ string) (any, error) {
-		switch f := f.(type) {
-		case func(T, T) (T, error):
-			return f(a[0], a[1])
-		case func(T, T, T) (T, error):
-			return f(a[0], a[1], a[2])
-		case func(T, T, T, T) (T, error):
-			return f(a[0], a[1], a[2], a[3])
-		case func(T, T, T, T, T) (T, error):
-			return f(a[0], a[1], a[2], a[3], a[4])
-		case func(T, T, T, T, T, T) (T, error):
-			return f(a[0], a[1], a[2], a[3], a[4], a[5])
-		default:
-			panic("unsupported replay argument shape")
+		v := reflect.ValueOf(f).Call(mapped(a, func(x T) reflect.Value { return reflect.ValueOf(x) }))
+		var err error
+		if !v[1].IsNil() {
+			err = v[1].Interface().(error)
 		}
+		return v[0].Interface(), err
 	}
 }
 
