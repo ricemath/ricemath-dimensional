@@ -18,6 +18,11 @@ macro_rules! properties {
         #[test]
         fn $name() {
             type T = $t;
+            common::replay::<$t, _>("stanton", |a, _| {
+                ricemath_dimensional::heat::stanton(a[0], a[1], a[2], a[3])
+                    .map(common::Out::Value)
+            })
+            .counts();
             let text = include_str!($fixture);
             let mut previous = std::collections::HashMap::new();
             let mut counts = [0; 3];
