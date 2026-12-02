@@ -324,3 +324,94 @@ pub fn dean<T: Float>(rho: T, v: T, d: T, mu: T, dc: T) -> Result<T, Error> {
     let dc = check("dc", dc, Rule::Positive)?;
     sqrt_ratio(&[rho, rho, v, v, d, d, d], &[mu, mu, dc])
 }
+/// The Rossby number `Ro = v / (f l)`.
+/// # Usage
+/// Compare inertia with the Coriolis force. `f` is the Coriolis parameter in rad/s (`f`, not `2 Omega`).
+/// Use coherent units. All inputs must be finite: `v >= 0, f > 0, l > 0`.
+/// # Errors
+/// [`Error::InvalidInput`]: first invalid argument; [`Error::NoValue`]: result overflow.
+/// # Examples
+/// ```
+/// assert!(ricemath_dimensional::forces::rossby(1.0_f64, 1.0, 1.0).is_ok());
+/// ```
+/// # See also
+/// [`ekman`] compares viscous effects with rotation.
+pub fn rossby<T: Float>(v: T, f: T, l: T) -> Result<T, Error> {
+    let v = check("v", v, Rule::NonNegative)?;
+    let f = check("f", f, Rule::Positive)?;
+    let l = check("l", l, Rule::Positive)?;
+    ratio(&[v], &[f, l])
+}
+/// The Ekman number `Ek = nu / (f l^2)`.
+/// # Usage
+/// Compare viscous force with the Coriolis force. `f` is the Coriolis parameter in rad/s (`f`, not `2 Omega`).
+/// Use coherent units. All inputs must be finite: `nu >= 0, f > 0, l > 0`.
+/// # Errors
+/// [`Error::InvalidInput`]: first invalid argument; [`Error::NoValue`]: result overflow.
+/// # Examples
+/// ```
+/// assert!(ricemath_dimensional::forces::ekman(1.0_f64, 1.0, 1.0).is_ok());
+/// ```
+/// # See also
+/// [`rossby`] compares inertia with rotation.
+pub fn ekman<T: Float>(nu: T, f: T, l: T) -> Result<T, Error> {
+    let nu = check("nu", nu, Rule::NonNegative)?;
+    let f = check("f", f, Rule::Positive)?;
+    let l = check("l", l, Rule::Positive)?;
+    ratio(&[nu], &[f, l, l])
+}
+/// The Cauchy number `Ca = rho v^2 / K`.
+/// # Usage
+/// Compare inertia with compressibility. `k_bulk` is the bulk modulus.
+/// Use coherent units. All inputs must be finite: `rho > 0, v >= 0, k_bulk > 0`.
+/// # Errors
+/// [`Error::InvalidInput`]: first invalid argument; [`Error::NoValue`]: result overflow.
+/// # Examples
+/// ```
+/// assert!(ricemath_dimensional::forces::cauchy(1.0_f64, 1.0, 1.0).is_ok());
+/// ```
+/// # See also
+/// [`weber`] compares inertia with surface tension.
+pub fn cauchy<T: Float>(rho: T, v: T, k_bulk: T) -> Result<T, Error> {
+    let rho = check("rho", rho, Rule::Positive)?;
+    let v = check("v", v, Rule::NonNegative)?;
+    let k_bulk = check("k_bulk", k_bulk, Rule::Positive)?;
+    ratio(&[rho, v, v], &[k_bulk])
+}
+/// The Stokes number `Stk = tau v / l`.
+/// # Usage
+/// Compare particle relaxation time with a flow time. `tau` is the particle relaxation time.
+/// Use coherent units. All inputs must be finite: `tau >= 0, v >= 0, l > 0`.
+/// # Errors
+/// [`Error::InvalidInput`]: first invalid argument; [`Error::NoValue`]: result overflow.
+/// # Examples
+/// ```
+/// assert!(ricemath_dimensional::forces::stokes_number(1.0_f64, 1.0, 1.0).is_ok());
+/// ```
+/// # See also
+/// [`rossby`] compares inertia with rotation.
+pub fn stokes_number<T: Float>(tau: T, v: T, l: T) -> Result<T, Error> {
+    let tau = check("tau", tau, Rule::NonNegative)?;
+    let v = check("v", v, Rule::NonNegative)?;
+    let l = check("l", l, Rule::Positive)?;
+    ratio(&[tau, v], &[l])
+}
+/// The Hartmann number `Ha = b l sqrt(sigma_e / mu)`.
+/// # Usage
+/// Compare electromagnetic force with viscous force. `b` is the magnetic flux density.
+/// Use coherent units. All inputs must be finite: `b >= 0, l > 0, sigma_e >= 0, mu > 0`.
+/// # Errors
+/// [`Error::InvalidInput`]: first invalid argument; [`Error::NoValue`]: result overflow.
+/// # Examples
+/// ```
+/// assert!(ricemath_dimensional::forces::hartmann(1.0_f64, 1.0, 1.0, 1.0).is_ok());
+/// ```
+/// # See also
+/// [`ohnesorge`] compares related effects.
+pub fn hartmann<T: Float>(b: T, l: T, sigma_e: T, mu: T) -> Result<T, Error> {
+    let b = check("b", b, Rule::NonNegative)?;
+    let l = check("l", l, Rule::Positive)?;
+    let sigma_e = check("sigma_e", sigma_e, Rule::NonNegative)?;
+    let mu = check("mu", mu, Rule::Positive)?;
+    sqrt_ratio(&[b, b, l, l, sigma_e], &[mu])
+}
