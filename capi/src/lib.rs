@@ -9,6 +9,7 @@
 //! Each named number has a `double` function and a `float` function (suffix `_f32`).
 #![cfg_attr(not(feature = "std"), no_std)]
 
+use core::ffi::c_char;
 use ricemath_dimensional::{Error, Float, convection, flow, forces, heat, mass};
 
 // The core functions return errors and do not panic. A static library is the last Rust artifact of
@@ -64,29 +65,150 @@ pub fn error_code(e: &Error, inputs: &[&str]) -> i32 {
 enum Fail {
     /// An error of the core.
     Core(Error),
-    /// A kind at the C parameter with this name.
-    At(i32, &'static str),
+    /// A kind at the C parameter with this name, and the reason.
+    At(i32, &'static str, &'static str),
 }
 
-/// The code of `fail`; `names` are the C parameter names in order.
-fn fail_code(fail: &Fail, names: &[&str]) -> i32 {
-    match fail {
-        Fail::Core(e) => error_code(e, names),
-        Fail::At(kind, name) => at(*kind, names.iter().position(|n| n == name)),
+/// The reason of a panic.
+const PANIC_REASON: &str = "the library had an internal error";
+
+/// A flag of `set`: `expected` holds a number.
+pub const RM_DIMENSIONAL_DETAIL_EXPECTED: u32 = 1;
+/// A flag of `set`: `found` holds a number.
+pub const RM_DIMENSIONAL_DETAIL_FOUND: u32 = 2;
+/// A flag of `set`: `index` holds a number.
+pub const RM_DIMENSIONAL_DETAIL_INDEX: u32 = 4;
+/// A flag of `set`: `expected_value` holds a number.
+pub const RM_DIMENSIONAL_DETAIL_EXPECTED_VALUE: u32 = 8;
+/// A flag of `set`: `found_value` holds a number.
+pub const RM_DIMENSIONAL_DETAIL_FOUND_VALUE: u32 = 16;
+
+/// The error details that the caller owns. The library writes it once per call and keeps no copy.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmDimensionalErrorDetail {
+    /// The code that the function returns.
+    pub code: i32,
+    /// The flags of the numbers that hold a value; a number without its flag is 0.
+    pub set: u32,
+    /// An expected count or size (flag `RM_DIMENSIONAL_DETAIL_EXPECTED`).
+    pub expected: u64,
+    /// A found count or size (flag `RM_DIMENSIONAL_DETAIL_FOUND`).
+    pub found: u64,
+    /// An index (flag `RM_DIMENSIONAL_DETAIL_INDEX`).
+    pub index: u64,
+    /// An expected value (flag `RM_DIMENSIONAL_DETAIL_EXPECTED_VALUE`).
+    pub expected_value: f64,
+    /// A found value (flag `RM_DIMENSIONAL_DETAIL_FOUND_VALUE`).
+    pub found_value: f64,
+    /// The core name of the argument, UTF-8, 0 at the end; empty if none.
+    pub field: [c_char; 32],
+    /// The reason, UTF-8, 0 at the end.
+    pub reason: [c_char; 128],
+}
+
+impl RmDimensionalErrorDetail {
+    /// All bytes 0: the detail of a success.
+    const ZERO: Self = Self {
+        code: 0,
+        set: 0,
+        expected: 0,
+        found: 0,
+        index: 0,
+        expected_value: 0.0,
+        found_value: 0.0,
+        field: [0; 32],
+        reason: [0; 128],
+    };
+}
+
+/// A small error record; the 208-byte detail is too large for a `Result` error.
+#[derive(Clone, Copy, Debug)]
+pub struct Fault {
+    code: i32,
+    field: &'static str,
+    reason: &'static str,
+}
+
+/// Copies `text` to `dst`, cut at a character boundary to leave one 0 byte at the end.
+fn copy_text(dst: &mut [c_char], text: &str) {
+    let mut n = text.len().min(dst.len().saturating_sub(1));
+    while !text.is_char_boundary(n) {
+        n = n.saturating_sub(1);
+    }
+    let bytes = text.as_bytes().get(..n).unwrap_or_default();
+    for (d, b) in dst.iter_mut().zip(bytes) {
+        *d = c_char::from_ne_bytes([*b]);
     }
 }
 
-/// Runs the body of a C function and gives its code. With `std`, a panic does not leave it.
-fn run(names: &[&str], body: impl FnOnce() -> Result<(), Fail>) -> i32 {
+impl Fault {
+    /// The detail struct of this fault: all zero, then the two texts.
+    #[must_use]
+    pub fn detail(&self) -> RmDimensionalErrorDetail {
+        let mut d = RmDimensionalErrorDetail::ZERO;
+        d.code = self.code;
+        copy_text(&mut d.field, self.field);
+        copy_text(&mut d.reason, self.reason);
+        d
+    }
+}
+
+/// The fault of the core error `e`; `inputs` are the C parameter names in order.
+#[must_use]
+pub fn fault_of(e: &Error, inputs: &[&str]) -> Fault {
+    let (field, reason) = match e {
+        Error::InvalidInput { name, reason } => (*name, *reason),
+        Error::NoValue { reason } => ("", *reason),
+        _ => ("", ""),
+    };
+    Fault {
+        code: error_code(e, inputs),
+        field,
+        reason,
+    }
+}
+
+/// The fault of `fail`; `names` are the C parameter names in order.
+fn fail_fault(fail: &Fail, names: &[&str]) -> Fault {
+    match fail {
+        Fail::Core(e) => fault_of(e, names),
+        Fail::At(kind, name, reason) => Fault {
+            code: at(*kind, names.iter().position(|n| n == name)),
+            field: name,
+            reason,
+        },
+    }
+}
+
+/// Runs the body of a C function and gives its result. With `std`, a panic does not leave it.
+fn run(names: &[&str], body: impl FnOnce() -> Result<(), Fail>) -> Result<(), Fault> {
     #[cfg(feature = "std")]
     let result = std::panic::catch_unwind(core::panic::AssertUnwindSafe(body));
     #[cfg(not(feature = "std"))]
     let result = Ok::<_, core::convert::Infallible>(body());
     match result {
-        Ok(Ok(())) => RM_DIMENSIONAL_OK,
-        Ok(Err(fail)) => fail_code(&fail, names),
-        Err(_) => RM_DIMENSIONAL_PANIC,
+        Ok(Ok(())) => Ok(()),
+        Ok(Err(fail)) => Err(fail_fault(&fail, names)),
+        Err(_) => Err(Fault {
+            code: RM_DIMENSIONAL_PANIC,
+            field: "",
+            reason: PANIC_REASON,
+        }),
     }
+}
+
+/// Writes the detail (if `detail` is not null) once and gives the code. Never reads `detail`.
+fn finish(result: Result<(), Fault>, detail: *mut RmDimensionalErrorDetail) -> i32 {
+    let (code, value) = match result {
+        Ok(()) => (RM_DIMENSIONAL_OK, RmDimensionalErrorDetail::ZERO),
+        Err(fault) => (fault.code, fault.detail()),
+    };
+    if !detail.is_null() {
+        // SAFETY: the caller of the export gives a null or an aligned pointer valid for a write.
+        unsafe { detail.write(value) };
+    }
+    code
 }
 
 /// Writes `value` to `out`.
@@ -127,18 +249,19 @@ macro_rules! export_one {
         /// # Safety
         ///
         /// Each pointer argument is null, or is aligned and valid for the access that the
-        /// function makes.
+        /// function makes. `detail` is null, or is aligned and valid for a write of one struct,
+        /// and overlaps no other argument (not checked). Use one struct for each call in progress.
         #[unsafe(no_mangle)]
-        pub unsafe extern "C" fn $name($($arg: ty!($kind, $t)),+) -> i32 {
+        pub unsafe extern "C" fn $name($($arg: ty!($kind, $t),)+ detail: *mut RmDimensionalErrorDetail) -> i32 {
             let names: &[&str] = &[$(stringify!($arg)),+];
             $(
                 if is_null!($kind, $arg) {
-                    let fail = Fail::At(RM_DIMENSIONAL_NULL_POINTER, stringify!($arg));
-                    return fail_code(&fail, names);
+                    let fail = Fail::At(RM_DIMENSIONAL_NULL_POINTER, stringify!($arg), "the pointer is null");
+                    return finish(Err(fail_fault(&fail, names)), detail);
                 }
             )+
             // SAFETY: no pointer is null, and the caller keeps the rules of `# Safety`.
-            run(names, || unsafe { $adapter($($arg),+) })
+            finish(run(names, || unsafe { $adapter($($arg),+) }), detail)
         }
     };
 }
@@ -213,6 +336,32 @@ export!("The Rayleigh number `g beta dt l^3 / (nu alpha)`.", rm_dimensional_rayl
 export!("The Richardson number `g beta dt l / v^2`.", rm_dimensional_richardson, rm_dimensional_richardson_f32, richardson, (g: value, beta: value, dt: value, l: value, v: value, out: out));
 export!("The Eckert number `v^2 / (cp dt)`.", rm_dimensional_eckert, rm_dimensional_eckert_f32, eckert, (v: value, cp: value, dt: value, out: out));
 
+/// The kind of a code.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_dimensional_error_kind(code: i32) -> i32 {
+    code & 255
+}
+/// The name of the kind of a code, as a C text that lives for the whole program.
+#[rustfmt::skip]
+#[unsafe(no_mangle)] pub extern "C" fn rm_dimensional_error_kind_name(code: i32) -> *const c_char { match code & 255 { 0 => c"ok", 1 => c"invalid_input", 2 => c"no_value", 3 => c"null_pointer", 4 => c"panic", 5 => c"unknown_error", _ => c"unknown" }.as_ptr() }
+/// The version of the library, as a C text that lives for the whole program.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_dimensional_version() -> *const c_char {
+    VERSION_C.as_ptr().cast()
+}
+
+/// `VERSION` with a 0 byte.
+static VERSION_C: [u8; ricemath_dimensional::VERSION.len() + 1] = const {
+    let text = ricemath_dimensional::VERSION.as_bytes();
+    let mut out = [0u8; ricemath_dimensional::VERSION.len() + 1];
+    let mut i = 0;
+    while i < text.len() {
+        out[i] = text[i];
+        i += 1;
+    }
+    out
+};
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -237,9 +386,9 @@ mod tests {
         ($c64:ident, $c32:ident, $core:path, ($($i:literal),+), $general:expr, $exact:expr, $value:expr) => {
             Row {
                 // SAFETY: the tests give a null pointer or a pointer to a live local.
-                c64: |a, out| unsafe { $c64($(a[$i],)+ out) },
+                c64: |a, out| unsafe { $c64($(a[$i],)+ out, core::ptr::null_mut()) },
                 // SAFETY: as above.
-                c32: |a, out| unsafe { $c32($(a[$i],)+ out) },
+                c32: |a, out| unsafe { $c32($(a[$i],)+ out, core::ptr::null_mut()) },
                 core64: |a| $core($(a[$i]),+),
                 core32: |a| $core($(a[$i]),+),
                 general: &$general,
@@ -356,13 +505,276 @@ mod tests {
         assert_eq!(error_code(&invalid("divisor"), &["a"]), 1);
         assert_eq!(error_code(&invalid("other"), &["a"]), 1);
         assert_eq!(error_code(&Error::NoValue { reason: "r" }, &["a"]), 2);
-        assert_eq!(fail_code(&Fail::At(3, "b"), &["a", "b"]), 515);
-        assert_eq!(fail_code(&Fail::At(3, "c"), &["a", "b"]), 3);
+        assert_eq!(fail_fault(&Fail::At(3, "b", "r"), &["a", "b"]).code, 515);
+        assert_eq!(fail_fault(&Fail::At(3, "c", "r"), &["a", "b"]).code, 3);
     }
 
     #[cfg(feature = "std")]
     #[test]
     fn a_panic_gives_its_kind() {
-        assert_eq!(run(&[], || panic!("test panic")), RM_DIMENSIONAL_PANIC);
+        assert_eq!(
+            finish(run(&[], || panic!("test panic")), core::ptr::null_mut()),
+            RM_DIMENSIONAL_PANIC
+        );
+        let mut d = dirty();
+        assert_eq!(finish(run(&[], || panic!("test panic")), &raw mut d), 4);
+        assert_eq!(text(&d.field), "");
+        assert_eq!(text(&d.reason), PANIC_REASON);
+    }
+
+    fn dirty() -> RmDimensionalErrorDetail {
+        RmDimensionalErrorDetail {
+            code: -1,
+            set: 31,
+            expected: 9,
+            found: 9,
+            index: 9,
+            expected_value: 9.0,
+            found_value: 9.0,
+            field: [0x7f; 32],
+            reason: [0x7f; 128],
+        }
+    }
+
+    /// The text before the first 0; asserts that every later byte is 0 and the text is UTF-8.
+    fn text(a: &[c_char]) -> String {
+        let n = a.iter().position(|c| *c == 0).unwrap();
+        assert!(a[n..].iter().all(|c| *c == 0));
+        let bytes: Vec<u8> = a[..n].iter().map(|c| c.to_ne_bytes()[0]).collect();
+        String::from_utf8(bytes).unwrap()
+    }
+
+    #[test]
+    fn layout_of_the_detail() {
+        use core::mem::{offset_of, size_of};
+        type D = RmDimensionalErrorDetail;
+        assert_eq!(size_of::<D>(), 208);
+        let offsets = [
+            offset_of!(D, code),
+            offset_of!(D, set),
+            offset_of!(D, expected),
+            offset_of!(D, found),
+            offset_of!(D, index),
+            offset_of!(D, expected_value),
+            offset_of!(D, found_value),
+            offset_of!(D, field),
+            offset_of!(D, reason),
+        ];
+        assert_eq!(offsets, [0, 4, 8, 16, 24, 32, 40, 48, 80]);
+    }
+
+    #[test]
+    fn details_of_error_calls() {
+        let null = core::ptr::null_mut();
+        let mut out = f64::from(UNSET);
+        let mut out32 = UNSET;
+        let mut d = dirty();
+        // SAFETY: the pointers are null or point to live locals.
+        let code = unsafe { rm_dimensional_reynolds(1.0, 1.0, 1.0, 0.0, &raw mut out, &raw mut d) };
+        assert_eq!((code, d.code, d.set), (1025, 1025, 0));
+        assert_eq!(text(&d.field), "mu");
+        assert_eq!(text(&d.reason), "must be finite and greater than 0");
+        assert_eq!((d.expected, d.found, d.index), (0, 0, 0));
+        assert_eq!(
+            (d.expected_value.to_bits(), d.found_value.to_bits()),
+            (0, 0)
+        );
+        // SAFETY: as above.
+        assert_eq!(
+            unsafe { rm_dimensional_reynolds(1.0, 1.0, 1.0, 0.0, &raw mut out, null) },
+            1025
+        );
+
+        let mut d = dirty();
+        // SAFETY: as above.
+        let code = unsafe { rm_dimensional_eckert_f32(1.0, 1.0, 0.0, &raw mut out32, &raw mut d) };
+        assert_eq!(code, 769);
+        assert_eq!(
+            (text(&d.field).as_str(), text(&d.reason).as_str()),
+            ("dt", "must not be 0")
+        );
+        // SAFETY: as above.
+        assert_eq!(
+            unsafe { rm_dimensional_eckert(1.0, 1.0, 0.0, &raw mut out, &raw mut d) },
+            769
+        );
+
+        let mut d = dirty();
+        // SAFETY: as above.
+        let code = unsafe {
+            rm_dimensional_reynolds(f64::MAX, f64::MAX, 1.0, 1.0, &raw mut out, &raw mut d)
+        };
+        assert_eq!((code, d.code), (2, 2));
+        assert_eq!(text(&d.field), "");
+        assert_eq!(
+            text(&d.reason),
+            "the result is not a finite value of the type"
+        );
+        // SAFETY: as above.
+        assert_eq!(
+            unsafe { rm_dimensional_reynolds(f64::MAX, f64::MAX, 1.0, 1.0, &raw mut out, null) },
+            2
+        );
+
+        for mu in [1.0, 0.0] {
+            let mut d = dirty();
+            // SAFETY: a null `out` is the case under test.
+            let code = unsafe { rm_dimensional_reynolds(1.0, 1.0, 1.0, mu, null, &raw mut d) };
+            assert_eq!((code, d.code), (1283, 1283));
+            assert_eq!(text(&d.field), "out");
+            assert_eq!(text(&d.reason), "the pointer is null");
+            // SAFETY: as above.
+            assert_eq!(
+                unsafe { rm_dimensional_reynolds(1.0, 1.0, 1.0, mu, null, null) },
+                1283
+            );
+        }
+        assert_eq!(out.to_bits(), f64::from(UNSET).to_bits());
+        assert_eq!(out32.to_bits(), UNSET.to_bits());
+    }
+
+    #[test]
+    fn success_clears_the_detail() {
+        let mut out = 0.0_f64;
+        let mut d = dirty();
+        // SAFETY: the pointers point to live locals.
+        assert_eq!(
+            unsafe { rm_dimensional_reynolds(1.0, 1.0, 1.0, 1.0, &raw mut out, &raw mut d) },
+            0
+        );
+        assert_eq!(d, RmDimensionalErrorDetail::ZERO);
+        let mut out32 = 0.0_f32;
+        let mut d = dirty();
+        // SAFETY: as above.
+        assert_eq!(
+            unsafe { rm_dimensional_eckert_f32(1.0, 1.0, 1.0, &raw mut out32, &raw mut d) },
+            0
+        );
+        assert_eq!(d, RmDimensionalErrorDetail::ZERO);
+    }
+
+    #[test]
+    fn fault_of_errors() {
+        let e = Error::InvalidInput {
+            name: "divisor",
+            reason: "must not be 0",
+        };
+        let d = fault_of(&e, &["num", "den", "out"]).detail();
+        assert_eq!((d.code, d.set), (513, 0));
+        assert_eq!(text(&d.field), "divisor");
+        assert_eq!(text(&d.reason), "must not be 0");
+        let reason = "an exact result does not fit in its integer type";
+        let d = fault_of(&Error::NoValue { reason }, &["a"]).detail();
+        assert_eq!((d.code, d.set), (2, 0));
+        assert_eq!(text(&d.field), "");
+        assert_eq!(text(&d.reason), reason);
+    }
+
+    #[test]
+    fn text_copy_cuts_at_a_character() {
+        let long = "a".repeat(40);
+        let two = format!("{}é{}", "a".repeat(30), "b");
+        for (input, want) in [
+            ("a".repeat(31), 31),
+            ("a".repeat(32), 31),
+            (long, 31),
+            (two, 30),
+        ] {
+            let mut field = [0x7f as c_char; 32];
+            copy_text(&mut field, &input);
+            assert_eq!(text(&field).len(), want);
+            assert_eq!(field[31], 0);
+        }
+    }
+
+    #[test]
+    fn threads_keep_their_own_details() {
+        std::thread::scope(|s| {
+            let jobs: Vec<_> = (0..4)
+                .map(|i| {
+                    s.spawn(move || {
+                        let mut d = dirty();
+                        let mut out = 0.0_f64;
+                        let null = core::ptr::null_mut();
+                        for _ in 0..200 {
+                            // SAFETY: the pointers are null or point to live locals.
+                            let code = unsafe {
+                                match i {
+                                    0 => rm_dimensional_reynolds(
+                                        1.0,
+                                        1.0,
+                                        1.0,
+                                        0.0,
+                                        &raw mut out,
+                                        &raw mut d,
+                                    ),
+                                    1 => rm_dimensional_eckert(
+                                        1.0,
+                                        1.0,
+                                        0.0,
+                                        &raw mut out,
+                                        &raw mut d,
+                                    ),
+                                    2 => rm_dimensional_reynolds(
+                                        1.0, 1.0, 1.0, 1.0, null, &raw mut d,
+                                    ),
+                                    _ => rm_dimensional_reynolds(
+                                        f64::MAX,
+                                        f64::MAX,
+                                        1.0,
+                                        1.0,
+                                        &raw mut out,
+                                        &raw mut d,
+                                    ),
+                                }
+                            };
+                            assert_eq!(code, d.code);
+                        }
+                        (d.code, text(&d.field))
+                    })
+                })
+                .collect();
+            let got: Vec<_> = jobs.into_iter().map(|j| j.join().unwrap()).collect();
+            let want = [(1025, "mu"), (769, "dt"), (1283, "out"), (2, "")];
+            for (g, w) in got.iter().zip(want) {
+                assert_eq!((g.0, g.1.as_str()), w);
+            }
+        });
+    }
+
+    #[test]
+    fn fixed_functions() {
+        let name = |code| {
+            // SAFETY: the function gives a pointer to a static C text.
+            unsafe { core::ffi::CStr::from_ptr(rm_dimensional_error_kind_name(code)) }
+                .to_str()
+                .unwrap()
+                .to_owned()
+        };
+        assert_eq!(
+            [
+                rm_dimensional_error_kind(0),
+                rm_dimensional_error_kind(2),
+                rm_dimensional_error_kind(769)
+            ],
+            [0, 2, 1]
+        );
+        let names: Vec<_> = (0..6).map(name).collect();
+        assert_eq!(
+            names,
+            [
+                "ok",
+                "invalid_input",
+                "no_value",
+                "null_pointer",
+                "panic",
+                "unknown_error"
+            ]
+        );
+        assert_eq!(name(769), "invalid_input");
+        assert_eq!(name(99), "unknown");
+        // SAFETY: the function gives a pointer to a static C text.
+        let v = unsafe { core::ffi::CStr::from_ptr(rm_dimensional_version()) };
+        assert_eq!(v.to_str().unwrap(), ricemath_dimensional::VERSION);
     }
 }
