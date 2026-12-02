@@ -155,8 +155,12 @@ func TestConcurrentCalls(t *testing.T) {
 				if !errors.As(err, &bad) || bad.Name != "l" {
 					t.Errorf("caller %d: %v", i, err)
 				}
-				_, err = MachF32(-1, 2)
-				if !errors.As(err, &bad) || bad.Name != "v" {
+				a, c, name := float32(-i-1), float32(2), "v"
+				if i%2 == 1 {
+					a, c, name = float32(i+1), 0, "c"
+				}
+				_, err = MachF32(a, c)
+				if !errors.As(err, &bad) || bad.Name != name {
 					t.Errorf("caller %d f32: %v", i, err)
 				}
 			}
@@ -272,7 +276,7 @@ func TestExactAgreement(t *testing.T) {
 		a, b := make([]reflect.Value, len(tc.args)), make([]reflect.Value, len(tc.args))
 		for i, v := range tc.args {
 			a[i] = reflect.ValueOf(v)
-			b[i] = reflect.ValueOf(clone(v))
+			b[i] = clone(reflect.ValueOf(v))
 		}
 		c, g := reflect.ValueOf(tc.c).Call(a), reflect.ValueOf(tc.g).Call(b)
 		for i := range c {
@@ -299,25 +303,16 @@ func TestExactAgreement(t *testing.T) {
 	}
 }
 
-func clone(v any) any {
-	switch a := v.(type) {
-	case []byte:
-		return append(a[:0:0], a...)
-	case []int:
-		return append(a[:0:0], a...)
-	case [][]int64:
-		out := make([][]int64, len(a))
-		for i, r := range a {
-			out[i] = append(r[:0:0], r...)
-		}
-		return out
-	case [][]Rational:
-		out := make([][]Rational, len(a))
-		for i, r := range a {
-			out[i] = append(r[:0:0], r...)
-		}
-		return out
-	default:
+func clone(v reflect.Value) reflect.Value {
+	if v.Kind() != reflect.Slice {
 		return v
 	}
+	if v.IsNil() {
+		return reflect.Zero(v.Type())
+	}
+	out := reflect.MakeSlice(v.Type(), v.Len(), v.Len())
+	for i := range v.Len() {
+		out.Index(i).Set(clone(v.Index(i)))
+	}
+	return out
 }
