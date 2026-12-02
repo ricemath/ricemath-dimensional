@@ -1136,7 +1136,12 @@ mod tests {
     fn null_pointers() {
         let [d, _, a, _] = sets().map(|s| cv(&s));
         let (mut n, mut o, mut g) = (7, Dv { exponents: [9; 7] }, [[rat(MARK, 1); 16]]);
-        let (nu, nm, dp, ap) = (core::ptr::null(), NU, d.as_ptr(), a.as_ptr());
+        let (nu, nm, dp, ap) = (
+            core::ptr::null(),
+            core::ptr::null_mut(),
+            d.as_ptr(),
+            a.as_ptr(),
+        );
         let (np, gp, rp) = (core::ptr::null::<usize>(), g.as_mut_ptr(), [0, 2].as_ptr());
         let codes = [
             c!(f_prod(dp, 5, nu, 0, &raw mut o, ND)),
