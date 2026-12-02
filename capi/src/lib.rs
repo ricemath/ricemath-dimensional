@@ -354,8 +354,13 @@ pub extern "C" fn rm_dimensional_version() -> *const c_char {
 static VERSION_C: [u8; ricemath_dimensional::VERSION.len() + 1] = const {
     let text = ricemath_dimensional::VERSION.as_bytes();
     let mut out = [0u8; ricemath_dimensional::VERSION.len() + 1];
-    let (head, _) = out.split_at_mut(text.len());
-    head.copy_from_slice(text);
+    let mut src = text;
+    let mut dst: &mut [u8] = &mut out;
+    while let (Some((s, s_rest)), Some((d, d_rest))) = (src.split_first(), dst.split_first_mut()) {
+        *d = *s;
+        src = s_rest;
+        dst = d_rest;
+    }
     out
 };
 
@@ -694,7 +699,7 @@ mod tests {
     fn threads_keep_their_own_details() {
         std::thread::scope(|s| {
             let jobs: Vec<_> = (0..4)
-                .map(|i| s.spawn(move || (0..200).map(|_| failed(i)).last().unwrap()))
+                .map(|i| s.spawn(move || (0..200).map(|_| failed(i)).next_back().unwrap()))
                 .collect();
             let got: Vec<_> = jobs.into_iter().map(|j| j.join().unwrap()).collect();
             let want = [(1025, "mu"), (769, "dt"), (1283, "out"), (2, "")];
