@@ -949,7 +949,11 @@ mod tests {
         assert_eq!(v.to_str().unwrap(), ricemath_dimensional::VERSION);
     }
 
-    use super::rm_dimensional_pi_groups as f_pi;
+    use super::{
+        rm_dimensional_default_repeating as f_rep, rm_dimensional_echelon_form as f_ech,
+        rm_dimensional_nullspace_basis as f_null, rm_dimensional_pi_groups as f_pi,
+        rm_dimensional_product_dimension as f_prod, rm_dimensional_rank as f_rank,
+    };
     use ricemath_dimensional::Dimension as Dim;
 
     type Dv = RmDimensionalDimension;
@@ -997,27 +1001,23 @@ mod tests {
 
     fn c_ech(v: &[Dv], o: &mut RmDimensionalEchelon) -> i32 {
         // SAFETY: the tests give pointers to live locals and exact lengths.
-        unsafe { rm_dimensional_echelon_form(v.as_ptr(), v.len(), o, ND) }
+        unsafe { f_ech(v.as_ptr(), v.len(), o, ND) }
     }
     fn c_rank(v: &[Dv], o: &mut usize, d: *mut D) -> i32 {
         // SAFETY: the tests give pointers to live locals and exact lengths.
-        unsafe { rm_dimensional_rank(v.as_ptr(), v.len(), o, d) }
+        unsafe { f_rank(v.as_ptr(), v.len(), o, d) }
     }
     fn c_prod(v: &[Dv], e: &[i64], o: &mut Dv) -> i32 {
         // SAFETY: the tests give pointers to live locals and exact lengths.
-        unsafe { rm_dimensional_product_dimension(v.as_ptr(), v.len(), e.as_ptr(), e.len(), o, ND) }
+        unsafe { f_prod(v.as_ptr(), v.len(), e.as_ptr(), e.len(), o, ND) }
     }
     fn c_null(v: &[Dv], o: &mut [IRow], n: &mut usize) -> i32 {
         // SAFETY: the tests give pointers to live locals and exact lengths.
-        unsafe {
-            rm_dimensional_nullspace_basis(v.as_ptr(), v.len(), o.as_mut_ptr(), o.len(), n, ND)
-        }
+        unsafe { f_null(v.as_ptr(), v.len(), o.as_mut_ptr(), o.len(), n, ND) }
     }
     fn c_rep(v: &[Dv], o: &mut [usize], n: &mut usize) -> i32 {
         // SAFETY: the tests give pointers to live locals and exact lengths.
-        unsafe {
-            rm_dimensional_default_repeating(v.as_ptr(), v.len(), o.as_mut_ptr(), o.len(), n, ND)
-        }
+        unsafe { f_rep(v.as_ptr(), v.len(), o.as_mut_ptr(), o.len(), n, ND) }
     }
     fn c_pi(v: &[Dv], r: &[usize], o: &mut [RRow], n: &mut usize, d: *mut D) -> i32 {
         let (vp, rp, op) = (v.as_ptr(), r.as_ptr(), o.as_mut_ptr());
@@ -1086,32 +1086,11 @@ mod tests {
         let (mut e, mut u, mut o) = (ech(0), 0, Dv { exponents: [0; 7] });
         let (mut ir, mut rr, mut ix) = ([[0; 16]; 16], [[rat(0, 1); 16]; 16], [0; 7]);
         [
-            c!(rm_dimensional_echelon_form(v, n, &raw mut e, ND)),
-            c!(rm_dimensional_rank(v, n, &raw mut u, ND)),
-            c!(rm_dimensional_product_dimension(
-                v,
-                n,
-                [0; 17].as_ptr(),
-                1,
-                &raw mut o,
-                ND
-            )),
-            c!(rm_dimensional_nullspace_basis(
-                v,
-                n,
-                ir.as_mut_ptr(),
-                16,
-                &raw mut u,
-                ND
-            )),
-            c!(rm_dimensional_default_repeating(
-                v,
-                n,
-                ix.as_mut_ptr(),
-                7,
-                &raw mut u,
-                ND
-            )),
+            c!(f_ech(v, n, &raw mut e, ND)),
+            c!(f_rank(v, n, &raw mut u, ND)),
+            c!(f_prod(v, n, [0; 17].as_ptr(), 1, &raw mut o, ND)),
+            c!(f_null(v, n, ir.as_mut_ptr(), 16, &raw mut u, ND)),
+            c!(f_rep(v, n, ix.as_mut_ptr(), 7, &raw mut u, ND)),
             c!(f_pi(
                 v,
                 n,
@@ -1170,11 +1149,9 @@ mod tests {
         );
         let (np, gp, rp) = (core::ptr::null::<usize>(), g.as_mut_ptr(), [0, 2].as_ptr());
         let codes = [
-            c!(rm_dimensional_product_dimension(
-                dp, 5, nu, 0, &raw mut o, ND
-            )),
-            c!(rm_dimensional_nullspace_basis(dp, 5, nm, 1, &raw mut n, ND)),
-            c!(rm_dimensional_nullspace_basis(dp, 5, nm, 0, &raw mut n, ND)),
+            c!(f_prod(dp, 5, nu, 0, &raw mut o, ND)),
+            c!(f_null(dp, 5, nm, 1, &raw mut n, ND)),
+            c!(f_null(dp, 5, nm, 0, &raw mut n, ND)),
             c!(f_pi(ap, 3, np, 0, gp, 1, &raw mut n, ND)),
             c!(f_pi(ap, 3, rp, 2, gp, 1, NU, ND)),
         ];
@@ -1193,7 +1170,7 @@ mod tests {
         check(&d, 1281, "out", "must hold n - rank groups");
         let mut d = dirty();
         // SAFETY: a null `vars` is refused before any read.
-        let code = unsafe { rm_dimensional_rank(core::ptr::null(), 1, &raw mut n, &raw mut d) };
+        let code = unsafe { f_rank(core::ptr::null(), 1, &raw mut n, &raw mut d) };
         assert_eq!(code, 259);
         check(&d, 259, "vars", "the pointer is null");
     }
