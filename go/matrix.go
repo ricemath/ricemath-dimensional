@@ -47,10 +47,7 @@ func NewEchelon(vars []Dimension) (Echelon, error) {
 			out.rows[i][j].SetInt64(int64(e))
 		}
 	}
-	for column := range vars {
-		if out.rank == 7 {
-			break
-		}
+	for column := 0; column < len(vars) && out.rank < 7; column++ {
 		out.eliminate(column)
 	}
 	return out, nil

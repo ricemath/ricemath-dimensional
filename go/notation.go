@@ -13,15 +13,12 @@ var baseSymbols = [...]string{"M", "L", "T", "I", "Θ", "N", "J"}
 // order, omitting zero powers and ^1; dimensionless is "1". The text describes
 // units. ErrInvalidInput (buf) means insufficient bytes. Every int32 is valid.
 func FormatDimension(d Dimension, buf []uint8) (string, error) {
-	written := 0
+	parts := []string{}
 	for i, exponent := range d.Exponents {
 		if exponent == 0 {
 			continue
 		}
-		parts := []string{baseSymbols[i]}
-		if written != 0 {
-			parts = append([]string{" "}, parts...)
-		}
+		parts = append(parts, " ", baseSymbols[i])
 		if exponent != 1 {
 			parts = append(parts, "^")
 			value := int64(exponent)
@@ -31,14 +28,14 @@ func FormatDimension(d Dimension, buf []uint8) (string, error) {
 			}
 			parts = append(parts, strconv.FormatInt(value, 10))
 		}
-		for _, part := range parts {
-			if err := appendNotation(buf, &written, part); err != nil {
-				return "", err
-			}
-		}
 	}
-	if written == 0 {
-		if err := appendNotation(buf, &written, "1"); err != nil {
+	parts = append(parts, "1")
+	if len(parts) > 1 {
+		parts = parts[1 : len(parts)-1]
+	}
+	written := 0
+	for _, part := range parts {
+		if err := appendNotation(buf, &written, part); err != nil {
 			return "", err
 		}
 	}
@@ -63,11 +60,8 @@ func ParseDimension(text string) (Dimension, error) {
 	if len(tokens) == 0 {
 		return Dimension{}, invalidText()
 	}
-	if tokens[0] == "1" {
-		if len(tokens) == 1 {
-			return Dimension{}, nil
-		}
-		return Dimension{}, invalidText()
+	if len(tokens) == 1 && tokens[0] == "1" {
+		return Dimension{}, nil
 	}
 	var out Dimension
 	for _, token := range tokens {
