@@ -49,7 +49,7 @@
 
 use crate::error::{Error, Rule, check};
 use crate::float::Float;
-use crate::scaled::ratio;
+use crate::scaled::{ratio, sqrt_ratio};
 
 /// The Strouhal number `Sr = f l / v`.
 ///
@@ -225,4 +225,102 @@ pub fn bond<T: Float>(drho: T, g: T, l: T, sigma: T) -> Result<T, Error> {
     let l = check("l", l, Rule::Positive)?;
     let sigma = check("sigma", sigma, Rule::Positive)?;
     ratio(&[drho, g, l, l], &[sigma])
+}
+
+/// The Archimedes number `Ar = rho drho g l^3 / mu^2`.
+/// # Usage
+/// Compare buoyancy with viscous forces. `rho` and `drho` are density and signed density difference.
+/// Use coherent units. All inputs must be finite: `rho > 0, drho any sign, g > 0, l > 0, mu > 0`.
+/// # Errors
+/// [`Error::InvalidInput`]: first invalid argument; [`Error::NoValue`]: result overflow.
+/// # Examples
+/// ```
+/// assert!(ricemath_dimensional::forces::archimedes(1.0_f64, 1.0, 1.0, 1.0, 1.0).is_ok());
+/// ```
+/// # See also
+/// [`galilei`] compares related effects.
+pub fn archimedes<T: Float>(rho: T, drho: T, g: T, l: T, mu: T) -> Result<T, Error> {
+    let rho = check("rho", rho, Rule::Positive)?;
+    let drho = check("drho", drho, Rule::Finite)?;
+    let g = check("g", g, Rule::Positive)?;
+    let l = check("l", l, Rule::Positive)?;
+    let mu = check("mu", mu, Rule::Positive)?;
+    ratio(&[rho, drho, g, l, l, l], &[mu, mu])
+}
+/// The Galilei number `Ga = g l^3 / nu^2`.
+/// # Usage
+/// Compare gravity with viscosity. `nu` is kinematic viscosity; this definition is not square-rooted.
+/// Use coherent units. All inputs must be finite: `g > 0, l > 0, nu > 0`.
+/// # Errors
+/// [`Error::InvalidInput`]: first invalid argument; [`Error::NoValue`]: result overflow.
+/// # Examples
+/// ```
+/// assert!(ricemath_dimensional::forces::galilei(1.0_f64, 1.0, 1.0).is_ok());
+/// ```
+/// # See also
+/// [`archimedes`] compares related effects.
+pub fn galilei<T: Float>(g: T, l: T, nu: T) -> Result<T, Error> {
+    let g = check("g", g, Rule::Positive)?;
+    let l = check("l", l, Rule::Positive)?;
+    let nu = check("nu", nu, Rule::Positive)?;
+    ratio(&[g, l, l, l], &[nu, nu])
+}
+/// The Morton number `Mo = g mu^4 drho / (rho^2 sigma^3)`.
+/// # Usage
+/// Compare gravity, viscosity and surface tension. `drho` is a signed density difference.
+/// Use coherent units. All inputs must be finite: `g > 0, mu >= 0, drho any sign, rho > 0, sigma > 0`.
+/// # Errors
+/// [`Error::InvalidInput`]: first invalid argument; [`Error::NoValue`]: result overflow.
+/// # Examples
+/// ```
+/// assert!(ricemath_dimensional::forces::morton(1.0_f64, 1.0, 1.0, 1.0, 1.0).is_ok());
+/// ```
+/// # See also
+/// [`bond`] compares related effects.
+pub fn morton<T: Float>(g: T, mu: T, drho: T, rho: T, sigma: T) -> Result<T, Error> {
+    let g = check("g", g, Rule::Positive)?;
+    let mu = check("mu", mu, Rule::NonNegative)?;
+    let drho = check("drho", drho, Rule::Finite)?;
+    let rho = check("rho", rho, Rule::Positive)?;
+    let sigma = check("sigma", sigma, Rule::Positive)?;
+    ratio(&[g, mu, mu, mu, mu, drho], &[rho, rho, sigma, sigma, sigma])
+}
+/// The Ohnesorge number `Oh = mu / sqrt(rho sigma l)`.
+/// # Usage
+/// Compare viscosity with inertia and surface tension. `mu` is dynamic viscosity.
+/// Use coherent units. All inputs must be finite: `mu >= 0, rho > 0, sigma > 0, l > 0`.
+/// # Errors
+/// [`Error::InvalidInput`]: first invalid argument; [`Error::NoValue`]: result overflow.
+/// # Examples
+/// ```
+/// assert!(ricemath_dimensional::forces::ohnesorge(1.0_f64, 1.0, 1.0, 1.0).is_ok());
+/// ```
+/// # See also
+/// [`morton`] compares related effects.
+pub fn ohnesorge<T: Float>(mu: T, rho: T, sigma: T, l: T) -> Result<T, Error> {
+    let mu = check("mu", mu, Rule::NonNegative)?;
+    let rho = check("rho", rho, Rule::Positive)?;
+    let sigma = check("sigma", sigma, Rule::Positive)?;
+    let l = check("l", l, Rule::Positive)?;
+    sqrt_ratio(&[mu, mu], &[rho, sigma, l])
+}
+/// The Dean number `De = (rho v d / mu) sqrt(d / dc)`.
+/// # Usage
+/// Compare curved-pipe flow with viscous effects. `d` is pipe diameter; `dc` is coil diameter, not radius.
+/// Use coherent units. All inputs must be finite: `rho > 0, v >= 0, d > 0, mu > 0, dc > 0`.
+/// # Errors
+/// [`Error::InvalidInput`]: first invalid argument; [`Error::NoValue`]: result overflow.
+/// # Examples
+/// ```
+/// assert!(ricemath_dimensional::forces::dean(1.0_f64, 1.0, 1.0, 1.0, 1.0).is_ok());
+/// ```
+/// # See also
+/// [`crate::flow::reynolds`] compares related effects.
+pub fn dean<T: Float>(rho: T, v: T, d: T, mu: T, dc: T) -> Result<T, Error> {
+    let rho = check("rho", rho, Rule::Positive)?;
+    let v = check("v", v, Rule::NonNegative)?;
+    let d = check("d", d, Rule::Positive)?;
+    let mu = check("mu", mu, Rule::Positive)?;
+    let dc = check("dc", dc, Rule::Positive)?;
+    sqrt_ratio(&[rho, rho, v, v, d, d, d], &[mu, mu, dc])
 }
