@@ -4,3 +4,4 @@ Inspect the current implementation, consolidate repetition, then run focused tes
 Inspected the 492-line implementation; consolidating replay setup and repeated property assertions while preserving coverage.
 Consolidated replay tables, shared input-error tests, and scaling assertions; no property coverage removed. Focused race tests are running.
 The Go files now total 389 lines, down from 492; the first focused race run passed. Running the project gate next.
+Focused race tests passed; the gate reached staticcheck but its cache was read-only. Rerunning with writable caches under /tmp.

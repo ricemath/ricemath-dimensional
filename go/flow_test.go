@@ -3,6 +3,7 @@ package dimensional
 import (
 	"errors"
 	"math"
+	"strings"
 	"testing"
 )
 
@@ -62,7 +63,7 @@ func TestReynoldsCauchyHartmannInputRulesInSignatureOrder(t *testing.T) {
 		{func() error { _, e := Euler(1.0, 1, 0); return e }, "v"},
 	} {
 		var invalid *InvalidInputError
-		if err := tc.f(); !errors.As(err, &invalid) || invalid.Name != tc.name {
+		if err := tc.f(); !errors.As(err, &invalid) || invalid.Name != tc.name || !strings.Contains(err.Error(), tc.name) {
 			t.Fatalf("%s: %v", tc.name, err)
 		}
 	}
