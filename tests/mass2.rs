@@ -1,7 +1,6 @@
 //! Given generated mass-number rows, when evaluated, then routes O, X and P agree.
 use ricemath_dimensional::mass::{damkohler, mass_biot, mass_stanton, sherwood, thiele_modulus};
 use ricemath_dimensional::{Error, Float};
-
 fn call<T: Float>(name: &str, a: &[T]) -> Result<T, Error> {
     match (name, a) {
         ("damkohler", &[k, l, v]) => damkohler(k, l, v),
@@ -11,7 +10,6 @@ fn call<T: Float>(name: &str, a: &[T]) -> Result<T, Error> {
         _ => panic!("bad fixture signature: {name}"),
     }
 }
-
 fn replay<T: Float>(file: &str) {
     let text = std::fs::read_to_string(format!("tests/data/{file}")).unwrap();
     let mut lines = text.lines().filter(|l| !l.starts_with('#'));

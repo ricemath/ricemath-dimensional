@@ -181,8 +181,7 @@ pub fn mass_peclet<T: Float>(v: T, l: T, d: T) -> Result<T, Error> {
 /// `l` the characteristic length (m), and `v` the speed (m/s) in coherent SI units.
 /// Finite inputs: `k >= 0`, `l > 0`, `v > 0`; zero `k` gives zero.
 /// # Errors
-/// [`Error::InvalidInput`] names the first invalid argument in signature order.
-/// [`Error::NoValue`] means the result overflows the float type.
+/// Invalid inputs give [`Error::InvalidInput`] in signature order; overflow gives [`Error::NoValue`].
 /// # Examples
 /// ```
 /// use ricemath_dimensional::mass::damkohler;
@@ -204,8 +203,7 @@ pub fn damkohler<T: Float>(k: T, l: T, v: T) -> Result<T, Error> {
 /// All inputs must be finite, with `l >= 0`, `k >= 0`, `d > 0`; zero `l` or `k` gives zero.
 /// The characteristic length convention is supplied by the caller.
 /// # Errors
-/// [`Error::InvalidInput`] names the first invalid argument in signature order.
-/// [`Error::NoValue`] means the result overflows the float type.
+/// Invalid inputs give [`Error::InvalidInput`] in signature order; overflow gives [`Error::NoValue`].
 /// # Examples
 /// ```
 /// use ricemath_dimensional::mass::thiele_modulus;
@@ -226,8 +224,7 @@ pub fn thiele_modulus<T: Float>(l: T, k: T, d: T) -> Result<T, Error> {
 /// Transfer coefficient `hm` and speed `v` use coherent speed units (m/s in SI).
 /// Both inputs must be finite, with `hm >= 0`, `v > 0`; zero `hm` gives zero.
 /// # Errors
-/// [`Error::InvalidInput`] names the first invalid argument in signature order.
-/// [`Error::NoValue`] means the result overflows the float type.
+/// Invalid inputs give [`Error::InvalidInput`] in signature order; overflow gives [`Error::NoValue`].
 /// # Examples
 /// ```
 /// use ricemath_dimensional::mass::mass_stanton;
@@ -248,8 +245,7 @@ pub fn mass_stanton<T: Float>(hm: T, v: T) -> Result<T, Error> {
 /// in coherent SI units. All inputs must be finite: `hm >= 0`, `l > 0`, `d > 0`.
 /// Zero `hm` gives zero; use the diffusivity in the solid for this convention.
 /// # Errors
-/// [`Error::InvalidInput`] names the first invalid argument in signature order.
-/// [`Error::NoValue`] means the result overflows the float type.
+/// Invalid inputs give [`Error::InvalidInput`] in signature order; overflow gives [`Error::NoValue`].
 /// # Examples
 /// ```
 /// use ricemath_dimensional::mass::mass_biot;
