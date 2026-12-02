@@ -465,7 +465,8 @@ unsafe fn load_vars(
     let mut list = [Dimension::DIMENSIONLESS; RM_DIMENSIONAL_MAX_VARIABLES + 1];
     for (i, slot) in list.iter_mut().take(n).enumerate() {
         // SAFETY: the caller gives `n` readable structs.
-        *slot = dimension(unsafe { &*vars.add(i) });
+        let src = vars.wrapping_add(i);
+        *slot = dimension(unsafe { &*src });
     }
     (list, n)
 }
@@ -534,7 +535,7 @@ unsafe fn nullspace_basis(
     let count = nullspace::nullspace_basis(used(&list, n), cap).map_err(Fail::Core)?;
     for (i, row) in rows.iter().take(count).enumerate() {
         // SAFETY: `count <= out_len`, and the caller gives `out_len` rows.
-        unsafe { put(out.add(i), *row) };
+        unsafe { put(out.wrapping_add(i), *row) };
     }
     // SAFETY: `out_count` is not null.
     unsafe { put(out_count, count) };
@@ -557,7 +558,7 @@ unsafe fn default_repeating(
     let count = pi::default_repeating(used(&list, n), cap).map_err(Fail::Core)?;
     for (i, v) in idx.iter().take(count).enumerate() {
         // SAFETY: `count <= out_len`, and the caller gives `out_len` entries.
-        unsafe { put(out.add(i), *v) };
+        unsafe { put(out.wrapping_add(i), *v) };
     }
     // SAFETY: `out_count` is not null.
     unsafe { put(out_count, count) };
@@ -588,7 +589,7 @@ unsafe fn pi_groups(
             *d = rational_of(s);
         }
         // SAFETY: `count <= out_len`, and the caller gives `out_len` rows.
-        unsafe { put(out.add(i), c_row) };
+        unsafe { put(out.wrapping_add(i), c_row) };
     }
     // SAFETY: `out_count` is not null.
     unsafe { put(out_count, count) };
@@ -843,18 +844,21 @@ mod tests {
     /// `rm_dimensional_reynolds` with `[rho, v, l, mu]`.
     fn rey(a: [f64; 4], out: *mut f64, d: *mut D) -> i32 {
         // SAFETY: the tests give null or pointers to live locals.
+        // SAFETY: the tests give null or pointers to live locals and exact lengths.
         unsafe { rm_dimensional_reynolds(a[0], a[1], a[2], a[3], out, d) }
     }
 
     /// `rm_dimensional_eckert` with `[v, cp, dt]`.
     fn eck(a: [f64; 3], out: *mut f64, d: *mut D) -> i32 {
         // SAFETY: the tests give null or pointers to live locals.
+        // SAFETY: the tests give null or pointers to live locals and exact lengths.
         unsafe { rm_dimensional_eckert(a[0], a[1], a[2], out, d) }
     }
 
     /// `rm_dimensional_eckert_f32` with `[v, cp, dt]`.
     fn eck32(a: [f32; 3], out: *mut f32, d: *mut D) -> i32 {
         // SAFETY: the tests give null or pointers to live locals.
+        // SAFETY: the tests give null or pointers to live locals and exact lengths.
         unsafe { rm_dimensional_eckert_f32(a[0], a[1], a[2], out, d) }
     }
 
@@ -1056,20 +1060,24 @@ mod tests {
         Rv { num: n, den: d }
     }
 
-    // SAFETY (all wrappers): the tests give null or pointers to live locals and exact lengths.
     fn c_ech(v: *const Dv, n: usize, o: *mut RmDimensionalEchelon, d: *mut D) -> i32 {
+        // SAFETY: the tests give null or pointers to live locals and exact lengths.
         unsafe { rm_dimensional_echelon_form(v, n, o, d) }
     }
     fn c_rank(v: *const Dv, n: usize, o: *mut usize, d: *mut D) -> i32 {
+        // SAFETY: the tests give null or pointers to live locals and exact lengths.
         unsafe { rm_dimensional_rank(v, n, o, d) }
     }
     fn c_prod(v: *const Dv, n: usize, e: *const i64, el: usize, o: *mut Dv) -> i32 {
+        // SAFETY: the tests give null or pointers to live locals and exact lengths.
         unsafe { rm_dimensional_product_dimension(v, n, e, el, o, core::ptr::null_mut()) }
     }
     fn c_null(v: *const Dv, n: usize, o: *mut IRow, ol: usize, oc: *mut usize) -> i32 {
+        // SAFETY: the tests give null or pointers to live locals and exact lengths.
         unsafe { rm_dimensional_nullspace_basis(v, n, o, ol, oc, core::ptr::null_mut()) }
     }
     fn c_rep(v: *const Dv, n: usize, o: *mut usize, ol: usize, oc: *mut usize) -> i32 {
+        // SAFETY: the tests give null or pointers to live locals and exact lengths.
         unsafe { rm_dimensional_default_repeating(v, n, o, ol, oc, core::ptr::null_mut()) }
     }
     fn c_pi(
@@ -1081,6 +1089,7 @@ mod tests {
         oc: *mut usize,
         d: *mut D,
     ) -> i32 {
+        // SAFETY: the tests give null or pointers to live locals and exact lengths.
         unsafe { rm_dimensional_pi_groups(v, n, r.as_ptr(), r.len(), o, ol, oc, d) }
     }
 
@@ -1286,6 +1295,13 @@ mod tests {
                 771
             );
         }
+        }
+
+    #[test]
+    fn errors_of_repeating_and_pi_groups() {
+        let (d, a) = (cv(&set_d()), cv(&set_a()));
+        let _ = d;
+        let mut n = 7;
         let mut idx = [99_usize; 1];
         assert_eq!(c_rep(a.as_ptr(), 3, idx.as_mut_ptr(), 1, &raw mut n), 769);
         assert_eq!((idx, n), ([99], 7));
@@ -1376,12 +1392,12 @@ mod tests {
     #[test]
     fn layouts_of_the_structs() {
         use core::mem::{align_of, offset_of, size_of};
+        type E = RmDimensionalEchelon;
         assert_eq!((size_of::<Dv>(), align_of::<Dv>()), (28, 4));
         assert_eq!(
             (size_of::<Rv>(), offset_of!(Rv, num), offset_of!(Rv, den)),
             (16, 0, 8)
         );
-        type E = RmDimensionalEchelon;
         assert_eq!(size_of::<E>(), 1832);
         assert_eq!(
             [
