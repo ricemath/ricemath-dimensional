@@ -83,44 +83,24 @@ func TestCatalogFactorsAndFind(t *testing.T) {
 	}
 }
 
-func TestScaledExactCases(t *testing.T) {
-	for _, tc := range []struct {
-		n, d []float64
-		want float64
-		root bool
-	}{
-		{[]float64{3, 4}, []float64{2}, 6, false},
-		{[]float64{-3}, []float64{.5, .5}, -12, false},
-		{[]float64{0, 1e300}, []float64{1e-300}, 0, false},
-		{[]float64{2, 4.5}, []float64{1}, 3, true},
-		{[]float64{8}, []float64{2}, 2, true},
-	} {
-		f := ratio[float64]
-		if tc.root {
-			f = sqrtRatio[float64]
-		}
-		v, e := f(tc.n, tc.d)
-		failIf(t, e != nil || math.Float64bits(v) != math.Float64bits(tc.want), v, e)
+func scaledCheck[T Float](t *testing.T, want, tolerance T) func(T, error) {
+	return func(v T, e error) {
+		failIf(t, e != nil || !(abs(v-want) <= tolerance) || (tolerance == 0 && math.Signbit(float64(v)) != math.Signbit(float64(want))), v, e)
 	}
 }
 
+func TestScaledExactCases(t *testing.T) {
+	scaledCheck(t, 6.0, 0)(ratio([]float64{3, 4}, []float64{2}))
+	scaledCheck(t, -12.0, 0)(ratio([]float64{-3}, []float64{.5, .5}))
+	scaledCheck(t, 0.0, 0)(ratio([]float64{0, 1e300}, []float64{1e-300}))
+	scaledCheck(t, 3.0, 0)(sqrtRatio([]float64{2, 4.5}, []float64{1}))
+	scaledCheck(t, 2.0, 0)(sqrtRatio([]float64{8}, []float64{2}))
+}
+
 func TestScaledNoIntermediateOverflow(t *testing.T) {
-	for _, tc := range []struct {
-		n, d []float32
-		want float32
-		root bool
-	}{
-		{[]float32{1e30, 1e30, 1}, []float32{1e25}, 1e35, false},
-		{[]float32{1e-30, 1e-30}, []float32{1e-35}, 1e-25, false},
-		{[]float32{1e30, 1e30}, []float32{1e20, 1e20}, 1e10, true},
-	} {
-		f := ratio[float32]
-		if tc.root {
-			f = sqrtRatio[float32]
-		}
-		v, e := f(tc.n, tc.d)
-		failIf(t, e != nil || abs(v-tc.want) > tc.want*4*epsilon[float32](), v, e)
-	}
+	scaledCheck(t, float32(1e35), 1e35*4*epsilon[float32]())(ratio([]float32{1e30, 1e30, 1}, []float32{1e25}))
+	scaledCheck(t, float32(1e-25), 1e-25*4*epsilon[float32]())(ratio([]float32{1e-30, 1e-30}, []float32{1e-35}))
+	scaledCheck(t, float32(1e10), 1e10*4*epsilon[float32]())(sqrtRatio([]float32{1e30, 1e30}, []float32{1e20, 1e20}))
 	_, e := ratio([]float32{1e30, 1e30}, []float32{1})
 	failIf(t, !errors.Is(e, ErrNoValue), e)
 }
@@ -130,6 +110,7 @@ type replayCapture struct{ messages []string }
 func (c *replayCapture) Errorf(f string, a ...any) {
 	c.messages = append(c.messages, fmt.Sprintf(f, a...))
 }
+
 func TestReplayRejectsWrongValues(t *testing.T) {
 	for _, factor := range []float64{1 + 1e-6, 1 + 0x1p-40} {
 		c := &replayCapture{}
