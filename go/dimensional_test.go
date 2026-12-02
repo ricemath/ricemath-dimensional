@@ -29,6 +29,19 @@ func TestVersion(t *testing.T) {
 	t.Fatal("missing Cargo version")
 }
 
+func TestModule(t *testing.T) {
+	data, err := os.ReadFile("go.mod")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(data) != "module github.com/ricemath/ricemath-dimensional-rust/go\n\ngo 1.24\n" {
+		t.Fatalf("unexpected module declaration: %s", data)
+	}
+	if _, err := os.Stat("go.sum"); !errors.Is(err, os.ErrNotExist) {
+		t.Fatalf("go.sum must not exist: %v", err)
+	}
+}
+
 func TestErrors(t *testing.T) {
 	invalid := &InvalidInputError{Name: "rho", Reason: "must be finite"}
 	noValue := &NoValueError{Reason: "overflow"}
@@ -116,6 +129,9 @@ func TestFloatFields(t *testing.T) {
 			}
 		}
 	}
+}
+
+func TestFloatLists(t *testing.T) {
 	values, err := fixture.Floats("1;2.5;-3", ";")
 	if err != nil || !reflect.DeepEqual(values, []float64{1, 2.5, -3}) {
 		t.Fatalf("list: %v, %v", values, err)
