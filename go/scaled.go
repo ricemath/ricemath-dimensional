@@ -23,7 +23,9 @@ func scaled[T Float](num, den []T) (T, int) {
 	}
 	return m, e
 }
+
 func ratio[T Float](num, den []T) (T, error) { m, e := scaled(num, den); return finite(ldexp(m, e)) }
+
 func sqrtRatio[T Float](num, den []T) (T, error) {
 	m, e := scaled(num, den)
 	if e%2 != 0 {
