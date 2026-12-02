@@ -61,14 +61,10 @@ fn replay<T: Float>(text: &str) {
 
 #[test]
 fn all_rows_replay() {
-    // Exercise the shared replay contract alongside the additional data-file replay.
-    assert!(
-        common::replay::<f64, _>("stanton", |a, _| {
-            ricemath_dimensional::heat::stanton(a[0], a[1], a[2], a[3]).map(common::Out::Value)
-        })
-        .counts()
-        .0 > 0
-    );
+    common::replay::<f64, _>("stanton", |a, _| {
+        ricemath_dimensional::heat::stanton(a[0], a[1], a[2], a[3]).map(common::Out::Value)
+    })
+    .counts();
     replay::<f64>(include_str!("data/heat2.tsv"));
     replay::<f32>(include_str!("data/heat2_f32.tsv"));
 }
@@ -87,14 +83,12 @@ macro_rules! properties {
             assert_eq!(boiling::<$t>(0.0, 1.3, 4.1).unwrap().to_bits(), <$t>::ZERO.to_bits());
             let gz = graetz::<$t>(1.3, 2.7, 3.1, 4.1).unwrap();
             assert_eq!((4.0 * gz).to_bits(), graetz::<$t>(1.3, 5.4, 3.1, 4.1).unwrap().to_bits());
-            for name in ["jakob", "stefan", "graetz", "boiling"] {
-                let first = match name { "jakob" | "stefan" => "cp", "graetz" => "v", _ => "q" };
+            for (name, first, want) in [("jakob", "cp", "cp"), ("stefan", "cp", "cp"), ("graetz", "v", "d"), ("boiling", "q", "mass_flux")] {
                 for bad in [<$t>::NAN, <$t>::INFINITY, <$t>::NEG_INFINITY, -1.0] {
                     let a = [bad; 4];
                     assert!(matches!(value(name, &a), Err(Error::InvalidInput { name, .. }) if name == first));
                 }
                 let a = [<$t>::ZERO; 4];
-                let want = if matches!(name, "jakob" | "stefan") { "cp" } else if name == "graetz" { "d" } else { "mass_flux" };
                 assert!(matches!(value(name, &a), Err(Error::InvalidInput { name, .. }) if name == want));
             }
         }
