@@ -77,7 +77,7 @@ fn threads() {
         assert_eq!(*code, got.0);
         assert_eq!(got.2.code, *code);
         let text = |v: &[core::ffi::c_char]| v.iter().map(|b| char::from(b.to_ne_bytes()[0])).take_while(|b| *b != '\0').collect::<String>();
-        let field = match code { 1025 => "mu", 2 => "", 1283 => "out", 769 => "dt", 513 => "divisor", 257 => "symbol", _ => "" };
+        let field = match code { 1025 => "mu", 1283 => "out", 769 => "dt", 513 => "divisor", 257 => "symbol", _ => "" };
         assert_eq!(text(&got.2.field), field);
         if *code == 257 { assert_eq!(text(&got.2.reason), "must be a known catalog symbol"); }
         if *code == 0 {
