@@ -3,3 +3,4 @@ Read the plan and existing C ABI first; use its signatures and layout as the sou
 Run focused C checks, verify deliberate mismatch detection without persisting protected-file changes, and run the project gate.
 Record check counts, new-file lengths, timing, and any blocked validation here for the launcher commit.
 - 2026-12-02T11:30:16Z launcher: no commit for 60 s; 93 s elapsed. Files changed so far: docs/worker-notes/demand-d473111d8fae49138cb7ffc6b6c442da.md.
+Read the plan, provenance, header, adapter implementations, layout assertions, thread tests, and gate; wrote the C smoke test before adding gate integration.
