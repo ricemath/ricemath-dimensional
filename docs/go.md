@@ -30,16 +30,7 @@ require github.com/ricemath/ricemath-dimensional-rust/go v0.0.0
 replace github.com/ricemath/ricemath-dimensional-rust/go => ../ricemath-dimensional-rust/go
 ```
 
-Import it with:
-
-```go
-import (
-    "errors"
-    "fmt"
-
-    dimensional "github.com/ricemath/ricemath-dimensional-rust/go"
-)
-```
+Import `"github.com/ricemath/ricemath-dimensional-rust/go"` as `dimensional`; the examples also import `"errors"` and `"fmt"`.
 
 Calls use the package name, for example `dimensional.Reynolds(998.2, 1.5, 0.05, 0.001002)`. Fallible functions return `(value, error)`; check the error before using the value.
 
@@ -49,36 +40,18 @@ The type set `Float` accepts `float32`, `float64` and named types with either un
 
 Each Rust free function maps to the Go name beside it (pairs read left to right).
 
-| Rust → Go | Rust → Go |
+| Module | Rust → Go |
 |---|---|
-| `catalog` → `Catalog` | `find` → `Find` |
-| `grashof` → `Grashof` | `rayleigh` → `Rayleigh` |
-| `richardson` → `Richardson` | `eckert` → `Eckert` |
-| `reynolds` → `Reynolds` | `reynolds_kinematic` → `ReynoldsKinematic` |
-| `mach` → `Mach` | `froude` → `Froude` |
-| `euler` → `Euler` | `strouhal` → `Strouhal` |
-| `knudsen` → `Knudsen` | `weber` → `Weber` |
-| `capillary` → `Capillary` | `bond` → `Bond` |
-| `archimedes` → `Archimedes` | `galilei` → `Galilei` |
-| `morton` → `Morton` | `ohnesorge` → `Ohnesorge` |
-| `dean` → `Dean` | `rossby` → `Rossby` |
-| `ekman` → `Ekman` | `cauchy` → `Cauchy` |
-| `stokes_number` → `StokesNumber` | `hartmann` → `Hartmann` |
-| `prandtl` → `Prandtl` | `nusselt` → `Nusselt` |
-| `biot` → `Biot` | `peclet` → `Peclet` |
-| `stanton` → `Stanton` | `fourier` → `Fourier` |
-| `jakob` → `Jakob` | `stefan` → `Stefan` |
-| `graetz` → `Graetz` | `boiling` → `Boiling` |
-| `schmidt` → `Schmidt` | `sherwood` → `Sherwood` |
-| `lewis` → `Lewis` | `mass_peclet` → `MassPeclet` |
-| `damkohler` → `Damkohler` | `thiele_modulus` → `ThieleModulus` |
-| `mass_stanton` → `MassStanton` | `mass_biot` → `MassBiot` |
-| `rank` → `Rank` | `product_dimension` → `ProductDimension` |
-| `nullspace_basis` → `NullspaceBasis` | `format_dimension` → `FormatDimension` |
-| `parse_dimension` → `ParseDimension` | `default_repeating` → `DefaultRepeating` |
-| `repeating_by_preference` → `RepeatingByPreference` | `is_repeating_set` → `IsRepeatingSet` |
-| `pi_groups` → `PiGroups` | `pi_value` → `PiValue` |
-| `prototype_value` → `PrototypeValue` |  |
+| `catalog` | `catalog` → `Catalog`; `find` → `Find` |
+| `convection` | `grashof` → `Grashof`; `rayleigh` → `Rayleigh`; `richardson` → `Richardson`; `eckert` → `Eckert` |
+| `flow` | `reynolds` → `Reynolds`; `reynolds_kinematic` → `ReynoldsKinematic`; `mach` → `Mach`; `froude` → `Froude`; `euler` → `Euler` |
+| `forces` | `strouhal` → `Strouhal`; `knudsen` → `Knudsen`; `weber` → `Weber`; `capillary` → `Capillary`; `bond` → `Bond`; `archimedes` → `Archimedes`; `galilei` → `Galilei`; `morton` → `Morton`; `ohnesorge` → `Ohnesorge`; `dean` → `Dean`; `rossby` → `Rossby`; `ekman` → `Ekman`; `cauchy` → `Cauchy`; `stokes_number` → `StokesNumber`; `hartmann` → `Hartmann` |
+| `heat` | `prandtl` → `Prandtl`; `nusselt` → `Nusselt`; `biot` → `Biot`; `peclet` → `Peclet`; `stanton` → `Stanton`; `fourier` → `Fourier`; `jakob` → `Jakob`; `stefan` → `Stefan`; `graetz` → `Graetz`; `boiling` → `Boiling` |
+| `mass` | `schmidt` → `Schmidt`; `sherwood` → `Sherwood`; `lewis` → `Lewis`; `mass_peclet` → `MassPeclet`; `damkohler` → `Damkohler`; `thiele_modulus` → `ThieleModulus`; `mass_stanton` → `MassStanton`; `mass_biot` → `MassBiot` |
+| `matrix` | `rank` → `Rank`; `product_dimension` → `ProductDimension` |
+| `nullspace` | `nullspace_basis` → `NullspaceBasis` |
+| `notation` | `format_dimension` → `FormatDimension`; `parse_dimension` → `ParseDimension` |
+| `pi` | `default_repeating` → `DefaultRepeating`; `repeating_by_preference` → `RepeatingByPreference`; `is_repeating_set` → `IsRepeatingSet`; `pi_groups` → `PiGroups`; `pi_value` → `PiValue`; `prototype_value` → `PrototypeValue` |
 
 Types, methods, constants and error variants:
 
@@ -86,23 +59,11 @@ Types, methods, constants and error variants:
 |---|---|
 | `Float` | `Float` type set; Rust float trait methods are internal Go helpers |
 | `Dimension` | `Dimension`, with `Exponents [7]int32` |
-| `Dimension::new` | `NewDimension` |
-| `Dimension::is_dimensionless` | `Dimension.IsDimensionless` |
-| `Dimension::product` | `Dimension.Product` |
-| `Dimension::quotient` | `Dimension.Quotient` |
-| `Dimension::power` | `Dimension.Power` |
+| `Dimension::new`; `Dimension::is_dimensionless`; `Dimension::product`; `Dimension::quotient`; `Dimension::power` | `NewDimension`; `Dimension.IsDimensionless`; `Dimension.Product`; `Dimension.Quotient`; `Dimension.Power` |
 | `Rational` | `Rational`, private reduced `int64` numerator and positive denominator |
-| `Rational::new` | `NewRational` |
-| `Rational::from_int` | `RationalFromInt` |
-| `Rational::numer`, `Rational::denom` | `Rational.Numer`, `Rational.Denom` |
-| `Rational::is_zero`, `Rational::is_integer` | `Rational.IsZero`, `Rational.IsInteger` |
-| `Rational::checked_add`, `Rational::checked_sub` | `Rational.CheckedAdd`, `Rational.CheckedSub` |
-| `Rational::checked_mul`, `Rational::checked_div` | `Rational.CheckedMul`, `Rational.CheckedDiv` |
-| `Rational::checked_neg` | `Rational.CheckedNeg` |
+| `Rational::new`; `Rational::from_int`; `Rational::numer`, `Rational::denom`; `Rational::is_zero`, `Rational::is_integer`; `Rational::checked_add`, `Rational::checked_sub`; `Rational::checked_mul`, `Rational::checked_div`; `Rational::checked_neg` | `NewRational`; `RationalFromInt`; `Rational.Numer`, `Rational.Denom`; `Rational.IsZero`, `Rational.IsInteger`; `Rational.CheckedAdd`, `Rational.CheckedSub`; `Rational.CheckedMul`, `Rational.CheckedDiv`; `Rational.CheckedNeg` |
 | `Echelon` | `Echelon`, exact reduced row echelon form |
-| `Echelon::new` | `NewEchelon` |
-| `Echelon::rank`, `Echelon::variables` | `Echelon.Rank`, `Echelon.Variables` |
-| `Echelon::pivots`, `Echelon::entry` | `Echelon.Pivots`, `Echelon.Entry` |
+| `Echelon::new`; `Echelon::rank`, `Echelon::variables`; `Echelon::pivots`, `Echelon::entry` | `NewEchelon`; `Echelon.Rank`, `Echelon.Variables`; `Echelon.Pivots`, `Echelon.Entry` |
 | `Number`, `Factor` | `Number`, `Factor`; exported fields use Go capitalization |
 | `Error` | Go `error` interface, with the two concrete types below |
 | `Error::InvalidInput { name, reason }` | `ErrInvalidInput`, `*InvalidInputError { Name, Reason }` |
@@ -111,6 +72,9 @@ Types, methods, constants and error variants:
 | `BASE_COUNT`, `BASE_SYMBOLS` | Seven exponents in order M, L, T, I, Θ, N, J; no exported Go constants |
 | `Dimension::DIMENSIONLESS` | `Dimension{}` |
 | `Rational::ZERO`, `Rational::ONE` | `RationalFromInt(0)`, `RationalFromInt(1)` |
+| Named `Dimension` constants | Construct with `NewDimension`; no exported Go constants |
+| Rust crate version | `Version` |
+| Rational text formatting | `Rational.String` |
 
 `Dimension` stores integer base exponents, not measurement values. Its zero value is dimensionless. Construct `Rational` with `NewRational` or `RationalFromInt`; its zero value is not a valid fraction. Rationals, ranks and indices are unitless. Matrix inputs contain 1 to 16 variables with each exponent in [-16, 16]. `NullspaceBasis` and `PiGroups` use caller-owned output rows of at least `MaxVariables` entries; slice lengths, not capacities, determine available space. Only the returned number of rows or indices is meaningful. `FormatDimension` uses a caller-owned byte buffer and returns the written text; `ParseDimension` accepts Θ and its ASCII alias Theta. `Catalog` and `Find` return shared metadata: treat the slice, pointers and factors as read-only. Catalog symbols are case-sensitive.
 
@@ -137,11 +101,7 @@ The Go tests hold every replayed result within its fixture row's tolerance, usin
 
 Go tests replay `tests/fixtures/values.tsv`, `values_f32.tsv` and `exact.tsv`. They also replay the additional generated tables in `tests/data/`: `forces2.tsv`, `forces2_f32.tsv`, `forces3.tsv`, `forces3_f32.tsv`, `heat2.tsv`, `heat2_f32.tsv`, `mass2.tsv`, `mass2_f32.tsv`, `repeating.tsv`, `similarity.tsv` and `similarity_f32.tsv`. Fixtures are generated by the repository's oracle tools; never edit reference values by hand.
 
-From the repository root, run the complete gate:
-
-```sh
-nice -n 10 tools/gate.sh
-```
+From the repository root, run `nice -n 10 tools/gate.sh` for the complete gate.
 
 The Go steps of the gate run the following commands from `go/` (formatters scan `go` from the repository root). `golangci-lint` uses `go/.golangci.yml`. Missing optional tools produce a `SKIPPED` message.
 
