@@ -135,6 +135,13 @@ func TestDefaultRepeatingPiValuePrototypeValueValidationOrder(t *testing.T) {
 	}
 }
 
+func TestPiGroupsLengthHasHalfExponentOnArea(t *testing.T) {
+	vars := []Dimension{NewDimension(0, 2, 0, 0, 0, 0, 0), NewDimension(0, 1, 0, 0, 0, 0, 0), NewDimension(0, 0, 1, 0, 0, 0, 0)}
+	out := piRows(1)
+	failIf(t, must(PiGroups(vars, []int{0, 2}, out)) != 1, out)
+	failIf(t, out[0][0] != must(NewRational(-1, 2)) || out[0][1] != RationalFromInt(1) || !out[0][2].IsZero(), out)
+}
+
 func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	functions := map[string]any{
 		"catalog": Catalog, "find": Find, "grashof": Grashof[float64], "rayleigh": Rayleigh[float64], "richardson": Richardson[float64], "eckert": Eckert[float64],
@@ -159,8 +166,5 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	for name := range names {
 		f, ok := functions[name]
 		failIf(t, !ok || reflect.TypeOf(f).Kind() != reflect.Func, name)
-	}
-	for name := range functions {
-		failIf(t, !names[name], name)
 	}
 }

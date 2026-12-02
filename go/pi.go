@@ -39,7 +39,6 @@ func RepeatingByPreference(vars []Dimension, order []int, out []int) (int, error
 
 // IsRepeatingSet tests len(repeating)=rank(vars)=rank(repeating columns).
 // The result is unitless. ErrInvalidInput checks vars then duplicate or invalid repeating indices.
-// A dependent set or wrong count returns false; an empty set spans rank zero.
 func IsRepeatingSet(vars []Dimension, repeating []int) (bool, error) {
 	if err := checkVariables(vars); err != nil {
 		return false, err
@@ -86,8 +85,7 @@ func piColumns(vars []Dimension, indices []int) []Dimension {
 // PiGroups writes k=n-rank dimensionless products: q*prod(repeating[j]^a[j]),
 // where sum(a[j]*vars[repeating[j]])=-vars[q]. Groups follow free column order.
 // ErrInvalidInput checks vars, repeating range/duplicates/count/independence, then out.
-// Used rows need 16 entries; their first 16 entries are replaced, later rows stay intact.
-// Exact arithmetic overflow gives ErrNoValue. Exponents have no units.
+// Used rows need 16 entries; later rows stay intact. Exact overflow gives ErrNoValue.
 func PiGroups(vars []Dimension, repeating []int, out [][]Rational) (int, error) {
 	form, err := NewEchelon(vars)
 	if err != nil {
