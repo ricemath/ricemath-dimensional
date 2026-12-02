@@ -452,98 +452,82 @@ unsafe fn emit<T: Copy>(out: *mut T, rows: &[T], count: usize, out_count: *mut u
     unsafe { put(out_count, count) };
 }
 
-unsafe fn echelon_form(
-    vars: *const RmDimensionalDimension,
-    vars_len: usize,
-    out: *mut RmDimensionalEchelon,
-) -> Result<(), Fail> {
-    // SAFETY: the export keeps the rules of its `# Safety`; `out` is not null.
-    unsafe { put(out, echelon_of(&with_vars(vars, vars_len, Echelon::new)?)) };
+type Vars = *const RmDimensionalDimension;
+type Row<T> = [T; RM_DIMENSIONAL_MAX_VARIABLES];
+type R = Result<(), Fail>;
+
+unsafe fn echelon_form(v: Vars, n: usize, o: *mut RmDimensionalEchelon) -> R {
+    // SAFETY: the export keeps the rules of its `# Safety`; `o` is not null.
+    unsafe { put(o, echelon_of(&with_vars(v, n, Echelon::new)?)) };
     Ok(())
 }
 
-unsafe fn rank(
-    vars: *const RmDimensionalDimension,
-    vars_len: usize,
-    out: *mut usize,
-) -> Result<(), Fail> {
+unsafe fn rank(v: Vars, n: usize, o: *mut usize) -> R {
     // SAFETY: as above.
-    unsafe { put(out, with_vars(vars, vars_len, matrix::rank)?) };
+    unsafe { put(o, with_vars(v, n, matrix::rank)?) };
     Ok(())
 }
 
 unsafe fn product_dimension(
-    vars: *const RmDimensionalDimension,
-    vars_len: usize,
-    exponents: *const i64,
-    exponents_len: usize,
-    out: *mut RmDimensionalDimension,
-) -> Result<(), Fail> {
-    // SAFETY: `exponents` is not null and the caller gives `exponents_len` entries.
-    let exps = unsafe { core::slice::from_raw_parts(exponents, exponents_len) };
+    v: Vars,
+    n: usize,
+    e: *const i64,
+    en: usize,
+    o: *mut RmDimensionalDimension,
+) -> R {
+    // SAFETY: `e` is not null and the caller gives `en` entries.
+    let exps = unsafe { core::slice::from_raw_parts(e, en) };
     // SAFETY: as above.
-    let d = unsafe { with_vars(vars, vars_len, |v| matrix::product_dimension(v, exps))? };
-    // SAFETY: `out` is not null.
-    unsafe { put(out, dimension_of(&d)) };
+    let d = unsafe { with_vars(v, n, |v| matrix::product_dimension(v, exps))? };
+    // SAFETY: `o` is not null.
+    unsafe { put(o, dimension_of(&d)) };
     Ok(())
 }
 
-unsafe fn nullspace_basis(
-    vars: *const RmDimensionalDimension,
-    vars_len: usize,
-    out: *mut [i64; RM_DIMENSIONAL_MAX_VARIABLES],
-    out_len: usize,
-    out_count: *mut usize,
-) -> Result<(), Fail> {
+unsafe fn nullspace_basis(v: Vars, n: usize, o: *mut Row<i64>, ol: usize, oc: *mut usize) -> R {
     let mut rows = [[0_i64; RM_DIMENSIONAL_MAX_VARIABLES]; RM_DIMENSIONAL_MAX_VARIABLES];
     let cap = rows
-        .get_mut(..out_len.min(RM_DIMENSIONAL_MAX_VARIABLES))
+        .get_mut(..ol.min(RM_DIMENSIONAL_MAX_VARIABLES))
         .unwrap_or_default();
     // SAFETY: as above.
-    let count = unsafe { with_vars(vars, vars_len, |v| nullspace::nullspace_basis(v, cap))? };
-    // SAFETY: `count <= out_len`; `out_count` is not null.
-    unsafe { emit(out, &rows, count, out_count) };
+    let count = unsafe { with_vars(v, n, |v| nullspace::nullspace_basis(v, cap))? };
+    // SAFETY: `count <= ol`; `oc` is not null.
+    unsafe { emit(o, &rows, count, oc) };
     Ok(())
 }
 
-unsafe fn default_repeating(
-    vars: *const RmDimensionalDimension,
-    vars_len: usize,
-    out: *mut usize,
-    out_len: usize,
-    out_count: *mut usize,
-) -> Result<(), Fail> {
+unsafe fn default_repeating(v: Vars, n: usize, o: *mut usize, ol: usize, oc: *mut usize) -> R {
     let mut idx = [0_usize; RM_DIMENSIONAL_BASE_COUNT];
     let cap = idx
-        .get_mut(..out_len.min(RM_DIMENSIONAL_BASE_COUNT))
+        .get_mut(..ol.min(RM_DIMENSIONAL_BASE_COUNT))
         .unwrap_or_default();
     // SAFETY: as above.
-    let count = unsafe { with_vars(vars, vars_len, |v| pi::default_repeating(v, cap))? };
-    // SAFETY: `count <= out_len`; `out_count` is not null.
-    unsafe { emit(out, &idx, count, out_count) };
+    let count = unsafe { with_vars(v, n, |v| pi::default_repeating(v, cap))? };
+    // SAFETY: `count <= ol`; `oc` is not null.
+    unsafe { emit(o, &idx, count, oc) };
     Ok(())
 }
 
 unsafe fn pi_groups(
-    vars: *const RmDimensionalDimension,
-    vars_len: usize,
-    repeating: *const usize,
-    repeating_len: usize,
-    out: *mut [RmDimensionalRational; RM_DIMENSIONAL_MAX_VARIABLES],
-    out_len: usize,
-    out_count: *mut usize,
-) -> Result<(), Fail> {
-    // SAFETY: `repeating` is not null and the caller gives `repeating_len` entries.
-    let rep = unsafe { core::slice::from_raw_parts(repeating, repeating_len) };
+    v: Vars,
+    n: usize,
+    r: *const usize,
+    rn: usize,
+    o: *mut Row<RmDimensionalRational>,
+    ol: usize,
+    oc: *mut usize,
+) -> R {
+    // SAFETY: `r` is not null and the caller gives `rn` entries.
+    let rep = unsafe { core::slice::from_raw_parts(r, rn) };
     let mut rows = [[Rational::ZERO; RM_DIMENSIONAL_MAX_VARIABLES]; RM_DIMENSIONAL_MAX_VARIABLES];
     let cap = rows
-        .get_mut(..out_len.min(RM_DIMENSIONAL_MAX_VARIABLES))
+        .get_mut(..ol.min(RM_DIMENSIONAL_MAX_VARIABLES))
         .unwrap_or_default();
     // SAFETY: as above.
-    let count = unsafe { with_vars(vars, vars_len, |v| pi::pi_groups(v, rep, cap))? };
+    let count = unsafe { with_vars(v, n, |v| pi::pi_groups(v, rep, cap))? };
     let c_rows = rows.map(|row| row.map(|x| rational_of(&x)));
-    // SAFETY: `count <= out_len`; `out_count` is not null.
-    unsafe { emit(out, &c_rows, count, out_count) };
+    // SAFETY: `count <= ol`; `oc` is not null.
+    unsafe { emit(o, &c_rows, count, oc) };
     Ok(())
 }
 
@@ -1002,12 +986,8 @@ mod tests {
         vec![Dim::AREA, Dim::LENGTH, Dim::TIME]
     }
     fn set_r() -> Vec<Dim> {
-        vec![
-            Dim::DENSITY,
-            Dim::SPEED,
-            Dim::LENGTH,
-            Dim::DYNAMIC_VISCOSITY,
-        ]
+        let (r, s, l) = (Dim::DENSITY, Dim::SPEED, Dim::LENGTH);
+        vec![r, s, l, Dim::DYNAMIC_VISCOSITY]
     }
 
     fn c_ech(v: &[Dv], o: &mut RmDimensionalEchelon) -> i32 {
@@ -1123,10 +1103,7 @@ mod tests {
         assert_eq!(all_codes(core::ptr::null(), 1), [259; 6]);
         assert_eq!(all_codes(core::ptr::null(), 0), [259; 6]);
         // (e) a huge length reads 17 entries only.
-        let mut n = 0;
-        // SAFETY: `big` holds 17 structs and no more are read.
-        let code = unsafe { rm_dimensional_rank(big.as_ptr(), usize::MAX, &raw mut n, ND) };
-        assert_eq!(code, 257);
+        assert_eq!(all_codes(big.as_ptr(), usize::MAX), [257; 6]);
     }
 
     #[test]
