@@ -12,7 +12,9 @@ func TestFormatDimensionReplay(t *testing.T) {
 		var d Dimension
 		for i := range d.Exponents {
 			value := v[i]
-			require(value >= math.MinInt32 && value <= math.MaxInt32)
+			if value < math.MinInt32 || value > math.MaxInt32 {
+				t.Fatal("fixture exponent outside int32")
+			}
 			d.Exponents[i] = int32(value)
 		}
 		return FormatDimension(d, make([]byte, int(v[7])))
@@ -32,6 +34,7 @@ func TestParseDimensionReplay(t *testing.T) {
 
 func TestFormatDimensionRoundTripAndBufferBoundaries(t *testing.T) {
 	dimensions := []Dimension{{}, NewDimension(math.MaxInt32, math.MinInt32, 0, 1, -1, 7, -7), {Exponents: [7]int32{math.MinInt32, math.MinInt32, math.MinInt32, math.MinInt32, math.MinInt32, math.MinInt32, math.MinInt32}}}
+	dimensions = append(dimensions, NewDimension(0, 2, 0, 0, 0, 0, 0), NewDimension(0, 3, 0, 0, 0, 0, 0), NewDimension(1, 2, -2, 0, 0, 0, 0), NewDimension(1, 2, -3, 0, 0, 0, 0))
 	for _, n := range Catalog() {
 		for _, f := range n.Factors {
 			dimensions = append(dimensions, f.Dimension)
