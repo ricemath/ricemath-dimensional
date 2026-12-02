@@ -1,7 +1,6 @@
 //! Given generated groups, when evaluated or scaled, then routes O, X and P agree.
 use ricemath_dimensional::pi::{pi_value, prototype_value};
 use ricemath_dimensional::{Error, Float, Rational, flow};
-
 fn replay<T: Float>(text: &str) {
     let mut counts = [0; 2];
     for line in text.lines().filter(|s| !s.starts_with('#')).skip(1) {

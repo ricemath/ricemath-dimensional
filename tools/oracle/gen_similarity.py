@@ -14,7 +14,6 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import mirror
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-
 def cases() -> dict[str, list[tuple]]:
     """Use existing exact pi groups plus fractional, extreme and invalid cases."""
     groups = []
@@ -60,7 +59,6 @@ def mirror_factors(h: list[int], a: list[float], p: list[float] | None,
         if p is not None and j != unknown:
             (den if c > 0 else num).extend([p[j]] * abs(c))
     return num, den
-
 def row(t: type, name: str, case: tuple) -> str:
     """Evaluate O by exponent powers, X by float64 powers, and k by the mirror."""
     h, a, p, unknown = case
