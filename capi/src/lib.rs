@@ -1203,7 +1203,16 @@ mod tests {
                 rm_dimensional_product_dimension(dp, 5, nu, 0, &raw mut o, ND),
                 rm_dimensional_nullspace_basis(dp, 5, nm, 1, &raw mut n, ND),
                 rm_dimensional_nullspace_basis(dp, 5, nm, 0, &raw mut n, ND),
-                rm_dimensional_pi_groups(ap, 3, nu, 0, g.as_mut_ptr(), 1, &raw mut n, ND),
+                rm_dimensional_pi_groups(
+                    ap,
+                    3,
+                    core::ptr::null(),
+                    0,
+                    g.as_mut_ptr(),
+                    1,
+                    &raw mut n,
+                    ND,
+                ),
                 rm_dimensional_pi_groups(ap, 3, [0, 2].as_ptr(), 2, g.as_mut_ptr(), 1, NU, ND),
             ]
         };
