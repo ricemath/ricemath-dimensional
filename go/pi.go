@@ -50,11 +50,8 @@ func IsRepeatingSet(vars []Dimension, repeating []int) (bool, error) {
 	if err != nil {
 		return false, err
 	}
-	if len(repeating) != rank {
-		return false, nil
-	}
-	if rank == 0 {
-		return true, nil
+	if len(repeating) != rank || rank == 0 {
+		return len(repeating) == rank, nil
 	}
 	selected, err := Rank(piColumns(vars, repeating))
 	return selected == rank, err
