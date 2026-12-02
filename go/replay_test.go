@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"math"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -31,14 +32,20 @@ func fileOf[T Float]() string {
 	return "values.tsv"
 }
 
-func readRows(file, columns string) [][]string {
-	table, e := fixture.Read("../tests/fixtures/" + file)
+func must[V any](v V, e error) V {
 	if e != nil {
 		panic(e)
 	}
-	if strings.Join(table.Columns, "\t") != columns {
-		panic("fixture column line: " + file)
+	return v
+}
+func require(ok bool) {
+	if !ok {
+		panic("invalid fixture or decoder probe")
 	}
+}
+func readRows(file, columns string) [][]string {
+	table := must(fixture.Read("../tests/fixtures/" + file))
+	require(strings.Join(table.Columns, "\t") == columns)
 	return table.Rows
 }
 
@@ -50,11 +57,7 @@ func ints(s string) []int64 {
 	p := strings.Split(s, ",")
 	v := make([]int64, len(p))
 	for i, s := range p {
-		n, e := strconv.ParseInt(s, 10, 64)
-		if e != nil {
-			panic(e)
-		}
-		v[i] = n
+		v[i] = must(strconv.ParseInt(s, 10, 64))
 	}
 	return v
 }
@@ -62,16 +65,12 @@ func ints(s string) []int64 {
 func variables(s string) ([]Dimension, []int64) {
 	v := ints(s)
 	n := v[0]
-	if n < 0 || n > int64((len(v)-1)/7) {
-		panic("invalid variable count")
-	}
+	require(n >= 0 && n <= int64((len(v)-1)/7))
 	d := make([]Dimension, int(n))
 	for i := range d {
 		for j := range 7 {
 			x := v[1+7*i+j]
-			if x < math.MinInt32 || x > math.MaxInt32 {
-				panic("exponent out of range")
-			}
+			require(x >= math.MinInt32 && x <= math.MaxInt32)
 			d[i].Exponents[j] = int32(x)
 		}
 	}
@@ -86,12 +85,11 @@ func join[D any](items []D) string {
 	return strings.Join(p, ",")
 }
 
-func number(s string) float64 {
-	v, ok, e := fixture.Float(s)
-	if e != nil || !ok {
-		panic("bad number: " + s)
+func number(s string) float64 { return must(strconv.ParseFloat(s, 64)) }
+func failed(f *[]string, ok bool, message string) {
+	if !ok {
+		*f = append(*f, message)
 	}
-	return v
 }
 
 func errorMatches(want string, got error) bool {
@@ -104,10 +102,8 @@ func errorMatches(want string, got error) bool {
 
 func checkDecoders() {
 	d, rest := variables("2,1,-1,-2,0,0,0,0,0,1,0,0,0,0,0,5,-6")
-	half, e := NewRational(-1, 2)
-	if e != nil || d[0] != NewDimension(1, -1, -2, 0, 0, 0, 0) || d[1] != NewDimension(0, 1, 0, 0, 0, 0, 0) || join(rest) != "5,-6" || join([]Rational{RationalFromInt(1), half}) != "1,-1/2" || join(ints("3,-4")) != "3,-4" {
-		panic("decoder probe")
-	}
+	half := must(NewRational(-1, 2))
+	require(d[0] == NewDimension(1, -1, -2, 0, 0, 0, 0) && d[1] == NewDimension(0, 1, 0, 0, 0, 0, 0) && join(rest) == "5,-6" && join([]Rational{RationalFromInt(1), half}) == "1,-1/2" && join(ints("3,-4")) == "3,-4")
 }
 
 // floatChecks applies O: k*(eps*scale+tiny), X: bound+abs(x-o), and P:
@@ -123,20 +119,15 @@ func floatChecks[T Float](r []string, y float64, rep *report, last map[string][2
 	delta := math.Abs(y - o)
 	rep.worst = math.Max(rep.worst, delta/unit)
 	failures := make([]string, 0, 3)
-	if !(delta <= bound) {
-		failures = append(failures, fmt.Sprintf("route O: got %g oracle %g bound %g", y, o, bound))
-	}
+	failed(&failures, delta <= bound, fmt.Sprintf("route O: got %g oracle %g bound %g", y, o, bound))
 	if r[6] != "-" {
 		rep.xRows++
 		x := number(r[6])
-		if !(math.Abs(y-x) <= bound+math.Abs(x-o)) {
-			failures = append(failures, "route X")
-		}
+		failed(&failures, math.Abs(y-x) <= bound+math.Abs(x-o), "route X")
 	}
 	if r[7] == "up" {
-		if p, ok := last[r[8]]; ok && !(p[0]-y <= 2*math.Max(bound, p[1])) {
-			failures = append(failures, "route P: not up")
-		}
+		p, ok := last[r[8]]
+		failed(&failures, !ok || p[0]-y <= 2*math.Max(bound, p[1]), "route P: not up")
 		last[r[8]] = [2]float64{y, bound}
 	}
 	return failures
@@ -144,14 +135,10 @@ func floatChecks[T Float](r []string, y float64, rep *report, last map[string][2
 
 func exactChecks(r []string, s string, rep *report) []string {
 	failures := make([]string, 0, 2)
-	if s != r[3] {
-		failures = append(failures, fmt.Sprintf("route O: got %q oracle %q", s, r[3]))
-	}
+	failed(&failures, s == r[3], fmt.Sprintf("route O: got %q oracle %q", s, r[3]))
 	if r[4] != "-" {
 		rep.xRows++
-		if s != r[4] && !strings.HasPrefix(s, r[4]+",") {
-			failures = append(failures, "route X")
-		}
+		failed(&failures, s == r[4] || strings.HasPrefix(s, r[4]+","), "route X")
 	}
 	return failures
 }
@@ -162,21 +149,11 @@ func exactChecks(r []string, s string, rep *report) []string {
 func replay[T Float](t replayTester, function string, f func([]T, string) (out[T], error)) report {
 	checkDecoders()
 	file := fileOf[T]()
-	all := rows[T]()
-	selected := make([][]string, 0, len(all))
-	for _, r := range all {
-		if r[0] == function {
-			selected = append(selected, r)
-		}
-	}
+	selected := selectRows(rows[T](), function)
 	exact := len(selected) == 0
 	if exact {
 		file = "exact.tsv"
-		for _, r := range exactRows() {
-			if r[0] == function {
-				selected = append(selected, r)
-			}
-		}
+		selected = selectRows(exactRows(), function)
 	}
 	rep := report{}
 	failures := make([]string, 0)
@@ -185,10 +162,7 @@ func replay[T Float](t replayTester, function string, f func([]T, string) (out[T
 		rep.rows++
 		a := []T{}
 		if !exact {
-			v, e := fixture.Floats(r[1], ",")
-			if e != nil {
-				panic(e)
-			}
+			v := must(fixture.Floats(r[1], ","))
 			a = make([]T, len(v))
 			for i, x := range v {
 				a[i] = T(x)
@@ -199,9 +173,7 @@ func replay[T Float](t replayTester, function string, f func([]T, string) (out[T
 		switch {
 		case r[2] != "-":
 			rep.errorRows++
-			if !errorMatches(r[2], e) {
-				checks = append(checks, fmt.Sprintf("expected %s got %v", r[2], e))
-			}
+			failed(&checks, errorMatches(r[2], e), fmt.Sprintf("expected %s got %v", r[2], e))
 		case e != nil || got.exact != exact:
 			checks = append(checks, fmt.Sprintf("wrong kind of result: %+v %v", got, e))
 		case exact:
@@ -213,9 +185,7 @@ func replay[T Float](t replayTester, function string, f func([]T, string) (out[T
 			failures = append(failures, fmt.Sprintf("%s %s(%s): %s", file, function, r[1], c))
 		}
 	}
-	if rep.rows == 0 {
-		failures = append(failures, "no rows of "+function)
-	}
+	failed(&failures, rep.rows > 0, "no rows of "+function)
 	if len(failures) > 0 {
 		t.Errorf("failed rows: %s", strings.Join(failures, "\n"))
 	}
@@ -246,4 +216,8 @@ func shape6[T Float](f func(T, T, T, T, T, T) (T, error)) func([]T, string) (out
 		v, e := f(a[0], a[1], a[2], a[3], a[4], a[5])
 		return out[T]{value: v}, e
 	}
+}
+
+func selectRows(all [][]string, function string) [][]string {
+	return slices.DeleteFunc(all, func(r []string) bool { return r[0] != function })
 }
