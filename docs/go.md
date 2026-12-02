@@ -179,9 +179,9 @@ One benchmark run on an Intel Xeon E5-2650 v4 used `cd go && go test -run '^$' -
 
 | Benchmark | ns/op |
 |---|---:|
-| BenchmarkDefaultRepeatingGo | 228520 |
-| BenchmarkDefaultRepeatingCgo | 30306 |
-| BenchmarkCatalogGo | 285 |
-| BenchmarkCatalogCgo | 116886 |
+| BenchmarkDefaultRepeatingGo | 249060 |
+| BenchmarkDefaultRepeatingCgo | 33533 |
+| BenchmarkCatalogGo | 451 |
+| BenchmarkCatalogCgo | 102590 |
 
 Choose pure Go by default for portable builds, the full API and no native build prerequisite. Choose cgo when the functions exposed by the C header and their Rust results are required. Catalog calls through cgo copy the C metadata into Go values; the pure Go catalog returns its shared read-only slice, which explains their different costs.
