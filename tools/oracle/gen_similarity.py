@@ -23,9 +23,9 @@ def cases() -> dict[str, list[tuple]]:
         if f[0] == "pi_groups" and f[2] == "-":
             n = int(f[1].split(",")[0])
             h = [2 * Fraction(v) for v in f[3].split(",")[1:n + 1]]
-            if len(h) == n and all(v.denominator == 1 and abs(v) <= 32 for v in h):
-                if 2 in h and h not in groups:
-                    groups.append(list(map(int, h)))
+            valid = len(h) == n and all(v.denominator == 1 and abs(v) <= 32 for v in h)
+            if valid and 2 in h and h not in groups:
+                groups.append(list(map(int, h)))
         if len(groups) == 3:
             break
     assert len(groups) == 3
@@ -104,7 +104,8 @@ def main() -> None:
     """Write reproducible fixtures with the supplied date and package versions."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
-    header = (f"# gen_similarity.py 1.0; date {parser.parse_args().date}; Python {sys.version.split()[0]}; "
+    header = (f"# gen_similarity.py 1.0; date {parser.parse_args().date}; "
+              f"Python {sys.version.split()[0]}; "
               f"mpmath {mp.__version__}; numpy {np.__version__}; O: 60 digits; X: float64 powers; "
               "k: power of two >= max(16, 4 mirror units); bound: k (eps scale + tiny).\n"
               "function\targs\terror\to\tscale\tk\tx\tmono\tgroup\n")
