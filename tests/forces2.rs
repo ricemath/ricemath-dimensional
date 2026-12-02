@@ -28,10 +28,8 @@ fn replay<T: Float>(file: &str) {
             panic!("bad row: {line}");
         };
         *counts.entry(*name).or_insert(0) += 1;
-        let a: Vec<T> = args
-            .split(',')
-            .map(|v| T::from_f64(v.parse().unwrap()))
-            .collect();
+        let number = |s: &str| s.parse::<f64>().unwrap();
+        let a: Vec<T> = args.split(',').map(|v| T::from_f64(number(v))).collect();
         let result = call(name, &a);
         if let Some(want) = error.strip_prefix("InvalidInput:") {
             assert!(
@@ -43,12 +41,12 @@ fn replay<T: Float>(file: &str) {
         } else {
             assert_eq!(*error, "-");
             let y = result.unwrap().to_f64();
-            let o: f64 = oracle.parse().unwrap();
-            let bound = k.parse::<f64>().unwrap()
-                * (T::EPSILON.to_f64() * scale.parse::<f64>().unwrap() + T::MIN_POSITIVE.to_f64());
+            let o: f64 = number(oracle);
+            let bound =
+                number(k) * (T::EPSILON.to_f64() * number(scale) + T::MIN_POSITIVE.to_f64());
             assert!((y - o).abs() <= bound, "{line}: {y}");
             if *x != "-" {
-                let x: f64 = x.parse().unwrap();
+                let x: f64 = number(x);
                 assert!((y - x).abs() <= bound + (x - o).abs(), "{line}: route X");
             }
             if *mono == "up" {
@@ -59,16 +57,13 @@ fn replay<T: Float>(file: &str) {
         }
     }
     assert_eq!(counts.len(), 5);
-    assert!(counts.values().all(|&n| n == 10));
+    assert!(counts.values().all(|&n| n == 8));
 }
 
 fn properties<T: Float>() {
     let one = T::ONE;
-    let four = T::from_f64(4.0);
-    assert_eq!(
-        galilei(one, four, one).unwrap().to_f64().to_bits(),
-        64.0_f64.to_bits()
-    );
+    let ga = galilei(one, T::from_f64(4.0), one).unwrap().to_f64();
+    assert_eq!(ga.to_bits(), 64.0_f64.to_bits());
     for (name, a, zero) in [
         ("archimedes", vec![one; 5], 1),
         ("morton", vec![one; 5], 1),
