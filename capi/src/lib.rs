@@ -10,7 +10,10 @@
 #![cfg_attr(not(feature = "std"), no_std)]
 
 use core::ffi::c_char;
-use ricemath_dimensional::{Error, Float, convection, flow, forces, heat, mass};
+use ricemath_dimensional::{
+    Dimension, Echelon, Error, Float, Rational, convection, flow, forces, heat, mass, matrix,
+    nullspace, pi,
+};
 
 // The core functions return errors and do not panic. A static library is the last Rust artifact of
 // a firmware image, so it must hold the handler. Firmware links one Rust static library only.
@@ -223,12 +226,17 @@ unsafe fn put<T>(out: *mut T, value: T) {
 
 /// The Rust type of an argument kind for the float type `$t`.
 macro_rules! ty {
-    (value, $t:ty) => {
-        $t
-    };
-    (out, $t:ty) => {
-        *mut $t
-    };
+    (value, $t:ty) => { $t };
+    (out, $t:ty) => { *mut $t };
+    (size, $t:ty) => { usize };
+    (in_i64, $t:ty) => { *const i64 };
+    (in_size, $t:ty) => { *const usize };
+    (out_size, $t:ty) => { *mut usize };
+    (in_dimension, $t:ty) => { *const RmDimensionalDimension };
+    (out_dimension, $t:ty) => { *mut RmDimensionalDimension };
+    (out_echelon, $t:ty) => { *mut RmDimensionalEchelon };
+    (out_int_rows, $t:ty) => { *mut [i64; RM_DIMENSIONAL_MAX_VARIABLES] };
+    (out_rational_rows, $t:ty) => { *mut [RmDimensionalRational; RM_DIMENSIONAL_MAX_VARIABLES] };
 }
 
 /// Whether an argument is a null pointer; a value is never one.
@@ -236,7 +244,10 @@ macro_rules! is_null {
     (value, $arg:ident) => {
         false
     };
-    (out, $arg:ident) => {
+    (size, $arg:ident) => {
+        false
+    };
+    ($kind:ident, $arg:ident) => {
         $arg.is_null()
     };
 }
@@ -335,6 +346,190 @@ export!("The Grashof number `g beta dt l^3 / nu^2`.", rm_dimensional_grashof, rm
 export!("The Rayleigh number `g beta dt l^3 / (nu alpha)`.", rm_dimensional_rayleigh, rm_dimensional_rayleigh_f32, rayleigh, (g: value, beta: value, dt: value, l: value, nu: value, alpha: value, out: out));
 export!("The Richardson number `g beta dt l / v^2`.", rm_dimensional_richardson, rm_dimensional_richardson_f32, richardson, (g: value, beta: value, dt: value, l: value, v: value, out: out));
 export!("The Eckert number `v^2 / (cp dt)`.", rm_dimensional_eckert, rm_dimensional_eckert_f32, eckert, (v: value, cp: value, dt: value, out: out));
+
+/// The count of base quantities.
+pub const RM_DIMENSIONAL_BASE_COUNT: usize = ricemath_dimensional::BASE_COUNT;
+/// The greatest count of variables.
+pub const RM_DIMENSIONAL_MAX_VARIABLES: usize = ricemath_dimensional::MAX_VARIABLES;
+
+/// A dimension: the exponents of `M L T I Theta N J`.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmDimensionalDimension {
+    /// The exponents of the 7 base quantities.
+    pub exponents: [i32; RM_DIMENSIONAL_BASE_COUNT],
+}
+
+/// An exact fraction.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmDimensionalRational {
+    /// The numerator.
+    pub num: i64,
+    /// The denominator (1 or more).
+    pub den: i64,
+}
+
+/// The reduced dimension matrix of a variable set.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmDimensionalEchelon {
+    /// The entries; row `r` is a base quantity, column `c` a variable; unused entries are 0/1.
+    pub entries: [[RmDimensionalRational; RM_DIMENSIONAL_MAX_VARIABLES]; RM_DIMENSIONAL_BASE_COUNT],
+    /// The `rank` pivot column indexes, then 0.
+    pub pivots: [i32; RM_DIMENSIONAL_BASE_COUNT],
+    /// The rank.
+    pub rank: i32,
+    /// The count of variables.
+    pub variables: i32,
+}
+
+/// The core dimension of the C struct `d`.
+#[must_use]
+pub fn dimension(d: &RmDimensionalDimension) -> Dimension {
+    Dimension {
+        exponents: d.exponents,
+    }
+}
+
+/// The C struct of the core dimension `d`.
+#[must_use]
+pub fn dimension_of(d: &Dimension) -> RmDimensionalDimension {
+    RmDimensionalDimension {
+        exponents: d.exponents,
+    }
+}
+
+/// The C struct of the core fraction `r`.
+#[must_use]
+pub fn rational_of(r: &Rational) -> RmDimensionalRational {
+    RmDimensionalRational {
+        num: r.numer(),
+        den: r.denom(),
+    }
+}
+
+/// The C struct of the core echelon form `e`.
+#[must_use]
+pub fn echelon_of(e: &Echelon) -> RmDimensionalEchelon {
+    let cell = |r, c| rational_of(&e.entry(r, c));
+    let pivot = |i| {
+        e.pivots()
+            .get(i)
+            .map_or(0, |p| i32::try_from(*p).unwrap_or_default())
+    };
+    RmDimensionalEchelon {
+        entries: core::array::from_fn(|r| core::array::from_fn(|c| cell(r, c))),
+        pivots: core::array::from_fn(pivot),
+        rank: i32::try_from(e.rank()).unwrap_or_default(),
+        variables: i32::try_from(e.variables()).unwrap_or_default(),
+    }
+}
+
+// Runs `f` on the first `min(len, 17)` variables, so that the core refuses 0 and more than 16.
+// The caller keeps `vars` valid for reads of `min(len, 17)` structs.
+unsafe fn with_vars<T>(
+    vars: *const RmDimensionalDimension,
+    len: usize,
+    f: impl FnOnce(&[Dimension]) -> Result<T, Error>,
+) -> Result<T, Fail> {
+    let n = len.min(RM_DIMENSIONAL_MAX_VARIABLES + 1);
+    let mut list = [Dimension::DIMENSIONLESS; RM_DIMENSIONAL_MAX_VARIABLES + 1];
+    for (i, slot) in list.iter_mut().take(n).enumerate() {
+        // SAFETY: the caller gives `n` readable structs.
+        *slot = dimension(unsafe { &*vars.wrapping_add(i) });
+    }
+    f(list.get(..n).unwrap_or_default()).map_err(Fail::Core)
+}
+
+// Writes the first `count` of `rows` to `out`, then `count` to `out_count`; both are valid.
+unsafe fn emit<T: Copy>(out: *mut T, rows: &[T], count: usize, out_count: *mut usize) {
+    for (i, row) in rows.iter().take(count).enumerate() {
+        // SAFETY: `count <= out_len`, and the caller gives `out_len` slots.
+        unsafe { put(out.wrapping_add(i), *row) };
+    }
+    // SAFETY: `out_count` is not null.
+    unsafe { put(out_count, count) };
+}
+
+type Vars = *const RmDimensionalDimension;
+type Row<T> = [T; RM_DIMENSIONAL_MAX_VARIABLES];
+type R = Result<(), Fail>;
+type Dm = RmDimensionalDimension;
+type Rv = RmDimensionalRational;
+
+unsafe fn echelon_form(v: Vars, n: usize, o: *mut RmDimensionalEchelon) -> R {
+    // SAFETY: the export keeps the rules of its `# Safety`.
+    let e = unsafe { with_vars(v, n, Echelon::new)? };
+    // SAFETY: `o` is not null.
+    unsafe { put(o, echelon_of(&e)) };
+    Ok(())
+}
+
+unsafe fn rank(v: Vars, n: usize, o: *mut usize) -> R {
+    // SAFETY: as above.
+    let r = unsafe { with_vars(v, n, matrix::rank)? };
+    // SAFETY: `o` is not null.
+    unsafe { put(o, r) };
+    Ok(())
+}
+
+unsafe fn product_dimension(v: Vars, n: usize, e: *const i64, en: usize, o: *mut Dm) -> R {
+    // SAFETY: `e` is not null and the caller gives `en` entries.
+    let exps = unsafe { core::slice::from_raw_parts(e, en) };
+    // SAFETY: as above.
+    let d = unsafe { with_vars(v, n, |v| matrix::product_dimension(v, exps))? };
+    // SAFETY: `o` is not null.
+    unsafe { put(o, dimension_of(&d)) };
+    Ok(())
+}
+
+unsafe fn nullspace_basis(v: Vars, n: usize, o: *mut Row<i64>, ol: usize, oc: *mut usize) -> R {
+    let mut rows = [[0_i64; RM_DIMENSIONAL_MAX_VARIABLES]; RM_DIMENSIONAL_MAX_VARIABLES];
+    let cap = rows
+        .get_mut(..ol.min(RM_DIMENSIONAL_MAX_VARIABLES))
+        .unwrap_or_default();
+    // SAFETY: as above.
+    let count = unsafe { with_vars(v, n, |v| nullspace::nullspace_basis(v, cap))? };
+    // SAFETY: `count <= ol`; `oc` is not null.
+    unsafe { emit(o, &rows, count, oc) };
+    Ok(())
+}
+
+unsafe fn default_repeating(v: Vars, n: usize, o: *mut usize, ol: usize, oc: *mut usize) -> R {
+    let mut idx = [0_usize; RM_DIMENSIONAL_BASE_COUNT];
+    let cap = idx
+        .get_mut(..ol.min(RM_DIMENSIONAL_BASE_COUNT))
+        .unwrap_or_default();
+    // SAFETY: as above.
+    let count = unsafe { with_vars(v, n, |v| pi::default_repeating(v, cap))? };
+    // SAFETY: `count <= ol`; `oc` is not null.
+    unsafe { emit(o, &idx, count, oc) };
+    Ok(())
+}
+
+#[rustfmt::skip]
+unsafe fn pi_groups(v: Vars, n: usize, r: *const usize, rn: usize, o: *mut Row<Rv>, ol: usize, oc: *mut usize) -> R {
+    // SAFETY: `r` is not null and the caller gives `rn` entries.
+    let rep = unsafe { core::slice::from_raw_parts(r, rn) };
+    let mut rows = [[Rational::ZERO; RM_DIMENSIONAL_MAX_VARIABLES]; RM_DIMENSIONAL_MAX_VARIABLES];
+    let cap = rows
+        .get_mut(..ol.min(RM_DIMENSIONAL_MAX_VARIABLES))
+        .unwrap_or_default();
+    // SAFETY: as above.
+    let count = unsafe { with_vars(v, n, |v| pi::pi_groups(v, rep, cap))? };
+    let c_rows = rows.map(|row| row.map(|x| rational_of(&x)));
+    // SAFETY: `count <= ol`; `oc` is not null.
+    unsafe { emit(o, &c_rows, count, oc) };
+    Ok(())
+}
+
+export_one!("The reduced dimension matrix of `vars`.", rm_dimensional_echelon_form, f64, echelon_form, (vars: in_dimension, vars_len: size, out: out_echelon));
+export_one!("The rank of the dimension matrix of `vars`.", rm_dimensional_rank, f64, rank, (vars: in_dimension, vars_len: size, out: out_size));
+export_one!("The dimension of the product of `vars` with `exponents`.", rm_dimensional_product_dimension, f64, product_dimension, (vars: in_dimension, vars_len: size, exponents: in_i64, exponents_len: size, out: out_dimension));
+export_one!("An integer basis of the nullspace; `out_len` counts rows.", rm_dimensional_nullspace_basis, f64, nullspace_basis, (vars: in_dimension, vars_len: size, out: out_int_rows, out_len: size, out_count: out_size));
+export_one!("The default repeating variable indexes.", rm_dimensional_default_repeating, f64, default_repeating, (vars: in_dimension, vars_len: size, out: out_size, out_len: size, out_count: out_size));
+export_one!("The pi groups for a repeating set; `out_len` counts rows.", rm_dimensional_pi_groups, f64, pi_groups, (vars: in_dimension, vars_len: size, repeating: in_size, repeating_len: size, out: out_rational_rows, out_len: size, out_count: out_size));
 
 /// The kind of a code.
 #[unsafe(no_mangle)]
@@ -570,18 +765,21 @@ mod tests {
     /// `rm_dimensional_reynolds` with `[rho, v, l, mu]`.
     fn rey(a: [f64; 4], out: *mut f64, d: *mut D) -> i32 {
         // SAFETY: the tests give null or pointers to live locals.
+        // SAFETY: the tests give null or pointers to live locals and exact lengths.
         unsafe { rm_dimensional_reynolds(a[0], a[1], a[2], a[3], out, d) }
     }
 
     /// `rm_dimensional_eckert` with `[v, cp, dt]`.
     fn eck(a: [f64; 3], out: *mut f64, d: *mut D) -> i32 {
         // SAFETY: the tests give null or pointers to live locals.
+        // SAFETY: the tests give null or pointers to live locals and exact lengths.
         unsafe { rm_dimensional_eckert(a[0], a[1], a[2], out, d) }
     }
 
     /// `rm_dimensional_eckert_f32` with `[v, cp, dt]`.
     fn eck32(a: [f32; 3], out: *mut f32, d: *mut D) -> i32 {
         // SAFETY: the tests give null or pointers to live locals.
+        // SAFETY: the tests give null or pointers to live locals and exact lengths.
         unsafe { rm_dimensional_eckert_f32(a[0], a[1], a[2], out, d) }
     }
 
@@ -743,5 +941,234 @@ mod tests {
         // SAFETY: the function gives a pointer to a static C text.
         let v = unsafe { core::ffi::CStr::from_ptr(rm_dimensional_version()) };
         assert_eq!(v.to_str().unwrap(), ricemath_dimensional::VERSION);
+    }
+
+    use super::{
+        rm_dimensional_default_repeating as f_rep, rm_dimensional_echelon_form as f_ech,
+        rm_dimensional_nullspace_basis as f_null, rm_dimensional_pi_groups as f_pi,
+        rm_dimensional_product_dimension as f_prod, rm_dimensional_rank as f_rank,
+    };
+    use ricemath_dimensional::Dimension as Dim;
+
+    type Dv = RmDimensionalDimension;
+    type Rv = RmDimensionalRational;
+    type IRow = [i64; 16];
+    type RRow = [Rv; 16];
+    const MARK: i64 = 12345;
+    const ND: *mut D = core::ptr::null_mut();
+    macro_rules! c {
+        ($f:ident($($a:expr),*)) => {
+            // SAFETY: the tests give null or pointers to live locals and exact lengths.
+            unsafe { $f($($a),*) }
+        };
+    }
+    const NU: *mut usize = core::ptr::null_mut();
+
+    fn cv(v: &[Dim]) -> Vec<Dv> {
+        v.iter().map(dimension_of).collect()
+    }
+    fn rat(n: i64, d: i64) -> Rv {
+        Rv { num: n, den: d }
+    }
+    fn ech(x: i64) -> RmDimensionalEchelon {
+        let mut e = echelon_of(&Echelon::new(&[Dim::LENGTH]).unwrap());
+        e.entries = [[rat(x, 1); 16]; 7];
+        e
+    }
+    fn sets() -> [Vec<Dim>; 4] {
+        let (l, t, s) = (Dim::LENGTH, Dim::TIME, Dim::SPEED);
+        [
+            vec![Dim::FORCE, l, s, Dim::DENSITY, Dim::DYNAMIC_VISCOSITY],
+            vec![t, l, Dim::MASS, Dim::ACCELERATION],
+            vec![Dim::AREA, l, t],
+            vec![Dim::DENSITY, s, l, Dim::DYNAMIC_VISCOSITY],
+        ]
+    }
+
+    fn c_rank(v: &[Dv], o: &mut usize, d: *mut D) -> i32 {
+        // SAFETY: the tests give pointers to live locals and exact lengths.
+        unsafe { f_rank(v.as_ptr(), v.len(), o, d) }
+    }
+    fn c_prod(v: &[Dv], e: &[i64], o: &mut Dv) -> i32 {
+        // SAFETY: the tests give pointers to live locals and exact lengths.
+        unsafe { f_prod(v.as_ptr(), v.len(), e.as_ptr(), e.len(), o, ND) }
+    }
+    fn c_null(v: &[Dv], o: &mut [IRow], n: &mut usize) -> i32 {
+        // SAFETY: the tests give pointers to live locals and exact lengths.
+        unsafe { f_null(v.as_ptr(), v.len(), o.as_mut_ptr(), o.len(), n, ND) }
+    }
+    fn c_rep(v: &[Dv], o: &mut [usize], n: &mut usize) -> i32 {
+        // SAFETY: the tests give pointers to live locals and exact lengths.
+        unsafe { f_rep(v.as_ptr(), v.len(), o.as_mut_ptr(), o.len(), n, ND) }
+    }
+    fn c_pi(v: &[Dv], r: &[usize], o: &mut [RRow], n: &mut usize, d: *mut D) -> i32 {
+        let (vp, rp, op) = (v.as_ptr(), r.as_ptr(), o.as_mut_ptr());
+        // SAFETY: the tests give pointers to live locals and exact lengths.
+        unsafe { f_pi(vp, v.len(), rp, r.len(), op, o.len(), n, d) }
+    }
+
+    #[test]
+    fn exact_functions_equal_the_core() {
+        for set in sets().into_iter().take(3) {
+            let c = cv(&set);
+            let mut e = ech(MARK);
+            // SAFETY: pointers to live locals and exact lengths.
+            assert_eq!(unsafe { f_ech(c.as_ptr(), c.len(), &raw mut e, ND) }, 0);
+            assert_eq!(e, echelon_of(&Echelon::new(&set).unwrap()));
+            let (mut r, mut count) = (0, 0);
+            assert_eq!(c_rank(&c, &mut r, ND), 0);
+            assert_eq!(r, matrix::rank(&set).unwrap());
+            let (mut rows, mut want) = ([[MARK; 16]; 16], [[0; 16]; 16]);
+            assert_eq!(c_null(&c, &mut rows, &mut count), 0);
+            let k = nullspace::nullspace_basis(&set, &mut want).unwrap();
+            assert_eq!((count, rows[..k] == want[..k]), (k, true));
+            assert!(rows[k..].iter().all(|x| *x == [MARK; 16]));
+            let (mut idx, mut want_idx) = ([99; 7], [0; 7]);
+            assert_eq!(c_rep(&c, &mut idx, &mut count), 0);
+            let k = pi::default_repeating(&set, &mut want_idx).unwrap();
+            assert_eq!((count, idx[..k] == want_idx[..k]), (k, true));
+            let (mut g, mut want_g) = ([[rat(MARK, 1); 16]; 16], [[Rational::ZERO; 16]; 16]);
+            let n = pi::pi_groups(&set, &want_idx[..k], &mut want_g).unwrap();
+            assert_eq!(c_pi(&c, &idx[..k], &mut g, &mut count, ND), 0);
+            assert_eq!(count, n);
+            for (row, w) in g.iter().zip(&want_g).take(n) {
+                assert!(row.iter().zip(w).all(|(a, b)| *a == rational_of(b)));
+            }
+            assert!(g[n..].iter().all(|x| *x == [rat(MARK, 1); 16]));
+        }
+    }
+
+    #[test]
+    fn exact_values() {
+        let [d, p, a, r] = sets().map(|s| cv(&s));
+        let mut n = 0;
+        assert_eq!(c_rank(&d, &mut n, ND), 0);
+        assert_eq!(n, 3);
+        let mut out = Dv { exponents: [9; 7] };
+        assert_eq!(c_prod(&r, &[1, 1, 1, -1], &mut out), 0);
+        assert_eq!(out.exponents, [0; 7]);
+        let mut rows = [[MARK; 16]; 4];
+        assert_eq!(c_null(&p, &mut rows, &mut n), 0);
+        assert_eq!((n, rows[0][..4].to_vec()), (1, vec![2, -1, 0, 1]));
+        assert_eq!(rows[0][4..], [0; 12]);
+        assert!(rows[1..].iter().all(|x| *x == [MARK; 16]));
+        let mut idx = [99; 3];
+        assert_eq!(c_rep(&a, &mut idx, &mut n), 0);
+        assert_eq!((n, idx), (2, [0, 2, 99]));
+        let mut g = [[rat(MARK, 1); 16]; 2];
+        assert_eq!(c_pi(&a, &[0, 2], &mut g, &mut n, ND), 0);
+        let want = [rat(-1, 2), rat(1, 1), rat(0, 1), rat(0, 1)];
+        assert_eq!((n, g[0][..4].to_vec()), (1, want.to_vec()));
+        let one = cv(&[Dim::DIMENSIONLESS]);
+        assert_eq!(c_pi(&one, &[], &mut g, &mut n, ND), 0);
+        assert_eq!((n, g[0][0]), (1, rat(1, 1)));
+    }
+
+    /// Every function with the variables `v` of length `n`; the codes in order.
+    fn all_codes(v: *const Dv, n: usize) -> [i32; 6] {
+        let (mut e, mut u, mut o) = (ech(0), 0, Dv { exponents: [0; 7] });
+        let (mut ir, mut rr, mut ix) = ([[0; 16]; 16], [[rat(0, 1); 16]; 16], [0; 7]);
+        [
+            c!(f_ech(v, n, &raw mut e, ND)),
+            c!(f_rank(v, n, &raw mut u, ND)),
+            c!(f_prod(v, n, [0; 17].as_ptr(), 1, &raw mut o, ND)),
+            c!(f_null(v, n, ir.as_mut_ptr(), 16, &raw mut u, ND)),
+            c!(f_rep(v, n, ix.as_mut_ptr(), 7, &raw mut u, ND)),
+            c!(f_pi(
+                v,
+                n,
+                [0].as_ptr(),
+                1,
+                rr.as_mut_ptr(),
+                16,
+                &raw mut u,
+                ND
+            )),
+        ]
+    }
+
+    #[test]
+    fn bad_variables_and_codes() {
+        let (big, one) = (cv(&[Dim::LENGTH; 17]), cv(&[Dim::LENGTH]));
+        let bad = cv(&[Dim { exponents: [17; 7] }]);
+        let calls = [(one.as_ptr(), 0), (big.as_ptr(), 17), (bad.as_ptr(), 1)];
+        assert!(calls.iter().all(|(v, n)| all_codes(*v, *n) == [257; 6]));
+        assert_eq!(all_codes(core::ptr::null(), 1), [259; 6]);
+        assert_eq!(all_codes(core::ptr::null(), 0), [259; 6]);
+        // (e) a huge length reads 17 entries only.
+        assert_eq!(all_codes(big.as_ptr(), usize::MAX), [257; 6]);
+    }
+
+    #[test]
+    fn codes_of_each_function() {
+        let [d, _, a, r] = sets().map(|s| cv(&s));
+        let (mut out, mut n) = (Dv { exponents: [9; 7] }, 7);
+        assert_eq!(c_prod(&r, &[1, 1, 1], &mut out), 769);
+        assert_eq!(c_prod(&r, &[i64::MAX, 1, 1, -1], &mut out), 2);
+        assert_eq!(out.exponents, [9; 7]);
+        let (mut rows, mut idx, mut g) = ([[MARK; 16]], [99], [[rat(MARK, 1); 16]]);
+        assert_eq!(c_null(&d, &mut rows, &mut n), 769);
+        assert_eq!(c_rep(&a, &mut idx, &mut n), 769);
+        for rep in [&[0, 3][..], &[0, 0], &[0], &[0, 1]] {
+            assert_eq!(c_pi(&a, rep, &mut g, &mut n, ND), 769);
+        }
+        assert_eq!(c_pi(&a, &[0, 2], &mut [], &mut n, ND), 1281);
+        assert_eq!(
+            (rows[0], idx, g[0], n),
+            ([MARK; 16], [99], [rat(MARK, 1); 16], 7)
+        );
+    }
+
+    #[test]
+    fn null_pointers() {
+        let [d, _, a, _] = sets().map(|s| cv(&s));
+        let (mut n, mut o, mut g) = (7, Dv { exponents: [9; 7] }, [[rat(MARK, 1); 16]]);
+        let (nu, nm, dp, ap) = (
+            core::ptr::null(),
+            core::ptr::null_mut(),
+            d.as_ptr(),
+            a.as_ptr(),
+        );
+        let (np, gp, rp) = (core::ptr::null::<usize>(), g.as_mut_ptr(), [0, 2].as_ptr());
+        let codes = [
+            c!(f_prod(dp, 5, nu, 0, &raw mut o, ND)),
+            c!(f_null(dp, 5, nm, 1, &raw mut n, ND)),
+            c!(f_null(dp, 5, nm, 0, &raw mut n, ND)),
+            c!(f_pi(ap, 3, np, 0, gp, 1, &raw mut n, ND)),
+            c!(f_pi(ap, 3, rp, 2, gp, 1, NU, ND)),
+        ];
+        assert_eq!(codes, [771, 771, 771, 771, 1795]);
+        assert_eq!((n, o.exponents, g[0]), (7, [9; 7], [rat(MARK, 1); 16]));
+    }
+
+    #[test]
+    fn details_of_exact_functions() {
+        let (a, one) = (cv(&sets()[2]), cv(&[Dim::LENGTH]));
+        let (mut n, mut d) = (0, dirty());
+        assert_eq!(c_rank(&one[..0], &mut n, &raw mut d), 257);
+        check(&d, 257, "vars", "must hold 1 to 16 variables");
+        let mut d = dirty();
+        assert_eq!(c_pi(&a, &[0, 2], &mut [], &mut n, &raw mut d), 1281);
+        check(&d, 1281, "out", "must hold n - rank groups");
+        let mut d = dirty();
+        // SAFETY: a null `vars` is refused before any read.
+        let code = unsafe { f_rank(core::ptr::null(), 1, &raw mut n, &raw mut d) };
+        assert_eq!(code, 259);
+        check(&d, 259, "vars", "the pointer is null");
+    }
+
+    #[test]
+    fn layouts_of_the_structs() {
+        use core::mem::{align_of, offset_of, size_of};
+        type E = RmDimensionalEchelon;
+        assert_eq!((size_of::<Dv>(), align_of::<Dv>()), (28, 4));
+        let rat_at = (size_of::<Rv>(), offset_of!(Rv, num), offset_of!(Rv, den));
+        assert_eq!((rat_at, size_of::<E>()), ((16, 0, 8), 1832));
+        let at = [offset_of!(E, entries), offset_of!(E, pivots)];
+        assert_eq!(at, [0, 1792]);
+        assert_eq!(
+            (offset_of!(E, rank), offset_of!(E, variables)),
+            (1820, 1824)
+        );
     }
 }
