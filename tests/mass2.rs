@@ -56,9 +56,11 @@ fn replay<T: Float>(file: &str) {
         }
     }
     assert_eq!(counts.len(), 4);
-    for (name, count) in counts {
-        assert_eq!(count, (if name == "mass_stanton" { 9 } else { 10 }, 3));
-    }
+    assert!(
+        counts
+            .iter()
+            .all(|(&name, &count)| count == (if name == "mass_stanton" { 9 } else { 10 }, 3))
+    );
 }
 fn properties<T: Float>() {
     let one = T::ONE;
