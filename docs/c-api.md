@@ -2,11 +2,9 @@
 
 `capi/` is a thin layer over the Rust crate, with no formula of its own.
 Each result is that of the Rust function; each float has the same bits.
-It uses stack arrays, no allocation and no state. Nothing is published.
-All numbers in the example and tests are test numbers, not property data.
+It uses stack arrays, no allocation and no state. Nothing is published. All example and test numbers are test numbers, not property data.
 
 ## Build and link
-
 Build the static and shared libraries and generate or check the header:
 
 ```sh
@@ -34,12 +32,10 @@ cargo rustc --offline --locked -j 2 --release -p ricemath-dimensional-capi --lib
 It has its own panic handler that loops. Firmware links one Rust static library only.
 
 ## Names, arrays and structs
-
 `rm_dimensional_<function>` uses f64 (`double`); `_f32` uses f32 (`float`).
 Exact functions have one form. See the [generated header](../capi/include/ricemath_dimensional.h)
 for all parameter lists and constants. Slices are a pointer and a `size_t` length.
-Use coherent units; no unit conversion or fluid or material property data is provided.
-Float input rules are those of the corresponding Rust function and [spec](../spec/).
+Use coherent units; no unit conversion or fluid or material property data is provided. Float input rules are those of the corresponding Rust function and [spec](../spec/).
 
 | Struct (`rm_dimensional_` prefix) | Layout and meaning |
 |---|---|
@@ -53,8 +49,7 @@ Matrix functions accept 1 to 16 variables, each base exponent at most 16 in magn
 Output rows have 16 entries; out_len is capacity in rows and out_count is the number of rows written.
 For nullspace and pi outputs, the first `vars_len` entries of each row are the exponents.
 Echelon rows are base quantities and columns are variables; unused entries are 0/1.
-Only the first `rank` pivot indices are used. Repeating indices must be distinct,
-in range and independent, and their count must equal the rank.
+Only the first `rank` pivot indices are used. Repeating indices must be distinct, in range and independent, and their count must equal the rank.
 Text input is UTF-8 bytes and a length; text output includes a final 0 byte.
 RM_DIMENSIONAL_TEXT_SIZE is always enough for a dimension text.
 `text_len` excludes the final 0 byte. Returned strings are static and must not be freed.
@@ -62,7 +57,6 @@ Catalog symbols are case-sensitive. Factor powers are `exponent / denominator`;
 unused factors are zero. A catalog entry that does not fit the struct gives code 5.
 
 ## Functions
-
 Names below omit `rm_dimensional_`. The 24 float functions have both forms.
 
 | Core module | Float functions → dimensionless result |
@@ -89,9 +83,7 @@ These 20 exact functions include the additional echelon and checked arithmetic a
 The C interface omits Rust traits, generic type parameters, iterator and slice accessors,
 constructors and dimension constants: use the concrete structs and stack arrays instead.
 It exposes no Rust `Result`, borrowed `Number`/`Factor` or error enum; C receives copied values and codes.
-
 ## Errors and calls
-
 Codes: 0 on success; otherwise kind + 256 * (position + 1), with a zero-based
 C parameter position, or kind alone when no parameter applies.
 For example, `reynolds` with zero `mu` gives 1025 = 1 + 256 * (3 + 1).
@@ -105,8 +97,7 @@ For example, `reynolds` with zero `mu` gives 1025 = 1 + 256 * (3 + 1).
 | 4 | `panic` |
 | 5 | `unknown_error` |
 
-Other low bytes give the name `unknown`.
-Lookup uses the parameter with the same name as the core error. The core
+Other low bytes give the name `unknown`. Lookup uses the parameter with the same name as the core error. The core
 divisor belongs to den of rm_dimensional_rational_new and b of
 rm_dimensional_rational_checked_div. A zero den in an input struct belongs
 to that struct's pointer parameter.
@@ -120,7 +111,6 @@ to that struct's pointer parameter.
 | No matching parameter or no field | Kind alone |
 
 ### Caller-owned error details
-
 `rm_dimensional_error_detail` has size 208; offsets of `code, set, expected, found, index, expected_value, found_value, field, reason` are 0, 4, 8, 16, 24, 32, 40, 48, 80.
 `RM_DIMENSIONAL_DETAIL_*` set bits are EXPECTED=1, FOUND=2, INDEX=4, EXPECTED_VALUE=8, FOUND_VALUE=16; no error of this crate sets one now.
 A null detail is allowed. Otherwise the struct is written once for every
