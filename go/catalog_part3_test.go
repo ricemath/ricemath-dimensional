@@ -9,10 +9,9 @@ import (
 )
 
 func catalogText(n Number) string {
-	f := make([]string, len(n.Factors))
-	for i, v := range n.Factors {
-		f[i] = fmt.Sprintf("%s:%d:%s", v.Name, v.Exponent, join(v.Dimension.Exponents[:]))
-	}
+	f := mapped(n.Factors, func(v Factor) string {
+		return fmt.Sprintf("%s:%d:%s", v.Name, v.Exponent, join(v.Dimension.Exponents[:]))
+	})
 	return fmt.Sprintf("%s|%s|%s|%s|%d|%s", n.Symbol, n.Name, n.Function, n.Definition, n.Denominator, strings.Join(f, ";"))
 }
 
@@ -43,10 +42,7 @@ func TestCatalogConvectionReplay(t *testing.T) { part3Replay[float64](t); part3R
 func TestCatalogFactorsAndFind(t *testing.T) {
 	entries := Catalog()
 	failIf(t, len(entries) != 23, len(entries))
-	symbols := map[string]bool{}
 	for i, n := range entries {
-		failIf(t, symbols[n.Symbol], n.Symbol)
-		symbols[n.Symbol] = true
 		got, e := Find(n.Symbol)
 		failIf(t, e != nil || got != &entries[i], got, e)
 		names := map[string]bool{}
@@ -58,8 +54,7 @@ func TestCatalogFactorsAndFind(t *testing.T) {
 		}
 		failIf(t, !sum.IsDimensionless(), n)
 	}
-	fr, e := Find("Fr")
-	failIf(t, e != nil || fr.Denominator != 2, fr, e)
+	failIf(t, must(Find("Fr")).Denominator != 2, "Fr denominator")
 	for _, s := range []string{"re", "RE", " Re", "Re ", "", "unknown"} {
 		_, e := Find(s)
 		failIf(t, !errorMatches("InvalidInput:symbol", e), e)
@@ -73,11 +68,17 @@ func scaledCheck[T Float](t *testing.T, want, tolerance T) func(T, error) {
 }
 
 func TestScaledExactCases(t *testing.T) {
-	scaledCheck(t, 6.0, 0)(ratio([]float64{3, 4}, []float64{2}))
-	scaledCheck(t, -12.0, 0)(ratio([]float64{-3}, []float64{.5, .5}))
-	scaledCheck(t, 0.0, 0)(ratio([]float64{0, 1e300}, []float64{1e-300}))
-	scaledCheck(t, 3.0, 0)(sqrtRatio([]float64{2, 4.5}, []float64{1}))
-	scaledCheck(t, 2.0, 0)(sqrtRatio([]float64{8}, []float64{2}))
+	for _, c := range []struct {
+		num, den []float64
+		want     float64
+		root     bool
+	}{{[]float64{3, 4}, []float64{2}, 6, false}, {[]float64{-3}, []float64{.5, .5}, -12, false}, {[]float64{0, 1e300}, []float64{1e-300}, 0, false}, {[]float64{2, 4.5}, []float64{1}, 3, true}, {[]float64{8}, []float64{2}, 2, true}} {
+		f := ratio[float64]
+		if c.root {
+			f = sqrtRatio[float64]
+		}
+		scaledCheck(t, c.want, 0)(f(c.num, c.den))
+	}
 }
 
 func TestScaledNoIntermediateOverflow(t *testing.T) {
@@ -88,10 +89,10 @@ func TestScaledNoIntermediateOverflow(t *testing.T) {
 	failIf(t, !errors.Is(e, ErrNoValue), e)
 }
 
-type replayCapture struct{ messages []string }
+type replayCapture []string
 
 func (c *replayCapture) Errorf(f string, a ...any) {
-	c.messages = append(c.messages, fmt.Sprintf(f, a...))
+	*c = append(*c, fmt.Sprintf(f, a...))
 }
 
 func TestReplayRejectsWrongValues(t *testing.T) {
@@ -100,9 +101,9 @@ func TestReplayRejectsWrongValues(t *testing.T) {
 	for _, factor := range []float64{1 + 1e-6, 1 + 0x1p-40} {
 		c := &replayCapture{}
 		replay(c, "grashof", shape[float64](func(g, b, d, l, n float64) (float64, error) { v, e := Grashof(g, b, d, l, n); return v * factor, e }))
-		failIf(t, len(c.messages) != 1 || !strings.HasPrefix(c.messages[0], "failed rows"), c.messages)
+		failIf(t, len(*c) != 1 || !strings.HasPrefix((*c)[0], "failed rows"), *c)
 	}
 	c := &replayCapture{}
 	replay(c, "absent", shape[float64](Eckert[float64]))
-	failIf(t, len(c.messages) != 1, c.messages)
+	failIf(t, len(*c) != 1, *c)
 }
