@@ -272,8 +272,7 @@ pub fn fourier<T: Float>(alpha: T, t: T, l: T) -> Result<T, Error> {
 /// `dt` is wall minus saturation temperature, and `h_fg` is latent heat.
 /// `cp` and latent heat must be positive; `dt` may have either sign. All inputs must be finite.
 /// # Errors
-/// [`Error::InvalidInput`] names the first argument violating these rules in signature order.
-/// [`Error::NoValue`] means the result overflows the chosen float type.
+/// [`Error::InvalidInput`]: first bad argument; [`Error::NoValue`]: result overflow.
 /// # Examples
 /// ```
 /// let y = ricemath_dimensional::heat::jakob(2.0_f64, 3.0, 4.0).unwrap();
@@ -294,8 +293,7 @@ pub fn jakob<T: Float>(cp: T, dt: T, h_fg: T) -> Result<T, Error> {
 /// `dt` is the temperature difference, and `l_f` is latent heat of melting.
 /// `cp` and latent heat must be positive; `dt` may have either sign. All inputs must be finite.
 /// # Errors
-/// [`Error::InvalidInput`] names the first argument violating these rules in signature order.
-/// [`Error::NoValue`] means the result overflows the chosen float type.
+/// [`Error::InvalidInput`]: first bad argument; [`Error::NoValue`]: result overflow.
 /// # Examples
 /// ```
 /// let y = ricemath_dimensional::heat::stefan(2.0_f64, 3.0, 4.0).unwrap();
@@ -316,8 +314,7 @@ pub fn stefan<T: Float>(cp: T, dt: T, l_f: T) -> Result<T, Error> {
 /// `x` is distance from the entrance, and `alpha` is thermal diffusivity.
 /// The first argument must be nonnegative; all others must be positive. All inputs must be finite.
 /// # Errors
-/// [`Error::InvalidInput`] names the first argument violating these rules in signature order.
-/// [`Error::NoValue`] means the result overflows the chosen float type.
+/// [`Error::InvalidInput`]: first bad argument; [`Error::NoValue`]: result overflow.
 /// # Examples
 /// ```
 /// let y = ricemath_dimensional::heat::graetz(2.0_f64, 4.0, 8.0, 2.0).unwrap();
@@ -339,8 +336,7 @@ pub fn graetz<T: Float>(v: T, d: T, x: T, alpha: T) -> Result<T, Error> {
 /// `h_fg` is latent heat of vaporization.
 /// The first argument must be nonnegative; all others must be positive. All inputs must be finite.
 /// # Errors
-/// [`Error::InvalidInput`] names the first argument violating these rules in signature order.
-/// [`Error::NoValue`] means the result overflows the chosen float type.
+/// [`Error::InvalidInput`]: first bad argument; [`Error::NoValue`]: result overflow.
 /// # Examples
 /// ```
 /// let y = ricemath_dimensional::heat::boiling(8.0_f64, 2.0, 4.0).unwrap();
