@@ -109,3 +109,12 @@ rows).
 | `tools/lint/` | Lint standard v1 |
 | `spec/` | One spec per module |
 | `docs/` | Generated reports (made by rows) |
+
+## C library error details
+
+- Each fallible C function has `detail: *mut RmDimensionalErrorDetail` as its last argument; null is allowed.
+- `rm_dimensional_error_kind`, `rm_dimensional_error_kind_name` and `rm_dimensional_version` cannot fail and have no `detail`.
+- `Fault` holds code, field and reason; `finish` is the last action of each export.
+- Order: null checks, conversions, core call, outputs on success, `detail`, return. `detail` is written once, never read: all zero on success.
+- The code gives the C argument; `field` gives the core name (`divisor`, not `den`).
+- The library stores no error between calls.
