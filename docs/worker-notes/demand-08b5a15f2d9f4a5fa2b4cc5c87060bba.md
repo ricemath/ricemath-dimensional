@@ -13,3 +13,4 @@ All focused race tests pass, including exact agreement. Recorded all four single
 The full gate is running. Final scope and whitespace checks cover only the three package files, docs/go.md and the launcher-required worker notes; Go source totals 792 lines, below the 800-line allowance.
 The gate passed fixture, spec, formatting and lint steps and is building Rust tests. Tightened the benchmark decoder to use the first successful fixture row's output capacity as well as dimensions; refreshing benchmark numbers before the gate reaches Go.
 All four benchmarks passed again using the exact fixture arguments; updated the documented run. The full gate is still compiling the repository's Rust test targets with two jobs; no gate failure reported.
+Full Rust workspace tests, C ABI replay/thread tests, doctests and validation report comparison passed. The gate has moved to no_std checks; no source changes are pending beyond the completed benchmark capacity correction.
