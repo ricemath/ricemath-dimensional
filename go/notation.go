@@ -1,0 +1,90 @@
+package dimensional
+
+import (
+	"math"
+	"slices"
+	"strconv"
+	"strings"
+)
+
+var baseSymbols = [...]string{"M", "L", "T", "I", "Θ", "N", "J"}
+
+// FormatDimension writes units M^e0 L^e1 T^e2 I^e3 Θ^e4 N^e5 J^e6, omitting 0 and ^1.
+// Dimensionless is "1"; ErrInvalidInput names buf if too short. Every int32 is valid.
+func FormatDimension(d Dimension, buf []uint8) (string, error) {
+	parts := []string{}
+	for i, exponent := range d.Exponents {
+		if exponent == 0 {
+			continue
+		}
+		parts = append(parts, " ", baseSymbols[i])
+		if exponent != 1 {
+			sign, digits := "", strconv.FormatInt(int64(exponent), 10)
+			if exponent < 0 {
+				sign, digits = "-", digits[1:]
+			}
+			parts = append(parts, "^", sign, digits)
+		}
+	}
+	parts = append(parts, "1")
+	if len(parts) > 1 {
+		parts = parts[1 : len(parts)-1]
+	}
+	written := 0
+	for _, part := range parts {
+		if err := appendNotation(buf, &written, part); err != nil {
+			return "", err
+		}
+	}
+	return string(buf[:written]), nil
+}
+
+func appendNotation(buf []byte, written *int, text string) error {
+	if len(text) > len(buf)-*written {
+		return &InvalidInputError{Name: "buf", Reason: "is too short for the text"}
+	}
+	copy(buf[*written:], text)
+	*written += len(text)
+	return nil
+}
+
+// ParseDimension sums unit powers M L T I Θ N J (Theta aliases Θ), separated by space, * or ·.
+// ErrInvalidInput names text for bad grammar; a running int32 sum overflow gives ErrNoValue.
+func ParseDimension(text string) (Dimension, error) {
+	tokens := strings.FieldsFunc(text, func(r rune) bool { return r == ' ' || r == '*' || r == '·' })
+	if len(tokens) == 0 {
+		return Dimension{}, invalidText()
+	}
+	if len(tokens) == 1 && tokens[0] == "1" {
+		return Dimension{}, nil
+	}
+	var out Dimension
+	for _, token := range tokens {
+		symbol, power, hasPower := strings.Cut(token, "^")
+		exponent := int64(1)
+		if hasPower {
+			value, err := strconv.ParseInt(power, 10, 32)
+			if err != nil {
+				return Dimension{}, invalidText()
+			}
+			exponent = value
+		}
+		if symbol == "Theta" {
+			symbol = "Θ"
+		}
+		index := slices.Index(baseSymbols[:], symbol)
+		if index < 0 {
+			return Dimension{}, invalidText()
+		}
+		sum := int64(out.Exponents[index]) + exponent
+		if sum < math.MinInt32 || sum > math.MaxInt32 {
+			return Dimension{}, tooLarge()
+		}
+		out.Exponents[index] = int32(sum)
+	}
+	return out, nil
+}
+
+func invalidText() error {
+	return &InvalidInputError{Name: "text", Reason: "must follow the dimension notation grammar"}
+}
