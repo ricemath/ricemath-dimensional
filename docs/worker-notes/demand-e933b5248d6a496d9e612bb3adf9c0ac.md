@@ -6,3 +6,4 @@ Added the boundary tests first; the focused build failed on the missing exports 
 All 14 exports and boundary tests are written. Corrected catalog name resolution and explicit raw-pointer syntax; checking focused tests, lint, and the 400-line limit next.
 Focused tests pass (28 tests in 0.01 s) and workspace Clippy passes with warnings denied. Reduced test repetition to keep the row within its line limit; running the full gate.
 Full gate has passed fixture checks, specs, formatting, Clippy, and lint checks; workspace tests are running. The adapter adds 385 lines, with no new lint exceptions or fixture changes.
+Workspace tests and validation report checks passed. Added synthetic oversized factor-name and factor-count cases; the final gate will verify these last test additions.
