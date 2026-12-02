@@ -276,23 +276,14 @@ fn replay_file(file: &str, text: &str, entries: &[Entry], small: bool) -> Decode
     if failures.is_empty() { Ok(()) } else { Err(failures.join("\n")) }
 }
 #[test]
+#[rustfmt::skip]
 fn replay() -> Decoded<()> {
-    replay_file(
-        "values.tsv",
-        include_str!("../../tests/fixtures/values.tsv"),
-        FLOATS,
-        false,
-    )?;
-    replay_file(
-        "values_f32.tsv",
-        include_str!("../../tests/fixtures/values_f32.tsv"),
-        FLOATS,
-        true,
-    )?;
-    replay_file(
-        "exact.tsv",
-        include_str!("../../tests/fixtures/exact.tsv"),
-        EXACT,
-        false,
-    )
+    let results = [
+        replay_file("values.tsv", include_str!("../../tests/fixtures/values.tsv"), FLOATS, false),
+        replay_file("values_f32.tsv", include_str!("../../tests/fixtures/values_f32.tsv"), FLOATS, true),
+        replay_file("exact.tsv", include_str!("../../tests/fixtures/exact.tsv"), EXACT, false),
+    ];
+    let errors: Vec<_> = results.into_iter().filter_map(Result::err).collect();
+    let lines: Vec<_> = errors.iter().flat_map(|e| e.lines()).take(20).collect();
+    if lines.is_empty() { Ok(()) } else { Err(lines.join("\n")) }
 }
