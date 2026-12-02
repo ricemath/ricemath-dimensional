@@ -120,16 +120,14 @@ func floatChecks[T Float](r []string, y float64, rep *report, last map[string][2
 // Float rows take precedence; otherwise exact O/X text checks apply.
 func replay[T Float](t replayTester, function string, f func([]T, string) (any, error)) report {
 	checkDecoders()
-	file := fileOf[T]()
-	selected := selectRows(rows[T](), function)
+	file, selected := fileOf[T](), selectRows(rows[T](), function)
 	exact := len(selected) == 0
 	if exact {
 		file = "exact.tsv"
 		selected = selectRows(exactRows(), function)
 	}
 	rep := report{}
-	var at string
-	var failures []string
+	at, failures := "", []string{}
 	check := func(ok bool, message string) {
 		if !ok {
 			failures = append(failures, at+message)
@@ -169,26 +167,24 @@ func replay[T Float](t replayTester, function string, f func([]T, string) (any, 
 	return rep
 }
 
-type replayFunc[T Float] func([]T, string) (any, error)
-
-func shape2[T Float](f func(T, T) (T, error)) replayFunc[T] {
-	return func(a []T, _ string) (any, error) { return f(a[0], a[1]) }
-}
-
-func shape3[T Float](f func(T, T, T) (T, error)) replayFunc[T] {
-	return func(a []T, _ string) (any, error) { return f(a[0], a[1], a[2]) }
-}
-
-func shape4[T Float](f func(T, T, T, T) (T, error)) replayFunc[T] {
-	return func(a []T, _ string) (any, error) { return f(a[0], a[1], a[2], a[3]) }
-}
-
-func shape5[T Float](f func(T, T, T, T, T) (T, error)) replayFunc[T] {
-	return func(a []T, _ string) (any, error) { return f(a[0], a[1], a[2], a[3], a[4]) }
-}
-
-func shape6[T Float](f func(T, T, T, T, T, T) (T, error)) replayFunc[T] {
-	return func(a []T, _ string) (any, error) { return f(a[0], a[1], a[2], a[3], a[4], a[5]) }
+// shape adapts each supported float argument shape; unsupported function types panic.
+func shape[T Float](f any) func([]T, string) (any, error) {
+	return func(a []T, _ string) (any, error) {
+		switch f := f.(type) {
+		case func(T, T) (T, error):
+			return f(a[0], a[1])
+		case func(T, T, T) (T, error):
+			return f(a[0], a[1], a[2])
+		case func(T, T, T, T) (T, error):
+			return f(a[0], a[1], a[2], a[3])
+		case func(T, T, T, T, T) (T, error):
+			return f(a[0], a[1], a[2], a[3], a[4])
+		case func(T, T, T, T, T, T) (T, error):
+			return f(a[0], a[1], a[2], a[3], a[4], a[5])
+		default:
+			panic("unsupported replay argument shape")
+		}
+	}
 }
 
 func selectRows(all [][]string, function string) [][]string {

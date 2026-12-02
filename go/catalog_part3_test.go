@@ -26,10 +26,10 @@ func checkedReplay[T Float](t *testing.T, name string, f func([]T, string) (any,
 }
 
 func part3Replay[T Float](t *testing.T) {
-	checkedReplay(t, "grashof", shape5(Grashof[T]), 36, 20, 11)
-	checkedReplay(t, "rayleigh", shape6(Rayleigh[T]), 40, 24, 11)
-	checkedReplay(t, "richardson", shape5(Richardson[T]), 36, 19, 12)
-	checkedReplay(t, "eckert", shape3(Eckert[T]), 27, 11, 12)
+	checkedReplay(t, "grashof", shape[T](Grashof[T]), 36, 20, 11)
+	checkedReplay(t, "rayleigh", shape[T](Rayleigh[T]), 40, 24, 11)
+	checkedReplay(t, "richardson", shape[T](Richardson[T]), 36, 19, 12)
+	checkedReplay(t, "eckert", shape[T](Eckert[T]), 27, 11, 12)
 	checkedReplay(t, "catalog", func(_ []T, s string) (any, error) { return catalogText(Catalog()[ints(s)[0]]), nil }, 23, 0, 0)
 	checkedReplay(t, "find", func(_ []T, s string) (any, error) {
 		n, e := Find(s)
@@ -95,14 +95,14 @@ func (c *replayCapture) Errorf(f string, a ...any) {
 }
 
 func TestReplayRejectsWrongValues(t *testing.T) {
-	failIf(t, must(shape2(func(a, b float64) (float64, error) { return a + b, nil })([]float64{1, 2}, "")).(float64) != 3, "shape2")
-	failIf(t, must(shape4(func(a, b, c, d float64) (float64, error) { return a + b + c + d, nil })([]float64{1, 2, 3, 4}, "")).(float64) != 10, "shape4")
+	failIf(t, must(shape[float64](func(a, b float64) (float64, error) { return a + b, nil })([]float64{1, 2}, "")).(float64) != 3, "shape2")
+	failIf(t, must(shape[float64](func(a, b, c, d float64) (float64, error) { return a + b + c + d, nil })([]float64{1, 2, 3, 4}, "")).(float64) != 10, "shape4")
 	for _, factor := range []float64{1 + 1e-6, 1 + 0x1p-40} {
 		c := &replayCapture{}
-		replay(c, "grashof", shape5(func(g, b, d, l, n float64) (float64, error) { v, e := Grashof(g, b, d, l, n); return v * factor, e }))
+		replay(c, "grashof", shape[float64](func(g, b, d, l, n float64) (float64, error) { v, e := Grashof(g, b, d, l, n); return v * factor, e }))
 		failIf(t, len(c.messages) != 1 || !strings.HasPrefix(c.messages[0], "failed rows"), c.messages)
 	}
 	c := &replayCapture{}
-	replay(c, "absent", shape3(Eckert[float64]))
+	replay(c, "absent", shape[float64](Eckert[float64]))
 	failIf(t, len(c.messages) != 1, c.messages)
 }
