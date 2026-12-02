@@ -6,8 +6,11 @@ import (
 	"slices"
 )
 
-// MaxVariables and MaxExponent bound the unitless column count and exponent magnitude.
-const MaxVariables, MaxExponent = 16, 16
+// MaxVariables is the unitless column count limit.
+const MaxVariables = 16
+
+// MaxExponent is the unitless input exponent magnitude limit.
+const MaxExponent = 16
 
 func checkVariables(vars []Dimension) error {
 	if len(vars) == 0 || len(vars) > MaxVariables {
@@ -28,8 +31,7 @@ type Echelon struct {
 	rank, variables int
 }
 
-// NewEchelon computes unitless RREF(vars) in column order. ErrInvalidInput names
-// vars if its count is outside 1..16 or any |exponent| > 16; elimination cannot overflow.
+// NewEchelon computes unitless RREF(vars); ErrInvalidInput names vars for count outside 1..16 or |exponent| > 16.
 func NewEchelon(vars []Dimension) (Echelon, error) {
 	if err := checkVariables(vars); err != nil {
 		return Echelon{}, err
@@ -93,8 +95,7 @@ func Rank(vars []Dimension) (int, error) {
 	return e.Rank(), err
 }
 
-// ProductDimension computes units prod(vars[j]^exponents[j]) with exact sums.
-// ErrInvalidInput checks vars then exponent count; int32 overflow gives ErrNoValue.
+// ProductDimension computes units prod(vars[j]^exponents[j]); ErrInvalidInput checks vars then exponent count; overflow gives ErrNoValue.
 func ProductDimension(vars []Dimension, exponents []int64) (Dimension, error) {
 	if err := checkVariables(vars); err != nil {
 		return Dimension{}, err

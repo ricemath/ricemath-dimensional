@@ -6,8 +6,7 @@ import (
 	"slices"
 )
 
-// NullspaceBasis writes primitive unitless vectors v with vars*v=0, positive at each free column.
-// ErrInvalidInput checks vars then out (needs n-rank rows of 16 entries).
+// NullspaceBasis writes primitive unitless vectors with vars*v=0; ErrInvalidInput checks vars then out (n-rank rows of 16).
 // Used rows get 16 entries; tails stay intact. Integer overflow gives ErrNoValue.
 func NullspaceBasis(vars []Dimension, out [][]int64) (int, error) {
 	e, err := NewEchelon(vars)
