@@ -1019,7 +1019,7 @@ mod tests {
             let c = cv(&set);
             let mut e = ech(MARK);
             // SAFETY: pointers to live locals and exact lengths.
-            assert_eq!(unsafe { f_ech(c.as_ptr(), c.len(), &mut e, ND) }, 0);
+            assert_eq!(unsafe { f_ech(c.as_ptr(), c.len(), &raw mut e, ND) }, 0);
             assert_eq!(e, echelon_of(&Echelon::new(&set).unwrap()));
             let (mut r, mut count) = (0, 0);
             assert_eq!(c_rank(&c, &mut r, ND), 0);
@@ -1097,9 +1097,8 @@ mod tests {
     fn bad_variables_and_codes() {
         let (big, one) = (cv(&[Dim::LENGTH; 17]), cv(&[Dim::LENGTH]));
         let bad = cv(&[Dim { exponents: [17; 7] }]);
-        assert_eq!(all_codes(one.as_ptr(), 0), [257; 6]);
-        assert_eq!(all_codes(big.as_ptr(), 17), [257; 6]);
-        assert_eq!(all_codes(bad.as_ptr(), 1), [257; 6]);
+        let calls = [(one.as_ptr(), 0), (big.as_ptr(), 17), (bad.as_ptr(), 1)];
+        assert!(calls.iter().all(|(v, n)| all_codes(*v, *n) == [257; 6]));
         assert_eq!(all_codes(core::ptr::null(), 1), [259; 6]);
         assert_eq!(all_codes(core::ptr::null(), 0), [259; 6]);
         // (e) a huge length reads 17 entries only.
