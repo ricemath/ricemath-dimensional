@@ -178,6 +178,7 @@ Key prefix `DIMEN-`.
 | HEAT-TRANSFER-AND-CONVECTION | `heat`, `convection` | - |
 | ROOT-RE-EXPORTS-AND-VALIDATION-REPORT | Root re-exports, `examples/validation_report.rs`, `docs/validation-report.json`, gate step | all rows above |
 | RELEASE-0-1-DRY-RUN | README table, CHANGELOG, PLAN status, version 0.1.0, `docs/release-checklist-0.1.md` (the owner publishes) | report row |
+| C-LIBRARY-1 to -8 | C library `capi/`: 33 public functions (the 24 float functions in f64 and f32), the echelon form and the checked arithmetic, with stateless error codes, error details, generated header, no_std build, fixture replay, thread test, C smoke test, docs/c-api.md | RELEASE-0-1-DRY-RUN |
 
 The six function rows edit disjoint files and run in parallel. Only the seed and the report row edit
 `src/lib.rs` and `tools/gate.sh`; only the seed and the release row edit `Cargo.toml`, `README.md`,
@@ -188,7 +189,7 @@ The six function rows edit disjoint files and run in parallel. Only the seed and
 Similarity scaling (model to prototype); a choice of repeating variables by preference; more named numbers
 (Archimedes, Galilei, Morton, Dean, Damköhler, Graetz, Jakob, Stefan, ...); rational exponents of base
 dimensions; unit systems and conversion (with `uom`, plan row MEAS-2); a Python package, calculator pages,
-a C ABI and other languages; the platform matrix.
+other languages; the platform matrix.
 
 ## Not measured or not done in the seed
 

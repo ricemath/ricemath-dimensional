@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- C library `capi/` (static and shared library, no_std build, generated header `capi/include/ricemath_dimensional.h`, 33 functions, the 24 float functions in f64 and f32, stateless error codes, caller-owned error details, not published).
+
 ## 0.1.0 (not yet published)
 
 Functions of release 0.1 (33):
