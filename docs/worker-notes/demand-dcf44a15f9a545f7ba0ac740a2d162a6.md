@@ -3,3 +3,4 @@ I will preserve the existing fixtures and implementation, except for the require
 I will run focused tests, restore the temporary mutation, and run the declared gate.
 The launcher handles commits; this record will capture verification and any differences.
 - 2026-12-02T11:49:24Z launcher: no commit for 61 s; 152 s elapsed. Files changed so far: capi/tests/replay.rs, capi/tests/threads.rs, docs/worker-notes/demand-dcf44a15f9a545f7ba0ac740a2d162a6.md.
+- 2026-12-02T11:50:26Z launcher: no commit for 60 s; 215 s elapsed. Files changed so far: capi/tests/replay.rs, capi/tests/threads.rs, docs/worker-notes/demand-dcf44a15f9a545f7ba0ac740a2d162a6.md.
