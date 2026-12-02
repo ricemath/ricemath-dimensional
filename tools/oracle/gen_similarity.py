@@ -54,6 +54,18 @@ def cases() -> dict[str, list[tuple]]:
     return {"pi_value": pi, "prototype_value": proto}
 
 
+def mirror_factors(h: list[int], a: list[float], p: list[float] | None,
+                   unknown: int | None) -> tuple[list, list]:
+    """Expand factors in method order solely for measuring rounding error."""
+    num, den = [], []
+    for j, (v, power) in enumerate(zip(a, h, strict=True)):
+        c = power if p is None else 2 if j == unknown else power * h[unknown] // 2
+        (num if c > 0 else den).extend([v] * abs(c))
+        if p is not None and j != unknown:
+            (den if c > 0 else num).extend([p[j]] * abs(c))
+    return num, den
+
+
 def row(t: type, name: str, case: tuple) -> str:
     """Evaluate O by exponent powers, X by float64 powers, and k by the mirror."""
     h, a, p, unknown = case
@@ -82,12 +94,7 @@ def row(t: type, name: str, case: tuple) -> str:
         if o > float(np.finfo(t).max):
             error = "NoValue"
         else:
-            num, den = [], []
-            for j, (v, power) in enumerate(zip(a, h, strict=True)):
-                c = power if p is None else 2 if j == unknown else power * h[unknown] // 2
-                (num if c > 0 else den).extend([v] * abs(c))
-                if p is not None and j != unknown:
-                    (den if c > 0 else num).extend([p[j]] * abs(c))
+            num, den = mirror_factors(h, a, p, unknown)
             unit = mp.mpf(float(np.finfo(t).eps)) * abs(o) + float(np.finfo(t).tiny)
             measured = abs(mp.mpf(mirror.method(t, num, den, 2)) - o) / unit
             while k < 4 * measured:
