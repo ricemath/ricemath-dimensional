@@ -1,6 +1,7 @@
 package dimensional
 
 import (
+	"errors"
 	"math"
 	"os"
 	"path/filepath"
@@ -323,4 +324,44 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	for name := range functions {
 		failIf(t, !names[name], name)
 	}
+}
+
+// Given invalid arguments, when validating, then the first Rust rule wins and outputs stay intact.
+func TestDefaultRepeatingPiGroupsValidationOrder(t *testing.T) {
+	length := NewDimension(0, 1, 0, 0, 0, 0, 0)
+	vars := []Dimension{length, length}
+	out := []int{91, 92}
+	for _, tc := range []struct {
+		vars         []Dimension
+		out          []int
+		name, reason string
+	}{
+		{nil, nil, "vars", "must hold 1 to 16 variables"},
+		{make([]Dimension, MaxVariables+1), nil, "vars", "must hold 1 to 16 variables"},
+		{[]Dimension{NewDimension(0, 17, 0, 0, 0, 0, 0)}, nil, "vars", "an exponent is larger than 16 in magnitude"},
+		{vars, nil, "out", "must hold rank indices"},
+	} {
+		_, err := DefaultRepeating(tc.vars, tc.out)
+		var invalid *InvalidInputError
+		failIf(t, !errors.As(err, &invalid), err)
+		failIf(t, invalid.Name != tc.name || invalid.Reason != tc.reason, invalid)
+	}
+	failIf(t, must(DefaultRepeating(vars, out)) != 1 || !slices.Equal(out, []int{0, 92}), out)
+	for _, repeating := range [][]int{{-1}, {2}, {0, 0}, {}, {0, 1}} {
+		_, err := PiGroups(vars, repeating, nil)
+		failIf(t, !errorMatches("InvalidInput:repeating", err), err)
+	}
+	rows := piRows(2, RationalFromInt(91))
+	rows[0] = rows[0][:MaxVariables-1]
+	_, err := PiGroups(vars, []int{0}, rows)
+	failIf(t, !errorMatches("InvalidInput:out", err), err)
+	for _, row := range rows {
+		for _, value := range row {
+			failIf(t, value != RationalFromInt(91), rows)
+		}
+	}
+	_, err = RepeatingByPreference(vars, []int{-1, 1}, out)
+	failIf(t, !errorMatches("InvalidInput:order", err), err)
+	_, err = IsRepeatingSet(vars, []int{-1})
+	failIf(t, !errorMatches("InvalidInput:repeating", err), err)
 }
