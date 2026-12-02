@@ -169,23 +169,25 @@ func replay[T Float](t replayTester, function string, f func([]T, string) (any, 
 	return rep
 }
 
-func shape2[T Float](f func(T, T) (T, error)) func([]T, string) (any, error) {
+type replayFunc[T Float] func([]T, string) (any, error)
+
+func shape2[T Float](f func(T, T) (T, error)) replayFunc[T] {
 	return func(a []T, _ string) (any, error) { return f(a[0], a[1]) }
 }
 
-func shape3[T Float](f func(T, T, T) (T, error)) func([]T, string) (any, error) {
+func shape3[T Float](f func(T, T, T) (T, error)) replayFunc[T] {
 	return func(a []T, _ string) (any, error) { return f(a[0], a[1], a[2]) }
 }
 
-func shape4[T Float](f func(T, T, T, T) (T, error)) func([]T, string) (any, error) {
+func shape4[T Float](f func(T, T, T, T) (T, error)) replayFunc[T] {
 	return func(a []T, _ string) (any, error) { return f(a[0], a[1], a[2], a[3]) }
 }
 
-func shape5[T Float](f func(T, T, T, T, T) (T, error)) func([]T, string) (any, error) {
+func shape5[T Float](f func(T, T, T, T, T) (T, error)) replayFunc[T] {
 	return func(a []T, _ string) (any, error) { return f(a[0], a[1], a[2], a[3], a[4]) }
 }
 
-func shape6[T Float](f func(T, T, T, T, T, T) (T, error)) func([]T, string) (any, error) {
+func shape6[T Float](f func(T, T, T, T, T, T) (T, error)) replayFunc[T] {
 	return func(a []T, _ string) (any, error) { return f(a[0], a[1], a[2], a[3], a[4], a[5]) }
 }
 
