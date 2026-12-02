@@ -5,15 +5,17 @@ import argparse
 import math
 import pathlib
 import sys
+from importlib import import_module
 
-import fluids
-import mpmath as mp
 import numpy as np
-import scipy
-from fluids import core
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import mirror
+
+fluids = import_module("fluids")
+mp = import_module("mpmath")
+scipy = import_module("scipy")
+core = import_module("fluids.core")
 
 DEFS = {
     "archimedes": ("rho drho g l mu", "PFPPP", [0, 1, 2, 3, 3, 3], [4, 4], 1),
@@ -86,7 +88,6 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
     date = parser.parse_args().date
-    mp.mp.dps = 60
     header = (f"# gen_forces2.py 1.0; date {date}; Python {sys.version.split()[0]}; "
               f"mpmath {mp.__version__}; numpy {np.__version__}; "
               f"scipy {scipy.__version__}; fluids {fluids.__version__}; "
@@ -96,7 +97,8 @@ def main() -> None:
     target = pathlib.Path(__file__).resolve().parents[2] / "tests" / "data"
     target.mkdir(exist_ok=True)
     for suffix, t, exponent in (("", np.float64, 600), ("_f32", np.float32, 80)):
-        text = header + "\n".join(rows(t, 2.0**exponent)) + "\n"
+        with mp.workdps(60):
+            text = header + "\n".join(rows(t, 2.0**exponent)) + "\n"
         (target / f"forces2{suffix}.tsv").write_text(text, encoding="utf-8")
 
 
