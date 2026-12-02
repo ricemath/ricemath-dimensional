@@ -12,13 +12,10 @@ import (
 	"github.com/ricemath/ricemath-dimensional-rust/go/internal/fixture"
 )
 
-type (
-	report struct {
-		rows, errorRows, xRows int
-		worst                  float64
-	}
-	replayTester interface{ Errorf(string, ...any) }
-)
+type report struct {
+	rows, errorRows, xRows int
+	worst                  float64
+}
 
 // fileOf selects the fixture for the target precision, including named float types.
 func fileOf[T Float]() string {
@@ -68,7 +65,9 @@ func variables(s string) ([]Dimension, []int64) {
 	for i := range d {
 		for j := range 7 {
 			x := v[1+7*i+j]
-			require(x >= math.MinInt32 && x <= math.MaxInt32)
+			if x < math.MinInt32 || x > math.MaxInt32 {
+				panic("exponent out of range")
+			}
 			d[i].Exponents[j] = int32(x)
 		}
 	}
@@ -110,7 +109,7 @@ func floatChecks[T Float](r []string, y float64, rep *report, last map[string][2
 }
 
 // replay aggregates failures as "failed rows", rejects missing functions, and reports counts and worst O error/(eps*scale+tiny); float rows precede exact O/X text checks.
-func replay[T Float](t replayTester, function string, f func([]T, string) (any, error)) report {
+func replay[T Float](t interface{ Errorf(string, ...any) }, function string, f func([]T, string) (any, error)) report {
 	file, selected := fileOf[T](), selectRows(rows[T](), function)
 	exact := len(selected) == 0
 	if exact {
