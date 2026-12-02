@@ -5,3 +5,5 @@ CodeGraph reports the correct checkout but an empty index; direct repository sou
 - 2026-12-02T20:00:13Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: docs/worker-notes/demand-faf2d143ff894818bd93f19f0ca5cdbc.md.
 - 2026-12-02T20:01:43Z launcher: no commit for 60 s; 210 s elapsed. Files changed so far: docs/worker-notes/demand-faf2d143ff894818bd93f19f0ca5cdbc.md, go/matrix_test.go, go/notation_test.go, go/nullspace_test.go.
 Added all three test files first, including five exact fixture replays and Rust behavior ports; running the expected failing compile before implementation.
+The initial test run failed on missing API symbols as intended. Implemented exact elimination, notation, and checked primitive basis normalization; the focused race run is in progress.
+Focused race tests passed: 246 exact fixture rows, 77 expected error rows, and 104 independent-route comparisons. All requested Rust behavior ports fit; checking lint and the full gate next.
