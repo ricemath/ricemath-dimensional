@@ -619,13 +619,17 @@ mod tests {
         for mu in [1.0, 0.0] {
             let mut d = dirty();
             // SAFETY: a null `out` is the case under test.
-            let code = unsafe { rm_dimensional_reynolds(1.0, 1.0, 1.0, mu, null, &raw mut d) };
+            let code = unsafe {
+                rm_dimensional_reynolds(1.0, 1.0, 1.0, mu, core::ptr::null_mut::<f64>(), &raw mut d)
+            };
             assert_eq!((code, d.code), (1283, 1283));
             assert_eq!(text(&d.field), "out");
             assert_eq!(text(&d.reason), "the pointer is null");
             // SAFETY: as above.
             assert_eq!(
-                unsafe { rm_dimensional_reynolds(1.0, 1.0, 1.0, mu, null, null) },
+                unsafe {
+                    rm_dimensional_reynolds(1.0, 1.0, 1.0, mu, core::ptr::null_mut::<f64>(), null)
+                },
                 1283
             );
         }
@@ -680,7 +684,7 @@ mod tests {
             (long, 31),
             (two, 30),
         ] {
-            let mut field = [0x7f as c_char; 32];
+            let mut field = [0; 32];
             copy_text(&mut field, &input);
             assert_eq!(text(&field).len(), want);
             assert_eq!(field[31], 0);
