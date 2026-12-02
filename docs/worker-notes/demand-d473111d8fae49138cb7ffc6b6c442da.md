@@ -6,3 +6,5 @@ Record check counts, new-file lengths, timing, and any blocked validation here f
 Read the plan, provenance, header, adapter implementations, layout assertions, thread tests, and gate; wrote the C smoke test before adding gate integration.
 Added the example and guide, including detail ownership and mappings; README/changelog/plan edits follow the specified placement and text. Next compile both C files and capture actual example output.
 Focused smoke build passed 200 checks; compiled and ran the example, then copied its output directly into the guide. Full gate started with existing steps unchanged and two C checks appended.
+First gate run caught double promotion in two f32 expected-value comparisons; added an explicit float cast in the shared macro. Running clang-tidy/cppcheck before retrying the gate.
+Mutation checks: generator changed in memory to emit int32_t den in an isolated generated header; smoke failed as expected (exit 1). Altered example output in a target copy failed the actual example step; original files stayed intact. Both new no-cc branches printed SKIPPED and ended GATE GREEN. Added steps took 1.682 s.
