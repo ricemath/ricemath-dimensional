@@ -12,8 +12,7 @@ import (
 )
 
 type (
-	out[T Float] = any
-	report       struct {
+	report struct {
 		rows, errorRows, xRows int
 		worst                  float64
 	}
@@ -138,7 +137,7 @@ func floatChecks[T Float](r []string, y float64, rep *report, last map[string][2
 // replay collects all failures in one Errorf beginning "failed rows", fails on
 // missing functions, and returns row/error/X counts and worst O error in bound units.
 // Float rows take precedence; otherwise exact O/X text checks apply.
-func replay[T Float](t replayTester, function string, f func([]T, string) (out[T], error)) report {
+func replay[T Float](t replayTester, function string, f func([]T, string) (any, error)) report {
 	checkDecoders()
 	file := fileOf[T]()
 	selected := selectRows(rows[T](), function)
@@ -183,24 +182,24 @@ func replay[T Float](t replayTester, function string, f func([]T, string) (out[T
 	return rep
 }
 
-func shape2[T Float](f func(T, T) (T, error)) func([]T, string) (out[T], error) {
-	return func(a []T, _ string) (out[T], error) { return f(a[0], a[1]) }
+func shape2[T Float](f func(T, T) (T, error)) func([]T, string) (any, error) {
+	return func(a []T, _ string) (any, error) { return f(a[0], a[1]) }
 }
 
-func shape3[T Float](f func(T, T, T) (T, error)) func([]T, string) (out[T], error) {
-	return func(a []T, _ string) (out[T], error) { return f(a[0], a[1], a[2]) }
+func shape3[T Float](f func(T, T, T) (T, error)) func([]T, string) (any, error) {
+	return func(a []T, _ string) (any, error) { return f(a[0], a[1], a[2]) }
 }
 
-func shape4[T Float](f func(T, T, T, T) (T, error)) func([]T, string) (out[T], error) {
-	return func(a []T, _ string) (out[T], error) { return f(a[0], a[1], a[2], a[3]) }
+func shape4[T Float](f func(T, T, T, T) (T, error)) func([]T, string) (any, error) {
+	return func(a []T, _ string) (any, error) { return f(a[0], a[1], a[2], a[3]) }
 }
 
-func shape5[T Float](f func(T, T, T, T, T) (T, error)) func([]T, string) (out[T], error) {
-	return func(a []T, _ string) (out[T], error) { return f(a[0], a[1], a[2], a[3], a[4]) }
+func shape5[T Float](f func(T, T, T, T, T) (T, error)) func([]T, string) (any, error) {
+	return func(a []T, _ string) (any, error) { return f(a[0], a[1], a[2], a[3], a[4]) }
 }
 
-func shape6[T Float](f func(T, T, T, T, T, T) (T, error)) func([]T, string) (out[T], error) {
-	return func(a []T, _ string) (out[T], error) { return f(a[0], a[1], a[2], a[3], a[4], a[5]) }
+func shape6[T Float](f func(T, T, T, T, T, T) (T, error)) func([]T, string) (any, error) {
+	return func(a []T, _ string) (any, error) { return f(a[0], a[1], a[2], a[3], a[4], a[5]) }
 }
 
 func selectRows(all [][]string, function string) [][]string {

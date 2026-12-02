@@ -16,28 +16,33 @@ func catalogText(n Number) string {
 	return fmt.Sprintf("%s|%s|%s|%s|%d|%s", n.Symbol, n.Name, n.Function, n.Definition, n.Denominator, strings.Join(f, ";"))
 }
 
-func checkedReplay[T Float](t *testing.T, name string, f func([]T, string) (any, error), n, b, x int) {
-	r := replay(t, name, f)
-	t.Logf("%s: %+v", name, r)
-	if is32[T]() && x > 0 {
-		x += 4
-	}
-	failIf(t, r.rows != n || r.errorRows != b || r.xRows != x, r)
-}
-
 func part3Replay[T Float](t *testing.T) {
-	checkedReplay(t, "grashof", shape5(Grashof[T]), 36, 20, 11)
-	checkedReplay(t, "rayleigh", shape6(Rayleigh[T]), 40, 24, 11)
-	checkedReplay(t, "richardson", shape5(Richardson[T]), 36, 19, 12)
-	checkedReplay(t, "eckert", shape3(Eckert[T]), 27, 11, 12)
-	checkedReplay(t, "catalog", func(_ []T, s string) (any, error) { return catalogText(Catalog()[ints(s)[0]]), nil }, 23, 0, 0)
-	checkedReplay(t, "find", func(_ []T, s string) (any, error) {
-		n, e := Find(s)
-		if e != nil {
-			return nil, e
+	cases := []struct {
+		name    string
+		f       func([]T, string) (any, error)
+		n, b, x int
+	}{
+		{"grashof", shape5(Grashof[T]), 36, 20, 11},
+		{"rayleigh", shape6(Rayleigh[T]), 40, 24, 11},
+		{"richardson", shape5(Richardson[T]), 36, 19, 12},
+		{"eckert", shape3(Eckert[T]), 27, 11, 12},
+		{"catalog", func(_ []T, s string) (any, error) { return catalogText(Catalog()[ints(s)[0]]), nil }, 23, 0, 0},
+		{"find", func(_ []T, s string) (any, error) {
+			n, e := Find(s)
+			if e != nil {
+				return nil, e
+			}
+			return n.Function, nil
+		}, 29, 6, 0},
+	}
+	for _, c := range cases {
+		r := replay(t, c.name, c.f)
+		t.Logf("%s %s: %+v", fileOf[T](), c.name, r)
+		if is32[T]() && c.x > 0 {
+			c.x += 4
 		}
-		return n.Function, nil
-	}, 29, 6, 0)
+		failIf(t, r.rows != c.n || r.errorRows != c.b || r.xRows != c.x, r)
+	}
 }
 func TestCatalogConvectionReplay(t *testing.T) { part3Replay[float64](t); part3Replay[float32](t) }
 func TestCatalogFactorsAndFind(t *testing.T) {
