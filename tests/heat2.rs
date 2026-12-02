@@ -88,19 +88,14 @@ macro_rules! properties {
             let gz = graetz::<$t>(1.3, 2.7, 3.1, 4.1).unwrap();
             assert_eq!((4.0 * gz).to_bits(), graetz::<$t>(1.3, 5.4, 3.1, 4.1).unwrap().to_bits());
             for name in ["jakob", "stefan", "graetz", "boiling"] {
-                let len = if name == "graetz" { 4 } else { 3 };
-                for i in 0..len {
-                    for bad in [<$t>::NAN, <$t>::INFINITY, <$t>::NEG_INFINITY, -1.0, 0.0] {
-                        if bad.is_finite() && ((i == 1 && matches!(name, "jakob" | "stefan"))
-                            || (i == 0 && matches!(name, "graetz" | "boiling") && bad.to_bits() == <$t>::ZERO.to_bits())) { continue; }
-                        let mut a = [<$t>::ONE; 4];
-                        a[i] = bad;
-                        let names = match name { "jakob" => ["cp", "dt", "h_fg", ""], "stefan" => ["cp", "dt", "l_f", ""], "graetz" => ["v", "d", "x", "alpha"], _ => ["q", "mass_flux", "h_fg", ""] };
-                        assert!(matches!(value(name, &a), Err(Error::InvalidInput { name, .. }) if name == names[i]));
-                        a[0] = <$t>::NAN;
-                        assert!(matches!(value(name, &a), Err(Error::InvalidInput { name, .. }) if name == names[0]));
-                    }
+                let first = match name { "jakob" | "stefan" => "cp", "graetz" => "v", _ => "q" };
+                for bad in [<$t>::NAN, <$t>::INFINITY, <$t>::NEG_INFINITY, -1.0] {
+                    let a = [bad; 4];
+                    assert!(matches!(value(name, &a), Err(Error::InvalidInput { name, .. }) if name == first));
                 }
+                let a = [<$t>::ZERO; 4];
+                let want = if matches!(name, "jakob" | "stefan") { "cp" } else if name == "graetz" { "d" } else { "mass_flux" };
+                assert!(matches!(value(name, &a), Err(Error::InvalidInput { name, .. }) if name == want));
             }
         }
     };

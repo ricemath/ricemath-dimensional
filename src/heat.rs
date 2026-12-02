@@ -267,12 +267,10 @@ pub fn fourier<T: Float>(alpha: T, t: T, l: T) -> Result<T, Error> {
 }
 
 /// The Jakob number `Ja = cp dt / h_fg`, computed by the scaled method.
-///
 /// # Usage
 /// Compare sensible heat with latent heat of vaporization. `cp` is specific heat,
 /// `dt` is wall minus saturation temperature, and `h_fg` is latent heat.
 /// `cp` and latent heat must be positive; `dt` may have either sign. All inputs must be finite.
-///
 /// # Errors
 /// [`Error::InvalidInput`] names the first argument violating these rules in signature order.
 /// [`Error::NoValue`] means the result overflows the chosen float type.
@@ -291,12 +289,10 @@ pub fn jakob<T: Float>(cp: T, dt: T, h_fg: T) -> Result<T, Error> {
 }
 
 /// The Stefan number `Ste = cp dt / l_f`, computed by the scaled method.
-///
 /// # Usage
 /// Compare sensible heat with latent heat of melting. `cp` is specific heat,
 /// `dt` is the temperature difference, and `l_f` is latent heat of melting.
 /// `cp` and latent heat must be positive; `dt` may have either sign. All inputs must be finite.
-///
 /// # Errors
 /// [`Error::InvalidInput`] names the first argument violating these rules in signature order.
 /// [`Error::NoValue`] means the result overflows the chosen float type.
@@ -315,12 +311,10 @@ pub fn stefan<T: Float>(cp: T, dt: T, l_f: T) -> Result<T, Error> {
 }
 
 /// The Graetz number `Gz = v d^2 / (x alpha)`, computed by the scaled method.
-///
 /// # Usage
 /// Measure thermal entrance development. `v` is speed, `d` is diameter,
 /// `x` is distance from the entrance, and `alpha` is thermal diffusivity.
 /// The first argument must be nonnegative; all others must be positive. All inputs must be finite.
-///
 /// # Errors
 /// [`Error::InvalidInput`] names the first argument violating these rules in signature order.
 /// [`Error::NoValue`] means the result overflows the chosen float type.
@@ -340,12 +334,10 @@ pub fn graetz<T: Float>(v: T, d: T, x: T, alpha: T) -> Result<T, Error> {
 }
 
 /// The Boiling number `Bg = q / (mass_flux h_fg)`, computed by the scaled method.
-///
 /// # Usage
 /// Compare heat flux `q` with latent heat transport by mass flux `mass_flux`;
 /// `h_fg` is latent heat of vaporization.
 /// The first argument must be nonnegative; all others must be positive. All inputs must be finite.
-///
 /// # Errors
 /// [`Error::InvalidInput`] names the first argument violating these rules in signature order.
 /// [`Error::NoValue`] means the result overflows the chosen float type.
