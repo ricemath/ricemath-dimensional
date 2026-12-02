@@ -332,8 +332,7 @@ pub fn graetz<T: Float>(v: T, d: T, x: T, alpha: T) -> Result<T, Error> {
 
 /// The Boiling number `Bg = q / (mass_flux h_fg)`, computed by the scaled method.
 /// # Usage
-/// Compare heat flux `q` with latent heat transport by mass flux `mass_flux`;
-/// `h_fg` is latent heat of vaporization.
+/// Compare heat flux `q` with `mass_flux` times latent heat of vaporization `h_fg`.
 /// The first argument must be nonnegative; all others must be positive. All inputs must be finite.
 /// # Errors
 /// [`Error::InvalidInput`]: first bad argument; [`Error::NoValue`]: result overflow.
