@@ -11,3 +11,4 @@ The six Go files now total 400 lines. Restored checked GCD/LCM overflow tests; f
 Gate reached Go static analysis; staticcheck failed because its default cache is read-only. Retrying with caches under /tmp, without repository configuration changes.
 The gate found revive requires separate exported constant declarations. Restored those declarations and kept the six-file total at 400 by shortening API comments.
 Omitted standalone Rust test ports for the budget: rank_properties, named_groups_are_dimensionless, round_trip_and_buffer_boundaries, separators_and_temperature_aliases, invalid_grammar_and_checked_sums, groups_are_dimensionless_and_primitive. Exact fixture replays still cover format/parse grammar and errors.
+Complete: six Go files total 400 lines; all 246 exact fixture rows replay. The full tools/gate.sh run exited 0 with GATE GREEN, including race tests, static analysis, and cross builds. No git write was run.
