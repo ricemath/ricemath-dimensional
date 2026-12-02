@@ -25,7 +25,9 @@ fn replay<T: Float>(file: &str) {
         let [name, args, error, oracle, scale, k, x, mono, group] = fields.as_slice() else {
             panic!("bad row: {line}");
         };
-        *counts.entry(*name).or_insert(0) += 1;
+        let count = counts.entry(*name).or_insert((0, 0));
+        count.0 += 1;
+        count.1 += usize::from(*x != "-");
         let number = |s: &str| s.parse::<f64>().unwrap();
         let a: Vec<T> = args.split(',').map(|v| T::from_f64(number(v))).collect();
         let result = call(name, &a);
@@ -55,7 +57,7 @@ fn replay<T: Float>(file: &str) {
         }
     }
     assert_eq!(counts.len(), 5);
-    assert!(counts.values().all(|&n| n == 8));
+    assert!(counts.values().all(|&(n, x)| n == 8 && x >= 2));
 }
 fn properties<T: Float>() {
     let one = T::ONE;
