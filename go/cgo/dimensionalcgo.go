@@ -429,15 +429,16 @@ func number(v *C.rm_dimensional_number) Number {
 }
 
 // Find copies the catalog entry for symbol, or reports that it was absent.
-func Find(symbol string) (Number, bool) {
+func Find(symbol string) (*Number, error) {
 	a := chars(symbol)
 	var out C.rm_dimensional_number
 	var detail C.rm_dimensional_error_detail
 	code := C.rm_dimensional_find(&a[0], C.size_t(len(symbol)), &out, &detail)
-	if code != 0 {
-		return Number{}, false
+	if err := status(code, &detail); err != nil {
+		return nil, err
 	}
-	return number(&out), true
+	entry := number(&out)
+	return &entry, nil
 }
 
 // Catalog copies all definitions from the Rust catalog.
