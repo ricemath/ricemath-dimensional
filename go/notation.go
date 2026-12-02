@@ -19,13 +19,11 @@ func FormatDimension(d Dimension, buf []uint8) (string, error) {
 		}
 		parts = append(parts, " ", baseSymbols[i])
 		if exponent != 1 {
-			parts = append(parts, "^")
-			value := int64(exponent)
-			if value < 0 {
-				parts = append(parts, "-")
-				value = -value
+			sign, digits := "", strconv.FormatInt(int64(exponent), 10)
+			if exponent < 0 {
+				sign, digits = "-", digits[1:]
 			}
-			parts = append(parts, strconv.FormatInt(value, 10))
+			parts = append(parts, "^", sign, digits)
 		}
 	}
 	parts = append(parts, "1")
