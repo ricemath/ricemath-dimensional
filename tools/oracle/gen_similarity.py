@@ -54,10 +54,13 @@ def cases() -> dict[str, list[tuple]]:
 def mirror_factors(h: list[int], a: list[float], p: list[float] | None,
                    unknown: int | None) -> tuple[list, list]:
     """Expand factors in method order solely for measuring rounding error."""
-    assert p is None or unknown is not None
+    sign = 1
+    if p is not None:
+        assert unknown is not None
+        sign = h[unknown] // 2
     num, den = [], []
     for j, (v, power) in enumerate(zip(a, h, strict=True)):
-        c = power if unknown is None else 2 if j == unknown else power * h[unknown] // 2
+        c = power if p is None else 2 if j == unknown else power * sign
         (num if c > 0 else den).extend([v] * abs(c))
         if p is not None and j != unknown:
             (den if c > 0 else num).extend([p[j]] * abs(c))
