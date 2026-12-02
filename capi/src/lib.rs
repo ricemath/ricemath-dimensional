@@ -458,14 +458,18 @@ type R = Result<(), Fail>;
 type Dm = RmDimensionalDimension;
 
 unsafe fn echelon_form(v: Vars, n: usize, o: *mut RmDimensionalEchelon) -> R {
-    // SAFETY: the export keeps the rules of its `# Safety`; `o` is not null.
-    unsafe { put(o, echelon_of(&with_vars(v, n, Echelon::new)?)) };
+    // SAFETY: the export keeps the rules of its `# Safety`.
+    let e = unsafe { with_vars(v, n, Echelon::new)? };
+    // SAFETY: `o` is not null.
+    unsafe { put(o, echelon_of(&e)) };
     Ok(())
 }
 
 unsafe fn rank(v: Vars, n: usize, o: *mut usize) -> R {
     // SAFETY: as above.
-    unsafe { put(o, with_vars(v, n, matrix::rank)?) };
+    let r = unsafe { with_vars(v, n, matrix::rank)? };
+    // SAFETY: `o` is not null.
+    unsafe { put(o, r) };
     Ok(())
 }
 
@@ -954,6 +958,12 @@ mod tests {
     type RRow = [Rv; 16];
     const MARK: i64 = 12345;
     const ND: *mut D = core::ptr::null_mut();
+    macro_rules! c {
+        ($f:ident($($a:expr),*)) => {
+            // SAFETY: the tests give null or pointers to live locals and exact lengths.
+            unsafe { $f($($a),*) }
+        };
+    }
     const NU: *mut usize = core::ptr::null_mut();
 
     fn cv(v: &[Dim]) -> Vec<Dv> {
@@ -1075,17 +1085,44 @@ mod tests {
     fn all_codes(v: *const Dv, n: usize) -> [i32; 6] {
         let (mut e, mut u, mut o) = (ech(0), 0, Dv { exponents: [0; 7] });
         let (mut ir, mut rr, mut ix) = ([[0; 16]; 16], [[rat(0, 1); 16]; 16], [0; 7]);
-        // SAFETY: the tests give null or pointers to live locals and exact lengths.
-        unsafe {
-            [
-                rm_dimensional_echelon_form(v, n, &raw mut e, ND),
-                rm_dimensional_rank(v, n, &raw mut u, ND),
-                rm_dimensional_product_dimension(v, n, [0; 17].as_ptr(), 1, &raw mut o, ND),
-                rm_dimensional_nullspace_basis(v, n, ir.as_mut_ptr(), 16, &raw mut u, ND),
-                rm_dimensional_default_repeating(v, n, ix.as_mut_ptr(), 7, &raw mut u, ND),
-                f_pi(v, n, [0].as_ptr(), 1, rr.as_mut_ptr(), 16, &raw mut u, ND),
-            ]
-        }
+        [
+            c!(rm_dimensional_echelon_form(v, n, &raw mut e, ND)),
+            c!(rm_dimensional_rank(v, n, &raw mut u, ND)),
+            c!(rm_dimensional_product_dimension(
+                v,
+                n,
+                [0; 17].as_ptr(),
+                1,
+                &raw mut o,
+                ND
+            )),
+            c!(rm_dimensional_nullspace_basis(
+                v,
+                n,
+                ir.as_mut_ptr(),
+                16,
+                &raw mut u,
+                ND
+            )),
+            c!(rm_dimensional_default_repeating(
+                v,
+                n,
+                ix.as_mut_ptr(),
+                7,
+                &raw mut u,
+                ND
+            )),
+            c!(f_pi(
+                v,
+                n,
+                [0].as_ptr(),
+                1,
+                rr.as_mut_ptr(),
+                16,
+                &raw mut u,
+                ND
+            )),
+        ]
     }
 
     #[test]
@@ -1132,16 +1169,15 @@ mod tests {
             a.as_ptr(),
         );
         let (np, gp, rp) = (core::ptr::null::<usize>(), g.as_mut_ptr(), [0, 2].as_ptr());
-        // SAFETY: each null pointer is refused before any read or write.
-        let codes = unsafe {
-            [
-                rm_dimensional_product_dimension(dp, 5, nu, 0, &raw mut o, ND),
-                rm_dimensional_nullspace_basis(dp, 5, nm, 1, &raw mut n, ND),
-                rm_dimensional_nullspace_basis(dp, 5, nm, 0, &raw mut n, ND),
-                f_pi(ap, 3, np, 0, gp, 1, &raw mut n, ND),
-                f_pi(ap, 3, rp, 2, gp, 1, NU, ND),
-            ]
-        };
+        let codes = [
+            c!(rm_dimensional_product_dimension(
+                dp, 5, nu, 0, &raw mut o, ND
+            )),
+            c!(rm_dimensional_nullspace_basis(dp, 5, nm, 1, &raw mut n, ND)),
+            c!(rm_dimensional_nullspace_basis(dp, 5, nm, 0, &raw mut n, ND)),
+            c!(f_pi(ap, 3, np, 0, gp, 1, &raw mut n, ND)),
+            c!(f_pi(ap, 3, rp, 2, gp, 1, NU, ND)),
+        ];
         assert_eq!(codes, [771, 771, 771, 771, 1795]);
         assert_eq!((n, o.exponents, g[0]), (7, [9; 7], [rat(MARK, 1); 16]));
     }
