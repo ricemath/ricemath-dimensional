@@ -15,17 +15,11 @@ func TestDimensionDerivedDimensions(t *testing.T) {
 	speed := NewDimension(0, 1, -1, 0, 0, 0, 0)
 	length := NewDimension(0, 1, 0, 0, 0, 0, 0)
 	re, err := density.Product(speed)
-	if err != nil {
-		t.Fatal(err)
-	}
+	failIf(t, err != nil, err)
 	re, err = re.Product(length)
-	if err != nil {
-		t.Fatal(err)
-	}
+	failIf(t, err != nil, err)
 	re, err = re.Quotient(NewDimension(1, -1, -1, 0, 0, 0, 0))
-	if err != nil || !re.IsDimensionless() || length.IsDimensionless() {
-		t.Fatal(re, err)
-	}
+	failIf(t, err != nil || !re.IsDimensionless() || length.IsDimensionless(), re, err)
 	for _, tc := range []struct{ a, b, want Dimension }{
 		{NewDimension(1, 1, -2, 0, 0, 0, 0), NewDimension(0, 2, 0, 0, 0, 0, 0), NewDimension(1, -1, -2, 0, 0, 0, 0)},
 		{NewDimension(1, 2, -2, 0, 0, 0, 0), NewDimension(0, 0, 1, 0, 0, 0, 0), NewDimension(1, 2, -3, 0, 0, 0, 0)},
@@ -69,9 +63,7 @@ func fixtureInts(t *testing.T, text string) []int64 {
 	out := make([]int64, len(parts))
 	for i, p := range parts {
 		v, err := strconv.ParseInt(p, 10, 64)
-		if err != nil {
-			t.Fatal(err)
-		}
+		failIf(t, err != nil, err)
 		out[i] = v
 	}
 	return out
@@ -79,9 +71,7 @@ func fixtureInts(t *testing.T, text string) []int64 {
 
 func TestDimensionRationalReplay(t *testing.T) {
 	table, err := fixture.Read("../tests/fixtures/exact.tsv")
-	if err != nil {
-		t.Fatal(err)
-	}
+	failIf(t, err != nil, err)
 	count := 0
 	for _, row := range table.Rows {
 		if row[0] != "product_dimension" || row[2] != "-" {
@@ -93,55 +83,44 @@ func TestDimensionRationalReplay(t *testing.T) {
 			sum := RationalFromInt(0)
 			for j := range n {
 				term, e := RationalFromInt(args[1+7*j+axis]).CheckedMul(RationalFromInt(args[1+7*n+j]))
-				if e != nil {
-					t.Fatal(e)
-				}
+				failIf(t, e != nil, e)
 				sum, e = sum.CheckedAdd(term)
-				if e != nil {
-					t.Fatal(e)
-				}
+				failIf(t, e != nil, e)
 			}
-			if sum.Numer() != want[axis] || !sum.IsInteger() {
-				t.Fatal(row, sum)
-			}
+			failIf(t, sum.Numer() != want[axis] || !sum.IsInteger(), row, sum)
 		}
 		count++
 	}
-	if count == 0 {
-		t.Fatal("empty replay")
-	}
+	failIf(t, count == 0, "empty replay")
 	t.Logf("product_dimension: %d exact O rows replayed through Rational", count)
 }
 
 func TestDimensionFloatHelpers(t *testing.T) {
 	type named32 float32
-	if !is32[named32]() || is32[float64]() || epsilon[float32]() != 1.0/(1<<23) || epsilon[float64]() != 1.0/(1<<52) {
-		t.Fatal("precision")
-	}
-	if sqrt(float32(2.25)) != 1.5 || sqrt(4.0) != 2 || abs(float32(-2.5)) != 2.5 || math.Signbit(abs(math.Copysign(0, -1))) {
-		t.Fatal("math")
-	}
+	failIf(t, !is32[named32]() || is32[float64]() || epsilon[float32]() != 1.0/(1<<23) || epsilon[float64]() != 1.0/(1<<52), "precision")
+	failIf(t, sqrt(float32(2.25)) != 1.5 || sqrt(4.0) != 2 || abs(float32(-2.5)) != 2.5 || math.Signbit(abs(math.Copysign(0, -1))), "math")
 	m, e := frexp(float32(-0.375))
-	if m != -0.75 || e != -1 || ldexp(m, e) != -0.375 {
-		t.Fatal(m, e)
-	}
-	if ldexp(float32(0.5), -148) != math.SmallestNonzeroFloat32 || isFinite(ldexp(float32(0.5), 129)) {
-		t.Fatal("range")
-	}
+	failIf(t, m != -0.75 || e != -1 || ldexp(m, e) != -0.375, m, e)
+	failIf(t, ldexp(float32(0.5), -148) != math.SmallestNonzeroFloat32 || isFinite(ldexp(float32(0.5), 129)), "range")
 	for _, tc := range []struct {
 		v   float64
 		r   rule
 		bad bool
 	}{{2.5, positive, false}, {0, positive, true}, {0, nonNegative, false}, {-1, nonNegative, true}, {-3, finiteRule, false}, {math.NaN(), finiteRule, true}, {math.Inf(-1), positive, true}} {
 		_, err := check("v", tc.v, tc.r)
-		if errors.Is(err, ErrInvalidInput) != tc.bad {
-			t.Fatal(tc, err)
-		}
+		failIf(t, errors.Is(err, ErrInvalidInput) != tc.bad, tc, err)
 	}
 	if v, err := finite(0.5); err != nil || v != 0.5 {
 		t.Fatal(v, err)
 	}
 	if _, err := finite(math.Inf(1)); !errors.Is(err, ErrNoValue) {
 		t.Fatal(err)
+	}
+}
+
+func failIf(t *testing.T, condition bool, detail ...any) {
+	t.Helper()
+	if condition {
+		t.Fatal(detail...)
 	}
 }
