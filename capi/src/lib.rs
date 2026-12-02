@@ -456,6 +456,7 @@ type Vars = *const RmDimensionalDimension;
 type Row<T> = [T; RM_DIMENSIONAL_MAX_VARIABLES];
 type R = Result<(), Fail>;
 type Dm = RmDimensionalDimension;
+type Rv = RmDimensionalRational;
 
 unsafe fn echelon_form(v: Vars, n: usize, o: *mut RmDimensionalEchelon) -> R {
     // SAFETY: the export keeps the rules of its `# Safety`.
@@ -507,15 +508,8 @@ unsafe fn default_repeating(v: Vars, n: usize, o: *mut usize, ol: usize, oc: *mu
     Ok(())
 }
 
-unsafe fn pi_groups(
-    v: Vars,
-    n: usize,
-    r: *const usize,
-    rn: usize,
-    o: *mut Row<RmDimensionalRational>,
-    ol: usize,
-    oc: *mut usize,
-) -> R {
+#[rustfmt::skip]
+unsafe fn pi_groups(v: Vars, n: usize, r: *const usize, rn: usize, o: *mut Row<Rv>, ol: usize, oc: *mut usize) -> R {
     // SAFETY: `r` is not null and the caller gives `rn` entries.
     let rep = unsafe { core::slice::from_raw_parts(r, rn) };
     let mut rows = [[Rational::ZERO; RM_DIMENSIONAL_MAX_VARIABLES]; RM_DIMENSIONAL_MAX_VARIABLES];
