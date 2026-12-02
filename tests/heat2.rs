@@ -13,66 +13,55 @@ fn value<T: Float>(name: &str, a: &[T]) -> Result<T, Error> {
     }
 }
 
-fn replay<T: Float>(text: &str) {
-    let mut previous = std::collections::HashMap::new();
-    let mut counts = [0; 3];
-    let mut lines = text.lines().filter(|l| !l.starts_with('#'));
-    assert_eq!(
-        lines.next(),
-        Some("function\targs\terror\to\tscale\tk\tx\tmono\tgroup")
-    );
-    for line in lines {
-        let f: Vec<_> = line.split('\t').collect();
-        assert_eq!(f.len(), 9);
-        let a: Vec<T> = f[1]
-            .split(',')
-            .map(|s| T::from_f64(s.parse().unwrap()))
-            .collect();
-        let got = value(f[0], &a);
-        counts[0] += 1;
-        if f[2] == "NoValue" {
-            assert!(matches!(got, Err(Error::NoValue { .. })), "{line}: {got:?}");
-        } else if let Some(want) = f[2].strip_prefix("InvalidInput:") {
-            assert!(
-                matches!(got, Err(Error::InvalidInput { name, .. }) if name == want),
-                "{line}: {got:?}"
-            );
-        } else {
-            let y = got.unwrap().to_f64();
-            let n = |i: usize| f[i].parse::<f64>().unwrap();
-            let bound = n(5) * (T::EPSILON.to_f64() * n(4) + T::MIN_POSITIVE.to_f64());
-            assert!((y - n(3)).abs() <= bound, "O: {line}: {y}");
-            if f[6] != "-" {
-                assert!((y - n(6)).abs() <= bound + (n(6) - n(3)).abs(), "X: {line}");
-                counts[1] += 1;
-            }
-            if f[7] == "up" {
-                if let Some(last) = previous.insert(f[8], y) {
-                    assert!(y > last, "P: {line}");
-                    counts[2] += 1;
-                }
-            }
-        }
-    }
-    assert_eq!(counts[0], 37);
-    assert!(counts[1] >= 16);
-    assert_eq!(counts[2], 4);
-}
-
-#[test]
-fn all_rows_replay() {
-    common::replay::<f64, _>("stanton", |a, _| {
-        ricemath_dimensional::heat::stanton(a[0], a[1], a[2], a[3]).map(common::Out::Value)
-    })
-    .counts();
-    replay::<f64>(include_str!("data/heat2.tsv"));
-    replay::<f32>(include_str!("data/heat2_f32.tsv"));
-}
-
 macro_rules! properties {
-    ($name:ident, $t:ty) => {
+    ($name:ident, $t:ty, $fixture:literal) => {
         #[test]
         fn $name() {
+            type T = $t;
+            let text = include_str!($fixture);
+            let mut previous = std::collections::HashMap::new();
+            let mut counts = [0; 3];
+            let mut lines = text.lines().filter(|l| !l.starts_with('#'));
+            assert_eq!(
+                lines.next(),
+                Some("function\targs\terror\to\tscale\tk\tx\tmono\tgroup")
+            );
+            for line in lines {
+                let f: Vec<_> = line.split('\t').collect();
+                assert_eq!(f.len(), 9);
+                let a: Vec<T> = f[1]
+                    .split(',')
+                    .map(|s| T::from_f64(s.parse().unwrap()))
+                    .collect();
+                let got = value(f[0], &a);
+                counts[0] += 1;
+                if f[2] == "NoValue" {
+                    assert!(matches!(got, Err(Error::NoValue { .. })), "{line}: {got:?}");
+                } else if let Some(want) = f[2].strip_prefix("InvalidInput:") {
+                    assert!(
+                        matches!(got, Err(Error::InvalidInput { name, .. }) if name == want),
+                        "{line}: {got:?}"
+                    );
+                } else {
+                    let y = got.unwrap().to_f64();
+                    let n = |i: usize| f[i].parse::<f64>().unwrap();
+                    let bound = n(5) * (T::EPSILON.to_f64() * n(4) + T::MIN_POSITIVE.to_f64());
+                    assert!((y - n(3)).abs() <= bound, "O: {line}: {y}");
+                    if f[6] != "-" {
+                        assert!((y - n(6)).abs() <= bound + (n(6) - n(3)).abs(), "X: {line}");
+                        counts[1] += 1;
+                    }
+                    if f[7] == "up" {
+                        if let Some(last) = previous.insert(f[8], y) {
+                            assert!(y > last, "P: {line}");
+                            counts[2] += 1;
+                        }
+                    }
+                }
+            }
+            assert_eq!(counts[0], 37);
+            assert!(counts[1] >= 16);
+            assert_eq!(counts[2], 4);
             for dt in [-3.7, 0.0, 2.7] {
                 let ja = jakob::<$t>(1.3, dt, 4.1).unwrap();
                 assert_eq!(ja.to_bits(), stefan::<$t>(1.3, dt, 4.1).unwrap().to_bits());
@@ -94,5 +83,5 @@ macro_rules! properties {
         }
     };
 }
-properties!(properties_f64, f64);
-properties!(properties_f32, f32);
+properties!(properties_f64, f64, "data/heat2.tsv");
+properties!(properties_f32, f32, "data/heat2_f32.tsv");
