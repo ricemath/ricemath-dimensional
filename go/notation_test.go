@@ -10,7 +10,9 @@ func TestFormatDimensionReplay(t *testing.T) {
 	r := replay[float64](t, "format_dimension", func(_ []float64, s string) (any, error) {
 		v := ints(s)
 		var d Dimension
-		for i := range d.Exponents { d.Exponents[i] = int32(v[i]) }
+		for i := range d.Exponents {
+			d.Exponents[i] = int32(v[i])
+		}
 		return FormatDimension(d, make([]byte, int(v[7])))
 	})
 	failIf(t, r.rows != 30 || r.errorRows != 10 || r.xRows != 0, r)
@@ -28,8 +30,16 @@ func TestParseDimensionReplay(t *testing.T) {
 
 func TestFormatDimensionRoundTripAndBufferBoundaries(t *testing.T) {
 	dimensions := []Dimension{{}, NewDimension(math.MaxInt32, math.MinInt32, 0, 1, -1, 7, -7), {Exponents: [7]int32{math.MinInt32, math.MinInt32, math.MinInt32, math.MinInt32, math.MinInt32, math.MinInt32, math.MinInt32}}}
-	for _, n := range Catalog() { for _, f := range n.Factors { dimensions = append(dimensions, f.Dimension) } }
-	for axis := range 7 { var d Dimension; d.Exponents[axis] = 1; dimensions = append(dimensions, d) }
+	for _, n := range Catalog() {
+		for _, f := range n.Factors {
+			dimensions = append(dimensions, f.Dimension)
+		}
+	}
+	for axis := range 7 {
+		var d Dimension
+		d.Exponents[axis] = 1
+		dimensions = append(dimensions, d)
+	}
 	for _, d := range dimensions {
 		buf := make([]byte, 140)
 		text := must(FormatDimension(d, buf))
@@ -45,8 +55,12 @@ func TestParseDimensionSeparatorsAndTemperatureAliases(t *testing.T) {
 	for _, text := range []string{"M*L^-1*T^-2", "M L^-1 T^-2", "  M  L^-1 T^-2 ", "·* M··L^-1* T^-2 ·"} {
 		failIf(t, must(ParseDimension(text)) != NewDimension(1, -1, -2, 0, 0, 0, 0), text)
 	}
-	for _, text := range []string{"Theta", "Θ"} { failIf(t, must(ParseDimension(text)) != NewDimension(0, 0, 0, 0, 1, 0, 0), text) }
-	for _, text := range []string{"Theta^+01 Θ^-1", "I^-1 I", " *1· "} { failIf(t, !must(ParseDimension(text)).IsDimensionless(), text) }
+	for _, text := range []string{"Theta", "Θ"} {
+		failIf(t, must(ParseDimension(text)) != NewDimension(0, 0, 0, 0, 1, 0, 0), text)
+	}
+	for _, text := range []string{"Theta^+01 Θ^-1", "I^-1 I", " *1· "} {
+		failIf(t, !must(ParseDimension(text)).IsDimensionless(), text)
+	}
 	failIf(t, must(ParseDimension("L L L")) != NewDimension(0, 3, 0, 0, 0, 0, 0), "volume")
 }
 

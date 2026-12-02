@@ -68,7 +68,10 @@ func TestRankInputRuleAndProductDimensionChecks(t *testing.T) {
 		_, err = ProductDimension(vars, nil)
 		failIf(t, !errorMatches("InvalidInput:vars", err), err)
 	}
-	for _, tc := range []struct { vars []Dimension; rank int }{{make([]Dimension, 3), 0}, {make([]Dimension, 16), 0}, {[]Dimension{NewDimension(16, -16, 0, 0, 0, 0, 0)}, 1}} {
+	for _, tc := range []struct {
+		vars []Dimension
+		rank int
+	}{{make([]Dimension, 3), 0}, {make([]Dimension, 16), 0}, {[]Dimension{NewDimension(16, -16, 0, 0, 0, 0, 0)}, 1}} {
 		failIf(t, must(Rank(tc.vars)) != tc.rank, tc)
 	}
 	vars := []Dimension{NewDimension(0, 1, 0, 0, 0, 0, 0), NewDimension(0, 0, 1, 0, 0, 0, 0)}
@@ -78,7 +81,5 @@ func TestRankInputRuleAndProductDimensionChecks(t *testing.T) {
 	_, err = ProductDimension(vars, []int64{1 << 40, 0})
 	failIf(t, !errors.Is(err, ErrNoValue), err)
 	vars[1] = vars[0]
-	failIf(t, !must(ProductDimension(vars, []int64{math.MinInt64, math.MaxInt64})).ExponentsEqualForTest(-1), "wide cancellation")
+	failIf(t, must(ProductDimension(vars, []int64{math.MinInt64, math.MaxInt64})) != NewDimension(0, -1, 0, 0, 0, 0, 0), "wide cancellation")
 }
-
-func (d Dimension) ExponentsEqualForTest(length int32) bool { return d == NewDimension(0, length, 0, 0, 0, 0, 0) }
