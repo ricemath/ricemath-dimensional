@@ -1,7 +1,6 @@
 package dimensional
 
 // Factor describes name^(Exponent/Denominator); Dimension gives its coherent units.
-// It is metadata and performs no validation or fallible operation.
 type Factor struct {
 	Name      string
 	Dimension Dimension
@@ -9,7 +8,6 @@ type Factor struct {
 }
 
 // Number defines a dimensionless product of Factors raised to Exponent/Denominator.
-// Its text and integer powers carry no units and cannot fail.
 type Number struct {
 	Symbol, Name, Function, Definition string
 	Denominator                        int32

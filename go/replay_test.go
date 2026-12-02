@@ -51,13 +51,16 @@ func rows[T Float]() [][]string {
 	return readRows(fileOf[T](), "function\targs\terror\to\tscale\tk\tx\tmono\tgroup")
 }
 func exactRows() [][]string { return readRows("exact.tsv", "function\targs\terror\tvalue\tx") }
-func ints(s string) []int64 {
-	p := strings.Split(s, ",")
-	v := make([]int64, len(p))
-	for i, s := range p {
-		v[i] = must(strconv.ParseInt(s, 10, 64))
+func mapped[A, B any](a []A, f func(A) B) []B {
+	b := make([]B, len(a))
+	for i, v := range a {
+		b[i] = f(v)
 	}
-	return v
+	return b
+}
+
+func ints(s string) []int64 {
+	return mapped(strings.Split(s, ","), func(v string) int64 { return must(strconv.ParseInt(v, 10, 64)) })
 }
 
 func variables(s string) ([]Dimension, []int64) {
@@ -78,11 +81,7 @@ func variables(s string) ([]Dimension, []int64) {
 }
 
 func join[D any](items []D) string {
-	p := make([]string, len(items))
-	for i, v := range items {
-		p[i] = fmt.Sprint(v)
-	}
-	return strings.Join(p, ",")
+	return strings.Join(mapped(items, func(v D) string { return fmt.Sprint(v) }), ",")
 }
 func number(s string) float64 { return must(strconv.ParseFloat(s, 64)) }
 
@@ -155,11 +154,7 @@ func replay[T Float](t replayTester, function string, f func([]T, string) (out[T
 		rep.rows++
 		a := []T{}
 		if !exact {
-			v := must(fixture.Floats(r[1], ","))
-			a = make([]T, len(v))
-			for i, x := range v {
-				a[i] = T(x)
-			}
+			a = mapped(must(fixture.Floats(r[1], ",")), func(v float64) T { return T(v) })
 		}
 		got, e := f(a, r[1])
 		y, isFloat := got.(T)
