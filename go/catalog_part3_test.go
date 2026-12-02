@@ -90,8 +90,8 @@ func (c *replayCapture) Errorf(f string, a ...any) {
 }
 
 func TestReplayRejectsWrongValues(t *testing.T) {
-	failIf(t, must(shape[float64](func(a, b float64) (float64, error) { return a + b, nil })([]float64{1, 2}, "")).(float64) != 3, "shape2")
-	failIf(t, must(shape[float64](func(a, b, c, d float64) (float64, error) { return a + b + c + d, nil })([]float64{1, 2, 3, 4}, "")).(float64) != 10, "shape4")
+	d, rest := variables("2,1,-1,-2,0,0,0,0,0,1,0,0,0,0,0,5,-6")
+	failIf(t, d[0] != NewDimension(1, -1, -2, 0, 0, 0, 0) || d[1] != NewDimension(0, 1, 0, 0, 0, 0, 0) || join(rest) != "5,-6" || join([]Rational{RationalFromInt(1), must(NewRational(-1, 2))}) != "1,-1/2" || join(ints("3,-4")) != "3,-4", "decoders")
 	for _, factor := range []float64{1 + 1e-6, 1 + 0x1p-40} {
 		c := &replayCapture{}
 		replay(c, "grashof", shape[float64](func(g, b, d, l, n float64) (float64, error) { v, e := Grashof(g, b, d, l, n); return v * factor, e }))
