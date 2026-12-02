@@ -16,3 +16,5 @@ Fixed Go output comment grouping so both marked examples execute. Linter request
 - 2026-12-02T21:24:40Z launcher: no commit for 60 s; 631 s elapsed. Files changed so far: README.md, docs/go.md, docs/worker-notes/demand-205acc55cfaf404ea3d7808ca7e638a8.md, go/docs_test.go, go/example_test.go.
 All five examples and two document tests pass with -race. Gate passed Rust and C checks, then hit a read-only staticcheck cache.
 Rerun uses temporary XDG and golangci caches without changing repository configuration.
+Output mutation test completed: a changed catalog output line must fail with its exact line number; original guide is restored.
+Gate rerun passes Go formatting, vet, staticcheck, golangci-lint (zero issues), and all race tests; cross builds are running.
