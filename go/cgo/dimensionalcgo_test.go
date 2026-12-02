@@ -60,6 +60,7 @@ func invoke(f any, args []float64, narrow bool) (float64, error) {
 	}
 	return r[0].Convert(reflect.TypeFor[float64]()).Float(), err
 }
+
 func sameError(a, b error) bool {
 	var x, y *d.InvalidInputError
 	if errors.As(a, &x) {
@@ -71,6 +72,7 @@ func sameError(a, b error) bool {
 	}
 	return a == nil && b == nil
 }
+
 func numeric(t testing.TB, text string) float64 {
 	t.Helper()
 	v, err := strconv.ParseFloat(text, 64)
@@ -199,6 +201,7 @@ func benchmarkVariables(b *testing.B) []Dimension {
 	b.Fatal("no default_repeating row")
 	return nil
 }
+
 func BenchmarkDefaultRepeatingGo(b *testing.B) {
 	vars := benchmarkVariables(b)
 	plain := make([]d.Dimension, len(vars))
@@ -213,6 +216,7 @@ func BenchmarkDefaultRepeatingGo(b *testing.B) {
 		}
 	}
 }
+
 func BenchmarkDefaultRepeatingCgo(b *testing.B) {
 	vars := benchmarkVariables(b)
 	out := make([]int, 16)
@@ -231,6 +235,7 @@ func BenchmarkCatalogGo(b *testing.B) {
 		catalogSink = d.Catalog()
 	}
 }
+
 func BenchmarkCatalogCgo(b *testing.B) {
 	for b.Loop() {
 		catalogSink = Catalog()
