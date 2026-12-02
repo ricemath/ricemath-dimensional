@@ -14,8 +14,7 @@ func convection[T Float](num, den, values []T, names []string, rules []rule, non
 
 // Grashof computes dimensionless Gr = g beta dt l^3 / nu^2. SI: g m/s², beta K⁻¹, dt K, l m, nu m²/s. ErrInvalidInput: first nonfinite input or nonpositive g, l, nu. ErrNoValue: overflow.
 func Grashof[T Float](g T, beta T, dt T, l T, nu T) (T, error) {
-	v, err := convection([]T{g, beta, dt, l, l, l}, []T{nu, nu}, []T{g, beta, dt, l, nu}, []string{"g", "beta", "dt", "l", "nu"}, []rule{positive, finiteRule, finiteRule, positive, positive}, false)
- return T(v * T(1 + 0x1p-40)), err
+	return convection([]T{g, beta, dt, l, l, l}, []T{nu, nu}, []T{g, beta, dt, l, nu}, []string{"g", "beta", "dt", "l", "nu"}, []rule{positive, finiteRule, finiteRule, positive, positive}, false)
 }
 
 // Rayleigh computes dimensionless Ra = g beta dt l^3 / (nu alpha). SI: g m/s², beta K⁻¹, dt K, l m, nu and alpha m²/s. ErrInvalidInput: first nonfinite input or nonpositive g, l, nu, alpha. ErrNoValue: overflow.
