@@ -33,8 +33,8 @@ if __name__ == "__main__":
                      f"mpmath {mp.__version__}; "
                      f"numpy {np.__version__}; scipy {shared.scipy.__version__}; "
                      f"fluids {shared.fluids.__version__}; date {date}"),
-                     "# O: 60 digits; k power of two >= "
-                     "max(16,4*mirror error/(eps*scale+tiny)); X fluids",
+                     ("# O: 60 digits; k power of two >= "
+                     "max(16,4*mirror error/(eps*scale+tiny)); X fluids"),
                      "function\targs\terror\to\tscale\tk\tx\tmono\tgroup"]
             for name, names in NAMES.items():
                 base = [1.3, 2.7, 3.1, 4.3][:len(names)]
