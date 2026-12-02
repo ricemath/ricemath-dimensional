@@ -3,14 +3,13 @@ package dimensional
 import (
 	"fmt"
 	"math"
-	"strings"
 	"testing"
 
 	"github.com/ricemath/ricemath-dimensional-rust/go/internal/fixture"
 )
 
-func supplementalCases[T Float]() []flowCase {
-	return []flowCase{
+func supplementalReplays[T Float](t *testing.T) {
+	for i, tc := range []flowCase{
 		{"archimedes", Archimedes[T], [3]int{}},
 		{"galilei", Galilei[T], [3]int{}},
 		{"morton", Morton[T], [3]int{}},
@@ -21,11 +20,7 @@ func supplementalCases[T Float]() []flowCase {
 		{"cauchy", Cauchy[T], [3]int{}},
 		{"stokes_number", StokesNumber[T], [3]int{}},
 		{"hartmann", Hartmann[T], [3]int{}},
-	}
-}
-
-func supplementalReplays[T Float](t *testing.T) {
-	for i, tc := range supplementalCases[T]() {
+	} {
 		t.Run(tc.name, func(t *testing.T) {
 			file := fmt.Sprintf("../data/forces%d", 2+i/5)
 			if is32[T]() {
@@ -141,19 +136,4 @@ func forceProperties[T Float](t *testing.T) {
 func TestForceProperties(t *testing.T) {
 	t.Run("f64", forceProperties[float64])
 	t.Run("f32", forceProperties[float32])
-}
-
-// Keep fixture error field spellings, including underscores, observable to callers.
-func TestCauchyHartmannErrorNames(t *testing.T) {
-	for _, tc := range []struct {
-		f    func() error
-		name string
-	}{
-		{func() error { _, e := Cauchy(1.0, 1, 0); return e }, "k_bulk"},
-		{func() error { _, e := Hartmann(1.0, 1, -1, 1); return e }, "sigma_e"},
-	} {
-		if e := tc.f(); !errorMatches("InvalidInput:"+tc.name, e) || !strings.Contains(e.Error(), tc.name) {
-			t.Fatalf("%s: %v", tc.name, e)
-		}
-	}
 }

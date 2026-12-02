@@ -44,26 +44,17 @@ func TestReynoldsReynoldsKinematicMachFroudeEulerStrouhalKnudsenWeberCapillaryBo
 	t.Run("f32", flowReplays[float32])
 }
 
-func TestReynoldsInputRulesInSignatureOrder(t *testing.T) {
-	for _, tc := range []struct {
-		a    [4]float64
-		name string
-	}{
-		{[4]float64{math.NaN(), -1, 0, 0}, "rho"},
-		{[4]float64{1, -1, 0, 0}, "v"},
-		{[4]float64{1, 0, 0, 0}, "l"},
-		{[4]float64{1, 0, 1, 0}, "mu"},
-	} {
-		_, err := Reynolds(tc.a[0], tc.a[1], tc.a[2], tc.a[3])
-		var invalid *InvalidInputError
-		if !errors.As(err, &invalid) || invalid.Name != tc.name {
-			t.Fatalf("%v: %v", tc.a, err)
-		}
-	}
+func TestReynoldsCauchyHartmannInputRulesInSignatureOrder(t *testing.T) {
 	for _, tc := range []struct {
 		f    func() error
 		name string
 	}{
+		{func() error { _, e := Reynolds(math.NaN(), -1, 0, 0); return e }, "rho"},
+		{func() error { _, e := Reynolds(1.0, -1, 0, 0); return e }, "v"},
+		{func() error { _, e := Reynolds(1.0, 0, 0, 0); return e }, "l"},
+		{func() error { _, e := Reynolds(1.0, 0, 1, 0); return e }, "mu"},
+		{func() error { _, e := Cauchy(1.0, 1, 0); return e }, "k_bulk"},
+		{func() error { _, e := Hartmann(1.0, 1, -1, 1); return e }, "sigma_e"},
 		{func() error { _, e := ReynoldsKinematic(float32(1), 1, float32(math.Inf(1))); return e }, "nu"},
 		{func() error { _, e := Mach(1.0, math.Copysign(0, -1)); return e }, "c"},
 		{func() error { _, e := Froude(1.0, 1, math.NaN()); return e }, "l"},
