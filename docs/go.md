@@ -42,7 +42,7 @@ import (
     "errors"
     "fmt"
 
-    "github.com/ricemath/ricemath-dimensional-rust/go"
+    dimensional "github.com/ricemath/ricemath-dimensional-rust/go"
 )
 ```
 
