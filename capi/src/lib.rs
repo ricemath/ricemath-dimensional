@@ -1520,6 +1520,7 @@ mod tests {
     #[test]
     #[rustfmt::skip]
     fn catalog_errors() {
+        const LONG_FACTOR: catalog::Factor = catalog::Factor { name: "12345678", dimension: Dim::LENGTH, exponent: 1 };
         let marker = number_of(&catalog()[0]).unwrap();
         let mut out = marker;
         assert_eq!(c!(rm_dimensional_catalog(catalog().len(), &raw mut out, ND)), 257);
@@ -1527,7 +1528,6 @@ mod tests {
         assert_eq!(out, marker);
         assert_eq!(c!(rm_dimensional_catalog(0, core::ptr::null_mut(), ND)), 515);
         let n = catalog()[0];
-        const LONG_FACTOR: catalog::Factor = catalog::Factor { name: "12345678", dimension: Dim::LENGTH, exponent: 1 };
         assert!(number_of(&catalog::Number { factors: &[LONG_FACTOR], ..n }).is_none());
         assert!(number_of(&catalog::Number { factors: &[catalog::Factor { name: "x", ..LONG_FACTOR }; 7], ..n }).is_none());
         for long in [catalog::Number { symbol: "12345678", ..n }, catalog::Number { name: "a name that is too long for the C struct", ..n }, catalog::Number { function: "a_function_that_is_too_long", ..n }, catalog::Number { definition: "a definition that is too long for the C struct", ..n }] { assert!(number_of(&long).is_none()); }
