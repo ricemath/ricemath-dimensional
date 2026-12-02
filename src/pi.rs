@@ -438,10 +438,7 @@ fn half_powers(group: &[Rational]) -> Result<[i64; MAX_VARIABLES], Error> {
         if a.denom() > 2
             || i128::from(a.numer()).abs() > i128::from(MAX_EXPONENT) * i128::from(a.denom())
         {
-            return Err(invalid(
-                "group",
-                "requires half-integers of magnitude at most 16",
-            ));
+            return Err(invalid("group", "requires half-integers within +/-16"));
         }
         *slot = a.numer() * (2 / a.denom());
     }
@@ -461,7 +458,8 @@ fn evaluate<T: Float>(
     model: &[T],
     prototype: Option<(&[T], usize, i64)>,
 ) -> Result<T, Error> {
-    let mut num = [T::ONE; 2 + 2 * 16 * 32];
+    const CAPACITY: usize = 2 + 2 * 16 * 32;
+    let mut num = [T::ONE; CAPACITY];
     let mut den = num;
     let (mut top, mut bottom) = (num.iter_mut(), den.iter_mut());
     for (j, (&h, &value)) in powers.iter().zip(model).enumerate() {
@@ -481,9 +479,6 @@ fn evaluate<T: Float>(
             }
         }
     }
-    let (ni, di) = (
-        (2 + 2 * 16 * 32) - top.len(),
-        (2 + 2 * 16 * 32) - bottom.len(),
-    );
+    let (ni, di) = (CAPACITY - top.len(), CAPACITY - bottom.len());
     crate::scaled::sqrt_ratio(num.get(..ni).unwrap_or(&[]), den.get(..di).unwrap_or(&[]))
 }
