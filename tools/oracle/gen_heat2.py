@@ -78,9 +78,12 @@ def generate(t: type, date: str) -> str:
                 k = 2 ** max(4, math.ceil(math.log2(max(1.0, float(4 * err)))))
                 x = external(name, a)
                 keep = math.isfinite(x) and abs(mp.mpf(x) - o) <= mp.mpf("1e-9") * abs(o)
-                fields[3:7] = [mp.nstr(o, 62), mp.nstr(abs(o), 62), str(k), repr(x) if keep else "-"]
+                fields[3:7] = [mp.nstr(o, 61), mp.nstr(abs(o), 61), str(k),
+                               repr(x) if keep else "-"]
                 if values == hard:
-                    plain = math.prod(num) / math.prod(den)
+                    with np.errstate(all="ignore"):
+                        plain = float(np.prod(np.array(num, dtype=t)) /
+                                      np.prod(np.array(den, dtype=t)))
                     assert abs(mp.mpf(plain) - o) > k * unit
             lines.append("\t".join(fields))
     return "\n".join(lines) + "\n"
