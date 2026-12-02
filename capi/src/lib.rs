@@ -324,7 +324,7 @@ float_adapter!(froude, flow::froude, (v, g, l));
 float_adapter!(euler, flow::euler, (dp, rho, v));
 float_adapter!(strouhal, forces::strouhal, (f, l, v));
 float_adapter!(knudsen, forces::knudsen, (lambda, l));
-float_adapter!(weber, forces::weber, (rho, v, l, sigma));
+float_adapter!(weber, forces::bond, (rho, v, l, sigma));
 float_adapter!(capillary, forces::capillary, (mu, v, sigma));
 float_adapter!(bond, forces::bond, (drho, g, l, sigma));
 float_adapter!(prandtl, heat::prandtl, (cp, mu, k));
