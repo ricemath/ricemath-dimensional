@@ -1427,17 +1427,17 @@ mod tests {
     fn dimension_arithmetic() {
         let (a, b) = (dimension_of(&Dim::DENSITY), dimension_of(&Dim::SPEED));
         let mut out = a;
-        assert_eq!(c!(rm_dimensional_dimension_product(&raw const a,&raw const b, &raw mut out, ND)), 0); assert_eq!(dimension(&out), Dim::DENSITY.product(Dim::SPEED).unwrap());
-        assert_eq!(c!(rm_dimensional_dimension_quotient(&raw const a,&raw const b, &raw mut out, ND)), 0); assert_eq!(dimension(&out), Dim::DENSITY.quotient(Dim::SPEED).unwrap());
+        assert_eq!(c!(rm_dimensional_dimension_product(&raw const a, &raw const b, &raw mut out, ND)), 0); assert_eq!(dimension(&out), Dim::DENSITY.product(Dim::SPEED).unwrap());
+        assert_eq!(c!(rm_dimensional_dimension_quotient(&raw const a, &raw const b, &raw mut out, ND)), 0); assert_eq!(dimension(&out), Dim::DENSITY.quotient(Dim::SPEED).unwrap());
         for d in [a, b] {
             assert_eq!(c!(rm_dimensional_dimension_power(&raw const d, 3, &raw mut out, ND)), 0); assert_eq!(dimension(&out), dimension(&d).power(3).unwrap());
         }
         let (hi, lo, one) = (Dv { exponents: [i32::MAX; 7] }, Dv { exponents: [i32::MIN; 7] }, Dv { exponents: [1; 7] });
         let mark = out;
-        assert_eq!(c!(rm_dimensional_dimension_product(&raw const hi,&raw const one, &raw mut out, ND)), 2); assert_eq!(c!(rm_dimensional_dimension_quotient(&raw const lo,&raw const one, &raw mut out, ND)), 2);
+        assert_eq!(c!(rm_dimensional_dimension_product(&raw const hi, &raw const one, &raw mut out, ND)), 2); assert_eq!(c!(rm_dimensional_dimension_quotient(&raw const lo, &raw const one, &raw mut out, ND)), 2);
         assert_eq!(c!(rm_dimensional_dimension_power(&raw const hi, 2, &raw mut out, ND)), 2); assert_eq!(out, mark);
         let mut alias = a;
-        assert_eq!(c!(rm_dimensional_dimension_product(&raw const alias,&raw const b, &raw mut alias, ND)), 0); assert_eq!(dimension(&alias), Dim::DENSITY.product(Dim::SPEED).unwrap());
+        assert_eq!(c!(rm_dimensional_dimension_product(&raw const alias, &raw const b, &raw mut alias, ND)), 0); assert_eq!(dimension(&alias), Dim::DENSITY.product(Dim::SPEED).unwrap());
     }
     #[test]
     #[rustfmt::skip]
@@ -1446,9 +1446,9 @@ mod tests {
         let mut out = rat(MARK, 1);
         let ops = [rm_dimensional_rational_checked_add, rm_dimensional_rational_checked_sub, rm_dimensional_rational_checked_mul, rm_dimensional_rational_checked_div];
         for (op, want) in ops.into_iter().zip([rat(-1, 6), rat(7, 6), rat(-1, 3), rat(-3, 4)]) {
-            assert_eq!(c!(op(&raw const a,&raw const b, &raw mut out, ND)), 0); assert_eq!(out, want);
+            assert_eq!(c!(op(&raw const a, &raw const b, &raw mut out, ND)), 0); assert_eq!(out, want);
             let mut alias = rat(2, 4);
-            assert_eq!(c!(op(&raw const alias,&raw const b, &raw mut alias, ND)), 0); assert_eq!(alias, want); assert_eq!(c!(op(&raw const bad,&raw const b, &raw mut out, ND)), 257); assert_eq!(c!(op(&raw const a,&raw const bad, &raw mut out, ND)), 513);
+            assert_eq!(c!(op(&raw const alias, &raw const b, &raw mut alias, ND)), 0); assert_eq!(alias, want); assert_eq!(c!(op(&raw const bad, &raw const b, &raw mut out, ND)), 257); assert_eq!(c!(op(&raw const a, &raw const bad, &raw mut out, ND)), 513);
             assert_eq!(out, want);
         }
         assert_eq!(c!(rm_dimensional_rational_checked_neg(&raw const b, &raw mut out, ND)), 0); assert_eq!(out, rat(2, 3)); assert_eq!(c!(rm_dimensional_rational_new(2, -4, &raw mut out, ND)), 0); assert_eq!(out, rat(-1, 2));
@@ -1527,6 +1527,9 @@ mod tests {
         assert_eq!(out, marker);
         assert_eq!(c!(rm_dimensional_catalog(0, core::ptr::null_mut(), ND)), 515);
         let n = catalog()[0];
+        const LONG_FACTOR: catalog::Factor = catalog::Factor { name: "12345678", dimension: Dim::LENGTH, exponent: 1 };
+        assert!(number_of(&catalog::Number { factors: &[LONG_FACTOR], ..n }).is_none());
+        assert!(number_of(&catalog::Number { factors: &[catalog::Factor { name: "x", ..LONG_FACTOR }; 7], ..n }).is_none());
         for long in [catalog::Number { symbol: "12345678", ..n }, catalog::Number { name: "a name that is too long for the C struct", ..n }, catalog::Number { function: "a_function_that_is_too_long", ..n }, catalog::Number { definition: "a definition that is too long for the C struct", ..n }] { assert!(number_of(&long).is_none()); }
     }
     #[test]
