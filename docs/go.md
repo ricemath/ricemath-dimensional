@@ -14,7 +14,7 @@
 | 6 | Convection and nullspace | Done |
 | 7 | Repeating sets, pi groups and similarity | Done |
 | 8 | User guide and checked examples | Done |
-| 9 | cgo package | Planned |
+| 9 | cgo package | Done |
 
 ## Use
 
@@ -159,3 +159,29 @@ Re: Reynolds number; reynolds; rho v l / mu
 no value: true
 reason: the result is not a finite value of the type
 ```
+
+
+## cgo package
+
+The optional import path is `github.com/ricemath/ricemath-dimensional-rust/go/cgo`, with package name `dimensionalcgo`. Build the Rust static library from the repository root first:
+
+```sh
+cargo build --release -p ricemath-dimensional-capi
+```
+
+Then build with cgo enabled and a C compiler available. The package links `target/release/libricemath_dimensional_capi.a` through the checked-in C header. The supplied linker flags target native Linux builds. With `CGO_ENABLED=0`, only the package documentation builds; no cgo functions are available.
+
+The 24 named-number functions declared by the C header return Rust results through the C library. Their ordinary names accept `float64`; names ending in `F32` accept `float32`. The exact functions `Rank`, `ProductDimension`, `NullspaceBasis`, `DefaultRepeating`, `PiGroups`, `FormatDimension`, `ParseDimension`, `Catalog` and `Find` also call C. `Dimension`, `Rational`, `Number` and `Factor` alias the pure Go types; methods on those types still use pure Go. Functions absent from the C header remain in the pure Go package; the cgo package comment lists them.
+
+Every fallible call owns its error record. Invalid input and unrepresentable results return the pure Go `InvalidInputError` and `NoValueError` types, including the core input name and reason where applicable. Other C failures name their status. Agreement tests replay both float fixture files against their oracle bounds and compare error kinds and input names. In the recorded run, 349 successful rows in each precision had identical Go and Rust result bits.
+
+One benchmark run on an Intel Xeon E5-2650 v4 used `cd go && go test -run '^$' -bench . -benchtime 1x ./cgo/` with `GOMAXPROCS=2`. `DefaultRepeating` uses the first successful row of `exact.tsv`; `Catalog` has no arguments and returns all definitions. These single-iteration measurements include initial-call costs and are not stable performance estimates.
+
+| Benchmark | ns/op |
+|---|---:|
+| BenchmarkDefaultRepeatingGo | 249060 |
+| BenchmarkDefaultRepeatingCgo | 33533 |
+| BenchmarkCatalogGo | 451 |
+| BenchmarkCatalogCgo | 102590 |
+
+Choose pure Go by default for portable builds, the full API and no native build prerequisite. Choose cgo when the functions exposed by the C header and their Rust results are required. Catalog calls through cgo copy the C metadata into Go values; the pure Go catalog returns its shared read-only slice, which explains their different costs.
