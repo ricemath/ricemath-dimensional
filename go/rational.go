@@ -1,9 +1,6 @@
 package dimensional
 
-import (
-	"math/big"
-	"strconv"
-)
+import "math/big"
 
 // Rational is a reduced, unitless num/den with den>0. Construct it with
 // NewRational or RationalFromInt; its zero value is not a valid fraction.
@@ -58,13 +55,7 @@ func (r Rational) CheckedNeg() (Rational, error) {
 }
 
 // String formats a unitless integer as p, otherwise p/q; it cannot fail.
-func (r Rational) String() string {
-	s := strconv.FormatInt(r.num, 10)
-	if r.den == 1 {
-		return s
-	}
-	return s + "/" + strconv.FormatInt(r.den, 10)
-}
+func (r Rational) String() string { return r.rat().RatString() }
 
 func (r Rational) rat() *big.Rat { return new(big.Rat).SetFrac64(r.num, r.den) }
 func reduce(num, den *big.Int) (Rational, error) {
