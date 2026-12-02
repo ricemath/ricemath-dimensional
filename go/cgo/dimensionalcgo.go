@@ -270,16 +270,11 @@ func Eckert(v, cp, dt float64) (float64, error) { return call64(23, [6]float64{v
 // EckertF32 returns the Rust eckert result in float32; input rules and errors match dimensional.Eckert.
 func EckertF32(v, cp, dt float32) (float32, error) { return call32(23, [6]float32{v, cp, dt}) }
 
-// Dimension holds SI base exponents in the order M L T I Theta N J.
-type Dimension d.Dimension
+// Dimension is the pure Go dimension type, shared by the C-backed functions.
+type Dimension = d.Dimension
 
-// NewDimension constructs a dimension without fallible arithmetic.
-func NewDimension(m, l, t, i, theta, n, j int32) Dimension {
-	return Dimension(d.NewDimension(m, l, t, i, theta, n, j))
-}
-
-// IsDimensionless reports whether all exponents are zero.
-func (v Dimension) IsDimensionless() bool { return v == (Dimension{}) }
+// Rational is the pure Go rational type, shared by the C-backed functions.
+type Rational = d.Rational
 
 func cdim(v Dimension) C.rm_dimensional_dimension {
 	var out C.rm_dimensional_dimension
@@ -297,107 +292,12 @@ func dimension(v C.rm_dimensional_dimension) Dimension {
 	return out
 }
 
-// Product returns the checked Rust product of dimensions.
-func (v Dimension) Product(b Dimension) (Dimension, error) {
-	a, other := cdim(v), cdim(b)
-	var out C.rm_dimensional_dimension
-	var detail C.rm_dimensional_error_detail
-	code := C.rm_dimensional_dimension_product(&a, &other, &out, &detail)
-	return dimension(out), status(code, &detail)
-}
-
-// Quotient returns the checked Rust quotient of dimensions.
-func (v Dimension) Quotient(b Dimension) (Dimension, error) {
-	a, other := cdim(v), cdim(b)
-	var out C.rm_dimensional_dimension
-	var detail C.rm_dimensional_error_detail
-	code := C.rm_dimensional_dimension_quotient(&a, &other, &out, &detail)
-	return dimension(out), status(code, &detail)
-}
-
-// Power returns the checked Rust integer power of a dimension.
-func (v Dimension) Power(k int32) (Dimension, error) {
-	a := cdim(v)
-	var out C.rm_dimensional_dimension
-	var detail C.rm_dimensional_error_detail
-	code := C.rm_dimensional_dimension_power(&a, C.int32_t(k), &out, &detail)
-	return dimension(out), status(code, &detail)
-}
-
-// Rational stores a reduced fraction returned by Rust; construct it with NewRational.
-type Rational struct{ value C.rm_dimensional_rational }
-
-// NewRational reduces a fraction; a zero divisor is invalid input.
-func NewRational(num, den int64) (Rational, error) {
-	var out Rational
-	var detail C.rm_dimensional_error_detail
-	code := C.rm_dimensional_rational_new(C.int64_t(num), C.int64_t(den), &out.value, &detail)
-	return out, status(code, &detail)
-}
-
-// RationalFromInt constructs an integer fraction.
-func RationalFromInt(n int64) Rational {
-	return Rational{C.rm_dimensional_rational{num: C.int64_t(n), den: 1}}
-}
-
-// Numer returns the numerator.
-func (r Rational) Numer() int64 { return int64(r.value.num) }
-
-// Denom returns the denominator.
-func (r Rational) Denom() int64 { return int64(r.value.den) }
-
-// IsZero reports whether the numerator is zero.
-func (r Rational) IsZero() bool { return r.Numer() == 0 }
-
-// IsInteger reports whether the denominator is one.
-func (r Rational) IsInteger() bool { return r.Denom() == 1 }
-
-// String formats the fraction.
-func (r Rational) String() string {
-	if r.IsInteger() {
-		return fmt.Sprint(r.Numer())
+func rational(v C.rm_dimensional_rational) Rational {
+	out, err := d.NewRational(int64(v.num), int64(v.den))
+	if err != nil {
+		panic(err)
 	}
-	return fmt.Sprintf("%d/%d", r.Numer(), r.Denom())
-}
-
-// CheckedAdd returns the checked Rust rational result.
-func (r Rational) CheckedAdd(b Rational) (Rational, error) {
-	var out Rational
-	var detail C.rm_dimensional_error_detail
-	code := C.rm_dimensional_rational_checked_add(&r.value, &b.value, &out.value, &detail)
-	return out, status(code, &detail)
-}
-
-// CheckedSub returns the checked Rust rational result.
-func (r Rational) CheckedSub(b Rational) (Rational, error) {
-	var out Rational
-	var detail C.rm_dimensional_error_detail
-	code := C.rm_dimensional_rational_checked_sub(&r.value, &b.value, &out.value, &detail)
-	return out, status(code, &detail)
-}
-
-// CheckedMul returns the checked Rust rational result.
-func (r Rational) CheckedMul(b Rational) (Rational, error) {
-	var out Rational
-	var detail C.rm_dimensional_error_detail
-	code := C.rm_dimensional_rational_checked_mul(&r.value, &b.value, &out.value, &detail)
-	return out, status(code, &detail)
-}
-
-// CheckedDiv returns the checked Rust rational result.
-func (r Rational) CheckedDiv(b Rational) (Rational, error) {
-	var out Rational
-	var detail C.rm_dimensional_error_detail
-	code := C.rm_dimensional_rational_checked_div(&r.value, &b.value, &out.value, &detail)
-	return out, status(code, &detail)
-}
-
-// CheckedNeg returns the checked Rust rational result.
-func (r Rational) CheckedNeg() (Rational, error) {
-	var out Rational
-	var detail C.rm_dimensional_error_detail
-	code := C.rm_dimensional_rational_checked_neg(&r.value, &out.value, &detail)
-	return out, status(code, &detail)
+	return out
 }
 
 // MaxVariables is the maximum matrix column count.
@@ -413,41 +313,6 @@ func cvars(vars []Dimension) []C.rm_dimensional_dimension {
 		out[i] = cdim(v)
 	}
 	return out
-}
-
-// Echelon holds Rust's exact reduced matrix.
-type Echelon struct{ value C.rm_dimensional_echelon }
-
-// NewEchelon computes the exact reduced row echelon form.
-func NewEchelon(vars []Dimension) (Echelon, error) {
-	a := cvars(vars)
-	var out Echelon
-	var detail C.rm_dimensional_error_detail
-	code := C.rm_dimensional_echelon_form(&a[0], C.size_t(len(vars)), &out.value, &detail)
-	return out, status(code, &detail)
-}
-
-// Rank returns the number of pivots.
-func (e Echelon) Rank() int { return int(e.value.rank) }
-
-// Variables returns the column count.
-func (e Echelon) Variables() int { return int(e.value.variables) }
-
-// Pivots returns a copy of the pivot indices.
-func (e Echelon) Pivots() []int {
-	out := make([]int, e.Rank())
-	for i := range out {
-		out[i] = int(e.value.pivots[i])
-	}
-	return out
-}
-
-// Entry returns a coefficient, or zero outside the stored matrix.
-func (e Echelon) Entry(row, column int) Rational {
-	if row < 0 || row >= 7 || column < 0 || column >= 16 {
-		return RationalFromInt(0)
-	}
-	return Rational{e.value.entries[row][column]}
 }
 
 // Rank computes the exact dimension matrix rank.
@@ -537,7 +402,7 @@ func PiGroups(vars []Dimension, repeating []int, out [][]Rational) (int, error) 
 	}
 	for i := range int(count) {
 		for j, v := range rows[i] {
-			out[i][j] = Rational{v}
+			out[i][j] = rational(v)
 		}
 	}
 	return int(count), nil
@@ -554,14 +419,14 @@ func chars(text string) []C.char {
 // FormatDimension writes dimension notation to buf, including its final zero byte.
 func FormatDimension(v Dimension, buf []uint8) (string, error) {
 	a := cdim(v)
-	out := nonnull[C.char](len(buf))
+	out := nonnull[C.char](len(buf) + 1)
 	var count C.size_t
 	var detail C.rm_dimensional_error_detail
-	code := C.rm_dimensional_format_dimension(&a, &out[0], C.size_t(len(buf)), &count, &detail)
+	code := C.rm_dimensional_format_dimension(&a, &out[0], C.size_t(len(buf)+1), &count, &detail)
 	if err := status(code, &detail); err != nil {
 		return "", err
 	}
-	for i := range int(count) + 1 {
+	for i := range int(count) {
 		buf[i] = byte(out[i])
 	}
 	return C.GoStringN(&out[0], C.int(count)), nil
