@@ -5,3 +5,5 @@ Read rules, Go API, fixture rows, and gate commands. CodeGraph index is empty; d
 Added document tests first; running them before creating the guide to demonstrate failure.
 Document tests failed as expected: docs/go.md does not exist. Added five fixture-based executable examples.
 Guide and exact README paragraph added. Five examples and two document tests are running with the race detector.
+Initial race build is still compiling; full gate has passed fixture/spec checks, Rust formatting and Clippy, and language lints.
+Corrected the guide table names against tests/data and expanded the example import block.
