@@ -14,3 +14,4 @@ Baseline C smoke passes 228 checks. Removed a duplicate match arm flagged by cli
 - 2026-12-02T11:57:04Z launcher: no commit for 60 s; 612 s elapsed. Files changed so far: capi/tests/replay.rs, capi/tests/smoke.c, capi/tests/threads.rs, docs/worker-notes/demand-dcf44a15f9a545f7ba0ac740a2d162a6.md.
 - 2026-12-02T11:58:05Z launcher: no commit for 61 s; 674 s elapsed. Files changed so far: capi/tests/replay.rs, capi/tests/smoke.c, capi/tests/threads.rs, docs/worker-notes/demand-dcf44a15f9a545f7ba0ac740a2d162a6.md.
 - 2026-12-02T11:59:07Z launcher: no commit for 61 s; 735 s elapsed. Files changed so far: capi/tests/replay.rs, capi/tests/smoke.c, capi/tests/threads.rs, docs/worker-notes/demand-dcf44a15f9a545f7ba0ac740a2d162a6.md.
+- 2026-12-02T12:00:07Z launcher: no commit for 60 s; 795 s elapsed. Files changed so far: capi/tests/replay.rs, capi/tests/smoke.c, capi/tests/threads.rs, docs/worker-notes/demand-dcf44a15f9a545f7ba0ac740a2d162a6.md.
