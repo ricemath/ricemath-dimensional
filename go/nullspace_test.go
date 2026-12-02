@@ -23,7 +23,8 @@ func TestNullspaceBasisReplays(t *testing.T) {
 		vars, rest := variables(s)
 		out := basisBuffer(int(rest[0]), 0)
 		k, err := NullspaceBasis(vars, out)
-		text := []int64{int64(k)}
+		text := make([]int64, 1, 1+len(vars)*k)
+		text[0] = int64(k)
 		for _, row := range out[:k] {
 			text = append(text, row[:len(vars)]...)
 		}

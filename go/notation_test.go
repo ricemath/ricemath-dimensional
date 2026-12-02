@@ -11,7 +11,9 @@ func TestFormatDimensionReplay(t *testing.T) {
 		v := ints(s)
 		var d Dimension
 		for i := range d.Exponents {
-			d.Exponents[i] = int32(v[i])
+			value := v[i]
+			require(value >= math.MinInt32 && value <= math.MaxInt32)
+			d.Exponents[i] = int32(value)
 		}
 		return FormatDimension(d, make([]byte, int(v[7])))
 	})
