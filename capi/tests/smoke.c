@@ -149,7 +149,9 @@ static void details(void) {
     rm_dimensional_number number;
     char buf[3];
     size_t len = 777;
-    const Rat a = {1, 1}, b = {0, 1}, invalid = {1, 0};
+    const Rat a = {1, 1};
+    const Rat b = {0, 1};
+    const Rat invalid = {1, 0};
     Rat rat = {777, 1};
     CHECK(sizeof(detail) == 208);
     AT(error_detail, code, 0); AT(error_detail, set, 4); AT(error_detail, expected, 8);
@@ -173,7 +175,7 @@ static void details(void) {
     CHECK(detail.code == 257 && strcmp(detail.field, "divisor") == 0);
     CHECK(rm_dimensional_rational_checked_neg(&invalid, &rat, NULL) == 257);
     CHECK(rm_dimensional_reynolds(1, 1, 1, 1, &out, &detail) == 0);
-    CHECK(memcmp(&detail, &clear, sizeof(detail)) == 0);
+    CHECK(memcmp((const unsigned char *)&detail, (const unsigned char *)&clear, sizeof(detail)) == 0);
 }
 static void metadata(void) {
     const char *const names[] = {"ok", "invalid_input", "no_value", "null_pointer", "panic", "unknown_error"};
