@@ -2,3 +2,4 @@ I will inspect the plan, provenance, and existing C boundary before changing the
 I will add or complete arithmetic, notation, and catalog coverage within the assigned C file.
 I will run focused C library tests and the declared project gate and record any blockers.
 - 2026-12-02T09:49:43Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-e933b5248d6a496d9e612bb3adf9c0ac.md.
+Added the boundary tests first; the focused build failed on the missing exports as expected. Implemented the adapters and will now check behavior and lint.
