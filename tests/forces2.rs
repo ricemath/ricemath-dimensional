@@ -16,7 +16,10 @@ fn call<T: Float>(name: &str, a: &[T]) -> Result<T, Error> {
 fn replay<T: Float>(file: &str) {
     let text = std::fs::read_to_string(format!("tests/data/{file}")).unwrap();
     let mut lines = text.lines().filter(|l| !l.starts_with('#'));
-    assert_eq!(lines.next(), Some("function\targs\terror\to\tscale\tk\tx\tmono\tgroup"));
+    assert_eq!(
+        lines.next(),
+        Some("function\targs\terror\to\tscale\tk\tx\tmono\tgroup")
+    );
     let mut last = std::collections::HashMap::new();
     let mut counts = std::collections::HashMap::new();
     for line in lines {
@@ -25,17 +28,24 @@ fn replay<T: Float>(file: &str) {
             panic!("bad row: {line}");
         };
         *counts.entry(*name).or_insert(0) += 1;
-        let a: Vec<T> = args.split(',').map(|v| T::from_f64(v.parse().unwrap())).collect();
+        let a: Vec<T> = args
+            .split(',')
+            .map(|v| T::from_f64(v.parse().unwrap()))
+            .collect();
         let result = call(name, &a);
         if let Some(want) = error.strip_prefix("InvalidInput:") {
-            assert!(matches!(result, Err(Error::InvalidInput { name, .. }) if name == want), "{line}: {result:?}");
+            assert!(
+                matches!(result, Err(Error::InvalidInput { name, .. }) if name == want),
+                "{line}: {result:?}"
+            );
         } else if *error == "NoValue" {
             assert!(matches!(result, Err(Error::NoValue { .. })), "{line}");
         } else {
             assert_eq!(*error, "-");
             let y = result.unwrap().to_f64();
             let o: f64 = oracle.parse().unwrap();
-            let bound = k.parse::<f64>().unwrap() * (T::EPSILON.to_f64() * scale.parse::<f64>().unwrap() + T::MIN_POSITIVE.to_f64());
+            let bound = k.parse::<f64>().unwrap()
+                * (T::EPSILON.to_f64() * scale.parse::<f64>().unwrap() + T::MIN_POSITIVE.to_f64());
             assert!((y - o).abs() <= bound, "{line}: {y}");
             if *x != "-" {
                 let x: f64 = x.parse().unwrap();
@@ -52,10 +62,15 @@ fn replay<T: Float>(file: &str) {
     assert!(counts.values().all(|&n| n == 10));
     let one = T::ONE;
     let four = T::from_f64(4.0);
-    assert_eq!(galilei(one, four, one).unwrap().to_f64().to_bits(), 64.0_f64.to_bits());
+    assert_eq!(
+        galilei(one, four, one).unwrap().to_f64().to_bits(),
+        64.0_f64.to_bits()
+    );
     for (name, a, zero) in [
-        ("archimedes", vec![one; 5], 1), ("morton", vec![one; 5], 1),
-        ("ohnesorge", vec![one; 4], 0), ("dean", vec![one; 5], 1),
+        ("archimedes", vec![one; 5], 1),
+        ("morton", vec![one; 5], 1),
+        ("ohnesorge", vec![one; 4], 0),
+        ("dean", vec![one; 5], 1),
     ] {
         let mut a = a;
         a[zero] = T::ZERO;
@@ -66,6 +81,10 @@ fn replay<T: Float>(file: &str) {
 }
 
 #[test]
-fn generated_f64_routes() { replay::<f64>("forces2.tsv"); }
+fn generated_f64_routes() {
+    replay::<f64>("forces2.tsv");
+}
 #[test]
-fn generated_f32_routes() { replay::<f32>("forces2_f32.tsv"); }
+fn generated_f32_routes() {
+    replay::<f32>("forces2_f32.tsv");
+}
