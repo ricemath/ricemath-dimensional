@@ -89,9 +89,15 @@ func join[D any](items []D) string {
 	return strings.Join(p, ",")
 }
 func number(s string) float64 { return must(strconv.ParseFloat(s, 64)) }
-func failed(f *[]string, ok bool, message string) {
+
+type replayChecks struct {
+	at       string
+	failures []string
+}
+
+func (c *replayChecks) check(ok bool, message string) {
 	if !ok {
-		*f = append(*f, message)
+		c.failures = append(c.failures, c.at+message)
 	}
 }
 
@@ -111,7 +117,7 @@ func checkDecoders() {
 
 // floatChecks applies O: k*(eps*scale+tiny), X: bound+abs(x-o), and P:
 // a decrease may not exceed twice the larger of consecutive bounds. NaN fails.
-func floatChecks[T Float](r []string, y float64, rep *report, last map[string][2]float64) []string {
+func floatChecks[T Float](r []string, y float64, rep *report, last map[string][2]float64, c *replayChecks) {
 	o, scale, k := number(r[3]), number(r[4]), number(r[5])
 	tiny := 0x1p-1022
 	if is32[T]() {
@@ -121,29 +127,17 @@ func floatChecks[T Float](r []string, y float64, rep *report, last map[string][2
 	bound := k * unit
 	delta := math.Abs(y - o)
 	rep.worst = math.Max(rep.worst, delta/unit)
-	failures := make([]string, 0, 3)
-	failed(&failures, delta <= bound, fmt.Sprintf("route O: got %g oracle %g bound %g", y, o, bound))
+	c.check(delta <= bound, fmt.Sprintf("route O: got %g oracle %g bound %g", y, o, bound))
 	if r[6] != "-" {
 		rep.xRows++
 		x := number(r[6])
-		failed(&failures, math.Abs(y-x) <= bound+math.Abs(x-o), "route X")
+		c.check(math.Abs(y-x) <= bound+math.Abs(x-o), "route X")
 	}
 	if r[7] == "up" {
 		p, ok := last[r[8]]
-		failed(&failures, !ok || p[0]-y <= 2*math.Max(bound, p[1]), "route P: not up")
+		c.check(!ok || p[0]-y <= 2*math.Max(bound, p[1]), "route P: not up")
 		last[r[8]] = [2]float64{y, bound}
 	}
-	return failures
-}
-
-func exactChecks(r []string, s string, rep *report) []string {
-	failures := make([]string, 0, 2)
-	failed(&failures, s == r[3], fmt.Sprintf("route O: got %q oracle %q", s, r[3]))
-	if r[4] != "-" {
-		rep.xRows++
-		failed(&failures, s == r[4] || strings.HasPrefix(s, r[4]+","), "route X")
-	}
-	return failures
 }
 
 // replay collects all failures in one Errorf beginning "failed rows", fails on
@@ -159,7 +153,7 @@ func replay[T Float](t replayTester, function string, f func([]T, string) (out[T
 		selected = selectRows(exactRows(), function)
 	}
 	rep := report{}
-	failures := make([]string, 0)
+	c := &replayChecks{}
 	last := map[string][2]float64{}
 	for _, r := range selected {
 		rep.rows++
@@ -172,25 +166,26 @@ func replay[T Float](t replayTester, function string, f func([]T, string) (out[T
 			}
 		}
 		got, e := f(a, r[1])
-		checks := []string{}
+		c.at = fmt.Sprintf("%s %s(%s): ", file, function, r[1])
 		switch {
 		case r[2] != "-":
 			rep.errorRows++
-			failed(&checks, errorMatches(r[2], e), fmt.Sprintf("expected %s got %v", r[2], e))
+			c.check(errorMatches(r[2], e), fmt.Sprintf("expected %s got %v", r[2], e))
 		case e != nil || got.exact != exact:
-			checks = append(checks, fmt.Sprintf("wrong kind of result: %+v %v", got, e))
+			c.check(false, fmt.Sprintf("wrong kind of result: %+v %v", got, e))
 		case exact:
-			checks = exactChecks(r, got.text, &rep)
+			c.check(got.text == r[3], fmt.Sprintf("route O: got %q oracle %q", got.text, r[3]))
+			if r[4] != "-" {
+				rep.xRows++
+				c.check(got.text == r[4] || strings.HasPrefix(got.text, r[4]+","), "route X")
+			}
 		default:
-			checks = floatChecks[T](r, float64(got.value), &rep, last)
-		}
-		for _, c := range checks {
-			failures = append(failures, fmt.Sprintf("%s %s(%s): %s", file, function, r[1], c))
+			floatChecks[T](r, float64(got.value), &rep, last, c)
 		}
 	}
-	failed(&failures, rep.rows > 0, "no rows of "+function)
-	if len(failures) > 0 {
-		t.Errorf("failed rows: %s", strings.Join(failures, "\n"))
+	c.check(rep.rows > 0, "no rows of "+function)
+	if len(c.failures) > 0 {
+		t.Errorf("failed rows: %s", strings.Join(c.failures, "\n"))
 	}
 	return rep
 }

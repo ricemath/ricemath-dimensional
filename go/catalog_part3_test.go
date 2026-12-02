@@ -66,10 +66,9 @@ func TestCatalogFactorsAndFind(t *testing.T) {
 		for _, f := range n.Factors {
 			failIf(t, names[f.Name], f)
 			names[f.Name] = true
-			d, e := f.Dimension.Power(f.Exponent)
-			failIf(t, e != nil, e)
-			sum, e = sum.Product(d)
-			failIf(t, e != nil, e)
+			for axis, x := range f.Dimension.Exponents {
+				sum.Exponents[axis] += x * f.Exponent
+			}
 		}
 		failIf(t, !sum.IsDimensionless(), n)
 	}
@@ -84,7 +83,8 @@ func TestCatalogFactorsAndFind(t *testing.T) {
 
 func scaledCheck[T Float](t *testing.T, want, tolerance T) func(T, error) {
 	return func(v T, e error) {
-		failIf(t, !(e == nil && abs(v-want) <= tolerance) || (tolerance == 0 && math.Signbit(float64(v)) != math.Signbit(float64(want))), v, e)
+		within := abs(v-want) <= tolerance
+		failIf(t, e != nil || !within || (tolerance == 0 && math.Signbit(float64(v)) != math.Signbit(float64(want))), v, e)
 	}
 }
 
