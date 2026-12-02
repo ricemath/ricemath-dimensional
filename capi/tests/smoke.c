@@ -31,7 +31,7 @@ static void layouts(void) {
 }
 #define VALUE(name, expected, ...) do { \
     CHECK(rm_dimensional_##name(__VA_ARGS__, &out, NULL) == 0); CHECK(out == (expected)); \
-    CHECK(rm_dimensional_##name##_f32(__VA_ARGS__, &out32, NULL) == 0); CHECK(out32 == (expected)); \
+    CHECK(rm_dimensional_##name##_f32(__VA_ARGS__, &out32, NULL) == 0); CHECK(out32 == (float)(expected)); \
 } while (0)
 static void numbers(void) {
     double out = -777;
