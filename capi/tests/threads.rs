@@ -66,7 +66,7 @@ fn find(s: &str) -> Result {
         s.len(),
         &raw mut out
     ));
-    (code, format!("{out:?}"),code.1)
+    (code.0, format!("{out:?}"), code.1)
 }
 #[test]
 #[rustfmt::skip]

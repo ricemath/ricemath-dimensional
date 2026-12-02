@@ -65,16 +65,31 @@ fn expected(e: &Error, f: &str) -> i32 {
     }
 }
 const ZERO_DETAIL: RmDimensionalErrorDetail = RmDimensionalErrorDetail {
-    code: 0, set: 0, expected: 0, found: 0, index: 0,
-    expected_value: 0., found_value: 0., field: [0;32], reason: [0;128],
+    code: 0,
+    set: 0,
+    expected: 0,
+    found: 0,
+    index: 0,
+    expected_value: 0.,
+    found_value: 0.,
+    field: [0; 32],
+    reason: [0; 128],
 };
 fn call<T: Clone + PartialEq>(
-    out: &mut T, marker: &T,
+    out: &mut T,
+    marker: &T,
     invoke: impl Fn(&mut T, *mut RmDimensionalErrorDetail) -> i32,
 ) -> (i32, RmDimensionalErrorDetail) {
     let mut detail = RmDimensionalErrorDetail {
-        code: -1, set: u32::MAX, expected: 77, found: 77, index: 77,
-        expected_value: 77., found_value: 77., field: [120;32], reason: [120;128],
+        code: -1,
+        set: u32::MAX,
+        expected: 77,
+        found: 77,
+        index: 77,
+        expected_value: 77.,
+        found_value: 77.,
+        field: [120; 32],
+        reason: [120; 128],
     };
     let code = invoke(out, &raw mut detail);
     if code != 0 {
@@ -89,8 +104,18 @@ fn names(f: &str) -> Vec<&str> {
     match f {
         "rank" | "echelon_form" => vec!["vars", "vars_len", "out"],
         "product_dimension" => vec!["vars", "vars_len", "exponents", "exponents_len", "out"],
-        "nullspace_basis" | "default_repeating" => vec!["vars", "vars_len", "out", "out_len", "out_count"],
-        "pi_groups" => vec!["vars", "vars_len", "repeating", "repeating_len", "out", "out_len", "out_count"],
+        "nullspace_basis" | "default_repeating" => {
+            vec!["vars", "vars_len", "out", "out_len", "out_count"]
+        }
+        "pi_groups" => vec![
+            "vars",
+            "vars_len",
+            "repeating",
+            "repeating_len",
+            "out",
+            "out_len",
+            "out_count",
+        ],
         "format_dimension" => vec!["d", "buf", "buf_len", "text_len"],
         "parse_dimension" => vec!["text", "text_len", "out"],
         "find" => vec!["symbol", "symbol_len", "out"],
@@ -108,9 +133,13 @@ fn checked<T: PartialEq>(
         Ok(want) => {
             assert_eq!(detail, ZERO_DETAIL, "{f}: success detail");
             ("-".into(), code == 0 && *out == want)
-        },
+        }
         Err(e) => {
-            assert_eq!(detail, fault_of(&e, &names(f)).detail(), "{f}: error detail");
+            assert_eq!(
+                detail,
+                fault_of(&e, &names(f)).detail(),
+                "{f}: error detail"
+            );
             let label = match &e {
                 Error::InvalidInput { name, .. } => format!("InvalidInput:{name}"),
                 Error::NoValue { .. } => "NoValue".into(),

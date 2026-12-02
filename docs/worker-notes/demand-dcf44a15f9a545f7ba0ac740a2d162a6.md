@@ -7,3 +7,4 @@ The launcher handles commits; this record will capture verification and any diff
 - 2026-12-02T11:51:28Z launcher: no commit for 60 s; 276 s elapsed. Files changed so far: capi/tests/replay.rs, capi/tests/threads.rs, docs/worker-notes/demand-dcf44a15f9a545f7ba0ac740a2d162a6.md.
 - 2026-12-02T11:52:29Z launcher: no commit for 60 s; 338 s elapsed. Files changed so far: capi/tests/replay.rs, capi/tests/threads.rs, docs/worker-notes/demand-dcf44a15f9a545f7ba0ac740a2d162a6.md.
 - 2026-12-02T11:53:30Z launcher: no commit for 60 s; 398 s elapsed. Files changed so far: capi/tests/replay.rs, capi/tests/threads.rs, docs/worker-notes/demand-dcf44a15f9a545f7ba0ac740a2d162a6.md.
+Added shared replay detail/null-retry checks, per-call thread details, and 34 C smoke lines; focused Rust compilation is next.
