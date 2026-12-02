@@ -69,7 +69,7 @@ def generate(t: type, date: str) -> str:
                 fields[3:7] = [mp.nstr(o, 61), mp.nstr(abs(o), 61), str(k),
                                repr(x) if keep else "-"]
                 if values == hard:
-                    plain = mirror.plain(t, num, den, 1)
+                    plain = mirror.plain(t, num, [], 1) / mirror.plain(t, den, [], 1)
                     assert abs(mp.mpf(plain) - o) > k * unit
             lines.append("\t".join(fields))
     return "\n".join(lines) + "\n"
