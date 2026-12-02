@@ -60,6 +60,9 @@ fn replay<T: Float>(file: &str) {
     }
     assert_eq!(counts.len(), 5);
     assert!(counts.values().all(|&n| n == 10));
+}
+
+fn properties<T: Float>() {
     let one = T::ONE;
     let four = T::from_f64(4.0);
     assert_eq!(
@@ -83,8 +86,10 @@ fn replay<T: Float>(file: &str) {
 #[test]
 fn generated_f64_routes() {
     replay::<f64>("forces2.tsv");
+    properties::<f64>();
 }
 #[test]
 fn generated_f32_routes() {
     replay::<f32>("forces2_f32.tsv");
+    properties::<f32>();
 }
