@@ -84,7 +84,7 @@ func TestCatalogFactorsAndFind(t *testing.T) {
 
 func scaledCheck[T Float](t *testing.T, want, tolerance T) func(T, error) {
 	return func(v T, e error) {
-		failIf(t, e != nil || !(abs(v-want) <= tolerance) || (tolerance == 0 && math.Signbit(float64(v)) != math.Signbit(float64(want))), v, e)
+		failIf(t, !(e == nil && abs(v-want) <= tolerance) || (tolerance == 0 && math.Signbit(float64(v)) != math.Signbit(float64(want))), v, e)
 	}
 }
 
@@ -111,6 +111,10 @@ func (c *replayCapture) Errorf(f string, a ...any) {
 }
 
 func TestReplayRejectsWrongValues(t *testing.T) {
+	v, e := shape2(func(a, b float64) (float64, error) { return a + b, nil })([]float64{1, 2}, "")
+	failIf(t, e != nil || v.value != 3, v, e)
+	v, e = shape4(func(a, b, c, d float64) (float64, error) { return a + b + c + d, nil })([]float64{1, 2, 3, 4}, "")
+	failIf(t, e != nil || v.value != 10, v, e)
 	for _, factor := range []float64{1 + 1e-6, 1 + 0x1p-40} {
 		c := &replayCapture{}
 		replay(c, "grashof", shape5(func(g, b, d, l, n float64) (float64, error) { v, e := Grashof(g, b, d, l, n); return v * factor, e }))

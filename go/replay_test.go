@@ -72,7 +72,9 @@ func variables(s string) ([]Dimension, []int64) {
 	for i := range d {
 		for j := range 7 {
 			x := v[1+7*i+j]
-			require(x >= math.MinInt32 && x <= math.MaxInt32)
+			if x < math.MinInt32 || x > math.MaxInt32 {
+				panic("exponent out of range")
+			}
 			d[i].Exponents[j] = int32(x)
 		}
 	}
@@ -207,18 +209,18 @@ func shape4[T Float](f func(T, T, T, T) (T, error)) func([]T, string) (out[T], e
 
 func shape5[T Float](f func(T, T, T, T, T) (T, error)) func([]T, string) (out[T], error) {
 	return func(a []T, _ string) (out[T], error) {
-		v, e := f(a[0], a[1], a[2], a[3], a[4])
-		return out[T]{value: v}, e
+		return valueOut(f(a[0], a[1], a[2], a[3], a[4]))
 	}
 }
 
 func shape6[T Float](f func(T, T, T, T, T, T) (T, error)) func([]T, string) (out[T], error) {
 	return func(a []T, _ string) (out[T], error) {
-		v, e := f(a[0], a[1], a[2], a[3], a[4], a[5])
-		return out[T]{value: v}, e
+		return valueOut(f(a[0], a[1], a[2], a[3], a[4], a[5]))
 	}
 }
 
 func selectRows(all [][]string, function string) [][]string {
 	return slices.DeleteFunc(all, func(r []string) bool { return r[0] != function })
 }
+
+func valueOut[T Float](v T, e error) (out[T], error) { return out[T]{value: v}, e }
