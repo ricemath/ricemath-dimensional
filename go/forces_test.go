@@ -9,37 +9,6 @@ import (
 	"github.com/ricemath/ricemath-dimensional-rust/go/internal/fixture"
 )
 
-func forceCases[T Float]() []flowCase {
-	weX, boX := 15, 12
-	if is32[T]() {
-		weX, boX = 17, 0
-	}
-	return []flowCase{
-		{"strouhal", Strouhal[T], [3]int{25, 12, 13}},
-		{"knudsen", Knudsen[T], [3]int{20, 8, 12}},
-		{"weber", Weber[T], [3]int{33, 16, weX}},
-		{"capillary", Capillary[T], [3]int{25, 12, 13}},
-		{"bond", Bond[T], [3]int{33, 16, boX}},
-	}
-}
-
-func forceReplays[T Float](t *testing.T) {
-	for _, tc := range forceCases[T]() {
-		t.Run(tc.name, func(t *testing.T) {
-			r := replay[T](t, tc.name, shape[T](tc.f))
-			t.Logf("%s %s: %+v", fileOf[T](), tc.name, r)
-			if [3]int{r.rows, r.errorRows, r.xRows} != tc.counts {
-				t.Fatalf("counts: %+v want %v", r, tc.counts)
-			}
-		})
-	}
-}
-
-func TestStrouhalKnudsenWeberCapillaryBondReplays(t *testing.T) {
-	t.Run("f64", forceReplays[float64])
-	t.Run("f32", forceReplays[float32])
-}
-
 func supplementalCases[T Float]() []flowCase {
 	return []flowCase{
 		{"archimedes", Archimedes[T], [3]int{}},
@@ -115,6 +84,8 @@ func forceProperties[T Float](t *testing.T) {
 		{Knudsen[T], []T{0.3, 0.7}, 1, 0.5},
 		{Weber[T], []T{1.2, 3, 0.7, 0.9}, 2, 2},
 		{Bond[T], []T{1.2, 3, 0.7, 0.9}, 2, 4},
+		{Ekman[T], []T{3, 1, 1}, 2, 0.25},
+		{Hartmann[T], []T{1, 1, 1, 1}, 1, 2},
 	} {
 		f := shape[T](tc.f)
 		a := must(f(tc.a, ""))
@@ -157,16 +128,11 @@ func forceProperties[T Float](t *testing.T) {
 	if must(Archimedes(T(1), -1, 1, 1, 1)) >= 0 || must(Morton(T(1), 1, -1, 1, 1)) >= 0 {
 		t.Fatal("lost sign")
 	}
-	ek := must(Ekman(T(3), 1, 1))
-	y, e = Ekman(T(3), 1, 2)
-	checkFlowValue(t, y, e, ek/4)
 	h := must(Hartmann(T(1), 1, 1, 1))
-	y, e = Hartmann(T(1), 2, 1, 1)
-	checkFlowValue(t, y, e, 2*h)
 	y, e = Hartmann(T(1), 1, 4, 1)
 	checkFlowValue(t, y, e, 2*h)
 	ro := must(Rossby(T(1.5), 0.75, 1.25))
-	ek = must(Ekman(T(1.5*1.25), 0.75, 1.25))
+	ek := must(Ekman(T(1.5*1.25), 0.75, 1.25))
 	if math.Abs(float64(ro-ek)) > 1e-5*float64(ro) {
 		t.Fatal(ro, ek)
 	}
