@@ -977,12 +977,9 @@ mod tests {
         Rv { num: n, den: d }
     }
     fn ech(x: i64) -> RmDimensionalEchelon {
-        RmDimensionalEchelon {
-            entries: [[rat(x, 1); 16]; 7],
-            pivots: [0; 7],
-            rank: 0,
-            variables: 0,
-        }
+        let mut e = echelon_of(&Echelon::new(&[Dim::LENGTH]).unwrap());
+        e.entries = [[rat(x, 1); 16]; 7];
+        e
     }
     fn sets() -> [Vec<Dim>; 4] {
         let (l, t, s) = (Dim::LENGTH, Dim::TIME, Dim::SPEED);
@@ -994,10 +991,6 @@ mod tests {
         ]
     }
 
-    fn c_ech(v: &[Dv], o: &mut RmDimensionalEchelon) -> i32 {
-        // SAFETY: the tests give pointers to live locals and exact lengths.
-        unsafe { f_ech(v.as_ptr(), v.len(), o, ND) }
-    }
     fn c_rank(v: &[Dv], o: &mut usize, d: *mut D) -> i32 {
         // SAFETY: the tests give pointers to live locals and exact lengths.
         unsafe { f_rank(v.as_ptr(), v.len(), o, d) }
@@ -1025,7 +1018,8 @@ mod tests {
         for set in sets().into_iter().take(3) {
             let c = cv(&set);
             let mut e = ech(MARK);
-            assert_eq!(c_ech(&c, &mut e), 0);
+            // SAFETY: pointers to live locals and exact lengths.
+            assert_eq!(unsafe { f_ech(c.as_ptr(), c.len(), &mut e, ND) }, 0);
             assert_eq!(e, echelon_of(&Echelon::new(&set).unwrap()));
             let (mut r, mut count) = (0, 0);
             assert_eq!(c_rank(&c, &mut r, ND), 0);
@@ -1059,10 +1053,10 @@ mod tests {
         let mut out = Dv { exponents: [9; 7] };
         assert_eq!(c_prod(&r, &[1, 1, 1, -1], &mut out), 0);
         assert_eq!(out.exponents, [0; 7]);
-        let (mut rows, mut first) = ([[MARK; 16]; 4], [0; 16]);
+        let mut rows = [[MARK; 16]; 4];
         assert_eq!(c_null(&p, &mut rows, &mut n), 0);
-        first[..4].copy_from_slice(&[2, -1, 0, 1]);
-        assert_eq!((n, rows[0]), (1, first));
+        assert_eq!((n, rows[0][..4].to_vec()), (1, vec![2, -1, 0, 1]));
+        assert_eq!(rows[0][4..], [0; 12]);
         assert!(rows[1..].iter().all(|x| *x == [MARK; 16]));
         let mut idx = [99; 3];
         assert_eq!(c_rep(&a, &mut idx, &mut n), 0);
