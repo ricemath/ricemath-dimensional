@@ -16,35 +16,28 @@ func catalogText(n Number) string {
 	return fmt.Sprintf("%s|%s|%s|%s|%d|%s", n.Symbol, n.Name, n.Function, n.Definition, n.Denominator, strings.Join(f, ";"))
 }
 
-func part3Replay[T Float](t *testing.T) {
-	for _, tc := range []struct {
-		name          string
-		f             func([]T, string) (out[T], error)
-		count, bad, x int
-	}{
-		{"grashof", shape5(Grashof[T]), 36, 20, 11},
-		{"rayleigh", shape6(Rayleigh[T]), 40, 24, 11},
-		{"richardson", shape5(Richardson[T]), 36, 19, 12},
-		{"eckert", shape3(Eckert[T]), 27, 11, 12},
-		{"catalog", func(_ []T, s string) (out[T], error) {
-			return catalogText(Catalog()[ints(s)[0]]), nil
-		}, 23, 0, 0},
-		{"find", func(_ []T, s string) (out[T], error) {
-			n, e := Find(s)
-			if e != nil {
-				return nil, e
-			}
-			return n.Function, nil
-		}, 29, 6, 0},
-	} {
-		r := replay(t, tc.name, tc.f)
-		t.Logf("%s: %+v", tc.name, r)
-		x := tc.x
-		if is32[T]() && x > 0 {
-			x += 4
-		}
-		failIf(t, r.rows != tc.count || r.errorRows != tc.bad || r.xRows != x, r)
+func checkedReplay[T Float](t *testing.T, name string, f func([]T, string) (any, error), n, b, x int) {
+	r := replay(t, name, f)
+	t.Logf("%s: %+v", name, r)
+	if is32[T]() && x > 0 {
+		x += 4
 	}
+	failIf(t, r.rows != n || r.errorRows != b || r.xRows != x, r)
+}
+
+func part3Replay[T Float](t *testing.T) {
+	checkedReplay(t, "grashof", shape5(Grashof[T]), 36, 20, 11)
+	checkedReplay(t, "rayleigh", shape6(Rayleigh[T]), 40, 24, 11)
+	checkedReplay(t, "richardson", shape5(Richardson[T]), 36, 19, 12)
+	checkedReplay(t, "eckert", shape3(Eckert[T]), 27, 11, 12)
+	checkedReplay(t, "catalog", func(_ []T, s string) (any, error) { return catalogText(Catalog()[ints(s)[0]]), nil }, 23, 0, 0)
+	checkedReplay(t, "find", func(_ []T, s string) (any, error) {
+		n, e := Find(s)
+		if e != nil {
+			return nil, e
+		}
+		return n.Function, nil
+	}, 29, 6, 0)
 }
 func TestCatalogConvectionReplay(t *testing.T) { part3Replay[float64](t); part3Replay[float32](t) }
 func TestCatalogFactorsAndFind(t *testing.T) {
@@ -71,8 +64,7 @@ func TestCatalogFactorsAndFind(t *testing.T) {
 	failIf(t, e != nil || fr.Denominator != 2, fr, e)
 	for _, s := range []string{"re", "RE", " Re", "Re ", "", "unknown"} {
 		_, e := Find(s)
-		var bad *InvalidInputError
-		failIf(t, !errors.As(e, &bad) || bad.Name != "symbol", e)
+		failIf(t, !errorMatches("InvalidInput:symbol", e), e)
 	}
 }
 
@@ -106,10 +98,8 @@ func (c *replayCapture) Errorf(f string, a ...any) {
 }
 
 func TestReplayRejectsWrongValues(t *testing.T) {
-	v, e := shape2(func(a, b float64) (float64, error) { return a + b, nil })([]float64{1, 2}, "")
-	failIf(t, e != nil || v.(float64) != 3, v, e)
-	v, e = shape4(func(a, b, c, d float64) (float64, error) { return a + b + c + d, nil })([]float64{1, 2, 3, 4}, "")
-	failIf(t, e != nil || v.(float64) != 10, v, e)
+	failIf(t, must(shape2(func(a, b float64) (float64, error) { return a + b, nil })([]float64{1, 2}, "")).(float64) != 3, "shape2")
+	failIf(t, must(shape4(func(a, b, c, d float64) (float64, error) { return a + b + c + d, nil })([]float64{1, 2, 3, 4}, "")).(float64) != 10, "shape4")
 	for _, factor := range []float64{1 + 1e-6, 1 + 0x1p-40} {
 		c := &replayCapture{}
 		replay(c, "grashof", shape5(func(g, b, d, l, n float64) (float64, error) { v, e := Grashof(g, b, d, l, n); return v * factor, e }))
