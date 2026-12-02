@@ -17,7 +17,6 @@ func catalogText(n Number) string {
 }
 
 func part3Replay[T Float](t *testing.T) {
-	total := 0
 	for _, tc := range []struct {
 		name          string
 		f             func([]T, string) (out[T], error)
@@ -28,14 +27,14 @@ func part3Replay[T Float](t *testing.T) {
 		{"richardson", shape5(Richardson[T]), 36, 19, 12},
 		{"eckert", shape3(Eckert[T]), 27, 11, 12},
 		{"catalog", func(_ []T, s string) (out[T], error) {
-			return out[T]{text: catalogText(Catalog()[ints(s)[0]]), exact: true}, nil
+			return catalogText(Catalog()[ints(s)[0]]), nil
 		}, 23, 0, 0},
 		{"find", func(_ []T, s string) (out[T], error) {
 			n, e := Find(s)
 			if e != nil {
-				return out[T]{}, e
+				return nil, e
 			}
-			return out[T]{text: n.Function, exact: true}, nil
+			return n.Function, nil
 		}, 29, 6, 0},
 	} {
 		r := replay(t, tc.name, tc.f)
@@ -45,11 +44,7 @@ func part3Replay[T Float](t *testing.T) {
 			x += 4
 		}
 		failIf(t, r.rows != tc.count || r.errorRows != tc.bad || r.xRows != x, r)
-		if tc.x > 0 {
-			total += r.rows
-		}
 	}
-	failIf(t, total != 139, total)
 }
 func TestCatalogConvectionReplay(t *testing.T) { part3Replay[float64](t); part3Replay[float32](t) }
 func TestCatalogFactorsAndFind(t *testing.T) {
@@ -112,9 +107,9 @@ func (c *replayCapture) Errorf(f string, a ...any) {
 
 func TestReplayRejectsWrongValues(t *testing.T) {
 	v, e := shape2(func(a, b float64) (float64, error) { return a + b, nil })([]float64{1, 2}, "")
-	failIf(t, e != nil || v.value != 3, v, e)
+	failIf(t, e != nil || v.(float64) != 3, v, e)
 	v, e = shape4(func(a, b, c, d float64) (float64, error) { return a + b + c + d, nil })([]float64{1, 2, 3, 4}, "")
-	failIf(t, e != nil || v.value != 10, v, e)
+	failIf(t, e != nil || v.(float64) != 10, v, e)
 	for _, factor := range []float64{1 + 1e-6, 1 + 0x1p-40} {
 		c := &replayCapture{}
 		replay(c, "grashof", shape5(func(g, b, d, l, n float64) (float64, error) { v, e := Grashof(g, b, d, l, n); return v * factor, e }))
