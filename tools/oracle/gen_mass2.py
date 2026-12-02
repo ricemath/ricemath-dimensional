@@ -1,13 +1,17 @@
 """Generate mass-number rows with mpmath, independent float64 forms and a scaled mirror."""
 from __future__ import annotations
+
 import argparse
 import math
 import pathlib
 import sys
 from importlib import import_module
+
 import numpy as np
+
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import mirror
+
 fluids = import_module("fluids")
 mp = import_module("mpmath")
 scipy = import_module("scipy")
