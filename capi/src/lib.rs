@@ -455,6 +455,7 @@ unsafe fn emit<T: Copy>(out: *mut T, rows: &[T], count: usize, out_count: *mut u
 type Vars = *const RmDimensionalDimension;
 type Row<T> = [T; RM_DIMENSIONAL_MAX_VARIABLES];
 type R = Result<(), Fail>;
+type Dm = RmDimensionalDimension;
 
 unsafe fn echelon_form(v: Vars, n: usize, o: *mut RmDimensionalEchelon) -> R {
     // SAFETY: the export keeps the rules of its `# Safety`; `o` is not null.
@@ -468,13 +469,7 @@ unsafe fn rank(v: Vars, n: usize, o: *mut usize) -> R {
     Ok(())
 }
 
-unsafe fn product_dimension(
-    v: Vars,
-    n: usize,
-    e: *const i64,
-    en: usize,
-    o: *mut RmDimensionalDimension,
-) -> R {
+unsafe fn product_dimension(v: Vars, n: usize, e: *const i64, en: usize, o: *mut Dm) -> R {
     // SAFETY: `e` is not null and the caller gives `en` entries.
     let exps = unsafe { core::slice::from_raw_parts(e, en) };
     // SAFETY: as above.
