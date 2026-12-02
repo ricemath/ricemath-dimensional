@@ -42,6 +42,7 @@ func repeatingText(s string, preference bool) (any, error) {
 	}
 	return join(append([]int{n}, out[:n]...)), nil
 }
+
 func groupsText(s string) (any, error) {
 	vars, rest := variables(s)
 	repeating := piIndices(rest[1 : 1+rest[0]])
@@ -125,8 +126,9 @@ func TestPiGroupsAreDimensionlessDefaultRepeatingIsAccepted(t *testing.T) {
 		failIf(t, g != n, r)
 	}
 }
+
 func TestPiGroupsLengthHasHalfExponentOnArea(t *testing.T) {
-	vars := []Dimension{must(Length.Power(2)), Length, Time}
+	vars := []Dimension{NewDimension(0, 2, 0, 0, 0, 0, 0), NewDimension(0, 1, 0, 0, 0, 0, 0), NewDimension(0, 0, 1, 0, 0, 0, 0)}
 	out := piRows(1, RationalFromInt(0))
 	failIf(t, must(PiGroups(vars, []int{0, 2}, out)) != 1, out)
 	failIf(t, !slices.Equal(out[0][:3], []Rational{must(NewRational(-1, 2)), RationalFromInt(1), RationalFromInt(0)}), out)
@@ -196,7 +198,7 @@ func TestRepeatingByPreferenceIsRepeatingSetReplaysAndProperties(t *testing.T) {
 		}
 	}
 	failIf(t, len(table.Rows) != 47 || counts[0] < 20 || counts[1] < 20, counts)
-	failIf(t, must(IsRepeatingSet([]Dimension{Length, must(Length.Power(2)), Time}, []int{0, 1})), "dependent")
+	failIf(t, must(IsRepeatingSet([]Dimension{NewDimension(0, 1, 0, 0, 0, 0, 0), NewDimension(0, 2, 0, 0, 0, 0, 0), NewDimension(0, 0, 1, 0, 0, 0, 0)}, []int{0, 1})), "dependent")
 	t.Logf("repeating: %d rows; counts %v", len(table.Rows), counts)
 }
 
@@ -211,6 +213,7 @@ func similarityResult[T Float](r []string) (T, error) {
 	}
 	return PrototypeValue(group, model, values(a[1+2*n:1+3*n]), int(number(a[len(a)-1])))
 }
+
 func similarityReplay[T Float](t *testing.T, file string) {
 	t.Helper()
 	table := must(fixture.Read("../tests/data/" + file))
@@ -240,6 +243,7 @@ func similarityReplay[T Float](t *testing.T, file string) {
 	failIf(t, counts != [2]int{15, 15}, counts)
 	t.Logf("%s: %+v", file, rep)
 }
+
 func similarityProperties[T Float](t *testing.T) {
 	t.Helper()
 	a := []T{1.25, 2.5, 4, 0.5}
@@ -255,6 +259,7 @@ func similarityProperties[T Float](t *testing.T) {
 		closeTo(must(PrototypeValue(group, a, a, unknown)), a[unknown])
 	}
 }
+
 func TestPiValuePrototypeValueGeneratedRoutesAndProperties(t *testing.T) {
 	similarityReplay[float64](t, "similarity.tsv")
 	similarityReplay[float32](t, "similarity_f32.tsv")
@@ -273,7 +278,9 @@ func TestPiValuePrototypeValueValidationOrderAndRationalLimits(t *testing.T) {
 		unknown          int
 		name             string
 	}{
-		{nil, nil, 5, "model"}, {[]float64{1}, nil, 5, "prototype"}, {[]float64{1}, []float64{1}, 1, "unknown"},
+		{nil, nil, 5, "model"},
+		{[]float64{1}, nil, 5, "prototype"},
+		{[]float64{1}, []float64{1}, 1, "unknown"},
 		{[]float64{1}, []float64{1}, -1, "unknown"},
 	} {
 		_, err := PrototypeValue([]Rational{r(1)}, tc.model, tc.prototype, tc.unknown)
