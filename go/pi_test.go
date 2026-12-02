@@ -3,6 +3,7 @@ package dimensional
 import (
 	"math"
 	"os"
+	"path/filepath"
 	"reflect"
 	"regexp"
 	"slices"
@@ -308,7 +309,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	names := map[string]bool{}
 	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z_]+)`)
 	for _, module := range []string{"catalog", "convection", "flow", "forces", "heat", "mass", "matrix", "notation", "nullspace", "pi"} {
-		data := string(must(os.ReadFile("../src/" + module + ".rs")))
+		data := string(must(os.ReadFile(filepath.Clean("../src/" + module + ".rs"))))
 		data, _, _ = strings.Cut(data, "#[cfg(test)]")
 		for _, match := range pattern.FindAllStringSubmatch(data, -1) {
 			names[match[1]] = true
