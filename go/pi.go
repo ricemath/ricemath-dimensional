@@ -28,21 +28,13 @@ func RepeatingByPreference(vars []Dimension, order []int, out []int) (int, error
 	if err := checkPiIndices(vars, order, "order"); err != nil {
 		return 0, err
 	}
-	columns := make([]Dimension, len(vars))
-	for i, index := range order {
-		columns[i] = vars[index]
+	n, err := DefaultRepeating(piColumns(vars, order), out)
+	if err == nil {
+		for i := range out[:n] {
+			out[i] = order[out[i]]
+		}
 	}
-	form, err := NewEchelon(columns)
-	if err != nil {
-		return 0, err
-	}
-	if len(out) < form.Rank() {
-		return 0, &InvalidInputError{Name: "out", Reason: "must hold rank indices"}
-	}
-	for i, pivot := range form.Pivots() {
-		out[i] = order[pivot]
-	}
-	return form.Rank(), nil
+	return n, err
 }
 
 // IsRepeatingSet tests len(repeating)=rank(vars)=rank(repeating columns).
@@ -62,7 +54,10 @@ func IsRepeatingSet(vars []Dimension, repeating []int) (bool, error) {
 	if len(repeating) != rank {
 		return false, nil
 	}
-	selected, err := piRepeatingRank(vars, repeating)
+	if rank == 0 {
+		return true, nil
+	}
+	selected, err := Rank(piColumns(vars, repeating))
 	return selected == rank, err
 }
 
@@ -80,32 +75,12 @@ func checkPiIndices(vars []Dimension, indices []int, name string) error {
 	return nil
 }
 
-func piRepeatingRank(vars []Dimension, repeating []int) (int, error) {
-	if len(repeating) == 0 {
-		return 0, nil
-	}
-	columns := make([]Dimension, len(repeating))
-	for i, index := range repeating {
+func piColumns(vars []Dimension, indices []int) []Dimension {
+	columns := make([]Dimension, len(indices))
+	for i, index := range indices {
 		columns[i] = vars[index]
 	}
-	return Rank(columns)
-}
-
-func checkPiRepeating(vars []Dimension, repeating []int, rank int) error {
-	if err := checkPiIndices(vars, repeating, "repeating"); err != nil {
-		return err
-	}
-	if len(repeating) != rank {
-		return &InvalidInputError{Name: "repeating", Reason: "must hold rank indices"}
-	}
-	selected, err := piRepeatingRank(vars, repeating)
-	if err != nil {
-		return err
-	}
-	if selected != rank {
-		return &InvalidInputError{Name: "repeating", Reason: "the repeating variables are not independent"}
-	}
-	return nil
+	return columns
 }
 
 // PiGroups writes k=n-rank dimensionless products: q*prod(repeating[j]^a[j]),
@@ -119,8 +94,15 @@ func PiGroups(vars []Dimension, repeating []int, out [][]Rational) (int, error) 
 		return 0, err
 	}
 	rank := form.Rank()
-	if err = checkPiRepeating(vars, repeating, rank); err != nil {
+	accepted, err := IsRepeatingSet(vars, repeating)
+	if err != nil {
 		return 0, err
+	}
+	if len(repeating) != rank {
+		return 0, &InvalidInputError{Name: "repeating", Reason: "must hold rank indices"}
+	}
+	if !accepted {
+		return 0, &InvalidInputError{Name: "repeating", Reason: "the repeating variables are not independent"}
 	}
 	count := len(vars) - rank
 	if len(out) < count {
@@ -137,11 +119,7 @@ func PiGroups(vars []Dimension, repeating []int, out [][]Rational) (int, error) 
 			origin = append(origin, i)
 		}
 	}
-	columns := make([]Dimension, len(vars))
-	for i, index := range origin {
-		columns[i] = vars[index]
-	}
-	form, err = NewEchelon(columns)
+	form, err = NewEchelon(piColumns(vars, origin))
 	if err != nil {
 		return 0, err
 	}
@@ -223,34 +201,24 @@ func checkPiValues[T Float](values []T, n int, name string) error {
 }
 
 func evaluatePi[T Float](powers []int64, model, prototype []T, unknown int, sign int64) (T, error) {
-	const capacity = 2 + 2*16*32
-	num, den := make([]T, 0, capacity), make([]T, 0, capacity)
+	factors := [2][]T{}
 	for j, h := range powers {
-		c := h
 		if unknown >= 0 {
-			c = h * sign
+			h *= sign
 			if j == unknown {
-				c = 2
+				h = 2
 			}
 		}
-		magnitude := c
-		if magnitude < 0 {
-			magnitude = -magnitude
+		side := 0
+		if h < 0 {
+			h, side = -h, 1
 		}
-		for range magnitude {
-			if c > 0 {
-				num = append(num, model[j])
-			} else {
-				den = append(den, model[j])
-			}
+		for range h {
+			factors[side] = append(factors[side], model[j])
 			if unknown >= 0 && j != unknown {
-				if c > 0 {
-					den = append(den, prototype[j])
-				} else {
-					num = append(num, prototype[j])
-				}
+				factors[1-side] = append(factors[1-side], prototype[j])
 			}
 		}
 	}
-	return sqrtRatio(num, den)
+	return sqrtRatio(factors[0], factors[1])
 }
