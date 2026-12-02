@@ -9,3 +9,4 @@ Initial race build is still compiling; full gate has passed fixture/spec checks,
 Corrected the guide table names against tests/data and expanded the example import block.
 Focused compilation found goimports removed the unaliased module import from the root context; fixed it with an explicit dimensional alias.
 Fixed Go output comment grouping so both marked examples execute. Linter requested an explicit loop body in the document fence reader; corrected it.
+- 2026-12-02T21:20:40Z launcher: no commit for 60 s; 390 s elapsed. Files changed so far: README.md, docs/go.md, docs/worker-notes/demand-205acc55cfaf404ea3d7808ca7e638a8.md, go/docs_test.go, go/example_test.go.
