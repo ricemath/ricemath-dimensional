@@ -400,9 +400,8 @@ pub fn pi_value<T: Float>(group: &[Rational], values: &[T]) -> Result<T, Error> 
 /// # Usage
 /// Supply positive finite entries; the validated prototype placeholder is unused.
 /// # Errors
-/// Returns [`Error::InvalidInput`] for `group` as in [`pi_value`], then `model`,
-/// then `prototype` for length or positivity violations, then `unknown` for an
-/// out-of-range index or an exponent other than 1 or -1.
+/// Returns [`Error::InvalidInput`] for `group` as in [`pi_value`], `model` then
+/// `prototype` for invalid values, then `unknown` unless it indexes exponent 1 or -1.
 /// Returns [`Error::NoValue`] if the result overflows the float type.
 /// # Examples
 /// ```
@@ -451,17 +450,13 @@ fn check_values<T: Float>(values: &[T], n: usize, name: &'static str) -> Result<
     }
     Ok(())
 }
-fn evaluate<T: Float>(
-    powers: &[i64; MAX_VARIABLES],
-    model: &[T],
-    prototype: Option<(&[T], usize, i64)>,
-) -> Result<T, Error> {
+fn evaluate<T: Float>(h: &[i64], m: &[T], p: Option<(&[T], usize, i64)>) -> Result<T, Error> {
     const CAPACITY: usize = 2 + 2 * 16 * 32;
     let mut num = [T::ONE; CAPACITY];
     let mut den = num;
     let (mut top, mut bottom) = (num.iter_mut(), den.iter_mut());
-    for (j, (&h, &value)) in powers.iter().zip(model).enumerate() {
-        let (c, other) = match prototype {
+    for (j, (&h, &value)) in h.iter().zip(m).enumerate() {
+        let (c, other) = match p {
             Some((_, unknown, _)) if j == unknown => (2, None),
             Some((p, _, sign)) => (h * sign, p.get(j).copied()),
             None => (h, None),
