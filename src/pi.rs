@@ -398,8 +398,7 @@ pub fn pi_value<T: Float>(group: &[Rational], values: &[T]) -> Result<T, Error> 
 
 /// Solves for a prototype value that preserves the model's pi group.
 /// # Usage
-/// The unknown exponent must be 1 or -1. All entries must be positive and finite.
-/// The prototype placeholder is validated but does not enter the calculation.
+/// Supply positive finite entries; the validated prototype placeholder is unused.
 /// # Errors
 /// Returns [`Error::InvalidInput`] for `group` as in [`pi_value`], then `model`,
 /// then `prototype` for length or positivity violations, then `unknown` for an
@@ -435,9 +434,8 @@ fn half_powers(group: &[Rational]) -> Result<[i64; MAX_VARIABLES], Error> {
     }
     let mut powers = [0; MAX_VARIABLES];
     for (slot, &a) in powers.iter_mut().zip(group) {
-        if a.denom() > 2
-            || i128::from(a.numer()).abs() > i128::from(MAX_EXPONENT) * i128::from(a.denom())
-        {
+        let bound = i128::from(MAX_EXPONENT) * i128::from(a.denom());
+        if a.denom() > 2 || i128::from(a.numer()).abs() > bound {
             return Err(invalid("group", "requires half-integers within +/-16"));
         }
         *slot = a.numer() * (2 / a.denom());
