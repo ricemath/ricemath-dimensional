@@ -26,7 +26,7 @@
 //! - `mass_peclet`: the mass transfer Peclet number `Pe_m = v l / d`: speed `v`, length `l`,
 //!   mass diffusivity `d`.
 //!
-use crate::error::{Error, Rule, check};
+use crate::error::{check, Error, Rule};
 use crate::float::Float;
 use crate::scaled::{ratio, sqrt_ratio};
 
