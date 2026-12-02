@@ -8,23 +8,15 @@ fn replay<T: Float>(text: &str) {
         let f: Vec<_> = line.split('\t').collect();
         let mut args = f[1].split(',');
         let n: usize = args.next().unwrap().parse().unwrap();
-        let group: Vec<_> = args
-            .by_ref()
-            .take(n)
-            .map(|s| Rational::new(s.parse().unwrap(), 2).unwrap())
-            .collect();
-        let mut values = || {
-            args.by_ref()
-                .take(n)
-                .map(|s| T::from_f64(s.parse().unwrap()))
-                .collect::<Vec<_>>()
-        };
+        let half = |s: &str| Rational::new(s.parse().unwrap(), 2).unwrap();
+        let group: Vec<_> = args.by_ref().take(n).map(half).collect();
+        let float = |s: &str| T::from_f64(s.parse().unwrap());
+        let mut values = || args.by_ref().take(n).map(float).collect::<Vec<_>>();
         let model = values();
+        counts[usize::from(f[0] != "pi_value")] += 1;
         let result = if f[0] == "pi_value" {
-            counts[0] += 1;
             pi_value(&group, &model)
         } else {
-            counts[1] += 1;
             let prototype = values();
             let unknown = args.next().unwrap().parse().unwrap();
             prototype_value(&group, &model, &prototype, unknown)
@@ -32,7 +24,7 @@ fn replay<T: Float>(text: &str) {
         if let Some(want) = f[2].strip_prefix("InvalidInput:") {
             assert!(
                 matches!(result, Err(Error::InvalidInput { name, .. }) if name == want),
-                "{line}: {result:?}"
+                "{line}"
             );
         } else if f[2] == "NoValue" {
             assert!(matches!(result, Err(Error::NoValue { .. })), "{line}");
@@ -45,7 +37,7 @@ fn replay<T: Float>(text: &str) {
             if f[6] != "-" {
                 assert!(
                     (y - number(6)).abs() <= bound + (number(6) - number(3)).abs(),
-                    "route X: {line}"
+                    "{line}"
                 );
             }
         }
@@ -58,10 +50,8 @@ fn properties<T: Float>() {
     let group = [r(1), r(1), r(1), r(-1)];
     let close = |x: T, y: T| assert!((x - y).abs() <= T::from_f64(64.0) * T::EPSILON * y.abs());
     close(pi_value(&[r(0); 4], &a).unwrap(), T::ONE);
-    close(
-        pi_value(&group, &a).unwrap(),
-        flow::reynolds(a[0], a[1], a[2], a[3]).unwrap(),
-    );
+    let reynolds = flow::reynolds(a[0], a[1], a[2], a[3]).unwrap();
+    close(pi_value(&group, &a).unwrap(), reynolds);
     for unknown in 0..4 {
         let mut p = [T::from_f64(2.0); 4];
         p[unknown] = prototype_value(&group, &a, &p, unknown).unwrap();

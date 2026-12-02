@@ -81,16 +81,14 @@ def row(t: type, name: str, case: tuple) -> str:
     if bad:
         error = f"InvalidInput:{bad}"
     else:
-        exponents = [Fraction(v, 2) for v in h]
-        factors = [(v, e) for v, e in zip(a, exponents, strict=True)]
+        factors = [(v, power / 2) for v, power in zip(a, h, strict=True)]
         if p is not None:
-            sign = exponents[unknown]
-            factors = [(a[unknown], Fraction(1))]
-            factors += [(v, e * sign) for j, (v, e) in enumerate(zip(a, exponents, strict=True))
-                        if j != unknown]
-            factors += [(v, -e * sign) for j, (v, e) in enumerate(zip(p, exponents, strict=True))
-                        if j != unknown]
-        o = mp.fprod(mp.mpf(v) ** (mp.mpf(e.numerator) / e.denominator) for v, e in factors)
+            sign = h[unknown] / 2
+            factors = [(a[unknown], 1)]
+            for j, power in enumerate(h):
+                if j != unknown:
+                    factors.extend([(a[j], power * sign / 2), (p[j], -power * sign / 2)])
+        o = mp.fprod(mp.mpf(v) ** e for v, e in factors)
         if o > float(np.finfo(t).max):
             error = "NoValue"
         else:
@@ -99,12 +97,9 @@ def row(t: type, name: str, case: tuple) -> str:
             measured = abs(mp.mpf(mirror.method(t, num, den, 2)) - o) / unit
             while k < 4 * measured:
                 k *= 2
-            try:
-                external = math.prod(v ** float(e) for v, e in factors)
-                if math.isfinite(external):
-                    x = repr(external)
-            except OverflowError:
-                pass
+            with np.errstate(all="ignore"):
+                external = np.prod([np.float64(v) ** e for v, e in factors])
+            x = repr(float(external)) if np.isfinite(external) else "-"
     args = [str(len(h)), *map(str, h), *map(repr, a)]
     if p is not None:
         args += [*map(repr, p), str(unknown)]
