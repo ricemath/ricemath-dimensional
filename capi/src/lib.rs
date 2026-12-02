@@ -1483,13 +1483,13 @@ mod tests {
             let (d, mut out, mut n) = (dimension_of(&d), Dv { exponents: [9; 7] }, 999);
             let mut buf = [77; RM_DIMENSIONAL_TEXT_SIZE];
             for size in [0, want_len] {
-                assert_eq!(c!(rm_dimensional_format_dimension(&d, buf.as_mut_ptr(), size, &raw mut n, ND)), 513);
+                assert_eq!(c!(rm_dimensional_format_dimension(&raw const d, buf.as_mut_ptr(), size, &raw mut n, ND)), 513);
                 assert_eq!((buf, n), ([77; RM_DIMENSIONAL_TEXT_SIZE], 999));
             }
-            assert_eq!(c!(rm_dimensional_format_dimension(&d, buf.as_mut_ptr(), want_len + 1, &raw mut n, ND)), 0);
+            assert_eq!(c!(rm_dimensional_format_dimension(&raw const d, buf.as_mut_ptr(), want_len + 1, &raw mut n, ND)), 0);
             assert_eq!((n, buf[n]), (want_len, 0));
-            if d == dimension_of(&Dim::AREA) { assert_eq!(text(&buf), "L^2"); }
-            if want_len == 1 { assert_eq!(text(&buf), "1"); }
+            if d == dimension_of(&Dim::AREA) { assert_eq!(text(&buf[..=n]), "L^2"); }
+            if want_len == 1 { assert_eq!(text(&buf[..=n]), "1"); }
             assert_eq!(c!(rm_dimensional_parse_dimension(buf.as_ptr(), n, &raw mut out, ND)), 0);
             assert_eq!(out, d);
         }
@@ -1507,8 +1507,8 @@ mod tests {
             assert_eq!(dimension(&out), Dim::PRESSURE);
         }
         let (mut buf, mut n) = ([77; 99], 999);
-        assert_eq!(c!(rm_dimensional_format_dimension(&out, core::ptr::null_mut(), 99, &raw mut n, ND)), 515);
-        assert_eq!(c!(rm_dimensional_format_dimension(&out, buf.as_mut_ptr(), 99, NU, ND)), 1027);
+        assert_eq!(c!(rm_dimensional_format_dimension(&raw const out, core::ptr::null_mut(), 99, &raw mut n, ND)), 515);
+        assert_eq!(c!(rm_dimensional_format_dimension(&raw const out, buf.as_mut_ptr(), 99, NU, ND)), 1027);
         for len in [0, 1] { assert_eq!(c!(rm_dimensional_parse_dimension(core::ptr::null(), len, &raw mut out, ND)), 259); }
         assert_eq!((buf, n, dimension(&out)), ([77; 99], 999, Dim::PRESSURE));
     }
