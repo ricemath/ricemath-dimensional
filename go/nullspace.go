@@ -2,6 +2,7 @@ package dimensional
 
 import (
 	"math"
+	"math/big"
 	"slices"
 )
 
@@ -12,9 +13,6 @@ import (
 // overwritten, including zero padding; remaining rows and entries stay intact.
 // ErrNoValue means checked integer normalization overflowed.
 func NullspaceBasis(vars []Dimension, out [][]int64) (int, error) {
-	if err := checkVariables(vars); err != nil {
-		return 0, err
-	}
 	e, err := NewEchelon(vars)
 	if err != nil {
 		return 0, err
@@ -96,16 +94,7 @@ func checkedGCD(a, b int64) (int64, error) {
 	if a == math.MinInt64 || b == math.MinInt64 {
 		return 0, tooLarge()
 	}
-	if a < 0 {
-		a = -a
-	}
-	if b < 0 {
-		b = -b
-	}
-	for b != 0 {
-		a, b = b, a%b
-	}
-	return a, nil
+	return new(big.Int).GCD(nil, nil, big.NewInt(a), big.NewInt(b)).Int64(), nil
 }
 
 func checkedLCM(a, b int64) (int64, error) {
@@ -116,15 +105,10 @@ func checkedLCM(a, b int64) (int64, error) {
 	if err != nil {
 		return 0, err
 	}
-	if a < 0 {
-		a = -a
-	}
-	if b < 0 {
-		b = -b
-	}
-	left := a / divisor
-	if left > math.MaxInt64/b {
+	value := new(big.Int).Mul(big.NewInt(a/divisor), big.NewInt(b))
+	value.Abs(value)
+	if !value.IsInt64() {
 		return 0, tooLarge()
 	}
-	return left * b, nil
+	return value.Int64(), nil
 }
