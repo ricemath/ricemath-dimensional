@@ -12,3 +12,4 @@ Fixed a tuple return compile error in threads; replay and threads pass in 0.20 s
 Mutation experiment: finish skipped detail writes on success; replay failed (exit 101), C smoke failed (exit 1, zero-detail memcmp). Restored capi/src/lib.rs exactly. Include these results in the launcher commit message.
 Baseline C smoke passes 228 checks. Removed a duplicate match arm flagged by clippy; full declared gate is running after exact implementation restoration.
 - 2026-12-02T11:57:04Z launcher: no commit for 60 s; 612 s elapsed. Files changed so far: capi/tests/replay.rs, capi/tests/smoke.c, capi/tests/threads.rs, docs/worker-notes/demand-dcf44a15f9a545f7ba0ac740a2d162a6.md.
+- 2026-12-02T11:58:05Z launcher: no commit for 61 s; 674 s elapsed. Files changed so far: capi/tests/replay.rs, capi/tests/smoke.c, capi/tests/threads.rs, docs/worker-notes/demand-dcf44a15f9a545f7ba0ac740a2d162a6.md.
