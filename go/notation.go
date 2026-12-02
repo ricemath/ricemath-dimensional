@@ -2,6 +2,7 @@ package dimensional
 
 import (
 	"math"
+	"slices"
 	"strconv"
 	"strings"
 )
@@ -73,22 +74,16 @@ func ParseDimension(text string) (Dimension, error) {
 		symbol, power, hasPower := strings.Cut(token, "^")
 		exponent := int64(1)
 		if hasPower {
-			value, err := notationExponent(power)
+			value, err := strconv.ParseInt(power, 10, 32)
 			if err != nil {
-				return Dimension{}, err
+				return Dimension{}, invalidText()
 			}
 			exponent = value
 		}
 		if symbol == "Theta" {
 			symbol = "Θ"
 		}
-		index := -1
-		for i, base := range baseSymbols {
-			if base == symbol {
-				index = i
-				break
-			}
-		}
+		index := slices.Index(baseSymbols[:], symbol)
 		if index < 0 {
 			return Dimension{}, invalidText()
 		}
@@ -99,26 +94,6 @@ func ParseDimension(text string) (Dimension, error) {
 		out.Exponents[index] = int32(sum)
 	}
 	return out, nil
-}
-
-func notationExponent(text string) (int64, error) {
-	digits := text
-	if strings.HasPrefix(digits, "+") || strings.HasPrefix(digits, "-") {
-		digits = digits[1:]
-	}
-	if digits == "" {
-		return 0, invalidText()
-	}
-	for _, digit := range []byte(digits) {
-		if digit < '0' || digit > '9' {
-			return 0, invalidText()
-		}
-	}
-	value, err := strconv.ParseInt(text, 10, 32)
-	if err != nil {
-		return 0, invalidText()
-	}
-	return value, nil
 }
 
 func invalidText() error {

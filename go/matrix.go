@@ -29,7 +29,7 @@ func checkVariables(vars []Dimension) error {
 // Echelon holds the exact reduced row echelon form of the 7-by-n dimension
 // matrix. Entries and pivot indices are unitless; construct with NewEchelon.
 type Echelon struct {
-	rows            [7][MaxVariables]Rational
+	rows            [7][MaxVariables]big.Rat
 	pivots          [7]int
 	rank, variables int
 }
@@ -42,60 +42,46 @@ func NewEchelon(vars []Dimension) (Echelon, error) {
 		return Echelon{}, err
 	}
 	out := Echelon{variables: len(vars)}
-	for i := range out.rows {
-		for j := range out.rows[i] {
-			out.rows[i][j] = RationalFromInt(0)
-		}
-	}
 	for j, d := range vars {
 		for i, e := range d.Exponents {
-			out.rows[i][j] = RationalFromInt(int64(e))
+			out.rows[i][j].SetInt64(int64(e))
 		}
 	}
 	for column := range vars {
 		if out.rank == 7 {
 			break
 		}
-		if err := out.eliminate(column); err != nil {
-			return Echelon{}, err
-		}
+		out.eliminate(column)
 	}
 	return out, nil
 }
 
-func (e *Echelon) eliminate(column int) error {
+// Input bounds keep every reduced numerator and denominator below 2^38.
+func (e *Echelon) eliminate(column int) {
 	r, pivot := e.rank, e.rank
-	for pivot < 7 && e.rows[pivot][column].IsZero() {
+	for pivot < 7 && e.rows[pivot][column].Sign() == 0 {
 		pivot++
 	}
 	if pivot == 7 {
-		return nil
+		return
 	}
 	e.rows[r], e.rows[pivot] = e.rows[pivot], e.rows[r]
-	divisor := e.rows[r][column]
-	for j, v := range e.rows[r] {
-		value, err := v.CheckedDiv(divisor)
-		if err != nil {
-			return err
-		}
-		e.rows[r][j] = value
+	divisor := new(big.Rat).Set(&e.rows[r][column])
+	for j := range e.rows[r] {
+		e.rows[r][j].Quo(&e.rows[r][j], divisor)
 	}
 	for i := range e.rows {
-		if i == r || e.rows[i][column].IsZero() {
+		if i == r {
 			continue
 		}
-		factor := e.rows[i][column]
-		for j, v := range e.rows[i] {
-			value, err := v.subMul(factor, e.rows[r][j])
-			if err != nil {
-				return err
-			}
-			e.rows[i][j] = value
+		factor := new(big.Rat).Set(&e.rows[i][column])
+		for j := range e.rows[i] {
+			term := new(big.Rat).Mul(factor, &e.rows[r][j])
+			e.rows[i][j].Sub(&e.rows[i][j], term)
 		}
 	}
 	e.pivots[r] = column
 	e.rank++
-	return nil
 }
 
 // Rank returns the unitless pivot count of this matrix; it cannot fail.
@@ -114,7 +100,8 @@ func (e Echelon) Entry(row, column int) Rational {
 	if row < 0 || row >= 7 || column < 0 || column >= MaxVariables {
 		return RationalFromInt(0)
 	}
-	return e.rows[row][column]
+	v := &e.rows[row][column]
+	return Rational{num: v.Num().Int64(), den: v.Denom().Int64()}
 }
 
 // Rank computes the unitless number of independent columns of vars.
@@ -142,14 +129,10 @@ func ProductDimension(vars []Dimension, exponents []int64) (Dimension, error) {
 			term := new(big.Int).Mul(big.NewInt(exponents[j]), big.NewInt(int64(d.Exponents[i])))
 			sum.Add(sum, term)
 		}
-		if !sum.IsInt64() {
+		if !sum.IsInt64() || sum.Int64() < math.MinInt32 || sum.Int64() > math.MaxInt32 {
 			return Dimension{}, tooLarge()
 		}
-		value := sum.Int64()
-		if value < math.MinInt32 || value > math.MaxInt32 {
-			return Dimension{}, tooLarge()
-		}
-		out.Exponents[i] = int32(value)
+		out.Exponents[i] = int32(sum.Int64())
 	}
 	return out, nil
 }
