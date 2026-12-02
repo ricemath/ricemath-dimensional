@@ -32,7 +32,9 @@ func documentBlocks(text, language string) []documentBlock {
 			continue
 		}
 		start := i + 1
-		for i++; i < len(lines) && lines[i] != "```"; i++ {
+		i++
+		for i < len(lines) && lines[i] != "```" {
+			i++
 		}
 		blocks = append(blocks, documentBlock{strings.Join(lines[start:i], "\n") + "\n", start + 1})
 	}
