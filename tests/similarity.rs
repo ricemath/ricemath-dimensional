@@ -103,7 +103,7 @@ fn validation_order_and_rational_limits() {
     ] {
         bad(pi_value(&group, &[f64::NAN]), "group");
     }
-    bad(pi_value(&[r(1)], &[] as &[f64]), "values");
+    bad(pi_value::<f64>(&[r(1)], &[]), "values");
     bad(prototype_value(&[r(1)], &[], &[], 5), "model");
     bad(prototype_value(&[r(1)], &[1.0], &[], 5), "prototype");
     bad(

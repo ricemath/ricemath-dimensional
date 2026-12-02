@@ -74,14 +74,20 @@ def row(t: type, name: str, case: tuple) -> str:
         if p is not None:
             sign = exponents[unknown]
             factors = [(a[unknown], Fraction(1))]
-            factors += [(v, e * sign) for j, (v, e) in enumerate(zip(a, exponents, strict=True)) if j != unknown]
-            factors += [(v, -e * sign) for j, (v, e) in enumerate(zip(p, exponents, strict=True)) if j != unknown]
+            factors += [(v, e * sign) for j, (v, e) in enumerate(zip(a, exponents, strict=True))
+                        if j != unknown]
+            factors += [(v, -e * sign) for j, (v, e) in enumerate(zip(p, exponents, strict=True))
+                        if j != unknown]
         o = mp.fprod(mp.mpf(v) ** (mp.mpf(e.numerator) / e.denominator) for v, e in factors)
         if o > float(np.finfo(t).max):
             error = "NoValue"
         else:
-            num = [v for v, e in factors for _ in range(max(0, int(2 * e))) ]
-            den = [v for v, e in factors for _ in range(max(0, int(-2 * e))) ]
+            num, den = [], []
+            for j, (v, power) in enumerate(zip(a, h, strict=True)):
+                c = power if p is None else 2 if j == unknown else power * h[unknown] // 2
+                (num if c > 0 else den).extend([v] * abs(c))
+                if p is not None and j != unknown:
+                    (den if c > 0 else num).extend([p[j]] * abs(c))
             unit = mp.mpf(float(np.finfo(t).eps)) * abs(o) + float(np.finfo(t).tiny)
             measured = abs(mp.mpf(mirror.method(t, num, den, 2)) - o) / unit
             while k < 4 * measured:
