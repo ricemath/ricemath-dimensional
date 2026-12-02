@@ -226,12 +226,8 @@ unsafe fn put<T>(out: *mut T, value: T) {
 
 /// The Rust type of an argument kind for the float type `$t`.
 macro_rules! ty {
-    (value, $t:ty) => {
-        $t
-    };
-    (out, $t:ty) => {
-        *mut $t
-    };
+    (value, $t:ty) => { $t };
+    (out, $t:ty) => { *mut $t };
     (size, $t:ty) => { usize };
     (in_i64, $t:ty) => { *const i64 };
     (in_size, $t:ty) => { *const usize };
@@ -551,19 +547,12 @@ unsafe fn pi_groups(
     Ok(())
 }
 
-/// One exported C function without a float type.
-macro_rules! export_exact {
-    ($doc:literal, $name:ident, $adapter:ident, $args:tt) => {
-        export_one!($doc, $name, f64, $adapter, $args);
-    };
-}
-
-export_exact!("The reduced dimension matrix of `vars`.", rm_dimensional_echelon_form, echelon_form, (vars: in_dimension, vars_len: size, out: out_echelon));
-export_exact!("The rank of the dimension matrix of `vars`.", rm_dimensional_rank, rank, (vars: in_dimension, vars_len: size, out: out_size));
-export_exact!("The dimension of the product of `vars` with `exponents`.", rm_dimensional_product_dimension, product_dimension, (vars: in_dimension, vars_len: size, exponents: in_i64, exponents_len: size, out: out_dimension));
-export_exact!("An integer basis of the nullspace; `out_len` counts rows.", rm_dimensional_nullspace_basis, nullspace_basis, (vars: in_dimension, vars_len: size, out: out_int_rows, out_len: size, out_count: out_size));
-export_exact!("The default repeating variable indexes.", rm_dimensional_default_repeating, default_repeating, (vars: in_dimension, vars_len: size, out: out_size, out_len: size, out_count: out_size));
-export_exact!("The pi groups for a repeating set; `out_len` counts rows.", rm_dimensional_pi_groups, pi_groups, (vars: in_dimension, vars_len: size, repeating: in_size, repeating_len: size, out: out_rational_rows, out_len: size, out_count: out_size));
+export_one!("The reduced dimension matrix of `vars`.", rm_dimensional_echelon_form, f64, echelon_form, (vars: in_dimension, vars_len: size, out: out_echelon));
+export_one!("The rank of the dimension matrix of `vars`.", rm_dimensional_rank, f64, rank, (vars: in_dimension, vars_len: size, out: out_size));
+export_one!("The dimension of the product of `vars` with `exponents`.", rm_dimensional_product_dimension, f64, product_dimension, (vars: in_dimension, vars_len: size, exponents: in_i64, exponents_len: size, out: out_dimension));
+export_one!("An integer basis of the nullspace; `out_len` counts rows.", rm_dimensional_nullspace_basis, f64, nullspace_basis, (vars: in_dimension, vars_len: size, out: out_int_rows, out_len: size, out_count: out_size));
+export_one!("The default repeating variable indexes.", rm_dimensional_default_repeating, f64, default_repeating, (vars: in_dimension, vars_len: size, out: out_size, out_len: size, out_count: out_size));
+export_one!("The pi groups for a repeating set; `out_len` counts rows.", rm_dimensional_pi_groups, f64, pi_groups, (vars: in_dimension, vars_len: size, repeating: in_size, repeating_len: size, out: out_rational_rows, out_len: size, out_count: out_size));
 
 /// The kind of a code.
 #[unsafe(no_mangle)]
