@@ -64,8 +64,14 @@ fn expected(e: &Error, f: &str) -> i32 {
         _ => 5,
     }
 }
-fn checked<T: PartialEq>(f: &str, core: Result<T, Error>, code: i32, out: &T, marker: &T) -> Check {
-    match core {
+fn checked<T: PartialEq>(
+    f: &str,
+    result: Result<T, Error>,
+    code: i32,
+    out: &T,
+    marker: &T,
+) -> Check {
+    match result {
         Ok(want) => ("-".into(), code == 0 && *out == want),
         Err(e) => {
             let label = match &e {
@@ -97,48 +103,53 @@ fn numbers<T: core::str::FromStr>(s: &str) -> Decoded<Vec<T>> {
 #[rustfmt::skip]
 fn float_row(f: &str, s: &str, small: bool) -> Decoded<Check> {
     macro_rules! run {
-        ($t:ty, $core:path, $c:ident, $n:tt) => {{
-            let a: Vec<$t> = numbers::<f64>(s)?.into_iter().map(<$t>::from_f64).collect();
+        ($t:ty, $result:path, $c:ident, $n:tt, $name:expr, $text:expr) => {{
+            let a: Vec<$t> = numbers::<f64>($text)?.into_iter().map(<$t>::from_f64).collect();
             if a.len() != $n { return Err("wrong argument count".into()); }
             let marker = <$t>::from_f64(-777.25);
             let mut out = marker;
             // SAFETY: out is writable and the call holds no input pointers.
             let code = unsafe { invoke!($n, $c, a, &raw mut out, core::ptr::null_mut()) };
-            checked(f, invoke!($n, $core, a).map(<$t>::to_bits), code, &out.to_bits(), &marker.to_bits())
+            checked($name, invoke!($n, $result, a).map(<$t>::to_bits), code, &out.to_bits(), &marker.to_bits())
         }};
     }
     macro_rules! row {
-        ($core:path, $c64:ident, $c32:ident, $n:tt) => {
-            if f == stringify!($c64).strip_prefix("rm_dimensional_").unwrap() {
-                return Ok(if small { run!(f32, $core, $c32, $n) } else { run!(f64, $core, $c64, $n) });
-            }
+        ($result:path, $c64:ident, $c32:ident, $n:tt) => {
+            (stringify!($c64).strip_prefix("rm_dimensional_").unwrap(), |s, small| {
+                let f = stringify!($c64).strip_prefix("rm_dimensional_").unwrap();
+                Ok(if small { run!(f32, $result, $c32, $n, f, s) } else { run!(f64, $result, $c64, $n, f, s) })
+            })
         };
     }
-    row!(flow::reynolds, rm_dimensional_reynolds, rm_dimensional_reynolds_f32, 4);
-    row!(flow::reynolds_kinematic, rm_dimensional_reynolds_kinematic, rm_dimensional_reynolds_kinematic_f32, 3);
-    row!(flow::mach, rm_dimensional_mach, rm_dimensional_mach_f32, 2);
-    row!(flow::froude, rm_dimensional_froude, rm_dimensional_froude_f32, 3);
-    row!(flow::euler, rm_dimensional_euler, rm_dimensional_euler_f32, 3);
-    row!(forces::strouhal, rm_dimensional_strouhal, rm_dimensional_strouhal_f32, 3);
-    row!(forces::knudsen, rm_dimensional_knudsen, rm_dimensional_knudsen_f32, 2);
-    row!(forces::weber, rm_dimensional_weber, rm_dimensional_weber_f32, 4);
-    row!(forces::capillary, rm_dimensional_capillary, rm_dimensional_capillary_f32, 3);
-    row!(forces::bond, rm_dimensional_bond, rm_dimensional_bond_f32, 4);
-    row!(heat::prandtl, rm_dimensional_prandtl, rm_dimensional_prandtl_f32, 3);
-    row!(heat::nusselt, rm_dimensional_nusselt, rm_dimensional_nusselt_f32, 3);
-    row!(heat::biot, rm_dimensional_biot, rm_dimensional_biot_f32, 3);
-    row!(heat::peclet, rm_dimensional_peclet, rm_dimensional_peclet_f32, 3);
-    row!(heat::stanton, rm_dimensional_stanton, rm_dimensional_stanton_f32, 4);
-    row!(heat::fourier, rm_dimensional_fourier, rm_dimensional_fourier_f32, 3);
-    row!(mass::schmidt, rm_dimensional_schmidt, rm_dimensional_schmidt_f32, 2);
-    row!(mass::sherwood, rm_dimensional_sherwood, rm_dimensional_sherwood_f32, 3);
-    row!(mass::lewis, rm_dimensional_lewis, rm_dimensional_lewis_f32, 2);
-    row!(mass::mass_peclet, rm_dimensional_mass_peclet, rm_dimensional_mass_peclet_f32, 3);
-    row!(convection::grashof, rm_dimensional_grashof, rm_dimensional_grashof_f32, 5);
-    row!(convection::rayleigh, rm_dimensional_rayleigh, rm_dimensional_rayleigh_f32, 6);
-    row!(convection::richardson, rm_dimensional_richardson, rm_dimensional_richardson_f32, 5);
-    row!(convection::eckert, rm_dimensional_eckert, rm_dimensional_eckert_f32, 3);
-    Err("unknown float function".into())
+    type Runner = fn(&str, bool) -> Decoded<Check>;
+    let rows: [(&str, Runner);24] = [
+    row!(flow::reynolds, rm_dimensional_reynolds, rm_dimensional_reynolds_f32, 4),
+    row!(flow::reynolds_kinematic, rm_dimensional_reynolds_kinematic, rm_dimensional_reynolds_kinematic_f32, 3),
+    row!(flow::mach, rm_dimensional_mach, rm_dimensional_mach_f32, 2),
+    row!(flow::froude, rm_dimensional_froude, rm_dimensional_froude_f32, 3),
+    row!(flow::euler, rm_dimensional_euler, rm_dimensional_euler_f32, 3),
+    row!(forces::strouhal, rm_dimensional_strouhal, rm_dimensional_strouhal_f32, 3),
+    row!(forces::knudsen, rm_dimensional_knudsen, rm_dimensional_knudsen_f32, 2),
+    row!(forces::weber, rm_dimensional_weber, rm_dimensional_weber_f32, 4),
+    row!(forces::capillary, rm_dimensional_capillary, rm_dimensional_capillary_f32, 3),
+    row!(forces::bond, rm_dimensional_bond, rm_dimensional_bond_f32, 4),
+    row!(heat::prandtl, rm_dimensional_prandtl, rm_dimensional_prandtl_f32, 3),
+    row!(heat::nusselt, rm_dimensional_nusselt, rm_dimensional_nusselt_f32, 3),
+    row!(heat::biot, rm_dimensional_biot, rm_dimensional_biot_f32, 3),
+    row!(heat::peclet, rm_dimensional_peclet, rm_dimensional_peclet_f32, 3),
+    row!(heat::stanton, rm_dimensional_stanton, rm_dimensional_stanton_f32, 4),
+    row!(heat::fourier, rm_dimensional_fourier, rm_dimensional_fourier_f32, 3),
+    row!(mass::schmidt, rm_dimensional_schmidt, rm_dimensional_schmidt_f32, 2),
+    row!(mass::sherwood, rm_dimensional_sherwood, rm_dimensional_sherwood_f32, 3),
+    row!(mass::lewis, rm_dimensional_lewis, rm_dimensional_lewis_f32, 2),
+    row!(mass::mass_peclet, rm_dimensional_mass_peclet, rm_dimensional_mass_peclet_f32, 3),
+    row!(convection::grashof, rm_dimensional_grashof, rm_dimensional_grashof_f32, 5),
+    row!(convection::rayleigh, rm_dimensional_rayleigh, rm_dimensional_rayleigh_f32, 6),
+    row!(convection::richardson, rm_dimensional_richardson, rm_dimensional_richardson_f32, 5),
+    row!(convection::eckert, rm_dimensional_eckert, rm_dimensional_eckert_f32, 3),
+    ];
+    let run = rows.iter().find(|r| r.0 == f).ok_or("unknown float function")?.1;
+    run(s, small)
 }
 #[rustfmt::skip]
 fn size(v: i64) -> Decoded<usize> { usize::try_from(v).map_err(|_| "bad length".into()) }
@@ -169,13 +180,13 @@ fn text_row(f: &str, s: &str) -> Decoded<Check> {
     }
     let marker = number_marker();
     let mut out = marker;
-    let (core, code) = if f == "find" {
+    let (result, code) = if f == "find" {
         (catalog::find(s), c!(rm_dimensional_find(s.as_ptr().cast(), s.len(), &raw mut out)))
     } else {
         let index = s.parse::<usize>().map_err(|_| "bad catalog index")?;
         (Ok(catalog().get(index).ok_or("catalog index out of range")?), c!(rm_dimensional_catalog(index, &raw mut out)))
     };
-    let converted = core.map(number_of);
+    let converted = result.map(number_of);
     Ok(match converted {
         Ok(None) => ("-".into(), code == 5 && out == marker),
         other => checked(f, other.map(|v| v.unwrap()), code, &out, &marker),
@@ -190,7 +201,7 @@ fn exact_row(f: &str, s: &str) -> Decoded<Check> {
         let d = dim(&a[..7])?;
         let len = size(a[7])?;
         let mut buf = vec![0;len];
-        let core = notation::format_dimension(d, &mut buf).map(|t| {
+        let result = notation::format_dimension(d, &mut buf).map(|t| {
             let mut want: Vec<c_char> = vec![77;len+2];
             for (slot,b) in want.iter_mut().zip(t.bytes().chain(core::iter::once(0))) { *slot = c_char::from_ne_bytes([b]); }
             (t.len(),want)
@@ -199,7 +210,7 @@ fn exact_row(f: &str, s: &str) -> Decoded<Check> {
         let mut out = marker.clone();
         let cd = dimension_of(&d);
         let code = c!(rm_dimensional_format_dimension(&raw const cd,out.1.as_mut_ptr(),len+1,&raw mut out.0));
-        return Ok(checked(f,core,code,&out,&marker));
+        return Ok(checked(f,result,code,&out,&marker));
     }
     let (vars,rest) = variables(&a)?;
     let cv: Vec<_> = vars.iter().map(dimension_of).collect();
@@ -222,9 +233,9 @@ fn exact_row(f: &str, s: &str) -> Decoded<Check> {
     }
     let len = size(*rest.last().ok_or("missing output length")?)?;
     macro_rules! rows {
-        ($mark:expr, $core:expr, $convert:expr, $cf:ident $(, $arg:expr)*) => {{
+        ($mark:expr, $result:expr, $convert:expr, $cf:ident $(, $arg:expr)*) => {{
             let mut want = vec![$mark;len+1];
-            let result = $core(&mut want[..len]);
+            let result = $result(&mut want[..len]);
             let convert = $convert;
             let marker = (777,convert(vec![$mark;len+1]));
             let mut out = marker.clone();
@@ -261,7 +272,7 @@ fn replay_file(file: &str, text: &str, entries: &[Entry], small: bool) -> Decode
         let count = counts.entry(f).or_default();
         count.0 += 1;
         count.1 += usize::from(label != "-");
-        if (!equal || label != error) && failures.len() < 20 { failures.push(format!("{file} {f}({args}): C/core mismatch or error {label}, fixture {error}")); }
+        if (!equal || label != error) && failures.len() < 20 { failures.push(format!("{file} {f}({args}): C/result mismatch or error {label}, fixture {error}")); }
     }
     for &(f,rows,errors,_) in entries {
         if rows == 0 { continue; }
