@@ -11,8 +11,8 @@
 
 use core::ffi::c_char;
 use ricemath_dimensional::{
-    Dimension, Echelon, Error, Float, Rational, catalog, convection, flow, forces, heat, mass, matrix,
-    notation, nullspace, pi,
+    Dimension, Echelon, Error, Float, Rational, catalog, convection, flow, forces, heat, mass,
+    matrix, notation, nullspace, pi,
 };
 
 // The core functions return errors and do not panic. A static library is the last Rust artifact of
@@ -255,8 +255,12 @@ macro_rules! ty {
 
 /// Whether an argument is a null pointer; a value is never one.
 macro_rules! is_null {
-    (int32, $arg:ident) => { false };
-    (int64, $arg:ident) => { false };
+    (int32, $arg:ident) => {
+        false
+    };
+    (int64, $arg:ident) => {
+        false
+    };
     (value, $arg:ident) => {
         false
     };
@@ -594,25 +598,43 @@ pub fn rational(r: &RmDimensionalRational) -> Result<Rational, Error> {
 
 /// Copies a whole text, including its final 0 byte, or refuses it.
 fn whole_text<const N: usize>(text: &str) -> Option<[c_char; N]> {
-    if text.len() >= N { return None; }
+    if text.len() >= N {
+        return None;
+    }
     let mut out = [0; N];
-    for (d, b) in out.iter_mut().zip(text.bytes()) { *d = c_char::from_ne_bytes([b]); }
+    for (d, b) in out.iter_mut().zip(text.bytes()) {
+        *d = c_char::from_ne_bytes([b]);
+    }
     Some(out)
 }
 
 /// Converts a catalog entry without cutting any text or factors.
 #[must_use]
 pub fn number_of(n: &catalog::Number) -> Option<RmDimensionalNumber> {
-    if n.factors.len() > RM_DIMENSIONAL_MAX_FACTORS { return None; }
-    let zero = RmDimensionalFactor { dimension: dimension_of(&Dimension::DIMENSIONLESS), exponent: 0, name: [0; 8] };
+    if n.factors.len() > RM_DIMENSIONAL_MAX_FACTORS {
+        return None;
+    }
+    let zero = RmDimensionalFactor {
+        dimension: dimension_of(&Dimension::DIMENSIONLESS),
+        exponent: 0,
+        name: [0; 8],
+    };
     let mut factors = [zero; RM_DIMENSIONAL_MAX_FACTORS];
     for (dst, f) in factors.iter_mut().zip(n.factors) {
-        *dst = RmDimensionalFactor { dimension: dimension_of(&f.dimension), exponent: f.exponent, name: whole_text(f.name)? };
+        *dst = RmDimensionalFactor {
+            dimension: dimension_of(&f.dimension),
+            exponent: f.exponent,
+            name: whole_text(f.name)?,
+        };
     }
     Some(RmDimensionalNumber {
-        symbol: whole_text(n.symbol)?, name: whole_text(n.name)?,
-        function: whole_text(n.function)?, definition: whole_text(n.definition)?,
-        denominator: n.denominator, factor_count: i32::try_from(n.factors.len()).ok()?, factors,
+        symbol: whole_text(n.symbol)?,
+        name: whole_text(n.name)?,
+        function: whole_text(n.function)?,
+        definition: whole_text(n.definition)?,
+        denominator: n.denominator,
+        factor_count: i32::try_from(n.factors.len()).ok()?,
+        factors,
     })
 }
 
@@ -632,8 +654,20 @@ macro_rules! binary {
         }
     };
 }
-binary!(dimension_product, Dm, |d| Ok::<_, Error>(dimension(d)), dimension_of, product);
-binary!(dimension_quotient, Dm, |d| Ok::<_, Error>(dimension(d)), dimension_of, quotient);
+binary!(
+    dimension_product,
+    Dm,
+    |d| Ok::<_, Error>(dimension(d)),
+    dimension_of,
+    product
+);
+binary!(
+    dimension_quotient,
+    Dm,
+    |d| Ok::<_, Error>(dimension(d)),
+    dimension_of,
+    quotient
+);
 binary!(rational_add, Rv, rational, rational_of, checked_add);
 binary!(rational_sub, Rv, rational, rational_of, checked_sub);
 binary!(rational_mul, Rv, rational, rational_of, checked_mul);
@@ -665,7 +699,8 @@ unsafe fn format_dimension(d: *const Dm, buf: *mut c_char, len: usize, text_len:
     let cap = len.saturating_sub(1).min(tmp.len());
     // SAFETY: the caller gives a readable dimension.
     let d = dimension(unsafe { &*d });
-    let text = notation::format_dimension(d, tmp.get_mut(..cap).unwrap_or_default()).map_err(Fail::Core)?;
+    let text = notation::format_dimension(d, tmp.get_mut(..cap).unwrap_or_default())
+        .map_err(Fail::Core)?;
     for (i, b) in text.bytes().chain(core::iter::once(0)).enumerate() {
         // SAFETY: formatting succeeded, so text and its terminator fit in the caller buffer.
         unsafe { put(buf.wrapping_add(i), c_char::from_ne_bytes([b])) };
@@ -675,10 +710,20 @@ unsafe fn format_dimension(d: *const Dm, buf: *mut c_char, len: usize, text_len:
     Ok(())
 }
 /// Reads bytes of the given length; the caller gives a readable non-null pointer.
-unsafe fn input_text<'a>(p: *const c_char, len: usize, name: &'static str) -> Result<&'a str, Fail> {
+unsafe fn input_text<'a>(
+    p: *const c_char,
+    len: usize,
+    name: &'static str,
+) -> Result<&'a str, Fail> {
     // SAFETY: the caller guarantees the bytes stay valid for the returned borrow.
     let bytes = unsafe { core::slice::from_raw_parts(p.cast(), len) };
-    core::str::from_utf8(bytes).map_err(|_| Fail::At(RM_DIMENSIONAL_INVALID_INPUT, name, "the text is not valid UTF-8"))
+    core::str::from_utf8(bytes).map_err(|_| {
+        Fail::At(
+            RM_DIMENSIONAL_INVALID_INPUT,
+            name,
+            "the text is not valid UTF-8",
+        )
+    })
 }
 unsafe fn parse_dimension(text: *const c_char, len: usize, out: *mut Dm) -> R {
     // SAFETY: the caller gives `len` readable bytes.
@@ -689,13 +734,21 @@ unsafe fn parse_dimension(text: *const c_char, len: usize, out: *mut Dm) -> R {
     Ok(())
 }
 unsafe fn emit_number(n: &catalog::Number, out: *mut RmDimensionalNumber) -> R {
-    let value = number_of(n).ok_or(Fail::At(RM_DIMENSIONAL_UNKNOWN_ERROR, "", "the catalog entry does not fit the struct"))?;
+    let value = number_of(n).ok_or(Fail::At(
+        RM_DIMENSIONAL_UNKNOWN_ERROR,
+        "",
+        "the catalog entry does not fit the struct",
+    ))?;
     // SAFETY: the caller gives a writable output struct.
     unsafe { put(out, value) };
     Ok(())
 }
 unsafe fn catalog_entry(index: usize, out: *mut RmDimensionalNumber) -> R {
-    let n = catalog::catalog().get(index).ok_or(Fail::At(RM_DIMENSIONAL_INVALID_INPUT, "index", "the index is not less than the catalog length"))?;
+    let n = catalog().get(index).ok_or(Fail::At(
+        RM_DIMENSIONAL_INVALID_INPUT,
+        "index",
+        "the index is not less than the catalog length",
+    ))?;
     // SAFETY: the caller gives a writable output struct.
     unsafe { emit_number(n, out) }
 }
@@ -707,7 +760,9 @@ unsafe fn find(symbol: *const c_char, len: usize, out: *mut RmDimensionalNumber)
     unsafe { emit_number(n, out) }
 }
 macro_rules! export_exact {
-    ($doc:literal, $name:ident, $adapter:ident, $args:tt) => { export_one!($doc, $name, f64, $adapter, $args); };
+    ($doc:literal, $name:ident, $adapter:ident, $args:tt) => {
+        export_one!($doc, $name, f64, $adapter, $args);
+    };
 }
 export_exact!("The dimension of a product.", rm_dimensional_dimension_product, dimension_product, (a: in_dimension, b: in_dimension, out: out_dimension));
 export_exact!("The dimension of a quotient.", rm_dimensional_dimension_quotient, dimension_quotient, (a: in_dimension, b: in_dimension, out: out_dimension));
@@ -724,7 +779,9 @@ export_exact!("Finds a named number by its symbol bytes.", rm_dimensional_find, 
 export_exact!("A named number at a catalog index.", rm_dimensional_catalog, catalog_entry, (index: size, out: out_number));
 /// The number of catalog entries.
 #[unsafe(no_mangle)]
-pub extern "C" fn rm_dimensional_catalog_len() -> usize { catalog::catalog().len() }
+pub extern "C" fn rm_dimensional_catalog_len() -> usize {
+    catalog().len()
+}
 
 /// The kind of a code.
 #[unsafe(no_mangle)]
@@ -1371,22 +1428,22 @@ mod tests {
     fn dimension_arithmetic() {
         let (a, b) = (dimension_of(&Dim::DENSITY), dimension_of(&Dim::SPEED));
         let mut out = a;
-        assert_eq!(c!(rm_dimensional_dimension_product(&a, &b, &raw mut out, ND)), 0);
+        assert_eq!(c!(rm_dimensional_dimension_product(&raw const a,&raw const b, &raw mut out, ND)), 0);
         assert_eq!(dimension(&out), Dim::DENSITY.product(Dim::SPEED).unwrap());
-        assert_eq!(c!(rm_dimensional_dimension_quotient(&a, &b, &raw mut out, ND)), 0);
+        assert_eq!(c!(rm_dimensional_dimension_quotient(&raw const a,&raw const b, &raw mut out, ND)), 0);
         assert_eq!(dimension(&out), Dim::DENSITY.quotient(Dim::SPEED).unwrap());
         for d in [a, b] {
-            assert_eq!(c!(rm_dimensional_dimension_power(&d, 3, &raw mut out, ND)), 0);
+            assert_eq!(c!(rm_dimensional_dimension_power(&raw const d, 3, &raw mut out, ND)), 0);
             assert_eq!(dimension(&out), dimension(&d).power(3).unwrap());
         }
         let (hi, lo, one) = (Dv { exponents: [i32::MAX; 7] }, Dv { exponents: [i32::MIN; 7] }, Dv { exponents: [1; 7] });
         let mark = out;
-        assert_eq!(c!(rm_dimensional_dimension_product(&hi, &one, &raw mut out, ND)), 2);
-        assert_eq!(c!(rm_dimensional_dimension_quotient(&lo, &one, &raw mut out, ND)), 2);
-        assert_eq!(c!(rm_dimensional_dimension_power(&hi, 2, &raw mut out, ND)), 2);
+        assert_eq!(c!(rm_dimensional_dimension_product(&raw const hi,&raw const one, &raw mut out, ND)), 2);
+        assert_eq!(c!(rm_dimensional_dimension_quotient(&raw const lo,&raw const one, &raw mut out, ND)), 2);
+        assert_eq!(c!(rm_dimensional_dimension_power(&raw const hi, 2, &raw mut out, ND)), 2);
         assert_eq!(out, mark);
         let mut alias = a;
-        assert_eq!(c!(rm_dimensional_dimension_product(&raw const alias, &b, &raw mut alias, ND)), 0);
+        assert_eq!(c!(rm_dimensional_dimension_product(&raw const alias,&raw const b, &raw mut alias, ND)), 0);
         assert_eq!(dimension(&alias), Dim::DENSITY.product(Dim::SPEED).unwrap());
     }
 
@@ -1397,25 +1454,25 @@ mod tests {
         let mut out = rat(MARK, 1);
         let ops = [rm_dimensional_rational_checked_add, rm_dimensional_rational_checked_sub, rm_dimensional_rational_checked_mul, rm_dimensional_rational_checked_div];
         for (op, want) in ops.into_iter().zip([rat(-1, 6), rat(7, 6), rat(-1, 3), rat(-3, 4)]) {
-            assert_eq!(c!(op(&a, &b, &raw mut out, ND)), 0);
+            assert_eq!(c!(op(&raw const a,&raw const b, &raw mut out, ND)), 0);
             assert_eq!(out, want);
             let mut alias = rat(2, 4);
-            assert_eq!(c!(op(&raw const alias, &b, &raw mut alias, ND)), 0);
+            assert_eq!(c!(op(&raw const alias,&raw const b, &raw mut alias, ND)), 0);
             assert_eq!(alias, want);
-            assert_eq!(c!(op(&bad, &b, &raw mut out, ND)), 257);
-            assert_eq!(c!(op(&a, &bad, &raw mut out, ND)), 513);
+            assert_eq!(c!(op(&raw const bad,&raw const b, &raw mut out, ND)), 257);
+            assert_eq!(c!(op(&raw const a,&raw const bad, &raw mut out, ND)), 513);
             assert_eq!(out, want);
         }
-        assert_eq!(c!(rm_dimensional_rational_checked_neg(&b, &raw mut out, ND)), 0);
+        assert_eq!(c!(rm_dimensional_rational_checked_neg(&raw const b, &raw mut out, ND)), 0);
         assert_eq!(out, rat(2, 3));
         assert_eq!(c!(rm_dimensional_rational_new(2, -4, &raw mut out, ND)), 0);
         assert_eq!(out, rat(-1, 2));
         assert_eq!(c!(rm_dimensional_rational_new(1, 0, &raw mut out, ND)), 513);
-        assert_eq!(c!(rm_dimensional_rational_checked_neg(&bad, &raw mut out, ND)), 257);
-        assert_eq!(c!(rm_dimensional_rational_checked_div(&a, &rat(0, 1), &raw mut out, ND)), 513);
+        assert_eq!(c!(rm_dimensional_rational_checked_neg(&raw const bad, &raw mut out, ND)), 257);
+        assert_eq!(c!(rm_dimensional_rational_checked_div(&raw const a, &rat(0, 1), &raw mut out, ND)), 513);
         assert_eq!(c!(rm_dimensional_rational_checked_neg(&rat(i64::MIN, 1), &raw mut out, ND)), 2);
         assert_eq!(c!(rm_dimensional_rational_checked_add(&rat(i64::MAX, 1), &rat(1, 1), &raw mut out, ND)), 2);
-        assert_eq!(c!(rm_dimensional_rational_checked_add(&a, core::ptr::null(), &raw mut out, ND)), 515);
+        assert_eq!(c!(rm_dimensional_rational_checked_add(&raw const a, core::ptr::null(), &raw mut out, ND)), 515);
         assert_eq!(out, rat(-1, 2));
     }
 
@@ -1459,10 +1516,10 @@ mod tests {
     #[test]
     #[rustfmt::skip]
     fn catalog_fields_and_errors() {
-        assert_eq!(rm_dimensional_catalog_len(), catalog::catalog().len());
-        let marker = number_of(&catalog::catalog()[0]).unwrap();
+        assert_eq!(rm_dimensional_catalog_len(), catalog().len());
+        let marker = number_of(&catalog()[0]).unwrap();
         let (mut out, mut count) = (marker, 0);
-        for (i, n) in catalog::catalog().iter().enumerate() {
+        for (i, n) in catalog().iter().enumerate() {
             let Some(want) = number_of(n) else {
                 let mark = out;
                 assert_eq!(c!(rm_dimensional_catalog(i, &raw mut out, ND)), 5);
@@ -1482,12 +1539,18 @@ mod tests {
             count += 1;
         }
         assert!(count >= 23);
-        out = marker;
-        assert_eq!(c!(rm_dimensional_catalog(catalog::catalog().len(), &raw mut out, ND)), 257);
+    }
+
+    #[test]
+    #[rustfmt::skip]
+    fn catalog_errors() {
+        let marker = number_of(&catalog()[0]).unwrap();
+        let mut out = marker;
+        assert_eq!(c!(rm_dimensional_catalog(catalog().len(), &raw mut out, ND)), 257);
         for s in [&b"re"[..], &b"Xx"[..], &b""[..], &b"\xFF"[..]] { assert_eq!(c!(rm_dimensional_find(s.as_ptr().cast(), s.len(), &raw mut out, ND)), 257); }
         assert_eq!(out, marker);
         assert_eq!(c!(rm_dimensional_catalog(0, core::ptr::null_mut(), ND)), 515);
-        let n = catalog::catalog()[0];
+        let n = catalog()[0];
         for long in [catalog::Number { symbol: "12345678", ..n }, catalog::Number { name: "a name that is too long for the C struct", ..n }, catalog::Number { function: "a_function_that_is_too_long", ..n }, catalog::Number { definition: "a definition that is too long for the C struct", ..n }] { assert!(number_of(&long).is_none()); }
     }
 
@@ -1517,5 +1580,4 @@ mod tests {
         assert_eq!(c!(rm_dimensional_parse_dimension(b"\xCE".as_ptr().cast(), 1, &raw mut out, ND)), 257);
         assert_eq!(out.exponents, [9; 7]);
     }
-
 }
