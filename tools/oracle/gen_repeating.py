@@ -39,7 +39,8 @@ def evaluate(
         return str(int(len(indices) == rank(variables) == rank([variables[i] for i in indices])))
     chosen = []
     for i in indices:
-        if rank([variables[j] for j in (*chosen, i)]) > len(chosen):
+        candidate = [variables[j] for j in (*chosen, i)]
+        if rank(candidate) > len(chosen):
             chosen.append(i)
     if size < len(chosen):
         name = "out"
