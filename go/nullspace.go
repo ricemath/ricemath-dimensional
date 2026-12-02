@@ -52,7 +52,6 @@ func primitiveForColumn(e Echelon, free int) ([MaxVariables]int64, error) {
 			return out, err
 		}
 	}
-	divisor := int64(0)
 	for i, v := range values {
 		n := new(big.Int).Mul(big.NewInt(v.Numer()), big.NewInt(multiple/v.Denom()))
 		if !n.IsInt64() {
@@ -63,15 +62,9 @@ func primitiveForColumn(e Echelon, free int) ([MaxVariables]int64, error) {
 			column = e.pivots[i]
 		}
 		out[column] = n.Int64()
-		var err error
-		divisor, err = checkedGCD(divisor, out[column])
-		if err != nil {
-			return out, err
-		}
 	}
-	for i := range out {
-		out[i] /= divisor
-	}
+	// The vector includes 1 and reduced fractions. Their least common denominator
+	// makes the integer vector primitive, so its gcd is already 1.
 	return out, nil
 }
 

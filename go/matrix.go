@@ -46,37 +46,32 @@ func NewEchelon(vars []Dimension) (Echelon, error) {
 		}
 	}
 	for column := 0; column < len(vars) && out.rank < 7; column++ {
-		out.eliminate(column)
-	}
-	return out, nil
-}
-
-// Input bounds keep every reduced numerator and denominator below 2^38.
-func (e *Echelon) eliminate(column int) {
-	r, pivot := e.rank, e.rank
-	for pivot < 7 && e.rows[pivot][column].Sign() == 0 {
-		pivot++
-	}
-	if pivot == 7 {
-		return
-	}
-	e.rows[r], e.rows[pivot] = e.rows[pivot], e.rows[r]
-	divisor := new(big.Rat).Set(&e.rows[r][column])
-	for j := range e.rows[r] {
-		e.rows[r][j].Quo(&e.rows[r][j], divisor)
-	}
-	for i := range e.rows {
-		if i == r {
+		r, pivot := out.rank, out.rank
+		for pivot < 7 && out.rows[pivot][column].Sign() == 0 {
+			pivot++
+		}
+		if pivot == 7 {
 			continue
 		}
-		factor := new(big.Rat).Set(&e.rows[i][column])
-		for j := range e.rows[i] {
-			term := new(big.Rat).Mul(factor, &e.rows[r][j])
-			e.rows[i][j].Sub(&e.rows[i][j], term)
+		out.rows[r], out.rows[pivot] = out.rows[pivot], out.rows[r]
+		divisor := new(big.Rat).Set(&out.rows[r][column])
+		for j := range out.rows[r] {
+			out.rows[r][j].Quo(&out.rows[r][j], divisor)
 		}
+		for i := range out.rows {
+			if i == r {
+				continue
+			}
+			factor := new(big.Rat).Set(&out.rows[i][column])
+			for j := range out.rows[i] {
+				term := new(big.Rat).Mul(factor, &out.rows[r][j])
+				out.rows[i][j].Sub(&out.rows[i][j], term)
+			}
+		}
+		out.pivots[r] = column
+		out.rank++
 	}
-	e.pivots[r] = column
-	e.rank++
+	return out, nil
 }
 
 // Rank returns the unitless pivot count of this matrix; it cannot fail.
