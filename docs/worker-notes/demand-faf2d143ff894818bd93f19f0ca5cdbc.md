@@ -7,3 +7,4 @@ CodeGraph reports the correct checkout but an empty index; direct repository sou
 Added all three test files first, including five exact fixture replays and Rust behavior ports; running the expected failing compile before implementation.
 The initial test run failed on missing API symbols as intended. Implemented exact elimination, notation, and checked primitive basis normalization; the focused race run is in progress.
 Focused race tests passed: 246 exact fixture rows, 77 expected error rows, and 104 independent-route comparisons. All requested Rust behavior ports fit; checking lint and the full gate next.
+Lint found two checked-narrowing recognition issues and one preallocation request; adjusted bounds checks and replay allocation without lint exceptions. Full gate has passed fixture integrity, Rust lint, and C lint and is running Rust tests.

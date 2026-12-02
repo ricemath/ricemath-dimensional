@@ -142,10 +142,14 @@ func ProductDimension(vars []Dimension, exponents []int64) (Dimension, error) {
 			term := new(big.Int).Mul(big.NewInt(exponents[j]), big.NewInt(int64(d.Exponents[i])))
 			sum.Add(sum, term)
 		}
-		if !sum.IsInt64() || sum.Int64() < math.MinInt32 || sum.Int64() > math.MaxInt32 {
+		if !sum.IsInt64() {
 			return Dimension{}, tooLarge()
 		}
-		out.Exponents[i] = int32(sum.Int64())
+		value := sum.Int64()
+		if value < math.MinInt32 || value > math.MaxInt32 {
+			return Dimension{}, tooLarge()
+		}
+		out.Exponents[i] = int32(value)
 	}
 	return out, nil
 }
