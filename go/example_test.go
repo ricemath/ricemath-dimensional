@@ -12,6 +12,7 @@ func ExampleCatalog() {
 	number := dimensional.Catalog()[0]
 	fmt.Printf("%s: %s; %s; %s\n", number.Symbol, number.Name, number.Function, number.Definition)
 	// docs:end
+
 	// Output:
 	// Re: Reynolds number; reynolds; rho v l / mu
 }
@@ -68,6 +69,7 @@ func Example_errors() {
 		fmt.Printf("reason: %s\n", detail.Reason)
 	}
 	// docs:end
+
 	// Output:
 	// no value: true
 	// reason: the result is not a finite value of the type
