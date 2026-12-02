@@ -1,7 +1,6 @@
 //! Given generated rows, when the new force numbers run, then routes O, X and P agree.
 use ricemath_dimensional::forces::{archimedes, dean, galilei, morton, ohnesorge};
 use ricemath_dimensional::{Error, Float};
-
 fn call<T: Float>(name: &str, a: &[T]) -> Result<T, Error> {
     match (name, a) {
         ("archimedes", &[r, dr, g, l, m]) => archimedes(r, dr, g, l, m),
@@ -12,7 +11,6 @@ fn call<T: Float>(name: &str, a: &[T]) -> Result<T, Error> {
         _ => panic!("bad fixture signature: {name}"),
     }
 }
-
 fn replay<T: Float>(file: &str) {
     let text = std::fs::read_to_string(format!("tests/data/{file}")).unwrap();
     let mut lines = text.lines().filter(|l| !l.starts_with('#'));
@@ -59,7 +57,6 @@ fn replay<T: Float>(file: &str) {
     assert_eq!(counts.len(), 5);
     assert!(counts.values().all(|&n| n == 8));
 }
-
 fn properties<T: Float>() {
     let one = T::ONE;
     let ga = galilei(one, T::from_f64(4.0), one).unwrap().to_f64();
@@ -77,7 +74,6 @@ fn properties<T: Float>() {
     assert!(archimedes(one, -one, one, one, one).unwrap() < T::ZERO);
     assert!(morton(one, one, -one, one, one).unwrap() < T::ZERO);
 }
-
 #[test]
 fn generated_f64_routes() {
     replay::<f64>("forces2.tsv");

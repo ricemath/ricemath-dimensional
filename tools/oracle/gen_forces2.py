@@ -33,7 +33,7 @@ EXTERNAL = {
 
 
 def cases(name: str, h: float) -> list[list[float]]:
-    """Cover monotonicity, zeros, signs, intermediate overflow and invalid arguments."""
+    """Cover monotonicity, zeros, intermediate overflow and invalid arguments."""
     names, rules, num, den, _ = DEFS[name]
     base = [1.25] * len(rules)
     zero = next((i for i, r in enumerate(rules) if r != "P"), 0)
@@ -50,7 +50,6 @@ def cases(name: str, h: float) -> list[list[float]]:
         bad[i] = math.nan
         result.append(bad)
     return result
-
 
 def rows(t: type, h: float) -> list[str]:
     """Measure k against the independent float mirror and emit every generated row."""
@@ -86,7 +85,6 @@ def rows(t: type, h: float) -> list[str]:
                       "up" if index < 2 else "-", name]
             output.append("\t".join(fields))
     return output
-
 
 def main() -> None:
     """Write both reproducible fixture files; the caller supplies the header date."""
