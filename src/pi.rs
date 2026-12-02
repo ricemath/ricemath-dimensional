@@ -47,8 +47,9 @@
 //! (rank equal to `repeating.len()`).
 
 use crate::dimension::Dimension;
-use crate::error::{Error, invalid};
-use crate::matrix::{Echelon, MAX_VARIABLES, check_variables};
+use crate::error::{Error, Rule, check, invalid};
+use crate::float::Float;
+use crate::matrix::{Echelon, MAX_EXPONENT, MAX_VARIABLES, check_variables};
 use crate::rational::Rational;
 
 /// /// The pivot columns of the dimension matrix: the default repeating variables.
@@ -373,4 +374,104 @@ fn fill_row(
         *slot = Rational::ONE;
     }
     Ok(())
+}
+
+/// Evaluates a pi group with integer or half-integer exponents.
+/// # Usage
+/// Supply positive values in exponent order. Products use scaled arithmetic.
+/// # Errors
+/// Returns [`Error::InvalidInput`] for `group` outside 1 to 16 half-integers of
+/// magnitude at most 16, then `values` of wrong length or not finite and positive.
+/// Returns [`Error::NoValue`] if the result overflows the float type.
+/// # Examples
+/// ```
+/// use ricemath_dimensional::{Rational, pi::pi_value};
+/// assert_eq!(pi_value(&[Rational::from_int(-1)], &[4.0]), Ok(0.25));
+/// ```
+/// # See also
+/// [`pi_groups`] constructs groups; [`prototype_value`] preserves their values.
+pub fn pi_value<T: Float>(group: &[Rational], values: &[T]) -> Result<T, Error> {
+    let powers = half_powers(group)?;
+    check_values(values, group.len(), "values")?;
+    evaluate(&powers, values, None)
+}
+
+/// Solves for a prototype value that preserves the model's pi group.
+/// # Usage
+/// Supply positive finite entries; the validated prototype placeholder is unused.
+/// # Errors
+/// Returns [`Error::InvalidInput`] for `group` as in [`pi_value`], `model` then
+/// `prototype` for invalid values, then `unknown` unless it indexes exponent 1 or -1.
+/// Returns [`Error::NoValue`] if the result overflows the float type.
+/// # Examples
+/// ```
+/// use ricemath_dimensional::{Rational, pi::prototype_value};
+/// let group = [Rational::ONE, Rational::from_int(-1)];
+/// assert_eq!(prototype_value(&group, &[2.0, 4.0], &[1.0, 8.0], 0), Ok(4.0));
+/// ```
+/// # See also
+/// [`pi_value`] evaluates the preserved product; [`pi_groups`] constructs groups.
+pub fn prototype_value<T: Float>(
+    group: &[Rational],
+    model: &[T],
+    prototype: &[T],
+    unknown: usize,
+) -> Result<T, Error> {
+    let powers = half_powers(group)?;
+    check_values(model, group.len(), "model")?;
+    check_values(prototype, group.len(), "prototype")?;
+    let power = powers.get(unknown).copied().unwrap_or(0);
+    if unknown >= group.len() || power.abs() != 2 {
+        return Err(invalid("unknown", "must index an exponent of 1 or -1"));
+    }
+    evaluate(&powers, model, Some((prototype, unknown, power / 2)))
+}
+
+fn half_powers(group: &[Rational]) -> Result<[i64; MAX_VARIABLES], Error> {
+    if group.is_empty() || group.len() > MAX_VARIABLES {
+        return Err(invalid("group", "must hold 1 to 16 exponents"));
+    }
+    let mut powers = [0; MAX_VARIABLES];
+    for (slot, &a) in powers.iter_mut().zip(group) {
+        let bound = i128::from(MAX_EXPONENT) * i128::from(a.denom());
+        if a.denom() > 2 || i128::from(a.numer()).abs() > bound {
+            return Err(invalid("group", "requires half-integers within +/-16"));
+        }
+        *slot = a.numer() * (2 / a.denom());
+    }
+    Ok(powers)
+}
+fn check_values<T: Float>(values: &[T], n: usize, name: &'static str) -> Result<(), Error> {
+    if values.len() != n {
+        return Err(invalid(name, "must have the same length as group"));
+    }
+    for &value in values {
+        check(name, value, Rule::Positive)?;
+    }
+    Ok(())
+}
+fn evaluate<T: Float>(h: &[i64], m: &[T], p: Option<(&[T], usize, i64)>) -> Result<T, Error> {
+    const CAPACITY: usize = 2 + 2 * 16 * 32;
+    let mut num = [T::ONE; CAPACITY];
+    let mut den = num;
+    let (mut top, mut bottom) = (num.iter_mut(), den.iter_mut());
+    for (j, (&h, &value)) in h.iter().zip(m).enumerate() {
+        let (c, other) = match p {
+            Some((_, unknown, _)) if j == unknown => (2, None),
+            Some((p, _, sign)) => (h * sign, p.get(j).copied()),
+            None => (h, None),
+        };
+        for _ in 0..c.abs() {
+            if let Some(slot) = if c > 0 { top.next() } else { bottom.next() } {
+                *slot = value;
+            }
+            if let Some(value) = other {
+                if let Some(slot) = if c > 0 { bottom.next() } else { top.next() } {
+                    *slot = value;
+                }
+            }
+        }
+    }
+    let (ni, di) = (CAPACITY - top.len(), CAPACITY - bottom.len());
+    crate::scaled::sqrt_ratio(num.get(..ni).unwrap_or(&[]), den.get(..di).unwrap_or(&[]))
 }
