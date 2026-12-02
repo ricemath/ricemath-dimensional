@@ -90,7 +90,9 @@ func TestJakobStefanGraetzBoilingGeneratedReplays(t *testing.T) {
 	t.Run("f32", heat2Replays[float32])
 }
 
-func bitsEqual[T Float](a, b T) bool { return math.Float64bits(float64(a)) == math.Float64bits(float64(b)) }
+func bitsEqual[T Float](a, b T) bool {
+	return math.Float64bits(float64(a)) == math.Float64bits(float64(b))
+}
 
 func heatProperties[T Float](t *testing.T) {
 	for _, h := range []T{0, 1.3, 20} {
