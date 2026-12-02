@@ -30,27 +30,26 @@ func (r Rational) IsInteger() bool { return r.den == 1 }
 
 // CheckedAdd computes unitless r+other; ErrNoValue means the reduced result exceeds int64.
 func (r Rational) CheckedAdd(other Rational) (Rational, error) {
-	a, b, c, d := r.wide(other)
-	return reduce(a.Add(a.Mul(a, d), c.Mul(c, b)), b.Mul(b, d))
+	return reducedRat(new(big.Rat).Add(r.rat(), other.rat()))
 }
 
 // CheckedSub computes unitless r-other; ErrNoValue means the reduced result exceeds int64.
 func (r Rational) CheckedSub(other Rational) (Rational, error) {
-	a, b, c, d := r.wide(other)
-	return reduce(a.Sub(a.Mul(a, d), c.Mul(c, b)), b.Mul(b, d))
+	return reducedRat(new(big.Rat).Sub(r.rat(), other.rat()))
 }
 
 // CheckedMul computes unitless r*other; ErrNoValue means the reduced result exceeds int64.
 func (r Rational) CheckedMul(other Rational) (Rational, error) {
-	a, b, c, d := r.wide(other)
-	return reduce(a.Mul(a, c), b.Mul(b, d))
+	return reducedRat(new(big.Rat).Mul(r.rat(), other.rat()))
 }
 
 // CheckedDiv computes unitless r/other; zero other gives ErrInvalidInput (divisor),
 // and a reduced result outside int64 gives ErrNoValue.
 func (r Rational) CheckedDiv(other Rational) (Rational, error) {
-	a, b, c, d := r.wide(other)
-	return reduce(a.Mul(a, d), b.Mul(b, c))
+	if other.IsZero() {
+		return NewRational(1, 0)
+	}
+	return reducedRat(new(big.Rat).Quo(r.rat(), other.rat()))
 }
 
 // CheckedNeg computes unitless -r; a MinInt64 numerator gives ErrNoValue.
@@ -67,25 +66,19 @@ func (r Rational) String() string {
 	return s + "/" + strconv.FormatInt(r.den, 10)
 }
 
-func (r Rational) wide(other Rational) (a, b, c, d *big.Int) {
-	return big.NewInt(r.num), big.NewInt(r.den), big.NewInt(other.num), big.NewInt(other.den)
-}
-
+func (r Rational) rat() *big.Rat { return new(big.Rat).SetFrac64(r.num, r.den) }
 func reduce(num, den *big.Int) (Rational, error) {
 	if den.Sign() == 0 {
 		return Rational{}, &InvalidInputError{Name: "divisor", Reason: "must not be 0"}
 	}
-	g := new(big.Int).GCD(nil, nil, num, den)
-	num.Quo(num, g)
-	den.Quo(den, g)
-	if den.Sign() < 0 {
-		num.Neg(num)
-		den.Neg(den)
-	}
-	if !num.IsInt64() || !den.IsInt64() {
+	return reducedRat(new(big.Rat).SetFrac(num, den))
+}
+
+func reducedRat(v *big.Rat) (Rational, error) {
+	if !v.Num().IsInt64() || !v.Denom().IsInt64() {
 		return Rational{}, tooLarge()
 	}
-	return Rational{num: num.Int64(), den: den.Int64()}, nil
+	return Rational{num: v.Num().Int64(), den: v.Denom().Int64()}, nil
 }
 
 // fits128 preserves the Rust fused step intermediate overflow checks.
