@@ -1171,4 +1171,156 @@ mod tests {
             (1820, 1824)
         );
     }
+    #[test]
+    #[rustfmt::skip]
+    fn dimension_arithmetic() {
+        let (a, b) = (dimension_of(&Dim::DENSITY), dimension_of(&Dim::SPEED));
+        let mut out = a;
+        assert_eq!(c!(rm_dimensional_dimension_product(&a, &b, &raw mut out, ND)), 0);
+        assert_eq!(dimension(&out), Dim::DENSITY.product(Dim::SPEED).unwrap());
+        assert_eq!(c!(rm_dimensional_dimension_quotient(&a, &b, &raw mut out, ND)), 0);
+        assert_eq!(dimension(&out), Dim::DENSITY.quotient(Dim::SPEED).unwrap());
+        for d in [a, b] {
+            assert_eq!(c!(rm_dimensional_dimension_power(&d, 3, &raw mut out, ND)), 0);
+            assert_eq!(dimension(&out), dimension(&d).power(3).unwrap());
+        }
+        let (hi, lo, one) = (Dv { exponents: [i32::MAX; 7] }, Dv { exponents: [i32::MIN; 7] }, Dv { exponents: [1; 7] });
+        let mark = out;
+        assert_eq!(c!(rm_dimensional_dimension_product(&hi, &one, &raw mut out, ND)), 2);
+        assert_eq!(c!(rm_dimensional_dimension_quotient(&lo, &one, &raw mut out, ND)), 2);
+        assert_eq!(c!(rm_dimensional_dimension_power(&hi, 2, &raw mut out, ND)), 2);
+        assert_eq!(out, mark);
+        let mut alias = a;
+        assert_eq!(c!(rm_dimensional_dimension_product(&raw const alias, &b, &raw mut alias, ND)), 0);
+        assert_eq!(dimension(&alias), Dim::DENSITY.product(Dim::SPEED).unwrap());
+    }
+
+    #[test]
+    #[rustfmt::skip]
+    fn rational_arithmetic() {
+        let (a, b, bad) = (rat(1, 2), rat(-2, 3), rat(1, 0));
+        let mut out = rat(MARK, 1);
+        let ops = [rm_dimensional_rational_checked_add, rm_dimensional_rational_checked_sub, rm_dimensional_rational_checked_mul, rm_dimensional_rational_checked_div];
+        for (op, want) in ops.into_iter().zip([rat(-1, 6), rat(7, 6), rat(-1, 3), rat(-3, 4)]) {
+            assert_eq!(c!(op(&a, &b, &raw mut out, ND)), 0);
+            assert_eq!(out, want);
+            let mut alias = rat(2, 4);
+            assert_eq!(c!(op(&raw const alias, &b, &raw mut alias, ND)), 0);
+            assert_eq!(alias, want);
+            assert_eq!(c!(op(&bad, &b, &raw mut out, ND)), 257);
+            assert_eq!(c!(op(&a, &bad, &raw mut out, ND)), 513);
+            assert_eq!(out, want);
+        }
+        assert_eq!(c!(rm_dimensional_rational_checked_neg(&b, &raw mut out, ND)), 0);
+        assert_eq!(out, rat(2, 3));
+        assert_eq!(c!(rm_dimensional_rational_new(2, -4, &raw mut out, ND)), 0);
+        assert_eq!(out, rat(-1, 2));
+        assert_eq!(c!(rm_dimensional_rational_new(1, 0, &raw mut out, ND)), 513);
+        assert_eq!(c!(rm_dimensional_rational_checked_neg(&bad, &raw mut out, ND)), 257);
+        assert_eq!(c!(rm_dimensional_rational_checked_div(&a, &rat(0, 1), &raw mut out, ND)), 513);
+        assert_eq!(c!(rm_dimensional_rational_checked_neg(&rat(i64::MIN, 1), &raw mut out, ND)), 2);
+        assert_eq!(c!(rm_dimensional_rational_checked_add(&rat(i64::MAX, 1), &rat(1, 1), &raw mut out, ND)), 2);
+        assert_eq!(c!(rm_dimensional_rational_checked_add(&a, core::ptr::null(), &raw mut out, ND)), 515);
+        assert_eq!(out, rat(-1, 2));
+    }
+
+    #[test]
+    #[rustfmt::skip]
+    fn notation_roundtrips_and_capacity() {
+        for (d, want_len) in [(Dim::AREA, 3), (Dim::DIMENSIONLESS, 1), (Dim::EXPANSION_COEFFICIENT, 5), (Dim { exponents: [i32::MIN; 7] }, 98)] {
+            let (d, mut out, mut n) = (dimension_of(&d), Dv { exponents: [9; 7] }, 999);
+            let mut buf = [77; RM_DIMENSIONAL_TEXT_SIZE];
+            for size in [0, want_len] {
+                assert_eq!(c!(rm_dimensional_format_dimension(&d, buf.as_mut_ptr(), size, &raw mut n, ND)), 513);
+                assert_eq!((buf, n), ([77; RM_DIMENSIONAL_TEXT_SIZE], 999));
+            }
+            assert_eq!(c!(rm_dimensional_format_dimension(&d, buf.as_mut_ptr(), want_len + 1, &raw mut n, ND)), 0);
+            assert_eq!((n, buf[n]), (want_len, 0));
+            if d == dimension_of(&Dim::AREA) { assert_eq!(text(&buf), "L^2"); }
+            if want_len == 1 { assert_eq!(text(&buf), "1"); }
+            assert_eq!(c!(rm_dimensional_parse_dimension(buf.as_ptr(), n, &raw mut out, ND)), 0);
+            assert_eq!(out, d);
+        }
+    }
+
+    #[test]
+    #[rustfmt::skip]
+    fn notation_errors_and_nulls() {
+        let mut out = Dv { exponents: [9; 7] };
+        let pressure = b"M*L^-1*T^-2";
+        assert_eq!(c!(rm_dimensional_parse_dimension(pressure.as_ptr().cast(), pressure.len(), &raw mut out, ND)), 0);
+        assert_eq!(dimension(&out), Dim::PRESSURE);
+        for (s, code) in [(&b""[..], 257), (&b"Q"[..], 257), (&b"L^1.5"[..], 257), (&b"\xCE"[..], 257), (&b"L^2000000000 L^147483648"[..], 2)] {
+            assert_eq!(c!(rm_dimensional_parse_dimension(s.as_ptr().cast(), s.len(), &raw mut out, ND)), code);
+            assert_eq!(dimension(&out), Dim::PRESSURE);
+        }
+        let (mut buf, mut n) = ([77; 99], 999);
+        assert_eq!(c!(rm_dimensional_format_dimension(&out, core::ptr::null_mut(), 99, &raw mut n, ND)), 515);
+        assert_eq!(c!(rm_dimensional_format_dimension(&out, buf.as_mut_ptr(), 99, NU, ND)), 1027);
+        for len in [0, 1] { assert_eq!(c!(rm_dimensional_parse_dimension(core::ptr::null(), len, &raw mut out, ND)), 259); }
+        assert_eq!((buf, n, dimension(&out)), ([77; 99], 999, Dim::PRESSURE));
+    }
+
+    #[test]
+    #[rustfmt::skip]
+    fn catalog_fields_and_errors() {
+        assert_eq!(rm_dimensional_catalog_len(), catalog::catalog().len());
+        let marker = number_of(&catalog::catalog()[0]).unwrap();
+        let (mut out, mut count) = (marker, 0);
+        for (i, n) in catalog::catalog().iter().enumerate() {
+            let Some(want) = number_of(n) else {
+                let mark = out;
+                assert_eq!(c!(rm_dimensional_catalog(i, &raw mut out, ND)), 5);
+                assert_eq!(out, mark);
+                assert_eq!(c!(rm_dimensional_find(n.symbol.as_ptr().cast(), n.symbol.len(), &raw mut out, ND)), 5);
+                assert_eq!(out, mark);
+                continue;
+            };
+            assert_eq!(c!(rm_dimensional_catalog(i, &raw mut out, ND)), 0);
+            assert_eq!(out, want);
+            assert_eq!(c!(rm_dimensional_find(n.symbol.as_ptr().cast(), n.symbol.len(), &raw mut out, ND)), 0);
+            assert_eq!(out, want);
+            assert_eq!((text(&out.symbol), text(&out.name), text(&out.function), text(&out.definition)), (n.symbol.into(), n.name.into(), n.function.into(), n.definition.into()));
+            assert_eq!((out.denominator, out.factor_count), (n.denominator, i32::try_from(n.factors.len()).unwrap()));
+            for (f, w) in out.factors.iter().zip(n.factors) { assert_eq!((dimension(&f.dimension), f.exponent, text(&f.name)), (w.dimension, w.exponent, w.name.into())); }
+            for f in &out.factors[n.factors.len()..] { assert_eq!((f.dimension.exponents, f.exponent, f.name), ([0; 7], 0, [0; 8])); }
+            count += 1;
+        }
+        assert!(count >= 23);
+        out = marker;
+        assert_eq!(c!(rm_dimensional_catalog(catalog::catalog().len(), &raw mut out, ND)), 257);
+        for s in [&b"re"[..], &b"Xx"[..], &b""[..], &b"\xFF"[..]] { assert_eq!(c!(rm_dimensional_find(s.as_ptr().cast(), s.len(), &raw mut out, ND)), 257); }
+        assert_eq!(out, marker);
+        assert_eq!(c!(rm_dimensional_catalog(0, core::ptr::null_mut(), ND)), 515);
+        let n = catalog::catalog()[0];
+        for long in [catalog::Number { symbol: "12345678", ..n }, catalog::Number { name: "a name that is too long for the C struct", ..n }, catalog::Number { function: "a_function_that_is_too_long", ..n }, catalog::Number { definition: "a definition that is too long for the C struct", ..n }] { assert!(number_of(&long).is_none()); }
+    }
+
+    #[test]
+    #[rustfmt::skip]
+    fn catalog_struct_layouts() {
+        use core::mem::{align_of, offset_of, size_of};
+        type F = RmDimensionalFactor;
+        type N = RmDimensionalNumber;
+        assert_eq!((size_of::<F>(), align_of::<F>()), (40, 4));
+        assert_eq!([offset_of!(F, dimension), offset_of!(F, exponent), offset_of!(F, name)], [0, 28, 32]);
+        assert_eq!((size_of::<N>(), align_of::<N>()), (336, 4));
+        assert_eq!([offset_of!(N, symbol), offset_of!(N, name), offset_of!(N, function), offset_of!(N, definition), offset_of!(N, denominator), offset_of!(N, factor_count), offset_of!(N, factors)], [0, 8, 40, 56, 88, 92, 96]);
+    }
+
+    #[test]
+    #[rustfmt::skip]
+    fn arithmetic_and_utf8_details() {
+        let (mut out, mut d) = (rat(MARK, 1), dirty());
+        assert_eq!(c!(rm_dimensional_rational_checked_add(&rat(1, 2), &rat(1, 0), &raw mut out, &raw mut d)), 513);
+        check(&d, 513, "divisor", "must not be 0");
+        assert_eq!(c!(rm_dimensional_rational_checked_add(&rat(1, 2), &rat(1, 0), &raw mut out, ND)), 513);
+        assert_eq!(out, rat(MARK, 1));
+        let mut out = Dv { exponents: [9; 7] };
+        assert_eq!(c!(rm_dimensional_parse_dimension(b"\xCE".as_ptr().cast(), 1, &raw mut out, &raw mut d)), 257);
+        check(&d, 257, "text", "the text is not valid UTF-8");
+        assert_eq!(c!(rm_dimensional_parse_dimension(b"\xCE".as_ptr().cast(), 1, &raw mut out, ND)), 257);
+        assert_eq!(out.exponents, [9; 7]);
+    }
+
 }
