@@ -60,13 +60,16 @@ def rows(t: type, h: float) -> list[str]:
         for index, values in enumerate(cases(name, h)):
             a = [float(t(v)) for v in values]
             bad = next((n for n, r, v in zip(names.split(), rules, a, strict=True)
-                        if not math.isfinite(v) or (r == "P" and v <= 0) or (r == "N" and v < 0)), None)
+                        if not math.isfinite(v) or (r == "P" and v <= 0) or (r == "N" and v < 0)),
+                       None)
             error, o, k, x = "-", mp.mpf(0), 16, "-"
             if bad:
                 error = f"InvalidInput:{bad}"
             else:
                 num, den = [a[i] for i in ni], [a[i] for i in di]
-                o = mp.root(mp.fprod(mp.mpf(v) for v in num) / mp.fprod(mp.mpf(v) for v in den), root)
+                o = mp.fprod(mp.mpf(v) for v in num) / mp.fprod(mp.mpf(v) for v in den)
+                if root == 2:
+                    o = mp.sqrt(o)
                 if abs(o) > float(np.finfo(t).max):
                     error = "NoValue"
                 else:
@@ -93,14 +96,16 @@ def main() -> None:
     date = parser.parse_args().date
     mp.mp.dps = 60
     header = (f"# gen_forces2.py 1.0; date {date}; Python {sys.version.split()[0]}\n"
-              f"# mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}; fluids {fluids.__version__}\n"
-              "# O: 60 digits; X: fluids.core; P: mono. k: power of two >= 16 and >= 4 mirror error units.\n"
-              "# Bound: k (eps scale + tiny); exact typed arguments; five plain-overflow cases per type.\n"
+              f"# mpmath {mp.__version__}; numpy {np.__version__}; "
+              f"scipy {scipy.__version__}; fluids {fluids.__version__}\n"
+              "# O: 60 digits; X: fluids.core; P: mono. k: power of 2 >= max(16, 4 mirror units).\n"
+              "# Bound: k (eps scale + tiny); typed args; five plain-overflow cases per type.\n"
               "function\targs\terror\to\tscale\tk\tx\tmono\tgroup\n")
     target = pathlib.Path(__file__).resolve().parents[2] / "tests" / "data"
     target.mkdir(exist_ok=True)
     for suffix, t, exponent in (("", np.float64, 600), ("_f32", np.float32, 80)):
-        (target / f"forces2{suffix}.tsv").write_text(header + "\n".join(rows(t, 2.0**exponent)) + "\n", encoding="utf-8")
+        text = header + "\n".join(rows(t, 2.0**exponent)) + "\n"
+        (target / f"forces2{suffix}.tsv").write_text(text, encoding="utf-8")
 
 
 if __name__ == "__main__":
