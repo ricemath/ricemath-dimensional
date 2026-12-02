@@ -8,7 +8,10 @@ int main(void) {
     const rm_dimensional_dimension pressure = {{1, -1, -2, 0, 0, 0, 0}};
     double re = 0;
     float re32 = 0;
-    size_t rank = 0, repeating[2] = {0}, count = 0, len = 0;
+    size_t rank = 0;
+    size_t repeating[2] = {0};
+    size_t count = 0;
+    size_t len = 0;
     rm_dimensional_rational groups[1][16] = {{{0, 1}}};
     int64_t basis[1][16] = {{0}};
     char text[RM_DIMENSIONAL_TEXT_SIZE] = {0};
