@@ -1,0 +1,8 @@
+DIMEN-PERL-3-CATALOG-CONVECTION: Perl port of catalog and convection
+
+Catalog.pm, Convection.pm and perl/t/13-catalog.t. The test replays the
+float rows of grashof, rayleigh, richardson and eckert from values.tsv and
+values_f32.tsv, and the catalog and find rows of exact.tsv. The replayed
+count is printed by the test (diag line "replayed N fixture rows").
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
