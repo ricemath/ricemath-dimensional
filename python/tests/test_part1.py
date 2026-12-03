@@ -30,9 +30,14 @@ def test_public_contract() -> None:
     assert f'version = "{dim.__version__}"' in (ROOT / "Cargo.toml").read_text()
 
 
-@pytest.mark.parametrize("name", ["reynolds", "grashof", "hartmann"])
+@pytest.mark.parametrize("name", ["reynolds", "grashof", "hartmann", "find"])
 def test_error_details(name: str) -> None:
     """Given an invalid denominator, each module preserves the C error details."""
+    if name == "find":
+        with pytest.raises(dim.NoValueError) as caught:
+            dim.find("not-a-symbol")
+        assert (caught.value.status, caught.value.position) == (2, None)
+        return
     function = getattr(dim, name)
     args = [1.0] * len(inspect.signature(function).parameters)
     args[-1] = 0.0
