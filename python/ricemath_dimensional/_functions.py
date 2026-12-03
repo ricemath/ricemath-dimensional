@@ -6,7 +6,8 @@ from dataclasses import dataclass
 from inspect import Parameter, Signature
 
 from ._errors import ERRORS, check
-from ._native import LIB, SCALARS, TYPES, LibraryNotFoundError
+from ._native import LIB, SCALARS, TYPES
+from ._native import LibraryNotFoundError as LibraryNotFoundError
 
 
 @dataclass(frozen=True)
@@ -57,7 +58,9 @@ def factory(name: str, parameters: str) -> Callable:
         if not isinstance(result, ct.Structure):
             return result.value
         return Number(
-            **{n: getattr(result, n).decode() for n in "symbol name function definition".split()},
+            **{
+                n: getattr(result, n).decode() for n in ("symbol", "name", "function", "definition")
+            },
             denominator=result.denominator,
             factors=tuple(
                 Factor(tuple(f.dimension.exponents), f.exponent, f.name.decode())
@@ -77,4 +80,4 @@ FUNCTIONS.update(catalog="", find="symbol")
 globals().update(ERRORS | {name: factory(name, params) for name, params in FUNCTIONS.items()})
 _ENTRY = factory("entry", "index")
 __version__ = LIB.rm_dimensional_version().decode()
-PUBLIC_NAMES = [*FUNCTIONS, *ERRORS, "Factor", "LibraryNotFoundError", "Number", "__version__"]
+public_names = [*FUNCTIONS, *ERRORS, "Factor", "LibraryNotFoundError", "Number", "__version__"]
