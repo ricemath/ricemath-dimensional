@@ -94,25 +94,16 @@ for _row in _EXTRA.split(";"):
             ct.c_int32,
             [_kind] * len(_params.split()) + [ct.POINTER(_kind), ctype("ErrorDetail*")],
         )
-_EXACT = {
-    "rank": "vars",
-    "product_dimension": "vars exponents",
-    "format_dimension": "d buf",
-    "parse_dimension": "text",
-    "nullspace_basis": "vars out",
-    "default_repeating": "vars out",
-    "repeating_by_preference": "vars order out",
-    "is_repeating_set": "vars repeating",
-    "pi_groups": "vars repeating out",
-    "pi_value": "group values",
-    "prototype_value": "group model prototype unknown",
-}
+_exact_rows = """rank vars;product_dimension vars exponents;format_dimension d buf
+parse_dimension text;nullspace_basis vars out;default_repeating vars out
+repeating_by_preference vars order out;is_repeating_set vars repeating
+pi_groups vars repeating out;pi_value group values;prototype_value group model prototype unknown"""
+_EXACT = dict(row.split(" ", 1) for row in _exact_rows.replace("\n", ";").split(";"))
 _EXACT.update(pi_value_f32="group values", prototype_value_f32="group model prototype unknown")
-_RETURNS = dict.fromkeys(_EXACT, tuple)
+_RETURNS = {
+    name: float if name.startswith(("pi_value", "prototype_value")) else tuple for name in _EXACT
+}
 _RETURNS.update(rank=int, format_dimension=str, is_repeating_set=bool)
-_RETURNS.update(
-    dict.fromkeys(("pi_value", "pi_value_f32", "prototype_value", "prototype_value_f32"), float)
-)
 for _name, _layout in {
     "repeating_by_preference": "Dimension* size size* size size* size size*",
     "is_repeating_set": "Dimension* size size* size size*",
