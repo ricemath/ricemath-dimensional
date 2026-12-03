@@ -36,7 +36,10 @@ sub _reduce {
     return bless { num => 0 + $n->bstr(), den => 0 + $d->bstr() }, $class;
 }
 
-sub _big { my @parts = @_; return map { Math::BigInt->new("$_") } @parts }
+sub _big {
+    my @parts = @_;
+    return map { Math::BigInt->new("$_") } @parts;
+}
 
 sub new { my ( $class, $num, $den ) = @_; return $class->_reduce( _big( $num, $den ) ) }
 
