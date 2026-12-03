@@ -180,6 +180,7 @@ Key prefix `DIMEN-`.
 | RELEASE-0-1-DRY-RUN | README table, CHANGELOG, PLAN status, version 0.1.0, `docs/release-checklist-0.1.md` (the owner publishes) | report row |
 | C-LIBRARY-1 to -8 | C library `capi/`: 33 public functions (the 24 float functions in f64 and f32), the echelon form and the checked arithmetic, with stateless error codes, error details, generated header, no_std build, fixture replay, thread test, C smoke test, docs/c-api.md | RELEASE-0-1-DRY-RUN |
 | DIMEN-WASM-1 to -5 | WebAssembly module `wasm/` over the C library code, JavaScript wrapper `wasm/js/`, fixture replay under Node, `docs/wasm.md` with a gated Node example | C-LIBRARY-1 to -8 |
+| DIMEN-PYTHON-1 to -4 | Python package `python/ricemath_dimensional` (ctypes over the C library), fixture replay with equal bits, thread test, `docs/python.md` with a checked example | DIMEN-WASM-1 to -5 |
 
 The six function rows edit disjoint files and run in parallel. Only the seed and the report row edit
 `src/lib.rs` and `tools/gate.sh`; only the seed and the release row edit `Cargo.toml`, `README.md`,
