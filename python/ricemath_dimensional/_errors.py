@@ -32,14 +32,8 @@ NoValueError = type("NoValueError", (DimensionalError, ArithmeticError), {})
 NullPointerError = type("NullPointerError", (DimensionalError,), {})
 PanicError = type("PanicError", (DimensionalError,), {})
 UnknownError = type("UnknownError", (DimensionalError,), {})
-_CLASSES = (
-    DimensionalError,
-    InvalidInputError,
-    NoValueError,
-    NullPointerError,
-    PanicError,
-    UnknownError,
-)
+_CLASSES = [DimensionalError, InvalidInputError, NoValueError]
+_CLASSES += [NullPointerError, PanicError, UnknownError]
 ERRORS = {cls.__name__: cls for cls in _CLASSES} | {"ErrorKind": ErrorKind}
 
 

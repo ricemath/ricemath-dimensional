@@ -57,11 +57,9 @@ def factory(name: str, parameters: str) -> Callable:
         if not isinstance(result, ct.Structure):
             return result.value
         return Number(
-            **{
-                n: getattr(result, n).decode() for n in ("symbol", "name", "function", "definition")
-            },
-            denominator=result.denominator,
-            factors=tuple(
+            *(getattr(result, n).decode() for n in ("symbol", "name", "function", "definition")),
+            result.denominator,
+            tuple(
                 Factor(tuple(f.dimension.exponents), f.exponent, f.name.decode())
                 for f in result.factors[: result.factor_count]
             ),
@@ -77,16 +75,10 @@ _selected = list(SCALARS)[:10] + list(SCALARS)[20:]
 FUNCTIONS = {name + suffix: SCALARS[name] for name in _selected for suffix in ("", "_f32")}
 FUNCTIONS.update(catalog="", find="symbol")
 __all__: list[str]
+_public_types = (Factor, LibraryNotFoundError, Number)
 globals().update(
     ERRORS | {name: factory(name, params) for name, params in FUNCTIONS.items()},
-    __all__=[
-        *FUNCTIONS,
-        *ERRORS,
-        Factor.__name__,
-        LibraryNotFoundError.__name__,
-        Number.__name__,
-        "__version__",
-    ],
+    __all__=[*FUNCTIONS, *ERRORS, *(t.__name__ for t in _public_types), "__version__"],
 )
 _ENTRY = factory("entry", "index")
 __version__ = LIB.rm_dimensional_version().decode()
