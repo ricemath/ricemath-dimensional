@@ -1,12 +1,13 @@
-"""Generate the part-one functions from the ABI parameter table."""
+"""Generate the public functions from the ABI parameter table."""
 
 import ctypes as ct
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
+from fractions import Fraction
 from inspect import Parameter, Signature
 
 from ._errors import ERRORS, check
-from ._native import LIB, SCALARS, TYPES, LibraryNotFoundError
+from ._native import LIB, PROTOTYPES, SCALARS, TYPES, LibraryNotFoundError, ctype
 
 
 @dataclass(frozen=True)
@@ -32,8 +33,9 @@ class Number:
 
 def factory(name: str, parameters: str) -> Callable:
     """Build a checked wrapper with the C order and a Python signature."""
-    result_type = {"catalog": tuple[Number, ...], "find": Number}.get(name, float)
-    annotations = {"symbol": str, "index": int}
+    result_type = {"catalog": tuple[Number, ...], "find": Number, **_RETURNS}.get(name, float)
+    annotations = dict.fromkeys("vars exponents d group values model prototype order repeating".split(), Sequence)
+    annotations.update(symbol=str, index=int, text=str, out=int, buf=int, unknown=int)
     params = {p.replace("lambda", "lambda_"): annotations.get(p, float) for p in parameters.split()}
     signature = Signature(
         [Parameter(p, Parameter.POSITIONAL_OR_KEYWORD, annotation=t) for p, t in params.items()],
@@ -44,6 +46,8 @@ def factory(name: str, parameters: str) -> Callable:
 
     def call(*args: float, **kwargs: float) -> float | Number | tuple[Number, ...]:
         bound = signature.bind(*args, **kwargs)
+        if name in _RETURNS:
+            return exact(name, list(bound.arguments.values()))
         detail = TYPES["ErrorDetail"]()
         if name == "catalog":
             return tuple(_ENTRY(i) for i in range(LIB.rm_dimensional_catalog_len()))
@@ -71,9 +75,92 @@ def factory(name: str, parameters: str) -> Callable:
     return call
 
 
-_selected = list(SCALARS)[:10] + list(SCALARS)[20:]
+# Extend the shared prototype table without changing the loader's existing ABI rows.
+_EXTRA = "jakob cp mu h_fg;stefan cp dt l_f;graetz v d x alpha;boiling q mass_flux h_fg;damkohler k l v;thiele_modulus l k d;mass_stanton hm v;mass_biot hm l d"
+for _row in _EXTRA.replace("cp mu", "cp dt").split(";"):
+    _name, _, _params = _row.partition(" ")
+    SCALARS[_name] = _params
+    for _suffix, _kind in (("", ct.c_double), ("_f32", ct.c_float)):
+        PROTOTYPES[_name + _suffix] = (ct.c_int32, [_kind] * len(_params.split()) + [ct.POINTER(_kind), ctype("ErrorDetail*")])
+_EXACT = {"rank": "vars", "product_dimension": "vars exponents", "format_dimension": "d buf", "parse_dimension": "text", "nullspace_basis": "vars out", "default_repeating": "vars out", "repeating_by_preference": "vars order out", "is_repeating_set": "vars repeating", "pi_groups": "vars repeating out", "pi_value": "group values", "prototype_value": "group model prototype unknown"}
+_EXACT.update(pi_value_f32="group values", prototype_value_f32="group model prototype unknown")
+_RETURNS = dict.fromkeys(_EXACT, tuple)
+_RETURNS.update(rank=int, format_dimension=str, is_repeating_set=bool)
+_RETURNS.update(dict.fromkeys(("pi_value", "pi_value_f32", "prototype_value", "prototype_value_f32"), float))
+for _name, _layout in {"repeating_by_preference": "Dimension* size size* size size* size size*", "is_repeating_set": "Dimension* size size* size size*"}.items():
+    PROTOTYPES[_name] = (ct.c_int32, [ctype(k) for k in (_layout + " ErrorDetail*").split()])
+for _suffix, _kind in (("", ct.c_double), ("_f32", ct.c_float)):
+    for _name, _middle in (("pi_value", [ct.POINTER(_kind), ct.c_size_t]), ("prototype_value", [ct.POINTER(_kind), ct.c_size_t] * 2 + [ct.c_size_t])):
+        PROTOTYPES[_name + _suffix] = (ct.c_int32, [ctype("Rational*"), ct.c_size_t, *_middle, ct.POINTER(_kind), ctype("ErrorDetail*")])
+for _name, (_result, _arguments) in PROTOTYPES.items():
+    _native = getattr(LIB, "rm_dimensional_" + _name)
+    _native.restype, _native.argtypes = _result, _arguments
+
+
+def array(kind: type, values: Sequence) -> ct.Array:
+    """Keep a non-null buffer even for an empty C slice."""
+    return (kind * max(1, len(values)))(*values)
+
+
+def exact(name: str, values: list) -> object:
+    """Marshal exact slices and caller capacities; copy all native output."""
+    detail, count = TYPES["ErrorDetail"](), ct.c_size_t()
+    native = getattr(LIB, "rm_dimensional_" + name)
+    if name.startswith(("pi_value", "prototype_value")):
+        group, *rest = values
+        fractions = [Fraction(x) for x in group]
+        args = [array(TYPES["Rational"], [TYPES["Rational"](x.numerator, x.denominator) for x in fractions]), len(group)]
+        kind = ct.c_float if name.endswith("_f32") else ct.c_double
+        for vector in rest[:1 if name.startswith("pi_value") else 2]:
+            args.extend((array(kind, vector), len(vector)))
+        if name.startswith("prototype_value"):
+            args.append(rest[-1])
+        result = kind()
+    elif name == "parse_dimension":
+        text = values[0].encode("utf-8")
+        args, result = [ct.c_char_p(text), len(text)], TYPES["Dimension"]()
+    elif name == "format_dimension":
+        d, capacity = values
+        result = ct.create_string_buffer(capacity)
+        args = [ct.byref(TYPES["Dimension"]((ct.c_int32 * 7)(*d)))]
+    else:
+        variables, *rest = values
+        dims = [TYPES["Dimension"]((ct.c_int32 * 7)(*d)) for d in variables]
+        args = [array(TYPES["Dimension"], dims), len(dims)]
+        result = count
+        if name == "product_dimension":
+            args.extend((array(ct.c_int64, rest[0]), len(rest[0])))
+            result = TYPES["Dimension"]()
+        elif name in {"pi_groups", "repeating_by_preference", "is_repeating_set"}:
+            args.extend((array(ct.c_size_t, rest[0]), len(rest[0])))
+        if name in {"pi_groups", "nullspace_basis", "default_repeating", "repeating_by_preference"}:
+            capacity = rest[-1]
+            kind = {"pi_groups": TYPES["Rational"] * 16, "nullspace_basis": ct.c_int64 * 16}.get(name, ct.c_size_t)
+            result = (kind * max(1, capacity))()
+    if isinstance(result, ct.Array):
+        if capacity < 0:
+            raise ValueError("capacity must not be negative")
+        args.extend((result, capacity, ct.byref(count)))
+    else:
+        args.append(ct.byref(result))
+    check(native(*args, ct.byref(detail)), detail)
+    if name == "format_dimension":
+        return result.raw[:count.value].decode("utf-8")
+    if isinstance(result, TYPES["Dimension"]):
+        return tuple(result.exponents)
+    if isinstance(result, ct.Array):
+        rows = result[:count.value]
+        if name == "pi_groups":
+            return tuple(tuple(Fraction(x.num, x.den) for x in row[:len(dims)]) for row in rows)
+        if name == "nullspace_basis":
+            return tuple(tuple(row[:len(dims)]) for row in rows)
+        return tuple(rows)
+    return bool(result.value) if name == "is_repeating_set" else result.value
+
+
+_selected = list(SCALARS)
 FUNCTIONS = {name + suffix: SCALARS[name] for name in _selected for suffix in ("", "_f32")}
-FUNCTIONS.update(catalog="", find="symbol")
+FUNCTIONS.update(_EXACT, catalog="", find="symbol")
 __all__: list[str]
 _public_types = (Factor, LibraryNotFoundError, Number)
 globals().update(
