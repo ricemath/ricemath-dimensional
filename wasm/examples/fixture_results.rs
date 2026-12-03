@@ -137,6 +137,25 @@ fn exact_args(name: &str, text: &str) -> Result<Vec<f64>, String> {
     Ok([first, tail].concat())
 }
 
+/// The module layout of a similarity row `[n, n numerators of halves, ...]`: `[n, (numerator,
+/// 2) for each, ...]`.
+fn halves(row: &[f64]) -> Vec<f64> {
+    let n = row
+        .first()
+        .map_or(0, |x| (0..=16).find(|k| f64::from(*k) == *x).unwrap_or(0));
+    let (group, rest) = row.get(1..).unwrap_or_default().split_at(
+        usize::try_from(n)
+            .unwrap_or(0)
+            .min(row.len().saturating_sub(1)),
+    );
+    let mut out = vec![f64::from(n)];
+    for g in group {
+        out.extend([*g, 2.0]);
+    }
+    out.extend(rest);
+    out
+}
+
 /// The 16 hex digits of the bits of each value, comma-separated; `-` for none.
 fn hex(values: &[f64]) -> String {
     if values.is_empty() {
