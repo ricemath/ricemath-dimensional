@@ -1,13 +1,13 @@
 Not caught before this row: 5; killed by this row: 2; listed as equivalent: 3.
 
-Validation uses cargo-mutants 27.1.0 against the three scoped modules, plus focused Rust tests; results are recorded below after both runs.
+The initial cargo-mutants 27.1.0 run tested 199 mutants: 186 caught, 3 missed, 9 unviable and 1 timeout; all three missed mutants are listed below. The final rerun is in progress.
 
 | Location | Mutation | Reason |
 |---|---|---|
-| src/notation.rs `format_dimension`, `exponent < 0` | `<` to `<=` | A zero exponent is skipped by `continue` before this test, so the comparison never sees 0. |
-| src/notation.rs `parse_exponent`, `digits.is_empty() \|\| !all(digit)` | `\|\|` to `&&` | `str::parse::<i32>` on the next line rejects an empty or non-digit string, so the result is the same error. |
-| src/rational.rs `Rational::reduce`, `d < 0` | `<` to `<=` | `d` is never 0: `den != 0` is checked first and the gcd divides it exactly. |
+| src/notation.rs:91 `format_dimension`, `exponent < 0` | `<` to `<=` | A zero exponent is skipped by `continue` before this test, so the comparison never sees 0. |
+| src/notation.rs:194 `parse_exponent`, `digits.is_empty() \|\| !all(digit)` | `\|\|` to `&&` | `str::parse::<i32>` on the next line rejects an empty or non-digit string, so the result is the same error. |
+| src/rational.rs:92 `Rational::reduce`, `d < 0` | `<` to `<=` | `d` is never 0: `den != 0` is checked first and the gcd divides it exactly. |
 
 Killed: `src/nullspace.rs` `checked_lcm` (`||` to `&&`) by `lcm_with_zero_returns_before_the_gcd`, which uses `i64::MIN` with 0; `src/rational.rs` `checked_sub` (`*` to `+`) by `subtraction_with_unequal_denominators_is_exact` in `tests/mutants_1_notation_rational.rs`.
 
-Timeout: `src/rational.rs` `gcd`, `%` to `/`. The loop has no iteration limit. With `a = b = 1` (reachable through `Rational::new(1, 1)`) the changed code gives `r = 1`, `a = 1`, `b = 1` again, so it never stops. The real code stops because `a % b` is below `b`. Location is written here for the owner; the code is not changed in this row.
+Timeout: `src/rational.rs:24` `gcd`, `%` to `/`. The loop has no iteration limit. With `a = b = 1` (reachable through `Rational::new(1, 1)`) the changed code gives `r = 1`, `a = 1`, `b = 1` again, so it never stops. The real code stops because `a % b` is below `b`. Location is written here for the owner; the code is not changed in this row.
