@@ -32,7 +32,7 @@ _CLASSES = (
     DimensionalError,
     *(
         type(name + "Error", (DimensionalError, *_BASES.get(name, ())), {})
-        for name in "InvalidInput NoValue NullPointer Panic Unknown".split()
+        for name in ("InvalidInput", "NoValue", "NullPointer", "Panic", "Unknown")
     ),
 )
 ERRORS = {cls.__name__: cls for cls in _CLASSES} | {"ErrorKind": ErrorKind}
