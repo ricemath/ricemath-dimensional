@@ -6,6 +6,8 @@ from dataclasses import dataclass
 from fractions import Fraction
 from inspect import Parameter, Signature
 
+Native = ct.Array | ct.Structure | ct.c_int64 | ct.c_size_t | ct.c_float | ct.c_double
+
 from ._errors import ERRORS, check
 from ._native import LIB, PROTOTYPES, SCALARS, TYPES, LibraryNotFoundError, ctype
 
@@ -34,7 +36,7 @@ class Number:
 def factory(name: str, parameters: str) -> Callable:
     """Build a checked wrapper with the C order and a Python signature."""
     result_type = {"catalog": tuple[Number, ...], "find": Number, **_RETURNS}.get(name, float)
-    annotations = dict.fromkeys(
+    annotations: dict[str, object] = dict.fromkeys(
         ["vars", "exponents", "d", "group", "values", "model", "prototype", "order", "repeating"],
         Sequence,
     )
@@ -50,7 +52,7 @@ def factory(name: str, parameters: str) -> Callable:
     output = TYPES["Number"] if name in {"find", "entry"} else ct.c_double
     output = ct.c_float if name.endswith("_f32") else output
 
-    def call(*args: float, **kwargs: float) -> float | Number | tuple[Number, ...]:
+    def call(*args: float, **kwargs: float) -> object:
         bound = signature.bind(*args, **kwargs)
         if name in _RETURNS:
             return exact(name, list(bound.arguments.values()))
@@ -98,9 +100,9 @@ _exact_rows = """rank vars;product_dimension vars exponents;format_dimension d b
 parse_dimension text;nullspace_basis vars out;default_repeating vars out
 repeating_by_preference vars order out;is_repeating_set vars repeating
 pi_groups vars repeating out;pi_value group values;prototype_value group model prototype unknown"""
-_EXACT = dict(row.split(" ", 1) for row in _exact_rows.replace("\n", ";").split(";"))
+_EXACT = {row.partition(" ")[0]: row.partition(" ")[2] for row in _exact_rows.replace("\n", ";").split(";")}
 _EXACT.update(pi_value_f32="group values", prototype_value_f32="group model prototype unknown")
-_RETURNS = {
+_RETURNS: dict[str, object] = {
     name: float if name.startswith(("pi_value", "prototype_value")) else tuple for name in _EXACT
 }
 _RETURNS.update(rank=int, format_dimension=str, is_repeating_set=bool)
@@ -120,15 +122,16 @@ for _suffix, _kind in (("", ct.c_double), ("_f32", ct.c_float)):
         )
 for _name, (_result, _arguments) in PROTOTYPES.items():
     _native = getattr(LIB, "rm_dimensional_" + _name)
-    _native.restype, _native.argtypes = _result, _arguments
+    for _attribute, _value in (("restype", _result), ("argtypes", _arguments)):
+        setattr(_native, _attribute, _value)
 
 
-def array(kind: type, values: Sequence) -> ct.Array:
+def array(kind: type[Native], values: Sequence) -> ct.Array:
     """Keep a non-null buffer even for an empty C slice."""
     return (kind * max(1, len(values)))(*values)
 
 
-def pi_arguments(name: str, values: list) -> tuple[list, object]:
+def pi_arguments(name: str, values: list) -> tuple[list, Native]:
     """Convert rational exponents and float vectors in native argument order."""
     group, *rest = values
     fractions = [Fraction(x) for x in group]
@@ -146,11 +149,12 @@ def pi_arguments(name: str, values: list) -> tuple[list, object]:
     return args, kind()
 
 
-def matrix_arguments(name: str, values: list, count: object) -> tuple[list, object]:
+def matrix_arguments(name: str, values: list, count: ct.c_size_t) -> tuple[list, Native]:
     """Convert variable dimensions, indices and output row capacity."""
     variables, *rest = values
     dims = [TYPES["Dimension"]((ct.c_int32 * 7)(*d)) for d in variables]
-    args, result = [array(TYPES["Dimension"], dims), len(dims)], count
+    args = [array(TYPES["Dimension"], dims), len(dims)]
+    result: Native = count
     if name == "product_dimension":
         args.extend((array(ct.c_int64, rest[0]), len(rest[0])))
         result = TYPES["Dimension"]()
@@ -197,12 +201,12 @@ def exact(name: str, values: list) -> object:
     return exact_result(name, result, count.value, len(values[0]))
 
 
-def exact_result(name: str, result: object, count: int, width: int) -> object:
+def exact_result(name: str, result: Native, count: int, width: int) -> object:
     """Copy only the active portion of the native result."""
-    if name == "format_dimension":
-        return result.raw[:count].decode("utf-8")
+    if name == "format_dimension" and isinstance(result, ct.Array):
+        return bytes(result[:count]).decode("utf-8")
     if isinstance(result, TYPES["Dimension"]):
-        return tuple(result.exponents)
+        return tuple(getattr(result, "exponents"))
     if isinstance(result, ct.Array):
         rows = result[:count]
         if name == "pi_groups":
@@ -210,7 +214,8 @@ def exact_result(name: str, result: object, count: int, width: int) -> object:
         if name == "nullspace_basis":
             return tuple(tuple(row[:width]) for row in rows)
         return tuple(rows)
-    return bool(result.value) if name == "is_repeating_set" else result.value
+    value = getattr(result, "value")
+    return bool(value) if name == "is_repeating_set" else value
 
 
 _selected = list(SCALARS)
