@@ -74,8 +74,10 @@ def read_results() -> tuple[tuple[Line, ...], tuple[str, ...], int | None]:
 
 
 def _dims(flat: list[float]) -> list[tuple[int, ...]]:
-    """The dimensions of a flat list of exponents: 7 for each."""
-    return [tuple(int(x) for x in flat[i : i + BASE_COUNT]) for i in range(0, len(flat), BASE_COUNT)]
+    """Split a flat list of exponents into dimensions: 7 for each."""
+    return [
+        tuple(int(x) for x in flat[i : i + BASE_COUNT]) for i in range(0, len(flat), BASE_COUNT)
+    ]
 
 
 def _head(args: list[float]) -> tuple[list[tuple[int, ...]], list[float]]:
@@ -92,13 +94,13 @@ def _group(args: list[float]) -> tuple[list[Fraction], list[float]]:
 
 
 def _ints(values: list[float]) -> list[int]:
-    """The values as integers."""
+    """Convert the values to integers."""
     return [int(x) for x in values]
 
 
 def _list(function: Callable[..., object], *args: object) -> list[float]:
     """Call and give the flat result list of integers."""
-    return [float(x) for x in function(*args)]  # type: ignore[attr-defined]
+    return [float(x) for x in function(*args)]
 
 
 def _with_head(function: Callable[..., object], args: list[float], tail: int) -> list[float]:
@@ -118,7 +120,7 @@ def _prototype(function: Callable[..., object], args: list[float]) -> list[float
     """Call `prototype_value`: group, model, prototype and the index of the unknown."""
     group, rest = _group(args)
     k = len(group)
-    return [function(group, rest[:k], rest[k : 2 * k], int(rest[2 * k]))]  # type: ignore[list-item]
+    return [function(group, rest[:k], rest[k : 2 * k], int(rest[2 * k]))]
 
 
 def _find(function: Callable[..., object], args: list[float]) -> list[float]:
@@ -136,7 +138,7 @@ boiling schmidt sherwood lewis mass_peclet damkohler thiele_modulus mass_stanton
 # into the call of the package function and its result into the values of the line. The
 # integer arguments are converted in the adapters: the dimension exponents, the counts, the
 # indices, the group values, the bytes of a text and the index of the unknown.
-TABLE: dict[str, Adapter] = {name: lambda f, a: [f(*a)] for name in SCALARS.split()} | {  # type: ignore[misc]
+TABLE: dict[str, Adapter] = {name: lambda f, a: [f(*a)] for name in SCALARS.split()} | {
     "rank": lambda f, a: [float(f(_dims(a)))],
     "product_dimension": lambda f, a: _list(f, _head(a)[0], _ints(_head(a)[1])),
     "format_dimension": lambda f, a: [
