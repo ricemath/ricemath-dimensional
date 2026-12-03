@@ -1,0 +1,4 @@
+This attempt addresses the author post-check findings for Python part 2.
+I will narrow ctypes and signature types without changing binding behavior.
+I will reduce added lines below the 400-line budget using existing helpers.
+I will run focused Python checks and the declared project gate.
