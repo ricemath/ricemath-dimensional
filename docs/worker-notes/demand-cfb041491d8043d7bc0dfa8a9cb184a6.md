@@ -7,3 +7,4 @@ Confirmed four missing Python exports fail against the built C library; added wr
 Added two-system exact tests, Rust hex replay for all scalar functions, and per-module C-detail comparisons. C adapters pass clippy; running focused Python tests.
 Full gate running; focused tests now cover each module and Rust bit replay. Resolved built-in argument lint using vars_ in Python signatures and stubs.
 Focused Python suite passes: 77 tests in 1.42 seconds. Gate found the authorized stale wasm C-export count; adjusting only that assertion before rerunning.
+All focused binding tests pass. Full gate rerun includes the corrected export assertions; compacting declaration tables within the row size budget.

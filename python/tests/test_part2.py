@@ -12,26 +12,9 @@ from ricemath_dimensional import _functions as wrappers
 from ricemath_dimensional import _native
 from test_part1 import test_rust_bits as replay_bits
 
-SCALARS = [
-    "prandtl",
-    "nusselt",
-    "biot",
-    "peclet",
-    "stanton",
-    "fourier",
-    "jakob",
-    "stefan",
-    "graetz",
-    "boiling",
-    "schmidt",
-    "sherwood",
-    "lewis",
-    "mass_peclet",
-    "damkohler",
-    "thiele_modulus",
-    "mass_stanton",
-    "mass_biot",
-]
+NAMES = """prandtl nusselt biot peclet stanton fourier jakob stefan graetz boiling
+schmidt sherwood lewis mass_peclet damkohler thiele_modulus mass_stanton mass_biot"""
+SCALARS = NAMES.split()
 
 
 @pytest.mark.parametrize("name", SCALARS)
