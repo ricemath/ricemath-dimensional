@@ -58,8 +58,8 @@ def factory(name: str, parameters: str) -> Callable:
             return result.value
         return Number(
             *(getattr(result, n).decode() for n in ("symbol", "name", "function", "definition")),
-            result.denominator,
-            tuple(
+            denominator=result.denominator,
+            factors=tuple(
                 Factor(tuple(f.dimension.exponents), f.exponent, f.name.decode())
                 for f in result.factors[: result.factor_count]
             ),
