@@ -190,7 +190,7 @@ def exact(name: str, values: list) -> object:
     if name == "format_dimension" and isinstance(result, ct.Array):
         return bytes(result[: count.value]).decode("utf-8")
     if isinstance(result, TYPES["Dimension"]):
-        return tuple(cast("Any", result).exponents)
+        return tuple(cast(Any, result).exponents)
     if isinstance(result, ct.Array):
         rows = result[: count.value]
         if name == "pi_groups":
