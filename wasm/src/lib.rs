@@ -17,15 +17,58 @@ pub const MAX_VALUES: usize = 16_777_216;
 /// The function names; the index is the function number. The first 43 follow the export lines of
 /// the C library; the last ten are the forces functions that the C library does not export.
 pub const FUNCTION_NAMES: [&CStr; 53] = [
-    c"reynolds", c"reynolds_kinematic", c"mach", c"froude", c"euler", c"strouhal", c"knudsen",
-    c"weber", c"capillary", c"bond", c"prandtl", c"nusselt", c"biot", c"peclet", c"stanton",
-    c"fourier", c"schmidt", c"sherwood", c"lewis", c"mass_peclet", c"grashof", c"rayleigh",
-    c"richardson", c"eckert", c"echelon_form", c"rank", c"product_dimension", c"nullspace_basis",
-    c"default_repeating", c"pi_groups", c"dimension_product", c"dimension_quotient",
-    c"dimension_power", c"rational_new", c"rational_checked_add", c"rational_checked_sub",
-    c"rational_checked_mul", c"rational_checked_div", c"rational_checked_neg",
-    c"format_dimension", c"parse_dimension", c"find", c"catalog", c"archimedes", c"galilei",
-    c"morton", c"ohnesorge", c"dean", c"rossby", c"ekman", c"cauchy", c"stokes_number",
+    c"reynolds",
+    c"reynolds_kinematic",
+    c"mach",
+    c"froude",
+    c"euler",
+    c"strouhal",
+    c"knudsen",
+    c"weber",
+    c"capillary",
+    c"bond",
+    c"prandtl",
+    c"nusselt",
+    c"biot",
+    c"peclet",
+    c"stanton",
+    c"fourier",
+    c"schmidt",
+    c"sherwood",
+    c"lewis",
+    c"mass_peclet",
+    c"grashof",
+    c"rayleigh",
+    c"richardson",
+    c"eckert",
+    c"echelon_form",
+    c"rank",
+    c"product_dimension",
+    c"nullspace_basis",
+    c"default_repeating",
+    c"pi_groups",
+    c"dimension_product",
+    c"dimension_quotient",
+    c"dimension_power",
+    c"rational_new",
+    c"rational_checked_add",
+    c"rational_checked_sub",
+    c"rational_checked_mul",
+    c"rational_checked_div",
+    c"rational_checked_neg",
+    c"format_dimension",
+    c"parse_dimension",
+    c"find",
+    c"catalog",
+    c"archimedes",
+    c"galilei",
+    c"morton",
+    c"ohnesorge",
+    c"dean",
+    c"rossby",
+    c"ekman",
+    c"cauchy",
+    c"stokes_number",
     c"hartmann",
 ];
 
@@ -64,12 +107,19 @@ macro_rules! s {
 fn find_symbol(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
     let mut bytes = Vec::with_capacity(args.len());
     for a in args {
-        let b = (0.0..=255.0).contains(a).then_some(*a).filter(|a| a.fract() == 0.0);
-        bytes.push(b.map(|a| a as u8).ok_or(Fault::BadCall("a symbol value is not a byte"))?);
+        let b = (0.0..=255.0)
+            .contains(a)
+            .then_some(*a)
+            .filter(|a| a.fract() == 0.0);
+        bytes.push(
+            b.map(|a| a as u8)
+                .ok_or(Fault::BadCall("a symbol value is not a byte"))?,
+        );
     }
-    let symbol = core::str::from_utf8(&bytes).map_err(|_| Fault::BadCall("the symbol is not text"))?;
+    let symbol =
+        core::str::from_utf8(&bytes).map_err(|_| Fault::BadCall("the symbol is not text"))?;
     let found = catalog::find(symbol).map_err(|e| Fault::Core(fault_of(&e, &["symbol"])))?;
-    let index = catalog::catalog().iter().position(|n| core::ptr::eq(n, found));
+    let index = catalog().iter().position(|n| core::ptr::eq(n, found));
     let index = index.ok_or(Fault::BadCall("the entry is not in the catalog"))?;
     out.push(f64::from(u32::try_from(index).unwrap_or(u32::MAX)));
     Ok(())
@@ -84,11 +134,17 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
     if args.len() > MAX_VALUES {
         return Err(Fault::BadCall("the argument list is too long"));
     }
-    let name = usize::try_from(function).ok().and_then(|i| FUNCTION_NAMES.get(i));
-    let name = name.ok_or(Fault::BadCall("the function number is unknown"))?.to_bytes();
+    let name = usize::try_from(function)
+        .ok()
+        .and_then(|i| FUNCTION_NAMES.get(i));
+    let name = name
+        .ok_or(Fault::BadCall("the function number is unknown"))?
+        .to_bytes();
     match name {
         b"catalog" if args.is_empty() => {
-            out.push(f64::from(u32::try_from(catalog::catalog().len()).unwrap_or(u32::MAX)));
+            out.push(f64::from(
+                u32::try_from(catalog().len()).unwrap_or(u32::MAX),
+            ));
             Ok(())
         }
         b"catalog" => Err(Fault::BadCall("the argument count is wrong")),
@@ -160,7 +216,11 @@ fn address<T>(p: *const T) -> u32 {
 fn run<T: Float>(function: u32) -> i32 {
     STATE.with(|cell| {
         let mut state = cell.borrow_mut();
-        let State { args, result, detail } = &mut *state;
+        let State {
+            args,
+            result,
+            detail,
+        } = &mut *state;
         result.clear();
         *detail = ZERO_DETAIL;
         match call::<T>(function, args, result) {
@@ -238,7 +298,9 @@ pub extern "C" fn rm_dimensional_wasm_function_count() -> u32 {
 /// The address of the 0-ended name of a function, or 0 for an unknown number.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_dimensional_wasm_function_name(function: u32) -> u32 {
-    let name = usize::try_from(function).ok().and_then(|i| FUNCTION_NAMES.get(i));
+    let name = usize::try_from(function)
+        .ok()
+        .and_then(|i| FUNCTION_NAMES.get(i));
     name.map_or(0, |n| address(n.as_ptr()))
 }
 
@@ -274,7 +336,9 @@ mod tests {
 
     /// The function number of `name`.
     fn number(name: &str) -> u32 {
-        let at = FUNCTION_NAMES.iter().position(|n| n.to_bytes() == name.as_bytes());
+        let at = FUNCTION_NAMES
+            .iter()
+            .position(|n| n.to_bytes() == name.as_bytes());
         at.and_then(|i| u32::try_from(i).ok()).unwrap_or(u32::MAX)
     }
 
@@ -325,8 +389,11 @@ mod tests {
     fn catalog_and_find_give_the_core_answers() {
         let mut out = Vec::new();
         assert!(call::<f64>(number("catalog"), &[], &mut out).is_ok());
-        assert_eq!(out, [f64::from(u32::try_from(catalog::catalog().len()).unwrap_or(0))]);
-        let first = catalog::catalog().first().map_or("", |n| n.symbol);
+        assert_eq!(
+            out,
+            [f64::from(u32::try_from(catalog().len()).unwrap_or(0))]
+        );
+        let first = catalog().first().map_or("", |n| n.symbol);
         let args: Vec<f64> = first.bytes().map(f64::from).collect();
         let mut out = Vec::new();
         assert!(call::<f64>(number("find"), &args, &mut out).is_ok());
@@ -343,23 +410,48 @@ mod tests {
 
     /// The text of a detail field.
     fn text(field: &[c_char]) -> String {
-        field.iter().take_while(|c| **c != 0).map(|c| char::from(c.to_ne_bytes()[0])).collect()
+        field
+            .iter()
+            .take_while(|c| **c != 0)
+            .map(|c| char::from(c.to_ne_bytes()[0]))
+            .collect()
     }
 
     #[test]
     fn a_core_error_gives_its_c_code_and_field() {
         let cases: [(&str, &[f64], &[&str], Error); 3] = [
-            ("grashof", &[1.0, 1.0, 1.0, 1.0, 0.0], &["g", "beta", "dt", "l", "nu"],
-                convection::grashof(1.0, 1.0, 1.0, 1.0, 0.0).err().unwrap_or(Error::NoValue { reason: "" })),
-            ("reynolds", &[1.0, 1.0, 1.0, 0.0], &["rho", "v", "l", "mu"],
-                flow::reynolds(1.0, 1.0, 1.0, 0.0).err().unwrap_or(Error::NoValue { reason: "" })),
-            ("weber", &[1.0, 1.0, 1.0, 0.0], &["rho", "v", "l", "sigma"],
-                forces::weber(1.0, 1.0, 1.0, 0.0).err().unwrap_or(Error::NoValue { reason: "" })),
+            (
+                "grashof",
+                &[1.0, 1.0, 1.0, 1.0, 0.0],
+                &["g", "beta", "dt", "l", "nu"],
+                convection::grashof(1.0, 1.0, 1.0, 1.0, 0.0)
+                    .err()
+                    .unwrap_or(Error::NoValue { reason: "" }),
+            ),
+            (
+                "reynolds",
+                &[1.0, 1.0, 1.0, 0.0],
+                &["rho", "v", "l", "mu"],
+                flow::reynolds(1.0, 1.0, 1.0, 0.0)
+                    .err()
+                    .unwrap_or(Error::NoValue { reason: "" }),
+            ),
+            (
+                "weber",
+                &[1.0, 1.0, 1.0, 0.0],
+                &["rho", "v", "l", "sigma"],
+                forces::weber(1.0, 1.0, 1.0, 0.0)
+                    .err()
+                    .unwrap_or(Error::NoValue { reason: "" }),
+            ),
         ];
         for (name, args, names, e) in cases {
             let d = core_detail(name, args);
             assert_eq!(d.map(|d| d.code), Some(error_code(&e, names)), "{name}");
-            assert!(d.is_some_and(|d| d.code != 0 && !text(&d.field).is_empty()), "{name}");
+            assert!(
+                d.is_some_and(|d| d.code != 0 && !text(&d.field).is_empty()),
+                "{name}"
+            );
         }
         let unknown = [f64::from(b'?'), f64::from(b'?'), f64::from(b'?')];
         let d = core_detail("find", &unknown);
@@ -368,15 +460,29 @@ mod tests {
 
     #[test]
     fn a_wrong_call_gives_100_and_an_empty_result() {
-        for (function, count) in [(number("mach"), 3), (number("mach"), 0), (9999, 2), (number("prandtl"), 3)] {
+        for (function, count) in [
+            (number("mach"), 3),
+            (number("mach"), 0),
+            (9999, 2),
+            (number("prandtl"), 3),
+        ] {
             rm_dimensional_wasm_args(count);
-            assert_eq!(rm_dimensional_wasm_call(function), RM_DIMENSIONAL_WASM_BAD_CALL);
-            assert_eq!(rm_dimensional_wasm_call_f32(function), RM_DIMENSIONAL_WASM_BAD_CALL);
+            assert_eq!(
+                rm_dimensional_wasm_call(function),
+                RM_DIMENSIONAL_WASM_BAD_CALL
+            );
+            assert_eq!(
+                rm_dimensional_wasm_call_f32(function),
+                RM_DIMENSIONAL_WASM_BAD_CALL
+            );
             assert_eq!(rm_dimensional_wasm_result_len(), 0);
         }
         let mut out = Vec::new();
         let long = vec![0.0; MAX_VALUES + 1];
-        assert!(matches!(call::<f64>(number("mach"), &long, &mut out), Err(Fault::BadCall(_))));
+        assert!(matches!(
+            call::<f64>(number("mach"), &long, &mut out),
+            Err(Fault::BadCall(_))
+        ));
         assert!(out.is_empty());
     }
 

@@ -21,3 +21,11 @@ version = "0.1.0"
 dependencies = [
  "ricemath-dimensional",
 ]
+
+[[package]]
+name = "ricemath-dimensional-wasm"
+version = "0.1.0"
+dependencies = [
+ "ricemath-dimensional",
+ "ricemath-dimensional-capi",
+]
