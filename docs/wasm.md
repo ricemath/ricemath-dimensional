@@ -83,12 +83,29 @@ makes the calls marked here; the others give status 100 until part 2.
 | 7 | `weber` | rho, v, l, sigma | 1 value | 1 |
 | 8 | `capillary` | mu, v, sigma | 1 value | 1 |
 | 9 | `bond` | drho, g, l, sigma | 1 value | 1 |
-| 10 to 19 | `prandtl`, `nusselt`, `biot`, `peclet`, `stanton`, `fourier`, `schmidt`, `sherwood`, `lewis`, `mass_peclet` | as the C library | 1 value | 2 |
+| 10 | `prandtl` | cp, mu, k | 1 value | 2 |
+| 11 | `nusselt` | h, l, k | 1 value | 2 |
+| 12 | `biot` | h, l, k | 1 value | 2 |
+| 13 | `peclet` | v, l, alpha | 1 value | 2 |
+| 14 | `stanton` | h, rho, v, cp | 1 value | 2 |
+| 15 | `fourier` | alpha, t, l | 1 value | 2 |
+| 16 | `schmidt` | nu, d | 1 value | 2 |
+| 17 | `sherwood` | hm, l, d | 1 value | 2 |
+| 18 | `lewis` | alpha, d | 1 value | 2 |
+| 19 | `mass_peclet` | v, l, d | 1 value | 2 |
 | 20 | `grashof` | g, beta, dt, l, nu | 1 value | 1 |
 | 21 | `rayleigh` | g, beta, dt, l, nu, alpha | 1 value | 1 |
 | 22 | `richardson` | g, beta, dt, l, v | 1 value | 1 |
 | 23 | `eckert` | v, cp, dt | 1 value | 1 |
-| 24 to 40 | `echelon_form` to `parse_dimension` (matrix, exact and notation functions) | as the C library | as the C library | 2 |
+| 24 | `echelon_form` | not yet made | not yet made | 2 |
+| 25 | `rank` | n dimensions, 7 exponents each | 1 value | 2 |
+| 26 | `product_dimension` | n, 7 n exponents, n integers | 7 exponents | 2 |
+| 27 | `nullspace_basis` | n dimensions, 7 exponents each | rows of n integers | 2 |
+| 28 | `default_repeating` | n dimensions, 7 exponents each | the indices | 2 |
+| 29 | `pi_groups` | n, 7 n exponents, the repeating indices | for each group n pairs (numerator, denominator) | 2 |
+| 30 to 38 | `dimension_product` to `rational_checked_neg` | not yet made | not yet made | 2 |
+| 39 | `format_dimension` | 7 exponents, the buffer size | the bytes of the text | 2 |
+| 40 | `parse_dimension` | the bytes of the text | 7 exponents | 2 |
 | 41 | `find` | the symbol, one byte in each value | 1 value: the index in the catalog | 1 |
 | 42 | `catalog` | none | 1 value: the count of entries | 1 |
 | 43 | `archimedes` | rho, drho, g, l, mu | 1 value | 1 |

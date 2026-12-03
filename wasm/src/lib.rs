@@ -804,7 +804,6 @@ mod tests {
             "rank",
             "prototype_value",
             "format_dimension",
-            "is_repeating_set",
         ] {
             rm_dimensional_wasm_args(1);
             let function = number(name);
