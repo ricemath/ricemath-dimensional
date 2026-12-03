@@ -889,45 +889,28 @@ unsafe fn read_group(group: *const Rv, len: usize) -> Result<[Rational; 17], Fai
     Ok(result)
 }
 
-unsafe fn pi_value<T: Float>(g: *const Rv, len: usize, v: *const T, n: usize, o: *mut T) -> R {
-    // SAFETY: the caller provides readable group fractions.
-    let group = unsafe { read_group(g, len)? };
-    // SAFETY: the caller provides `n` readable values.
-    let values = unsafe { core::slice::from_raw_parts(v, n) };
-    let value =
-        pi::pi_value(group.get(..len.min(17)).unwrap_or_default(), values).map_err(Fail::Core)?;
-    // SAFETY: the output pointer is valid.
-    unsafe { put(o, value) };
-    Ok(())
+// Both evaluators convert the same rational group and length-tagged float vectors.
+macro_rules! group_value {
+    ($name:ident, ($($vector:ident: $len:ident),+), ($($extra:ident),*)) => {
+        unsafe fn $name<T: Float>(
+            g: *const Rv, n: usize, $($vector: *const T, $len: usize,)*
+            $($extra: usize,)* out: *mut T,
+        ) -> R {
+            // SAFETY: the caller provides readable group fractions.
+            let group = unsafe { read_group(g, n)? };
+            // SAFETY: the caller provides each vector's declared number of entries.
+            $(let $vector = unsafe { core::slice::from_raw_parts($vector, $len) };)*
+            let value = pi::$name(
+                group.get(..n.min(17)).unwrap_or_default(), $($vector,)* $($extra,)*
+            ).map_err(Fail::Core)?;
+            // SAFETY: the export checked the output pointer; the caller provides storage.
+            unsafe { put(out, value) };
+            Ok(())
+        }
+    };
 }
-
-unsafe fn prototype_value<T: Float>(
-    group: *const Rv,
-    len: usize,
-    model: *const T,
-    model_len: usize,
-    prototype: *const T,
-    prototype_len: usize,
-    unknown: usize,
-    out: *mut T,
-) -> R {
-    // SAFETY: the caller provides readable group fractions.
-    let group = unsafe { read_group(group, len)? };
-    // SAFETY: the caller provides `model_len` readable values.
-    let model = unsafe { core::slice::from_raw_parts(model, model_len) };
-    // SAFETY: the caller provides `prototype_len` readable values.
-    let prototype = unsafe { core::slice::from_raw_parts(prototype, prototype_len) };
-    let value = pi::prototype_value(
-        group.get(..len.min(17)).unwrap_or_default(),
-        model,
-        prototype,
-        unknown,
-    )
-    .map_err(Fail::Core)?;
-    // SAFETY: the output pointer is valid.
-    unsafe { put(out, value) };
-    Ok(())
-}
+group_value!(pi_value, (values: count), ());
+group_value!(prototype_value, (model: model_len, prototype: prototype_len), (unknown));
 
 export_one!("Repeating indices in preference order.", rm_dimensional_repeating_by_preference, f64, repeating_by_preference, (vars: in_dimension, vars_len: size, order: in_size, order_len: size, out: out_size, out_len: size, out_count: out_size));
 export_one!("Whether repeating variables form a spanning independent set; out is 0 or 1.", rm_dimensional_is_repeating_set, f64, is_repeating_set, (vars: in_dimension, vars_len: size, repeating: in_size, repeating_len: size, out: out_size));

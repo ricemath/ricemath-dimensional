@@ -17,7 +17,10 @@ schmidt sherwood lewis mass_peclet damkohler thiele_modulus mass_stanton mass_bi
 SCALARS = NAMES.split()
 
 
-test_scalar_bits = pytest.mark.parametrize("name", SCALARS)(replay_bits)
+@pytest.mark.parametrize("name", SCALARS)
+def test_scalar_bits(name: str) -> None:
+    """Given Rust replay hex, scalars preserve both precisions for multiple inputs."""
+    replay_bits(name)
 
 
 @pytest.mark.parametrize("name", ["pi_value", "prototype_value"])
@@ -33,11 +36,9 @@ def test_pi_bits(name: str) -> None:
         n = int(args[0])
         group = [Fraction(int(args[1 + 2 * i]), int(args[2 + 2 * i])) for i in range(n)]
         rest = args[1 + 2 * n :]
-        inputs = (
-            [group, rest]
-            if name == "pi_value"
-            else [group, rest[:n], rest[n : 2 * n], int(rest[-1])]
-        )
+        inputs = [group, rest]
+        if name == "prototype_value":
+            inputs = [group, rest[:n], rest[n : 2 * n], int(rest[-1])]
         value = getattr(dim, name + ("_f32" if precision == "f32" else ""))(*inputs)
         want = struct.unpack(">d", bytes.fromhex(expected))[0]
         # Hex values come from a Rust run; pack f32 to compare bits at that precision.
