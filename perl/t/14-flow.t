@@ -9,8 +9,9 @@ use POSIX   qw(isfinite);
 use lib "$Bin/../lib", "$Bin/lib";
 use Fixture qw(float_failure);
 use Math::RiceMath::Dimensional;
-use Math::RiceMath::Dimensional::Flow;
-use Math::RiceMath::Dimensional::Forces;
+use Math::RiceMath::Dimensional::Flow qw(reynolds reynolds_kinematic mach froude euler);
+use Math::RiceMath::Dimensional::Forces
+    qw(strouhal knudsen weber capillary bond archimedes galilei morton ohnesorge dean rossby ekman cauchy stokes_number hartmann);
 my $E = 'Math::RiceMath::Dimensional::Error';
 my %fn;
 $fn{$_} = Math::RiceMath::Dimensional::Flow->can($_)
