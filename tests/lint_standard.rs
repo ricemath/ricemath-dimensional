@@ -124,3 +124,89 @@ fn given_repository_when_checked_then_configs_baselines_and_mutations_pass() {
     }
     assert!(gate.contains("python3 -I tools/lint/check_lints.py --self-test"));
 }
+
+#[test]
+fn given_fixture_random_scope_when_sampled_then_sequences_and_caller_state_are_preserved() {
+    let output = python(
+        r"
+import ast, contextlib, random
+from pathlib import Path
+source = ast.parse(Path('tools/oracle/gen_fixtures.py').read_text())
+node = next(node for node in source.body
+            if isinstance(node, ast.FunctionDef) and node.name == 'fixture_random')
+namespace = {'random': random, 'contextmanager': contextlib.contextmanager}
+exec(compile(ast.fix_missing_locations(ast.Module(body=[ast.ImportFrom(module='__future__',
+    names=[ast.alias(name='annotations')], level=0), node], type_ignores=[])),
+    '<fixture-random-test>', 'exec'), namespace)
+scope = namespace['fixture_random']
+original = random.getstate()
+for seed in (20261201, 7):
+    reference = random.Random(seed)
+    with scope(seed) as rng:
+        for _ in range(100):
+            assert rng.randint(-1000, 1000) == reference.randint(-1000, 1000)
+            assert rng.choice([-16, 16, -15, 13, 0]) == reference.choice([-16, 16, -15, 13, 0])
+            actual, expected = list(range(16)), list(range(16))
+            rng.shuffle(actual)
+            reference.shuffle(expected)
+            assert actual == expected
+        outer = random.getstate()
+        with scope(7):
+            random.random()
+        assert random.getstate() == outer
+    assert random.getstate() == original
+try:
+    with scope(7):
+        random.random()
+        raise ValueError('probe')
+except ValueError:
+    pass
+assert random.getstate() == original
+",
+        "",
+    );
+    assert!(output.status.success(), "{output:?}");
+}
+
+#[test]
+fn given_ruff_process_when_completed_then_diagnostics_and_failures_are_preserved() {
+    let output = python(
+        r"
+import asyncio, json, runpy
+from pathlib import Path
+from unittest.mock import patch
+run = runpy.run_path('tools/lint/check_lints.py')['run_ruff']
+root = Path.cwd()
+paths = ['tools/probe.py', '-option.py', 'space name.py']
+class Process:
+    returncode = 0
+    stdout = b'[]'
+    stderr = b''
+    async def communicate(self):
+        return self.stdout, self.stderr
+process = Process()
+async def spawn(*args, **kwargs):
+    assert args == ('/resolved/ruff', 'check', '--config', 'tools/lint/ruff.toml',
+                    '--output-format', 'json', '--', *paths)
+    assert kwargs == {'cwd': root, 'stdout': asyncio.subprocess.PIPE,
+                      'stderr': asyncio.subprocess.PIPE}
+    return process
+with patch('asyncio.create_subprocess_exec', spawn):
+    assert asyncio.run(run(root, '/resolved/ruff', paths)) == set()
+    process.returncode = 1
+    process.stdout = json.dumps([{'filename': str(root / paths[0]), 'code': 'F401'},
+                                {'filename': str(root / paths[0]), 'code': 'F401'}]).encode()
+    assert asyncio.run(run(root, '/resolved/ruff', paths)) == {(paths[0], 'F401')}
+    process.returncode = 2
+    process.stderr = b'configuration error\n'
+    try:
+        asyncio.run(run(root, '/resolved/ruff', paths))
+    except ValueError as error:
+        assert str(error) == 'ruff failed: configuration error'
+    else:
+        raise AssertionError('Ruff failure was accepted')
+",
+        "",
+    );
+    assert!(output.status.success(), "{output:?}");
+}
