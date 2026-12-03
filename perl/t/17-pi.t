@@ -59,7 +59,7 @@ sub float_value {
 }
 subtest 'Given fixture rows, when all six functions run, then Rust values and errors match' => sub {
     my %counts;
-    for my $file (glob "$Bin/../../tests/fixtures/*.tsv", glob "$Bin/../../tests/data/*.tsv") {
+    for my $file (glob("$Bin/../../tests/fixtures/*.tsv"), glob("$Bin/../../tests/data/*.tsv")) {
         my $f32 = $file =~ m{_f32\.tsv\z}x;
         for my $row (grep { $wanted{$_->{function}} } @{read_fixture($file)}) {
             $counts{$row->{function}}++;
