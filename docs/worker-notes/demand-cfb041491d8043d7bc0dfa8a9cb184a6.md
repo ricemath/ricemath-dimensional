@@ -6,3 +6,4 @@ I will run focused Python checks and the declared project gate.
 Typing fixes pass Pyright; focused Python tests run before reducing repeated marshalling.
 Shared ABI descriptor registration and argument preparation preserve all 79 passing tests; reducing total changed lines next.
 Ruff and Pyright pass after consolidating all exact argument conversion; correcting pytest marker reuse before gate.
+All 79 Python tests, Ruff, and Pyright pass; full gate running. C evaluators now share one macro.
