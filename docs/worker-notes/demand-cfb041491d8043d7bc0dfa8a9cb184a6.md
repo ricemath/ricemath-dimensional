@@ -7,3 +7,4 @@ Typing fixes pass Pyright; focused Python tests run before reducing repeated mar
 Shared ABI descriptor registration and argument preparation preserve all 79 passing tests; reducing total changed lines next.
 Ruff and Pyright pass after consolidating all exact argument conversion; correcting pytest marker reuse before gate.
 All 79 Python tests, Ruff, and Pyright pass; full gate running. C evaluators now share one macro.
+Gate passed Rust, C, and WebAssembly checks; Go staticcheck hit read-only default cache. Rerunning with checkout-local caches.
