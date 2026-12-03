@@ -848,12 +848,21 @@ static VERSION_C: [u8; ricemath_dimensional::VERSION.len() + 1] = const {
     out
 };
 
-
-unsafe fn repeating_by_preference(v: Vars, n: usize, order: *const usize, len: usize, out: *mut usize, cap: usize, count: *mut usize) -> R {
+unsafe fn repeating_by_preference(
+    v: Vars,
+    n: usize,
+    order: *const usize,
+    len: usize,
+    out: *mut usize,
+    cap: usize,
+    count: *mut usize,
+) -> R {
     // SAFETY: the export checked nulls; the caller provides `len` readable indices.
     let order = unsafe { core::slice::from_raw_parts(order, len) };
     let mut indices = [0; RM_DIMENSIONAL_BASE_COUNT];
-    let target = indices.get_mut(..cap.min(RM_DIMENSIONAL_BASE_COUNT)).unwrap_or_default();
+    let target = indices
+        .get_mut(..cap.min(RM_DIMENSIONAL_BASE_COUNT))
+        .unwrap_or_default();
     // SAFETY: the caller provides readable variables.
     let used = unsafe { with_vars(v, n, |v| pi::repeating_by_preference(v, order, target))? };
     // SAFETY: the core checked capacity; output pointers are valid.
@@ -861,7 +870,13 @@ unsafe fn repeating_by_preference(v: Vars, n: usize, order: *const usize, len: u
     Ok(())
 }
 
-unsafe fn is_repeating_set(v: Vars, n: usize, repeating: *const usize, len: usize, out: *mut usize) -> R {
+unsafe fn is_repeating_set(
+    v: Vars,
+    n: usize,
+    repeating: *const usize,
+    len: usize,
+    out: *mut usize,
+) -> R {
     // SAFETY: the caller provides `len` readable indices.
     let repeating = unsafe { core::slice::from_raw_parts(repeating, len) };
     // SAFETY: the caller provides readable variables.
@@ -880,25 +895,47 @@ unsafe fn read_group(group: *const Rv, len: usize) -> Result<[Rational; 17], Fai
     Ok(result)
 }
 
-unsafe fn pi_value<T: Float>(group: *const Rv, len: usize, values: *const T, count: usize, out: *mut T) -> R {
+unsafe fn pi_value<T: Float>(
+    group: *const Rv,
+    len: usize,
+    values: *const T,
+    count: usize,
+    out: *mut T,
+) -> R {
     // SAFETY: the caller provides readable group fractions.
     let group = unsafe { read_group(group, len)? };
     // SAFETY: the caller provides `count` readable values.
     let values = unsafe { core::slice::from_raw_parts(values, count) };
-    let value = pi::pi_value(group.get(..len.min(17)).unwrap_or_default(), values).map_err(Fail::Core)?;
+    let value =
+        pi::pi_value(group.get(..len.min(17)).unwrap_or_default(), values).map_err(Fail::Core)?;
     // SAFETY: the output pointer is valid.
     unsafe { put(out, value) };
     Ok(())
 }
 
-unsafe fn prototype_value<T: Float>(group: *const Rv, len: usize, model: *const T, model_len: usize, prototype: *const T, prototype_len: usize, unknown: usize, out: *mut T) -> R {
+unsafe fn prototype_value<T: Float>(
+    group: *const Rv,
+    len: usize,
+    model: *const T,
+    model_len: usize,
+    prototype: *const T,
+    prototype_len: usize,
+    unknown: usize,
+    out: *mut T,
+) -> R {
     // SAFETY: the caller provides readable group fractions.
     let group = unsafe { read_group(group, len)? };
     // SAFETY: the caller provides `model_len` readable values.
     let model = unsafe { core::slice::from_raw_parts(model, model_len) };
     // SAFETY: the caller provides `prototype_len` readable values.
     let prototype = unsafe { core::slice::from_raw_parts(prototype, prototype_len) };
-    let value = pi::prototype_value(group.get(..len.min(17)).unwrap_or_default(), model, prototype, unknown).map_err(Fail::Core)?;
+    let value = pi::prototype_value(
+        group.get(..len.min(17)).unwrap_or_default(),
+        model,
+        prototype,
+        unknown,
+    )
+    .map_err(Fail::Core)?;
     // SAFETY: the output pointer is valid.
     unsafe { put(out, value) };
     Ok(())
