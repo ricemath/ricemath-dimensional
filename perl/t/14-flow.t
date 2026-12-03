@@ -97,25 +97,18 @@ subtest 'Given fixture rows, when replayed, then values and errors match Rust' =
     is( \@exact, [], 'no exact rows for these floating functions' );
 };
 subtest 'Given Rust edge inputs, when called, then each function matches' => sub {
-    my @zero = (
-        [ reynolds      => [ 1, 0, 1, 1 ] ],
-        [ mach          => [ 0, 340 ] ],
-        [ euler         => [ 0, 1, 2 ] ],
-        [ strouhal      => [ 0, 1, 2 ] ],
-        [ weber         => [ 1, 0, 2, 3 ] ],
-        [ capillary     => [ 1, 0, 2 ] ],
-        [ bond          => [ 0, 1, 2, 3 ] ],
-        [ archimedes    => [ 1, 0, 1, 1, 1 ] ],
-        [ morton        => [ 1, 0, 1, 1, 1 ] ],
-        [ ohnesorge     => [ 0, 1, 1, 1 ] ],
-        [ dean          => [ 1, 0, 1, 1, 1 ] ],
-        [ rossby        => [ 0, 1, 1 ] ],
-        [ ekman         => [ 0, 1, 1 ] ],
-        [ cauchy        => [ 1, 0, 1 ] ],
-        [ stokes_number => [ 0, 1, 1 ] ],
-        [ hartmann      => [ 0, 1, 1, 1 ] ]
-    );
-    for my $case (@zero) { is( $fn{ $case->[0] }->( @{ $case->[1] } ), 0, "$case->[0] zero" ); }
+    for my $case (
+        qw(
+        reynolds:1,0,1,1 mach:0,340 euler:0,1,2 strouhal:0,1,2 weber:1,0,2,3
+        capillary:1,0,2 bond:0,1,2,3 archimedes:1,0,1,1,1 morton:1,0,1,1,1
+        ohnesorge:0,1,1,1 dean:1,0,1,1,1 rossby:0,1,1 ekman:0,1,1 cauchy:1,0,1
+        stokes_number:0,1,1 hartmann:0,1,1,1
+        )
+        )
+    {
+        my ( $name, $args ) = split /:/x, $case;
+        is( $fn{$name}->( split /,/x, $args ), 0, "$name zero" );
+    }
     is( $fn{galilei}->( 1, 4, 1 ), 64, 'galilei length cubed' );
     for my $case (
         [ reynolds_kinematic => [ 1, 1, 'Inf' ], 'nu' ],

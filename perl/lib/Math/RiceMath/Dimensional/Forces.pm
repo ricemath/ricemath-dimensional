@@ -3,13 +3,9 @@ use 5.020;
 use strict;
 use warnings;
 use Exporter qw(import);
-use Math::RiceMath::Dimensional::Error;
 use Math::RiceMath::Dimensional::Flow;
 
-sub _evaluate {
-    my @value = @_;
-    return Math::RiceMath::Dimensional::Flow::evaluate(@value);
-}
+sub _evaluate { my @v = @_; return Math::RiceMath::Dimensional::Flow::evaluate(@v); }
 
 our $VERSION = '0.1.0';
 our @EXPORT_OK
@@ -80,10 +76,9 @@ Math::RiceMath::Dimensional::Forces - Dimensionless forces numbers
 
 =head1 DESCRIPTION
 
-Uses coherent units and Rust factor order. P means finite and positive; N means
-finite and nonnegative; F means finite with either sign. Checks all arguments
-in signature order before computing. Throws C<Error::InvalidInput> for the first
-invalid argument and C<Error::NoValue> if the result is not finite.
+Coherent units; Rust factor order. P: finite positive; N: finite nonnegative; F: finite.
+Throws C<Error::InvalidInput> for the first invalid argument in signature order,
+or C<Error::NoValue> for a nonfinite result.
 
 =over 4
 
