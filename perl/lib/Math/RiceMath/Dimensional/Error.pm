@@ -3,7 +3,7 @@ package Math::RiceMath::Dimensional::Error;
 use 5.020;
 use strict;
 use warnings;
-use overload q{""} => \&_text, fallback => 1;
+use overload q{""} => sub { $_[0]{message} }, fallback => 1;
 
 our $VERSION = '0.1.0';
 
@@ -19,7 +19,6 @@ sub throw {
 
 sub kind    { return $_[0]{kind} }
 sub message { return $_[0]{message} }
-sub _text   { return $_[0]{message} }
 
 package Math::RiceMath::Dimensional::Error::InvalidInput;
 
@@ -63,15 +62,10 @@ __END__
 
 Math::RiceMath::Dimensional::Error - Error classes of the dimensional analysis port
 
-=head1 SYNOPSIS
-
-    Math::RiceMath::Dimensional::Error::NoValue->throw( reason => 'overflow' );
-
 =head1 DESCRIPTION
 
-The base class has the fields C<kind> and C<message>, and the method C<throw>.
-An object stringifies to the text of the Rust C<Display> of C<Error>. The class
-C<InvalidInput> has the fields C<name> and C<reason>; the class C<NoValue> has
-the field C<reason>.
+The base class has C<kind>, C<message> and C<throw>. An object stringifies to
+the Rust C<Display> text. C<InvalidInput> adds C<name> and C<reason>; C<NoValue>
+adds C<reason>.
 
 =cut

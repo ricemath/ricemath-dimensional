@@ -8,50 +8,31 @@ use Math::RiceMath::Dimensional::Error;
 
 our $VERSION = '0.1.0';
 
-my $I64_MIN  = Math::BigInt->new('-9223372036854775808');
-my $I64_MAX  = Math::BigInt->new('9223372036854775807');
-my $I128_MIN = Math::BigInt->new(-2)->bpow(127);
-my $I128_MAX = Math::BigInt->new(2)->bpow(127)->bsub(1);
+my $E = 'Math::RiceMath::Dimensional::Error';
+my @I64  = map { Math::BigInt->new($_) } '-9223372036854775808', '9223372036854775807';
+my @I128 = ( Math::BigInt->new(-2)->bpow(127), Math::BigInt->new(2)->bpow(127)->bsub(1) );
 
-sub _too_large {
-    return Math::RiceMath::Dimensional::Error::NoValue->throw(
-        reason => 'an exact result does not fit in its integer type' );
-}
+sub _fits { return $_[0]->bcmp( $_[1][0] ) >= 0 && $_[0]->bcmp( $_[1][1] ) <= 0 }
 
-sub _fits {
-    my ( $v, $min, $max ) = @_;
-    return $v->bcmp($min) >= 0 && $v->bcmp($max) <= 0;
-}
+sub _too_large { return $E . '::NoValue'->throw( reason => 'an exact result does not fit in its integer type' ) }
 
-sub _wide {
-    my ($v) = @_;
-    my $out = Math::BigInt->new("$v");
-    return _fits( $out, $I128_MIN, $I128_MAX ) ? $out : _too_large();
-}
+sub _wide { return _fits( $_[0], \@I128 ) ? $_[0] : _too_large() }
 
 sub _reduce {
     my ( $class, $num, $den ) = @_;
     if ( $den->is_zero ) {
-        Math::RiceMath::Dimensional::Error::InvalidInput->throw(
-            name   => 'divisor',
-            reason => 'must not be 0'
-        );
+        $E . '::InvalidInput'->throw( name => 'divisor', reason => 'must not be 0' );
     }
     my $g = Math::BigInt::bgcd( $num->copy->babs, $den->copy->babs );
     my ( $n, $d ) = ( $num->copy->bdiv($g), $den->copy->bdiv($g) );
-    if ( $d->is_neg ) {
-        ( $n, $d ) = ( $n->bneg, $d->bneg );
-    }
-    for my $v ( $n, $d ) {
-        _too_large() if !_fits( $v, $I64_MIN, $I64_MAX );
-    }
+    ( $n, $d ) = ( $n->bneg, $d->bneg ) if $d->is_neg;
+    _too_large() if grep { !_fits( $_, \@I64 ) } $n, $d;
     return bless { num => 0 + "$n", den => 0 + "$d" }, $class;
 }
 
-sub new {
-    my ( $class, $num, $den ) = @_;
-    return $class->_reduce( Math::BigInt->new("$num"), Math::BigInt->new("$den") );
-}
+sub _big { return map { Math::BigInt->new("$_") } @_ }
+
+sub new { return $_[0]->_reduce( _big( $_[1], $_[2] ) ) }
 
 sub from_int { return bless { num => 0 + $_[1], den => 1 }, $_[0] }
 sub zero     { return $_[0]->from_int(0) }
@@ -61,61 +42,31 @@ sub denom    { return $_[0]{den} }
 sub is_zero    { return $_[0]{num} == 0 }
 sub is_integer { return $_[0]{den} == 1 }
 
-sub _parts {
-    my ( $self, $other ) = @_;
-    return map { Math::BigInt->new("$_") } @{$self}{qw(num den)}, @{$other}{qw(num den)};
-}
+# The four operands a/b and c/d, as big integers.
+sub _parts { return _big( @{ $_[0] }{qw(num den)}, @{ $_[1] }{qw(num den)} ) }
 
-sub checked_add {
-    my ( $self, $other ) = @_;
-    my ( $a, $b, $c, $d ) = $self->_parts($other);
-    return ref($self)->_reduce( $a * $d + $c * $b, $b * $d );
-}
-
-sub checked_sub {
-    my ( $self, $other ) = @_;
-    my ( $a, $b, $c, $d ) = $self->_parts($other);
-    return ref($self)->_reduce( $a * $d - $c * $b, $b * $d );
-}
-
-sub checked_mul {
-    my ( $self, $other ) = @_;
-    my ( $a, $b, $c, $d ) = $self->_parts($other);
-    return ref($self)->_reduce( $a * $c, $b * $d );
-}
-
-sub checked_div {
-    my ( $self, $other ) = @_;
-    my ( $a, $b, $c, $d ) = $self->_parts($other);
-    return ref($self)->_reduce( $a * $d, $b * $c );
-}
+sub checked_add { my ( $a, $b, $c, $d ) = _parts(@_); return ref( $_[0] )->_reduce( $a * $d + $c * $b, $b * $d ) }
+sub checked_sub { my ( $a, $b, $c, $d ) = _parts(@_); return ref( $_[0] )->_reduce( $a * $d - $c * $b, $b * $d ) }
+sub checked_mul { my ( $a, $b, $c, $d ) = _parts(@_); return ref( $_[0] )->_reduce( $a * $c, $b * $d ) }
+sub checked_div { my ( $a, $b, $c, $d ) = _parts(@_); return ref( $_[0] )->_reduce( $a * $d, $b * $c ) }
 
 sub checked_neg {
-    my ($self) = @_;
-    return ref($self)->_reduce( Math::BigInt->new("$self->{num}")->bneg,
-        Math::BigInt->new("$self->{den}") );
+    my ( $n, $d ) = _big( @{ $_[0] }{qw(num den)} );
+    return ref( $_[0] )->_reduce( $n->bneg, $d );
 }
 
 sub sub_mul {
     my ( $self, $f, $p ) = @_;
-    my ( $a, $b, $c, $d ) = $self->_parts($f);
-    my ( $e, $g ) = map { Math::BigInt->new("$_") } @{$p}{qw(num den)};
-    my $den   = _wide( $d * $g );
-    my $left  = _wide( $a * $den );
-    my $right = _wide( _wide( $c * $e ) * $b );
-    my $num   = _wide( $left - $right );
+    my ( $a, $b, $c, $d ) = _parts( $self, $f );
+    my ( $e, $g ) = _big( @{$p}{qw(num den)} );
+    my $den = _wide( $d * $g );
+    my $num = _wide( _wide( $a * $den ) - _wide( _wide( $c * $e ) * $b ) );
     return ref($self)->_reduce( $num, _wide( $b * $den ) );
 }
 
-sub equals {
-    my ( $self, $other ) = @_;
-    return $self->{num} == $other->{num} && $self->{den} == $other->{den};
-}
+sub equals { return $_[0]{num} == $_[1]{num} && $_[0]{den} == $_[1]{den} }
 
-sub to_string {
-    my ($self) = @_;
-    return $self->{den} == 1 ? "$self->{num}" : "$self->{num}/$self->{den}";
-}
+sub to_string { return $_[0]{den} == 1 ? "$_[0]{num}" : "$_[0]{num}/$_[0]{den}" }
 
 1;
 
@@ -125,15 +76,10 @@ __END__
 
 Math::RiceMath::Dimensional::Rational - Exact rationals with 64-bit parts
 
-=head1 SYNOPSIS
-
-    my $r = Math::RiceMath::Dimensional::Rational->new( 6, -4 );    # -3/2
-
 =head1 DESCRIPTION
 
-A rational is always reduced, and its denominator is greater than 0. Each
-operation computes with C<Math::BigInt>, reduces, and throws a C<NoValue> error
-when the result does not fit in a signed 64-bit integer. A division by 0 throws
-an C<InvalidInput> error with the name C<divisor>.
+A rational is always reduced, with a denominator above 0. Each operation uses
+C<Math::BigInt> and throws C<NoValue> when the result leaves the signed 64-bit
+range. A division by 0 throws C<InvalidInput> with the name C<divisor>.
 
 =cut

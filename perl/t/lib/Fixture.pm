@@ -64,16 +64,9 @@ __END__
 
 Fixture - Reader of the fixture files and the tolerance checks of the tests
 
-=head1 SYNOPSIS
-
-    use Fixture qw(read_fixture);
-    my $rows = read_fixture('tests/fixtures/exact.tsv');
-
 =head1 DESCRIPTION
 
-C<read_fixture> skips the C<#> lines, takes the first other line as the column
-names, and gives each row as a hash ref. The field C<-> is C<undef>; C<nan>
-and C<inf> become numbers. C<bound>, C<within> and C<float_failure> are the
-tolerance checks of C<tests/common/mod.rs>.
+C<read_fixture> gives each row as a hash ref; C<-> is C<undef>. C<bound>,
+C<within> and C<float_failure> are the tolerance checks of C<tests/common/mod.rs>.
 
 =cut
