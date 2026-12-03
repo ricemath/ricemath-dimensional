@@ -3,6 +3,7 @@ package Math::RiceMath::Dimensional::Dimension;
 use 5.020;
 use strict;
 use warnings;
+use utf8;
 use Math::RiceMath::Dimensional::Error;
 
 our $VERSION = '0.1.0';
@@ -87,6 +88,8 @@ sub equals {
 1;
 
 __END__
+
+=encoding utf8
 
 =head1 NAME
 
