@@ -141,7 +141,7 @@ fn exact_args(name: &str, text: &str) -> Result<Vec<f64>, String> {
 /// 2) for each, ...]`.
 fn halves(row: &[f64]) -> Vec<f64> {
     let n = row.first().map_or(0, |x| {
-        (0..=16)
+        (0..=17)
             .find(|k| f64::from(*k).to_bits() == x.to_bits())
             .unwrap_or(0)
     });
