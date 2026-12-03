@@ -4,7 +4,7 @@ use warnings;
 
 use Test2::V0;
 use File::Find qw(find);
-use FindBin qw($Bin);
+use FindBin    qw($Bin);
 
 use lib "$Bin/../lib";
 use Math::RiceMath::Dimensional ();
@@ -20,8 +20,7 @@ subtest 'Given the dist, when inventoried, then MANIFEST lists exactly its files
     chomp @listed;
     my @actual;
     find(
-        {
-            no_chdir => 1,
+        {   no_chdir => 1,
             wanted   => sub {
                 return if !-f $File::Find::name;
                 my $name = $File::Find::name;
