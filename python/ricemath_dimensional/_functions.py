@@ -89,4 +89,6 @@ _ENTRY = factory("entry", "index")
 
 __version__ = LIB.rm_dimensional_version().decode()
 
-__all__ = list(FUNCTIONS) + list(ERRORS) + ["Factor", "LibraryNotFoundError", "Number", "__version__"]
+__all__ = (
+    list(FUNCTIONS) + list(ERRORS) + ["Factor", "LibraryNotFoundError", "Number", "__version__"]
+)

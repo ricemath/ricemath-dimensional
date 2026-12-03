@@ -29,10 +29,16 @@ class DimensionalError(Exception):
 
 _CLASSES = (
     DimensionalError,
-    *(type(name, (DimensionalError, *bases), {}) for name, bases in (
-        ("InvalidInputError", (ValueError,)), ("NoValueError", (ArithmeticError,)),
-        ("NullPointerError", ()), ("PanicError", ()), ("UnknownError", ()),
-    )),
+    *(
+        type(name, (DimensionalError, *bases), {})
+        for name, bases in (
+            ("InvalidInputError", (ValueError,)),
+            ("NoValueError", (ArithmeticError,)),
+            ("NullPointerError", ()),
+            ("PanicError", ()),
+            ("UnknownError", ()),
+        )
+    ),
 )
 ERRORS = {cls.__name__: cls for cls in _CLASSES} | {"ErrorKind": ErrorKind}
 globals().update(ERRORS)
