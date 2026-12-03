@@ -1,10 +1,10 @@
 //! Tests that pin exact results of `Rational` subtraction and the dimension notation edges.
 
-use ricemath_dimensional::Rational;
+use ricemath_dimensional::{Dimension, Error, Rational};
 use ricemath_dimensional::notation::{format_dimension, parse_dimension};
 
 fn r(n: i64, d: i64) -> Rational {
-    Rational::new(n, d).unwrap_or(Rational::ZERO)
+    Rational::new(n, d).expect("test fraction must be representable")
 }
 
 #[test]
@@ -27,10 +27,18 @@ fn reduced_results_have_positive_denominators() {
 #[test]
 fn format_and_parse_negative_and_signed_exponents() {
     let mut buf = [0_u8; 64];
-    let d = parse_dimension("M L^-1 T^-2").unwrap_or_default();
+    let d = Dimension::PRESSURE;
+    assert_eq!(parse_dimension("M L^-1 T^-2"), Ok(d));
     assert_eq!(format_dimension(d, &mut buf), Ok("M L^-1 T^-2"));
     assert_eq!(parse_dimension("L^+2"), parse_dimension("L^2"));
     for bad in ["L^", "L^+", "L^-", "L^x", "L^+-2", "L^2x", "L^ 2"] {
-        assert!(parse_dimension(bad).is_err(), "{bad}");
+        assert_eq!(
+            parse_dimension(bad),
+            Err(Error::InvalidInput {
+                name: "text",
+                reason: "must follow the dimension notation grammar",
+            }),
+            "{bad}",
+        );
     }
 }
