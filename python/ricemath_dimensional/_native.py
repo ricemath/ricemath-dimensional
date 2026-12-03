@@ -53,7 +53,10 @@ stokes_number tau v l;hartmann b l sigma_e mu""".replace("\n", ";").split(";")
 PROTOTYPES = {}
 for _index, (_name, _params) in enumerate(SCALARS.items()):
     if _index == 24:
-        _descriptors = "Dimension* size Echelon* size* i64* i64:16* Rational:16* i32 i64 Rational* char* Number*"
+        _descriptors = (
+            "Dimension* size Echelon* size* i64* i64:16* "
+            "Rational:16* i32 i64 Rational* char* Number*"
+        )
         _codes = dict(zip("ABCDEFGHIJKL", _descriptors.split(), strict=True))
         for _line in """echelon_form ABC;rank ABD;product_dimension ABEBA;nullspace_basis ABFBD
 default_repeating ABDBD;pi_groups ABDBGBD;dimension_product AAA
