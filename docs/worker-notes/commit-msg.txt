@@ -1,0 +1,7 @@
+DIMEN-PERL-2: cut the Perl port to the line budget
+
+Fold the checked_* subs into one operand helper, shorten POD and trim the
+test file. 0 fixture rows are replayed (the task names 0 functions); the
+tests check the row counts of 3 fixture files.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
