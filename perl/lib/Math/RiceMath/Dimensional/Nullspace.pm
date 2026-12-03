@@ -54,12 +54,9 @@ __END__
 
 Math::RiceMath::Dimensional::Nullspace - Primitive integer dimensionless groups
 
-=head1 FUNCTIONS
-
-C<nullspace_basis(vars, out)> writes one 16-entry vector per free column in
-increasing order and returns their count. Each free entry is positive, with zero
-padding after the variables. Remaining output rows stay unchanged. Variable
-rules match Matrix; insufficient output rows throw C<InvalidInput> named C<out>.
-Exact arithmetic throws C<NoValue> on an i64 overflow.
+C<nullspace_basis(vars, out)> returns the count of primitive 16-entry vectors
+written in free-column order, each free entry positive, padding zero, tail rows
+unchanged. Matrix input rules apply; short C<out> throws C<InvalidInput>.
+An i64 overflow throws C<NoValue>.
 
 =cut

@@ -99,12 +99,9 @@ __END__
 
 Math::RiceMath::Dimensional::Matrix - Exact rank, product dimensions and reduced echelon forms
 
-=head1 FUNCTIONS
-
-C<rank(vars)> counts independent columns. C<product_dimension(vars, exponents)>
-returns a Dimension, with exact sums and C<NoValue> outside i32. Both check
-1 to 16 variables and base exponents of magnitude at most 16 (C<InvalidInput>).
-C<Matrix::Echelon-E<gt>new(vars)> provides C<rank>, C<variables>, C<pivots> and
-C<entry(row, column)>; entries outside the matrix are zero Rationals.
+C<rank(vars)> counts independent columns; C<product_dimension(vars, exponents)>
+returns a Dimension (C<NoValue> outside i32). Both require 1 to 16 variables,
+exponents at most 16 in magnitude (C<InvalidInput>). C<Matrix::Echelon-E<gt>new(vars)>
+provides C<rank>, C<variables>, C<pivots>, C<entry(row, column)> (zero outside).
 
 =cut

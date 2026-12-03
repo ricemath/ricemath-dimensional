@@ -69,8 +69,6 @@ __END__
 
 Math::RiceMath::Dimensional::Notation - Dimension text in base order
 
-=head1 FUNCTIONS
-
 C<format_dimension(d, buf)> writes UTF-8 byte integers into the caller's array
 and returns text; C<InvalidInput> names C<buf> when capacity is insufficient.
 C<parse_dimension(text)> accepts symbols M L T I Θ N J (or Theta), signed i32
