@@ -10,16 +10,15 @@ TYPES = {
     name: getattr(ct, "c_" + c)
     for name, c in (pair.split(":") for pair in _primitive_names.split())
 }
-LAYOUTS = """Dimension exponents:i32:7
-Rational num:i64 den:i64
-Echelon entries:Rational:16:7 pivots:i32:7 rank:i32 variables:i32
-Factor dimension:Dimension exponent:i32 name:char:8
-Number symbol:char:8 name:char:32 function:char:16 definition:char:32 denominator:i32
-ErrorDetail code:i32 set:u32 expected:u64 found:u64 index:u64 expected_value:f64 found_value:f64
-"""
-# Complete the two long layouts before materializing the ABI structs.
-LAYOUTS = LAYOUTS.replace("denominator:i32", "denominator:i32 factor_count:i32 factors:Factor:6")
-LAYOUTS = LAYOUTS.replace("found_value:f64", "found_value:f64 field:char:32 reason:char:128")
+LAYOUTS = (
+    "Dimension exponents:i32:7\nRational num:i64 den:i64\n"
+    "Echelon entries:Rational:16:7 pivots:i32:7 rank:i32 variables:i32\n"
+    "Factor dimension:Dimension exponent:i32 name:char:8\n"
+    "Number symbol:char:8 name:char:32 function:char:16 definition:char:32 "
+    "denominator:i32 factor_count:i32 factors:Factor:6\n"
+    "ErrorDetail code:i32 set:u32 expected:u64 found:u64 index:u64 "
+    "expected_value:f64 found_value:f64 field:char:32 reason:char:128\n"
+)
 
 
 def ctype(kind: str) -> type:

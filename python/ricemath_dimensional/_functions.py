@@ -72,8 +72,12 @@ def factory(name: str, parameters: str) -> Callable:
         return number(result) if isinstance(result, ct.Structure) else result.value
 
     call.__dict__.update(__signature__=signature)
-    call.__name__, call.__doc__ = name, f"Call {name} through C; lambda_ denotes Rust lambda."
-    call.__annotations__ = params | {"return": result_type}
+    for attribute, value in {
+        "__name__": name,
+        "__doc__": f"Call {name} through C.",
+        "__annotations__": params | {"return": result_type},
+    }.items():
+        setattr(call, attribute, value)
     return call
 
 
