@@ -162,6 +162,29 @@ TABLE: dict[str, Adapter] = {name: lambda f, a: [f(*a)] for name in SCALARS.spli
 }
 
 
+def c_status(line: Line) -> int:
+    """Translate core argument positions to C positions, including slice lengths.
+
+    The Rust replay calls the core directly. Python preserves the C status, whose
+    positions count both the pointer and length of each slice (docs/c-api.md).
+    Keep the kind and check the complete translated status, independently of field.
+    """
+    positions = {
+        "product_dimension": (0, 2),
+        "nullspace_basis": (0, 2),
+        "default_repeating": (0, 2),
+        "repeating_by_preference": (0, 2, 4),
+        "is_repeating_set": (0, 2),
+        "pi_groups": (0, 2, 4),
+        "pi_value": (0, 2),
+        "prototype_value": (0, 2, 4, 6),
+    }
+    position = (line.status >> 8) - 1
+    if position < 0 or line.function not in positions:
+        return line.status
+    return (line.status & 255) + 256 * (positions[line.function][position] + 1)
+
+
 def replay(line: Line) -> tuple[int, str, str]:
     """Call the package with the values of a line: the status, result bits and detail field."""
     function = getattr(dim, line.function)
@@ -182,7 +205,7 @@ def compare(line: Line) -> str | None:
         got = replay(line)
     except (ArithmeticError, TypeError, ValueError, IndexError) as error:
         return f"{line.case}: {line.function} raised {error!r}"
-    want = (line.status, line.results if line.status == 0 else "-", line.field)
+    want = (c_status(line), line.results if line.status == 0 else "-", line.field)
     if got == want:
         return None
     return f"{line.case}: {line.function} ({line.precision}) want {want}, got {got}"
@@ -204,3 +227,14 @@ def test_every_function_covered() -> None:
     assert not missing, f"functions without a table entry: {missing}"
     assert end is not None, "the results file has no END line"
     assert len(lines) == end
+
+
+def test_results_variable_required(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Given no results variable, reading fails with a message naming the variable."""
+    monkeypatch.delenv(VARIABLE, raising=False)
+    read_results.cache_clear()
+    try:
+        with pytest.raises(pytest.fail.Exception, match=VARIABLE):
+            read_results()
+    finally:
+        read_results.cache_clear()
