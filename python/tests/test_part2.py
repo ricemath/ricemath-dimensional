@@ -103,3 +103,10 @@ def test_module_errors(name: str, inputs: list, position: int) -> None:
         position,
     )
     assert code == 1 + 256 * (position + 1)
+
+
+@pytest.mark.parametrize("capacity", [0, -1])
+def test_text_capacity(capacity: int) -> None:
+    """Given an unusable text capacity, formatting fails before returning text."""
+    with pytest.raises((ValueError, dim.InvalidInputError)):
+        dim.format_dimension((0, 2, 0, 0, 0, 0, 0), capacity)
