@@ -5,8 +5,9 @@ from enum import IntEnum
 
 from ._native import LIB
 
-_kinds = "OK INVALID_INPUT NO_VALUE NULL_POINTER PANIC UNKNOWN_ERROR"
-ErrorKind = IntEnum("ErrorKind", _kinds, start=0)
+ErrorKind = IntEnum(
+    "ErrorKind", "OK INVALID_INPUT NO_VALUE NULL_POINTER PANIC UNKNOWN_ERROR", start=0
+)
 
 
 class DimensionalError(Exception):
@@ -19,16 +20,20 @@ class DimensionalError(Exception):
         self.kind_name = LIB.rm_dimensional_error_kind_name(status).decode()
         self.name, self.reason = detail.field.decode(), detail.reason.decode()
         self.position = (status >> 8) - 1 if status >= 256 else None
-        fields = "expected found index expected_value found_value"
-        for bit, field in enumerate(fields.split()):
+        for bit, field in enumerate("expected found index expected_value found_value".split()):
             if detail.set & (1 << bit):
                 setattr(self, field, getattr(detail, field))
         super().__init__(f"{self.kind_name}: {self.name}: {self.reason}")
 
 
+_CLASSES: list[type[DimensionalError]] = [DimensionalError]
+
+
 def _exception(name: str, base: type[Exception] = Exception) -> type[DimensionalError]:
     """Declare a named native failure with its standard Python exception base."""
-    return type(name, (DimensionalError, base), {"__doc__": f"Native {name} failure."})
+    cls = type(name, (DimensionalError, base), {"__doc__": f"Native {name} failure."})
+    _CLASSES.append(cls)
+    return cls
 
 
 InvalidInputError = _exception("InvalidInputError", ValueError)
@@ -36,14 +41,6 @@ NoValueError = _exception("NoValueError", ArithmeticError)
 NullPointerError = _exception("NullPointerError")
 PanicError = _exception("PanicError")
 UnknownError = _exception("UnknownError")
-_CLASSES = (
-    DimensionalError,
-    InvalidInputError,
-    NoValueError,
-    NullPointerError,
-    PanicError,
-    UnknownError,
-)
 ERRORS = {cls.__name__: cls for cls in _CLASSES} | {"ErrorKind": ErrorKind}
 
 
