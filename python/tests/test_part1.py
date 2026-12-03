@@ -18,7 +18,15 @@ ROOT = Path(__file__).resolve().parents[2]
 def test_public_contract(tmp_path: Path) -> None:
     """Given the package, its stubs and version match the public runtime API."""
     stub = ast.parse((ROOT / "python/ricemath_dimensional/__init__.pyi").read_text())
-    assert all(name in ast.unparse(stub) for name in dim.__all__)
+    declared = {node.name for node in stub.body if isinstance(node, ast.FunctionDef)}
+    declared.update(
+        alias.asname or alias.name
+        for node in stub.body
+        if isinstance(node, ast.ImportFrom)
+        for alias in node.names
+    )
+    declared.update(node.target.id for node in stub.body if isinstance(node, ast.AnnAssign))
+    assert set(dim.__all__) <= declared
     for declaration in (node for node in stub.body if isinstance(node, ast.FunctionDef)):
         function = getattr(dim, declaration.name)
         parameters = list(inspect.signature(function).parameters)
@@ -47,17 +55,19 @@ def test_public_contract(tmp_path: Path) -> None:
 
 
 @pytest.mark.parametrize("name", ["reynolds", "grashof", "hartmann"])
-def test_error_details(name: str) -> None:
+@pytest.mark.parametrize("suffix", ["", "_f32"])
+def test_error_details(name: str, suffix: str) -> None:
     """Given an invalid denominator, each module preserves the C error details."""
-    function = getattr(dim, name)
+    function = getattr(dim, name + suffix)
     args = [1.0] * len(inspect.signature(function).parameters)
     args[-1] = 0.0
     with pytest.raises(dim.InvalidInputError) as caught:
         function(*args)
     error = caught.value
     assert error.position == len(args) - 1
-    detail, output = _native.TYPES["ErrorDetail"](), _native.ct.c_double()
-    native = getattr(_native.LIB, "rm_dimensional_" + name)
+    detail = _native.TYPES["ErrorDetail"]()
+    output = (_native.ct.c_float if suffix else _native.ct.c_double)()
+    native = getattr(_native.LIB, "rm_dimensional_" + name + suffix)
     code = native(*args, _native.ct.byref(output), _native.ct.byref(detail))
     assert error.status == 1 + 256 * len(args)
     expected = (code, detail.field.decode(), detail.reason.decode())
