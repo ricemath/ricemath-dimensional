@@ -7,3 +7,4 @@ All 79 Python tests pass in 1.00s. Refurb 2.3.1 accepts text/github and explicit
 The full gate is running and has passed Rust, C, and Python lint checks so far.
 Gate passed Rust/no_std/docs/C/Wasm checks, then Staticcheck failed because its default cache is read-only.
 Rerun with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under /tmp; no gate or product source changes are needed.
+Rerun passed Staticcheck and golangci-lint with writable temporary caches (0 issues); Go race tests are running.
