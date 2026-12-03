@@ -41,12 +41,9 @@ const members = [
   ["piGroups", "pi_groups", "vars repeating"],
   ["dimensionProduct", "dimension_product", "a b"], ["dimensionQuotient", "dimension_quotient", "a b"],
   ["dimensionPower", "dimension_power", "d exponent"], ["rationalNew", "rational_new", "num den"],
-  ["rationalCheckedAdd", "rational_checked_add", "a b"],
-  ["rationalCheckedSub", "rational_checked_sub", "a b"],
-  ["rationalCheckedMul", "rational_checked_mul", "a b"],
-  ["rationalCheckedDiv", "rational_checked_div", "a b"],
-  ["rationalCheckedNeg", "rational_checked_neg", "a"],
-  ["formatDimension", "format_dimension", "d bufferSize"], ["parseDimension", "parse_dimension", "text"],
+  ["rationalCheckedAdd", "rational_checked_add", "a b"], ["rationalCheckedSub", "rational_checked_sub", "a b"],
+  ["rationalCheckedMul", "rational_checked_mul", "a b"], ["rationalCheckedDiv", "rational_checked_div", "a b"],
+  ["rationalCheckedNeg", "rational_checked_neg", "a"], ["formatDimension", "format_dimension", "d bufferSize"], ["parseDimension", "parse_dimension", "text"],
   ["find", "find", "symbol"], ["catalog", "catalog", ""],
   ["archimedes", "archimedes", "rho drho g l mu"], ["galilei", "galilei", "g l nu"],
   ["morton", "morton", "g mu drho rho sigma"], ["ohnesorge", "ohnesorge", "mu rho sigma l"],
@@ -74,8 +71,8 @@ function flatten(value) {
     if (value < -9007199254740991n || value > 9007199254740991n) throw bad("integer exceeds safe input range");
     return [Number(value)];
   }
-  if (value && "exponents" in value) return flatten(value.exponents);
-  if (value && "num" in value && "den" in value) return [...flatten(value.num), ...flatten(value.den)];
+  if (typeof value === "object" && value && "exponents" in value) return flatten(value.exponents);
+  if (typeof value === "object" && value && "num" in value && "den" in value) return [...flatten(value.num), ...flatten(value.den)];
   if (Array.isArray(value) || ArrayBuffer.isView(value)) return Array.from(/** @type {ArrayLike<any>} */ (value)).flatMap(flatten);
   throw bad("unsupported argument");
 }

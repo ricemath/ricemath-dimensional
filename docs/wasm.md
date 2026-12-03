@@ -270,8 +270,5 @@ console.log('declarations: 66 members match; frozen records and memory growth pa
 // JS
 ```
 
-For a short one-liner, run `node --input-type=module -e "import {readFileSync} from 'node:fs';
-import {load} from './wasm/js/dimensional.js'; const m = await load(readFileSync(
- 'target/wasm32-unknown-unknown/release/ricemath_dimensional_wasm.wasm'));
-console.log(m.f64.reynolds(2,3,5,2), m.f32.mach(6,2));"`; it prints `15 3`.
+The value checks print `core values: 15 3`.
 The final criterion is `nice -n 10 tools/gate.sh`: exit 0, last line `GATE GREEN`.
