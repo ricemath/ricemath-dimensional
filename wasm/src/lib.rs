@@ -4,73 +4,36 @@
 //! gives, calls `rm_dimensional_wasm_call` (or the `_f32` form, which rounds each argument to
 //! f32), and reads the result list and, after an error, the detail struct of the C library.
 //! `call` is the safe core of the module and has no formula of its own.
+use core::cell::RefCell;
 use core::ffi::{CStr, c_char};
 use ricemath_dimensional::{Error, Float, catalog, convection, flow, forces};
 use ricemath_dimensional_capi::{Fault as CFault, RmDimensionalErrorDetail, fault_of};
-use core::cell::RefCell;
 
 /// The status of a call that the module refuses before the core runs.
 pub const RM_DIMENSIONAL_WASM_BAD_CALL: i32 = 100;
 /// The most values that an argument list holds.
 pub const MAX_VALUES: usize = 16_777_216;
 
+/// The array of the 0-ended names that follow.
+macro_rules! names {
+    ($($n:literal)+) => {
+        [$($n),+]
+    };
+}
+
 /// The function names; the index is the function number. The first 43 follow the export lines of
 /// the C library; the last ten are the forces functions that the C library does not export.
-pub const FUNCTION_NAMES: [&CStr; 53] = [
-    c"reynolds",
-    c"reynolds_kinematic",
-    c"mach",
-    c"froude",
-    c"euler",
-    c"strouhal",
-    c"knudsen",
-    c"weber",
-    c"capillary",
-    c"bond",
-    c"prandtl",
-    c"nusselt",
-    c"biot",
-    c"peclet",
-    c"stanton",
-    c"fourier",
-    c"schmidt",
-    c"sherwood",
-    c"lewis",
-    c"mass_peclet",
-    c"grashof",
-    c"rayleigh",
-    c"richardson",
-    c"eckert",
-    c"echelon_form",
-    c"rank",
-    c"product_dimension",
-    c"nullspace_basis",
-    c"default_repeating",
-    c"pi_groups",
-    c"dimension_product",
-    c"dimension_quotient",
-    c"dimension_power",
-    c"rational_new",
-    c"rational_checked_add",
-    c"rational_checked_sub",
-    c"rational_checked_mul",
-    c"rational_checked_div",
-    c"rational_checked_neg",
-    c"format_dimension",
-    c"parse_dimension",
-    c"find",
-    c"catalog",
-    c"archimedes",
-    c"galilei",
-    c"morton",
-    c"ohnesorge",
-    c"dean",
-    c"rossby",
-    c"ekman",
-    c"cauchy",
-    c"stokes_number",
-    c"hartmann",
-];
+pub const FUNCTION_NAMES: [&CStr; 53] = names! {
+    c"reynolds" c"reynolds_kinematic" c"mach" c"froude" c"euler" c"strouhal" c"knudsen" c"weber"
+    c"capillary" c"bond" c"prandtl" c"nusselt" c"biot" c"peclet" c"stanton" c"fourier" c"schmidt"
+    c"sherwood" c"lewis" c"mass_peclet" c"grashof" c"rayleigh" c"richardson" c"eckert"
+    c"echelon_form" c"rank" c"product_dimension" c"nullspace_basis" c"default_repeating"
+    c"pi_groups" c"dimension_product" c"dimension_quotient" c"dimension_power" c"rational_new"
+    c"rational_checked_add" c"rational_checked_sub" c"rational_checked_mul"
+    c"rational_checked_div" c"rational_checked_neg" c"format_dimension" c"parse_dimension" c"find"
+    c"catalog" c"archimedes" c"galilei" c"morton" c"ohnesorge" c"dean" c"rossby" c"ekman"
+    c"cauchy" c"stokes_number" c"hartmann"
+};
 
 /// Why a call failed.
 #[derive(Clone, Copy, Debug)]
@@ -345,14 +308,20 @@ mod tests {
 
     /// The call gives the bits of the core called directly, for f64 and for f32.
     macro_rules! same {
-        ($m:ident, $f:ident, $($v:expr),+) => {{
-            let name = stringify!($f);
-            let want64 = $m::$f::<f64>($($v),+).ok().map(f64::to_bits);
-            assert!(want64.is_some() && bits::<f64>(name, &[$($v),+]) == want64, "{name} f64");
-            let want32 = $m::$f::<f32>($(<f32 as Float>::from_f64($v)),+).ok();
-            let want32 = want32.map(|x| x.to_f64().to_bits());
-            assert!(want32.is_some() && bits::<f32>(name, &[$($v),+]) == want32, "{name} f32");
-        }};
+        ($m:ident, $f:ident, $($v:expr),+) => {
+            check(
+                stringify!($f),
+                &[$($v),+],
+                $m::$f::<f64>($($v),+).ok().map(f64::to_bits),
+                $m::$f::<f32>($(<f32 as Float>::from_f64($v)),+).ok().map(|x| x.to_f64().to_bits()),
+            )
+        };
+    }
+
+    /// The call gives the wanted bits (`Some`) in f64 and in f32.
+    fn check(name: &str, args: &[f64], want64: Option<u64>, want32: Option<u64>) {
+        assert!(want64.is_some() && bits::<f64>(name, args) == want64, "{name} f64");
+        assert!(want32.is_some() && bits::<f32>(name, args) == want32, "{name} f32");
     }
 
     #[test]
