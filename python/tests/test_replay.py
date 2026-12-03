@@ -101,7 +101,7 @@ def _ints(values: list[float]) -> list[int]:
 
 def _list(function: Callable[..., Iterable[float]], *args: object) -> list[float]:
     """Call and give the flat result list of integers."""
-    return [float(x) for x in function(*args)]
+    return list(function(*args))
 
 
 def _with_head(
