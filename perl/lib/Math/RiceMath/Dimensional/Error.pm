@@ -46,12 +46,6 @@ __END__
 
 =head1 NAME
 
-Math::RiceMath::Dimensional::Error - Error classes of the dimensional analysis port
-
-=head1 DESCRIPTION
-
-The base class has C<kind>, C<message> and C<throw>. An object stringifies to
-the Rust C<Display> text. C<InvalidInput> adds C<name> and C<reason>; C<NoValue>
-adds C<reason>.
+Math::RiceMath::Dimensional::Error - Typed errors (C<InvalidInput>, C<NoValue>) with the Rust C<Display> text
 
 =cut

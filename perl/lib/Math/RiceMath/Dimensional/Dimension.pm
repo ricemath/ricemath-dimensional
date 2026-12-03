@@ -56,10 +56,10 @@ sub _zip_with {
     return ref($self)->new(@out);
 }
 
-sub product  { return $_[0]->_zip_with( $_[1], sub { $_[0] + $_[1] } ) }
-sub quotient { return $_[0]->_zip_with( $_[1], sub { $_[0] - $_[1] } ) }
+sub product  { my ( $s, $o ) = @_; return $s->_zip_with( $o, sub { $_[0] + $_[1] } ) }
+sub quotient { my ( $s, $o ) = @_; return $s->_zip_with( $o, sub { $_[0] - $_[1] } ) }
 sub power    { my ( $s, $k ) = @_; return $s->_zip_with( $s, sub { $_[0] * $k } ) }
-sub equals   { return "@{ $_[0]{exponents} }" eq "@{ $_[1]{exponents} }" }
+sub equals   { my ( $s, $o ) = @_; return "@{ $s->{exponents} }" eq "@{ $o->{exponents} }" }
 
 1;
 
@@ -69,11 +69,6 @@ __END__
 
 =head1 NAME
 
-Math::RiceMath::Dimensional::Dimension - Exponents of the seven SI base quantities
-
-=head1 DESCRIPTION
-
-The exponents are 32-bit integers in the order M, L, T, I, Θ, N, J. C<product>,
-C<quotient> and C<power> throw C<NoValue> when an exponent leaves that range.
+Math::RiceMath::Dimensional::Dimension - Seven 32-bit exponents; C<NoValue> on overflow
 
 =cut
