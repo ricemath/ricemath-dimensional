@@ -20,7 +20,8 @@ class DimensionalError(Exception):
         self.kind_name = LIB.rm_dimensional_error_kind_name(status).decode()
         self.name, self.reason = detail.field.decode(), detail.reason.decode()
         self.position = (status >> 8) - 1 if status >= 256 else None
-        for bit, field in enumerate("expected found index expected_value found_value".split()):
+        fields = "expected found index expected_value found_value"
+        for bit, field in enumerate(fields.split()):
             if detail.set & (1 << bit):
                 setattr(self, field, getattr(detail, field))
         super().__init__(f"{self.kind_name}: {self.name}: {self.reason}")
