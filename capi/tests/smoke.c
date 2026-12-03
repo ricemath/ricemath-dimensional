@@ -56,6 +56,9 @@ static void numbers(void) {
     VALUE(rayleigh, 16, 8, 2, 4, 2, 4, 8); VALUE(richardson, 8, 8, 2, 4, 2, 4);
     VALUE(eckert, -8, 4, 2, -1);
     VALUE(archimedes, 1, 1, 1, 1, 1, 1);
+    VALUE(jakob, 1, 4, 2, 8); VALUE(stefan, 1, 4, 2, 8); VALUE(graetz, 4, 8, 2, 4, 2);
+    VALUE(boiling, 1, 8, 2, 4); VALUE(damkohler, 4, 8, 2, 4); VALUE(thiele_modulus, 4, 2, 8, 2);
+    VALUE(mass_stanton, 2, 8, 4); VALUE(mass_biot, 4, 8, 2, 4);
     VALUE(galilei, 1, 1, 1, 1);
     VALUE(morton, 1, 1, 1, 1, 1, 1);
     VALUE(ohnesorge, 1, 1, 1, 1, 1);

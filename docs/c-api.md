@@ -57,14 +57,14 @@ Catalog symbols are case-sensitive. Factor powers are `exponent / denominator`;
 unused factors are zero. A catalog entry that does not fit the struct gives code 5.
 
 ## Functions
-Names below omit `rm_dimensional_`. The 34 float functions have both forms.
+Names below omit `rm_dimensional_`. The 42 float functions have both forms.
 
 | Core module | Float functions → dimensionless result |
 |---|---|
 | `flow` | `reynolds`, `reynolds_kinematic` → Reynolds; `mach` → Mach; `froude` → Froude; `euler` → Euler |
 | `forces` | `strouhal` → Strouhal; `knudsen` → Knudsen; `weber` → Weber; `capillary` → Capillary; `bond` → Bond; `archimedes`, `galilei`, `morton`, `ohnesorge`, `dean`, `rossby`, `ekman`, `cauchy`, `stokes_number`, `hartmann` |
-| `heat` | `prandtl` → Prandtl; `nusselt` → Nusselt; `biot` → Biot; `peclet` → thermal Peclet; `stanton` → Stanton; `fourier` → Fourier |
-| `mass` | `schmidt` → Schmidt; `sherwood` → Sherwood; `lewis` → Lewis; `mass_peclet` → mass Peclet |
+| `heat` | `prandtl` → Prandtl; `nusselt` → Nusselt; `biot` → Biot; `peclet` → thermal Peclet; `stanton` → Stanton; `fourier` → Fourier; `jakob` → Jakob; `stefan` → Stefan; `graetz` → Graetz; `boiling` → boiling |
+| `mass` | `schmidt` → Schmidt; `sherwood` → Sherwood; `lewis` → Lewis; `mass_peclet` → mass Peclet; `damkohler` → Damkohler; `thiele_modulus` → Thiele modulus; `mass_stanton` → mass Stanton; `mass_biot` → mass Biot |
 | `convection` | `grashof` → Grashof; `rayleigh` → Rayleigh; `richardson` → Richardson; `eckert` → Eckert |
 
 These 20 exact functions include the additional echelon and checked arithmetic adapters:
