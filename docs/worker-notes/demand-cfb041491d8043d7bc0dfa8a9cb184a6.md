@@ -9,3 +9,4 @@ Ruff and Pyright pass after consolidating all exact argument conversion; correct
 All 79 Python tests, Ruff, and Pyright pass; full gate running. C evaluators now share one macro.
 Gate passed Rust, C, and WebAssembly checks; Go staticcheck hit read-only default cache. Rerunning with checkout-local caches.
 Go checks now pass with local caches; Python checks remain clean. Net code additions are 388 lines, below 400.
+Finished: full gate exited 0 with GATE GREEN; all 79 Python tests pass, Ruff/Pyright/Refurb clean, reported new Vulture findings removed.
