@@ -57,7 +57,7 @@ Catalog symbols are case-sensitive. Factor powers are `exponent / denominator`;
 unused factors are zero. A catalog entry that does not fit the struct gives code 5.
 
 ## Functions
-Names below omit `rm_dimensional_`. The 42 float functions have both forms.
+Names below omit `rm_dimensional_`. The 42 named-number functions have both forms.
 
 | Core module | Float functions → dimensionless result |
 |---|---|
