@@ -27,20 +27,15 @@ class DimensionalError(Exception):
         super().__init__(f"{self.kind_name}: {self.name}: {self.reason}")
 
 
-InvalidInputError = type("InvalidInputError", (DimensionalError, ValueError), {})
-NoValueError = type("NoValueError", (DimensionalError, ArithmeticError), {})
-NullPointerError = type("NullPointerError", (DimensionalError,), {})
-PanicError = type("PanicError", (DimensionalError,), {})
-UnknownError = type("UnknownError", (DimensionalError,), {})
 _CLASSES = (
     DimensionalError,
-    InvalidInputError,
-    NoValueError,
-    NullPointerError,
-    PanicError,
-    UnknownError,
+    *(type(name, (DimensionalError, *bases), {}) for name, bases in (
+        ("InvalidInputError", (ValueError,)), ("NoValueError", (ArithmeticError,)),
+        ("NullPointerError", ()), ("PanicError", ()), ("UnknownError", ()),
+    )),
 )
 ERRORS = {cls.__name__: cls for cls in _CLASSES} | {"ErrorKind": ErrorKind}
+globals().update(ERRORS)
 
 
 def check(code: int, detail: ct.Structure) -> None:
