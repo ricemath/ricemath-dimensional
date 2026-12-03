@@ -27,17 +27,12 @@ class DimensionalError(Exception):
         super().__init__(f"{self.kind_name}: {self.name}: {self.reason}")
 
 
+_BASES = {"InvalidInput": (ValueError,), "NoValue": (ArithmeticError,)}
 _CLASSES = (
     DimensionalError,
     *(
-        type(name, (DimensionalError, *bases), {})
-        for name, bases in (
-            ("InvalidInputError", (ValueError,)),
-            ("NoValueError", (ArithmeticError,)),
-            ("NullPointerError", ()),
-            ("PanicError", ()),
-            ("UnknownError", ()),
-        )
+        type(name + "Error", (DimensionalError, *_BASES.get(name, ())), {})
+        for name in "InvalidInput NoValue NullPointer Panic Unknown".split()
     ),
 )
 ERRORS = {cls.__name__: cls for cls in _CLASSES} | {"ErrorKind": ErrorKind}
