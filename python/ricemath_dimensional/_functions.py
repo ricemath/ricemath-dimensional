@@ -44,16 +44,17 @@ def number(value: ct.Structure) -> Number:
 
 def factory(name: str, parameters: str) -> Callable:
     """Build a checked wrapper with the C order and a Python signature."""
-    annotations = {"symbol": str, "index": int}
     result_type = {"catalog": tuple[Number, ...], "find": Number}.get(name, float)
-    params = {p.replace("lambda", "lambda_"): annotations.get(p, float) for p in parameters.split()}
+    params = {
+        p.replace("lambda", "lambda_"): {"symbol": str, "index": int}.get(p, float)
+        for p in parameters.split()
+    }
     signature = Signature(
         [Parameter(p, Parameter.POSITIONAL_OR_KEYWORD, annotation=t) for p, t in params.items()],
         return_annotation=result_type,
     )
     output = TYPES["Number"] if name in {"find", "entry"} else ct.c_double
-    if name.endswith("_f32"):
-        output = ct.c_float
+    output = ct.c_float if name.endswith("_f32") else output
 
     def call(*args: float, **kwargs: float) -> float | Number | tuple[Number, ...]:
         bound = signature.bind(*args, **kwargs)
