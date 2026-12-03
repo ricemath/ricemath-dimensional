@@ -30,18 +30,6 @@ class Number:
     factors: tuple[Factor, ...]
 
 
-def number(value: ct.Structure) -> Number:
-    """Copy the C entry and its factors to immutable Python values."""
-    return Number(
-        **{n: getattr(value, n).decode() for n in ("symbol", "name", "function", "definition")},
-        denominator=value.denominator,
-        factors=tuple(
-            Factor(tuple(f.dimension.exponents), f.exponent, f.name.decode())
-            for f in value.factors[: value.factor_count]
-        ),
-    )
-
-
 def factory(name: str, parameters: str) -> Callable:
     """Build a checked wrapper with the C order and a Python signature."""
     result_type = {"catalog": tuple[Number, ...], "find": Number}.get(name, float)
@@ -66,7 +54,18 @@ def factory(name: str, parameters: str) -> Callable:
             text = values[0].encode("utf-8")
             values = [ct.c_char_p(text), len(text)]
         check(native(*values, ct.byref(result), ct.byref(detail)), detail)
-        return number(result) if isinstance(result, ct.Structure) else result.value
+        if not isinstance(result, ct.Structure):
+            return result.value
+        return Number(
+            **{
+                n: getattr(result, n).decode() for n in ("symbol", "name", "function", "definition")
+            },
+            denominator=result.denominator,
+            factors=tuple(
+                Factor(tuple(f.dimension.exponents), f.exponent, f.name.decode())
+                for f in result.factors[: result.factor_count]
+            ),
+        )
 
     call.__name__, call.__doc__ = name, f"Call {name} through C."
     call.__signature__ = signature
@@ -77,11 +76,9 @@ def factory(name: str, parameters: str) -> Callable:
 _selected = list(SCALARS)[:10] + list(SCALARS)[20:]
 FUNCTIONS = {name + suffix: SCALARS[name] for name in _selected for suffix in ("", "_f32")}
 FUNCTIONS.update(catalog="", find="symbol")
-globals().update(ERRORS)
-globals().update({name: factory(name, params) for name, params in FUNCTIONS.items()})
-
+globals().update(ERRORS | {name: factory(name, params) for name, params in FUNCTIONS.items()})
 _ENTRY = factory("entry", "index")
-
 __version__ = LIB.rm_dimensional_version().decode()
-
-__all__ = [*FUNCTIONS, *ERRORS, "Factor", "LibraryNotFoundError", "Number", "__version__"]
+__all__ = (
+    list(FUNCTIONS) + list(ERRORS) + ["Factor", "LibraryNotFoundError", "Number", "__version__"]
+)
