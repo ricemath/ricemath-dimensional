@@ -11,7 +11,7 @@ TYPES = {"i32": "int32_t", "i64": "int64_t", "u32": "uint32_t", "u64": "uint64_t
 CONSTANTS = {"RM_DIMENSIONAL_BASE_COUNT": "7", "RM_DIMENSIONAL_MAX_VARIABLES": "16"}
 KINDS = {
     "int32": "int32_t {name}", "int64": "int64_t {name}", "size": "size_t {name}",
-    "value": "{float} {name}", "out": "{float} *{name}",
+    "in_values": "const {float} *{name}", "value": "{float} {name}", "out": "{float} *{name}",
     "in_i64": "const int64_t *{name}", "in_size": "const size_t *{name}",
     "out_size": "size_t *{name}", "in_text": "const char *{name}",
     "out_text": "char *{name}",
