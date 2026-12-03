@@ -83,8 +83,8 @@ subtest 'Given rationals, when built, then they are reduced' => sub {
 subtest 'Given rationals, when computed, then the digits equal the Rust values' => sub {
     my ( $a, $b ) = ( rat( 1, 2 ), rat( -2, 3 ) );
     my @got = map { $a->$_($b)->to_string } qw(checked_add checked_sub checked_mul checked_div);
-    is( \@got, [ '-1/6', '7/6', '-1/3', '-3/4' ], 'add, sub, mul, div' );
-    is( $b->checked_neg->to_string, '2/3', 'neg' );
+    is( \@got,                      [ '-1/6', '7/6', '-1/3', '-3/4' ], 'add, sub, mul, div' );
+    is( $b->checked_neg->to_string, '2/3',                             'neg' );
     ok( dies { $a->checked_div( $R->zero ) },                       'div by zero' );
     ok( dies { $R->from_int('-9223372036854775808')->checked_neg }, 'neg of min' );
     my $max = $R->from_int('9223372036854775807');
