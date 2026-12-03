@@ -1,8 +1,11 @@
+package main;
+
 use 5.020;
 use strict;
 use warnings;
 
 use Test2::V0;
+use Carp       qw(croak);
 use File::Find qw(find);
 use FindBin    qw($Bin);
 
@@ -14,9 +17,9 @@ subtest 'Given the dist, when loaded, then the module is available' => sub {
 };
 
 subtest 'Given the dist, when inventoried, then MANIFEST lists exactly its files' => sub {
-    open my $manifest, '<', "$Bin/../MANIFEST" or die "Cannot open MANIFEST: $!";
+    open my $manifest, '<', "$Bin/../MANIFEST" or croak "Cannot open MANIFEST: $!";
     my @listed = <$manifest>;
-    close $manifest or die "Cannot close MANIFEST: $!";
+    close $manifest or croak "Cannot close MANIFEST: $!";
     chomp @listed;
     my @actual;
     find(
@@ -24,7 +27,7 @@ subtest 'Given the dist, when inventoried, then MANIFEST lists exactly its files
             wanted   => sub {
                 return if !-f $File::Find::name;
                 my $name = $File::Find::name;
-                $name =~ s{\A\Q$Bin/../\E}{};
+                $name =~ s{\A\Q$Bin/../\E}{}x;
                 push @actual, $name;
             },
         },
@@ -34,7 +37,7 @@ subtest 'Given the dist, when inventoried, then MANIFEST lists exactly its files
 };
 
 subtest 'Given Cargo.toml, when compared, then the Perl version agrees' => sub {
-    open my $cargo, '<', "$Bin/../../Cargo.toml" or die "Cannot open Cargo.toml: $!";
+    open my $cargo, '<', "$Bin/../../Cargo.toml" or croak "Cannot open Cargo.toml: $!";
     my $version;
     while ( my $line = <$cargo> ) {
         if ( $line =~ /\Aversion\s*=\s*"([^"]+)"/msx ) {
@@ -42,9 +45,11 @@ subtest 'Given Cargo.toml, when compared, then the Perl version agrees' => sub {
             last;
         }
     }
-    close $cargo or die "Cannot close Cargo.toml: $!";
+    close $cargo or croak "Cannot close Cargo.toml: $!";
     ok( defined $version, 'Cargo version found' );
     is( $Math::RiceMath::Dimensional::VERSION, $version, 'versions agree' );
 };
 
 done_testing;
+
+1;
