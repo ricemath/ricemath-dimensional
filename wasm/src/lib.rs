@@ -25,8 +25,9 @@ macro_rules! names {
 }
 
 /// The function names; the index is the function number. The first 43 follow the export lines of
-/// the C library; the last ten are the forces functions that the C library does not export.
-pub const FUNCTION_NAMES: [&CStr; 53] = names! {
+/// the C library; the next ten are the forces functions that the C library does not export; the
+/// last twelve are heat, mass and pi functions that the C library does not export.
+pub const FUNCTION_NAMES: [&CStr; 65] = names! {
     c"reynolds" c"reynolds_kinematic" c"mach" c"froude" c"euler" c"strouhal" c"knudsen" c"weber"
     c"capillary" c"bond" c"prandtl" c"nusselt" c"biot" c"peclet" c"stanton" c"fourier" c"schmidt"
     c"sherwood" c"lewis" c"mass_peclet" c"grashof" c"rayleigh" c"richardson" c"eckert"
@@ -331,6 +332,28 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
         b"cauchy" => s!(args, out, forces::cauchy, rho, v, k_bulk),
         b"stokes_number" => s!(args, out, forces::stokes_number, tau, v, l),
         b"hartmann" => s!(args, out, forces::hartmann, b, l, sigma_e, mu),
+        b"prandtl" => s!(args, out, heat::prandtl, cp, mu, k),
+        b"nusselt" => s!(args, out, heat::nusselt, h, l, k),
+        b"biot" => s!(args, out, heat::biot, h, l, k),
+        b"peclet" => s!(args, out, heat::peclet, v, l, alpha),
+        b"stanton" => s!(args, out, heat::stanton, h, rho, v, cp),
+        b"fourier" => s!(args, out, heat::fourier, alpha, t, l),
+        b"jakob" => s!(args, out, heat::jakob, cp, dt, h_fg),
+        b"stefan" => s!(args, out, heat::stefan, cp, dt, l_f),
+        b"graetz" => s!(args, out, heat::graetz, v, d, x, alpha),
+        b"boiling" => s!(args, out, heat::boiling, q, mass_flux, h_fg),
+        b"schmidt" => s!(args, out, mass::schmidt, nu, d),
+        b"sherwood" => s!(args, out, mass::sherwood, hm, l, d),
+        b"lewis" => s!(args, out, mass::lewis, alpha, d),
+        b"mass_peclet" => s!(args, out, mass::mass_peclet, v, l, d),
+        b"damkohler" => s!(args, out, mass::damkohler, k, l, v),
+        b"thiele_modulus" => s!(args, out, mass::thiele_modulus, l, k, d),
+        b"mass_stanton" => s!(args, out, mass::mass_stanton, hm, v),
+        b"mass_biot" => s!(args, out, mass::mass_biot, hm, l, d),
+        b"pi_value" | b"prototype_value" => value_call::<T>(name, args, out),
+        b"rank" | b"product_dimension" | b"format_dimension" | b"parse_dimension"
+        | b"nullspace_basis" | b"default_repeating" | b"repeating_by_preference"
+        | b"is_repeating_set" | b"pi_groups" => list_call::<T>(name, args, out),
         _ => Err(Fault::BadCall("the function is added by a later part")),
     }
 }
