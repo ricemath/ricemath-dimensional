@@ -130,22 +130,45 @@ def significant(text: str) -> list[str]:
     ]
 
 
+def mask_rust_data(text: str) -> str:
+    """Blank comments and literal contents, preserving string quotes for reasons."""
+    token = re.compile(
+        r'//[^\n]*|/\*|(?:br|r)(\#*)".*?"\1|b?"(?:\\.|[^"\\])*"'
+        r"|'(?:\\.|[^'\\\n])'",
+        re.DOTALL,
+    )
+    parts = []
+    position = 0
+    while match := token.search(text, position):
+        end = match.end()
+        value = match.group()
+        if value == "/*":
+            depth = 1
+            for marker in re.finditer(r"/\*|\*/", text[end:]):
+                depth += 1 if marker.group() == "/*" else -1
+                if not depth:
+                    end += marker.end()
+                    break
+            else:
+                end = len(text)
+        replacement = re.sub(r"[^\n]", " ", text[match.start() : end])
+        if value.startswith('"'):
+            replacement = '"' + replacement[1:-1] + '"'
+        parts.extend((text[position : match.start()], replacement))
+        position = end
+    return "".join((*parts, text[position:]))
+
+
 def rust_attributes(text: str) -> Iterator[str]:
-    """Extract complete attributes, ignoring comments and ordinary string literals."""
-    token = re.compile(r'//[^\n]*|/\*.*?\*/|r(\#*)".*?"\1|"(?:\\.|[^"\\])*"|#\s*!?\s*\[', re.DOTALL)
+    """Extract complete attributes with comments and literal contents masked."""
+    text = mask_rust_data(text)
+    token = re.compile(r"#\s*!?\s*\[")
     position = 0
     while match := token.search(text, position):
         position = match.end()
-        if not match.group().startswith("#"):
-            continue
         depth = 1
         start = position
         while position < len(text) and depth:
-            if text[position] == '"':
-                string = re.match(r'"(?:\\.|[^"\\])*"', text[position:], re.DOTALL)
-                if string:
-                    position += string.end()
-                    continue
             depth += (text[position] == "[") - (text[position] == "]")
             position += 1
         yield text[start : position - 1]
