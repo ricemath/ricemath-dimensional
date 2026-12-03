@@ -8,10 +8,30 @@ import. It uses the code and the detail struct of the C library `capi/`. The mod
 | Part | Content | State |
 | --- | --- | --- |
 | 1 | The crate, the call exports, the calls of `catalog`, `convection`, `flow` and `forces` | done |
-| 2 | The other calls | open |
+| 2 | The other calls | done |
 | 3 | The JavaScript wrapper | done |
-| 4 | The gate step with the types check and the fixture replay | open |
-| 5 | The document and the example | open |
+| 4 | The gate step with the types check and the fixture replay | done |
+| 5 | The document and the example | done |
+
+## Build
+
+`rustup target add wasm32-unknown-unknown` is an owner step. Then run
+`cargo build --release --target wasm32-unknown-unknown -p ricemath-dimensional-wasm`. The module is
+`target/wasm32-unknown-unknown/release/ricemath_dimensional_wasm.wasm`.
+
+## Use from Node
+
+Read the `.wasm` file, pass the bytes to `load` from `wasm/js/dimensional.js`, then call a member of
+`f64` or `f32`. An error throws a `DimensionalError`. See `## Example`.
+
+## Rules
+
+- One instance belongs to one thread; do not share it.
+- The module has no import list: `load` gives it an empty import object.
+- `f32` members round each argument to f32 and widen the result to f64.
+- A list has at most 16777216 values; an integer wider than 53 bits is not an input.
+- A panic is a `WebAssembly.RuntimeError`.
+- The package `wasm/js/package.json` is private; it is not published.
 
 ## Module ABI
 
@@ -263,3 +283,18 @@ console.log('declarations: 66 members match; frozen records and memory growth pa
 ```
 
 The final criterion is `nice -n 10 tools/gate.sh`: exit 0, last line `GATE GREEN`.
+
+## Example
+
+Run `node wasm/js/example.mjs target/wasm32-unknown-unknown/release/ricemath_dimensional_wasm.wasm`. The gate compares the output with the block below.
+
+<!-- expected output of wasm/js/example.mjs -->
+```text
+version 0.1.0
+reynolds(2, 3, 5, 2) = 15
+f32 mach(6, 2) = 3
+nusselt(10, 2, 4) = 5
+archimedes(1000, 10, 9.81, 0.5, 0.001) = 12262500000
+format L T^-1
+error: status 1025, code invalid_input, input mu, reason must be finite and greater than 0
+```
