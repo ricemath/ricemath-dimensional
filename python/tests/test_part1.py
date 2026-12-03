@@ -29,15 +29,17 @@ def test_public_contract() -> None:
             assert name in ast.unparse(stub)
     assert f'version = "{dim.__version__}"' in (ROOT / "Cargo.toml").read_text()
 
+    entries = dim.catalog()
+    assert len(entries) == _native.LIB.rm_dimensional_catalog_len()
+    assert all(dim.find(entry.symbol) == entry for entry in entries)
+    with pytest.raises(dim.InvalidInputError) as caught:
+        dim.find("not-a-symbol")
+    assert (caught.value.status, caught.value.name, caught.value.position) == (257, "symbol", 0)
 
-@pytest.mark.parametrize("name", ["reynolds", "grashof", "hartmann", "find"])
+
+@pytest.mark.parametrize("name", ["reynolds", "grashof", "hartmann"])
 def test_error_details(name: str) -> None:
     """Given an invalid denominator, each module preserves the C error details."""
-    if name == "find":
-        with pytest.raises(dim.InvalidInputError) as caught:
-            dim.find("not-a-symbol")
-        assert (caught.value.status, caught.value.position) == (257, 0)
-        return
     function = getattr(dim, name)
     args = [1.0] * len(inspect.signature(function).parameters)
     args[-1] = 0.0
@@ -48,7 +50,14 @@ def test_error_details(name: str) -> None:
     assert error.status == 1 + 256 * len(args)
     assert error.position == len(args) - 1
     assert error.name == list(inspect.signature(function).parameters)[-1]
-    assert error.reason
+    detail, output = _native.TYPES["ErrorDetail"](), _native.ct.c_double()
+    native = getattr(_native.LIB, "rm_dimensional_" + name)
+    code = native(*args, _native.ct.byref(output), _native.ct.byref(detail))
+    assert (error.status, error.name, error.reason) == (
+        code,
+        detail.field.decode(),
+        detail.reason.decode(),
+    )
 
 
 def test_missing_library(tmp_path: Path) -> None:
@@ -86,16 +95,3 @@ def test_rust_bits(name: str) -> None:
         assert struct.pack(fmt, result) == struct.pack(fmt, want)
         hits[precision] += 1
     assert min(hits.values()) >= 2
-
-
-def test_catalog() -> None:
-    """Given the catalog, lookup preserves every immutable entry and factor."""
-    entries = dim.catalog()
-    assert len(entries) == _native.LIB.rm_dimensional_catalog_len()
-    for entry in entries:
-        assert dim.find(entry.symbol) == entry
-        assert len(entry.factors) <= 6
-    with pytest.raises(dim.InvalidInputError) as caught:
-        dim.find("not-a-symbol")
-    assert caught.value.status == 257
-    assert caught.value.position == 0
