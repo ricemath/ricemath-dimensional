@@ -135,8 +135,8 @@ source = ast.parse(Path('tools/oracle/gen_fixtures.py').read_text())
 node = next(node for node in source.body
             if isinstance(node, ast.FunctionDef) and node.name == 'fixture_random')
 namespace = {'random': random, 'contextmanager': contextlib.contextmanager}
-exec(compile(ast.Module(body=[ast.ImportFrom(module='__future__',
-    names=[ast.alias(name='annotations')], level=0), node], type_ignores=[]),
+exec(compile(ast.fix_missing_locations(ast.Module(body=[ast.ImportFrom(module='__future__',
+    names=[ast.alias(name='annotations')], level=0), node], type_ignores=[])),
     '<fixture-random-test>', 'exec'), namespace)
 scope = namespace['fixture_random']
 original = random.getstate()
