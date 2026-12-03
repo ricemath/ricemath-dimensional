@@ -86,7 +86,7 @@ def test_rust_bits(name: str) -> None:
 def test_catalog() -> None:
     """Given the catalog, lookup preserves every immutable entry and factor."""
     entries = dim.catalog()
-    assert len(entries) >= 24
+    assert len(entries) == _native.LIB.rm_dimensional_catalog_len()
     for entry in entries:
         assert dim.find(entry.symbol) == entry
         assert len(entry.factors) <= 6
