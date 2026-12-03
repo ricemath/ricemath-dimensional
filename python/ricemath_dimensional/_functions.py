@@ -5,11 +5,12 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from fractions import Fraction
 from inspect import Parameter, Signature
+from typing import cast
 
 from ._errors import ERRORS, check
 from ._native import LIB, PROTOTYPES, SCALARS, TYPES, LibraryNotFoundError, ctype
 
-Native = ct.Array | ct.Structure | ct.c_int64 | ct.c_size_t | ct.c_float | ct.c_double
+Native = ct.Array | ct.Structure | ct.c_int64 | ct.c_size_t | ct.c_float | ct.c_double | ct.c_char
 
 
 @dataclass(frozen=True)
@@ -35,7 +36,7 @@ class Number:
 
 def factory(name: str, parameters: str) -> Callable:
     """Build a checked wrapper with the C order and a Python signature."""
-    result_type = {"catalog": tuple[Number, ...], "find": Number, **_RETURNS}.get(name, float)
+    result_type = ({"catalog": tuple[Number, ...], "find": Number} | _RETURNS).get(name, float)
     annotations: dict[str, object] = dict.fromkeys(
         ["vars", "exponents", "d", "group", "values", "model", "prototype", "order", "repeating"],
         Sequence,
@@ -86,24 +87,28 @@ def factory(name: str, parameters: str) -> Callable:
 # Extend the loader's tables with the remaining scalar and pi exports.
 _EXTRA = """jakob cp dt h_fg;stefan cp dt l_f;graetz v d x alpha;boiling q mass_flux h_fg
 damkohler k l v;thiele_modulus l k d;mass_stanton hm v;mass_biot hm l d"""
-extra = {
-    row.partition(" ")[0]: row.partition(" ")[2] for row in _EXTRA.replace("\n", ";").split(";")
-}
+
+
+def rows(text: str) -> dict[str, str]:
+    """Decode the shared semicolon-separated name and parameter rows."""
+    return {
+        name: params
+        for name, _, params in (row.partition(" ") for row in text.replace("\n", ";").split(";"))
+    }
+
+
+extra = rows(_EXTRA)
 SCALARS.update(extra)
 _exact_rows = """rank vars;product_dimension vars exponents;format_dimension d buf
 parse_dimension text;nullspace_basis vars out;default_repeating vars out
 repeating_by_preference vars order out;is_repeating_set vars repeating
 pi_groups vars repeating out;pi_value group values;prototype_value group model prototype unknown"""
-_EXACT = {
-    row.partition(" ")[0]: row.partition(" ")[2]
-    for row in _exact_rows.replace("\n", ";").split(";")
-}
+_EXACT = rows(_exact_rows)
 _EXACT.update({name + "_f32": _EXACT[name] for name in ("pi_value", "prototype_value")})
-_RETURNS: dict[str, object] = {name: tuple for name in _EXACT}
+_RETURNS: dict[str, object] = {
+    name: float if name.startswith(("pi_value", "prototype_value")) else tuple for name in _EXACT
+}
 _RETURNS.update(rank=int, format_dimension=str, is_repeating_set=bool)
-_RETURNS.update(
-    dict.fromkeys(("pi_value", "pi_value_f32", "prototype_value", "prototype_value_f32"), float)
-)
 _layouts = {
     name: " ".join(["f64"] * len(params.split()) + ["f64*"]) for name, params in extra.items()
 }
@@ -125,9 +130,12 @@ for _name, _layout in _layouts.items():
             setattr(_native, _attribute, _value)
 
 
-def array(kind: type[Native], values: Sequence) -> ct.Array:
-    """Keep a non-null buffer even for an empty C slice."""
-    return (kind * max(1, len(values)))(*values)
+def array(kind: type[Native], values: Sequence = (), capacity: int = 0) -> ct.Array:
+    """Keep a non-null buffer and reject negative capacity."""
+    if capacity < 0:
+        message = "capacity must not be negative"
+        raise ValueError(message)
+    return (kind * max(1, len(values), capacity))(*values)
 
 
 def pi_arguments(name: str, values: list) -> tuple[list, Native]:
@@ -156,13 +164,10 @@ def matrix_arguments(name: str, values: list, count: ct.c_size_t) -> tuple[list,
         args.extend((array(ct.c_size_t, rest[0]), len(rest[0])))
     if name in {"pi_groups", "nullspace_basis", "default_repeating", "repeating_by_preference"}:
         capacity = rest[-1]
-        if capacity < 0:
-            message = "capacity must not be negative"
-            raise ValueError(message)
         kind = {"pi_groups": TYPES["Rational"] * 16, "nullspace_basis": ct.c_int64 * 16}.get(
             name, ct.c_size_t
         )
-        result = (kind * max(1, capacity))()
+        result = array(kind, capacity=capacity)
         args.extend((result, capacity, ct.byref(count)))
     return args, result
 
@@ -176,10 +181,7 @@ def exact_arguments(name: str, values: list, count: ct.c_size_t) -> tuple[list, 
         args, result = [ct.c_char_p(text), len(text)], TYPES["Dimension"]()
     elif name == "format_dimension":
         d, capacity = values
-        if capacity < 0:
-            message = "capacity must not be negative"
-            raise ValueError(message)
-        result = ct.create_string_buffer(max(1, capacity))
+        result = array(ct.c_char, capacity=capacity)
         args = [
             ct.byref(TYPES["Dimension"]((ct.c_int32 * 7)(*d))),
             result,
@@ -206,7 +208,7 @@ def exact_result(name: str, result: Native, count: int, width: int) -> object:
     if name == "format_dimension" and isinstance(result, ct.Array):
         return bytes(result[:count]).decode("utf-8")
     if isinstance(result, TYPES["Dimension"]):
-        return tuple(getattr(result, "exponents"))
+        return tuple(cast(TYPES["Dimension"], result).exponents)
     if isinstance(result, ct.Array):
         rows = result[:count]
         if name == "pi_groups":
@@ -214,7 +216,7 @@ def exact_result(name: str, result: Native, count: int, width: int) -> object:
         if name == "nullspace_basis":
             return tuple(tuple(row[:width]) for row in rows)
         return tuple(rows)
-    value = getattr(result, "value")
+    value = cast(ct.c_size_t | ct.c_float | ct.c_double, result).value
     return bool(value) if name == "is_repeating_set" else value
 
 

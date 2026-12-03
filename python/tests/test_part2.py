@@ -17,10 +17,7 @@ schmidt sherwood lewis mass_peclet damkohler thiele_modulus mass_stanton mass_bi
 SCALARS = NAMES.split()
 
 
-@pytest.mark.parametrize("name", SCALARS)
-def test_scalar_bits(name: str) -> None:
-    """Given Rust replay hex, every scalar preserves bits for two or more inputs."""
-    replay_bits(name)
+test_scalar_bits = pytest.mark.parametrize("name", SCALARS)(replay_bits)
 
 
 @pytest.mark.parametrize("name", ["pi_value", "prototype_value"])
@@ -92,12 +89,8 @@ def test_module_errors(name: str, inputs: list, position: int) -> None:
     with pytest.raises(dim.InvalidInputError) as caught:
         getattr(dim, name)(*inputs)
     error = caught.value
-    assert (error.status, error.name, error.reason, error.position) == (
-        code,
-        detail.field.decode(),
-        detail.reason.decode(),
-        position,
-    )
+    assert (error.status, error.position) == (code, position)
+    assert (error.name, error.reason) == (detail.field.decode(), detail.reason.decode())
     assert code == 1 + 256 * (position + 1)
 
 

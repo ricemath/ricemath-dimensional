@@ -870,19 +870,13 @@ unsafe fn repeating_by_preference(
     Ok(())
 }
 
-unsafe fn is_repeating_set(
-    v: Vars,
-    n: usize,
-    repeating: *const usize,
-    len: usize,
-    out: *mut usize,
-) -> R {
-    // SAFETY: the caller provides `len` readable indices.
-    let repeating = unsafe { core::slice::from_raw_parts(repeating, len) };
+unsafe fn is_repeating_set(v: Vars, n: usize, r: *const usize, rn: usize, o: *mut usize) -> R {
+    // SAFETY: the caller provides `rn` readable indices.
+    let repeating = unsafe { core::slice::from_raw_parts(r, rn) };
     // SAFETY: the caller provides readable variables.
     let valid = unsafe { with_vars(v, n, |v| pi::is_repeating_set(v, repeating))? };
     // SAFETY: the output pointer is valid.
-    unsafe { put(out, usize::from(valid)) };
+    unsafe { put(o, usize::from(valid)) };
     Ok(())
 }
 
@@ -895,21 +889,15 @@ unsafe fn read_group(group: *const Rv, len: usize) -> Result<[Rational; 17], Fai
     Ok(result)
 }
 
-unsafe fn pi_value<T: Float>(
-    group: *const Rv,
-    len: usize,
-    values: *const T,
-    count: usize,
-    out: *mut T,
-) -> R {
+unsafe fn pi_value<T: Float>(g: *const Rv, len: usize, v: *const T, n: usize, o: *mut T) -> R {
     // SAFETY: the caller provides readable group fractions.
-    let group = unsafe { read_group(group, len)? };
-    // SAFETY: the caller provides `count` readable values.
-    let values = unsafe { core::slice::from_raw_parts(values, count) };
+    let group = unsafe { read_group(g, len)? };
+    // SAFETY: the caller provides `n` readable values.
+    let values = unsafe { core::slice::from_raw_parts(v, n) };
     let value =
         pi::pi_value(group.get(..len.min(17)).unwrap_or_default(), values).map_err(Fail::Core)?;
     // SAFETY: the output pointer is valid.
-    unsafe { put(out, value) };
+    unsafe { put(o, value) };
     Ok(())
 }
 
