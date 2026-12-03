@@ -8,3 +8,4 @@ Shared ABI descriptor registration and argument preparation preserve all 79 pass
 Ruff and Pyright pass after consolidating all exact argument conversion; correcting pytest marker reuse before gate.
 All 79 Python tests, Ruff, and Pyright pass; full gate running. C evaluators now share one macro.
 Gate passed Rust, C, and WebAssembly checks; Go staticcheck hit read-only default cache. Rerunning with checkout-local caches.
+Go checks now pass with local caches; Python checks remain clean. Net code additions are 388 lines, below 400.
