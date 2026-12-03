@@ -5,7 +5,9 @@ from enum import IntEnum
 
 from ._native import LIB
 
-ErrorKind = IntEnum("ErrorKind", "OK INVALID_INPUT NO_VALUE NULL_POINTER PANIC UNKNOWN_ERROR", start=0)
+ErrorKind = IntEnum(
+    "ErrorKind", "OK INVALID_INPUT NO_VALUE NULL_POINTER PANIC UNKNOWN_ERROR", start=0
+)
 
 
 class DimensionalError(Exception):
@@ -17,7 +19,9 @@ class DimensionalError(Exception):
         self.kind_name = LIB.rm_dimensional_error_kind_name(status).decode()
         self.name, self.reason = detail.field.decode(), detail.reason.decode()
         self.position = (status >> 8) - 1 if status >= 256 else None
-        for bit, field in enumerate(("expected", "found", "index", "expected_value", "found_value")):
+        for bit, field in enumerate(
+            ("expected", "found", "index", "expected_value", "found_value")
+        ):
             if detail.set & (1 << bit):
                 setattr(self, field, getattr(detail, field))
         super().__init__(f"{self.kind_name}: {self.name}: {self.reason}")
@@ -46,6 +50,12 @@ class UnknownError(DimensionalError):
 def check(code: int, detail: ct.Structure) -> None:
     """Raise the exception corresponding to this call's status and detail."""
     if code:
-        classes = (DimensionalError, InvalidInputError, NoValueError,
-                   NullPointerError, PanicError, UnknownError)
+        classes = (
+            DimensionalError,
+            InvalidInputError,
+            NoValueError,
+            NullPointerError,
+            PanicError,
+            UnknownError,
+        )
         raise classes[min(code & 255, 5)](code, detail)

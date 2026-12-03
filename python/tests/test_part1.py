@@ -9,7 +9,6 @@ import sys
 from pathlib import Path
 
 import pytest
-
 import ricemath_dimensional as dim
 from ricemath_dimensional import _native
 
