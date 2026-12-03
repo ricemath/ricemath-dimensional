@@ -12,6 +12,8 @@ use Math::RiceMath::Dimensional::Catalog;
 use Math::RiceMath::Dimensional::Convection;
 use Math::RiceMath::Dimensional::Flow;
 use Math::RiceMath::Dimensional::Forces;
+use Math::RiceMath::Dimensional::Heat;
+use Math::RiceMath::Dimensional::Mass;
 
 our $VERSION   = '0.1.0';
 our @EXPORT_OK = qw(
@@ -22,6 +24,8 @@ our @EXPORT_OK = qw(
     Math::RiceMath::Dimensional::Convection
     Math::RiceMath::Dimensional::Flow
     Math::RiceMath::Dimensional::Forces
+    Math::RiceMath::Dimensional::Heat
+    Math::RiceMath::Dimensional::Mass
 );
 
 1;
