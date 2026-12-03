@@ -4,6 +4,7 @@ import ctypes as ct
 from collections.abc import Callable
 from dataclasses import dataclass
 from inspect import Parameter, Signature
+from typing import TYPE_CHECKING
 
 from ._errors import ERRORS, check
 from ._native import LIB, SCALARS, TYPES
@@ -87,6 +88,9 @@ globals().update({name: factory(name, params) for name, params in FUNCTIONS.item
 
 _ENTRY = factory("entry", "index")
 
-exports = (
-    list(FUNCTIONS) + list(ERRORS) + ["Factor", "LibraryNotFoundError", "Number", "__version__"]
-)
+if TYPE_CHECKING:
+    __all__: list[str]
+else:
+    __all__ = (
+        list(FUNCTIONS) + list(ERRORS) + ["Factor", "LibraryNotFoundError", "Number", "__version__"]
+    )

@@ -1,4 +1,3 @@
-from ._functions import exports as __all__
 from ._errors import DimensionalError as DimensionalError
 from ._errors import ErrorKind as ErrorKind
 from ._errors import InvalidInputError as InvalidInputError
@@ -8,6 +7,7 @@ from ._errors import PanicError as PanicError
 from ._errors import UnknownError as UnknownError
 from ._functions import Factor as Factor
 from ._functions import Number as Number
+from ._functions import __all__ as __all__
 from ._native import LibraryNotFoundError as LibraryNotFoundError
 
 __version__: str
