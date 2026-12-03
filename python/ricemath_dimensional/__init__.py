@@ -1,70 +1,20 @@
 """Dimensionless numbers and catalog entries through the native C library."""
 
+from typing import TYPE_CHECKING
+
 from . import _errors, _functions, _native
 
-__all__ = [
-    "reynolds",
-    "reynolds_f32",
-    "reynolds_kinematic",
-    "reynolds_kinematic_f32",
-    "mach",
-    "mach_f32",
-    "froude",
-    "froude_f32",
-    "euler",
-    "euler_f32",
-    "strouhal",
-    "strouhal_f32",
-    "knudsen",
-    "knudsen_f32",
-    "weber",
-    "weber_f32",
-    "capillary",
-    "capillary_f32",
-    "bond",
-    "bond_f32",
-    "grashof",
-    "grashof_f32",
-    "rayleigh",
-    "rayleigh_f32",
-    "richardson",
-    "richardson_f32",
-    "eckert",
-    "eckert_f32",
-    "archimedes",
-    "archimedes_f32",
-    "galilei",
-    "galilei_f32",
-    "morton",
-    "morton_f32",
-    "ohnesorge",
-    "ohnesorge_f32",
-    "dean",
-    "dean_f32",
-    "rossby",
-    "rossby_f32",
-    "ekman",
-    "ekman_f32",
-    "cauchy",
-    "cauchy_f32",
-    "stokes_number",
-    "stokes_number_f32",
-    "hartmann",
-    "hartmann_f32",
-    "catalog",
-    "find",
-    "DimensionalError",
-    "ErrorKind",
-    "InvalidInputError",
-    "NoValueError",
-    "NullPointerError",
-    "PanicError",
-    "UnknownError",
-    "Factor",
-    "LibraryNotFoundError",
-    "Number",
-    "__version__",
-]
+if TYPE_CHECKING:
+    __all__: list[str]
+else:
+    __all__ = [
+        *_functions.FUNCTIONS,
+        *_errors.ERRORS,
+        "Factor",
+        "LibraryNotFoundError",
+        "Number",
+        "__version__",
+    ]
 globals().update(_errors.ERRORS)
 globals().update({name: getattr(_functions, name) for name in _functions.FUNCTIONS})
 LibraryNotFoundError = _native.LibraryNotFoundError
