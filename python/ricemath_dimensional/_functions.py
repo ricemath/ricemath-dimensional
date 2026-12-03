@@ -5,7 +5,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from fractions import Fraction
 from inspect import Parameter, Signature
-from typing import cast
+from typing import Any, cast
 
 from ._errors import ERRORS, check
 from ._native import LIB, PROTOTYPES, SCALARS, TYPES, LibraryNotFoundError, ctype
@@ -91,10 +91,7 @@ damkohler k l v;thiele_modulus l k d;mass_stanton hm v;mass_biot hm l d"""
 
 def rows(text: str) -> dict[str, str]:
     """Decode the shared semicolon-separated name and parameter rows."""
-    return {
-        name: params
-        for name, _, params in (row.partition(" ") for row in text.replace("\n", ";").split(";"))
-    }
+    return dict(row.split(" ", 1) for row in text.replace("\n", ";").split(";"))
 
 
 extra = rows(_EXTRA)
@@ -138,44 +135,18 @@ def array(kind: type[Native], values: Sequence = (), capacity: int = 0) -> ct.Ar
     return (kind * max(1, len(values), capacity))(*values)
 
 
-def pi_arguments(name: str, values: list) -> tuple[list, Native]:
-    """Convert rational exponents and float vectors in native argument order."""
-    group, *rest = values
-    fractions = [TYPES["Rational"](x.numerator, x.denominator) for x in map(Fraction, group)]
-    args = [array(TYPES["Rational"], fractions), len(group)]
-    kind = ct.c_float if name.endswith("_f32") else ct.c_double
-    for vector in rest[: 1 if name.startswith("pi_value") else 2]:
-        args.extend((array(kind, vector), len(vector)))
-    if name.startswith("prototype_value"):
-        args.append(rest[-1])
-    return args, kind()
-
-
-def matrix_arguments(name: str, values: list, count: ct.c_size_t) -> tuple[list, Native]:
-    """Convert variable dimensions, indices and output row capacity."""
-    variables, *rest = values
-    dims = [TYPES["Dimension"]((ct.c_int32 * 7)(*d)) for d in variables]
-    args = [array(TYPES["Dimension"], dims), len(dims)]
-    result: Native = count
-    if name == "product_dimension":
-        args.extend((array(ct.c_int64, rest[0]), len(rest[0])))
-        result = TYPES["Dimension"]()
-    elif name in {"pi_groups", "repeating_by_preference", "is_repeating_set"}:
-        args.extend((array(ct.c_size_t, rest[0]), len(rest[0])))
-    if name in {"pi_groups", "nullspace_basis", "default_repeating", "repeating_by_preference"}:
-        capacity = rest[-1]
-        kind = {"pi_groups": TYPES["Rational"] * 16, "nullspace_basis": ct.c_int64 * 16}.get(
-            name, ct.c_size_t
-        )
-        result = array(kind, capacity=capacity)
-        args.extend((result, capacity, ct.byref(count)))
-    return args, result
-
-
 def exact_arguments(name: str, values: list, count: ct.c_size_t) -> tuple[list, Native]:
-    """Marshal slices and capacities in C argument order."""
+    """Convert slices, scalars and capacities into C argument order."""
     if name.startswith(("pi_value", "prototype_value")):
-        args, result = pi_arguments(name, values)
+        group, *rest = values
+        fractions = [TYPES["Rational"](x.numerator, x.denominator) for x in map(Fraction, group)]
+        args = [array(TYPES["Rational"], fractions), len(group)]
+        kind = ct.c_float if name.endswith("_f32") else ct.c_double
+        for vector in rest[: 1 if name.startswith("pi_value") else 2]:
+            args.extend((array(kind, vector), len(vector)))
+        if name.startswith("prototype_value"):
+            args.append(rest[-1])
+        result: Native = kind()
     elif name == "parse_dimension":
         text = values[0].encode("utf-8")
         args, result = [ct.c_char_p(text), len(text)], TYPES["Dimension"]()
@@ -189,7 +160,22 @@ def exact_arguments(name: str, values: list, count: ct.c_size_t) -> tuple[list, 
             ct.byref(count),
         ]
     else:
-        args, result = matrix_arguments(name, values, count)
+        variables, *rest = values
+        dims = [TYPES["Dimension"]((ct.c_int32 * 7)(*d)) for d in variables]
+        args = [array(TYPES["Dimension"], dims), len(dims)]
+        result = count
+        if name == "product_dimension":
+            args.extend((array(ct.c_int64, rest[0]), len(rest[0])))
+            result = TYPES["Dimension"]()
+        elif name in {"pi_groups", "repeating_by_preference", "is_repeating_set"}:
+            args.extend((array(ct.c_size_t, rest[0]), len(rest[0])))
+        if name in {"pi_groups", "nullspace_basis", "default_repeating", "repeating_by_preference"}:
+            capacity = rest[-1]
+            kind = {"pi_groups": TYPES["Rational"] * 16, "nullspace_basis": ct.c_int64 * 16}.get(
+                name, ct.c_size_t
+            )
+            result = array(kind, capacity=capacity)
+            args.extend((result, capacity, ct.byref(count)))
     if not isinstance(result, ct.Array):
         args.append(ct.byref(result))
     return args, result
@@ -200,23 +186,19 @@ def exact(name: str, values: list) -> object:
     detail, count = TYPES["ErrorDetail"](), ct.c_size_t()
     args, result = exact_arguments(name, values, count)
     check(getattr(LIB, "rm_dimensional_" + name)(*args, ct.byref(detail)), detail)
-    return exact_result(name, result, count.value, len(values[0]))
-
-
-def exact_result(name: str, result: Native, count: int, width: int) -> object:
-    """Copy only the active portion of the native result."""
+    width = len(values[0])
     if name == "format_dimension" and isinstance(result, ct.Array):
-        return bytes(result[:count]).decode("utf-8")
+        return bytes(result[: count.value]).decode("utf-8")
     if isinstance(result, TYPES["Dimension"]):
-        return tuple(cast(TYPES["Dimension"], result).exponents)
+        return tuple(cast("Any", result).exponents)
     if isinstance(result, ct.Array):
-        rows = result[:count]
+        rows = result[: count.value]
         if name == "pi_groups":
             return tuple(tuple(Fraction(x.num, x.den) for x in row[:width]) for row in rows)
         if name == "nullspace_basis":
             return tuple(tuple(row[:width]) for row in rows)
         return tuple(rows)
-    value = cast(ct.c_size_t | ct.c_float | ct.c_double, result).value
+    value = cast("ct.c_size_t | ct.c_float | ct.c_double", result).value
     return bool(value) if name == "is_repeating_set" else value
 
 
