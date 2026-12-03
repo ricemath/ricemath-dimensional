@@ -6,8 +6,9 @@ use warnings;
 use Exporter qw(import);
 use Math::RiceMath::Dimensional::Flow;
 
-our $VERSION   = '0.1.0';
-our @EXPORT_OK = qw(schmidt sherwood lewis mass_peclet damkohler thiele_modulus mass_stanton mass_biot);
+our $VERSION = '0.1.0';
+our @EXPORT_OK
+    = qw(schmidt sherwood lewis mass_peclet damkohler thiele_modulus mass_stanton mass_biot);
 
 # Each number calls the shared scaled evaluator of Flow with the Rust factor order.
 sub _eval {
