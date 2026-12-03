@@ -207,4 +207,12 @@ mod tests {
         assert!(checked_lcm(i64::MIN, 2).is_err());
         assert!(checked_lcm(i64::MAX, 3).is_err());
     }
+
+    #[test]
+    fn lcm_with_zero_returns_before_the_gcd() {
+        // The early return for a zero argument must not reach `checked_gcd`, which rejects
+        // `i64::MIN`.
+        assert_eq!(checked_lcm(0, i64::MIN), Ok(0));
+        assert_eq!(checked_lcm(i64::MIN, 0), Ok(0));
+    }
 }
