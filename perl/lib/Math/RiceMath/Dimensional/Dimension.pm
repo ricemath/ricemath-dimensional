@@ -95,15 +95,9 @@ __END__
 
 Math::RiceMath::Dimensional::Dimension - Exponents of the seven SI base quantities
 
-=head1 SYNOPSIS
-
-    my $force = Math::RiceMath::Dimensional::Dimension->named('FORCE');
-    my $pressure = $force->quotient( Math::RiceMath::Dimensional::Dimension->named('AREA') );
-
 =head1 DESCRIPTION
 
-The order of the exponents is M, L, T, I, Θ, N, J. The exponents are 32-bit
-integers. C<product>, C<quotient> and C<power> throw a C<NoValue> error when an
-exponent leaves that range. C<named> gives the constants of the Rust type.
+The exponents are 32-bit integers in the order M, L, T, I, Θ, N, J. C<product>,
+C<quotient> and C<power> throw C<NoValue> when an exponent leaves that range.
 
 =cut
