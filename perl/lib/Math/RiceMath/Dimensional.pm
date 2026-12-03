@@ -15,8 +15,14 @@ use Math::RiceMath::Dimensional::Forces;
 use Math::RiceMath::Dimensional::Heat;
 use Math::RiceMath::Dimensional::Mass;
 
+use Math::RiceMath::Dimensional::Matrix;
+use Math::RiceMath::Dimensional::Notation;
+use Math::RiceMath::Dimensional::Nullspace;
 our $VERSION   = '0.1.0';
 our @EXPORT_OK = qw(
+    Math::RiceMath::Dimensional::Nullspace
+    Math::RiceMath::Dimensional::Notation
+    Math::RiceMath::Dimensional::Matrix
     Math::RiceMath::Dimensional::Error
     Math::RiceMath::Dimensional::Dimension
     Math::RiceMath::Dimensional::Rational
@@ -39,6 +45,11 @@ Math::RiceMath::Dimensional - Pure-Perl dimensional analysis
 =head1 DESCRIPTION
 
 A pure-Perl port of the dimensional analysis API. It needs only the Perl core.
+
+=head1 EXACT MATRIX AND NOTATION
+
+C<Matrix>: C<rank>, C<product_dimension>, C<Matrix::Echelon>. C<Notation>:
+C<format_dimension>, C<parse_dimension>. C<Nullspace>: C<nullspace_basis>.
 
 =head1 LICENSE
 
