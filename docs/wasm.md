@@ -137,29 +137,22 @@ fits 32 bits, else the status is 100.
 
 ## JavaScript wrapper
 
-`wasm/js/dimensional.js` is an ES module for Node 22 and browsers. Its runtime exports are
-`STATUS` (frozen C kinds plus `BAD_CALL: 100`), `DimensionalError`, and `load(source)`.
-`load` accepts an ArrayBuffer, a typed array (only its selected bytes), or a WebAssembly.Module.
-It returns exactly `version`, `exports` (the raw module exports), `functionNames`, `f64`, and `f32`.
-The caller supplies bytes; the wrapper has no imports, dependencies, or network access.
+`wasm/js/dimensional.js` is an ES module for Node 22 and browsers. Its runtime exports are `STATUS` (frozen C kinds plus `BAD_CALL: 100`), `DimensionalError`,
+and `load(source)`. `load` accepts an ArrayBuffer, a typed array (only its selected bytes), or a WebAssembly.Module. It returns exactly `version`, `exports`
+(the raw module exports), `functionNames`, `f64`, and `f32`. The caller supplies bytes; the wrapper has no imports, dependencies, or network access.
 
-Each precision has `call(name, args)` for the flat ABI above; it returns a frozen numeric array.
-Names are looked up in the module's `functionNames`, never in a fixed table of numbers.
-Named members below accept positional arguments in the ABI order. Scalar members return numbers.
-For list calls, pass dimensions as `{exponents: [M, L, T, I, Theta, N, J]}` objects and variable sets
-as arrays of those objects; omit the ABI count prefixes. Pass rational groups as arrays of
-`{num, den}` objects (safe integer numbers or BigInts). Integer inputs must fit the safe integer range.
-`formatDimension(d, bufferSize)` returns text; `parseDimension(text)` returns a dimension.
-`find(symbol)` returns the catalog index; `catalog()` returns its count. `isRepeatingSet` returns boolean.
-`nullspaceBasis` and `piGroups` return arrays of rows; pi rationals have BigInt `num` and `den`.
-Result records use Rust C struct field names and are frozen, including nested arrays and records.
-`defaultRepeating` and `repeatingByPreference` return index arrays. All arithmetic runs in the module.
-The ten reserved calls (`echelonForm`, dimension arithmetic, and rational arithmetic) currently throw
-status 100, as the module does. Their declarations describe the corresponding result types.
-The wrapper refreshes memory views after export calls, so memory growth does not detach its next view.
+Each precision has `call(name, args)` for the flat ABI above; it returns a frozen numeric array. Names are looked up in the module's `functionNames`, never in a
+fixed table of numbers. Named members below accept positional arguments in the ABI order. Scalar members return numbers. For list calls, pass dimensions as
+`{exponents: [M, L, T, I, Theta, N, J]}` objects and variable sets as arrays of those objects; omit the ABI count prefixes. Pass rational groups as arrays of
+`{num, den}` objects (safe integer numbers or BigInts). Integer inputs must fit the safe integer range. `formatDimension(d, bufferSize)` returns text;
+`parseDimension(text)` returns a dimension. `find(symbol)` returns the catalog index; `catalog()` returns its count. `isRepeatingSet` returns boolean.
+`nullspaceBasis` and `piGroups` return arrays of rows; pi rationals have BigInt `num` and `den`. Result records use Rust C struct field names and are frozen,
+including nested arrays and records. `defaultRepeating` and `repeatingByPreference` return index arrays. All arithmetic runs in the module. The ten reserved
+calls (`echelonForm`, dimension arithmetic, and rational arithmetic) currently throw status 100, as the module does. Their declarations describe the
+corresponding result types. The wrapper refreshes memory views after export calls, so memory growth does not detach its next view.
 
-The member table below maps camelCase members to module names. Argument names are in the ABI table
-above and in the single member table in `dimensional.js`; `dimensional.d.ts` declares every member.
+The member table below maps camelCase members to module names. Argument names are in the ABI table above and in the single member table in `dimensional.js`;
+`dimensional.d.ts` declares every member.
 
 | Member | Module name |
 | --- | --- |
