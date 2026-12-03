@@ -130,6 +130,18 @@ else
   echo "SKIPPED: cc is not installed; C library example"
 fi
 
+step "WebAssembly: example of docs/wasm.md, output as in the document"
+if command -v node >/dev/null 2>&1 && rustup target list --installed 2>/dev/null | grep -qx wasm32-unknown-unknown; then
+  cargo build $J --release --target wasm32-unknown-unknown -p ricemath-dimensional-wasm
+  mkdir -p target/wasm-example
+  awk '/^<!-- expected output of wasm\/js\/example.mjs -->$/ { marker=1; next } marker && /^```text$/ { block=1; next } block && /^```$/ { exit } block { print }' docs/wasm.md > target/wasm-example/example.expected
+  test -s target/wasm-example/example.expected
+  node wasm/js/example.mjs target/wasm32-unknown-unknown/release/ricemath_dimensional_wasm.wasm > target/wasm-example/example.actual
+  diff -u target/wasm-example/example.expected target/wasm-example/example.actual
+else
+  echo "SKIPPED: node or rust target wasm32-unknown-unknown is not installed; WebAssembly example"
+fi
+
 export PATH="$PATH:$HOME/.local/go/bin:$HOME/.local/bin:$HOME/go/bin"
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=
 have_go() { command -v go >/dev/null 2>&1 || { echo "SKIPPED: go is not installed; $1"; return 1; }; }
