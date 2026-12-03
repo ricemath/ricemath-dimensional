@@ -1,35 +1,27 @@
-"""Typed public interface to the native dimensionless-number functions."""
-
 from dataclasses import dataclass
-from enum import IntEnum
 
-class ErrorKind(IntEnum):
-    OK = 0
-    INVALID_INPUT = 1
-    NO_VALUE = 2
-    NULL_POINTER = 3
-    PANIC = 4
-    UNKNOWN_ERROR = 5
-
-class DimensionalError(Exception):
-    status: int
-    kind: ErrorKind
-    kind_name: str
-    name: str
-    reason: str
-    position: int | None
-    expected: int
-    found: int
-    index: int
-    expected_value: float
-    found_value: float
-
-class InvalidInputError(DimensionalError, ValueError): ...
-class NoValueError(DimensionalError, ArithmeticError): ...
-class NullPointerError(DimensionalError): ...
-class PanicError(DimensionalError): ...
-class UnknownError(DimensionalError): ...
-class LibraryNotFoundError(OSError): ...
+from ._errors import (
+    DimensionalError as DimensionalError,
+)
+from ._errors import (
+    ErrorKind as ErrorKind,
+)
+from ._errors import (
+    InvalidInputError as InvalidInputError,
+)
+from ._errors import (
+    NoValueError as NoValueError,
+)
+from ._errors import (
+    NullPointerError as NullPointerError,
+)
+from ._errors import (
+    PanicError as PanicError,
+)
+from ._errors import (
+    UnknownError as UnknownError,
+)
+from ._native import LibraryNotFoundError as LibraryNotFoundError
 
 @dataclass(frozen=True)
 class Factor:

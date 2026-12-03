@@ -5,17 +5,10 @@ import os
 import sys
 from pathlib import Path
 
+_primitive_names = "i32:int32 i64:int64 u32:uint32 u64:uint64 f64:double size:size_t char:char"
 TYPES = {
     name: getattr(ct, "c_" + c)
-    for name, c in (
-        ("i32", "int32"),
-        ("i64", "int64"),
-        ("u32", "uint32"),
-        ("u64", "uint64"),
-        ("f64", "double"),
-        ("size", "size_t"),
-        ("char", "char"),
-    )
+    for name, c in (pair.split(":") for pair in _primitive_names.split())
 }
 LAYOUTS = """Dimension exponents:i32:7
 Rational num:i64 den:i64
@@ -42,51 +35,18 @@ def ctype(kind: str) -> type:
 
 for _line in LAYOUTS.splitlines():
     _name, *_fields = _line.split()
-    TYPES[_name] = type(
-        _name,
-        (ct.Structure,),
-        {
-            "_fields_": [
-                (field.split(":", 1)[0], ctype(field.split(":", 1)[1])) for field in _fields
-            ]
-        },
-    )
+    _layout = [(f.split(":", 1)[0], ctype(f.split(":", 1)[1])) for f in _fields]
+    TYPES[_name] = type(_name, (ct.Structure,), {"_fields_": _layout})
 SCALARS = dict(
     line.split(" ", 1)
-    for line in """reynolds rho v l mu
-reynolds_kinematic v l nu
-mach v c
-froude v g l
-euler dp rho v
-strouhal f l v
-knudsen lambda l
-weber rho v l sigma
-capillary mu v sigma
-bond drho g l sigma
-prandtl cp mu k
-nusselt h l k
-biot h l k
-peclet v l alpha
-stanton h rho v cp
-fourier alpha t l
-schmidt nu d
-sherwood hm l d
-lewis alpha d
-mass_peclet v l d
-grashof g beta dt l nu
-rayleigh g beta dt l nu alpha
-richardson g beta dt l v
-eckert v cp dt
-archimedes rho drho g l mu
-galilei g l nu
-morton g mu drho rho sigma
-ohnesorge mu rho sigma l
-dean rho v d mu dc
-rossby v f l
-ekman nu f l
-cauchy rho v k_bulk
-stokes_number tau v l
-hartmann b l sigma_e mu""".splitlines()
+    for line in """reynolds rho v l mu;reynolds_kinematic v l nu;mach v c;froude v g l
+euler dp rho v;strouhal f l v;knudsen lambda l;weber rho v l sigma;capillary mu v sigma;bond drho g l sigma
+prandtl cp mu k;nusselt h l k;biot h l k;peclet v l alpha;stanton h rho v cp;fourier alpha t l
+schmidt nu d;sherwood hm l d;lewis alpha d;mass_peclet v l d;grashof g beta dt l nu
+rayleigh g beta dt l nu alpha;richardson g beta dt l v;eckert v cp dt
+archimedes rho drho g l mu;galilei g l nu;morton g mu drho rho sigma;ohnesorge mu rho sigma l
+dean rho v d mu dc;rossby v f l;ekman nu f l;cauchy rho v k_bulk;stokes_number tau v l
+hartmann b l sigma_e mu""".replace("\n", ";").split(";")
 )
 PROTOTYPES = {}
 for _index, (_name, _params) in enumerate(SCALARS.items()):
