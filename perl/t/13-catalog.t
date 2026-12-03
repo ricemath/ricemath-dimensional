@@ -20,6 +20,17 @@ my $dir = "$Bin/../../tests/fixtures";
 my %fn  = map { $_ => $C->can($_) } qw(grashof rayleigh richardson eckert);
 my $replayed = 0;
 
+# The shared reader drops a "-" field from the list, which shifts the columns of the row.
+# This reader keeps the column and gives it the value undef.
+sub read_rows {
+    my ($path) = @_;
+    open my $in, '<', $path or die "Cannot open $path: $!";
+    my @line = grep { $_ !~ m{\A\#}x } map { chomp; $_ } <$in>;
+    close $in or die "Cannot close $path: $!";
+    my @column = split /\t/x, shift @line, -1;
+    return [ map { my %row; @row{@column} = map { $_ eq q{-} ? undef : $_ } split /\t/x, $_, -1; \%row } @line ];
+}
+
 sub arguments {
     my ($text) = @_;
     return map { m{nan|inf}ix ? 0 + $_ : $_ + 0 } split /,/x, $text;
