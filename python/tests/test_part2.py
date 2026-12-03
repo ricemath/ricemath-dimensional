@@ -84,14 +84,10 @@ def test_module_errors(name: str, inputs: list, position: int) -> None:
     """Given each module's invalid input, exceptions copy this C call's details."""
     detail, count = _native.TYPES["ErrorDetail"](), ct.c_size_t()
     if name in SCALARS:
-        args, result = inputs.copy(), ct.c_double()
-    elif name == "parse_dimension":
-        text = inputs[0].encode()
-        args, result = [ct.c_char_p(text), len(text)], _native.TYPES["Dimension"]()
+        result = ct.c_double()
+        args = [*inputs, ct.byref(result)]
     else:
-        args, result = wrappers.matrix_arguments(name, inputs, count)
-    if not isinstance(result, ct.Array):
-        args.append(ct.byref(result))
+        args, result = wrappers.exact_arguments(name, inputs, count)
     code = getattr(_native.LIB, "rm_dimensional_" + name)(*args, ct.byref(detail))
     with pytest.raises(dim.InvalidInputError) as caught:
         getattr(dim, name)(*inputs)
