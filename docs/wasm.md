@@ -9,7 +9,7 @@ import. It uses the code and the detail struct of the C library `capi/`. The mod
 | --- | --- | --- |
 | 1 | The crate, the call exports, the calls of `catalog`, `convection`, `flow` and `forces` | done |
 | 2 | The other calls | open |
-| 3 | The JavaScript wrapper | open |
+| 3 | The JavaScript wrapper | done |
 | 4 | The gate step with the types check and the fixture replay | open |
 | 5 | The document and the example | open |
 
@@ -134,3 +134,144 @@ makes the calls marked here; the others give status 100 until part 2.
 The numbers 53 to 64 are the functions of the heat, mass, pi and matrix modules that the C library
 does not export. An integer argument is an f64 with an integer value (at most 2^53). A result integer
 fits 32 bits, else the status is 100.
+
+## JavaScript wrapper
+
+`wasm/js/dimensional.js` is an ES module for Node 22 and browsers. Its runtime exports are
+`STATUS` (frozen C kinds plus `BAD_CALL: 100`), `DimensionalError`, and `load(source)`.
+`load` accepts an ArrayBuffer, a typed array (only its selected bytes), or a WebAssembly.Module.
+It returns exactly `version`, `exports` (the raw module exports), `functionNames`, `f64`, and `f32`.
+The caller supplies bytes; the wrapper has no imports, dependencies, or network access.
+
+Each precision has `call(name, args)` for the flat ABI above; it returns a frozen numeric array.
+Names are looked up in the module's `functionNames`, never in a fixed table of numbers.
+Named members below accept positional arguments in the ABI order. Scalar members return numbers.
+For list calls, pass dimensions as `{exponents: [M, L, T, I, Theta, N, J]}` objects and variable sets
+as arrays of those objects; omit the ABI count prefixes. Pass rational groups as arrays of
+`{num, den}` objects (safe integer numbers or BigInts). Integer inputs must fit the safe integer range.
+`formatDimension(d, bufferSize)` returns text; `parseDimension(text)` returns a dimension.
+`find(symbol)` returns the catalog index; `catalog()` returns its count. `isRepeatingSet` returns boolean.
+`nullspaceBasis` and `piGroups` return arrays of rows; pi rationals have BigInt `num` and `den`.
+Result records use Rust C struct field names and are frozen, including nested arrays and records.
+`defaultRepeating` and `repeatingByPreference` return index arrays. All arithmetic runs in the module.
+The ten reserved calls (`echelonForm`, dimension arithmetic, and rational arithmetic) currently throw
+status 100, as the module does. Their declarations describe the corresponding result types.
+The wrapper refreshes memory views after export calls, so memory growth does not detach its next view.
+
+The member table below maps camelCase members to module names. Argument names are in the ABI table
+above and in the single member table in `dimensional.js`; `dimensional.d.ts` declares every member.
+
+| Member | Module name |
+| --- | --- |
+| `reynolds` | `reynolds` |
+| `reynoldsKinematic` | `reynolds_kinematic` |
+| `mach` | `mach` |
+| `froude` | `froude` |
+| `euler` | `euler` |
+| `strouhal` | `strouhal` |
+| `knudsen` | `knudsen` |
+| `weber` | `weber` |
+| `capillary` | `capillary` |
+| `bond` | `bond` |
+| `prandtl` | `prandtl` |
+| `nusselt` | `nusselt` |
+| `biot` | `biot` |
+| `peclet` | `peclet` |
+| `stanton` | `stanton` |
+| `fourier` | `fourier` |
+| `schmidt` | `schmidt` |
+| `sherwood` | `sherwood` |
+| `lewis` | `lewis` |
+| `massPeclet` | `mass_peclet` |
+| `grashof` | `grashof` |
+| `rayleigh` | `rayleigh` |
+| `richardson` | `richardson` |
+| `eckert` | `eckert` |
+| `echelonForm` | `echelon_form` |
+| `rank` | `rank` |
+| `productDimension` | `product_dimension` |
+| `nullspaceBasis` | `nullspace_basis` |
+| `defaultRepeating` | `default_repeating` |
+| `piGroups` | `pi_groups` |
+| `dimensionProduct` | `dimension_product` |
+| `dimensionQuotient` | `dimension_quotient` |
+| `dimensionPower` | `dimension_power` |
+| `rationalNew` | `rational_new` |
+| `rationalCheckedAdd` | `rational_checked_add` |
+| `rationalCheckedSub` | `rational_checked_sub` |
+| `rationalCheckedMul` | `rational_checked_mul` |
+| `rationalCheckedDiv` | `rational_checked_div` |
+| `rationalCheckedNeg` | `rational_checked_neg` |
+| `formatDimension` | `format_dimension` |
+| `parseDimension` | `parse_dimension` |
+| `find` | `find` |
+| `catalog` | `catalog` |
+| `archimedes` | `archimedes` |
+| `galilei` | `galilei` |
+| `morton` | `morton` |
+| `ohnesorge` | `ohnesorge` |
+| `dean` | `dean` |
+| `rossby` | `rossby` |
+| `ekman` | `ekman` |
+| `cauchy` | `cauchy` |
+| `stokesNumber` | `stokes_number` |
+| `hartmann` | `hartmann` |
+| `jakob` | `jakob` |
+| `stefan` | `stefan` |
+| `graetz` | `graetz` |
+| `boiling` | `boiling` |
+| `damkohler` | `damkohler` |
+| `thieleModulus` | `thiele_modulus` |
+| `massStanton` | `mass_stanton` |
+| `massBiot` | `mass_biot` |
+| `repeatingByPreference` | `repeating_by_preference` |
+| `isRepeatingSet` | `is_repeating_set` |
+| `piValue` | `pi_value` |
+| `prototypeValue` | `prototype_value` |
+
+`DimensionalError` extends Error: `status` is the full C code (including argument position),
+`code` is the kind name such as `invalid_input`, `input` is the detail field, and `reason` is the
+module's explanation. An unknown name throws `bad_call` with status 100 before any module call.
+
+Run from the repository root after the build above. These Node checks cover the Given/When/Then
+criteria: supplied module gives core values; invalid inputs give error details; declarations match
+runtime members. They also check frozen records, both precisions, and memory growth.
+
+```js
+// node --input-type=module <<'JS'
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {load, DimensionalError, STATUS} from './wasm/js/dimensional.js';
+const bytes = readFileSync('target/wasm32-unknown-unknown/release/ricemath_dimensional_wasm.wasm');
+const m = await load(bytes);
+assert.deepEqual(Object.keys(m), ['version', 'exports', 'functionNames', 'f64', 'f32']);
+assert.equal(m.f64.reynolds(2, 3, 5, 2), 15);
+assert.equal(m.f32.mach(6, 2), 3);
+console.log('core values:', m.f64.reynolds(2, 3, 5, 2), m.f32.mach(6, 2));
+for (const f of [m.f64, m.f32]) {
+  assert.throws(() => f.reynolds(1, 1, 1, 0), e => e instanceof DimensionalError
+    && e.status === 1025 && e.code === 'invalid_input' && e.input === 'mu');
+  assert.throws(() => f.call('unknown', []), e => e instanceof DimensionalError
+    && e.status === STATUS.BAD_CALL);
+  const d = f.parseDimension('L T^-1');
+  assert.equal(f.formatDimension(d, 64), 'L T^-1');
+  assert(Object.isFrozen(d) && Object.isFrozen(d.exponents));
+  m.exports.memory.grow(1);
+  assert.equal(f.mach(6, 2), 3);
+}
+const types = readFileSync('wasm/js/dimensional.d.ts', 'utf8');
+const body = types.match(/export interface Functions \{([\s\S]*?)\n\}/)[1];
+const members = [...body.matchAll(/^  (\w+)\(/gm)].map(x => x[1]).sort();
+assert.deepEqual(members, Object.keys(m.f64).sort());
+assert.deepEqual(Object.keys(m.f32).sort(), members);
+assert.equal(members.length, 66);
+console.log('errors: 1025 invalid_input mu; 100 bad_call');
+console.log('declarations: 66 members match; frozen records and memory growth pass');
+// JS
+```
+
+For a short one-liner, run `node --input-type=module -e "import {readFileSync} from 'node:fs';
+import {load} from './wasm/js/dimensional.js'; const m = await load(readFileSync(
+ 'target/wasm32-unknown-unknown/release/ricemath_dimensional_wasm.wasm'));
+console.log(m.f64.reynolds(2,3,5,2), m.f32.mach(6,2));"`; it prints `15 3`.
+The final criterion is `nice -n 10 tools/gate.sh`: exit 0, last line `GATE GREEN`.
