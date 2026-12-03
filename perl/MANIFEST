@@ -7,8 +7,11 @@ lib/Math/RiceMath/Dimensional/Catalog.pm
 lib/Math/RiceMath/Dimensional/Convection.pm
 lib/Math/RiceMath/Dimensional/Dimension.pm
 lib/Math/RiceMath/Dimensional/Error.pm
+lib/Math/RiceMath/Dimensional/Flow.pm
+lib/Math/RiceMath/Dimensional/Forces.pm
 lib/Math/RiceMath/Dimensional/Rational.pm
 t/00-dist.t
 t/12-dimension.t
 t/13-catalog.t
+t/14-flow.t
 t/lib/Fixture.pm
