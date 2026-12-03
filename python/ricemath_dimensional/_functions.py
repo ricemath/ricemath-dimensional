@@ -5,7 +5,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from fractions import Fraction
 from inspect import Parameter, Signature
-from typing import Any, cast
+from operator import attrgetter
 
 from ._errors import ERRORS, check
 from ._native import LIB, PROTOTYPES, SCALARS, TYPES, LibraryNotFoundError, ctype
@@ -106,9 +106,7 @@ _RETURNS: dict[str, object] = {
     name: float if name.startswith(("pi_value", "prototype_value")) else tuple for name in _EXACT
 }
 _RETURNS.update(rank=int, format_dimension=str, is_repeating_set=bool)
-_layouts = {
-    name: " ".join(["f64"] * len(params.split()) + ["f64*"]) for name, params in extra.items()
-}
+_layouts = {name: "f64 " * len(params.split()) + "f64*" for name, params in extra.items()}
 _layouts.update(
     repeating_by_preference="Dimension* size size* size size* size size*",
     is_repeating_set="Dimension* size size* size size*",
@@ -121,8 +119,9 @@ for _name, _layout in _layouts.items():
         _kinds = _layout.replace("f64", "f32" if _suffix else "f64") + " ErrorDetail*"
         _native = getattr(LIB, "rm_dimensional_" + _name + _suffix)
         PROTOTYPES[_name + _suffix] = (ct.c_int32, [ctype(k) for k in _kinds.split()])
-        for _attribute, _value in zip(
-            ("restype", "argtypes"), PROTOTYPES[_name + _suffix], strict=True
+        for _attribute, _value in (
+            ("restype", ct.c_int32),
+            ("argtypes", PROTOTYPES[_name + _suffix][1]),
         ):
             setattr(_native, _attribute, _value)
 
@@ -153,12 +152,8 @@ def exact_arguments(name: str, values: list, count: ct.c_size_t) -> tuple[list, 
     elif name == "format_dimension":
         d, capacity = values
         result = array(ct.c_char, capacity=capacity)
-        args = [
-            ct.byref(TYPES["Dimension"]((ct.c_int32 * 7)(*d))),
-            result,
-            capacity,
-            ct.byref(count),
-        ]
+        dimension = TYPES["Dimension"]((ct.c_int32 * 7)(*d))
+        args = [ct.byref(dimension), result, capacity, ct.byref(count)]
     else:
         variables, *rest = values
         dims = [TYPES["Dimension"]((ct.c_int32 * 7)(*d)) for d in variables]
@@ -189,8 +184,8 @@ def exact(name: str, values: list) -> object:
     width = len(values[0])
     if name == "format_dimension" and isinstance(result, ct.Array):
         return bytes(result[: count.value]).decode("utf-8")
-    if isinstance(result, TYPES["Dimension"]):
-        return tuple(cast(Any, result).exponents)
+    if isinstance(result, ct.Structure):
+        return tuple(attrgetter("exponents")(result))
     if isinstance(result, ct.Array):
         rows = result[: count.value]
         if name == "pi_groups":
@@ -198,8 +193,7 @@ def exact(name: str, values: list) -> object:
         if name == "nullspace_basis":
             return tuple(tuple(row[:width]) for row in rows)
         return tuple(rows)
-    value = cast("ct.c_size_t | ct.c_float | ct.c_double", result).value
-    return bool(value) if name == "is_repeating_set" else value
+    return bool(result.value) if name == "is_repeating_set" else result.value
 
 
 _selected = list(SCALARS)
