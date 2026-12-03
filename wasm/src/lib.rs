@@ -320,8 +320,14 @@ mod tests {
 
     /// The call gives the wanted bits (`Some`) in f64 and in f32.
     fn check(name: &str, args: &[f64], want64: Option<u64>, want32: Option<u64>) {
-        assert!(want64.is_some() && bits::<f64>(name, args) == want64, "{name} f64");
-        assert!(want32.is_some() && bits::<f32>(name, args) == want32, "{name} f32");
+        assert!(
+            want64.is_some() && bits::<f64>(name, args) == want64,
+            "{name} f64"
+        );
+        assert!(
+            want32.is_some() && bits::<f32>(name, args) == want32,
+            "{name} f32"
+        );
     }
 
     #[test]
