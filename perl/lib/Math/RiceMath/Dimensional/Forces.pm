@@ -5,123 +5,91 @@ use warnings;
 use Exporter qw(import);
 use Math::RiceMath::Dimensional::Error;
 use Math::RiceMath::Dimensional::Flow;
+
+sub _evaluate {
+    my @value = @_;
+    return Math::RiceMath::Dimensional::Flow::evaluate(@value);
+}
+
 our $VERSION = '0.1.0';
 our @EXPORT_OK
     = qw(strouhal knudsen weber capillary bond archimedes galilei morton ohnesorge dean rossby ekman cauchy stokes_number hartmann);
 
 sub strouhal {
     my @value = @_;
-    return Math::RiceMath::Dimensional::Flow::evaluate( 'NPP', 'f l v', \@value, [ 0, 1 ], [2], 0 );
+    return _evaluate( 'NPP', 'f l v', \@value, [ [ 0, 1 ], [2], 0 ] );
 }
 
 sub knudsen {
     my @value = @_;
-    return Math::RiceMath::Dimensional::Flow::evaluate( 'PP', 'lambda l', \@value, [0], [1], 0 );
+    return _evaluate( 'PP', 'lambda l', \@value, [ [0], [1], 0 ] );
 }
 
 sub weber {
     my @value = @_;
-    return Math::RiceMath::Dimensional::Flow::evaluate(
-        'PNPP',  'rho v l sigma',
-        \@value, [ 0, 1, 1, 2 ],
-        [3],     0
-    );
+    return _evaluate( 'PNPP', 'rho v l sigma', \@value, [ [ 0, 1, 1, 2 ], [3], 0 ] );
 }
 
 sub capillary {
     my @value = @_;
-    return Math::RiceMath::Dimensional::Flow::evaluate( 'PNP', 'mu v sigma', \@value, [ 0, 1 ],
-        [2], 0 );
+    return _evaluate( 'PNP', 'mu v sigma', \@value, [ [ 0, 1 ], [2], 0 ] );
 }
 
 sub bond {
     my @value = @_;
-    return Math::RiceMath::Dimensional::Flow::evaluate(
-        'FPPP',  'drho g l sigma',
-        \@value, [ 0, 1, 2, 2 ],
-        [3],     0
-    );
+    return _evaluate( 'FPPP', 'drho g l sigma', \@value, [ [ 0, 1, 2, 2 ], [3], 0 ] );
 }
 
 sub archimedes {
     my @value = @_;
-    return Math::RiceMath::Dimensional::Flow::evaluate(
-        'PFPPP', 'rho drho g l mu',
-        \@value,
-        [ 0, 1, 2, 3, 3, 3 ],
-        [ 4, 4 ], 0
-    );
+    return _evaluate( 'PFPPP', 'rho drho g l mu', \@value, [ [ 0, 1, 2, 3, 3, 3 ], [ 4, 4 ], 0 ] );
 }
 
 sub galilei {
     my @value = @_;
-    return Math::RiceMath::Dimensional::Flow::evaluate(
-        'PPP', 'g l nu', \@value,
-        [ 0, 1, 1, 1 ],
-        [ 2, 2 ], 0
-    );
+    return _evaluate( 'PPP', 'g l nu', \@value, [ [ 0, 1, 1, 1 ], [ 2, 2 ], 0 ] );
 }
 
 sub morton {
     my @value = @_;
-    return Math::RiceMath::Dimensional::Flow::evaluate(
-        'PNFPP', 'g mu drho rho sigma',
-        \@value,
-        [ 0, 1, 1, 1, 1, 2 ],
-        [ 3, 3, 4, 4, 4 ], 0
-    );
+    return _evaluate( 'PNFPP', 'g mu drho rho sigma',
+        \@value, [ [ 0, 1, 1, 1, 1, 2 ], [ 3, 3, 4, 4, 4 ], 0 ] );
 }
 
 sub ohnesorge {
     my @value = @_;
-    return Math::RiceMath::Dimensional::Flow::evaluate(
-        'NPPP', 'mu rho sigma l',
-        \@value,
-        [ 0, 0 ],
-        [ 1, 2, 3 ], 1
-    );
+    return _evaluate( 'NPPP', 'mu rho sigma l', \@value, [ [ 0, 0 ], [ 1, 2, 3 ], 1 ] );
 }
 
 sub dean {
     my @value = @_;
-    return Math::RiceMath::Dimensional::Flow::evaluate(
-        'PNPPP', 'rho v d mu dc',
-        \@value,
-        [ 0, 0, 1, 1, 2, 2, 2 ],
-        [ 3, 3, 4 ], 1
-    );
+    return _evaluate( 'PNPPP', 'rho v d mu dc', \@value,
+        [ [ 0, 0, 1, 1, 2, 2, 2 ], [ 3, 3, 4 ], 1 ] );
 }
 
 sub rossby {
     my @value = @_;
-    return Math::RiceMath::Dimensional::Flow::evaluate( 'NPP', 'v f l', \@value, [0], [ 1, 2 ], 0 );
+    return _evaluate( 'NPP', 'v f l', \@value, [ [0], [ 1, 2 ], 0 ] );
 }
 
 sub ekman {
     my @value = @_;
-    return Math::RiceMath::Dimensional::Flow::evaluate( 'NPP', 'nu f l', \@value, [0], [ 1, 2, 2 ],
-        0 );
+    return _evaluate( 'NPP', 'nu f l', \@value, [ [0], [ 1, 2, 2 ], 0 ] );
 }
 
 sub cauchy {
     my @value = @_;
-    return Math::RiceMath::Dimensional::Flow::evaluate( 'PNP', 'rho v k_bulk', \@value, [ 0, 1, 1 ],
-        [2], 0 );
+    return _evaluate( 'PNP', 'rho v k_bulk', \@value, [ [ 0, 1, 1 ], [2], 0 ] );
 }
 
 sub stokes_number {
     my @value = @_;
-    return Math::RiceMath::Dimensional::Flow::evaluate( 'NNP', 'tau v l', \@value, [ 0, 1 ], [2],
-        0 );
+    return _evaluate( 'NNP', 'tau v l', \@value, [ [ 0, 1 ], [2], 0 ] );
 }
 
 sub hartmann {
     my @value = @_;
-    return Math::RiceMath::Dimensional::Flow::evaluate(
-        'NPNP',  'b l sigma_e mu',
-        \@value, [ 0, 0, 1, 1, 2 ],
-        [3],     1
-    );
+    return _evaluate( 'NPNP', 'b l sigma_e mu', \@value, [ [ 0, 0, 1, 1, 2 ], [3], 1 ] );
 }
 
 1;

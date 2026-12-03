@@ -10,8 +10,9 @@ our @EXPORT_OK = qw(reynolds reynolds_kinematic mach froude euler);
 
 # Internal shared evaluator; factor indices preserve the Rust operation order.
 sub evaluate {
-    my ( $rules, $names, $values, $num, $den, $root ) = @_;
-    my @names  = split / /x, $names;
+    my ( $rules, $names, $values, $factors ) = @_;
+    my ( $num, $den, $root ) = @{$factors};
+    my @names  = split q{ }, $names;
     my @reason = (
         'must be finite and greater than 0',
         'must be finite and not negative',
@@ -50,27 +51,27 @@ sub evaluate {
 
 sub reynolds {
     my @value = @_;
-    return evaluate( 'PNPP', 'rho v l mu', \@value, [ 0, 1, 2 ], [3], 0 );
+    return evaluate( 'PNPP', 'rho v l mu', \@value, [ [ 0, 1, 2 ], [3], 0 ] );
 }
 
 sub reynolds_kinematic {
     my @value = @_;
-    return evaluate( 'NPP', 'v l nu', \@value, [ 0, 1 ], [2], 0 );
+    return evaluate( 'NPP', 'v l nu', \@value, [ [ 0, 1 ], [2], 0 ] );
 }
 
 sub mach {
     my @value = @_;
-    return evaluate( 'NP', 'v c', \@value, [0], [1], 0 );
+    return evaluate( 'NP', 'v c', \@value, [ [0], [1], 0 ] );
 }
 
 sub froude {
     my @value = @_;
-    return evaluate( 'NPP', 'v g l', \@value, [ 0, 0 ], [ 1, 2 ], 1 );
+    return evaluate( 'NPP', 'v g l', \@value, [ [ 0, 0 ], [ 1, 2 ], 1 ] );
 }
 
 sub euler {
     my @value = @_;
-    return evaluate( 'FPP', 'dp rho v', \@value, [0], [ 1, 2, 2 ], 0 );
+    return evaluate( 'FPP', 'dp rho v', \@value, [ [0], [ 1, 2, 2 ], 0 ] );
 }
 
 1;
