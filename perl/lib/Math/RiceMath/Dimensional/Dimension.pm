@@ -13,33 +13,17 @@ use constant BASE_SYMBOLS => qw(M L T I Θ N J);
 use constant I32_MIN      => -2_147_483_648;
 use constant I32_MAX      => 2_147_483_647;
 
-my %NAMED = (
-    DIMENSIONLESS             => [ 0, 0,  0,  0, 0,  0, 0 ],
-    MASS                      => [ 1, 0,  0,  0, 0,  0, 0 ],
-    LENGTH                    => [ 0, 1,  0,  0, 0,  0, 0 ],
-    TIME                      => [ 0, 0,  1,  0, 0,  0, 0 ],
-    CURRENT                   => [ 0, 0,  0,  1, 0,  0, 0 ],
-    TEMPERATURE               => [ 0, 0,  0,  0, 1,  0, 0 ],
-    AMOUNT                    => [ 0, 0,  0,  0, 0,  1, 0 ],
-    LUMINOUS_INTENSITY        => [ 0, 0,  0,  0, 0,  0, 1 ],
-    AREA                      => [ 0, 2,  0,  0, 0,  0, 0 ],
-    VOLUME                    => [ 0, 3,  0,  0, 0,  0, 0 ],
-    FREQUENCY                 => [ 0, 0,  -1, 0, 0,  0, 0 ],
-    SPEED                     => [ 0, 1,  -1, 0, 0,  0, 0 ],
-    ACCELERATION              => [ 0, 1,  -2, 0, 0,  0, 0 ],
-    FORCE                     => [ 1, 1,  -2, 0, 0,  0, 0 ],
-    PRESSURE                  => [ 1, -1, -2, 0, 0,  0, 0 ],
-    ENERGY                    => [ 1, 2,  -2, 0, 0,  0, 0 ],
-    POWER                     => [ 1, 2,  -3, 0, 0,  0, 0 ],
-    DENSITY                   => [ 1, -3, 0,  0, 0,  0, 0 ],
-    DYNAMIC_VISCOSITY         => [ 1, -1, -1, 0, 0,  0, 0 ],
-    DIFFUSIVITY               => [ 0, 2,  -1, 0, 0,  0, 0 ],
-    SURFACE_TENSION           => [ 1, 0,  -2, 0, 0,  0, 0 ],
-    SPECIFIC_HEAT             => [ 0, 2,  -2, 0, -1, 0, 0 ],
-    THERMAL_CONDUCTIVITY      => [ 1, 1,  -3, 0, -1, 0, 0 ],
-    HEAT_TRANSFER_COEFFICIENT => [ 1, 0,  -3, 0, -1, 0, 0 ],
-    EXPANSION_COEFFICIENT     => [ 0, 0,  0,  0, -1, 0, 0 ],
-);
+my %NAMED = map { my ( $n, @e ) = split ' '; ( $n => \@e ) } split /;/x, <<'END';
+DIMENSIONLESS 0 0 0 0 0 0 0; MASS 1 0 0 0 0 0 0; LENGTH 0 1 0 0 0 0 0; TIME 0 0 1 0 0 0 0;
+CURRENT 0 0 0 1 0 0 0; TEMPERATURE 0 0 0 0 1 0 0; AMOUNT 0 0 0 0 0 1 0;
+LUMINOUS_INTENSITY 0 0 0 0 0 0 1; AREA 0 2 0 0 0 0 0; VOLUME 0 3 0 0 0 0 0;
+FREQUENCY 0 0 -1 0 0 0 0; SPEED 0 1 -1 0 0 0 0; ACCELERATION 0 1 -2 0 0 0 0;
+FORCE 1 1 -2 0 0 0 0; PRESSURE 1 -1 -2 0 0 0 0; ENERGY 1 2 -2 0 0 0 0; POWER 1 2 -3 0 0 0 0;
+DENSITY 1 -3 0 0 0 0 0; DYNAMIC_VISCOSITY 1 -1 -1 0 0 0 0; DIFFUSIVITY 0 2 -1 0 0 0 0;
+SURFACE_TENSION 1 0 -2 0 0 0 0; SPECIFIC_HEAT 0 2 -2 0 -1 0 0;
+THERMAL_CONDUCTIVITY 1 1 -3 0 -1 0 0; HEAT_TRANSFER_COEFFICIENT 1 0 -3 0 -1 0 0;
+EXPANSION_COEFFICIENT 0 0 0 0 -1 0 0
+END
 
 sub new {
     my ( $class, @exponents ) = @_;
