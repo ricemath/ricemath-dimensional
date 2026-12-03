@@ -1,0 +1,9 @@
+{
+  "name": "@ricemath/dimensional",
+  "private": true,
+  "type": "module",
+  "main": "./dimensional.js",
+  "types": "./dimensional.d.ts",
+  "exports": { ".": { "types": "./dimensional.d.ts", "import": "./dimensional.js" } },
+  "license": "MIT OR Apache-2.0"
+}
