@@ -6,10 +6,10 @@ from dataclasses import dataclass
 from fractions import Fraction
 from inspect import Parameter, Signature
 
-Native = ct.Array | ct.Structure | ct.c_int64 | ct.c_size_t | ct.c_float | ct.c_double
-
 from ._errors import ERRORS, check
 from ._native import LIB, PROTOTYPES, SCALARS, TYPES, LibraryNotFoundError, ctype
+
+Native = ct.Array | ct.Structure | ct.c_int64 | ct.c_size_t | ct.c_float | ct.c_double
 
 
 @dataclass(frozen=True)
@@ -83,47 +83,46 @@ def factory(name: str, parameters: str) -> Callable:
     return call
 
 
-# Extend the shared prototype table without changing the loader's existing ABI rows.
-_EXTRA = (
-    "jakob cp dt h_fg;stefan cp dt l_f;graetz v d x alpha;boiling q mass_flux h_fg;"
-    "damkohler k l v;thiele_modulus l k d;mass_stanton hm v;mass_biot hm l d"
-)
-for _row in _EXTRA.split(";"):
-    _name, _, _params = _row.partition(" ")
-    SCALARS[_name] = _params
-    for _suffix, _kind in (("", ct.c_double), ("_f32", ct.c_float)):
-        PROTOTYPES[_name + _suffix] = (
-            ct.c_int32,
-            [_kind] * len(_params.split()) + [ct.POINTER(_kind), ctype("ErrorDetail*")],
-        )
+# Extend the loader's tables with the remaining scalar and pi exports.
+_EXTRA = """jakob cp dt h_fg;stefan cp dt l_f;graetz v d x alpha;boiling q mass_flux h_fg
+damkohler k l v;thiele_modulus l k d;mass_stanton hm v;mass_biot hm l d"""
+extra = {
+    row.partition(" ")[0]: row.partition(" ")[2] for row in _EXTRA.replace("\n", ";").split(";")
+}
+SCALARS.update(extra)
 _exact_rows = """rank vars;product_dimension vars exponents;format_dimension d buf
 parse_dimension text;nullspace_basis vars out;default_repeating vars out
 repeating_by_preference vars order out;is_repeating_set vars repeating
 pi_groups vars repeating out;pi_value group values;prototype_value group model prototype unknown"""
-_EXACT = {row.partition(" ")[0]: row.partition(" ")[2] for row in _exact_rows.replace("\n", ";").split(";")}
-_EXACT.update(pi_value_f32="group values", prototype_value_f32="group model prototype unknown")
-_RETURNS: dict[str, object] = {
-    name: float if name.startswith(("pi_value", "prototype_value")) else tuple for name in _EXACT
+_EXACT = {
+    row.partition(" ")[0]: row.partition(" ")[2]
+    for row in _exact_rows.replace("\n", ";").split(";")
 }
+_EXACT.update({name + "_f32": _EXACT[name] for name in ("pi_value", "prototype_value")})
+_RETURNS: dict[str, object] = {name: tuple for name in _EXACT}
 _RETURNS.update(rank=int, format_dimension=str, is_repeating_set=bool)
-for _name, _layout in {
-    "repeating_by_preference": "Dimension* size size* size size* size size*",
-    "is_repeating_set": "Dimension* size size* size size*",
-}.items():
-    PROTOTYPES[_name] = (ct.c_int32, [ctype(k) for k in (_layout + " ErrorDetail*").split()])
-for _suffix, _kind in (("", ct.c_double), ("_f32", ct.c_float)):
-    for _name, _middle in (
-        ("pi_value", [ct.POINTER(_kind), ct.c_size_t]),
-        ("prototype_value", [ct.POINTER(_kind), ct.c_size_t] * 2 + [ct.c_size_t]),
-    ):
-        PROTOTYPES[_name + _suffix] = (
-            ct.c_int32,
-            [ctype("Rational*"), ct.c_size_t, *_middle, ct.POINTER(_kind), ctype("ErrorDetail*")],
-        )
-for _name, (_result, _arguments) in PROTOTYPES.items():
-    _native = getattr(LIB, "rm_dimensional_" + _name)
-    for _attribute, _value in (("restype", _result), ("argtypes", _arguments)):
-        setattr(_native, _attribute, _value)
+_RETURNS.update(
+    dict.fromkeys(("pi_value", "pi_value_f32", "prototype_value", "prototype_value_f32"), float)
+)
+_layouts = {
+    name: " ".join(["f64"] * len(params.split()) + ["f64*"]) for name, params in extra.items()
+}
+_layouts.update(
+    repeating_by_preference="Dimension* size size* size size* size size*",
+    is_repeating_set="Dimension* size size* size size*",
+    pi_value="Rational* size f64* size f64*",
+    prototype_value="Rational* size f64* size f64* size size f64*",
+)
+TYPES["f32"] = ct.c_float
+for _name, _layout in _layouts.items():
+    for _suffix in ("", "_f32") if "f64" in _layout else ("",):
+        _kinds = _layout.replace("f64", "f32" if _suffix else "f64") + " ErrorDetail*"
+        _native = getattr(LIB, "rm_dimensional_" + _name + _suffix)
+        PROTOTYPES[_name + _suffix] = (ct.c_int32, [ctype(k) for k in _kinds.split()])
+        for _attribute, _value in zip(
+            ("restype", "argtypes"), PROTOTYPES[_name + _suffix], strict=True
+        ):
+            setattr(_native, _attribute, _value)
 
 
 def array(kind: type[Native], values: Sequence) -> ct.Array:
@@ -134,13 +133,8 @@ def array(kind: type[Native], values: Sequence) -> ct.Array:
 def pi_arguments(name: str, values: list) -> tuple[list, Native]:
     """Convert rational exponents and float vectors in native argument order."""
     group, *rest = values
-    fractions = [Fraction(x) for x in group]
-    args = [
-        array(
-            TYPES["Rational"], [TYPES["Rational"](x.numerator, x.denominator) for x in fractions]
-        ),
-        len(group),
-    ]
+    fractions = [TYPES["Rational"](x.numerator, x.denominator) for x in map(Fraction, group)]
+    args = [array(TYPES["Rational"], fractions), len(group)]
     kind = ct.c_float if name.endswith("_f32") else ct.c_double
     for vector in rest[: 1 if name.startswith("pi_value") else 2]:
         args.extend((array(kind, vector), len(vector)))
@@ -173,9 +167,8 @@ def matrix_arguments(name: str, values: list, count: ct.c_size_t) -> tuple[list,
     return args, result
 
 
-def exact(name: str, values: list) -> object:
-    """Marshal slices and capacities; return independent immutable results."""
-    detail, count = TYPES["ErrorDetail"](), ct.c_size_t()
+def exact_arguments(name: str, values: list, count: ct.c_size_t) -> tuple[list, Native]:
+    """Marshal slices and capacities in C argument order."""
     if name.startswith(("pi_value", "prototype_value")):
         args, result = pi_arguments(name, values)
     elif name == "parse_dimension":
@@ -197,6 +190,13 @@ def exact(name: str, values: list) -> object:
         args, result = matrix_arguments(name, values, count)
     if not isinstance(result, ct.Array):
         args.append(ct.byref(result))
+    return args, result
+
+
+def exact(name: str, values: list) -> object:
+    """Call C and return an independent immutable result."""
+    detail, count = TYPES["ErrorDetail"](), ct.c_size_t()
+    args, result = exact_arguments(name, values, count)
     check(getattr(LIB, "rm_dimensional_" + name)(*args, ct.byref(detail)), detail)
     return exact_result(name, result, count.value, len(values[0]))
 
