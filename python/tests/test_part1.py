@@ -72,7 +72,8 @@ def test_error_details(name: str, suffix: str) -> None:
     detail = _native.TYPES["ErrorDetail"]()
     output = (_native.ct.c_float if suffix else _native.ct.c_double)()
     native = getattr(_native.LIB, "rm_dimensional_" + name + suffix)
-    assert native.restype is _native.ct.c_int32 and len(native.argtypes) == len(args) + 2
+    assert native.restype is _native.ct.c_int32
+    assert len(native.argtypes) == len(args) + 2
     code = native(*args, _native.ct.byref(output), _native.ct.byref(detail))
     assert error.status == 1 + 256 * len(args)
     expected = (code, detail.field.decode(), detail.reason.decode())
