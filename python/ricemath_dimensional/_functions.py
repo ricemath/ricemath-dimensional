@@ -2,21 +2,32 @@
 
 import ctypes as ct
 from collections.abc import Callable
-from dataclasses import make_dataclass
+from dataclasses import dataclass
 from inspect import Parameter, Signature
 
 from ._errors import check
 from ._native import LIB, SCALARS, TYPES
 
-Factor = make_dataclass(
-    "Factor", [("dimension", tuple[int, ...]), ("exponent", int), ("name", str)], frozen=True
-)
-Number = make_dataclass(
-    "Number",
-    [(name, str) for name in ("symbol", "name", "function", "definition")]
-    + [("denominator", int), ("factors", tuple[Factor, ...])],
-    frozen=True,
-)
+
+@dataclass(frozen=True)
+class Factor:
+    """An immutable dimension, exponent and factor name."""
+
+    dimension: tuple[int, ...]
+    exponent: int
+    name: str
+
+
+@dataclass(frozen=True)
+class Number:
+    """An immutable named-number definition and its factors."""
+
+    symbol: str
+    name: str
+    function: str
+    definition: str
+    denominator: int
+    factors: tuple[Factor, ...]
 
 
 def number(value: ct.Structure) -> Number:
