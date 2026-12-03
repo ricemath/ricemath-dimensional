@@ -14,3 +14,4 @@ Python suite passes 79 tests in 1.26 seconds. Gate stopped on staticcheck cache 
 Final review confirms copied exact outputs, Fraction pi groups, both float precisions, capacity errors, and the generated six new C symbols. All Python checks remain green.
 Gate rerun has passed Rust, C, no_std and WebAssembly again; Go is rebuilding its tools with writable caches.
 - 2026-12-03T16:22:28Z launcher: no commit for 60 s; 754 s elapsed. Files changed so far: capi/include/ricemath_dimensional.h, capi/src/lib.rs, capi/tests/smoke.c, docs/c-api.md, docs/worker-notes/demand-cfb041491d8043d7bc0dfa8a9cb184a6.md, python/ricemath_dimensional/__init__.py, python/ricemath_dimensional/__init__.pyi, python/ricemath_dimensional/_functions.py, python/tests/test_part2.py, tools/gate.sh, tools/gen_capi.py, wasm/src/lib.rs.
+Go static analysis reports zero issues; race tests and benchmarks pass. Gate is running cross builds before Perl and Python checks.
