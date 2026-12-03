@@ -3,56 +3,74 @@ use 5.020;
 use strict;
 use warnings;
 use Exporter qw(import);
-use Math::RiceMath::Dimensional::Convection;
+use Math::RiceMath::Dimensional::Error;
 use POSIX qw(frexp ldexp isfinite);
 our $VERSION   = '0.1.0';
 our @EXPORT_OK = qw(reynolds reynolds_kinematic mach froude euler);
 
-# Preserve the Rust mantissa/exponent operations before taking the square root.
-sub _sqrt_ratio {
-    my ( $num, $den ) = @_;
-    my ( $m,   $e )   = ( 1, 0 );
-    for my $x ( @{$num} ) {
-        my ( $fx, $ex ) = frexp($x);
+# Internal shared evaluator; factor indices preserve the Rust operation order.
+sub evaluate {
+    my ( $rules, $names, $values, $num, $den, $root ) = @_;
+    my @names  = split / /x, $names;
+    my @reason = (
+        'must be finite and greater than 0',
+        'must be finite and not negative',
+        'must be finite'
+    );
+    for my $i ( 0 .. $#names ) {
+        my $x    = $values->[$i];
+        my $rule = substr $rules, $i, 1;
+        my $kind = $rule eq 'P' ? 0 : $rule eq 'N' ? 1 : 2;
+        Math::RiceMath::Dimensional::Error::InvalidInput->throw(
+            name   => $names[$i],
+            reason => $reason[$kind]
+        ) if !isfinite($x) || ( $kind == 0 ? $x <= 0 : $kind == 1 && $x < 0 );
+    }
+    my ( $m, $e ) = ( 1, 0 );
+    for my $i ( @{$num} ) {
+        my ( $fx, $ex ) = frexp( $values->[$i] );
         my ( $mm, $em ) = frexp( $m * $fx );
         ( $m, $e ) = ( $mm, $e + $ex + $em );
     }
-    for my $x ( @{$den} ) {
-        my ( $fx, $ex ) = frexp($x);
+    for my $i ( @{$den} ) {
+        my ( $fx, $ex ) = frexp( $values->[$i] );
         my ( $mm, $em ) = frexp( $m / $fx );
         ( $m, $e ) = ( $mm, $e + $em - $ex );
     }
-    if ( $e % 2 != 0 ) { $m *= 2; $e -= 1; }
-    my $value = ldexp( sqrt($m), $e / 2 );
+    if ($root) {
+        if ( $e % 2 != 0 ) { $m *= 2; $e -= 1; }
+        $m = sqrt($m);
+        $e /= 2;
+    }
+    my $value = ldexp( $m, $e );
     Math::RiceMath::Dimensional::Error::NoValue->throw( reason => 'the result is not finite' )
         if !isfinite($value);
     return $value;
 }
 
 sub reynolds {
-    my ( $rho, $v, $l, $mu )
-        = Math::RiceMath::Dimensional::Convection::_args( 'PNPP', 'rho v l mu', @_ );
-    return Math::RiceMath::Dimensional::Convection::_ratio( [ $rho, $v, $l ], [$mu] );
+    my @value = @_;
+    return evaluate( 'PNPP', 'rho v l mu', \@value, [ 0, 1, 2 ], [3], 0 );
 }
 
 sub reynolds_kinematic {
-    my ( $v, $l, $nu ) = Math::RiceMath::Dimensional::Convection::_args( 'NPP', 'v l nu', @_ );
-    return Math::RiceMath::Dimensional::Convection::_ratio( [ $v, $l ], [$nu] );
+    my @value = @_;
+    return evaluate( 'NPP', 'v l nu', \@value, [ 0, 1 ], [2], 0 );
 }
 
 sub mach {
-    my ( $v, $c ) = Math::RiceMath::Dimensional::Convection::_args( 'NP', 'v c', @_ );
-    return Math::RiceMath::Dimensional::Convection::_ratio( [$v], [$c] );
+    my @value = @_;
+    return evaluate( 'NP', 'v c', \@value, [0], [1], 0 );
 }
 
 sub froude {
-    my ( $v, $g, $l ) = Math::RiceMath::Dimensional::Convection::_args( 'NPP', 'v g l', @_ );
-    return Math::RiceMath::Dimensional::Flow::_sqrt_ratio( [ $v, $v ], [ $g, $l ] );
+    my @value = @_;
+    return evaluate( 'NPP', 'v g l', \@value, [ 0, 0 ], [ 1, 2 ], 1 );
 }
 
 sub euler {
-    my ( $dp, $rho, $v ) = Math::RiceMath::Dimensional::Convection::_args( 'FPP', 'dp rho v', @_ );
-    return Math::RiceMath::Dimensional::Convection::_ratio( [$dp], [ $rho, $v, $v ] );
+    my @value = @_;
+    return evaluate( 'FPP', 'dp rho v', \@value, [0], [ 1, 2, 2 ], 0 );
 }
 
 1;

@@ -3,97 +3,125 @@ use 5.020;
 use strict;
 use warnings;
 use Exporter qw(import);
-use Math::RiceMath::Dimensional::Convection;
+use Math::RiceMath::Dimensional::Error;
 use Math::RiceMath::Dimensional::Flow;
 our $VERSION = '0.1.0';
 our @EXPORT_OK
     = qw(strouhal knudsen weber capillary bond archimedes galilei morton ohnesorge dean rossby ekman cauchy stokes_number hartmann);
 
 sub strouhal {
-    my ( $f, $l, $v ) = Math::RiceMath::Dimensional::Convection::_args( 'NPP', 'f l v', @_ );
-    return Math::RiceMath::Dimensional::Convection::_ratio( [ $f, $l ], [$v] );
+    my @value = @_;
+    return Math::RiceMath::Dimensional::Flow::evaluate( 'NPP', 'f l v', \@value, [ 0, 1 ], [2], 0 );
 }
 
 sub knudsen {
-    my ( $lambda, $l ) = Math::RiceMath::Dimensional::Convection::_args( 'PP', 'lambda l', @_ );
-    return Math::RiceMath::Dimensional::Convection::_ratio( [$lambda], [$l] );
+    my @value = @_;
+    return Math::RiceMath::Dimensional::Flow::evaluate( 'PP', 'lambda l', \@value, [0], [1], 0 );
 }
 
 sub weber {
-    my ( $rho, $v, $l, $sigma )
-        = Math::RiceMath::Dimensional::Convection::_args( 'PNPP', 'rho v l sigma', @_ );
-    return Math::RiceMath::Dimensional::Convection::_ratio( [ $rho, $v, $v, $l ], [$sigma] );
+    my @value = @_;
+    return Math::RiceMath::Dimensional::Flow::evaluate(
+        'PNPP',  'rho v l sigma',
+        \@value, [ 0, 1, 1, 2 ],
+        [3],     0
+    );
 }
 
 sub capillary {
-    my ( $mu, $v, $sigma )
-        = Math::RiceMath::Dimensional::Convection::_args( 'PNP', 'mu v sigma', @_ );
-    return Math::RiceMath::Dimensional::Convection::_ratio( [ $mu, $v ], [$sigma] );
+    my @value = @_;
+    return Math::RiceMath::Dimensional::Flow::evaluate( 'PNP', 'mu v sigma', \@value, [ 0, 1 ],
+        [2], 0 );
 }
 
 sub bond {
-    my ( $drho, $g, $l, $sigma )
-        = Math::RiceMath::Dimensional::Convection::_args( 'FPPP', 'drho g l sigma', @_ );
-    return Math::RiceMath::Dimensional::Convection::_ratio( [ $drho, $g, $l, $l ], [$sigma] );
+    my @value = @_;
+    return Math::RiceMath::Dimensional::Flow::evaluate(
+        'FPPP',  'drho g l sigma',
+        \@value, [ 0, 1, 2, 2 ],
+        [3],     0
+    );
 }
 
 sub archimedes {
-    my ( $rho, $drho, $g, $l, $mu )
-        = Math::RiceMath::Dimensional::Convection::_args( 'PFPPP', 'rho drho g l mu', @_ );
-    return Math::RiceMath::Dimensional::Convection::_ratio( [ $rho, $drho, $g, $l, $l, $l ],
-        [ $mu, $mu ] );
+    my @value = @_;
+    return Math::RiceMath::Dimensional::Flow::evaluate(
+        'PFPPP', 'rho drho g l mu',
+        \@value,
+        [ 0, 1, 2, 3, 3, 3 ],
+        [ 4, 4 ], 0
+    );
 }
 
 sub galilei {
-    my ( $g, $l, $nu ) = Math::RiceMath::Dimensional::Convection::_args( 'PPP', 'g l nu', @_ );
-    return Math::RiceMath::Dimensional::Convection::_ratio( [ $g, $l, $l, $l ], [ $nu, $nu ] );
+    my @value = @_;
+    return Math::RiceMath::Dimensional::Flow::evaluate(
+        'PPP', 'g l nu', \@value,
+        [ 0, 1, 1, 1 ],
+        [ 2, 2 ], 0
+    );
 }
 
 sub morton {
-    my ( $g, $mu, $drho, $rho, $sigma )
-        = Math::RiceMath::Dimensional::Convection::_args( 'PNFPP', 'g mu drho rho sigma', @_ );
-    return Math::RiceMath::Dimensional::Convection::_ratio( [ $g, $mu, $mu, $mu, $mu, $drho ],
-        [ $rho, $rho, $sigma, $sigma, $sigma ] );
+    my @value = @_;
+    return Math::RiceMath::Dimensional::Flow::evaluate(
+        'PNFPP', 'g mu drho rho sigma',
+        \@value,
+        [ 0, 1, 1, 1, 1, 2 ],
+        [ 3, 3, 4, 4, 4 ], 0
+    );
 }
 
 sub ohnesorge {
-    my ( $mu, $rho, $sigma, $l )
-        = Math::RiceMath::Dimensional::Convection::_args( 'NPPP', 'mu rho sigma l', @_ );
-    return Math::RiceMath::Dimensional::Flow::_sqrt_ratio( [ $mu, $mu ], [ $rho, $sigma, $l ] );
+    my @value = @_;
+    return Math::RiceMath::Dimensional::Flow::evaluate(
+        'NPPP', 'mu rho sigma l',
+        \@value,
+        [ 0, 0 ],
+        [ 1, 2, 3 ], 1
+    );
 }
 
 sub dean {
-    my ( $rho, $v, $d, $mu, $dc )
-        = Math::RiceMath::Dimensional::Convection::_args( 'PNPPP', 'rho v d mu dc', @_ );
-    return Math::RiceMath::Dimensional::Flow::_sqrt_ratio( [ $rho, $rho, $v, $v, $d, $d, $d ],
-        [ $mu, $mu, $dc ] );
+    my @value = @_;
+    return Math::RiceMath::Dimensional::Flow::evaluate(
+        'PNPPP', 'rho v d mu dc',
+        \@value,
+        [ 0, 0, 1, 1, 2, 2, 2 ],
+        [ 3, 3, 4 ], 1
+    );
 }
 
 sub rossby {
-    my ( $v, $f, $l ) = Math::RiceMath::Dimensional::Convection::_args( 'NPP', 'v f l', @_ );
-    return Math::RiceMath::Dimensional::Convection::_ratio( [$v], [ $f, $l ] );
+    my @value = @_;
+    return Math::RiceMath::Dimensional::Flow::evaluate( 'NPP', 'v f l', \@value, [0], [ 1, 2 ], 0 );
 }
 
 sub ekman {
-    my ( $nu, $f, $l ) = Math::RiceMath::Dimensional::Convection::_args( 'NPP', 'nu f l', @_ );
-    return Math::RiceMath::Dimensional::Convection::_ratio( [$nu], [ $f, $l, $l ] );
+    my @value = @_;
+    return Math::RiceMath::Dimensional::Flow::evaluate( 'NPP', 'nu f l', \@value, [0], [ 1, 2, 2 ],
+        0 );
 }
 
 sub cauchy {
-    my ( $rho, $v, $k_bulk )
-        = Math::RiceMath::Dimensional::Convection::_args( 'PNP', 'rho v k_bulk', @_ );
-    return Math::RiceMath::Dimensional::Convection::_ratio( [ $rho, $v, $v ], [$k_bulk] );
+    my @value = @_;
+    return Math::RiceMath::Dimensional::Flow::evaluate( 'PNP', 'rho v k_bulk', \@value, [ 0, 1, 1 ],
+        [2], 0 );
 }
 
 sub stokes_number {
-    my ( $tau, $v, $l ) = Math::RiceMath::Dimensional::Convection::_args( 'NNP', 'tau v l', @_ );
-    return Math::RiceMath::Dimensional::Convection::_ratio( [ $tau, $v ], [$l] );
+    my @value = @_;
+    return Math::RiceMath::Dimensional::Flow::evaluate( 'NNP', 'tau v l', \@value, [ 0, 1 ], [2],
+        0 );
 }
 
 sub hartmann {
-    my ( $b, $l, $sigma_e, $mu )
-        = Math::RiceMath::Dimensional::Convection::_args( 'NPNP', 'b l sigma_e mu', @_ );
-    return Math::RiceMath::Dimensional::Flow::_sqrt_ratio( [ $b, $b, $l, $l, $sigma_e ], [$mu] );
+    my @value = @_;
+    return Math::RiceMath::Dimensional::Flow::evaluate(
+        'NPNP',  'b l sigma_e mu',
+        \@value, [ 0, 0, 1, 1, 2 ],
+        [3],     1
+    );
 }
 
 1;
