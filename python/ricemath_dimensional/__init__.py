@@ -16,7 +16,7 @@ __all__ = [
     "__version__",
 ]
 __all__ += list(_functions.FUNCTIONS)
-globals().update({name: getattr(_errors, name) for name in __all__[:7]})
+globals().update({name: getattr(_errors, name) for name in __all__ if hasattr(_errors, name)})
 globals().update({name: getattr(_functions, name) for name in _functions.FUNCTIONS})
 LibraryNotFoundError = _native.LibraryNotFoundError
 Factor, Number = _functions.Factor, _functions.Number
