@@ -130,7 +130,10 @@ fn head(args: &[f64]) -> Result<(Vec<Dimension>, &[f64]), Fault> {
     let n = index(*args.first().ok_or(COUNT)?)?;
     let end = n.checked_mul(BASE_COUNT).and_then(|m| m.checked_add(1));
     let body = args.get(1..end.ok_or(COUNT)?).ok_or(COUNT)?;
-    Ok((dims(body)?, args.get(end.unwrap_or(1)..).unwrap_or_default()))
+    Ok((
+        dims(body)?,
+        args.get(end.unwrap_or(1)..).unwrap_or_default(),
+    ))
 }
 
 /// The values as indices.
@@ -154,7 +157,10 @@ fn rationals(values: &[f64]) -> Result<Vec<Rational>, Fault> {
 /// Splits `[k, 2 k group values, rest...]` into the group and the rest.
 fn group_head(args: &[f64]) -> Result<(Vec<Rational>, &[f64]), Fault> {
     let k = index(*args.first().ok_or(COUNT)?)?;
-    let end = k.checked_mul(2).and_then(|m| m.checked_add(1)).ok_or(COUNT)?;
+    let end = k
+        .checked_mul(2)
+        .and_then(|m| m.checked_add(1))
+        .ok_or(COUNT)?;
     let body = args.get(1..end).ok_or(COUNT)?;
     Ok((rationals(body)?, args.get(end..).unwrap_or_default()))
 }
@@ -173,8 +179,14 @@ fn list_call<T: Float>(name: &[u8], args: &[f64], out: &mut Vec<f64>) -> Result<
         }
         b"product_dimension" => {
             let (vars, rest) = head(args)?;
-            let exponents = rest.iter().map(|x| int(*x)).collect::<Result<Vec<_>, _>>()?;
-            let d = core(matrix::product_dimension(&vars, &exponents), &["vars", "exponents"])?;
+            let exponents = rest
+                .iter()
+                .map(|x| int(*x))
+                .collect::<Result<Vec<_>, _>>()?;
+            let d = core(
+                matrix::product_dimension(&vars, &exponents),
+                &["vars", "exponents"],
+            )?;
             push_dimension(out, d);
         }
         b"format_dimension" => {
@@ -193,15 +205,21 @@ fn list_call<T: Float>(name: &[u8], args: &[f64], out: &mut Vec<f64>) -> Result<
         b"parse_dimension" => {
             let bytes = args
                 .iter()
-                .map(|x| u8::try_from(int(*x)?).map_err(|_| Fault::BadCall("a text value is not a byte")))
+                .map(|x| {
+                    u8::try_from(int(*x)?).map_err(|_| Fault::BadCall("a text value is not a byte"))
+                })
                 .collect::<Result<Vec<_>, _>>()?;
-            let text = core::str::from_utf8(&bytes).map_err(|_| Fault::BadCall("the text is not UTF-8"))?;
+            let text = core::str::from_utf8(&bytes)
+                .map_err(|_| Fault::BadCall("the text is not UTF-8"))?;
             push_dimension(out, core(notation::parse_dimension(text), &["text"])?);
         }
         b"nullspace_basis" => {
             let vars = dims(args)?;
             let mut rows = [[0_i64; MAX_VARIABLES]; MAX_VARIABLES];
-            let count = core(nullspace::nullspace_basis(&vars, &mut rows), &["vars", "out"])?;
+            let count = core(
+                nullspace::nullspace_basis(&vars, &mut rows),
+                &["vars", "out"],
+            )?;
             for row in rows.iter().take(count) {
                 for v in row.iter().take(vars.len()) {
                     out.push(out_int(*v)?);
@@ -210,7 +228,10 @@ fn list_call<T: Float>(name: &[u8], args: &[f64], out: &mut Vec<f64>) -> Result<
         }
         b"default_repeating" => {
             let mut set = [0_usize; MAX_VARIABLES];
-            let count = core(pi::default_repeating(&dims(args)?, &mut set), &["vars", "out"])?;
+            let count = core(
+                pi::default_repeating(&dims(args)?, &mut set),
+                &["vars", "out"],
+            )?;
             for i in set.iter().take(count) {
                 out.push(out_int(i64::try_from(*i).unwrap_or(i64::MAX))?);
             }
@@ -225,7 +246,10 @@ fn list_call<T: Float>(name: &[u8], args: &[f64], out: &mut Vec<f64>) -> Result<
         }
         b"is_repeating_set" => {
             let (vars, rest) = head(args)?;
-            let ok = core(pi::is_repeating_set(&vars, &indices(rest)?), &["vars", "repeating"])?;
+            let ok = core(
+                pi::is_repeating_set(&vars, &indices(rest)?),
+                &["vars", "repeating"],
+            )?;
             out.push(f64::from(u8::from(ok)));
         }
         _ => {
@@ -351,9 +375,15 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
         b"mass_stanton" => s!(args, out, mass::mass_stanton, hm, v),
         b"mass_biot" => s!(args, out, mass::mass_biot, hm, l, d),
         b"pi_value" | b"prototype_value" => value_call::<T>(name, args, out),
-        b"rank" | b"product_dimension" | b"format_dimension" | b"parse_dimension"
-        | b"nullspace_basis" | b"default_repeating" | b"repeating_by_preference"
-        | b"is_repeating_set" | b"pi_groups" => list_call::<T>(name, args, out),
+        b"rank"
+        | b"product_dimension"
+        | b"format_dimension"
+        | b"parse_dimension"
+        | b"nullspace_basis"
+        | b"default_repeating"
+        | b"repeating_by_preference"
+        | b"is_repeating_set"
+        | b"pi_groups" => list_call::<T>(name, args, out),
         _ => Err(Fault::BadCall("the function is added by a later part")),
     }
 }
@@ -583,6 +613,216 @@ mod tests {
     }
 
     #[test]
+    fn heat_and_mass_functions_give_the_core_bits() {
+        same!(heat, prandtl, 2.0, 3.0, 5.0);
+        same!(heat, nusselt, 2.0, 3.0, 5.0);
+        same!(heat, biot, 2.0, 3.0, 5.0);
+        same!(heat, peclet, 2.0, 3.0, 5.0);
+        same!(heat, stanton, 2.0, 3.0, 5.0, 7.0);
+        same!(heat, fourier, 2.0, 3.0, 5.0);
+        same!(heat, jakob, 2.0, 3.0, 5.0);
+        same!(heat, stefan, 2.0, 3.0, 5.0);
+        same!(heat, graetz, 2.0, 3.0, 5.0, 7.0);
+        same!(heat, boiling, 2.0, 3.0, 5.0);
+        same!(mass, schmidt, 2.0, 3.0);
+        same!(mass, sherwood, 2.0, 3.0, 5.0);
+        same!(mass, lewis, 2.0, 3.0);
+        same!(mass, mass_peclet, 2.0, 3.0, 5.0);
+        same!(mass, damkohler, 2.0, 3.0, 5.0);
+        same!(mass, thiele_modulus, 2.0, 3.0, 5.0);
+        same!(mass, mass_stanton, 2.0, 3.0);
+        same!(mass, mass_biot, 2.0, 3.0, 5.0);
+    }
+
+    /// The values of a dimension list: the count, then 7 exponents for each.
+    fn flat(list: &[Dimension]) -> Vec<f64> {
+        let mut v = vec![f64::from(u32::try_from(list.len()).unwrap_or(0))];
+        for d in list {
+            v.extend(d.exponents.iter().map(|e| f64::from(*e)));
+        }
+        v
+    }
+
+    /// The result list of an f64 or f32 call; both must be equal.
+    fn result(name: &str, args: &[f64]) -> Option<Vec<u64>> {
+        let (mut a, mut b) = (Vec::new(), Vec::new());
+        call::<f64>(number(name), args, &mut a).ok()?;
+        call::<f32>(number(name), args, &mut b).ok()?;
+        let bits = |v: Vec<f64>| v.iter().map(|x| x.to_bits()).collect::<Vec<_>>();
+        (bits(a.clone()) == bits(b)).then(|| bits(a))
+    }
+
+    /// The bits of a list of small integers.
+    fn ints(v: &[i64]) -> Vec<u64> {
+        v.iter()
+            .map(|x| f64::from(i32::try_from(*x).unwrap_or(0)).to_bits())
+            .collect()
+    }
+
+    #[test]
+    fn list_functions_give_the_core_answers() {
+        let vars = [Dimension::SPEED, Dimension::LENGTH, Dimension::DIFFUSIVITY];
+        let base = flat(&vars);
+        let plain = base.get(1..).unwrap_or_default();
+        assert_eq!(result("rank", plain), Some(ints(&[2])));
+        let mut product = base.clone();
+        product.extend([1.0, 0.0, -1.0]);
+        let want =
+            matrix::product_dimension(&vars, &[1, 0, -1]).map(|d| d.exponents.map(i64::from));
+        assert_eq!(
+            result("product_dimension", &product),
+            want.ok().map(|e| ints(&e))
+        );
+        let d = notation::parse_dimension("L T^-1").map(|d| d.exponents.map(i64::from));
+        let text: Vec<f64> = "L T^-1".bytes().map(f64::from).collect();
+        assert_eq!(result("parse_dimension", &text), d.ok().map(|e| ints(&e)));
+        let mut format = flat(&[Dimension::SPEED]);
+        format.remove(0);
+        format.push(64.0);
+        let mut buf = [0_u8; 64];
+        let want = notation::format_dimension(Dimension::SPEED, &mut buf)
+            .map(|s| s.bytes().map(i64::from).collect::<Vec<_>>());
+        assert_eq!(
+            result("format_dimension", &format),
+            want.ok().map(|b| ints(&b))
+        );
+        let mut rows = [[0_i64; MAX_VARIABLES]; MAX_VARIABLES];
+        let count = nullspace::nullspace_basis(&vars, &mut rows).unwrap_or(0);
+        let flat_rows: Vec<i64> = rows
+            .iter()
+            .take(count)
+            .flat_map(|r| r.iter().take(3).copied())
+            .collect();
+        assert_eq!(result("nullspace_basis", plain), Some(ints(&flat_rows)));
+        let mut set = [0_usize; MAX_VARIABLES];
+        let count = pi::default_repeating(&vars, &mut set).unwrap_or(0);
+        let want: Vec<i64> = set
+            .iter()
+            .take(count)
+            .filter_map(|i| i64::try_from(*i).ok())
+            .collect();
+        assert_eq!(result("default_repeating", plain), Some(ints(&want)));
+        let mut preference = base.clone();
+        preference.extend([2.0, 1.0, 0.0]);
+        let r = pi::repeating_by_preference(&vars, &[2, 1, 0], &mut set).unwrap_or(0);
+        let want: Vec<i64> = set
+            .iter()
+            .take(r)
+            .filter_map(|i| i64::try_from(*i).ok())
+            .collect();
+        assert_eq!(
+            result("repeating_by_preference", &preference),
+            Some(ints(&want))
+        );
+        let mut repeating = base.clone();
+        repeating.extend([0.0, 1.0]);
+        let ok = pi::is_repeating_set(&vars, &[0, 1]).unwrap_or(false);
+        assert_eq!(
+            result("is_repeating_set", &repeating),
+            Some(ints(&[i64::from(ok)]))
+        );
+        let mut grid = [[Rational::ZERO; MAX_VARIABLES]; MAX_VARIABLES];
+        let count = pi::pi_groups(&vars, &[0, 1], &mut grid).unwrap_or(0);
+        let want: Vec<i64> = grid
+            .iter()
+            .take(count)
+            .flat_map(|r| r.iter().take(3).flat_map(|q| [q.numer(), q.denom()]))
+            .collect();
+        assert!(count > 0);
+        assert_eq!(result("pi_groups", &repeating), Some(ints(&want)));
+    }
+
+    #[test]
+    fn pi_value_and_prototype_value_give_the_core_bits() {
+        let group = [Rational::ONE, Rational::from_int(-1)];
+        let head = [2.0, 1.0, 1.0, -1.0, 1.0];
+        let mut pi_args = head.to_vec();
+        pi_args.extend([8.0, 2.0]);
+        let want64 = pi::pi_value(&group, &[8.0_f64, 2.0]).map(f64::to_bits).ok();
+        let want32 = pi::pi_value(&group, &[8.0_f32, 2.0])
+            .map(|x| f64::from(x).to_bits())
+            .ok();
+        check("pi_value", &pi_args, want64, want32);
+        let mut proto = head.to_vec();
+        proto.extend([2.0, 4.0, 1.0, 8.0, 0.0]);
+        let want64 = pi::prototype_value(&group, &[2.0_f64, 4.0], &[1.0, 8.0], 0)
+            .map(f64::to_bits)
+            .ok();
+        let want32 = pi::prototype_value(&group, &[2.0_f32, 4.0], &[1.0, 8.0], 0)
+            .map(|x| f64::from(x).to_bits())
+            .ok();
+        check("prototype_value", &proto, want64, want32);
+    }
+
+    #[test]
+    fn a_core_error_of_each_module_gives_its_code_and_field() {
+        let rank_error = matrix::rank(&[])
+            .err()
+            .unwrap_or(Error::NoValue { reason: "" });
+        let cases: [(&str, Vec<f64>, &[&str], Error); 4] = [
+            (
+                "prandtl",
+                vec![1.0, 1.0, 0.0],
+                &["cp", "mu", "k"],
+                heat::prandtl(1.0, 1.0, 0.0)
+                    .err()
+                    .unwrap_or(Error::NoValue { reason: "" }),
+            ),
+            (
+                "schmidt",
+                vec![1.0, 0.0],
+                &["nu", "d"],
+                mass::schmidt(1.0, 0.0)
+                    .err()
+                    .unwrap_or(Error::NoValue { reason: "" }),
+            ),
+            ("rank", vec![], &["vars"], rank_error),
+            (
+                "pi_value",
+                vec![0.0],
+                &["group", "values"],
+                pi::pi_value::<f64>(&[], &[])
+                    .err()
+                    .unwrap_or(Error::NoValue { reason: "" }),
+            ),
+        ];
+        for (name, args, names, e) in cases {
+            let d = core_detail(name, &args);
+            assert_eq!(d.map(|d| d.code), Some(error_code(&e, names)), "{name}");
+            assert!(
+                d.is_some_and(|d| d.code != 0 && !text(&d.field).is_empty()),
+                "{name}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_wrong_count_of_a_new_function_gives_100() {
+        for name in [
+            "jakob",
+            "mass_biot",
+            "rank",
+            "prototype_value",
+            "format_dimension",
+            "is_repeating_set",
+        ] {
+            rm_dimensional_wasm_args(1);
+            let function = number(name);
+            assert_eq!(
+                rm_dimensional_wasm_call(function),
+                RM_DIMENSIONAL_WASM_BAD_CALL,
+                "{name}"
+            );
+            assert_eq!(
+                rm_dimensional_wasm_call_f32(function),
+                RM_DIMENSIONAL_WASM_BAD_CALL,
+                "{name}"
+            );
+            assert_eq!(rm_dimensional_wasm_result_len(), 0, "{name}");
+        }
+    }
+
+    #[test]
     fn catalog_and_find_give_the_core_answers() {
         let mut out = Vec::new();
         assert!(call::<f64>(number("catalog"), &[], &mut out).is_ok());
@@ -661,7 +901,7 @@ mod tests {
             (number("mach"), 3),
             (number("mach"), 0),
             (9999, 2),
-            (number("prandtl"), 3),
+            (number("prandtl"), 2),
         ] {
             rm_dimensional_wasm_args(count);
             assert_eq!(
@@ -693,10 +933,10 @@ mod tests {
             .filter_map(|rest| rest.split(',').next())
             .collect();
         assert_eq!(names.len(), 43);
-        assert_eq!(FUNCTION_NAMES.len(), names.len() + 10);
+        assert_eq!(FUNCTION_NAMES.len(), names.len() + 22);
         for (name, c_name) in FUNCTION_NAMES.iter().zip(&names) {
             assert_eq!(name.to_bytes(), c_name.as_bytes());
         }
-        assert_eq!(rm_dimensional_wasm_function_count(), 53);
+        assert_eq!(rm_dimensional_wasm_function_count(), 65);
     }
 }
