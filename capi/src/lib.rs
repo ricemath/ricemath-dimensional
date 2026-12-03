@@ -798,6 +798,22 @@ export!("The ekman number.", rm_dimensional_ekman, rm_dimensional_ekman_f32, ekm
 export!("The cauchy number.", rm_dimensional_cauchy, rm_dimensional_cauchy_f32, cauchy, (rho: value, v: value, k_bulk: value, out: out));
 export!("The stokes number number.", rm_dimensional_stokes_number, rm_dimensional_stokes_number_f32, stokes_number, (tau: value, v: value, l: value, out: out));
 export!("The hartmann number.", rm_dimensional_hartmann, rm_dimensional_hartmann_f32, hartmann, (b: value, l: value, sigma_e: value, mu: value, out: out));
+float_adapter!(jakob, heat::jakob, (cp, dt, h_fg));
+float_adapter!(stefan, heat::stefan, (cp, dt, l_f));
+float_adapter!(graetz, heat::graetz, (v, d, x, alpha));
+float_adapter!(boiling, heat::boiling, (q, mass_flux, h_fg));
+float_adapter!(damkohler, mass::damkohler, (k, l, v));
+float_adapter!(thiele_modulus, mass::thiele_modulus, (l, k, d));
+float_adapter!(mass_stanton, mass::mass_stanton, (hm, v));
+float_adapter!(mass_biot, mass::mass_biot, (hm, l, d));
+export!("The Jakob number `cp dt / h_fg`.", rm_dimensional_jakob, rm_dimensional_jakob_f32, jakob, (cp: value, dt: value, h_fg: value, out: out));
+export!("The Stefan number `cp dt / l_f`.", rm_dimensional_stefan, rm_dimensional_stefan_f32, stefan, (cp: value, dt: value, l_f: value, out: out));
+export!("The Graetz number `v d^2 / (x alpha)`.", rm_dimensional_graetz, rm_dimensional_graetz_f32, graetz, (v: value, d: value, x: value, alpha: value, out: out));
+export!("The boiling number `q / (mass_flux h_fg)`.", rm_dimensional_boiling, rm_dimensional_boiling_f32, boiling, (q: value, mass_flux: value, h_fg: value, out: out));
+export!("The Damkohler number `k l / v`.", rm_dimensional_damkohler, rm_dimensional_damkohler_f32, damkohler, (k: value, l: value, v: value, out: out));
+export!("The Thiele modulus `sqrt(l^2 k / d)`.", rm_dimensional_thiele_modulus, rm_dimensional_thiele_modulus_f32, thiele_modulus, (l: value, k: value, d: value, out: out));
+export!("The mass Stanton number `hm / v`.", rm_dimensional_mass_stanton, rm_dimensional_mass_stanton_f32, mass_stanton, (hm: value, v: value, out: out));
+export!("The mass Biot number `hm l / d`.", rm_dimensional_mass_biot, rm_dimensional_mass_biot_f32, mass_biot, (hm: value, l: value, d: value, out: out));
 /// The number of catalog entries.
 #[rustfmt::skip]
 #[unsafe(no_mangle)]
@@ -868,7 +884,7 @@ mod tests {
     }
 
     #[rustfmt::skip]
-    fn rows() -> [Row; 24] {
+    fn rows() -> [Row; 32] {
         [
             row!(rm_dimensional_reynolds, rm_dimensional_reynolds_f32, flow::reynolds, (0, 1, 2, 3), [998.2, 1.5, 0.05, 0.001], [2.0, 3.0, 4.0, 8.0], 3.0),
             row!(rm_dimensional_reynolds_kinematic, rm_dimensional_reynolds_kinematic_f32, flow::reynolds_kinematic, (0, 1, 2), [1.5, 0.05, 1.1e-6], [3.0, 4.0, 8.0], 1.5),
@@ -894,6 +910,14 @@ mod tests {
             row!(rm_dimensional_rayleigh, rm_dimensional_rayleigh_f32, convection::rayleigh, (0, 1, 2, 3, 4, 5), [9.7, 0.0034, 12.3, 0.7, 1.5e-5, 2.2e-5], [2.0, 0.5, 4.0, 2.0, 2.0, 4.0], 4.0),
             row!(rm_dimensional_richardson, rm_dimensional_richardson_f32, convection::richardson, (0, 1, 2, 3, 4), [9.7, 0.0034, 12.3, 0.7, 1.3], [2.0, 0.5, 4.0, 8.0, 4.0], 2.0),
             row!(rm_dimensional_eckert, rm_dimensional_eckert_f32, convection::eckert, (0, 1, 2), [30.3, 1005.3, -12.3], [4.0, 2.0, 4.0], 2.0),
+            row!(rm_dimensional_jakob, rm_dimensional_jakob_f32, heat::jakob, (0, 1, 2), [4181.3, -12.3, 2.3e6], [4.0, 2.0, 8.0], 1.0),
+            row!(rm_dimensional_stefan, rm_dimensional_stefan_f32, heat::stefan, (0, 1, 2), [2100.3, 12.3, 3.3e5], [4.0, 2.0, 8.0], 1.0),
+            row!(rm_dimensional_graetz, rm_dimensional_graetz_f32, heat::graetz, (0, 1, 2, 3), [1.3, 0.03, 2.5, 1.4e-7], [8.0, 2.0, 4.0, 2.0], 4.0),
+            row!(rm_dimensional_boiling, rm_dimensional_boiling_f32, heat::boiling, (0, 1, 2), [1.5e5, 300.3, 2.3e6], [8.0, 2.0, 4.0], 1.0),
+            row!(rm_dimensional_damkohler, rm_dimensional_damkohler_f32, mass::damkohler, (0, 1, 2), [0.3, 0.7, 1.9], [8.0, 2.0, 4.0], 4.0),
+            row!(rm_dimensional_thiele_modulus, rm_dimensional_thiele_modulus_f32, mass::thiele_modulus, (0, 1, 2), [0.01, 0.3, 2.1e-9], [2.0, 8.0, 2.0], 4.0),
+            row!(rm_dimensional_mass_stanton, rm_dimensional_mass_stanton_f32, mass::mass_stanton, (0, 1), [0.013, 1.7], [8.0, 4.0], 2.0),
+            row!(rm_dimensional_mass_biot, rm_dimensional_mass_biot_f32, mass::mass_biot, (0, 1, 2), [0.013, 0.7, 2.1e-5], [8.0, 2.0, 4.0], 4.0),
         ]
     }
 
