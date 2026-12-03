@@ -79,15 +79,7 @@ subtest 'Given exact fixtures, when replayed, then values and error classes matc
             }
         }
     }
-    is( \%counts,
-        {   rank              => 26,
-            product_dimension => 89,
-            format_dimension  => 30,
-            parse_dimension   => 37,
-            nullspace_basis   => 64
-        },
-        'all 246 exact rows replayed'
-    );
+    is( [ @counts{ sort keys %wanted } ], [ 30, 64, 37, 89, 26 ], 'all 246 exact rows replayed' );
     for my $suffix ( q{}, '_f32' ) {
         my @rows = grep { $wanted{ $_->{function} } }
             @{ read_fixture("$Bin/../../tests/fixtures/values$suffix.tsv") };

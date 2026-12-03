@@ -48,9 +48,8 @@ A pure-Perl port of the dimensional analysis API. It needs only the Perl core.
 
 =head1 EXACT MATRIX AND NOTATION
 
-C<Matrix> provides C<rank>, C<product_dimension> and the C<Matrix::Echelon> type.
-C<Notation> provides C<format_dimension> and C<parse_dimension>.
-C<Nullspace> provides C<nullspace_basis> for primitive integer groups.
+C<Matrix>: C<rank>, C<product_dimension>, C<Matrix::Echelon>. C<Notation>:
+C<format_dimension>, C<parse_dimension>. C<Nullspace>: C<nullspace_basis>.
 
 =head1 LICENSE
 
