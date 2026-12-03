@@ -121,6 +121,11 @@ It is not published; see [docs/c-api.md](docs/c-api.md).
 
 A pure Go port of every function is in `go/` (package `dimensional`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
 
+## JavaScript and WebAssembly
+
+The workspace member `wasm/` builds a WebAssembly module with a plain C ABI, and `wasm/js/` has a JavaScript wrapper for Node.
+It is not published; see [docs/wasm.md](docs/wasm.md).
+
 ## Trace definitions and citations
 
 The [specifications](spec/) record these mathematical sources with `read: none` and `locator: missing`:
