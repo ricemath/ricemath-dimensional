@@ -9,7 +9,7 @@ use Test2::V0;
 use FindBin qw($Bin);
 
 use lib "$Bin/../lib", "$Bin/lib";
-use Fixture qw(read_fixture bound within float_failure);
+use Fixture qw(read_fixture bound float_failure);
 use Math::RiceMath::Dimensional;
 
 my $E = 'Math::RiceMath::Dimensional::Error';
@@ -30,16 +30,16 @@ subtest 'Given the fixture files, when read, then the row counts match' => sub {
 subtest 'Given the tolerance checks, when applied, then nan fails and a far value fails' => sub {
     my $row = { k => 4, scale => 2, o => 1, x => undef };
     is( bound( $row, 0.5, 1 ), 8, 'bound is k * (eps * scale + min)' );
-    ok( within( 1, 1 ) && !within( 2, 1 ) && !within( 9**9**9 - 9**9**9, 1 ), 'within' );
+    ok( Fixture::within( 1, 1 ) && !Fixture::within( 2, 1 ) && !Fixture::within( 9**9**9 - 9**9**9, 1 ), 'within' );
     is( float_failure( $row, 1, 0.5, 1 ), undef, 'exact value has no failure' );
-    like( float_failure( $row, 100, 0.5, 1 ), qr/route O/x, 'far value fails route O' );
+    like( float_failure( $row, 100, 0.5, 1 ), qr/route[ ]O/x, 'far value fails route O' );
 };
 
 subtest 'Given the errors, when thrown, then each has its kind and the Rust text' => sub {
-    my $inv = dies { $E . '::InvalidInput'->throw( name => 'l', reason => 'r' ) };
+    my $inv = dies { ( $E . '::InvalidInput' )->throw( name => 'l', reason => 'r' ) };
     isa_ok( $inv, [$E], 'invalid input is an Error' );
     is( [ $inv->kind, $inv->name, "$inv" ], [ 'InvalidInput', 'l', 'invalid input l: r' ], 'fields' );
-    my $none = dies { $E . '::NoValue'->throw( reason => 'r' ) };
+    my $none = dies { ( $E . '::NoValue' )->throw( reason => 'r' ) };
     is( [ $none->kind, $none->message, "$none" ], [ 'NoValue', ('no value: r') x 2 ], 'fields' );
 };
 
@@ -67,6 +67,7 @@ subtest 'Given rationals, when built, then they are reduced' => sub {
     is( [ rat( 6, -4 )->numer, rat( 6, -4 )->denom ], [ -3, 2 ], '6/-4' );
     ok( rat( 0, -5 )->equals( $R->zero ), '0/-5 is zero' );
     ok( rat( 4, 2 )->is_integer && !rat( 1, 2 )->is_integer, 'is_integer' );
+    ok( rat( '-9223372036854775808', '-9223372036854775808' )->equals( $R->one ), 'min/min' );
     ok( $R->zero->is_zero && !$R->one->is_zero, 'is_zero' );
     my $err = dies { $R->new( 1, 0 ) };
     is( [ $err->kind, $err->name ], [ 'InvalidInput', 'divisor' ], 'zero divisor' );
@@ -85,6 +86,7 @@ subtest 'Given rationals, when computed, then the digits equal the Rust values' 
     ok( dies { $R->from_int('-9223372036854775808')->checked_neg }, 'neg of min' );
     my $max = $R->from_int('9223372036854775807');
     is( dies { $max->checked_add( $R->one ) }->kind, 'NoValue', 'add overflow' );
+    ok( $max->checked_mul( rat( 1, '9223372036854775807' ) )->equals( $R->one ), 'wide reduction' );
     is( $max->numer, '9223372036854775807', 'digits of i64 max' );
 };
 

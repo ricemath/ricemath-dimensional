@@ -14,17 +14,17 @@ my @I128 = ( Math::BigInt->new(-2)->bpow(127), Math::BigInt->new(2)->bpow(127)->
 
 sub _fits { return $_[0]->bcmp( $_[1][0] ) >= 0 && $_[0]->bcmp( $_[1][1] ) <= 0 }
 
-sub _too_large { return $E . '::NoValue'->throw( reason => 'an exact result does not fit in its integer type' ) }
+sub _too_large { return ( $E . '::NoValue' )->throw( reason => 'an exact result does not fit in its integer type' ) }
 
 sub _wide { return _fits( $_[0], \@I128 ) ? $_[0] : _too_large() }
 
 sub _reduce {
     my ( $class, $num, $den ) = @_;
     if ( $den->is_zero ) {
-        $E . '::InvalidInput'->throw( name => 'divisor', reason => 'must not be 0' );
+        ( $E . '::InvalidInput' )->throw( name => 'divisor', reason => 'must not be 0' );
     }
     my $g = Math::BigInt::bgcd( $num->copy->babs, $den->copy->babs );
-    my ( $n, $d ) = ( $num->copy->bdiv($g), $den->copy->bdiv($g) );
+    my ( $n, $d ) = ( scalar $num->copy->bdiv($g), scalar $den->copy->bdiv($g) );
     ( $n, $d ) = ( $n->bneg, $d->bneg ) if $d->is_neg;
     _too_large() if grep { !_fits( $_, \@I64 ) } $n, $d;
     return bless { num => 0 + "$n", den => 0 + "$d" }, $class;

@@ -14,7 +14,7 @@ sub new {
 
 sub throw {
     my ( $class, %field ) = @_;
-    die $class->new(%field);    ## no critic (RequireCarping)
+    die $class->new(%field);    ## no critic (ErrorHandling::RequireCarping) -- Throw the typed error object intact.
 }
 
 sub kind    { return $_[0]{kind} }
