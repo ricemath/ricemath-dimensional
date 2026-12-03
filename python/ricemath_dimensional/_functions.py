@@ -68,13 +68,9 @@ def factory(name: str, parameters: str) -> Callable:
         check(native(*values, ct.byref(result), ct.byref(detail)), detail)
         return number(result) if isinstance(result, ct.Structure) else result.value
 
-    for attribute, value in {
-        "__name__": name,
-        "__doc__": f"Call {name} through C.",
-        "__signature__": signature,
-        "__annotations__": params | {"return": result_type},
-    }.items():
-        setattr(call, attribute, value)
+    call.__name__, call.__doc__ = name, f"Call {name} through C."
+    call.__signature__ = signature
+    call.__annotations__ = params | {"return": result_type}
     return call
 
 
