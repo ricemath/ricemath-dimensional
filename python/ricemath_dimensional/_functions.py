@@ -37,14 +37,10 @@ def factory(name: str, parameters: str) -> Callable:
     kind = Parameter.POSITIONAL_OR_KEYWORD
     annotations = {"symbol": str, "index": int}
     result_type = {"catalog": tuple[Number, ...], "find": Number}.get(name, float)
+    params = {p.replace("lambda", "lambda_"): annotations.get(p, float) for p in parameters.split()}
     signature = Signature(
-        [
-            Parameter(p.replace("lambda", "lambda_"), kind, annotation=annotations.get(p, float))
-            for p in parameters.split()
-        ],
-        return_annotation=result_type,
+        [Parameter(p, kind, annotation=t) for p, t in params.items()], return_annotation=result_type
     )
-
     output = (
         TYPES["Number"]
         if name in {"find", "entry"}
@@ -70,10 +66,7 @@ def factory(name: str, parameters: str) -> Callable:
     call.__name__ = name
     call.__doc__ = f"Call {name} through the C library. Knudsen uses lambda_ for Rust lambda."
     call.__signature__ = signature
-    call.__annotations__ = {
-        p: parameter.annotation for p, parameter in signature.parameters.items()
-    }
-    call.__annotations__["return"] = signature.return_annotation
+    call.__annotations__ = {**params, "return": result_type}
     return call
 
 
