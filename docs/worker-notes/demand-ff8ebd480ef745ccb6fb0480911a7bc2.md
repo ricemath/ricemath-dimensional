@@ -1,0 +1,1 @@
+- 10:36:49 merged state has tests+doc; running mutants test + gate to verify; doc says 'final rerun in progress' to fix
