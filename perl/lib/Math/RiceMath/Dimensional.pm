@@ -10,6 +10,8 @@ use Math::RiceMath::Dimensional::Dimension;
 use Math::RiceMath::Dimensional::Rational;
 use Math::RiceMath::Dimensional::Catalog;
 use Math::RiceMath::Dimensional::Convection;
+use Math::RiceMath::Dimensional::Flow;
+use Math::RiceMath::Dimensional::Forces;
 
 our $VERSION   = '0.1.0';
 our @EXPORT_OK = qw(
@@ -18,6 +20,8 @@ our @EXPORT_OK = qw(
     Math::RiceMath::Dimensional::Rational
     Math::RiceMath::Dimensional::Catalog
     Math::RiceMath::Dimensional::Convection
+    Math::RiceMath::Dimensional::Flow
+    Math::RiceMath::Dimensional::Forces
 );
 
 1;
