@@ -19,15 +19,8 @@ def test_public_contract(tmp_path: Path) -> None:
     """Given the package, its stubs and version match the public runtime API."""
     stub = ast.parse((ROOT / "python/ricemath_dimensional/__init__.pyi").read_text())
     declared = {node.name for node in stub.body if isinstance(node, ast.FunctionDef)}
-    declared.update(
-        alias.asname or alias.name
-        for node in stub.body
-        if isinstance(node, ast.ImportFrom)
-        for alias in node.names
-    )
-    declared.update(
-        ast.unparse(node.target) for node in stub.body if isinstance(node, ast.AnnAssign)
-    )
+    declared.update(n.asname or n.name for n in ast.walk(stub) if isinstance(n, ast.alias))
+    declared.update(ast.unparse(n.target) for n in stub.body if isinstance(n, ast.AnnAssign))
     assert set(dim.__all__) <= declared
     for declaration in (node for node in stub.body if isinstance(node, ast.FunctionDef)):
         function = getattr(dim, declaration.name)
