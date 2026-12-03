@@ -6,7 +6,10 @@
 //! `call` is the safe core of the module and has no formula of its own.
 use core::cell::RefCell;
 use core::ffi::{CStr, c_char};
-use ricemath_dimensional::{Error, Float, catalog, convection, flow, forces};
+use ricemath_dimensional::{
+    BASE_COUNT, Dimension, Error, Float, MAX_VARIABLES, Rational, catalog, convection, flow,
+    forces, heat, mass, matrix, notation, nullspace, pi,
+};
 use ricemath_dimensional_capi::{Fault as CFault, RmDimensionalErrorDetail, fault_of};
 
 /// The status of a call that the module refuses before the core runs.
