@@ -28,31 +28,19 @@ class DimensionalError(Exception):
         super().__init__(f"{self.kind_name}: {self.name}: {self.reason}")
 
 
-class InvalidInputError(DimensionalError, ValueError):
-    """An argument violates a core input rule."""
-
-
-class NoValueError(DimensionalError, ArithmeticError):
-    """The mathematical result cannot be represented."""
-
-
-class NullPointerError(DimensionalError):
-    """A required C pointer is null."""
-
-
-class PanicError(DimensionalError):
-    """The C boundary caught a Rust panic."""
-
-
-class UnknownError(DimensionalError):
-    """The C boundary reported an unknown failure."""
+ERRORS = {"DimensionalError": DimensionalError, "ErrorKind": ErrorKind}
+_CLASSES = {0: DimensionalError}
+for _kind in list(ErrorKind)[1:]:
+    _name = "".join(word.title() for word in _kind.name.split("_")).removesuffix("Error") + "Error"
+    _base = {1: ValueError, 2: ArithmeticError}.get(_kind, Exception)
+    _class = type(
+        _name, (DimensionalError, _base), {"__doc__": f"Native {_kind.name.lower()} failure."}
+    )
+    ERRORS[_name] = _CLASSES[_kind] = _class
+    globals()[_name] = _class
 
 
 def check(code: int, detail: ct.Structure) -> None:
     """Raise the exception corresponding to this call's status and detail."""
     if code:
-        names = (
-            "DimensionalError InvalidInputError NoValueError "
-            "NullPointerError PanicError UnknownError"
-        )
-        raise globals()[names.split()[min(code & 255, 5)]](code, detail)
+        raise _CLASSES.get(code & 255, _CLASSES[5])(code, detail)

@@ -41,19 +41,15 @@ def factory(name: str, parameters: str) -> Callable:
     signature = Signature(
         [Parameter(p, kind, annotation=t) for p, t in params.items()], return_annotation=result_type
     )
-    output = (
-        TYPES["Number"]
-        if name in {"find", "entry"}
-        else (ct.c_float if name.endswith("_f32") else ct.c_double)
-    )
+    output = TYPES["Number"] if name in {"find", "entry"} else ct.c_double
+    if name.endswith("_f32"):
+        output = ct.c_float
 
     def call(*args: float, **kwargs: float) -> float | Number | tuple[Number, ...]:
         bound = signature.bind(*args, **kwargs)
         detail = TYPES["ErrorDetail"]()
         if name == "catalog":
-            return tuple(
-                factory("entry", "index")(i) for i in range(LIB.rm_dimensional_catalog_len())
-            )
+            return tuple(_ENTRY(i) for i in range(LIB.rm_dimensional_catalog_len()))
         native = getattr(LIB, "rm_dimensional_" + ("catalog" if name == "entry" else name))
         result = output()
         values = list(bound.arguments.values())
@@ -74,3 +70,5 @@ _selected = list(SCALARS)[:10] + list(SCALARS)[20:]
 FUNCTIONS = {name + suffix: SCALARS[name] for name in _selected for suffix in ("", "_f32")}
 FUNCTIONS.update(catalog="", find="symbol")
 globals().update({name: factory(name, params) for name, params in FUNCTIONS.items()})
+
+_ENTRY = factory("entry", "index")

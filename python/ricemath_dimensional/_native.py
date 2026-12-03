@@ -53,37 +53,27 @@ stokes_number tau v l;hartmann b l sigma_e mu""".replace("\n", ";").split(";")
 PROTOTYPES = {}
 for _index, (_name, _params) in enumerate(SCALARS.items()):
     if _index == 24:
-        _codes = dict(
-            zip(
-                "ABCDEFGHIJKL",
-                [
-                    "Dimension*",
-                    "size",
-                    "Echelon*",
-                    "size*",
-                    "i64*",
-                    "i64:16*",
-                    "Rational:16*",
-                    "i32",
-                    "i64",
-                    "Rational*",
-                    "char*",
-                    "Number*",
-                ],
-                strict=True,
-            )
-        )
-        for _line in """echelon_form ABC;rank ABD;product_dimension ABEBA;nullspace_basis ABFBD
-default_repeating ABDBD;pi_groups ABDBGBD;dimension_product AAA
-dimension_quotient AAA;dimension_power AHA;rational_new IIJ
-rational_checked_add JJJ;rational_checked_sub JJJ;rational_checked_mul JJJ
-rational_checked_div JJJ;rational_checked_neg JJ;format_dimension AKBD
-parse_dimension KBA;find KBL;catalog BL""".replace("\n", ";").split(";"):
-            _exact, _kinds = _line.split()
-            PROTOTYPES[_exact] = (
-                ct.c_int32,
-                [ctype(_codes[k]) for k in _kinds] + [ctype("ErrorDetail*")],
-            )
+        for _line in """echelon_form Dimension* size Echelon*
+rank Dimension* size size*
+product_dimension Dimension* size i64* size Dimension*
+nullspace_basis Dimension* size i64:16* size size*
+default_repeating Dimension* size size* size size*
+pi_groups Dimension* size size* size Rational:16* size size*
+dimension_product Dimension* Dimension* Dimension*
+dimension_quotient Dimension* Dimension* Dimension*
+dimension_power Dimension* i32 Dimension*
+rational_new i64 i64 Rational*
+rational_checked_add Rational* Rational* Rational*
+rational_checked_sub Rational* Rational* Rational*
+rational_checked_mul Rational* Rational* Rational*
+rational_checked_div Rational* Rational* Rational*
+rational_checked_neg Rational* Rational*
+format_dimension Dimension* char* size size*
+parse_dimension char* size Dimension*
+find char* size Number*
+catalog size Number*""".splitlines():
+            _exact, *_kinds = _line.split()
+            PROTOTYPES[_exact] = (ct.c_int32, [ctype(k) for k in [*_kinds, "ErrorDetail*"]])
     for _suffix, _float in (("", ct.c_double), ("_f32", ct.c_float)):
         PROTOTYPES[_name + _suffix] = (
             ct.c_int32,
