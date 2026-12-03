@@ -1,0 +1,36 @@
+//! Tests that pin exact results of `Rational` subtraction and the dimension notation edges.
+
+use ricemath_dimensional::Rational;
+use ricemath_dimensional::notation::{format_dimension, parse_dimension};
+
+fn r(n: i64, d: i64) -> Rational {
+    Rational::new(n, d).unwrap_or(Rational::ZERO)
+}
+
+#[test]
+fn subtraction_with_unequal_denominators_is_exact() {
+    assert_eq!(r(3, 4).checked_sub(r(1, 6)), Ok(r(7, 12)));
+    assert_eq!(r(1, 6).checked_sub(r(3, 4)), Ok(r(-7, 12)));
+    assert_eq!(r(1, 3).checked_sub(r(1, 3)), Ok(Rational::ZERO));
+    assert_eq!(r(5, 7).checked_sub(Rational::ZERO), Ok(r(5, 7)));
+}
+
+#[test]
+fn reduced_results_have_positive_denominators() {
+    let x = r(1, -3);
+    assert_eq!((x.numer(), x.denom()), (-1, 3));
+    let y = r(-4, -6);
+    assert_eq!((y.numer(), y.denom()), (2, 3));
+    assert_eq!(r(1, 2).checked_sub(r(3, 2)), Ok(Rational::from_int(-1)));
+}
+
+#[test]
+fn format_and_parse_negative_and_signed_exponents() {
+    let mut buf = [0_u8; 64];
+    let d = parse_dimension("M L^-1 T^-2").unwrap_or_default();
+    assert_eq!(format_dimension(d, &mut buf), Ok("M L^-1 T^-2"));
+    assert_eq!(parse_dimension("L^+2"), parse_dimension("L^2"));
+    for bad in ["L^", "L^+", "L^-", "L^x", "L^+-2", "L^2x", "L^ 2"] {
+        assert!(parse_dimension(bad).is_err(), "{bad}");
+    }
+}
