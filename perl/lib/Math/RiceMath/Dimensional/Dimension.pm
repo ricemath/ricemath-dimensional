@@ -13,7 +13,8 @@ sub BASE_SYMBOLS { return qw(M L T I Θ N J) }
 sub I32_MIN      { return -2_147_483_648 }
 sub I32_MAX      { return 2_147_483_647 }
 
-my %NAMED = map { my ( $n, @e ) = split ' '; ( $n => \@e ) } split /;/x, <<'END';
+my %NAMED;
+my $NAMED_TEXT = <<'END';
 DIMENSIONLESS 0 0 0 0 0 0 0; MASS 1 0 0 0 0 0 0; LENGTH 0 1 0 0 0 0 0; TIME 0 0 1 0 0 0 0;
 CURRENT 0 0 0 1 0 0 0; TEMPERATURE 0 0 0 0 1 0 0; AMOUNT 0 0 0 0 0 1 0;
 LUMINOUS_INTENSITY 0 0 0 0 0 0 1; AREA 0 2 0 0 0 0 0; VOLUME 0 3 0 0 0 0 0;
@@ -24,6 +25,11 @@ SURFACE_TENSION 1 0 -2 0 0 0 0; SPECIFIC_HEAT 0 2 -2 0 -1 0 0;
 THERMAL_CONDUCTIVITY 1 1 -3 0 -1 0 0; HEAT_TRANSFER_COEFFICIENT 1 0 -3 0 -1 0 0;
 EXPANSION_COEFFICIENT 0 0 0 0 -1 0 0
 END
+
+for my $entry ( split /;/x, $NAMED_TEXT ) {
+    my ( $n, @e ) = split ' ', $entry;
+    $NAMED{$n} = \@e;
+}
 
 sub new {
     my ( $class, @exponents ) = @_;
@@ -56,10 +62,21 @@ sub _zip_with {
     return ref($self)->new(@out);
 }
 
-sub product  { my ( $s, $o ) = @_; return $s->_zip_with( $o, sub { $_[0] + $_[1] } ) }
-sub quotient { my ( $s, $o ) = @_; return $s->_zip_with( $o, sub { $_[0] - $_[1] } ) }
-sub power    { my ( $s, $k ) = @_; return $s->_zip_with( $s, sub { $_[0] * $k } ) }
-sub equals   { my ( $s, $o ) = @_; return "@{ $s->{exponents} }" eq "@{ $o->{exponents} }" }
+sub product {
+    my ( $s, $o ) = @_;
+    return $s->_zip_with( $o, sub { $_[0] + $_[1] } );
+}
+
+sub quotient {
+    my ( $s, $o ) = @_;
+    return $s->_zip_with( $o, sub { $_[0] - $_[1] } );
+}
+
+sub power {
+    my ( $s, $k ) = @_;
+    return $s->_zip_with( $s, sub { $_[0] * $k } );
+}
+sub equals { my ( $s, $o ) = @_; return "@{ $s->{exponents} }" eq "@{ $o->{exponents} }" }
 
 1;
 
