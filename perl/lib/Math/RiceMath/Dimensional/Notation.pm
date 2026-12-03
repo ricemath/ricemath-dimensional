@@ -4,54 +4,60 @@ use strict;
 use warnings;
 use utf8;
 use Exporter qw(import);
-use Encode qw(encode);
+use Encode   qw(encode);
 use Math::BigInt;
 use Math::RiceMath::Dimensional::Dimension;
 use Math::RiceMath::Dimensional::Error;
-our $VERSION = '0.1.0';
+our $VERSION   = '0.1.0';
 our @EXPORT_OK = qw(format_dimension parse_dimension);
-my $D='Math::RiceMath::Dimensional::Dimension';
-my $E='Math::RiceMath::Dimensional::Error';
-my @symbols=$D->BASE_SYMBOLS;
-my %index=map { $symbols[$_]=>$_ } 0..6;
-$index{Theta}=4;
+my $D       = 'Math::RiceMath::Dimensional::Dimension';
+my $E       = 'Math::RiceMath::Dimensional::Error';
+my @symbols = $D->BASE_SYMBOLS;
+my %index   = map { $symbols[$_] => $_ } 0 .. 6;
+$index{Theta} = 4;
+
 sub format_dimension {
-    my ($d,$buf)=@_;
+    my ( $d, $buf ) = @_;
     my @parts;
-    for my $i (0..6) {
-        my $e=$d->{exponents}[$i];
-        push @parts, $symbols[$i].($e==1 ? q{} : "^$e") if $e!=0;
+    for my $i ( 0 .. 6 ) {
+        my $e = $d->{exponents}[$i];
+        push @parts, $symbols[$i] . ( $e == 1 ? q{} : "^$e" ) if $e != 0;
     }
-    my $text=@parts ? join q{ },@parts : '1';
-    my @bytes=unpack 'C*',encode('UTF-8',$text);
-    ($E.'::InvalidInput')->throw(name=>'buf',reason=>'is too short for the text') if @bytes>@{$buf};
-    @{$buf}[0..$#bytes]=@bytes;
+    my $text  = @parts ? join q{ }, @parts : '1';
+    my @bytes = unpack 'C*', encode( 'UTF-8', $text );
+    ( $E . '::InvalidInput' )->throw( name => 'buf', reason => 'is too short for the text' )
+        if @bytes > @{$buf};
+    @{$buf}[ 0 .. $#bytes ] = @bytes;
     return $text;
 }
+
 sub _invalid {
-    return ($E.'::InvalidInput')->throw(name=>'text',reason=>'must follow the dimension notation grammar');
+    return ( $E . '::InvalidInput' )
+        ->throw( name => 'text', reason => 'must follow the dimension notation grammar' );
 }
+
 sub _exponent {
-    my ($text)=@_;
+    my ($text) = @_;
     _invalid() if $text !~ m{\A[+-]?[0-9]+\z}x;
-    my $n=Math::BigInt->new($text);
-    _invalid() if $n<$D->I32_MIN || $n>$D->I32_MAX;
-    return 0+$n->bstr;
+    my $n = Math::BigInt->new($text);
+    _invalid() if $n < $D->I32_MIN || $n > $D->I32_MAX;
+    return 0 + $n->bstr;
 }
+
 sub parse_dimension {
-    my ($text)=@_;
-    my @tokens=grep { length } split /[ *·]/x,$text;
-    _invalid() if !@tokens;
-    return $D->named('DIMENSIONLESS') if @tokens==1 && $tokens[0] eq '1';
-    my @out=(0)x7;
+    my ($text) = @_;
+    my @tokens = grep {length} split /[ *·]/x, $text;
+    _invalid()                        if !@tokens;
+    return $D->named('DIMENSIONLESS') if @tokens == 1 && $tokens[0] eq '1';
+    my @out = (0) x 7;
     for my $token (@tokens) {
-        my ($symbol,$exponent)=split /\^/x,$token,2;
-        my $e=defined $exponent ? _exponent($exponent) : 1;
+        my ( $symbol, $exponent ) = split /\^/x, $token, 2;
+        my $e = defined $exponent ? _exponent($exponent) : 1;
         _invalid() if !exists $index{$symbol};
-        my $i=$index{$symbol};
-        $out[$i]+=$e;
-        ($E.'::NoValue')->throw(reason=>'an exact result does not fit in its integer type')
-            if $out[$i]<$D->I32_MIN || $out[$i]>$D->I32_MAX;
+        my $i = $index{$symbol};
+        $out[$i] += $e;
+        ( $E . '::NoValue' )->throw( reason => 'an exact result does not fit in its integer type' )
+            if $out[$i] < $D->I32_MIN || $out[$i] > $D->I32_MAX;
     }
     return $D->new(@out);
 }
