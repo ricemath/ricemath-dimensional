@@ -1,4 +1,4 @@
-"""Dimensionless numbers and catalog entries through the native C library."""
+"""Dimensionless numbers and exact dimension analysis through the native C library."""
 
 from . import _functions
 from ._functions import __all__ as __all__

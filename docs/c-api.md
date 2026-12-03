@@ -57,7 +57,7 @@ Catalog symbols are case-sensitive. Factor powers are `exponent / denominator`;
 unused factors are zero. A catalog entry that does not fit the struct gives code 5.
 
 ## Functions
-Names below omit `rm_dimensional_`. The 42 float functions have both forms.
+Names below omit `rm_dimensional_`. The 42 named-number functions have both forms.
 
 | Core module | Float functions → dimensionless result |
 |---|---|
@@ -67,17 +67,21 @@ Names below omit `rm_dimensional_`. The 42 float functions have both forms.
 | `mass` | `schmidt` → Schmidt; `sherwood` → Sherwood; `lewis` → Lewis; `mass_peclet` → mass Peclet; `damkohler` → Damkohler; `thiele_modulus` → Thiele modulus; `mass_stanton` → mass Stanton; `mass_biot` → mass Biot |
 | `convection` | `grashof` → Grashof; `rayleigh` → Rayleigh; `richardson` → Richardson; `eckert` → Eckert |
 
-These 20 exact functions include the additional echelon and checked arithmetic adapters:
+These 22 exact functions include the additional echelon and checked arithmetic adapters:
 
 | Core module | Exact functions → result |
 |---|---|
 | `matrix` | `echelon_form` → reduced matrix; `rank` → rank; `product_dimension` → dimension |
 | `nullspace` | `nullspace_basis` → primitive integer vectors, free entry positive, and count |
-| `pi` | `default_repeating` → first independent column indices and count; `pi_groups` → rational exponent rows and count |
+| `pi` | `default_repeating` → first independent column indices and count; `pi_groups` → rational exponent rows and count; `repeating_by_preference` → preferred independent indices and count; `is_repeating_set` → size_t 0 or 1 |
 | `dimension` | `dimension_product`, `dimension_quotient`, `dimension_power` → dimension |
 | `rational` | `rational_new`, `rational_checked_add`, `rational_checked_sub`, `rational_checked_mul`, `rational_checked_div`, `rational_checked_neg` → reduced fraction |
 | `notation` | `format_dimension` → text and byte length; `parse_dimension` → dimension |
 | `catalog` | `catalog`, `find` → number; `catalog_len` → count (no error code) |
+
+`pi_value(group, group_len, values, values_len, out, detail)` and
+`prototype_value(group, group_len, model, model_len, prototype, prototype_len, unknown, out, detail)`
+have f64 and f32 forms. Groups are rational arrays; float vectors have separate lengths.
 
 `error_kind` gives the low byte, `error_kind_name` its static name, and `version` a static version string.
 The C interface omits Rust traits, generic type parameters, iterator and slice accessors,
