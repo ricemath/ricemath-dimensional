@@ -1,6 +1,6 @@
 Not caught before this row: 5; killed by this row: 2; listed as equivalent: 3.
 
-The initial cargo-mutants 27.1.0 run tested 199 mutants: 186 caught, 3 missed, 9 unviable and 1 timeout; all three missed mutants are listed below. The final rerun is in progress.
+The initial cargo-mutants 27.1.0 run tested 199 mutants: 186 caught, 3 missed, 9 unviable and 1 timeout; all three missed mutants are listed below.
 
 | Location | Mutation | Reason |
 |---|---|---|
