@@ -33,7 +33,7 @@ _CLASSES = [DimensionalError] + [
     for name in ("InvalidInput", "NoValue", "NullPointer", "Panic", "Unknown")
 ]
 ERRORS = {cls.__name__: cls for cls in _CLASSES} | {"ErrorKind": ErrorKind}
-globals().update(ERRORS)
+InvalidInputError, NoValueError, NullPointerError, PanicError, UnknownError = _CLASSES[1:]
 
 
 def check(code: int, detail: ct.Structure) -> None:
