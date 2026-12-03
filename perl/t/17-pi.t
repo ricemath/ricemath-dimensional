@@ -6,7 +6,8 @@ use Test2::V0;
 use FindBin qw($Bin);
 use POSIX   qw(isfinite);
 use lib "$Bin/../lib", "$Bin/lib";
-use Fixture qw(read_fixture float_failure);
+use Fixture qw(float_failure);
+use Carp    qw(croak);
 use Math::RiceMath::Dimensional;
 use Math::RiceMath::Dimensional::Pi
     qw(default_repeating repeating_by_preference is_repeating_set pi_groups pi_value prototype_value);
@@ -15,6 +16,22 @@ my $R      = 'Math::RiceMath::Dimensional::Rational';
 my $E      = 'Math::RiceMath::Dimensional::Error';
 my %wanted = map { $_ => 1 }
     qw(default_repeating repeating_by_preference is_repeating_set pi_groups pi_value prototype_value);
+
+sub read_fixture {
+    my ($path) = @_;
+    open my $in, '<', $path or croak "Cannot open $path: $!";
+    my @lines = grep { !m{\A\#}x } <$in>;
+    close $in or croak "Cannot close $path: $!";
+    chomp @lines;
+    my @columns = split /\t/x, shift @lines;
+    my @rows;
+    for my $line (@lines) {
+        my %row;
+        @row{@columns} = map { $_ eq q{-} ? undef : $_ } split /\t/x, $line, -1;
+        push @rows, \%row;
+    }
+    return \@rows;
+}
 
 sub error_matches {
     my ( $want, $got ) = @_;
@@ -40,7 +57,8 @@ sub exact_value {
         shift @a;
         $k = pi_groups( \@vars, \@a, \@out );
         return join q{,}, $k, map {
-            map { $_->to_string } @{$_}[ 0 .. $n - 1 ]
+            map { $_->to_string }
+                @{$_}[ 0 .. $n - 1 ]
         } @out[ 0 .. $k - 1 ];
     }
     $k
@@ -95,7 +113,7 @@ subtest 'Given fixture rows, when all six functions run, then Rust values and er
         }
     }
     note join q{, }, map {"$_=$counts{$_}"} sort keys %counts;
-    ok( $counts{$_}, "replayed $_" ) for sort keys %wanted;
+    is( [ @counts{ sort keys %wanted } ], [ 44, 24, 159, 30, 30, 23 ], 'all 310 rows replayed' );
 };
 subtest 'Given Rust edge inputs, when called, then exact groups and similarity hold' => sub {
     my @v   = map { $D->named($_) } qw(AREA LENGTH TIME);
@@ -137,7 +155,8 @@ subtest 'Given Rust edge inputs, when called, then exact groups and similarity h
     ok( error_matches( 'InvalidInput:model', dies { prototype_value( [ $R->one ], [], [], 2 ) } ),
         'model first' );
     ok( error_matches(
-            'InvalidInput:prototype', dies { prototype_value( [ $R->one ], [1], [], 2 ) }
+            'InvalidInput:prototype',
+            dies { prototype_value( [ $R->one ], [1], [], 2 ) }
         ),
         'prototype before unknown'
     );
