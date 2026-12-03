@@ -4,6 +4,7 @@
 
 - C library `capi/` (static and shared library, no_std build, generated header `capi/include/ricemath_dimensional.h`, 33 functions, the 24 float functions in f64 and f32, stateless error codes, caller-owned error details, not published).
 - WebAssembly module `wasm/` with a JavaScript wrapper `wasm/js/` and a Node example, described in `docs/wasm.md` (not published).
+- Python package `python/ricemath_dimensional` (ctypes over the C library, typed errors, thread and replay tests, example), described in `docs/python.md` (not published).
 
 ## 0.1.0 (not yet published)
 

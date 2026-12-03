@@ -1,0 +1,175 @@
+# Python package
+
+## Status
+
+The package `ricemath_dimensional` in `python/` is not published: there is no wheel and no upload to PyPI.
+It uses the standard library only. All example and test numbers are test numbers, not property data.
+
+## Why ctypes
+
+The package calls the C library of [docs/c-api.md](c-api.md) through `ctypes`. The Python code holds no
+formula: each public function checks its arguments, calls one C function and turns the status into an
+exception. There is no compiler step and no dependency.
+
+## Setup
+
+Build the C library, then put the package on the path:
+
+```sh
+cargo build --release -p ricemath-dimensional-capi
+PYTHONPATH=python python3 python/examples/example.py
+```
+
+The package loads `target/release/libricemath_dimensional_capi.so` by default. Set
+`RICEMATH_DIMENSIONAL_LIB` to the path of another build of the library. If no library is found, the
+import raises `LibraryNotFoundError`.
+
+## API
+
+Every function has the C argument order. Float functions give a `float`; the `_f32` functions use the
+`float` C ABI. Sequences stand for the pointer and length pair of C. `out` and `buf` give a capacity.
+Result types: `rank` gives `int`; `format_dimension` gives `str`; `is_repeating_set` gives `bool`;
+`product_dimension`, `nullspace_basis`, `default_repeating`, `repeating_by_preference`, `parse_dimension`
+and `pi_groups` give tuples (`pi_groups` gives rows of `fractions.Fraction`); `catalog` gives a tuple of
+`Number`; `find` gives one `Number`, a frozen dataclass with `symbol`, `name`, `function`, `definition`,
+`denominator` and `factors` (a tuple of `Factor` with `dimension`, `exponent` and `name`).
+
+| Python function | C function |
+|---|---|
+| `reynolds` | `rm_dimensional_reynolds` |
+| `reynolds_f32` | `rm_dimensional_reynolds_f32` |
+| `reynolds_kinematic` | `rm_dimensional_reynolds_kinematic` |
+| `reynolds_kinematic_f32` | `rm_dimensional_reynolds_kinematic_f32` |
+| `mach` | `rm_dimensional_mach` |
+| `mach_f32` | `rm_dimensional_mach_f32` |
+| `froude` | `rm_dimensional_froude` |
+| `froude_f32` | `rm_dimensional_froude_f32` |
+| `euler` | `rm_dimensional_euler` |
+| `euler_f32` | `rm_dimensional_euler_f32` |
+| `strouhal` | `rm_dimensional_strouhal` |
+| `strouhal_f32` | `rm_dimensional_strouhal_f32` |
+| `knudsen` | `rm_dimensional_knudsen` |
+| `knudsen_f32` | `rm_dimensional_knudsen_f32` |
+| `weber` | `rm_dimensional_weber` |
+| `weber_f32` | `rm_dimensional_weber_f32` |
+| `capillary` | `rm_dimensional_capillary` |
+| `capillary_f32` | `rm_dimensional_capillary_f32` |
+| `bond` | `rm_dimensional_bond` |
+| `bond_f32` | `rm_dimensional_bond_f32` |
+| `prandtl` | `rm_dimensional_prandtl` |
+| `prandtl_f32` | `rm_dimensional_prandtl_f32` |
+| `nusselt` | `rm_dimensional_nusselt` |
+| `nusselt_f32` | `rm_dimensional_nusselt_f32` |
+| `biot` | `rm_dimensional_biot` |
+| `biot_f32` | `rm_dimensional_biot_f32` |
+| `peclet` | `rm_dimensional_peclet` |
+| `peclet_f32` | `rm_dimensional_peclet_f32` |
+| `stanton` | `rm_dimensional_stanton` |
+| `stanton_f32` | `rm_dimensional_stanton_f32` |
+| `fourier` | `rm_dimensional_fourier` |
+| `fourier_f32` | `rm_dimensional_fourier_f32` |
+| `schmidt` | `rm_dimensional_schmidt` |
+| `schmidt_f32` | `rm_dimensional_schmidt_f32` |
+| `sherwood` | `rm_dimensional_sherwood` |
+| `sherwood_f32` | `rm_dimensional_sherwood_f32` |
+| `lewis` | `rm_dimensional_lewis` |
+| `lewis_f32` | `rm_dimensional_lewis_f32` |
+| `mass_peclet` | `rm_dimensional_mass_peclet` |
+| `mass_peclet_f32` | `rm_dimensional_mass_peclet_f32` |
+| `grashof` | `rm_dimensional_grashof` |
+| `grashof_f32` | `rm_dimensional_grashof_f32` |
+| `rayleigh` | `rm_dimensional_rayleigh` |
+| `rayleigh_f32` | `rm_dimensional_rayleigh_f32` |
+| `richardson` | `rm_dimensional_richardson` |
+| `richardson_f32` | `rm_dimensional_richardson_f32` |
+| `eckert` | `rm_dimensional_eckert` |
+| `eckert_f32` | `rm_dimensional_eckert_f32` |
+| `archimedes` | `rm_dimensional_archimedes` |
+| `archimedes_f32` | `rm_dimensional_archimedes_f32` |
+| `galilei` | `rm_dimensional_galilei` |
+| `galilei_f32` | `rm_dimensional_galilei_f32` |
+| `morton` | `rm_dimensional_morton` |
+| `morton_f32` | `rm_dimensional_morton_f32` |
+| `ohnesorge` | `rm_dimensional_ohnesorge` |
+| `ohnesorge_f32` | `rm_dimensional_ohnesorge_f32` |
+| `dean` | `rm_dimensional_dean` |
+| `dean_f32` | `rm_dimensional_dean_f32` |
+| `rossby` | `rm_dimensional_rossby` |
+| `rossby_f32` | `rm_dimensional_rossby_f32` |
+| `ekman` | `rm_dimensional_ekman` |
+| `ekman_f32` | `rm_dimensional_ekman_f32` |
+| `cauchy` | `rm_dimensional_cauchy` |
+| `cauchy_f32` | `rm_dimensional_cauchy_f32` |
+| `stokes_number` | `rm_dimensional_stokes_number` |
+| `stokes_number_f32` | `rm_dimensional_stokes_number_f32` |
+| `hartmann` | `rm_dimensional_hartmann` |
+| `hartmann_f32` | `rm_dimensional_hartmann_f32` |
+| `jakob` | `rm_dimensional_jakob` |
+| `jakob_f32` | `rm_dimensional_jakob_f32` |
+| `stefan` | `rm_dimensional_stefan` |
+| `stefan_f32` | `rm_dimensional_stefan_f32` |
+| `graetz` | `rm_dimensional_graetz` |
+| `graetz_f32` | `rm_dimensional_graetz_f32` |
+| `boiling` | `rm_dimensional_boiling` |
+| `boiling_f32` | `rm_dimensional_boiling_f32` |
+| `damkohler` | `rm_dimensional_damkohler` |
+| `damkohler_f32` | `rm_dimensional_damkohler_f32` |
+| `thiele_modulus` | `rm_dimensional_thiele_modulus` |
+| `thiele_modulus_f32` | `rm_dimensional_thiele_modulus_f32` |
+| `mass_stanton` | `rm_dimensional_mass_stanton` |
+| `mass_stanton_f32` | `rm_dimensional_mass_stanton_f32` |
+| `mass_biot` | `rm_dimensional_mass_biot` |
+| `mass_biot_f32` | `rm_dimensional_mass_biot_f32` |
+| `rank` | `rm_dimensional_rank` |
+| `product_dimension` | `rm_dimensional_product_dimension` |
+| `format_dimension` | `rm_dimensional_format_dimension` |
+| `parse_dimension` | `rm_dimensional_parse_dimension` |
+| `nullspace_basis` | `rm_dimensional_nullspace_basis` |
+| `default_repeating` | `rm_dimensional_default_repeating` |
+| `repeating_by_preference` | `rm_dimensional_repeating_by_preference` |
+| `is_repeating_set` | `rm_dimensional_is_repeating_set` |
+| `pi_groups` | `rm_dimensional_pi_groups` |
+| `pi_value` | `rm_dimensional_pi_value` |
+| `prototype_value` | `rm_dimensional_prototype_value` |
+| `pi_value_f32` | `rm_dimensional_pi_value_f32` |
+| `prototype_value_f32` | `rm_dimensional_prototype_value_f32` |
+| `catalog` | `rm_dimensional_catalog` |
+| `find` | `rm_dimensional_find` |
+
+Error classes: `DimensionalError` is the base class. `InvalidInputError` is also a `ValueError`,
+`NoValueError` is also an `ArithmeticError`; `NullPointerError`, `PanicError` and `UnknownError` follow the
+C kinds. `ErrorKind` is an `IntEnum` of the kinds. Each exception has the fields `status` (the C code),
+`kind`, `kind_name`, `name` (the argument field), `reason` and `position` (the C argument position, or
+`None`). The fields `expected`, `found`, `index`, `expected_value` and `found_value` exist only when the
+C detail sets them. `Factor`, `Number`, `LibraryNotFoundError` and `__version__` complete `__all__`.
+
+## Threads
+
+Functions may be called from many threads at the same time. The C library has no state, each call makes
+its own detail struct, and `ctypes` releases the interpreter lock during the native call.
+`python/tests/test_threads.py` runs every fixture function in 8 threads, 4 times each.
+
+## Equal bits
+
+`python/tests/test_replay.py` replays every row of the fixtures through the package. Results, status
+codes and detail fields equal the Rust core bit for bit; `test_threads.py` shows that threads give the
+same bits as a serial run.
+
+## Example
+
+The program is [python/examples/example.py](../python/examples/example.py). It prints the lines of the C
+example in the same formats. `python/tests/test_example.py` runs it and compares its output with this block,
+and this block with the block of [docs/c-api.md](c-api.md).
+
+<!-- expected output of python/examples/example.py -->
+```text
+Re: 74715.5688622755
+Re f32: 74715.6
+rank: 2
+repeating: 0 2
+pi: -1/2 1/1 0/1
+nullspace: 2 -1 0 1
+pressure: M L^-1 T^-2
+catalog: Reynolds number; reynolds; rho v l / mu
+error: 1025; kind 1; invalid_input; position 3; field mu
+```
