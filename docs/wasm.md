@@ -233,9 +233,8 @@ above and in the single member table in `dimensional.js`; `dimensional.d.ts` dec
 `code` is the kind name such as `invalid_input`, `input` is the detail field, and `reason` is the
 module's explanation. An unknown name throws `bad_call` with status 100 before any module call.
 
-Run from the repository root after the build above. These Node checks cover the Given/When/Then
-criteria: supplied module gives core values; invalid inputs give error details; declarations match
-runtime members. They also check frozen records, both precisions, and memory growth.
+Run from the repository root after the build above. These checks prove the value, error, and
+declaration Given/When/Then criteria, plus frozen records, both precisions, and memory growth.
 
 ```js
 // node --input-type=module <<'JS'
@@ -270,5 +269,4 @@ console.log('declarations: 66 members match; frozen records and memory growth pa
 // JS
 ```
 
-The value checks print `core values: 15 3`.
 The final criterion is `nice -n 10 tools/gate.sh`: exit 0, last line `GATE GREEN`.
