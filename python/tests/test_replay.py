@@ -146,8 +146,9 @@ boiling schmidt sherwood lewis mass_peclet damkohler thiele_modulus mass_stanton
 TABLE: dict[str, Adapter] = {name: lambda f, a: [f(*a)] for name in SCALARS.split()} | {
     "rank": lambda f, a: [float(f(_dims(a)))],
     "product_dimension": lambda f, a: _list(f, _head(a)[0], _ints(_head(a)[1])),
+    # Rust capacity counts text bytes; the C ABI also reserves a trailing NUL byte.
     "format_dimension": lambda f, a: [
-        float(b) for b in f(tuple(int(x) for x in a[:BASE_COUNT]), int(a[BASE_COUNT])).encode()
+        float(b) for b in f(tuple(int(x) for x in a[:BASE_COUNT]), int(a[BASE_COUNT]) + 1).encode()
     ],
     "parse_dimension": lambda f, a: _list(f, bytes(int(x) for x in a).decode("utf-8")),
     "nullspace_basis": lambda f, a: [float(x) for row in f(_dims(a), CAPACITY) for x in row],
@@ -238,3 +239,18 @@ def test_results_variable_required(monkeypatch: pytest.MonkeyPatch) -> None:
             read_results()
     finally:
         read_results.cache_clear()
+
+
+def test_comparison_rejects_changed_status_bits_and_field() -> None:
+    """Given replay rows, changing a status, result bit or detail field fails comparison."""
+    lines, _, _ = read_results()
+    error = next(line for line in lines if line.function == "pi_groups" and line.status == 513)
+    assert c_status(error) == 769
+    assert compare(error) is None
+    assert compare(error._replace(status=257)) is not None
+    assert compare(error._replace(field="vars")) is not None
+    success = next(line for line in lines if line.status == 0 and line.results != "-")
+    assert compare(success) is None
+    bits = success.results.split(",")
+    bits[0] = f"{int(bits[0], 16) ^ 1:016x}"
+    assert compare(success._replace(results=",".join(bits))) is not None
