@@ -26,6 +26,11 @@ THERMAL_CONDUCTIVITY 1 1 -3 0 -1 0 0; HEAT_TRANSFER_COEFFICIENT 1 0 -3 0 -1 0 0;
 EXPANSION_COEFFICIENT 0 0 0 0 -1 0 0
 END
 
+for my $entry ( split /;/x, $NAMED_TEXT ) {
+    my ( $n, @e ) = split ' ', $entry;
+    $NAMED{$n} = \@e;
+}
+
 sub new {
     my ( $class, @exponents ) = @_;
     return bless { exponents => [ @exponents[ 0 .. BASE_COUNT - 1 ] ] }, $class;
