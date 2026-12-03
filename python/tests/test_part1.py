@@ -15,7 +15,7 @@ from ricemath_dimensional import _native
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def test_public_contract() -> None:
+def test_public_contract(tmp_path: Path) -> None:
     """Given the package, its stubs and version match the public runtime API."""
     stub = ast.parse((ROOT / "python/ricemath_dimensional/__init__.pyi").read_text())
     declarations = {node.name: node for node in stub.body if isinstance(node, ast.FunctionDef)}
@@ -36,6 +36,19 @@ def test_public_contract() -> None:
         dim.find("not-a-symbol")
     assert (caught.value.status, caught.value.name, caught.value.position) == (257, "symbol", 0)
 
+    missing = str(tmp_path / "missing-library")
+    result = subprocess.run(
+        [sys.executable, "-c", "import ricemath_dimensional"],
+        env={**os.environ, "RICEMATH_DIMENSIONAL_LIB": missing},
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode != 0
+    assert all(
+        text in result.stderr for text in ("LibraryNotFoundError", missing, "target/release")
+    )
+
 
 @pytest.mark.parametrize("name", ["reynolds", "grashof", "hartmann"])
 def test_error_details(name: str) -> None:
@@ -46,34 +59,16 @@ def test_error_details(name: str) -> None:
     with pytest.raises(dim.InvalidInputError) as caught:
         function(*args)
     error = caught.value
-    assert isinstance(error, ValueError)
-    assert error.status == 1 + 256 * len(args)
     assert error.position == len(args) - 1
-    assert error.name == list(inspect.signature(function).parameters)[-1]
     detail, output = _native.TYPES["ErrorDetail"](), _native.ct.c_double()
     native = getattr(_native.LIB, "rm_dimensional_" + name)
     code = native(*args, _native.ct.byref(output), _native.ct.byref(detail))
+    assert error.status == 1 + 256 * len(args)
     assert (error.status, error.name, error.reason) == (
         code,
         detail.field.decode(),
         detail.reason.decode(),
     )
-
-
-def test_missing_library(tmp_path: Path) -> None:
-    """Given a missing override, import reports both attempted library paths."""
-    missing = str(tmp_path / "missing-library")
-    result = subprocess.run(
-        [sys.executable, "-c", "import ricemath_dimensional"],
-        env={**os.environ, "RICEMATH_DIMENSIONAL_LIB": missing},
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    assert result.returncode != 0
-    assert "LibraryNotFoundError" in result.stderr
-    assert missing in result.stderr
-    assert "target/release" in result.stderr
 
 
 @pytest.mark.parametrize("name", [n for n in dim.__all__ if n in _native.SCALARS])

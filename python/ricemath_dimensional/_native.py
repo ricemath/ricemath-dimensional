@@ -93,10 +93,9 @@ class LibraryNotFoundError(OSError):
 
 def load() -> ct.CDLL:
     """Load the override, or the platform library under the repository root."""
-    filename = {
-        "darwin": "libricemath_dimensional_capi.dylib",
-        "win32": "ricemath_dimensional_capi.dll",
-    }.get(sys.platform, "libricemath_dimensional_capi.so")
+    suffix = {"darwin": ".dylib", "win32": ".dll"}.get(sys.platform, ".so")
+    prefix = "" if sys.platform == "win32" else "lib"
+    filename = f"{prefix}ricemath_dimensional_capi{suffix}"
     default = Path(__file__).resolve().parents[2] / "target/release" / filename
     override = os.environ.get("RICEMATH_DIMENSIONAL_LIB")
     try:
