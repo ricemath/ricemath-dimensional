@@ -19,13 +19,10 @@ def test_public_contract(tmp_path: Path) -> None:
     """Given the package, its stubs and version match the public runtime API."""
     stub = ast.parse((ROOT / "python/ricemath_dimensional/__init__.pyi").read_text())
     declarations = {node.name: node for node in stub.body if isinstance(node, ast.FunctionDef)}
-    for name in dim.__all__:
-        value = getattr(dim, name)
-        if inspect.isfunction(value):
-            parameters = declarations[name].args.args
-            assert list(inspect.signature(value).parameters) == [arg.arg for arg in parameters]
-        else:
-            assert name in ast.unparse(stub)
+    assert all(name in ast.unparse(stub) for name in dim.__all__)
+    for name, declaration in declarations.items():
+        parameters = inspect.signature(getattr(dim, name)).parameters
+        assert list(parameters) == [arg.arg for arg in declaration.args.args]
     assert f'version = "{dim.__version__}"' in (ROOT / "Cargo.toml").read_text()
 
     entries = dim.catalog()
