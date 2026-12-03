@@ -19,40 +19,27 @@ sub throw {
 
 sub kind    { return $_[0]{kind} }
 sub message { return $_[0]{message} }
+sub name    { return $_[0]{name} }
+sub reason  { return $_[0]{reason} }
 
 package Math::RiceMath::Dimensional::Error::InvalidInput;
 
 use parent -norequire, 'Math::RiceMath::Dimensional::Error';
 
 sub new {
-    my ( $class, %field ) = @_;
-    my ( $name, $reason ) = @field{qw(name reason)};
-    return $class->SUPER::new(
-        kind    => 'InvalidInput',
-        name    => $name,
-        reason  => $reason,
-        message => "invalid input $name: $reason",
-    );
+    my ( $class, %f ) = @_;
+    my $text = "invalid input $f{name}: $f{reason}";
+    return $class->SUPER::new( %f, kind => 'InvalidInput', message => $text );
 }
-
-sub name   { return $_[0]{name} }
-sub reason { return $_[0]{reason} }
 
 package Math::RiceMath::Dimensional::Error::NoValue;
 
 use parent -norequire, 'Math::RiceMath::Dimensional::Error';
 
 sub new {
-    my ( $class, %field ) = @_;
-    my $reason = $field{reason};
-    return $class->SUPER::new(
-        kind    => 'NoValue',
-        reason  => $reason,
-        message => "no value: $reason",
-    );
+    my ( $class, %f ) = @_;
+    return $class->SUPER::new( %f, kind => 'NoValue', message => "no value: $f{reason}" );
 }
-
-sub reason { return $_[0]{reason} }
 
 1;
 
