@@ -777,6 +777,27 @@ export_exact!("A dimension as text ending with 0.", rm_dimensional_format_dimens
 export_exact!("Parses dimension text of a given byte length.", rm_dimensional_parse_dimension, parse_dimension, (text: in_text, text_len: size, out: out_dimension));
 export_exact!("Finds a named number by its symbol bytes.", rm_dimensional_find, find, (symbol: in_text, symbol_len: size, out: out_number));
 export_exact!("A named number at a catalog index.", rm_dimensional_catalog, catalog_entry, (index: size, out: out_number));
+
+float_adapter!(archimedes, forces::archimedes, (rho, drho, g, l, mu));
+float_adapter!(galilei, forces::galilei, (g, l, nu));
+float_adapter!(morton, forces::morton, (g, mu, drho, rho, sigma));
+float_adapter!(ohnesorge, forces::ohnesorge, (mu, rho, sigma, l));
+float_adapter!(dean, forces::dean, (rho, v, d, mu, dc));
+float_adapter!(rossby, forces::rossby, (v, f, l));
+float_adapter!(ekman, forces::ekman, (nu, f, l));
+float_adapter!(cauchy, forces::cauchy, (rho, v, k_bulk));
+float_adapter!(stokes_number, forces::stokes_number, (tau, v, l));
+float_adapter!(hartmann, forces::hartmann, (b, l, sigma_e, mu));
+export!("The archimedes number.", rm_dimensional_archimedes, rm_dimensional_archimedes_f32, archimedes, (rho: value, drho: value, g: value, l: value, mu: value, out: out));
+export!("The galilei number.", rm_dimensional_galilei, rm_dimensional_galilei_f32, galilei, (g: value, l: value, nu: value, out: out));
+export!("The morton number.", rm_dimensional_morton, rm_dimensional_morton_f32, morton, (g: value, mu: value, drho: value, rho: value, sigma: value, out: out));
+export!("The ohnesorge number.", rm_dimensional_ohnesorge, rm_dimensional_ohnesorge_f32, ohnesorge, (mu: value, rho: value, sigma: value, l: value, out: out));
+export!("The dean number.", rm_dimensional_dean, rm_dimensional_dean_f32, dean, (rho: value, v: value, d: value, mu: value, dc: value, out: out));
+export!("The rossby number.", rm_dimensional_rossby, rm_dimensional_rossby_f32, rossby, (v: value, f: value, l: value, out: out));
+export!("The ekman number.", rm_dimensional_ekman, rm_dimensional_ekman_f32, ekman, (nu: value, f: value, l: value, out: out));
+export!("The cauchy number.", rm_dimensional_cauchy, rm_dimensional_cauchy_f32, cauchy, (rho: value, v: value, k_bulk: value, out: out));
+export!("The stokes number number.", rm_dimensional_stokes_number, rm_dimensional_stokes_number_f32, stokes_number, (tau: value, v: value, l: value, out: out));
+export!("The hartmann number.", rm_dimensional_hartmann, rm_dimensional_hartmann_f32, hartmann, (b: value, l: value, sigma_e: value, mu: value, out: out));
 /// The number of catalog entries.
 #[rustfmt::skip]
 #[unsafe(no_mangle)]
