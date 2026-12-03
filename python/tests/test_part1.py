@@ -25,11 +25,15 @@ def test_public_contract(tmp_path: Path) -> None:
         if isinstance(node, ast.ImportFrom)
         for alias in node.names
     )
-    declared.update(node.target.id for node in stub.body if isinstance(node, ast.AnnAssign))
+    declared.update(
+        node.target.id
+        for node in stub.body
+        if isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name)
+    )
     assert set(dim.__all__) <= declared
     for declaration in (node for node in stub.body if isinstance(node, ast.FunctionDef)):
         function = getattr(dim, declaration.name)
-        parameters = list(inspect.signature(function).parameters)
+        parameters = list(function.__signature__.parameters)
         assert parameters == [a.arg for a in declaration.args.args]
         assert function.__doc__
         assert function.__annotations__
@@ -68,6 +72,7 @@ def test_error_details(name: str, suffix: str) -> None:
     detail = _native.TYPES["ErrorDetail"]()
     output = (_native.ct.c_float if suffix else _native.ct.c_double)()
     native = getattr(_native.LIB, "rm_dimensional_" + name + suffix)
+    assert native.restype is _native.ct.c_int32 and len(native.argtypes) == len(args) + 2
     code = native(*args, _native.ct.byref(output), _native.ct.byref(detail))
     assert error.status == 1 + 256 * len(args)
     expected = (code, detail.field.decode(), detail.reason.decode())
