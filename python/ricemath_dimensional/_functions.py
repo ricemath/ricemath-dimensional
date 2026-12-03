@@ -188,6 +188,9 @@ def exact(name: str, values: list) -> object:
         args, result = [ct.c_char_p(text), len(text)], TYPES["Dimension"]()
     elif name == "format_dimension":
         d, capacity = values
+        if capacity < 0:
+            message = "capacity must not be negative"
+            raise ValueError(message)
         result = ct.create_string_buffer(max(1, capacity))
         args = [
             ct.byref(TYPES["Dimension"]((ct.c_int32 * 7)(*d))),
