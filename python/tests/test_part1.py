@@ -26,15 +26,12 @@ def test_public_contract(tmp_path: Path) -> None:
         for alias in node.names
     )
     declared.update(
-        node.target.id
-        for node in stub.body
-        if isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name)
+        ast.unparse(node.target) for node in stub.body if isinstance(node, ast.AnnAssign)
     )
     assert set(dim.__all__) <= declared
     for declaration in (node for node in stub.body if isinstance(node, ast.FunctionDef)):
         function = getattr(dim, declaration.name)
-        parameters = list(function.__signature__.parameters)
-        assert parameters == [a.arg for a in declaration.args.args]
+        assert list(function.__signature__.parameters) == [a.arg for a in declaration.args.args]
         assert function.__doc__
         assert function.__annotations__
     assert f'version = "{dim.__version__}"' in (ROOT / "Cargo.toml").read_text()
