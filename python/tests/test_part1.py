@@ -21,11 +21,9 @@ def test_public_contract(tmp_path: Path) -> None:
     assert all(name in ast.unparse(stub) for name in dim.__all__)
     for declaration in (node for node in stub.body if isinstance(node, ast.FunctionDef)):
         function = getattr(dim, declaration.name)
-        assert list(inspect.signature(function).parameters) == [
-            a.arg for a in declaration.args.args
-        ]
-        assert function.__doc__
-        assert function.__annotations__
+        parameters = list(inspect.signature(function).parameters)
+        assert parameters == [a.arg for a in declaration.args.args]
+        assert function.__doc__ and function.__annotations__
     assert f'version = "{dim.__version__}"' in (ROOT / "Cargo.toml").read_text()
 
     entries = dim.catalog()
@@ -44,9 +42,7 @@ def test_public_contract(tmp_path: Path) -> None:
         check=False,
     )
     assert result.returncode != 0
-    assert all(
-        text in result.stderr for text in ("LibraryNotFoundError", missing, "target/release")
-    )
+    assert all(s in result.stderr for s in ("LibraryNotFoundError", missing, "target/release"))
 
 
 @pytest.mark.parametrize("name", ["reynolds", "grashof", "hartmann"])
@@ -78,8 +74,7 @@ def test_rust_bits(name: str) -> None:
             continue
         _, precision, _, _, arguments, expected, _, _ = fields
         args = [struct.unpack(">d", bytes.fromhex(x))[0] for x in arguments.split(",")]
-        function = getattr(dim, name + ("_f32" if precision == "f32" else ""))
-        result = function(*args)
+        result = getattr(dim, name + ("_f32" if precision == "f32" else ""))(*args)
         # One Rust run supplies hex bits; f32 is compared through struct.pack.
         want = struct.unpack(">d", bytes.fromhex(expected))[0]
         fmt = "<f" if precision == "f32" else "<d"
