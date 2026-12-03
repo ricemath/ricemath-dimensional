@@ -11,10 +11,14 @@ lib/Math/RiceMath/Dimensional/Flow.pm
 lib/Math/RiceMath/Dimensional/Forces.pm
 lib/Math/RiceMath/Dimensional/Heat.pm
 lib/Math/RiceMath/Dimensional/Mass.pm
+lib/Math/RiceMath/Dimensional/Matrix.pm
+lib/Math/RiceMath/Dimensional/Notation.pm
+lib/Math/RiceMath/Dimensional/Nullspace.pm
 lib/Math/RiceMath/Dimensional/Rational.pm
 t/00-dist.t
 t/12-dimension.t
 t/13-catalog.t
 t/14-flow.t
 t/15-heat.t
+t/16-matrix.t
 t/lib/Fixture.pm
