@@ -156,6 +156,12 @@ size_t rm_dimensional_catalog_len(void);
 int32_t rm_dimensional_error_kind(int32_t code);
 const char *rm_dimensional_error_kind_name(int32_t code);
 const char *rm_dimensional_version(void);
+int32_t rm_dimensional_repeating_by_preference(const rm_dimensional_dimension *vars, size_t vars_len, const size_t *order, size_t order_len, size_t *out, size_t out_len, size_t *out_count, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_is_repeating_set(const rm_dimensional_dimension *vars, size_t vars_len, const size_t *repeating, size_t repeating_len, size_t *out, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_pi_value(const rm_dimensional_rational *group, size_t group_len, const double *values, size_t values_len, double *out, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_pi_value_f32(const rm_dimensional_rational *group, size_t group_len, const float *values, size_t values_len, float *out, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_prototype_value(const rm_dimensional_rational *group, size_t group_len, const double *model, size_t model_len, const double *prototype, size_t prototype_len, size_t unknown, double *out, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_prototype_value_f32(const rm_dimensional_rational *group, size_t group_len, const float *model, size_t model_len, const float *prototype, size_t prototype_len, size_t unknown, float *out, rm_dimensional_error_detail *detail);
 #ifdef __cplusplus
 }
 #endif
