@@ -242,6 +242,7 @@ macro_rules! ty {
     (out_text, $t:ty) => { *mut c_char };
     (value, $t:ty) => { $t };
     (out, $t:ty) => { *mut $t };
+    (in_values, $t:ty) => { *const $t };
     (size, $t:ty) => { usize };
     (in_i64, $t:ty) => { *const i64 };
     (in_size, $t:ty) => { *const usize };
@@ -846,6 +847,67 @@ static VERSION_C: [u8; ricemath_dimensional::VERSION.len() + 1] = const {
     }
     out
 };
+
+
+unsafe fn repeating_by_preference(v: Vars, n: usize, order: *const usize, len: usize, out: *mut usize, cap: usize, count: *mut usize) -> R {
+    // SAFETY: the export checked nulls; the caller provides `len` readable indices.
+    let order = unsafe { core::slice::from_raw_parts(order, len) };
+    let mut indices = [0; RM_DIMENSIONAL_BASE_COUNT];
+    let target = indices.get_mut(..cap.min(RM_DIMENSIONAL_BASE_COUNT)).unwrap_or_default();
+    // SAFETY: the caller provides readable variables.
+    let used = unsafe { with_vars(v, n, |v| pi::repeating_by_preference(v, order, target))? };
+    // SAFETY: the core checked capacity; output pointers are valid.
+    unsafe { emit(out, &indices, used, count) };
+    Ok(())
+}
+
+unsafe fn is_repeating_set(v: Vars, n: usize, repeating: *const usize, len: usize, out: *mut usize) -> R {
+    // SAFETY: the caller provides `len` readable indices.
+    let repeating = unsafe { core::slice::from_raw_parts(repeating, len) };
+    // SAFETY: the caller provides readable variables.
+    let valid = unsafe { with_vars(v, n, |v| pi::is_repeating_set(v, repeating))? };
+    // SAFETY: the output pointer is valid.
+    unsafe { put(out, usize::from(valid)) };
+    Ok(())
+}
+
+unsafe fn read_group(group: *const Rv, len: usize) -> Result<[Rational; 17], Fail> {
+    let mut result = [Rational::ZERO; 17];
+    for (i, slot) in result.iter_mut().take(len).enumerate() {
+        // SAFETY: the caller provides `len` readable fractions.
+        *slot = rational(unsafe { &*group.wrapping_add(i) }).map_err(|e| Fail::In(e, "group"))?;
+    }
+    Ok(result)
+}
+
+unsafe fn pi_value<T: Float>(group: *const Rv, len: usize, values: *const T, count: usize, out: *mut T) -> R {
+    // SAFETY: the caller provides readable group fractions.
+    let group = unsafe { read_group(group, len)? };
+    // SAFETY: the caller provides `count` readable values.
+    let values = unsafe { core::slice::from_raw_parts(values, count) };
+    let value = pi::pi_value(group.get(..len.min(17)).unwrap_or_default(), values).map_err(Fail::Core)?;
+    // SAFETY: the output pointer is valid.
+    unsafe { put(out, value) };
+    Ok(())
+}
+
+unsafe fn prototype_value<T: Float>(group: *const Rv, len: usize, model: *const T, model_len: usize, prototype: *const T, prototype_len: usize, unknown: usize, out: *mut T) -> R {
+    // SAFETY: the caller provides readable group fractions.
+    let group = unsafe { read_group(group, len)? };
+    // SAFETY: the caller provides `model_len` readable values.
+    let model = unsafe { core::slice::from_raw_parts(model, model_len) };
+    // SAFETY: the caller provides `prototype_len` readable values.
+    let prototype = unsafe { core::slice::from_raw_parts(prototype, prototype_len) };
+    let value = pi::prototype_value(group.get(..len.min(17)).unwrap_or_default(), model, prototype, unknown).map_err(Fail::Core)?;
+    // SAFETY: the output pointer is valid.
+    unsafe { put(out, value) };
+    Ok(())
+}
+
+export_one!("Repeating indices in preference order.", rm_dimensional_repeating_by_preference, f64, repeating_by_preference, (vars: in_dimension, vars_len: size, order: in_size, order_len: size, out: out_size, out_len: size, out_count: out_size));
+export_one!("Whether repeating variables form a spanning independent set; out is 0 or 1.", rm_dimensional_is_repeating_set, f64, is_repeating_set, (vars: in_dimension, vars_len: size, repeating: in_size, repeating_len: size, out: out_size));
+export!("Evaluate a rational pi group.", rm_dimensional_pi_value, rm_dimensional_pi_value_f32, pi_value, (group: in_rational, group_len: size, values: in_values, values_len: size, out: out));
+export!("Solve a prototype value preserving a pi group.", rm_dimensional_prototype_value, rm_dimensional_prototype_value_f32, prototype_value, (group: in_rational, group_len: size, model: in_values, model_len: size, prototype: in_values, prototype_len: size, unknown: size, out: out));
 
 #[cfg(test)]
 mod tests {
