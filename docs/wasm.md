@@ -290,5 +290,11 @@ Run `node wasm/js/example.mjs target/wasm32-unknown-unknown/release/ricemath_dim
 
 <!-- expected output of wasm/js/example.mjs -->
 ```text
-placeholder
+version 0.1.0
+reynolds(2, 3, 5, 2) = 15
+f32 mach(6, 2) = 3
+nusselt(10, 2, 4) = 5
+archimedes(1000, 10, 9.81, 0.5, 0.001) = 12262500000
+format L T^-1
+error: status 1025, code invalid_input, input mu, reason must be finite and greater than 0
 ```
