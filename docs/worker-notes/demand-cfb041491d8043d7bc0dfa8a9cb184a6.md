@@ -5,3 +5,4 @@ C exports cover heat and mass already; inspecting exact and pi marshalling befor
 Initial binding test cannot collect until the C shared library is built; building it now, then checking missing exports.
 Confirmed four missing Python exports fail against the built C library; added wrappers, pi C adapters and stubs. Running format and lint before full test coverage.
 Added two-system exact tests, Rust hex replay for all scalar functions, and per-module C-detail comparisons. C adapters pass clippy; running focused Python tests.
+Full gate running; focused tests now cover each module and Rust bit replay. Resolved built-in argument lint using vars_ in Python signatures and stubs.
