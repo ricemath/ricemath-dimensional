@@ -16,6 +16,7 @@ import pathlib
 import random
 import sys
 import warnings
+from contextlib import contextmanager
 
 import fluids
 import mpmath
@@ -31,13 +32,30 @@ import formulas as fo
 import mirror as mi
 
 if TYPE_CHECKING:
+    from collections.abc import Iterator
     from fractions import Fraction
+    from types import ModuleType
 
 VERSION = "1.0"
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 FIX = ROOT / "tests" / "fixtures"
 TYPES = {"f64": (np.float64, 2.0**-52, 2.0**-1022), "f32": (np.float32, 2.0**-23, 2.0**-126)}
 K_MIN = 16
+
+@contextmanager
+def fixture_random(seed: int) -> Iterator[ModuleType]:
+    """Use a reproducible test sequence, restoring the caller's random state afterward.
+
+    Fixture sampling is deterministic, never a source of security tokens or secrets.
+    The module generator uses the same seeded algorithm as an isolated Random instance.
+    """
+    state = random.getstate()
+    try:
+        random.seed(seed)
+        yield random
+    finally:
+        random.setstate(state)
+
 
 # ---------------------------------------------------------------------------------------------
 # Float part
@@ -206,6 +224,10 @@ class FloatFile:
             while k < 4 * w:
                 k *= 2
             self.k_by_function[function] = k
+        self.write_rows(done)
+
+    def write_rows(self, done: list[tuple]) -> None:
+        """Write evaluated rows with the bounds already computed by finish."""
         for function, a, val, mono, group, p in done:
             text = ",".join(repr(v) for v in a)
             if isinstance(val, str):
@@ -222,7 +244,8 @@ class FloatFile:
             self.rows.append(f"{function}\t{text}\t-\t{val!r}\t{scale!r}\t{k}\t{xs}\t{mono}\t{group}")
 
 
-def hard_rows(f: FloatFile, function: str, base: list[float], rng: random.Random) -> None:
+def hard_rows(f: FloatFile, function: str, base: list[float],
+              rng: random.Random | ModuleType) -> None:
     """Rows whose plain form overflows or underflows in the type, while the value is moderate."""
     args, num, den, root = fo.spec_of(function)
     names = [a[0] for a in args]
@@ -254,7 +277,13 @@ def hard_rows(f: FloatFile, function: str, base: list[float], rng: random.Random
 
 def float_rows(f: FloatFile) -> None:
     """All rows of the float part for one type."""
-    rng = random.Random(20261201)
+    with fixture_random(20261201) as rng:
+        float_function_rows(f, rng)
+    f.finish()
+
+
+def float_function_rows(f: FloatFile, rng: random.Random | ModuleType) -> None:
+    """Queue the float rows in function order using the supplied test sequence."""
     for function, bases in BASES.items():
         args, num, _, _ = fo.spec_of(function)
         names = [a[0] for a in args]
@@ -266,13 +295,7 @@ def float_rows(f: FloatFile) -> None:
             b = list(bases[0])
             b[i] = b[i] * 4.0**s
             f.row(function, b, "up", f"{function}-up")
-        # A zero factor gives exact 0 where the rule allows 0.
-        for j, (_, rule) in enumerate(args):
-            if rule in {"N", "S"} and names[j] in num:
-                b = list(bases[0])
-                b[j] = 0.0
-                f.row(function, b)
-                break
+        float_zero_row(f, function, bases[0], args, num)
         hard_rows(f, function, bases[0], rng)
         # An overflow of the value (NoValue) and a value below the smallest normal value.
         big = 2.0 ** (100 if f.tname == "f32" else 1000)
@@ -290,15 +313,32 @@ def float_rows(f: FloatFile) -> None:
         small[i] = small[i] * 2.0 ** (-100 if f.tname == "f32" else -1000)
         if f.exact(small[i]) != 0.0:
             f.row(function, small)
-        # Error rows, in the order of the signature.
-        for j, (_, rule) in enumerate(args):
-            bad = [math.nan, math.inf]
-            bad += {"P": [0.0, -1.0], "N": [-1.0], "S": [-math.inf], "Z": [0.0]}[rule]
-            for v in bad:
-                b = list(bases[0])
-                b[j] = v
-                f.row(function, b)
-    f.finish()
+        float_error_rows(f, function, bases[0], args)
+
+
+def float_zero_row(f: FloatFile, function: str, base: list[float],
+                   args: list[tuple[str, str]], num: list[str]) -> None:
+    """Queue the first allowed zero numerator factor, if any."""
+    # A zero factor gives exact 0 where the rule allows 0.
+    for j, (name, rule) in enumerate(args):
+        if rule in {"N", "S"} and name in num:
+            b = list(base)
+            b[j] = 0.0
+            f.row(function, b)
+            break
+
+
+def float_error_rows(f: FloatFile, function: str, base: list[float],
+                     args: list[tuple[str, str]]) -> None:
+    """Queue invalid arguments in signature order."""
+    # Error rows, in the order of the signature.
+    for j, (_, rule) in enumerate(args):
+        bad = [math.nan, math.inf]
+        bad += {"P": [0.0, -1.0], "N": [-1.0], "S": [-math.inf], "Z": [0.0]}[rule]
+        for v in bad:
+            b = list(base)
+            b[j] = v
+            f.row(function, b)
 
 
 # ---------------------------------------------------------------------------------------------
@@ -338,7 +378,7 @@ def named(*names: str) -> list[list[int]]:
     return [V[n] for n in names]
 
 
-def cases(rng: random.Random) -> list[tuple[str, list[list[int]]]]:
+def cases(rng: random.Random | ModuleType) -> list[tuple[str, list[list[int]]]]:
     """Return the dimension matrices of the exact rows (test problems, not data of a standard)."""
     out = [
         ("pipe flow", named("pressure", "length", "length", "density", "dynamic viscosity",
@@ -412,7 +452,7 @@ def x_nullity(m: list[list[int]]) -> str:
     return str(int(linalg.null_space(np.array(m, dtype=float).T).shape[1]))
 
 
-def matrix_rows(e: ExactFile, m: list[list[int]], rng: random.Random) -> None:
+def matrix_rows(e: ExactFile, m: list[list[int]], rng: random.Random | ModuleType) -> None:
     """Return the rows of rank, nullspace_basis, default_repeating and pi_groups for one matrix."""
     _a, pivots, big = fo.rref(m)
     e.big = max(e.big, big)
@@ -435,6 +475,20 @@ def matrix_rows(e: ExactFile, m: list[list[int]], rng: random.Random) -> None:
           x=x_rank(m))
     if r > 0:
         e.add("default_repeating", var_text(m, [r - 1]), None, "InvalidInput:out")
+    sets = repeating_sets(m, pivots, rng)
+    for rep in sets:
+        groups = fo.pi_o(m, rep)
+        if groups != fo.pi_s(m, rep):
+            msg = f"route S pi groups differ: {m} {rep}"
+            raise SystemExit(msg)
+        text = ",".join([str(k)] + [rat(x) for g in groups for x in g])
+        e.add("pi_groups", var_text(m, [len(rep), *rep, k]), text, x=x_nullity(m))
+    pi_error_rows(e, m, pivots, k)
+
+
+def repeating_sets(m: list[list[int]], pivots: list[int],
+                   rng: random.Random | ModuleType) -> list[list[int]]:
+    """Choose distinct independent repeating sets in deterministic shuffle order."""
     sets = [pivots]
     order = list(range(len(m)))
     for _ in range(3):
@@ -445,13 +499,12 @@ def matrix_rows(e: ExactFile, m: list[list[int]], rng: random.Random) -> None:
                 cand.append(j)
         if cand not in sets:
             sets.append(cand)
-    for rep in sets:
-        groups = fo.pi_o(m, rep)
-        if groups != fo.pi_s(m, rep):
-            msg = f"route S pi groups differ: {m} {rep}"
-            raise SystemExit(msg)
-        text = ",".join([str(k)] + [rat(x) for g in groups for x in g])
-        e.add("pi_groups", var_text(m, [len(rep), *rep, k]), text, x=x_nullity(m))
+    return sets
+
+
+def pi_error_rows(e: ExactFile, m: list[list[int]], pivots: list[int], k: int) -> None:
+    """Queue invalid repeating sets and short output buffers."""
+    r = len(pivots)
     # Error rows of pi_groups: wrong count, a duplicate, out of range, dependent, out too short.
     if r > 0:
         e.add("pi_groups", var_text(m, [r - 1, *pivots[:-1], k]), None, "InvalidInput:repeating")
@@ -470,7 +523,7 @@ def matrix_rows(e: ExactFile, m: list[list[int]], rng: random.Random) -> None:
                 break
 
 
-def product_rows(e: ExactFile, m: list[list[int]], rng: random.Random) -> None:
+def product_rows(e: ExactFile, m: list[list[int]], rng: random.Random | ModuleType) -> None:
     """Return the rows of product_dimension for one matrix."""
     for _ in range(2):
         ex = [rng.randint(-3, 3) for _ in m]
@@ -484,11 +537,8 @@ def product_rows(e: ExactFile, m: list[list[int]], rng: random.Random) -> None:
 
 def exact_rows(e: ExactFile) -> None:
     """All rows of exact.tsv."""
-    rng = random.Random(7)
-    for _, m in cases(rng):
-        fo.check_variables(m)
-        matrix_rows(e, m, rng)
-        product_rows(e, m, rng)
+    with fixture_random(7) as rng:
+        exact_matrix_rows(e, rng)
     # Input errors of the variables (each matrix function).
     bad = [[], [V["length"]] * 17, [[17, 0, 0, 0, 0, 0, 0]], [[0, 0, 0, 0, 0, 0, -17]]]
     for m in bad:
@@ -506,6 +556,14 @@ def exact_rows(e: ExactFile) -> None:
     e.add("product_dimension", var_text(m, [2**31 - 1, 0]), "0,2147483647,0,0,0,0,0")
     format_parse_rows(e)
     catalog_rows(e)
+
+
+def exact_matrix_rows(e: ExactFile, rng: random.Random | ModuleType) -> None:
+    """Queue each valid matrix and its products using one shared test sequence."""
+    for _, m in cases(rng):
+        fo.check_variables(m)
+        matrix_rows(e, m, rng)
+        product_rows(e, m, rng)
 
 
 def format_parse_rows(e: ExactFile) -> None:
