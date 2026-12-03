@@ -56,9 +56,20 @@ for _index, (_name, _params) in enumerate(SCALARS.items()):
         _codes = dict(
             zip(
                 "ABCDEFGHIJKL",
-                "Dimension*,size,Echelon*,size*,i64*,i64:16*,Rational:16*,i32,i64,Rational*,char*,Number*".split(
-                    ","
-                ),
+                [
+                    "Dimension*",
+                    "size",
+                    "Echelon*",
+                    "size*",
+                    "i64*",
+                    "i64:16*",
+                    "Rational:16*",
+                    "i32",
+                    "i64",
+                    "Rational*",
+                    "char*",
+                    "Number*",
+                ],
                 strict=True,
             )
         )

@@ -34,9 +34,9 @@ def test_public_contract() -> None:
 def test_error_details(name: str) -> None:
     """Given an invalid denominator, each module preserves the C error details."""
     if name == "find":
-        with pytest.raises(dim.NoValueError) as caught:
+        with pytest.raises(dim.InvalidInputError) as caught:
             dim.find("not-a-symbol")
-        assert (caught.value.status, caught.value.position) == (2, None)
+        assert (caught.value.status, caught.value.position) == (257, 0)
         return
     function = getattr(dim, name)
     args = [1.0] * len(inspect.signature(function).parameters)
@@ -95,7 +95,7 @@ def test_catalog() -> None:
     for entry in entries:
         assert dim.find(entry.symbol) == entry
         assert len(entry.factors) <= 6
-    with pytest.raises(dim.NoValueError) as caught:
+    with pytest.raises(dim.InvalidInputError) as caught:
         dim.find("not-a-symbol")
-    assert caught.value.status == 2
-    assert caught.value.position is None
+    assert caught.value.status == 257
+    assert caught.value.position == 0

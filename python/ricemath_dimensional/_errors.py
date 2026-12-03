@@ -51,5 +51,8 @@ class UnknownError(DimensionalError):
 def check(code: int, detail: ct.Structure) -> None:
     """Raise the exception corresponding to this call's status and detail."""
     if code:
-        names = "DimensionalError InvalidInputError NoValueError NullPointerError PanicError UnknownError"
+        names = (
+            "DimensionalError InvalidInputError NoValueError "
+            "NullPointerError PanicError UnknownError"
+        )
         raise globals()[names.split()[min(code & 255, 5)]](code, detail)
