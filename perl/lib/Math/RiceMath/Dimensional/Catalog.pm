@@ -17,14 +17,14 @@ sub new {
     return bless {%field}, $class;
 }
 
-package Math::RiceMath::Dimensional::Catalog::Number;     ## no critic (Modules::ProhibitMultiplePackages) -- Keep the types in the catalog module.
+package Math::RiceMath::Dimensional::Catalog::Number;    ## no critic (Modules::ProhibitMultiplePackages) -- Keep the types in the catalog module.
 
 sub new {
     my ( $class, %field ) = @_;
     return bless {%field}, $class;
 }
 
-package Math::RiceMath::Dimensional::Catalog;             ## no critic (Modules::ProhibitMultiplePackages) -- Keep the types in the catalog module.
+package Math::RiceMath::Dimensional::Catalog;            ## no critic (Modules::ProhibitMultiplePackages) -- Keep the types in the catalog module.
 
 # symbol|name|function|definition|denominator|factor exponent DIMENSION, ...
 my @TABLE = split /\n/x, <<'END';
@@ -60,10 +60,16 @@ my $N = 'Math::RiceMath::Dimensional::Catalog::Number';
 sub _number {
     my ($line) = @_;
     my ( $symbol, $name, $function, $definition, $denominator, $factors ) = split /[|]/x, $line;
-    my @factors = map {
-        my ( $fname, $exponent, $dimension ) = split ' ';
-        $F->new( name => $fname, dimension => $D->named($dimension), exponent => $exponent + 0 )
-    } split /,/x, $factors;
+    my @factors;
+    for my $factor ( split /,/x, $factors ) {
+        my ( $fname, $exponent, $dimension ) = split ' ', $factor;
+        push @factors,
+            $F->new(
+            name      => $fname,
+            dimension => $D->named($dimension),
+            exponent  => $exponent + 0
+            );
+    }
     return $N->new(
         symbol      => $symbol,
         name        => $name,
@@ -83,7 +89,7 @@ sub find {
     for my $number (@NUMBERS) {
         return $number if $number->{symbol} eq $symbol;
     }
-    ( 'Math::RiceMath::Dimensional::Error::InvalidInput' )
+    ('Math::RiceMath::Dimensional::Error::InvalidInput')
         ->throw( name => 'symbol', reason => 'must be a known catalog symbol' );
     return;
 }

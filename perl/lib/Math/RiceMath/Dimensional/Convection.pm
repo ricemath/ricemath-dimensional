@@ -38,7 +38,7 @@ sub _frexp {
 # The scaled ratio of the Rust crate: the same factor order, then one ldexp.
 sub _ratio {
     my ( $num, $den ) = @_;
-    my ( $m, $e ) = ( 1, 0 );
+    my ( $m,   $e )   = ( 1, 0 );
     for my $x ( @{$num} ) {
         my ( $fx, $ex ) = _frexp($x);
         my ( $mm, $em ) = _frexp( $m * $fx );
@@ -61,17 +61,20 @@ sub _args {
 }
 
 sub grashof {
-    my ( $g, $beta, $dt, $l, $nu ) = _args( 'PFFPP', 'g beta dt l nu', @_ );
+    my @value = @_;
+    my ( $g, $beta, $dt, $l, $nu ) = _args( 'PFFPP', 'g beta dt l nu', @value );
     return _ratio( [ $g, $beta, $dt, $l, $l, $l ], [ $nu, $nu ] );
 }
 
 sub rayleigh {
-    my ( $g, $beta, $dt, $l, $nu, $alpha ) = _args( 'PFFPPP', 'g beta dt l nu alpha', @_ );
+    my @value = @_;
+    my ( $g, $beta, $dt, $l, $nu, $alpha ) = _args( 'PFFPPP', 'g beta dt l nu alpha', @value );
     return _ratio( [ $g, $beta, $dt, $l, $l, $l ], [ $nu, $alpha ] );
 }
 
 sub richardson {
-    my ( $g, $beta, $dt, $l, $v ) = _args( 'PFFPP', 'g beta dt l v', @_ );
+    my @value = @_;
+    my ( $g, $beta, $dt, $l, $v ) = _args( 'PFFPP', 'g beta dt l v', @value );
     return _ratio( [ $g, $beta, $dt, $l ], [ $v, $v ] );
 }
 
@@ -80,7 +83,8 @@ sub eckert {
     _check( 'v',  $v,  'N' );
     _check( 'cp', $cp, 'P' );
     _check( 'dt', $dt, 'F' );
-    ( $E . '::InvalidInput' )->throw( name => 'dt', reason => 'must not be 0' ) if !( abs($dt) > 0 );
+    ( $E . '::InvalidInput' )->throw( name => 'dt', reason => 'must not be 0' )
+        if !( abs($dt) > 0 );
     return _ratio( [ $v, $v ], [ $cp, $dt ] );
 }
 
