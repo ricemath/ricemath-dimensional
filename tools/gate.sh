@@ -203,7 +203,7 @@ done
 for f in "${PERL_FILES[@]}"; do
   if [[ "$f" == *.pm ]]; then
     pod_output=$(podchecker -warnings -warnings "$f" 2>&1) || { printf '%s\n' "$pod_output"; exit 1; }
-    if [[ "$pod_output" == *WARNING* || "$pod_output" == *ERROR* ]]; then
+    if [[ "$pod_output" == *"*** WARNING"* || "$pod_output" == *"*** ERROR"* ]]; then
       printf '%s\n' "$pod_output"; exit 1
     fi
   fi
@@ -236,6 +236,20 @@ if perl -MTest2::V0 -e1 >/dev/null 2>&1; then
   prove -I perl/lib -r perl/t
 else
   echo "SKIPPED: Test2::V0 is not installed; Perl tests under prove"
+fi
+
+step "Python: ruff check and ruff format --check (python/)"
+if have ruff; then
+  ruff check --config tools/lint/ruff.toml python && ruff format --config tools/lint/ruff.toml --check python
+fi
+
+step "Python: package tests under pytest (ctypes over the C library)"
+if python3 -c 'import pytest' >/dev/null 2>&1; then
+  mkdir -p target/python
+  cargo run --offline --locked $J --quiet -p ricemath-dimensional-wasm --example fixture_results > target/python/fixture_results.tsv
+  PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_DIMENSIONAL_LIB="$PWD/target/release/libricemath_dimensional_capi.so" RICEMATH_DIMENSIONAL_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
+else
+  echo "SKIPPED: pytest is not installed"
 fi
 
 printf '\nGATE GREEN\n'

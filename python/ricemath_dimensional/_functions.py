@@ -1,0 +1,84 @@
+"""Generate the part-one functions from the ABI parameter table."""
+
+import ctypes as ct
+from collections.abc import Callable
+from dataclasses import dataclass
+from inspect import Parameter, Signature
+
+from ._errors import ERRORS, check
+from ._native import LIB, SCALARS, TYPES, LibraryNotFoundError
+
+
+@dataclass(frozen=True)
+class Factor:
+    """An immutable dimension, exponent and factor name."""
+
+    dimension: tuple[int, ...]
+    exponent: int
+    name: str
+
+
+@dataclass(frozen=True)
+class Number:
+    """An immutable named-number definition and its factors."""
+
+    symbol: str
+    name: str
+    function: str
+    definition: str
+    denominator: int
+    factors: tuple[Factor, ...]
+
+
+def factory(name: str, parameters: str) -> Callable:
+    """Build a checked wrapper with the C order and a Python signature."""
+    result_type = {"catalog": tuple[Number, ...], "find": Number}.get(name, float)
+    annotations = {"symbol": str, "index": int}
+    params = {p.replace("lambda", "lambda_"): annotations.get(p, float) for p in parameters.split()}
+    signature = Signature(
+        [Parameter(p, Parameter.POSITIONAL_OR_KEYWORD, annotation=t) for p, t in params.items()],
+        return_annotation=result_type,
+    )
+    output = TYPES["Number"] if name in {"find", "entry"} else ct.c_double
+    output = ct.c_float if name.endswith("_f32") else output
+
+    def call(*args: float, **kwargs: float) -> float | Number | tuple[Number, ...]:
+        bound = signature.bind(*args, **kwargs)
+        detail = TYPES["ErrorDetail"]()
+        if name == "catalog":
+            return tuple(_ENTRY(i) for i in range(LIB.rm_dimensional_catalog_len()))
+        native = getattr(LIB, "rm_dimensional_" + ("catalog" if name == "entry" else name))
+        result = output()
+        values = list(bound.arguments.values())
+        if name == "find":
+            text = values[0].encode("utf-8")
+            values = [ct.c_char_p(text), len(text)]
+        check(native(*values, ct.byref(result), ct.byref(detail)), detail)
+        if not isinstance(result, ct.Structure):
+            return result.value
+        return Number(
+            *(getattr(result, n).decode() for n in ("symbol", "name", "function", "definition")),
+            denominator=result.denominator,
+            factors=tuple(
+                Factor(tuple(f.dimension.exponents), f.exponent, f.name.decode())
+                for f in result.factors[: result.factor_count]
+            ),
+        )
+
+    call.__name__, call.__doc__ = name, f"Call {name} through C."
+    call.__signature__ = signature
+    call.__annotations__ = params | {"return": result_type}
+    return call
+
+
+_selected = list(SCALARS)[:10] + list(SCALARS)[20:]
+FUNCTIONS = {name + suffix: SCALARS[name] for name in _selected for suffix in ("", "_f32")}
+FUNCTIONS.update(catalog="", find="symbol")
+__all__: list[str]
+_public_types = (Factor, LibraryNotFoundError, Number)
+globals().update(
+    ERRORS | {name: factory(name, params) for name, params in FUNCTIONS.items()},
+    __all__=[*FUNCTIONS, *ERRORS, *(t.__name__ for t in _public_types), "__version__"],
+)
+_ENTRY = factory("entry", "index")
+__version__ = LIB.rm_dimensional_version().decode()
