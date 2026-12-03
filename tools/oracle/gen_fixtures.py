@@ -295,7 +295,7 @@ def float_function_rows(f: FloatFile, rng: random.Random | ModuleType) -> None:
             b = list(bases[0])
             b[i] = b[i] * 4.0**s
             f.row(function, b, "up", f"{function}-up")
-        float_zero_row(f, function, bases[0], args, names, num)
+        float_zero_row(f, function, bases[0], args, num)
         hard_rows(f, function, bases[0], rng)
         # An overflow of the value (NoValue) and a value below the smallest normal value.
         big = 2.0 ** (100 if f.tname == "f32" else 1000)
@@ -317,11 +317,11 @@ def float_function_rows(f: FloatFile, rng: random.Random | ModuleType) -> None:
 
 
 def float_zero_row(f: FloatFile, function: str, base: list[float],
-                   args: list[tuple[str, str]], names: list[str], num: list[str]) -> None:
+                   args: list[tuple[str, str]], num: list[str]) -> None:
     """Queue the first allowed zero numerator factor, if any."""
     # A zero factor gives exact 0 where the rule allows 0.
-    for j, (_, rule) in enumerate(args):
-        if rule in {"N", "S"} and names[j] in num:
+    for j, (name, rule) in enumerate(args):
+        if rule in {"N", "S"} and name in num:
             b = list(base)
             b[j] = 0.0
             f.row(function, b)
