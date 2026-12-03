@@ -34,12 +34,11 @@ def number(value: ct.Structure) -> Number:
 
 def factory(name: str, parameters: str) -> Callable:
     """Build a checked wrapper with the C order and a Python signature."""
-    kind = Parameter.POSITIONAL_OR_KEYWORD
     annotations = {"symbol": str, "index": int}
     result_type = {"catalog": tuple[Number, ...], "find": Number}.get(name, float)
     params = {p.replace("lambda", "lambda_"): annotations.get(p, float) for p in parameters.split()}
     signature = Signature(
-        [Parameter(p, kind, annotation=t) for p, t in params.items()], return_annotation=result_type
+        [Parameter(p, 1, annotation=t) for p, t in params.items()], return_annotation=result_type
     )
     output = TYPES["Number"] if name in {"find", "entry"} else ct.c_double
     if name.endswith("_f32"):
@@ -60,7 +59,7 @@ def factory(name: str, parameters: str) -> Callable:
         return number(result) if name in {"find", "entry"} else result.value
 
     call.__name__ = name
-    call.__doc__ = f"Call {name} through the C library. Knudsen uses lambda_ for Rust lambda."
+    call.__doc__ = f"Call {name} through C; lambda_ denotes the Rust lambda parameter."
     call.__signature__ = signature
     call.__annotations__ = {**params, "return": result_type}
     return call
