@@ -35,7 +35,7 @@ def test_public_contract(tmp_path: Path) -> None:
     missing = str(tmp_path / "missing-library")
     result = subprocess.run(
         [sys.executable, "-c", "import ricemath_dimensional"],
-        env={**os.environ, "RICEMATH_DIMENSIONAL_LIB": missing},
+        env=os.environ | {"RICEMATH_DIMENSIONAL_LIB": missing},
         capture_output=True,
         text=True,
         check=False,
