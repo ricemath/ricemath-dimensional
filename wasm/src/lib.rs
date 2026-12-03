@@ -35,7 +35,9 @@ pub const FUNCTION_NAMES: [&CStr; 53] = names! {
     c"rational_checked_add" c"rational_checked_sub" c"rational_checked_mul"
     c"rational_checked_div" c"rational_checked_neg" c"format_dimension" c"parse_dimension" c"find"
     c"catalog" c"archimedes" c"galilei" c"morton" c"ohnesorge" c"dean" c"rossby" c"ekman"
-    c"cauchy" c"stokes_number" c"hartmann"
+    c"cauchy" c"stokes_number" c"hartmann" c"jakob" c"stefan" c"graetz" c"boiling" c"damkohler"
+    c"thiele_modulus" c"mass_stanton" c"mass_biot" c"repeating_by_preference"
+    c"is_repeating_set" c"pi_value" c"prototype_value"
 };
 
 /// Why a call failed.
@@ -67,6 +69,202 @@ macro_rules! s {
     ($args:expr, $out:expr, $core:path, $($n:ident),+) => {
         scalar::<T, _>($args, $out, &[$(stringify!($n)),+], |[$($n),+]| $core($($n),+))
     };
+}
+
+/// A core error as a fault; `names` are the parameter names in order.
+fn core<R>(r: Result<R, Error>, names: &[&str]) -> Result<R, Fault> {
+    r.map_err(|e| Fault::Core(fault_of(&e, names)))
+}
+
+/// The wrong-count fault.
+const COUNT: Fault = Fault::BadCall("the argument count is wrong");
+
+/// An integer value of an argument (at most 2^53 in magnitude).
+fn int(x: f64) -> Result<i64, Fault> {
+    let m = x.abs();
+    if !m.is_finite() || m.trunc().to_bits() != m.to_bits() || m > 9_007_199_254_740_992.0 {
+        return Err(Fault::BadCall("a value is not an integer"));
+    }
+    let (mut rest, mut v) = (m, 0_i64);
+    for k in (0..53_i32).rev() {
+        let p = 2.0_f64.powi(k);
+        if rest >= p {
+            rest -= p;
+            v |= 1_i64 << k;
+        }
+    }
+    Ok(if x < 0.0 { -v } else { v })
+}
+
+/// A count or index value of an argument.
+fn index(x: f64) -> Result<usize, Fault> {
+    usize::try_from(int(x)?).map_err(|_| Fault::BadCall("a value is not an index"))
+}
+
+/// An integer of the result list; it must fit 32 bits.
+fn out_int(v: i64) -> Result<f64, Fault> {
+    i32::try_from(v)
+        .map(f64::from)
+        .map_err(|_| Fault::BadCall("a result value is too large"))
+}
+
+/// The dimensions that the values give: 7 exponents for each.
+fn dims(values: &[f64]) -> Result<Vec<Dimension>, Fault> {
+    let mut vars = Vec::with_capacity(values.len() / BASE_COUNT);
+    for chunk in values.chunks(BASE_COUNT) {
+        let mut exponents = [0_i32; BASE_COUNT];
+        if chunk.len() != BASE_COUNT {
+            return Err(COUNT);
+        }
+        for (e, x) in exponents.iter_mut().zip(chunk) {
+            *e = i32::try_from(int(*x)?).map_err(|_| Fault::BadCall("an exponent is too large"))?;
+        }
+        vars.push(Dimension { exponents });
+    }
+    Ok(vars)
+}
+
+/// Splits `[n, 7 n dimension values, rest...]` into the dimensions and the rest.
+fn head(args: &[f64]) -> Result<(Vec<Dimension>, &[f64]), Fault> {
+    let n = index(*args.first().ok_or(COUNT)?)?;
+    let end = n.checked_mul(BASE_COUNT).and_then(|m| m.checked_add(1));
+    let body = args.get(1..end.ok_or(COUNT)?).ok_or(COUNT)?;
+    Ok((dims(body)?, args.get(end.unwrap_or(1)..).unwrap_or_default()))
+}
+
+/// The values as indices.
+fn indices(values: &[f64]) -> Result<Vec<usize>, Fault> {
+    values.iter().map(|x| index(*x)).collect()
+}
+
+/// The values as rationals: pairs of numerator and denominator.
+fn rationals(values: &[f64]) -> Result<Vec<Rational>, Fault> {
+    let mut group = Vec::with_capacity(values.len() / 2);
+    for pair in values.chunks(2) {
+        let (n, d) = match pair {
+            [n, d] => (int(*n)?, int(*d)?),
+            _ => return Err(COUNT),
+        };
+        group.push(core(Rational::new(n, d), &["group"])?);
+    }
+    Ok(group)
+}
+
+/// Splits `[k, 2 k group values, rest...]` into the group and the rest.
+fn group_head(args: &[f64]) -> Result<(Vec<Rational>, &[f64]), Fault> {
+    let k = index(*args.first().ok_or(COUNT)?)?;
+    let end = k.checked_mul(2).and_then(|m| m.checked_add(1)).ok_or(COUNT)?;
+    let body = args.get(1..end).ok_or(COUNT)?;
+    Ok((rationals(body)?, args.get(end..).unwrap_or_default()))
+}
+
+/// The dimension exponents as result values.
+fn push_dimension(out: &mut Vec<f64>, d: Dimension) {
+    out.extend(d.exponents.iter().map(|e| f64::from(*e)));
+}
+
+/// The calls of the lists of dimensions: matrix, notation, nullspace and pi.
+fn list_call<T: Float>(name: &[u8], args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
+    match name {
+        b"rank" => {
+            let n = core(matrix::rank(&dims(args)?), &["vars"])?;
+            out.push(out_int(i64::try_from(n).unwrap_or(i64::MAX))?);
+        }
+        b"product_dimension" => {
+            let (vars, rest) = head(args)?;
+            let exponents = rest.iter().map(|x| int(*x)).collect::<Result<Vec<_>, _>>()?;
+            let d = core(matrix::product_dimension(&vars, &exponents), &["vars", "exponents"])?;
+            push_dimension(out, d);
+        }
+        b"format_dimension" => {
+            let (d, len) = match args {
+                [rest @ .., len] if rest.len() == BASE_COUNT => (dims(rest)?, index(*len)?),
+                _ => return Err(COUNT),
+            };
+            if len > MAX_VALUES {
+                return Err(Fault::BadCall("the buffer is too long"));
+            }
+            let mut buf = vec![0_u8; len];
+            let d = d.first().copied().ok_or(COUNT)?;
+            let text = core(notation::format_dimension(d, &mut buf), &["d", "buf"])?;
+            out.extend(text.bytes().map(f64::from));
+        }
+        b"parse_dimension" => {
+            let bytes = args
+                .iter()
+                .map(|x| u8::try_from(int(*x)?).map_err(|_| Fault::BadCall("a text value is not a byte")))
+                .collect::<Result<Vec<_>, _>>()?;
+            let text = core::str::from_utf8(&bytes).map_err(|_| Fault::BadCall("the text is not UTF-8"))?;
+            push_dimension(out, core(notation::parse_dimension(text), &["text"])?);
+        }
+        b"nullspace_basis" => {
+            let vars = dims(args)?;
+            let mut rows = [[0_i64; MAX_VARIABLES]; MAX_VARIABLES];
+            let count = core(nullspace::nullspace_basis(&vars, &mut rows), &["vars", "out"])?;
+            for row in rows.iter().take(count) {
+                for v in row.iter().take(vars.len()) {
+                    out.push(out_int(*v)?);
+                }
+            }
+        }
+        b"default_repeating" => {
+            let mut set = [0_usize; MAX_VARIABLES];
+            let count = core(pi::default_repeating(&dims(args)?, &mut set), &["vars", "out"])?;
+            for i in set.iter().take(count) {
+                out.push(out_int(i64::try_from(*i).unwrap_or(i64::MAX))?);
+            }
+        }
+        b"repeating_by_preference" => {
+            let (vars, rest) = head(args)?;
+            let mut set = [0_usize; MAX_VARIABLES];
+            let r = pi::repeating_by_preference(&vars, &indices(rest)?, &mut set);
+            for i in set.iter().take(core(r, &["vars", "order", "out"])?) {
+                out.push(out_int(i64::try_from(*i).unwrap_or(i64::MAX))?);
+            }
+        }
+        b"is_repeating_set" => {
+            let (vars, rest) = head(args)?;
+            let ok = core(pi::is_repeating_set(&vars, &indices(rest)?), &["vars", "repeating"])?;
+            out.push(f64::from(u8::from(ok)));
+        }
+        _ => {
+            let (vars, rest) = head(args)?;
+            let mut rows = [[Rational::ZERO; MAX_VARIABLES]; MAX_VARIABLES];
+            let r = pi::pi_groups(&vars, &indices(rest)?, &mut rows);
+            let count = core(r, &["vars", "repeating", "out"])?;
+            for row in rows.iter().take(count) {
+                for q in row.iter().take(vars.len()) {
+                    out.push(out_int(q.numer())?);
+                    out.push(out_int(q.denom())?);
+                }
+            }
+        }
+    }
+    Ok(())
+}
+
+/// The calls of `pi_value` and `prototype_value`: `[k, 2 k group values, values...]`.
+fn value_call<T: Float>(name: &[u8], args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
+    let (group, rest) = group_head(args)?;
+    let k = group.len();
+    let t = |s: &[f64]| s.iter().map(|x| T::from_f64(*x)).collect::<Vec<T>>();
+    let value = if name == b"pi_value" {
+        if rest.len() != k {
+            return Err(COUNT);
+        }
+        core(pi::pi_value(&group, &t(rest)), &["group", "values"])?
+    } else {
+        let (model, tail) = rest.split_at_checked(k).ok_or(COUNT)?;
+        let (prototype, tail) = tail.split_at_checked(k).ok_or(COUNT)?;
+        let unknown = match tail {
+            [u] => index(*u)?,
+            _ => return Err(COUNT),
+        };
+        let r = pi::prototype_value(&group, &t(model), &t(prototype), unknown);
+        core(r, &["group", "model", "prototype", "unknown"])?
+    };
+    out.push(value.to_f64());
+    Ok(())
 }
 
 /// The index of the catalog entry with the symbol in `args` (one byte for each value).
