@@ -6,8 +6,7 @@ from dataclasses import dataclass
 from inspect import Parameter, Signature
 
 from ._errors import ERRORS, check
-from ._native import LIB, SCALARS, TYPES
-from ._native import LibraryNotFoundError as LibraryNotFoundError
+from ._native import LIB, SCALARS, TYPES, LibraryNotFoundError
 
 
 @dataclass(frozen=True)
@@ -77,7 +76,17 @@ def factory(name: str, parameters: str) -> Callable:
 _selected = list(SCALARS)[:10] + list(SCALARS)[20:]
 FUNCTIONS = {name + suffix: SCALARS[name] for name in _selected for suffix in ("", "_f32")}
 FUNCTIONS.update(catalog="", find="symbol")
-globals().update(ERRORS | {name: factory(name, params) for name, params in FUNCTIONS.items()})
+__all__: list[str]
+globals().update(
+    ERRORS | {name: factory(name, params) for name, params in FUNCTIONS.items()},
+    __all__=[
+        *FUNCTIONS,
+        *ERRORS,
+        Factor.__name__,
+        LibraryNotFoundError.__name__,
+        Number.__name__,
+        "__version__",
+    ],
+)
 _ENTRY = factory("entry", "index")
 __version__ = LIB.rm_dimensional_version().decode()
-public_names = [*FUNCTIONS, *ERRORS, "Factor", "LibraryNotFoundError", "Number", "__version__"]
