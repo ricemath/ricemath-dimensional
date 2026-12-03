@@ -26,19 +26,38 @@ class DimensionalError(Exception):
         super().__init__(f"{self.kind_name}: {self.name}: {self.reason}")
 
 
-ERRORS = {"DimensionalError": DimensionalError, "ErrorKind": ErrorKind}
-_CLASSES = {0: DimensionalError}
-for _kind in list(ErrorKind)[1:]:
-    _name = "".join(word.title() for word in _kind.name.split("_")).removesuffix("Error") + "Error"
-    _base = {1: ValueError, 2: ArithmeticError}.get(_kind, Exception)
-    _class = type(
-        _name, (DimensionalError, _base), {"__doc__": f"Native {_kind.name.lower()} failure."}
-    )
-    ERRORS[_name] = _CLASSES[_kind] = _class
-    globals()[_name] = _class
+class InvalidInputError(DimensionalError, ValueError):
+    """An invalid native input."""
+
+
+class NoValueError(DimensionalError, ArithmeticError):
+    """A native result outside its numeric range."""
+
+
+class NullPointerError(DimensionalError):
+    """A null native argument."""
+
+
+class PanicError(DimensionalError):
+    """A caught native panic."""
+
+
+class UnknownError(DimensionalError):
+    """An unrecognized native failure."""
+
+
+_CLASSES = (
+    DimensionalError,
+    InvalidInputError,
+    NoValueError,
+    NullPointerError,
+    PanicError,
+    UnknownError,
+)
+ERRORS = {cls.__name__: cls for cls in _CLASSES} | {"ErrorKind": ErrorKind}
 
 
 def check(code: int, detail: ct.Structure) -> None:
     """Raise the exception corresponding to this call's status and detail."""
     if code:
-        raise _CLASSES.get(code & 255, _CLASSES[5])(code, detail)
+        raise _CLASSES[min(code & 255, 5)](code, detail)

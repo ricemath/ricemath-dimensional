@@ -37,9 +37,12 @@ def number(value: ct.Structure) -> Number:
         for f in value.factors[: value.factor_count]
     )
     return Number(
-        *(getattr(value, n).decode() for n in ("symbol", "name", "function", "definition")),
-        value.denominator,
-        factors,
+        symbol=value.symbol.decode(),
+        name=value.name.decode(),
+        function=value.function.decode(),
+        definition=value.definition.decode(),
+        denominator=value.denominator,
+        factors=factors,
     )
 
 
@@ -49,7 +52,8 @@ def factory(name: str, parameters: str) -> Callable:
     result_type = {"catalog": tuple[Number, ...], "find": Number}.get(name, float)
     params = {p.replace("lambda", "lambda_"): annotations.get(p, float) for p in parameters.split()}
     signature = Signature(
-        [Parameter(p, 1, annotation=t) for p, t in params.items()], return_annotation=result_type
+        [Parameter(p, Parameter.POSITIONAL_OR_KEYWORD, annotation=t) for p, t in params.items()],
+        return_annotation=result_type,
     )
     output = TYPES["Number"] if name in {"find", "entry"} else ct.c_double
     if name.endswith("_f32"):
@@ -67,12 +71,12 @@ def factory(name: str, parameters: str) -> Callable:
             text = values[0].encode("utf-8")
             values = [ct.c_char_p(text), len(text)]
         check(native(*values, ct.byref(result), ct.byref(detail)), detail)
-        return number(result) if name in {"find", "entry"} else result.value
+        return number(result) if isinstance(result, ct.Structure) else result.value
 
     call.__name__ = name
     call.__doc__ = f"Call {name} through C; lambda_ denotes the Rust lambda parameter."
     call.__signature__ = signature
-    call.__annotations__ = {**params, "return": result_type}
+    call.__annotations__ = params | {"return": result_type}
     return call
 
 
