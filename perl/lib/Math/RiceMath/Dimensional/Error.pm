@@ -3,7 +3,7 @@ package Math::RiceMath::Dimensional::Error;
 use 5.020;
 use strict;
 use warnings;
-use overload q{""} => sub { $_[0]{message} }, fallback => 1;
+use overload q{""} => sub { my ($self) = @_; return $self->{message} }, fallback => 1;
 
 our $VERSION = '0.1.0';
 
@@ -17,12 +17,12 @@ sub throw {
     die $class->new(%field);    ## no critic (ErrorHandling::RequireCarping) -- Throw the typed error object intact.
 }
 
-sub kind    { return $_[0]{kind} }
-sub message { return $_[0]{message} }
-sub name    { return $_[0]{name} }
-sub reason  { return $_[0]{reason} }
+sub kind    { my ($self) = @_; return $self->{kind} }
+sub message { my ($self) = @_; return $self->{message} }
+sub name    { my ($self) = @_; return $self->{name} }
+sub reason  { my ($self) = @_; return $self->{reason} }
 
-package Math::RiceMath::Dimensional::Error::InvalidInput;
+package Math::RiceMath::Dimensional::Error::InvalidInput;    ## no critic (Modules::ProhibitMultiplePackages) -- Keep the variants in the named error module.
 
 use parent -norequire, 'Math::RiceMath::Dimensional::Error';
 
@@ -32,7 +32,7 @@ sub new {
     return $class->SUPER::new( %f, kind => 'InvalidInput', message => $text );
 }
 
-package Math::RiceMath::Dimensional::Error::NoValue;
+package Math::RiceMath::Dimensional::Error::NoValue;         ## no critic (Modules::ProhibitMultiplePackages) -- Keep the variants in the named error module.
 
 use parent -norequire, 'Math::RiceMath::Dimensional::Error';
 
