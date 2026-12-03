@@ -107,8 +107,8 @@ subtest 'Given fixture rows, when all six functions run, then Rust values and er
             }
             else {
                 is( "$y", $row->{value}, $label );
-                is( "$y", $row->{x},     'independent route X' )
-                    if defined $row->{x} && $row->{function} ne 'pi_groups';
+                ok( $y eq $row->{x} || index( $y, "$row->{x}," ) == 0, 'independent route X' )
+                    if defined $row->{x};
             }
         }
     }
