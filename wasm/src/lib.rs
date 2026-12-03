@@ -24,9 +24,9 @@ macro_rules! names {
     };
 }
 
-/// The function names; the index is the function number. The first 43 follow the export lines of
-/// the C library; the next ten are the forces functions that the C library does not export; the
-/// last twelve are heat, mass and pi functions that the C library does not export.
+/// The function names; the index is the function number. The first 61 follow the export lines of
+/// the C library; the last four are repeating-set and pi functions that the C library does not
+/// export.
 pub const FUNCTION_NAMES: [&CStr; 65] = names! {
     c"reynolds" c"reynolds_kinematic" c"mach" c"froude" c"euler" c"strouhal" c"knudsen" c"weber"
     c"capillary" c"bond" c"prandtl" c"nusselt" c"biot" c"peclet" c"stanton" c"fourier" c"schmidt"
@@ -945,8 +945,8 @@ mod tests {
             .filter_map(|l| l.split(", rm_dimensional_").nth(1))
             .filter_map(|rest| rest.split(',').next())
             .collect();
-        assert_eq!(names.len(), 53);
-        assert_eq!(FUNCTION_NAMES.len(), names.len() + 12);
+        assert_eq!(names.len(), 61);
+        assert_eq!(FUNCTION_NAMES.len(), names.len() + 4);
         for (name, c_name) in FUNCTION_NAMES.iter().zip(&names) {
             assert_eq!(name.to_bytes(), c_name.as_bytes());
         }
