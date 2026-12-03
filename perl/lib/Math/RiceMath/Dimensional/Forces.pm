@@ -85,34 +85,38 @@ finite and nonnegative; F means finite with either sign. Checks all arguments
 in signature order before computing. Throws C<Error::InvalidInput> for the first
 invalid argument and C<Error::NoValue> if the result is not finite.
 
-=head2 strouhal( $f, $l, $v ): C<(f l) / (v)>. Input rules in order: C<NPP>.
+=over 4
 
-=head2 knudsen( $lambda, $l ): C<(lambda) / (l)>. Input rules in order: C<PP>.
+=item strouhal( $f, $l, $v ): C<(f l) / (v)>. Input rules in order: C<NPP>.
 
-=head2 weber( $rho, $v, $l, $sigma ): C<(rho v v l) / (sigma)>. Input rules in order: C<PNPP>.
+=item knudsen( $lambda, $l ): C<(lambda) / (l)>. Input rules in order: C<PP>.
 
-=head2 capillary( $mu, $v, $sigma ): C<(mu v) / (sigma)>. Input rules in order: C<PNP>.
+=item weber( $rho, $v, $l, $sigma ): C<(rho v v l) / (sigma)>. Input rules in order: C<PNPP>.
 
-=head2 bond( $drho, $g, $l, $sigma ): C<(drho g l l) / (sigma)>. Input rules in order: C<FPPP>.
+=item capillary( $mu, $v, $sigma ): C<(mu v) / (sigma)>. Input rules in order: C<PNP>.
 
-=head2 archimedes( $rho, $drho, $g, $l, $mu ): C<(rho drho g l l l) / (mu mu)>. Input rules in order: C<PFPPP>.
+=item bond( $drho, $g, $l, $sigma ): C<(drho g l l) / (sigma)>. Input rules in order: C<FPPP>.
 
-=head2 galilei( $g, $l, $nu ): C<(g l l l) / (nu nu)>. Input rules in order: C<PPP>.
+=item archimedes( $rho, $drho, $g, $l, $mu ): C<(rho drho g l l l) / (mu mu)>. Input rules in order: C<PFPPP>.
 
-=head2 morton( $g, $mu, $drho, $rho, $sigma ): C<(g mu mu mu mu drho) / (rho rho sigma sigma sigma)>. Input rules in order: C<PNFPP>.
+=item galilei( $g, $l, $nu ): C<(g l l l) / (nu nu)>. Input rules in order: C<PPP>.
 
-=head2 ohnesorge( $mu, $rho, $sigma, $l ): C<sqrt((mu mu) / (rho sigma l))>. Input rules in order: C<NPPP>.
+=item morton( $g, $mu, $drho, $rho, $sigma ): C<(g mu mu mu mu drho) / (rho rho sigma sigma sigma)>. Input rules in order: C<PNFPP>.
 
-=head2 dean( $rho, $v, $d, $mu, $dc ): C<sqrt((rho rho v v d d d) / (mu mu dc))>. Input rules in order: C<PNPPP>.
+=item ohnesorge( $mu, $rho, $sigma, $l ): C<sqrt((mu mu) / (rho sigma l))>. Input rules in order: C<NPPP>.
 
-=head2 rossby( $v, $f, $l ): C<(v) / (f l)>. Input rules in order: C<NPP>.
+=item dean( $rho, $v, $d, $mu, $dc ): C<sqrt((rho rho v v d d d) / (mu mu dc))>. Input rules in order: C<PNPPP>.
 
-=head2 ekman( $nu, $f, $l ): C<(nu) / (f l l)>. Input rules in order: C<NPP>.
+=item rossby( $v, $f, $l ): C<(v) / (f l)>. Input rules in order: C<NPP>.
 
-=head2 cauchy( $rho, $v, $k_bulk ): C<(rho v v) / (k_bulk)>. Input rules in order: C<PNP>.
+=item ekman( $nu, $f, $l ): C<(nu) / (f l l)>. Input rules in order: C<NPP>.
 
-=head2 stokes_number( $tau, $v, $l ): C<(tau v) / (l)>. Input rules in order: C<NNP>.
+=item cauchy( $rho, $v, $k_bulk ): C<(rho v v) / (k_bulk)>. Input rules in order: C<PNP>.
 
-=head2 hartmann( $b, $l, $sigma_e, $mu ): C<sqrt((b b l l sigma_e) / (mu))>. Input rules in order: C<NPNP>.
+=item stokes_number( $tau, $v, $l ): C<(tau v) / (l)>. Input rules in order: C<NNP>.
+
+=item hartmann( $b, $l, $sigma_e, $mu ): C<sqrt((b b l l sigma_e) / (mu))>. Input rules in order: C<NPNP>.
+
+=back
 
 =cut
