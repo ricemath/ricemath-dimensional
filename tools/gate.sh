@@ -203,7 +203,7 @@ done
 for f in "${PERL_FILES[@]}"; do
   if [[ "$f" == *.pm ]]; then
     pod_output=$(podchecker -warnings -warnings "$f" 2>&1) || { printf '%s\n' "$pod_output"; exit 1; }
-    if [[ "$pod_output" == *WARNING* || "$pod_output" == *ERROR* ]]; then
+    if [[ "$pod_output" == *"*** WARNING"* || "$pod_output" == *"*** ERROR"* ]]; then
       printf '%s\n' "$pod_output"; exit 1
     fi
   fi
