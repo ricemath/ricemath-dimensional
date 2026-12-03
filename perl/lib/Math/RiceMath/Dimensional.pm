@@ -8,12 +8,16 @@ use Exporter qw(import);
 use Math::RiceMath::Dimensional::Error;
 use Math::RiceMath::Dimensional::Dimension;
 use Math::RiceMath::Dimensional::Rational;
+use Math::RiceMath::Dimensional::Catalog;
+use Math::RiceMath::Dimensional::Convection;
 
 our $VERSION   = '0.1.0';
 our @EXPORT_OK = qw(
     Math::RiceMath::Dimensional::Error
     Math::RiceMath::Dimensional::Dimension
     Math::RiceMath::Dimensional::Rational
+    Math::RiceMath::Dimensional::Catalog
+    Math::RiceMath::Dimensional::Convection
 );
 
 1;
