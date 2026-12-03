@@ -11,3 +11,4 @@ All focused binding tests pass. Full gate rerun includes the corrected export as
 Rust workspace tests and doc tests pass after the count correction. Gate is checking no_std and downstream language steps; Python lint and format are clean.
 C smoke passes 312 checks; generated header and no_std C build pass. Added zero/negative text-capacity regression coverage to protect the native output buffer.
 Python suite passes 79 tests in 1.26 seconds. Gate stopped on staticcheck cache writes outside the sandbox; rerunning with writable cache environment variables, without changing gate behavior.
+Final review confirms copied exact outputs, Fraction pi groups, both float precisions, capacity errors, and the generated six new C symbols. All Python checks remain green.
