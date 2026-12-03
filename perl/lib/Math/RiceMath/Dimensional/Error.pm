@@ -28,8 +28,7 @@ use parent -norequire, 'Math::RiceMath::Dimensional::Error';
 
 sub new {
     my ( $class, %f ) = @_;
-    my $text = "invalid input $f{name}: $f{reason}";
-    return $class->SUPER::new( %f, kind => 'InvalidInput', message => $text );
+    return $class->SUPER::new( %f, kind => 'InvalidInput', message => "invalid input $f{name}: $f{reason}" );
 }
 
 package Math::RiceMath::Dimensional::Error::NoValue;         ## no critic (Modules::ProhibitMultiplePackages) -- Keep the variants in the named error module.
