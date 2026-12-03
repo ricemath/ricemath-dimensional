@@ -1,0 +1,7 @@
+DIMEN-WASM-5: fill the expected output block of docs/wasm.md
+
+The marker line had no text block, so the example step failed at test -s.
+The block is copied from a run of wasm/js/example.mjs. Try: a placeholder
+block made the step fail with a diff; the real block gives GATE GREEN.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
