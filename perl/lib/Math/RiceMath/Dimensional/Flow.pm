@@ -28,15 +28,12 @@ sub evaluate {
         ) if !isfinite($x) || ( $kind == 0 ? $x <= 0 : $kind == 1 && $x < 0 );
     }
     my ( $m, $e ) = ( 1, 0 );
-    for my $i ( @{$num} ) {
-        my ( $fx, $ex ) = frexp( $values->[$i] );
-        my ( $mm, $em ) = frexp( $m * $fx );
-        ( $m, $e ) = ( $mm, $e + $ex + $em );
-    }
-    for my $i ( @{$den} ) {
-        my ( $fx, $ex ) = frexp( $values->[$i] );
-        my ( $mm, $em ) = frexp( $m / $fx );
-        ( $m, $e ) = ( $mm, $e + $em - $ex );
+    for my $side ( 0, 1 ) {
+        for my $i ( @{ $side ? $den : $num } ) {
+            my ( $fx, $ex ) = frexp( $values->[$i] );
+            my ( $mm, $em ) = frexp( $side ? $m / $fx : $m * $fx );
+            ( $m, $e ) = ( $mm, $e + $em + ( $side ? -$ex : $ex ) );
+        }
     }
     if ($root) {
         if ( $e % 2 != 0 ) { $m *= 2; $e -= 1; }
@@ -72,10 +69,9 @@ Math::RiceMath::Dimensional::Flow - Dimensionless flow numbers
 
 =head1 DESCRIPTION
 
-Uses coherent units and Rust factor order. P means finite and positive; N means
-finite and nonnegative; F means finite with either sign. Checks all arguments
-in signature order before computing. Throws C<Error::InvalidInput> for the first
-invalid argument and C<Error::NoValue> if the result is not finite.
+Coherent units; Rust factor order. P: finite positive; N: finite nonnegative; F: finite.
+Throws C<Error::InvalidInput> for the first invalid argument in signature order,
+or C<Error::NoValue> for a nonfinite result.
 
 =over 4
 
