@@ -8,12 +8,18 @@ use Math::RiceMath::Dimensional::Error;
 
 our $VERSION = '0.1.0';
 
-use constant BASE_COUNT   => 7;
-use constant BASE_SYMBOLS => qw(M L T I Θ N J);
-use constant I32_MIN      => -2_147_483_648;
-use constant I32_MAX      => 2_147_483_647;
+sub BASE_COUNT   { return 7 }
+sub BASE_SYMBOLS { return qw(M L T I Θ N J) }
+sub I32_MIN      { return -2_147_483_648 }
+sub I32_MAX      { return 2_147_483_647 }
 
-my %NAMED = map { my ( $n, @e ) = split ' '; ( $n => \@e ) } split /;/x, <<'END';
+sub _named_pair {
+    my ($text) = @_;
+    my ( $name, @exponents ) = split ' ', $text;
+    return ( $name => \@exponents );
+}
+
+my %NAMED = map { _named_pair($_) } split /;/x, <<'END';
 DIMENSIONLESS 0 0 0 0 0 0 0; MASS 1 0 0 0 0 0 0; LENGTH 0 1 0 0 0 0 0; TIME 0 0 1 0 0 0 0;
 CURRENT 0 0 0 1 0 0 0; TEMPERATURE 0 0 0 0 1 0 0; AMOUNT 0 0 0 0 0 1 0;
 LUMINOUS_INTENSITY 0 0 0 0 0 0 1; AREA 0 2 0 0 0 0 0; VOLUME 0 3 0 0 0 0 0;
@@ -27,7 +33,7 @@ END
 
 sub new {
     my ( $class, @exponents ) = @_;
-    return bless { exponents => [ @exponents[ 0 .. BASE_COUNT - 1 ] ] }, $class;
+    return bless { exponents => [ @exponents[ 0 .. BASE_COUNT -1 ] ] }, $class;
 }
 
 sub named {
@@ -35,7 +41,7 @@ sub named {
     return $class->new( @{ $NAMED{$name} } );
 }
 
-sub names { return sort keys %NAMED }
+sub names { my @names = sort keys %NAMED; return @names }
 
 sub is_dimensionless {
     my ($self) = @_;
@@ -45,7 +51,7 @@ sub is_dimensionless {
 sub _zip_with {
     my ( $self, $other, $op ) = @_;
     my @out;
-    for my $at ( 0 .. BASE_COUNT - 1 ) {
+    for my $at ( 0 .. BASE_COUNT -1 ) {
         my $v = $op->( $self->{exponents}[$at], $other->{exponents}[$at] );
         if ( $v < I32_MIN || $v > I32_MAX ) {
             Math::RiceMath::Dimensional::Error::NoValue->throw(
@@ -56,8 +62,15 @@ sub _zip_with {
     return ref($self)->new(@out);
 }
 
-sub product  { return $_[0]->_zip_with( $_[1], sub { $_[0] + $_[1] } ) }
-sub quotient { return $_[0]->_zip_with( $_[1], sub { $_[0] - $_[1] } ) }
+sub product {
+    my ( $self, $other ) = @_;
+    return $self->_zip_with( $other, sub { $_[0] + $_[1] } );
+}
+
+sub quotient {
+    my ( $self, $other ) = @_;
+    return $self->_zip_with( $other, sub { $_[0] - $_[1] } );
+}
 
 sub power {
     my ( $self, $k ) = @_;

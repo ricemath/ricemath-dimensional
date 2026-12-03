@@ -3,14 +3,14 @@ package Fixture;
 use 5.020;
 use strict;
 use warnings;
-use Carp qw(croak);
+use Carp     qw(croak);
 use Exporter qw(import);
 
 our @EXPORT_OK = qw(read_fixture bound within float_failure);
 
 sub _field {
     my ($text) = @_;
-    return undef if $text eq q{-};
+    return           if $text eq q{-};
     return 0 + $text if $text =~ m{\A[-+]?(?:nan|inf(?:inity)?)\z}ix;
     return $text;
 }
@@ -18,8 +18,10 @@ sub _field {
 sub read_fixture {
     my ($path) = @_;
     open my $in, '<', $path or croak "Cannot open $path: $!";
+    my @lines = <$in>;
+    close $in or croak "Cannot close $path: $!";
     my ( @columns, @rows );
-    while ( my $line = <$in> ) {
+    for my $line (@lines) {
         chomp $line;
         next if $line =~ m{\A\#}x;
         my @f = split /\t/x, $line, -1;
@@ -29,7 +31,6 @@ sub read_fixture {
         @row{@columns} = map { _field($_) } @f;
         push @rows, \%row;
     }
-    close $in or croak "Cannot close $path: $!";
     return \@rows;
 }
 
