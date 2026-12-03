@@ -32,6 +32,7 @@ sub read_fixture {
     }
     return \@rows;
 }
+
 sub invoke {
     my ($row) = @_;
     my $name = $row->{function};
@@ -108,7 +109,8 @@ subtest 'Given Rust edge inputs, when called, then boundaries and properties hol
     is( parse_dimension($text)->{exponents}, $d->{exponents}, 'extreme round trip' );
     my @short = (0);
     ok( error_matches(
-            'InvalidInput:buf', dies { format_dimension( $D->named('TEMPERATURE'), \@short ) }
+            'InvalidInput:buf',
+            dies { format_dimension( $D->named('TEMPERATURE'), \@short ) }
         ),
         'UTF-8 byte capacity'
     );

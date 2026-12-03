@@ -43,14 +43,15 @@ sub product_dimension {
     return $D->new(@out);
 }
 
-package Math::RiceMath::Dimensional::Matrix::Echelon;    ## no critic (Modules::ProhibitMultiplePackages) -- Keep the matrix type with its module.
+package Math::RiceMath::Dimensional::Matrix::Echelon
+    ;    ## no critic (Modules::ProhibitMultiplePackages) -- Keep the matrix type with its module.
 
 sub new {
     my ( $class, $vars ) = @_;
     Math::RiceMath::Dimensional::Matrix::check_variables($vars);
     my @rows;
-    for my $i (0 .. 6) {
-        push @rows, [map { $R->from_int($_->{exponents}[$i]) } @{$vars}];
+    for my $i ( 0 .. 6 ) {
+        push @rows, [ map { $R->from_int( $_->{exponents}[$i] ) } @{$vars} ];
     }
     my $self = bless { rows => \@rows, pivots => [], rank => 0, variables => scalar @{$vars} },
         $class;
