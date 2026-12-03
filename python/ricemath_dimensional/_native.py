@@ -93,10 +93,7 @@ def load() -> ct.CDLL:
     try:
         library = ct.CDLL(str(Path(override).resolve() if override else default))
     except OSError as error:
-        message = (
-            f"C library unavailable: RICEMATH_DIMENSIONAL_LIB={override!r}; "
-            f"repository default={default}"
-        )
+        message = f"RICEMATH_DIMENSIONAL_LIB={override!r}; repository default={default}"
         raise LibraryNotFoundError(message) from error
     for name, (result, arguments) in PROTOTYPES.items():
         function = getattr(library, "rm_dimensional_" + name)

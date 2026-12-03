@@ -33,14 +33,13 @@ class Number:
 
 def number(value: ct.Structure) -> Number:
     """Copy the C entry and its factors to immutable Python values."""
-    factors = tuple(
-        Factor(tuple(f.dimension.exponents), f.exponent, f.name.decode())
-        for f in value.factors[: value.factor_count]
-    )
     return Number(
         **{n: getattr(value, n).decode() for n in ("symbol", "name", "function", "definition")},
         denominator=value.denominator,
-        factors=factors,
+        factors=tuple(
+            Factor(tuple(f.dimension.exponents), f.exponent, f.name.decode())
+            for f in value.factors[: value.factor_count]
+        ),
     )
 
 
