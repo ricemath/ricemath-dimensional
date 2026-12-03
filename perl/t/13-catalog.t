@@ -93,7 +93,7 @@ subtest 'Given the exact rows, when replayed, then catalog and find equal the Ru
 subtest 'Given an edge input of each function, when called, then the Rust unit-test result comes' => sub {
     is( $C->can('grashof')->( 2, 0.5, 4, 2, 2 ),       8, 'grashof example' );
     is( $C->can('rayleigh')->( 2, 0.5, 4, 2, 2, 1 ),   16, 'rayleigh example' );
-    is( $C->can('richardson')->( 2, 0.5, 4, 2, 2 ),    2, 'richardson with a negative dt sign' ) if 0;
+    is( $C->can('richardson')->( 2, 0.5, 4, 2, 2 ),    2, 'richardson example' );
     is( $C->can('richardson')->( 2, 0.5, -4, 2, 2 ),   -2, 'richardson with a negative dt' );
     is( $C->can('eckert')->( 0, 1, 4 ),                0, 'eckert at rest' );
     my $zero = dies { $C->can('eckert')->( 1, 1, 0 ) };
