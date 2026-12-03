@@ -4,15 +4,13 @@ use 5.020;
 use strict;
 use warnings;
 use Exporter qw(import);
-use POSIX    qw(ldexp);
+use POSIX    qw(frexp isfinite ldexp);
 use Math::RiceMath::Dimensional::Error;
 
 our $VERSION   = '0.1.0';
 our @EXPORT_OK = qw(grashof rayleigh richardson eckert);
 
 my $E = 'Math::RiceMath::Dimensional::Error';
-
-sub _finite { my ($v) = @_; return $v == $v && abs($v) != 9**9**9 }
 
 # One rule per argument, as the Rust check: P positive, N not negative, F finite.
 my %REASON = (
@@ -23,16 +21,9 @@ my %REASON = (
 
 sub _check {
     my ( $name, $v, $rule ) = @_;
-    my $ok = _finite($v) && ( $rule eq 'F' || ( $rule eq 'P' ? $v > 0 : $v >= 0 ) );
+    my $ok = isfinite($v) && ( $rule eq 'F' || ( $rule eq 'P' ? $v > 0 : $v >= 0 ) );
     ( $E . '::InvalidInput' )->throw( name => $name, reason => $REASON{$rule} ) if !$ok;
     return $v;
-}
-
-sub _frexp {
-    my ($x) = @_;
-    return ( 0, 0 ) if $x == 0;
-    my ( $m, $e ) = POSIX::frexp($x);
-    return ( $m, $e );
 }
 
 # The scaled ratio of the Rust crate: the same factor order, then one ldexp.
@@ -40,17 +31,17 @@ sub _ratio {
     my ( $num, $den ) = @_;
     my ( $m,   $e )   = ( 1, 0 );
     for my $x ( @{$num} ) {
-        my ( $fx, $ex ) = _frexp($x);
-        my ( $mm, $em ) = _frexp( $m * $fx );
+        my ( $fx, $ex ) = frexp($x);
+        my ( $mm, $em ) = frexp( $m * $fx );
         ( $m, $e ) = ( $mm, $e + $ex + $em );
     }
     for my $x ( @{$den} ) {
-        my ( $fx, $ex ) = _frexp($x);
-        my ( $mm, $em ) = _frexp( $m / $fx );
+        my ( $fx, $ex ) = frexp($x);
+        my ( $mm, $em ) = frexp( $m / $fx );
         ( $m, $e ) = ( $mm, $e + $em - $ex );
     }
     my $value = ldexp( $m, $e );
-    ( $E . '::NoValue' )->throw( reason => 'the result is not finite' ) if !_finite($value);
+    ( $E . '::NoValue' )->throw( reason => 'the result is not finite' ) if !isfinite($value);
     return $value;
 }
 
@@ -103,10 +94,8 @@ Math::RiceMath::Dimensional::Convection - Grashof, Rayleigh, Richardson and Ecke
 
 =head1 DESCRIPTION
 
-Each function checks its arguments in signature order and throws
-C<Math::RiceMath::Dimensional::Error::InvalidInput> for a bad one. The result comes from the
-scaled ratio of the Rust crate, in the same factor order. It throws
-C<Math::RiceMath::Dimensional::Error::NoValue> when the result is not finite.
+Checks arguments in signature order (C<Error::InvalidInput> on failure).
+Uses the Rust scaled ratio and factor order (C<Error::NoValue> for a nonfinite result).
 
 =head2 grashof( $g, $beta, $dt, $l, $nu )
 
