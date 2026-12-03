@@ -56,10 +56,25 @@ sub _combine {
     return ref($self)->_reduce( $f->( _parts( $self, $other ) ) );
 }
 
-sub checked_add { return _combine( @_, sub { ( $_[0] * $_[3] + $_[2] * $_[1], $_[1] * $_[3] ) } ) }
-sub checked_sub { return _combine( @_, sub { ( $_[0] * $_[3] - $_[2] * $_[1], $_[1] * $_[3] ) } ) }
-sub checked_mul { return _combine( @_, sub { ( $_[0] * $_[2], $_[1] * $_[3] ) } ) }
-sub checked_div { return _combine( @_, sub { ( $_[0] * $_[3], $_[1] * $_[2] ) } ) }
+sub checked_add {
+    my ( $self, $other ) = @_;
+    return _combine( $self, $other, sub { ( $_[0] * $_[3] + $_[2] * $_[1], $_[1] * $_[3] ) } );
+}
+
+sub checked_sub {
+    my ( $self, $other ) = @_;
+    return _combine( $self, $other, sub { ( $_[0] * $_[3] - $_[2] * $_[1], $_[1] * $_[3] ) } );
+}
+
+sub checked_mul {
+    my ( $self, $other ) = @_;
+    return _combine( $self, $other, sub { ( $_[0] * $_[2], $_[1] * $_[3] ) } );
+}
+
+sub checked_div {
+    my ( $self, $other ) = @_;
+    return _combine( $self, $other, sub { ( $_[0] * $_[3], $_[1] * $_[2] ) } );
+}
 sub checked_neg { my ($s) = @_; return ref($s)->zero->checked_sub($s) }
 
 sub sub_mul {
