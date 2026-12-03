@@ -27,17 +27,15 @@ class DimensionalError(Exception):
         super().__init__(f"{self.kind_name}: {self.name}: {self.reason}")
 
 
-def _exception(name: str, base: type[Exception] = Exception) -> type[DimensionalError]:
-    """Declare a named native failure with its standard Python exception base."""
-    return type(name, (DimensionalError, base), {"__doc__": f"Native {name} failure."})
-
-
-InvalidInputError = _exception("InvalidInputError", ValueError)
-NoValueError = _exception("NoValueError", ArithmeticError)
-NullPointerError = _exception("NullPointerError")
-PanicError = _exception("PanicError")
-UnknownError = _exception("UnknownError")
-_CLASSES = (DimensionalError, InvalidInputError, NoValueError) + (
+InvalidInputError = type("InvalidInputError", (DimensionalError, ValueError), {})
+NoValueError = type("NoValueError", (DimensionalError, ArithmeticError), {})
+NullPointerError = type("NullPointerError", (DimensionalError,), {})
+PanicError = type("PanicError", (DimensionalError,), {})
+UnknownError = type("UnknownError", (DimensionalError,), {})
+_CLASSES = (
+    DimensionalError,
+    InvalidInputError,
+    NoValueError,
     NullPointerError,
     PanicError,
     UnknownError,
