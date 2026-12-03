@@ -100,7 +100,7 @@ fi
 
 step "C library: header names equal the exported symbols"
 sed -nE 's/^(int32_t |size_t |const char \*)(rm_dimensional_[a-z0-9_]+)\(.*/\2/p' capi/include/ricemath_dimensional.h | LC_ALL=C sort > target/capi/header-names.txt
-test "$(wc -l < target/capi/header-names.txt)" -eq 107
+test "$(wc -l < target/capi/header-names.txt)" -eq 113
 if command -v nm >/dev/null 2>&1; then
   nm -g --defined-only target/release/libricemath_dimensional_capi.a | sed -nE 's/^[0-9a-f]+ T (rm_dimensional_[a-z0-9_]+)$/\1/p' | LC_ALL=C sort > target/capi/symbols.txt
   diff -u target/capi/header-names.txt target/capi/symbols.txt
