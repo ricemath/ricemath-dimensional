@@ -6,6 +6,7 @@ use warnings;
 use utf8;
 
 use Test2::V0;
+use Carp    qw(croak);
 use FindBin qw($Bin);
 use POSIX   qw(isfinite);
 
@@ -25,17 +26,22 @@ my $replayed = 0;
 # This reader keeps the column and gives it the value undef.
 sub read_rows {
     my ($path) = @_;
-    open my $in, '<', $path or die "Cannot open $path: $!";
-    my @line = grep { $_ !~ m{\A\#}x } map { chomp; $_ } <$in>;
-    close $in or die "Cannot close $path: $!";
+    open my $in, '<', $path or croak "Cannot open $path: $!";
+    my @line = <$in>;
+    close $in or croak "Cannot close $path: $!";
+    chomp @line;
+    @line = grep { $_ !~ m{\A\#}x } @line;
     my @column = split /\t/x, shift @line, -1;
-    return [
-        map {
-            my %row;
-            @row{@column} = map { $_ eq q{-} ? undef : $_ } split /\t/x, $_, -1;
-            \%row
-        } @line
-    ];
+    my @rows;
+
+    for my $line (@line) {
+        my @field = split /\t/x, $line, -1;
+        croak "Bad row in $path: $line" if @field != @column;
+        my %row;
+        @row{@column} = map { $_ eq q{-} ? undef : $_ } @field;
+        push @rows, \%row;
+    }
+    return \@rows;
 }
 
 sub arguments {
@@ -152,3 +158,5 @@ subtest 'Given an edge input of each function, when called, then the Rust unit-t
 
 diag("replayed $replayed fixture rows");
 done_testing;
+
+1;
