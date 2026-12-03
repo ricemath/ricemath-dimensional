@@ -289,3 +289,6 @@ The final criterion is `nice -n 10 tools/gate.sh`: exit 0, last line `GATE GREEN
 Run `node wasm/js/example.mjs target/wasm32-unknown-unknown/release/ricemath_dimensional_wasm.wasm`. The gate compares the output with the block below.
 
 <!-- expected output of wasm/js/example.mjs -->
+```text
+placeholder
+```
