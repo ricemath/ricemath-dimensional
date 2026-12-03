@@ -5,8 +5,18 @@ import os
 import sys
 from pathlib import Path
 
-TYPES = dict(i32=ct.c_int32, i64=ct.c_int64, u32=ct.c_uint32, u64=ct.c_uint64,
-             f64=ct.c_double, size=ct.c_size_t, char=ct.c_char)
+TYPES = {
+    name: getattr(ct, "c_" + c)
+    for name, c in (
+        ("i32", "int32"),
+        ("i64", "int64"),
+        ("u32", "uint32"),
+        ("u64", "uint64"),
+        ("f64", "double"),
+        ("size", "size_t"),
+        ("char", "char"),
+    )
+}
 LAYOUTS = """Dimension exponents:i32:7
 Rational num:i64 den:i64
 Echelon entries:Rational:16:7 pivots:i32:7 rank:i32 variables:i32
@@ -32,9 +42,18 @@ def ctype(kind: str) -> type:
 
 for _line in LAYOUTS.splitlines():
     _name, *_fields = _line.split()
-    TYPES[_name] = type(_name, (ct.Structure,), {"_fields_": [
-        (field.split(":", 1)[0], ctype(field.split(":", 1)[1])) for field in _fields]})
-SCALARS = dict(line.split(" ", 1) for line in """reynolds rho v l mu
+    TYPES[_name] = type(
+        _name,
+        (ct.Structure,),
+        {
+            "_fields_": [
+                (field.split(":", 1)[0], ctype(field.split(":", 1)[1])) for field in _fields
+            ]
+        },
+    )
+SCALARS = dict(
+    line.split(" ", 1)
+    for line in """reynolds rho v l mu
 reynolds_kinematic v l nu
 mach v c
 froude v g l
@@ -67,7 +86,8 @@ rossby v f l
 ekman nu f l
 cauchy rho v k_bulk
 stokes_number tau v l
-hartmann b l sigma_e mu""".splitlines())
+hartmann b l sigma_e mu""".splitlines()
+)
 PROTOTYPES = {}
 for _index, (_name, _params) in enumerate(SCALARS.items()):
     if _index == 24:
@@ -93,10 +113,16 @@ catalog size Number* ErrorDetail*""".splitlines():
             _exact, *_kinds = _line.split()
             PROTOTYPES[_exact] = (ct.c_int32, [ctype(kind) for kind in _kinds])
     for _suffix, _float in (("", ct.c_double), ("_f32", ct.c_float)):
-        PROTOTYPES[_name + _suffix] = (ct.c_int32, [_float] * len(_params.split()) +
-                                      [ct.POINTER(_float), ctype("ErrorDetail*")])
-PROTOTYPES.update(catalog_len=(ct.c_size_t, []), error_kind=(ct.c_int32, [ct.c_int32]),
-                  error_kind_name=(ct.c_char_p, [ct.c_int32]), version=(ct.c_char_p, []))
+        PROTOTYPES[_name + _suffix] = (
+            ct.c_int32,
+            [_float] * len(_params.split()) + [ct.POINTER(_float), ctype("ErrorDetail*")],
+        )
+PROTOTYPES.update(
+    catalog_len=(ct.c_size_t, []),
+    error_kind=(ct.c_int32, [ct.c_int32]),
+    error_kind_name=(ct.c_char_p, [ct.c_int32]),
+    version=(ct.c_char_p, []),
+)
 
 
 class LibraryNotFoundError(OSError):
@@ -105,13 +131,19 @@ class LibraryNotFoundError(OSError):
 
 def load() -> ct.CDLL:
     """Load the override, or the platform library under the repository root."""
-    filename = {"darwin": "libricemath_dimensional_capi.dylib", "win32": "ricemath_dimensional_capi.dll"}.get(sys.platform, "libricemath_dimensional_capi.so")
+    filename = {
+        "darwin": "libricemath_dimensional_capi.dylib",
+        "win32": "ricemath_dimensional_capi.dll",
+    }.get(sys.platform, "libricemath_dimensional_capi.so")
     default = Path(__file__).resolve().parents[2] / "target/release" / filename
     override = os.environ.get("RICEMATH_DIMENSIONAL_LIB")
     try:
         library = ct.CDLL(str(Path(override).resolve() if override else default))
     except OSError as error:
-        message = f"C library unavailable: RICEMATH_DIMENSIONAL_LIB={override!r}; repository default={default}"
+        message = (
+            f"C library unavailable: RICEMATH_DIMENSIONAL_LIB={override!r}; "
+            f"repository default={default}"
+        )
         raise LibraryNotFoundError(message) from error
     for name, (result, arguments) in PROTOTYPES.items():
         function = getattr(library, "rm_dimensional_" + name)
