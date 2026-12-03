@@ -68,7 +68,7 @@ wrapper of part 3 gives a `BigInt` for it.
 ### Function numbers
 
 The numbers 0 to 42 follow the export lines of `capi/src/lib.rs`; 43 to 52 are the forces functions
-that the C library does not export. The arguments are in the order of the Rust function. This part
+and 53 to 64 other functions that the C library does not export. The arguments are in the order of the Rust function. This part
 makes the calls marked here; the others give status 100 until part 2.
 
 | Number | Name | Arguments | Result | Part |
@@ -83,12 +83,29 @@ makes the calls marked here; the others give status 100 until part 2.
 | 7 | `weber` | rho, v, l, sigma | 1 value | 1 |
 | 8 | `capillary` | mu, v, sigma | 1 value | 1 |
 | 9 | `bond` | drho, g, l, sigma | 1 value | 1 |
-| 10 to 19 | `prandtl`, `nusselt`, `biot`, `peclet`, `stanton`, `fourier`, `schmidt`, `sherwood`, `lewis`, `mass_peclet` | as the C library | 1 value | 2 |
+| 10 | `prandtl` | cp, mu, k | 1 value | 2 |
+| 11 | `nusselt` | h, l, k | 1 value | 2 |
+| 12 | `biot` | h, l, k | 1 value | 2 |
+| 13 | `peclet` | v, l, alpha | 1 value | 2 |
+| 14 | `stanton` | h, rho, v, cp | 1 value | 2 |
+| 15 | `fourier` | alpha, t, l | 1 value | 2 |
+| 16 | `schmidt` | nu, d | 1 value | 2 |
+| 17 | `sherwood` | hm, l, d | 1 value | 2 |
+| 18 | `lewis` | alpha, d | 1 value | 2 |
+| 19 | `mass_peclet` | v, l, d | 1 value | 2 |
 | 20 | `grashof` | g, beta, dt, l, nu | 1 value | 1 |
 | 21 | `rayleigh` | g, beta, dt, l, nu, alpha | 1 value | 1 |
 | 22 | `richardson` | g, beta, dt, l, v | 1 value | 1 |
 | 23 | `eckert` | v, cp, dt | 1 value | 1 |
-| 24 to 40 | `echelon_form` to `parse_dimension` (matrix, exact and notation functions) | as the C library | as the C library | 2 |
+| 24 | `echelon_form` | not yet made | not yet made | 2 |
+| 25 | `rank` | n dimensions, 7 exponents each | 1 value | 2 |
+| 26 | `product_dimension` | n, 7 n exponents, n integers | 7 exponents | 2 |
+| 27 | `nullspace_basis` | n dimensions, 7 exponents each | rows of n integers | 2 |
+| 28 | `default_repeating` | n dimensions, 7 exponents each | the indices | 2 |
+| 29 | `pi_groups` | n, 7 n exponents, the repeating indices | for each group n pairs (numerator, denominator) | 2 |
+| 30 to 38 | `dimension_product` to `rational_checked_neg` | not yet made | not yet made | 2 |
+| 39 | `format_dimension` | 7 exponents, the buffer size | the bytes of the text | 2 |
+| 40 | `parse_dimension` | the bytes of the text | 7 exponents | 2 |
 | 41 | `find` | the symbol, one byte in each value | 1 value: the index in the catalog | 1 |
 | 42 | `catalog` | none | 1 value: the count of entries | 1 |
 | 43 | `archimedes` | rho, drho, g, l, mu | 1 value | 1 |
@@ -101,3 +118,19 @@ makes the calls marked here; the others give status 100 until part 2.
 | 50 | `cauchy` | rho, v, k_bulk | 1 value | 1 |
 | 51 | `stokes_number` | tau, v, l | 1 value | 1 |
 | 52 | `hartmann` | b, l, sigma_e, mu | 1 value | 1 |
+| 53 | `jakob` | cp, dt, h_fg | 1 value | 2 |
+| 54 | `stefan` | cp, dt, l_f | 1 value | 2 |
+| 55 | `graetz` | v, d, x, alpha | 1 value | 2 |
+| 56 | `boiling` | q, mass_flux, h_fg | 1 value | 2 |
+| 57 | `damkohler` | k, l, v | 1 value | 2 |
+| 58 | `thiele_modulus` | l, k, d | 1 value | 2 |
+| 59 | `mass_stanton` | hm, v | 1 value | 2 |
+| 60 | `mass_biot` | hm, l, d | 1 value | 2 |
+| 61 | `repeating_by_preference` | n, 7 n exponents, n order indices | the indices | 2 |
+| 62 | `is_repeating_set` | n, 7 n exponents, the repeating indices | 1 or 0 | 2 |
+| 63 | `pi_value` | k, k pairs (numerator, denominator), k values | 1 value | 2 |
+| 64 | `prototype_value` | k, k pairs, k model values, k prototype values, the unknown index | 1 value | 2 |
+
+The numbers 53 to 64 are the functions of the heat, mass, pi and matrix modules that the C library
+does not export. An integer argument is an f64 with an integer value (at most 2^53). A result integer
+fits 32 bits, else the status is 100.
