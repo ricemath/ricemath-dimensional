@@ -43,8 +43,9 @@ sub product_dimension {
     return $D->new(@out);
 }
 
-package Math::RiceMath::Dimensional::Matrix::Echelon
-    ;    ## no critic (Modules::ProhibitMultiplePackages) -- Keep the matrix type with its module.
+## no critic (Modules::ProhibitMultiplePackages) -- Keep Echelon in its matrix module.
+package Math::RiceMath::Dimensional::Matrix::Echelon;
+## use critic
 
 sub new {
     my ( $class, $vars ) = @_;
