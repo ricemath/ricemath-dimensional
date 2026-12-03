@@ -55,6 +55,16 @@ static void numbers(void) {
     VALUE(mass_peclet, 8, 4, 2, 1); VALUE(grashof, -32, 8, 2, -4, 2, 4);
     VALUE(rayleigh, 16, 8, 2, 4, 2, 4, 8); VALUE(richardson, 8, 8, 2, 4, 2, 4);
     VALUE(eckert, -8, 4, 2, -1);
+    VALUE(archimedes, 1, 1, 1, 1, 1, 1);
+    VALUE(galilei, 1, 1, 1, 1);
+    VALUE(morton, 1, 1, 1, 1, 1, 1);
+    VALUE(ohnesorge, 1, 1, 1, 1, 1);
+    VALUE(dean, 1, 1, 1, 1, 1, 1);
+    VALUE(rossby, 1, 1, 1, 1);
+    VALUE(ekman, 1, 1, 1, 1);
+    VALUE(cauchy, 1, 1, 1, 1);
+    VALUE(stokes_number, 1, 1, 1, 1);
+    VALUE(hartmann, 1, 1, 1, 1, 1);
 }
 static void matrices(void) {
     const Dim vars[] = {force, length, speed, density, viscosity};
