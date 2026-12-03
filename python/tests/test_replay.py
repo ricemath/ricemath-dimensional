@@ -2,9 +2,10 @@
 
 import os
 import struct
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from fractions import Fraction
 from functools import cache
+from itertools import starmap
 from pathlib import Path
 from typing import NamedTuple
 
@@ -90,7 +91,7 @@ def _group(args: list[float]) -> tuple[list[Fraction], list[float]]:
     """Split `[k, 2 k group values, rest...]` into the group and the rest."""
     end = 1 + 2 * int(args[0])
     pairs = [(int(args[i]), int(args[i + 1])) for i in range(1, end, 2)]
-    return [Fraction(n, d) for n, d in pairs], args[end:]
+    return list(starmap(Fraction, pairs)), args[end:]
 
 
 def _ints(values: list[float]) -> list[int]:
@@ -98,25 +99,29 @@ def _ints(values: list[float]) -> list[int]:
     return [int(x) for x in values]
 
 
-def _list(function: Callable[..., object], *args: object) -> list[float]:
+def _list(function: Callable[..., Iterable[float]], *args: object) -> list[float]:
     """Call and give the flat result list of integers."""
     return [float(x) for x in function(*args)]
 
 
-def _with_head(function: Callable[..., object], args: list[float], tail: int) -> list[float]:
+def _with_head(
+    function: Callable[..., Iterable[float]], args: list[float], tail: int
+) -> list[float]:
     """Call a function of the layout `[n, dimensions, indices...]` with a capacity."""
     variables, rest = _head(args)
     return _list(function, variables, _ints(rest), *([CAPACITY] if tail else []))
 
 
-def _pi_groups(function: Callable[..., object], args: list[float]) -> list[float]:
+def _pi_groups(
+    function: Callable[..., Iterable[Iterable[Fraction]]], args: list[float]
+) -> list[float]:
     """Call `pi_groups`; the result is the numerator and denominator of each value."""
     variables, rest = _head(args)
     rows = function(variables, _ints(rest), CAPACITY)
     return [float(x) for row in rows for q in row for x in (q.numerator, q.denominator)]
 
 
-def _prototype(function: Callable[..., object], args: list[float]) -> list[float]:
+def _prototype(function: Callable[..., float], args: list[float]) -> list[float]:
     """Call `prototype_value`: group, model, prototype and the index of the unknown."""
     group, rest = _group(args)
     k = len(group)
