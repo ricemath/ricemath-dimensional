@@ -3,4 +3,9 @@
 MANIFEST
 Makefile.PL
 lib/Math/RiceMath/Dimensional.pm
+lib/Math/RiceMath/Dimensional/Dimension.pm
+lib/Math/RiceMath/Dimensional/Error.pm
+lib/Math/RiceMath/Dimensional/Rational.pm
 t/00-dist.t
+t/12-dimension.t
+t/lib/Fixture.pm
