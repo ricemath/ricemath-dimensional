@@ -50,9 +50,12 @@ fn subtraction_checks_the_reduced_integer_boundary() {
     let minimum = Rational::from_int(i64::MIN);
     assert_eq!(maximum.checked_sub(Rational::ZERO), Ok(maximum));
     assert_eq!(minimum.checked_sub(Rational::ZERO), Ok(minimum));
-    assert_eq!(
+    assert!(matches!(
         maximum.checked_sub(Rational::from_int(-1)),
-        Err(Error::NoValue)
-    );
-    assert_eq!(minimum.checked_sub(Rational::ONE), Err(Error::NoValue));
+        Err(Error::NoValue { .. })
+    ));
+    assert!(matches!(
+        minimum.checked_sub(Rational::ONE),
+        Err(Error::NoValue { .. })
+    ));
 }

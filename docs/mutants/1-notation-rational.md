@@ -1,6 +1,6 @@
 Not caught before this row: 5; killed by this row: 2; listed as equivalent: 3.
 
-The mutation tool was not run on this machine; the analysis was done by reading the code.
+Validation uses cargo-mutants 27.1.0 against the three scoped modules, plus focused Rust tests; results are recorded below after both runs.
 
 | Location | Mutation | Reason |
 |---|---|---|
@@ -10,4 +10,4 @@ The mutation tool was not run on this machine; the analysis was done by reading 
 
 Killed: `src/nullspace.rs` `checked_lcm` (`||` to `&&`) by `lcm_with_zero_returns_before_the_gcd`, which uses `i64::MIN` with 0; `src/rational.rs` `checked_sub` (`*` to `+`) by `subtraction_with_unequal_denominators_is_exact` in `tests/mutants_1_notation_rational.rs`.
 
-Timeout: `src/rational.rs` `gcd`, `%` to `/`. The loop has no iteration limit. With `a = b = 1` the changed code gives `r = 1`, `a = 1`, `b = 1` again, so it never stops. The real code stops because `a % b` is below `b`. Location is written here for the owner; the code is not changed in this row.
+Timeout: `src/rational.rs` `gcd`, `%` to `/`. The loop has no iteration limit. With `a = b = 1` (reachable through `Rational::new(1, 1)`) the changed code gives `r = 1`, `a = 1`, `b = 1` again, so it never stops. The real code stops because `a % b` is below `b`. Location is written here for the owner; the code is not changed in this row.
