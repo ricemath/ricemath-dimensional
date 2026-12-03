@@ -1,5 +1,6 @@
 from collections.abc import Sequence
 from fractions import Fraction
+from typing import TypeAlias
 
 from ._errors import DimensionalError as DimensionalError
 from ._errors import ErrorKind as ErrorKind
@@ -13,9 +14,9 @@ from ._functions import Number as Number
 from ._functions import __all__ as __all__
 from ._native import LibraryNotFoundError as LibraryNotFoundError
 
-_Dims = Sequence[Sequence[int]]
-_Values = Sequence[float]
-_Group = Sequence[Fraction | int]
+_Dims: TypeAlias = Sequence[Sequence[int]]
+_Values: TypeAlias = Sequence[float]
+_Group: TypeAlias = Sequence[Fraction | int]
 
 __version__: str
 
