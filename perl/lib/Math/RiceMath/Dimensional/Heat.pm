@@ -23,7 +23,7 @@ sub stanton { my @v = @_; return _eval( 'NPPP', 'h rho v cp', [ [0], [ 1, 2, 3 ]
 sub fourier { my @v = @_; return _eval( 'PNP', 'alpha t l', [ [ 0, 1 ], [ 2, 2 ], 0 ], \@v ); }
 sub jakob   { my @v = @_; return _eval( 'PFP', 'cp dt h_fg', [ [ 0, 1 ], [2], 0 ], \@v ); }
 sub stefan  { my @v = @_; return _eval( 'PFP', 'cp dt l_f', [ [ 0, 1 ], [2], 0 ], \@v ); }
-sub graetz  { my @v = @_; return _eval( 'NPPP', 'v d x alpha', [ [ 0, 1, 1 ], [ 2, 3 ], 0 ], \@v ); }
+sub graetz { my @v = @_; return _eval( 'NPPP', 'v d x alpha', [ [ 0, 1, 1 ], [ 2, 3 ], 0 ], \@v ); }
 sub boiling { my @v = @_; return _eval( 'NPP', 'q mass_flux h_fg', [ [0], [ 1, 2 ], 0 ], \@v ); }
 
 1;
