@@ -48,7 +48,7 @@ sub error_matches {
 
 sub replay {
     my ( $path, $f32, $expected ) = @_;
-    my ( $count, %last );
+    my ( $count, %previous );
     my @failure;
     my ( $eps, $tiny ) = $f32 ? ( 2**-23, 2**-126 ) : ( 2**-52, 2**-1022 );
     for my $row ( grep { exists $fn{ $_->{function} } } @{ read_rows($path) } ) {
@@ -74,8 +74,8 @@ sub replay {
         push @failure, "$label: $why" if defined $why;
         if ( defined $row->{mono} && $row->{mono} eq 'up' && !defined $got ) {
             my $key = "$name/$row->{group}";
-            push @failure, "$label: route P" if exists $last{$key} && $y <= $last{$key};
-            $last{$key} = $y;
+            push @failure, "$label: route P" if exists $previous{$key} && $y <= $previous{$key};
+            $previous{$key} = $y;
         }
     }
     is( $count,    $expected, "$path replay count" );
