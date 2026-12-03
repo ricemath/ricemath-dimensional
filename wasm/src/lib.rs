@@ -171,7 +171,7 @@ fn push_dimension(out: &mut Vec<f64>, d: Dimension) {
 }
 
 /// The calls of the lists of dimensions: matrix, notation, nullspace and pi.
-fn list_call<T: Float>(name: &[u8], args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
+fn list_call(name: &[u8], args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
     match name {
         b"rank" => {
             let n = core(matrix::rank(&dims(args)?), &["vars"])?;
@@ -226,6 +226,14 @@ fn list_call<T: Float>(name: &[u8], args: &[f64], out: &mut Vec<f64>) -> Result<
                 }
             }
         }
+        _ => return pi_call(name, args, out),
+    }
+    Ok(())
+}
+
+/// The calls of the lists of the pi module.
+fn pi_call(name: &[u8], args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
+    match name {
         b"default_repeating" => {
             let mut set = [0_usize; MAX_VARIABLES];
             let count = core(
@@ -383,7 +391,7 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
         | b"default_repeating"
         | b"repeating_by_preference"
         | b"is_repeating_set"
-        | b"pi_groups" => list_call::<T>(name, args, out),
+        | b"pi_groups" => list_call(name, args, out),
         _ => Err(Fault::BadCall("the function is added by a later part")),
     }
 }
