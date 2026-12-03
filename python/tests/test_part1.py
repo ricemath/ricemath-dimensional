@@ -22,9 +22,8 @@ def test_public_contract(tmp_path: Path) -> None:
     for name in dim.__all__:
         value = getattr(dim, name)
         if inspect.isfunction(value):
-            assert list(inspect.signature(value).parameters) == [
-                arg.arg for arg in declarations[name].args.args
-            ]
+            parameters = declarations[name].args.args
+            assert list(inspect.signature(value).parameters) == [arg.arg for arg in parameters]
         else:
             assert name in ast.unparse(stub)
     assert f'version = "{dim.__version__}"' in (ROOT / "Cargo.toml").read_text()
@@ -64,11 +63,8 @@ def test_error_details(name: str) -> None:
     native = getattr(_native.LIB, "rm_dimensional_" + name)
     code = native(*args, _native.ct.byref(output), _native.ct.byref(detail))
     assert error.status == 1 + 256 * len(args)
-    assert (error.status, error.name, error.reason) == (
-        code,
-        detail.field.decode(),
-        detail.reason.decode(),
-    )
+    expected = (code, detail.field.decode(), detail.reason.decode())
+    assert (error.status, error.name, error.reason) == expected
 
 
 @pytest.mark.parametrize("name", [n for n in dim.__all__ if n in _native.SCALARS])

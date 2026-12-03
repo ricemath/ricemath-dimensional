@@ -1,5 +1,3 @@
-from dataclasses import dataclass
-
 from ._errors import DimensionalError as DimensionalError
 from ._errors import ErrorKind as ErrorKind
 from ._errors import InvalidInputError as InvalidInputError
@@ -7,22 +5,9 @@ from ._errors import NoValueError as NoValueError
 from ._errors import NullPointerError as NullPointerError
 from ._errors import PanicError as PanicError
 from ._errors import UnknownError as UnknownError
+from ._functions import Factor as Factor
+from ._functions import Number as Number
 from ._native import LibraryNotFoundError as LibraryNotFoundError
-
-@dataclass(frozen=True)
-class Factor:
-    dimension: tuple[int, ...]
-    exponent: int
-    name: str
-
-@dataclass(frozen=True)
-class Number:
-    symbol: str
-    name: str
-    function: str
-    definition: str
-    denominator: int
-    factors: tuple[Factor, ...]
 
 __version__: str
 
