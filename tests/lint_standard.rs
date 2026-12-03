@@ -171,7 +171,7 @@ assert random.getstate() == original
 #[test]
 fn given_ruff_process_when_completed_then_diagnostics_and_failures_are_preserved() {
     let output = python(
-        r#"
+        r"
 import asyncio, json, runpy
 from pathlib import Path
 from unittest.mock import patch
@@ -205,7 +205,7 @@ with patch('asyncio.create_subprocess_exec', spawn):
         assert str(error) == 'ruff failed: configuration error'
     else:
         raise AssertionError('Ruff failure was accepted')
-"#,
+",
         "",
     );
     assert!(output.status.success(), "{output:?}");
