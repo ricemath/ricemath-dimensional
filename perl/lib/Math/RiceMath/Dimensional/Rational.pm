@@ -36,10 +36,7 @@ sub _reduce {
     return bless { num => 0 + $n->bstr(), den => 0 + $d->bstr() }, $class;
 }
 
-sub _big {
-    my @parts = @_;
-    return map { Math::BigInt->new("$_") } @parts;
-}
+sub _big { return map { Math::BigInt->new("$_") } @_ }
 
 sub new { my ( $class, $num, $den ) = @_; return $class->_reduce( _big( $num, $den ) ) }
 
@@ -52,40 +49,18 @@ sub is_zero    { my ($self)  = @_; return $self->{num} == 0 }
 sub is_integer { my ($self)  = @_; return $self->{den} == 1 }
 
 # The four operands a/b and c/d, as big integers.
-sub _parts {
-    my ( $self, $other ) = @_;
-    return _big( @{$self}{qw(num den)}, @{$other}{qw(num den)} );
+sub _parts { return _big( @{ $_[0] }{qw(num den)}, @{ $_[1] }{qw(num den)} ) }
+
+sub _combine {
+    my ( $self, $other, $f ) = @_;
+    return ref($self)->_reduce( $f->( _parts( $self, $other ) ) );
 }
 
-sub checked_add {
-    my ( $self, $other ) = @_;
-    my ( $a, $b, $c, $d ) = _parts( $self, $other );
-    return ref($self)->_reduce( $a * $d + $c * $b, $b * $d );
-}
-
-sub checked_sub {
-    my ( $self, $other ) = @_;
-    my ( $a, $b, $c, $d ) = _parts( $self, $other );
-    return ref($self)->_reduce( $a * $d - $c * $b, $b * $d );
-}
-
-sub checked_mul {
-    my ( $self, $other ) = @_;
-    my ( $a, $b, $c, $d ) = _parts( $self, $other );
-    return ref($self)->_reduce( $a * $c, $b * $d );
-}
-
-sub checked_div {
-    my ( $self, $other ) = @_;
-    my ( $a, $b, $c, $d ) = _parts( $self, $other );
-    return ref($self)->_reduce( $a * $d, $b * $c );
-}
-
-sub checked_neg {
-    my ($self) = @_;
-    my ( $n, $d ) = _big( @{$self}{qw(num den)} );
-    return ref($self)->_reduce( $n->bneg, $d );
-}
+sub checked_add { return _combine( @_, sub { ( $_[0] * $_[3] + $_[2] * $_[1], $_[1] * $_[3] ) } ) }
+sub checked_sub { return _combine( @_, sub { ( $_[0] * $_[3] - $_[2] * $_[1], $_[1] * $_[3] ) } ) }
+sub checked_mul { return _combine( @_, sub { ( $_[0] * $_[2], $_[1] * $_[3] ) } ) }
+sub checked_div { return _combine( @_, sub { ( $_[0] * $_[3], $_[1] * $_[2] ) } ) }
+sub checked_neg { my ($s) = @_; return ref($s)->zero->checked_sub($s) }
 
 sub sub_mul {
     my ( $self, $f, $p )  = @_;

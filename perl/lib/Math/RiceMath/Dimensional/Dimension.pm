@@ -13,13 +13,7 @@ sub BASE_SYMBOLS { return qw(M L T I Θ N J) }
 sub I32_MIN      { return -2_147_483_648 }
 sub I32_MAX      { return 2_147_483_647 }
 
-sub _named_pair {
-    my ($text) = @_;
-    my ( $name, @exponents ) = split ' ', $text;
-    return ( $name => \@exponents );
-}
-
-my %NAMED = map { _named_pair($_) } split /;/x, <<'END';
+my %NAMED = map { my ( $n, @e ) = split ' '; ( $n => \@e ) } split /;/x, <<'END';
 DIMENSIONLESS 0 0 0 0 0 0 0; MASS 1 0 0 0 0 0 0; LENGTH 0 1 0 0 0 0 0; TIME 0 0 1 0 0 0 0;
 CURRENT 0 0 0 1 0 0 0; TEMPERATURE 0 0 0 0 1 0 0; AMOUNT 0 0 0 0 0 1 0;
 LUMINOUS_INTENSITY 0 0 0 0 0 0 1; AREA 0 2 0 0 0 0 0; VOLUME 0 3 0 0 0 0 0;
@@ -62,25 +56,10 @@ sub _zip_with {
     return ref($self)->new(@out);
 }
 
-sub product {
-    my ( $self, $other ) = @_;
-    return $self->_zip_with( $other, sub { $_[0] + $_[1] } );
-}
-
-sub quotient {
-    my ( $self, $other ) = @_;
-    return $self->_zip_with( $other, sub { $_[0] - $_[1] } );
-}
-
-sub power {
-    my ( $self, $k ) = @_;
-    return $self->_zip_with( $self, sub { $_[0] * $k } );
-}
-
-sub equals {
-    my ( $self, $other ) = @_;
-    return "@{ $self->{exponents} }" eq "@{ $other->{exponents} }";
-}
+sub product  { return $_[0]->_zip_with( $_[1], sub { $_[0] + $_[1] } ) }
+sub quotient { return $_[0]->_zip_with( $_[1], sub { $_[0] - $_[1] } ) }
+sub power    { my ( $s, $k ) = @_; return $s->_zip_with( $s, sub { $_[0] * $k } ) }
+sub equals   { return "@{ $_[0]{exponents} }" eq "@{ $_[1]{exponents} }" }
 
 1;
 
