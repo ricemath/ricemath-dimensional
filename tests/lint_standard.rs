@@ -69,7 +69,7 @@ fn given_suppressions_when_checked_then_reasons_and_each_lint_are_required() {
 #[test]
 fn given_suppression_markers_when_counted_then_baseline_must_match_per_file() {
     let output = python(
-        r"
+        r#"
 import runpy, tempfile
 from pathlib import Path
 check = runpy.run_path('tools/lint/check_lints.py')['check_counts']
@@ -81,14 +81,14 @@ with tempfile.TemporaryDirectory(prefix='dimensional-lint-counts-') as directory
                'suppress unused\n//no' + 'lint:example\n')
     (root / 'src/probe.c').write_text(markers)
     (root / 'src/probe.rs').write_text(
-        '#[expect(dead_code, unused_imports, reason = " + '"test"' + r") ]')
+        '#[expect(dead_code, unused_imports, reason = "test")]')
     baseline = root / 'tools/lint/baseline.txt'
     baseline.write_text('src/probe.c 4\nsrc/probe.rs 2\n')
     assert check(root) == [], check(root)
     baseline.write_text('src/probe.c 3\nsrc/probe.rs 2\n')
     assert check(root) == [
         'check_lints: src/probe.c: exception count 4 differs from baseline 3']
-",
+"#,
         "",
     );
     assert!(output.status.success(), "{output:?}");
