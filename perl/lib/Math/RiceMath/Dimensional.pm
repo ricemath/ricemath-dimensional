@@ -16,11 +16,8 @@ use Math::RiceMath::Dimensional::Heat;
 use Math::RiceMath::Dimensional::Mass;
 
 use Math::RiceMath::Dimensional::Matrix;
-
 use Math::RiceMath::Dimensional::Notation;
-
 use Math::RiceMath::Dimensional::Nullspace;
-
 our $VERSION   = '0.1.0';
 our @EXPORT_OK = qw(
     Math::RiceMath::Dimensional::Nullspace

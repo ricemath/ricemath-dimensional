@@ -74,6 +74,8 @@ subtest 'Given exact fixtures, when replayed, then values and error classes matc
             else {
                 is( $error,   undef,                            "$label succeeds" );
                 is( "$value", decode( 'UTF-8', $row->{value} ), $label );
+                is( ( split /,/x, $value )[0], $row->{x},       'route X' )
+                    if defined $row->{x} && $row->{function} ne 'product_dimension';
             }
         }
     }
@@ -103,6 +105,10 @@ subtest 'Given Rust edge inputs, when called, then boundaries and properties hol
     ok( error_matches( 'InvalidInput:vars', dies { rank( [] ) } ), 'empty vars' );
     ok( error_matches( 'NoValue',           dies { product_dimension( [ $v[1] ], [ 1 << 40 ] ) } ),
         'product overflow' );
+    ok( product_dimension( [ $D->new( (16) x 7 ), $D->new( (-16) x 7 ) ],
+            [ ('9223372036854775807') x 2 ] )->is_dimensionless,
+        'exact i64 cancellation'
+    );
     my $d    = $D->new( (-2_147_483_648) x 7 );
     my @buf  = (0) x 100;
     my $text = format_dimension( $d, \@buf );
