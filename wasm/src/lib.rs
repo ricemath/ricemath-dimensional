@@ -102,11 +102,17 @@ fn index(x: f64) -> Result<usize, Fault> {
     usize::try_from(int(x)?).map_err(|_| Fault::BadCall("a value is not an index"))
 }
 
-/// An integer of the result list; it must fit 32 bits.
+/// An integer of the result list; it must be exact in an `f64` (at most 2^53 in magnitude).
 fn out_int(v: i64) -> Result<f64, Fault> {
-    i32::try_from(v)
-        .map(f64::from)
-        .map_err(|_| Fault::BadCall("a result value is too large"))
+    let m = v.unsigned_abs();
+    let (hi, lo) = (u32::try_from(m >> 32), u32::try_from(m & 0xFFFF_FFFF));
+    match (hi, lo) {
+        (Ok(hi), Ok(lo)) if m <= 1 << 53 => {
+            let x = f64::from(hi) * 4_294_967_296.0 + f64::from(lo);
+            Ok(if v < 0 { -x } else { x })
+        }
+        _ => Err(Fault::BadCall("a result value is too large")),
+    }
 }
 
 /// The dimensions that the values give: 7 exponents for each.

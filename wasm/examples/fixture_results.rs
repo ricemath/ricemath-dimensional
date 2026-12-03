@@ -114,12 +114,13 @@ fn exact_args(name: &str, text: &str) -> Result<Vec<f64>, String> {
     }
     let v = text
         .split(',')
-        .map(|s| s.parse::<i32>().map_err(|e| format!("{text}: {e}")))
+        .map(|s| s.parse::<f64>().map_err(|e| format!("{text}: {e}")))
         .collect::<Result<Vec<_>, _>>()?;
-    let (head, rest): (&[i32], &[i32]) = if name == "format_dimension" {
+    let (head, rest): (&[f64], &[f64]) = if name == "format_dimension" {
         (&v, &[])
     } else {
-        let n = usize::try_from(v.first().copied().unwrap_or(-1)).map_err(|e| e.to_string())?;
+        let first = text.split(',').next().unwrap_or_default();
+        let n = first.parse::<usize>().map_err(|e| format!("{text}: {e}"))?;
         v.split_at_checked(7 * n + 1)
             .ok_or_else(|| format!("{text}: too short"))?
     };
@@ -133,7 +134,7 @@ fn exact_args(name: &str, text: &str) -> Result<Vec<f64>, String> {
         _ => (no_count, Some(&[][..])),
     };
     let tail = tail.ok_or_else(|| format!("{text}: bad tail"))?;
-    Ok([first, tail].concat().into_iter().map(f64::from).collect())
+    Ok([first, tail].concat())
 }
 
 /// The 16 hex digits of the bits of each value, comma-separated; `-` for none.
@@ -203,6 +204,11 @@ fn row(
         text.split(',')
             .map(|s| s.parse::<f64>().map_err(|e| format!("{case}: {s}: {e}")))
             .collect::<Result<Vec<_>, _>>()?
+    };
+    let args = if name == "pi_value" || name == "prototype_value" {
+        halves(&args)
+    } else {
+        args
     };
     let function = FUNCTION_NAMES
         .iter()
