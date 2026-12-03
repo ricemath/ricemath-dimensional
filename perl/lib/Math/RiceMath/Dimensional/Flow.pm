@@ -49,30 +49,18 @@ sub evaluate {
     return $value;
 }
 
-sub reynolds {
-    my @value = @_;
-    return evaluate( 'PNPP', 'rho v l mu', \@value, [ [ 0, 1, 2 ], [3], 0 ] );
-}
+sub reynolds { my @v = @_; return evaluate( 'PNPP', 'rho v l mu', \@v, [ [ 0, 1, 2 ], [3], 0 ] ); }
 
 sub reynolds_kinematic {
-    my @value = @_;
-    return evaluate( 'NPP', 'v l nu', \@value, [ [ 0, 1 ], [2], 0 ] );
+    my @v = @_;
+    return evaluate( 'NPP', 'v l nu', \@v, [ [ 0, 1 ], [2], 0 ] );
 }
 
-sub mach {
-    my @value = @_;
-    return evaluate( 'NP', 'v c', \@value, [ [0], [1], 0 ] );
-}
+sub mach { my @v = @_; return evaluate( 'NP', 'v c', \@v, [ [0], [1], 0 ] ); }
 
-sub froude {
-    my @value = @_;
-    return evaluate( 'NPP', 'v g l', \@value, [ [ 0, 0 ], [ 1, 2 ], 1 ] );
-}
+sub froude { my @v = @_; return evaluate( 'NPP', 'v g l', \@v, [ [ 0, 0 ], [ 1, 2 ], 1 ] ); }
 
-sub euler {
-    my @value = @_;
-    return evaluate( 'FPP', 'dp rho v', \@value, [ [0], [ 1, 2, 2 ], 0 ] );
-}
+sub euler { my @v = @_; return evaluate( 'FPP', 'dp rho v', \@v, [ [0], [ 1, 2, 2 ], 0 ] ); }
 
 1;
 
