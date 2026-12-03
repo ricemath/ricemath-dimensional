@@ -5,10 +5,12 @@ import os
 import sys
 from pathlib import Path
 
-_primitive_names = "i32:int32 i64:int64 u32:uint32 u64:uint64 f64:double size:size_t char:char"
 TYPES = {
     name: getattr(ct, "c_" + c)
-    for name, c in (pair.split(":") for pair in _primitive_names.split())
+    for name, c in (
+        pair.split(":")
+        for pair in "i32:int32 i64:int64 u32:uint32 u64:uint64 f64:double size:size_t char:char".split()
+    )
 }
 LAYOUTS = (
     "Dimension exponents:i32:7\nRational num:i64 den:i64\n"
