@@ -7,7 +7,7 @@
 use core::ffi::{CStr, c_char};
 use ricemath_dimensional::{Error, Float, catalog, convection, flow, forces};
 use ricemath_dimensional_capi::{Fault as CFault, RmDimensionalErrorDetail, fault_of};
-use std::cell::RefCell;
+use core::cell::RefCell;
 
 /// The status of a call that the module refuses before the core runs.
 pub const RM_DIMENSIONAL_WASM_BAD_CALL: i32 = 100;
@@ -107,14 +107,8 @@ macro_rules! s {
 fn find_symbol(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
     let mut bytes = Vec::with_capacity(args.len());
     for a in args {
-        let b = (0.0..=255.0)
-            .contains(a)
-            .then_some(*a)
-            .filter(|a| a.fract() == 0.0);
-        bytes.push(
-            b.map(|a| a as u8)
-                .ok_or(Fault::BadCall("a symbol value is not a byte"))?,
-        );
+        let byte = (0..=255u8).find(|b| f64::from(*b).to_bits() == a.to_bits());
+        bytes.push(byte.ok_or(Fault::BadCall("a symbol value is not a byte"))?);
     }
     let symbol =
         core::str::from_utf8(&bytes).map_err(|_| Fault::BadCall("the symbol is not text"))?;
@@ -342,18 +336,22 @@ mod tests {
         at.and_then(|i| u32::try_from(i).ok()).unwrap_or(u32::MAX)
     }
 
+    /// The bits of the first result value of a call, or `None` after an error.
+    fn bits<T: Float>(name: &str, args: &[f64]) -> Option<u64> {
+        let mut out = Vec::new();
+        call::<T>(number(name), args, &mut out).ok()?;
+        out.first().map(|x| x.to_bits())
+    }
+
     /// The call gives the bits of the core called directly, for f64 and for f32.
     macro_rules! same {
         ($m:ident, $f:ident, $($v:expr),+) => {{
             let name = stringify!($f);
-            let mut out = Vec::new();
-            let ok64 = call::<f64>(number(name), &[$($v),+], &mut out).is_ok();
-            let want64 = $m::$f::<f64>($($v),+).map(f64::to_bits).unwrap_or(0);
-            assert!(ok64 && out.first().map(|x| x.to_bits()) == Some(want64), "{name} f64");
-            let mut out = Vec::new();
-            let ok32 = call::<f32>(number(name), &[$($v),+], &mut out).is_ok();
-            let want32 = $m::$f::<f32>($(<f32 as Float>::from_f64($v)),+).map(|x| x.to_f64().to_bits());
-            assert!(ok32 && out.first().map(|x| x.to_bits()) == want32.ok(), "{name} f32");
+            let want64 = $m::$f::<f64>($($v),+).ok().map(f64::to_bits);
+            assert!(want64.is_some() && bits::<f64>(name, &[$($v),+]) == want64, "{name} f64");
+            let want32 = $m::$f::<f32>($(<f32 as Float>::from_f64($v)),+).ok();
+            let want32 = want32.map(|x| x.to_f64().to_bits());
+            assert!(want32.is_some() && bits::<f32>(name, &[$($v),+]) == want32, "{name} f32");
         }};
     }
 
@@ -483,7 +481,7 @@ mod tests {
             call::<f64>(number("mach"), &long, &mut out),
             Err(Fault::BadCall(_))
         ));
-        assert!(out.is_empty());
+        assert_eq!(out, Vec::<f64>::new());
     }
 
     #[test]
