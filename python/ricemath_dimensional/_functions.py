@@ -5,7 +5,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from inspect import Parameter, Signature
 
-from ._errors import check
+from ._errors import ERRORS, check
 from ._native import LIB, SCALARS, TYPES
 
 
@@ -86,3 +86,7 @@ FUNCTIONS.update(catalog="", find="symbol")
 globals().update({name: factory(name, params) for name, params in FUNCTIONS.items()})
 
 _ENTRY = factory("entry", "index")
+
+exports = (
+    list(FUNCTIONS) + list(ERRORS) + ["Factor", "LibraryNotFoundError", "Number", "__version__"]
+)
