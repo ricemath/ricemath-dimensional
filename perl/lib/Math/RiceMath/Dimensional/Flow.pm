@@ -77,24 +77,14 @@ finite and nonnegative; F means finite with either sign. Checks all arguments
 in signature order before computing. Throws C<Error::InvalidInput> for the first
 invalid argument and C<Error::NoValue> if the result is not finite.
 
-=head2 reynolds( $rho, $v, $l, $mu )
+=head2 reynolds( $rho, $v, $l, $mu ): C<(rho v l) / (mu)>. Input rules in order: C<PNPP>.
 
-C<(rho v l) / (mu)>. Input rules in order: C<PNPP>.
+=head2 reynolds_kinematic( $v, $l, $nu ): C<(v l) / (nu)>. Input rules in order: C<NPP>.
 
-=head2 reynolds_kinematic( $v, $l, $nu )
+=head2 mach( $v, $c ): C<(v) / (c)>. Input rules in order: C<NP>.
 
-C<(v l) / (nu)>. Input rules in order: C<NPP>.
+=head2 froude( $v, $g, $l ): C<sqrt((v v) / (g l))>. Input rules in order: C<NPP>.
 
-=head2 mach( $v, $c )
-
-C<(v) / (c)>. Input rules in order: C<NP>.
-
-=head2 froude( $v, $g, $l )
-
-C<sqrt((v v) / (g l))>. Input rules in order: C<NPP>.
-
-=head2 euler( $dp, $rho, $v )
-
-C<(dp) / (rho v v)>. Input rules in order: C<FPP>.
+=head2 euler( $dp, $rho, $v ): C<(dp) / (rho v v)>. Input rules in order: C<FPP>.
 
 =cut
