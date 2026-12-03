@@ -62,10 +62,21 @@ sub _zip_with {
     return ref($self)->new(@out);
 }
 
-sub product  { my ( $s, $o ) = @_; return $s->_zip_with( $o, sub { $_[0] + $_[1] } ) }
-sub quotient { my ( $s, $o ) = @_; return $s->_zip_with( $o, sub { $_[0] - $_[1] } ) }
-sub power    { my ( $s, $k ) = @_; return $s->_zip_with( $s, sub { $_[0] * $k } ) }
-sub equals   { my ( $s, $o ) = @_; return "@{ $s->{exponents} }" eq "@{ $o->{exponents} }" }
+sub product {
+    my ( $s, $o ) = @_;
+    return $s->_zip_with( $o, sub { $_[0] + $_[1] } );
+}
+
+sub quotient {
+    my ( $s, $o ) = @_;
+    return $s->_zip_with( $o, sub { $_[0] - $_[1] } );
+}
+
+sub power {
+    my ( $s, $k ) = @_;
+    return $s->_zip_with( $s, sub { $_[0] * $k } );
+}
+sub equals { my ( $s, $o ) = @_; return "@{ $s->{exponents} }" eq "@{ $o->{exponents} }" }
 
 1;
 
