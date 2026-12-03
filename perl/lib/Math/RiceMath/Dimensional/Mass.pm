@@ -11,18 +11,18 @@ our @EXPORT_OK = qw(schmidt sherwood lewis mass_peclet damkohler thiele_modulus 
 
 # Each number calls the shared scaled evaluator of Flow with the Rust factor order.
 sub _eval {
-    my ( $rules, $names, $factors, @value ) = @_;
-    return Math::RiceMath::Dimensional::Flow::evaluate( $rules, $names, \@value, $factors );
+    my ( $rules, $names, $factors, $value ) = @_;
+    return Math::RiceMath::Dimensional::Flow::evaluate( $rules, $names, $value, $factors );
 }
 
-sub schmidt        { return _eval( 'PP', 'nu d', [ [0], [1], 0 ], @_ ); }
-sub sherwood       { return _eval( 'NPP', 'hm l d', [ [ 0, 1 ], [2], 0 ], @_ ); }
-sub lewis          { return _eval( 'PP', 'alpha d', [ [0], [1], 0 ], @_ ); }
-sub mass_peclet    { return _eval( 'NPP', 'v l d', [ [ 0, 1 ], [2], 0 ], @_ ); }
-sub damkohler      { return _eval( 'NPP', 'k l v', [ [ 0, 1 ], [2], 0 ], @_ ); }
-sub thiele_modulus { return _eval( 'NNP', 'l k d', [ [ 0, 0, 1 ], [2], 1 ], @_ ); }
-sub mass_stanton   { return _eval( 'NP', 'hm v', [ [0], [1], 0 ], @_ ); }
-sub mass_biot      { return _eval( 'NPP', 'hm l d', [ [ 0, 1 ], [2], 0 ], @_ ); }
+sub schmidt        { my @v = @_; return _eval( 'PP', 'nu d', [ [0], [1], 0 ], \@v ); }
+sub sherwood       { my @v = @_; return _eval( 'NPP', 'hm l d', [ [ 0, 1 ], [2], 0 ], \@v ); }
+sub lewis          { my @v = @_; return _eval( 'PP', 'alpha d', [ [0], [1], 0 ], \@v ); }
+sub mass_peclet    { my @v = @_; return _eval( 'NPP', 'v l d', [ [ 0, 1 ], [2], 0 ], \@v ); }
+sub damkohler      { my @v = @_; return _eval( 'NPP', 'k l v', [ [ 0, 1 ], [2], 0 ], \@v ); }
+sub thiele_modulus { my @v = @_; return _eval( 'NNP', 'l k d', [ [ 0, 0, 1 ], [2], 1 ], \@v ); }
+sub mass_stanton   { my @v = @_; return _eval( 'NP', 'hm v', [ [0], [1], 0 ], \@v ); }
+sub mass_biot      { my @v = @_; return _eval( 'NPP', 'hm l d', [ [ 0, 1 ], [2], 0 ], \@v ); }
 
 1;
 
