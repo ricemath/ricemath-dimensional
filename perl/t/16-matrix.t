@@ -7,7 +7,7 @@ use Test2::V0;
 use Encode  qw(decode);
 use FindBin qw($Bin);
 use lib "$Bin/../lib", "$Bin/lib";
-use Fixture qw(read_fixture);
+use Carp qw(croak);
 use Math::RiceMath::Dimensional;
 use Math::RiceMath::Dimensional::Matrix    qw(rank product_dimension);
 use Math::RiceMath::Dimensional::Notation  qw(format_dimension parse_dimension);
@@ -17,6 +17,21 @@ my $E = 'Math::RiceMath::Dimensional::Error';
 my %wanted
     = map { $_ => 1 } qw(rank product_dimension format_dimension parse_dimension nullspace_basis);
 
+sub read_fixture {
+    my ($path) = @_;
+    open my $fh, '<', $path or croak "Cannot open $path: $!";
+    my @lines = grep { !m{\A\#}x } <$fh>;
+    close $fh or croak "Cannot close $path: $!";
+    chomp @lines;
+    my @columns = split /\t/x, shift @lines;
+    my @rows;
+    for my $line (@lines) {
+        my %row;
+        @row{@columns} = map { $_ eq q{-} ? undef : $_ } split /\t/x, $line, -1;
+        push @rows, \%row;
+    }
+    return \@rows;
+}
 sub invoke {
     my ($row) = @_;
     my $name = $row->{function};
