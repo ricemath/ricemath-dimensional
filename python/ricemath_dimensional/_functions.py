@@ -70,11 +70,11 @@ def factory(name: str, parameters: str) -> Callable:
         check(native(*values, ct.byref(result), ct.byref(detail)), detail)
         return number(result) if isinstance(result, ct.Structure) else result.value
 
-    call.__dict__.update(__signature__=signature)
     for attribute, value in {
         "__name__": name,
         "__doc__": f"Call {name} through C.",
         "__annotations__": params | {"return": result_type},
+        "__signature__": signature,
     }.items():
         setattr(call, attribute, value)
     return call
@@ -83,6 +83,7 @@ def factory(name: str, parameters: str) -> Callable:
 _selected = list(SCALARS)[:10] + list(SCALARS)[20:]
 FUNCTIONS = {name + suffix: SCALARS[name] for name in _selected for suffix in ("", "_f32")}
 FUNCTIONS.update(catalog="", find="symbol")
+globals().update(ERRORS)
 globals().update({name: factory(name, params) for name, params in FUNCTIONS.items()})
 
 _ENTRY = factory("entry", "index")
