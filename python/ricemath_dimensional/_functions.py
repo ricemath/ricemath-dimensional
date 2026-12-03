@@ -7,7 +7,7 @@ from inspect import Parameter, Signature
 from typing import TYPE_CHECKING
 
 from ._errors import ERRORS, check
-from ._native import LIB, SCALARS, TYPES
+from ._native import LIB, SCALARS, TYPES, LibraryNotFoundError
 
 
 @dataclass(frozen=True)
@@ -38,10 +38,7 @@ def number(value: ct.Structure) -> Number:
         for f in value.factors[: value.factor_count]
     )
     return Number(
-        symbol=value.symbol.decode(),
-        name=value.name.decode(),
-        function=value.function.decode(),
-        definition=value.definition.decode(),
+        **{n: getattr(value, n).decode() for n in ("symbol", "name", "function", "definition")},
         denominator=value.denominator,
         factors=factors,
     )
@@ -74,9 +71,8 @@ def factory(name: str, parameters: str) -> Callable:
         check(native(*values, ct.byref(result), ct.byref(detail)), detail)
         return number(result) if isinstance(result, ct.Structure) else result.value
 
-    call.__name__ = name
-    call.__doc__ = f"Call {name} through C; lambda_ denotes the Rust lambda parameter."
-    call.__signature__ = signature
+    call.__dict__.update(__signature__=signature)
+    call.__name__, call.__doc__ = name, f"Call {name} through C; lambda_ denotes Rust lambda."
     call.__annotations__ = params | {"return": result_type}
     return call
 
@@ -87,6 +83,8 @@ FUNCTIONS.update(catalog="", find="symbol")
 globals().update({name: factory(name, params) for name, params in FUNCTIONS.items()})
 
 _ENTRY = factory("entry", "index")
+
+__version__ = LIB.rm_dimensional_version().decode()
 
 if TYPE_CHECKING:
     __all__: list[str]

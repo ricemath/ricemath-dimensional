@@ -27,7 +27,7 @@ def test_public_contract(tmp_path: Path) -> None:
 
     entries = dim.catalog()
     assert len(entries) == _native.LIB.rm_dimensional_catalog_len()
-    assert all(dim.find(entry.symbol) == entry for entry in entries)
+    assert all(dim.find(entry.symbol) == entry and entry.definition for entry in entries)
     with pytest.raises(dim.InvalidInputError) as caught:
         dim.find("not-a-symbol")
     assert (caught.value.status, caught.value.name, caught.value.position) == (257, "symbol", 0)

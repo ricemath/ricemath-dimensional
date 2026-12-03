@@ -101,7 +101,8 @@ def load() -> ct.CDLL:
         raise LibraryNotFoundError(message) from error
     for name, (result, arguments) in PROTOTYPES.items():
         function = getattr(library, "rm_dimensional_" + name)
-        function.restype, function.argtypes = result, arguments
+        for attribute, value in (("restype", result), ("argtypes", arguments)):
+            setattr(function, attribute, value)
     return library
 
 
