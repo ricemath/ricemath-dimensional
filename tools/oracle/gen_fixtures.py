@@ -16,7 +16,6 @@ import pathlib
 import random
 import sys
 import warnings
-from collections.abc import Iterator
 from contextlib import contextmanager
 
 import fluids
@@ -33,6 +32,7 @@ import formulas as fo
 import mirror as mi
 
 if TYPE_CHECKING:
+    from collections.abc import Iterator
     from fractions import Fraction
     from types import ModuleType
 
@@ -244,7 +244,8 @@ class FloatFile:
             self.rows.append(f"{function}\t{text}\t-\t{val!r}\t{scale!r}\t{k}\t{xs}\t{mono}\t{group}")
 
 
-def hard_rows(f: FloatFile, function: str, base: list[float], rng: random.Random | ModuleType) -> None:
+def hard_rows(f: FloatFile, function: str, base: list[float],
+              rng: random.Random | ModuleType) -> None:
     """Rows whose plain form overflows or underflows in the type, while the value is moderate."""
     args, num, den, root = fo.spec_of(function)
     names = [a[0] for a in args]
@@ -294,13 +295,7 @@ def float_function_rows(f: FloatFile, rng: random.Random | ModuleType) -> None:
             b = list(bases[0])
             b[i] = b[i] * 4.0**s
             f.row(function, b, "up", f"{function}-up")
-        # A zero factor gives exact 0 where the rule allows 0.
-        for j, (_, rule) in enumerate(args):
-            if rule in {"N", "S"} and names[j] in num:
-                b = list(bases[0])
-                b[j] = 0.0
-                f.row(function, b)
-                break
+        float_zero_row(f, function, bases[0], args, names, num)
         hard_rows(f, function, bases[0], rng)
         # An overflow of the value (NoValue) and a value below the smallest normal value.
         big = 2.0 ** (100 if f.tname == "f32" else 1000)
@@ -319,6 +314,18 @@ def float_function_rows(f: FloatFile, rng: random.Random | ModuleType) -> None:
         if f.exact(small[i]) != 0.0:
             f.row(function, small)
         float_error_rows(f, function, bases[0], args)
+
+
+def float_zero_row(f: FloatFile, function: str, base: list[float],
+                   args: list[tuple[str, str]], names: list[str], num: list[str]) -> None:
+    """Queue the first allowed zero numerator factor, if any."""
+    # A zero factor gives exact 0 where the rule allows 0.
+    for j, (_, rule) in enumerate(args):
+        if rule in {"N", "S"} and names[j] in num:
+            b = list(base)
+            b[j] = 0.0
+            f.row(function, b)
+            break
 
 
 def float_error_rows(f: FloatFile, function: str, base: list[float],
@@ -468,6 +475,20 @@ def matrix_rows(e: ExactFile, m: list[list[int]], rng: random.Random | ModuleTyp
           x=x_rank(m))
     if r > 0:
         e.add("default_repeating", var_text(m, [r - 1]), None, "InvalidInput:out")
+    sets = repeating_sets(m, pivots, rng)
+    for rep in sets:
+        groups = fo.pi_o(m, rep)
+        if groups != fo.pi_s(m, rep):
+            msg = f"route S pi groups differ: {m} {rep}"
+            raise SystemExit(msg)
+        text = ",".join([str(k)] + [rat(x) for g in groups for x in g])
+        e.add("pi_groups", var_text(m, [len(rep), *rep, k]), text, x=x_nullity(m))
+    pi_error_rows(e, m, pivots, k)
+
+
+def repeating_sets(m: list[list[int]], pivots: list[int],
+                   rng: random.Random | ModuleType) -> list[list[int]]:
+    """Choose distinct independent repeating sets in deterministic shuffle order."""
     sets = [pivots]
     order = list(range(len(m)))
     for _ in range(3):
@@ -478,14 +499,7 @@ def matrix_rows(e: ExactFile, m: list[list[int]], rng: random.Random | ModuleTyp
                 cand.append(j)
         if cand not in sets:
             sets.append(cand)
-    for rep in sets:
-        groups = fo.pi_o(m, rep)
-        if groups != fo.pi_s(m, rep):
-            msg = f"route S pi groups differ: {m} {rep}"
-            raise SystemExit(msg)
-        text = ",".join([str(k)] + [rat(x) for g in groups for x in g])
-        e.add("pi_groups", var_text(m, [len(rep), *rep, k]), text, x=x_nullity(m))
-    pi_error_rows(e, m, pivots, k)
+    return sets
 
 
 def pi_error_rows(e: ExactFile, m: list[list[int]], pivots: list[int], k: int) -> None:
