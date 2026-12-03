@@ -36,7 +36,7 @@ sub _reduce {
     return bless { num => 0 + $n->bstr(), den => 0 + $d->bstr() }, $class;
 }
 
-sub _big { return map { Math::BigInt->new("$_") } @_ }
+sub _big { my @parts = @_; return map { Math::BigInt->new("$_") } @parts }
 
 sub new { my ( $class, $num, $den ) = @_; return $class->_reduce( _big( $num, $den ) ) }
 
@@ -49,7 +49,7 @@ sub is_zero    { my ($self)  = @_; return $self->{num} == 0 }
 sub is_integer { my ($self)  = @_; return $self->{den} == 1 }
 
 # The four operands a/b and c/d, as big integers.
-sub _parts { return _big( @{ $_[0] }{qw(num den)}, @{ $_[1] }{qw(num den)} ) }
+sub _parts { my ( $s, $o ) = @_; return _big( @{$s}{qw(num den)}, @{$o}{qw(num den)} ) }
 
 sub _combine {
     my ( $self, $other, $f ) = @_;
@@ -87,12 +87,6 @@ __END__
 
 =head1 NAME
 
-Math::RiceMath::Dimensional::Rational - Exact rationals with 64-bit parts
-
-=head1 DESCRIPTION
-
-A rational is always reduced, with a denominator above 0. Each operation uses
-C<Math::BigInt> and throws C<NoValue> when the result leaves the signed 64-bit
-range. A division by 0 throws C<InvalidInput> with the name C<divisor>.
+Math::RiceMath::Dimensional::Rational - Reduced exact rationals; C<NoValue> outside 64 bits, C<InvalidInput> for a zero divisor
 
 =cut

@@ -63,11 +63,6 @@ __END__
 
 =head1 NAME
 
-Fixture - Reader of the fixture files and the tolerance checks of the tests
-
-=head1 DESCRIPTION
-
-C<read_fixture> gives each row as a hash ref; C<-> is C<undef>. C<bound>,
-C<within> and C<float_failure> are the tolerance checks of C<tests/common/mod.rs>.
+Fixture - Fixture reader and the tolerance checks of C<tests/common/mod.rs>
 
 =cut
