@@ -23,6 +23,7 @@ def test_public_contract(tmp_path: Path) -> None:
     for name, declaration in declarations.items():
         parameters = inspect.signature(getattr(dim, name)).parameters
         assert list(parameters) == [arg.arg for arg in declaration.args.args]
+        assert getattr(dim, name).__doc__ and getattr(dim, name).__annotations__
     assert f'version = "{dim.__version__}"' in (ROOT / "Cargo.toml").read_text()
 
     entries = dim.catalog()
