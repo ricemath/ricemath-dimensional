@@ -68,7 +68,7 @@ wrapper of part 3 gives a `BigInt` for it.
 ### Function numbers
 
 The numbers 0 to 42 follow the export lines of `capi/src/lib.rs`; 43 to 52 are the forces functions
-that the C library does not export. The arguments are in the order of the Rust function. This part
+and 53 to 64 other functions that the C library does not export. The arguments are in the order of the Rust function. This part
 makes the calls marked here; the others give status 100 until part 2.
 
 | Number | Name | Arguments | Result | Part |
@@ -118,3 +118,19 @@ makes the calls marked here; the others give status 100 until part 2.
 | 50 | `cauchy` | rho, v, k_bulk | 1 value | 1 |
 | 51 | `stokes_number` | tau, v, l | 1 value | 1 |
 | 52 | `hartmann` | b, l, sigma_e, mu | 1 value | 1 |
+| 53 | `jakob` | cp, dt, h_fg | 1 value | 2 |
+| 54 | `stefan` | cp, dt, l_f | 1 value | 2 |
+| 55 | `graetz` | v, d, x, alpha | 1 value | 2 |
+| 56 | `boiling` | q, mass_flux, h_fg | 1 value | 2 |
+| 57 | `damkohler` | k, l, v | 1 value | 2 |
+| 58 | `thiele_modulus` | l, k, d | 1 value | 2 |
+| 59 | `mass_stanton` | hm, v | 1 value | 2 |
+| 60 | `mass_biot` | hm, l, d | 1 value | 2 |
+| 61 | `repeating_by_preference` | n, 7 n exponents, n order indices | the indices | 2 |
+| 62 | `is_repeating_set` | n, 7 n exponents, the repeating indices | 1 or 0 | 2 |
+| 63 | `pi_value` | k, k pairs (numerator, denominator), k values | 1 value | 2 |
+| 64 | `prototype_value` | k, k pairs, k model values, k prototype values, the unknown index | 1 value | 2 |
+
+The numbers 53 to 64 are the functions of the heat, mass, pi and matrix modules that the C library
+does not export. An integer argument is an f64 with an integer value (at most 2^53). A result integer
+fits 32 bits, else the status is 100.
