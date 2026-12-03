@@ -1,0 +1,19 @@
+[package]
+name = "ricemath-dimensional-wasm"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+description = "WebAssembly module of ricemath-dimensional: a plain C ABI with one numbered call for f64 and one for f32. Not published."
+license = "MIT OR Apache-2.0"
+publish = false
+
+[lib]
+name = "ricemath_dimensional_wasm"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+ricemath-dimensional = { path = ".." }
+ricemath-dimensional-capi = { path = "../capi" }
+
+[lints]
+workspace = true
