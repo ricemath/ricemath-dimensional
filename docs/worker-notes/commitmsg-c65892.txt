@@ -1,3 +1,0 @@
-DIMEN-PERL-2: fix Dimension base count parsing; gate green (0 function rows replayed)
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
