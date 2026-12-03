@@ -8,7 +8,7 @@ use Math::RiceMath::Dimensional::Error;
 
 our $VERSION = '0.1.0';
 
-sub BASE_COUNT   { return 7 }
+sub BASE_COUNT() { return 7 }
 sub BASE_SYMBOLS { return qw(M L T I Θ N J) }
 sub I32_MIN      { return -2_147_483_648 }
 sub I32_MAX      { return 2_147_483_647 }
@@ -33,7 +33,7 @@ END
 
 sub new {
     my ( $class, @exponents ) = @_;
-    return bless { exponents => [ @exponents[ 0 .. BASE_COUNT -1 ] ] }, $class;
+    return bless { exponents => [ @exponents[ 0 .. BASE_COUNT - 1 ] ] }, $class;
 }
 
 sub named {
@@ -51,7 +51,7 @@ sub is_dimensionless {
 sub _zip_with {
     my ( $self, $other, $op ) = @_;
     my @out;
-    for my $at ( 0 .. BASE_COUNT -1 ) {
+    for my $at ( 0 .. BASE_COUNT - 1 ) {
         my $v = $op->( $self->{exponents}[$at], $other->{exponents}[$at] );
         if ( $v < I32_MIN || $v > I32_MAX ) {
             Math::RiceMath::Dimensional::Error::NoValue->throw(
