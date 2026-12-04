@@ -44,3 +44,7 @@
 %! assert(isempty(value));
 %! assert(err.kind_name, 'invalid_input');
 %! assert(err.field, 'values');
+
+%!test
+%! [value, err] = ricemath.dimensional.version();
+%! assert(ischar(value) && isempty(err));

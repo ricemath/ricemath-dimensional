@@ -286,10 +286,10 @@ def generate() -> tuple[dict[Path, str], list[str], list[str]]:
              "return NULL; }"]
     files[DEST / "ricemath_dimensional_mex_table.h"] = "\n".join(code) + "\n"
     files[DEST / "+ricemath/+dimensional/version.m"] = (
-        "function out = version()\n% VERSION Return the C library version.\n"
+        "function [out, err] = version()\n% VERSION Return the C library version.\n"
         "% Usage: out = ricemath.dimensional.version(); no inputs or errors.\n"
         "% Output: version string.\n" + COPYRIGHT +
-        "    out = ricemath_dimensional_mex('version');\nend\n")
+        "    [out, err] = ricemath_dimensional_mex('version');\nend\n")
     return files, [*names, "version"], skipped
 
 
