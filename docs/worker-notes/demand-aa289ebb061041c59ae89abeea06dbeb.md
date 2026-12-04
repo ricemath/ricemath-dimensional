@@ -20,3 +20,4 @@ Go race tests and one-pass benchmarks passed; gate is cross-building the Go targ
 Cross-compilation continues without reported errors; keeping source fixed while waiting for the complete gate result.
 Go cross-builds, Perl lint/tests and Python binding checks passed. Full gate has reached the MATLAB generated-file, lint, build and test steps.
 Gate exposed relative search paths during Octave untar, unlike the focused absolute-path run. Normalized test-session paths before archive operations and retained restoration of the original path.
+Exact gate MATLAB invocation now exits 0: 2240 replay rows across 65 fixture-covered functions, zero differences, plus all documentation/package tests. Final complete gate rerun uses the already-warmed writable cache.
