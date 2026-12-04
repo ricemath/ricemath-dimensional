@@ -79,46 +79,58 @@ static XLOPER12 *invoke(HMODULE dll, size_t row, const double *a, size_t n) {
     if (strcmp(rows[row].type, TYPE_SIX) == 0 && n == 6) { LOAD(Six, f, proc); return f(a[0], a[1], a[2], a[3], a[4], a[5]); }
     return invoke_list(dll, proc, proc+4, a, n);
 }
+static int bits_equal(double a, double b) {
+    uint64_t av = 0; uint64_t bv = 0; memcpy(&av, &a, sizeof(av)); memcpy(&bv, &b, sizeof(bv)); return av == bv;
+}
+static int compare_text(const XLOPER12 *actual, const double *expected, size_t n) {
+    char bytes[4096]; int count = WideCharToMultiByte(CP_UTF8, WC_ERR_INVALID_CHARS, (const wchar_t *)(actual->val.str+1), actual->val.str[0], bytes, (int)sizeof(bytes), NULL, NULL);
+    if (count < 0 || (size_t)count != n) { return 0; }
+    for (size_t i = 0; i < n; ++i) { if ((double)(unsigned char)bytes[i] != expected[i]) { return 0; } } return 1;
+}
 static int compare(const XLOPER12 *actual, const double *expected, size_t n, int32_t status) {
     if (actual == NULL) { return 0; }
     if (status != 0) {
         int kind = status & 255; int error_code = kind == 1 || kind == 2 ? xlerrNum : xlerrValue;
         return actual->xltype == xltypeErr && actual->val.err == error_code;
     }
-    if (actual->xltype == xltypeNum) { return n == 1 && memcmp(&actual->val.num, expected, sizeof(double)) == 0; }
-    if (actual->xltype == xltypeStr) {
-        char bytes[4096]; int count = WideCharToMultiByte(CP_UTF8, WC_ERR_INVALID_CHARS, (const wchar_t *)(actual->val.str+1), actual->val.str[0], bytes, (int)sizeof(bytes), NULL, NULL);
-        if (count < 0 || (size_t)count != n) { return 0; }
-        for (size_t i = 0; i < n; ++i) { if ((double)(unsigned char)bytes[i] != expected[i]) { return 0; } } return 1;
-    }
+    if (actual->xltype == xltypeNum) { return n == 1 && bits_equal(actual->val.num, expected[0]) != 0; }
+    if (actual->xltype == xltypeStr) { return compare_text(actual, expected, n); }
     if (actual->xltype != xltypeMulti || actual->val.array.rows != 1 || actual->val.array.columns < 0 || (size_t)actual->val.array.columns != n) { return 0; }
     for (size_t i = 0; i < n; ++i) {
         const XLOPER12 *cell = &actual->val.array.lparray[i];
-        if (cell->xltype != xltypeNum || memcmp(&cell->val.num, &expected[i], sizeof(double)) != 0) { return 0; }
+        if (cell->xltype != xltypeNum || bits_equal(cell->val.num, expected[i]) == 0) { return 0; }
     }
     return 1;
 }
+typedef struct { size_t total; size_t checked; size_t skipped; size_t differences; size_t hits[sizeof(rows)/sizeof(rows[0])]; } Replay;
+static size_t registered_row(const char *name) {
+    size_t row = 0; for (; row < sizeof(rows)/sizeof(rows[0]); ++row) { if (strcmp(rows[row].proc+4, name) == 0) { break; } } return row;
+}
+static void replay_line(HMODULE dll, char *line, Replay *r) {
+    char *fields[8]; char *context = NULL; size_t count = 0;
+    for (char *part = strtok_s(line, "\t\r\n", &context); part != NULL && count < 8; part = strtok_s(NULL, "\t\r\n", &context)) { fields[count++] = part; }
+    if (count != 8) { ++r->differences; return; }
+    if (strcmp(fields[1], "f64") != 0) { return; }
+    size_t row = registered_row(fields[2]);
+    if (row == sizeof(rows)/sizeof(rows[0])) { ++r->skipped; return; }
+    double a[1024] = {0}; double expected[1024] = {0}; size_t an = unhex(fields[4], a); size_t en = unhex(fields[5], expected);
+    int32_t status = (int32_t)strtol(fields[6], NULL, 10); int ok = 0;
+    if (an <= 1024 && en <= 1024) { ok = compare(invoke(dll, row, a, an), expected, en, status); }
+    ++r->checked; if (status == 0 && ok != 0) { ++r->hits[row]; }
+    if (ok == 0) {
+        if (r->differences < 10) { (void)fprintf(stderr, "Replay differs: %s %s status %ld\n", fields[2], fields[3], (long)status); } ++r->differences;
+    }
+}
 static int replay(HMODULE dll, const char *path) {
     FILE *file = fopen(path, "r"); if (file == NULL) { (void)fprintf(stderr, "Missing results file: %s\n", path); return 1; }
-    char line[65536]; size_t total = 0, checked = 0, skipped = 0, differences = 0, end_count = 0, hits[sizeof(rows)/sizeof(rows[0])] = {0}; int ended = 0;
+    char line[65536]; Replay r = {0}; size_t end_count = 0; int ended = 0;
     while (fgets(line, (int)sizeof(line), file) != NULL) {
-        if (sscanf(line, "END %zu", &end_count) == 1) { ended = 1; continue; }
-        if (strncmp(line, "R\t", 2) != 0) { continue; } ++total;
-        char *fields[8]; char *context = NULL; size_t count = 0;
-        for (char *part = strtok_s(line, "\t\r\n", &context); part != NULL && count < 8; part = strtok_s(NULL, "\t\r\n", &context)) { fields[count++] = part; }
-        if (count != 8) { ++differences; continue; }
-        if (strcmp(fields[1], "f64") != 0) { continue; }
-        size_t row = 0; for (; row < sizeof(rows)/sizeof(rows[0]); ++row) { if (strcmp(rows[row].proc+4, fields[2]) == 0) { break; } }
-        if (row == sizeof(rows)/sizeof(rows[0])) { ++skipped; continue; }
-        double a[1024] = {0}, expected[1024] = {0}; size_t an = unhex(fields[4], a), en = unhex(fields[5], expected);
-        int32_t status = (int32_t)strtol(fields[6], NULL, 10); int ok = 0;
-        if (an <= 1024 && en <= 1024) { ok = compare(invoke(dll, row, a, an), expected, en, status); }
-        ++checked; if (status == 0 && ok != 0) { ++hits[row]; }
-        if (ok == 0) { if (differences < 10) { (void)fprintf(stderr, "Replay differs: %s %s status %ld\n", fields[2], fields[3], (long)status); } ++differences; }
+        if (strncmp(line, "END ", 4) == 0) { end_count = (size_t)strtoull(line+4, NULL, 10); ended = 1; continue; }
+        if (strncmp(line, "R\t", 2) == 0) { ++r.total; replay_line(dll, line, &r); }
     }
-    if (ferror(file) != 0 || ended == 0 || total != end_count || checked == 0) { ++differences; }
+    if (ferror(file) != 0 || ended == 0 || r.total != end_count || r.checked == 0) { ++r.differences; }
     (void)fclose(file);
-    for (size_t i = 0; i < sizeof(rows)/sizeof(rows[0]); ++i) { if (hits[i] == 0) { (void)fprintf(stderr, "No valid replay for %s\n", rows[i].proc); ++differences; } }
-    (void)printf("XLL replay: %zu lines, %zu f64 checked, %zu unregistered, %zu differences\n", total, checked, skipped, differences);
-    return differences == 0 ? 0 : 1;
+    for (size_t i = 0; i < sizeof(rows)/sizeof(rows[0]); ++i) { if (r.hits[i] == 0) { (void)fprintf(stderr, "No valid replay for %s\n", rows[i].proc); ++r.differences; } }
+    (void)printf("XLL replay: %zu lines, %zu f64 checked, %zu unregistered, %zu differences\n", r.total, r.checked, r.skipped, r.differences);
+    return r.differences == 0 ? 0 : 1;
 }
