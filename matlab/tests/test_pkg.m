@@ -7,6 +7,9 @@ function test_pkg()
     [old_prefix, old_arch] = pkg('prefix');
     old_list = pkg('local_list');
     cleanup = onCleanup(@() restore_package(root, old_path, old_prefix, old_arch, old_list));
+    entries = strsplit(old_path, pathsep());
+    absolute = cellfun(@make_absolute_filename, entries, 'UniformOutput', false);
+    path(strjoin(absolute, pathsep()));
     addpath(fullfile(pwd(), 'matlab/pkg'));
     mex_file = which('ricemath_dimensional_mex');
     archive = build_pkg(fullfile(root, 'build'), mex_file);

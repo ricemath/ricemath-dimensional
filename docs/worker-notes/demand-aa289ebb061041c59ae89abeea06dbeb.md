@@ -19,3 +19,4 @@ Writable-cache rerun cleared Go static analysis with zero issues and is running 
 Go race tests and one-pass benchmarks passed; gate is cross-building the Go targets before reaching Perl and MATLAB.
 Cross-compilation continues without reported errors; keeping source fixed while waiting for the complete gate result.
 Go cross-builds, Perl lint/tests and Python binding checks passed. Full gate has reached the MATLAB generated-file, lint, build and test steps.
+Gate exposed relative search paths during Octave untar, unlike the focused absolute-path run. Normalized test-session paths before archive operations and retained restoration of the original path.
