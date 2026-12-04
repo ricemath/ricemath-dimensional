@@ -50,7 +50,8 @@ end
 %! [status, names] = system('python3 -I tools/matlab/gen_mex.py --list');
 %! assert(status, 0);
 %! for name = strsplit(strtrim(names))
-%!     assert(exist(fullfile('matlab/generated/+ricemath/+dimensional', [name{1} '.m']), 'file'), 2);
+%!     path = fullfile('matlab/generated/+ricemath/+dimensional', [name{1} '.m']);
+%!     assert(exist(path, 'file'), 2);
 %! end
 %! value = ricemath.dimensional.rational_new(int64(6), int64(4));
 %! assert(value.num, int64(3));

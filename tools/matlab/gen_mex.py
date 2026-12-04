@@ -30,9 +30,11 @@ def converters(types: dict[str, list[tuple[str, str, str]]]) -> list[str]:
         for kind, field, count in fields:
             if kind == "char":
                 expr = f"mxCreateString(value->{field})"
+            elif kind in types and not count:
+                expr = f"pack_{kind}(&value->{field})"
             elif kind in types:
                 code += [f"mxArray *{field} = mxCreateCellMatrix(1, {count or 1});",
-                         f"for (size_t i = 0; i < {count or 1}; ++i) {{",
+                         f"for (mwIndex i = 0; i < {count or 1}; ++i) {{",
                          f"mxSetCell({field}, i, pack_{kind}(&value->{field}" +
                          ("[i]" if count else "") + ")); }"]
                 expr = field
@@ -44,7 +46,7 @@ def converters(types: dict[str, list[tuple[str, str, str]]]) -> list[str]:
             code += [f'mxSetField(out, 0, "{field}", {expr});']
         code += ["return out; }"]
         if name.endswith(("dimension", "rational")):
-            code += [f"static {name} unpack_{name}(const mxArray *value) {{", 
+            code += [f"static {name} unpack_{name}(const mxArray *value) {{",
                      f"{name} out;", "require_struct(value);"]
             for kind, field, count in fields:
                 code += [f'const mxArray *{field} = mxGetField(value, 0, "{field}");',
@@ -73,7 +75,7 @@ def binding(name: str, params: str) -> tuple[list[str], list[str]]:
             code += [f"{kind} {field} = unpack_{kind}(args[{index}]);"]
             calls.append(f"&{field}")
         else:
-            code += [(f"require_value(args[{index}], mx{CLASSES[kind]}_CLASS, " +
+            code += [(f"require_value(args[{index}], mx{CLASSES[kind]}_CLASS, "
                       f"{0 if floating else 1});"),
                      f"count = array_count(count, args[{index}]);"]
             calls.append(field)
