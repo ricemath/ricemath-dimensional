@@ -11,3 +11,5 @@ Gate stopped at Go staticcheck because its default cache path is read-only in th
 With the temporary cache, Go build, vet, formatting, staticcheck, and golangci-lint pass; golangci-lint reports 0 issues. The requested sites are already clear.
 Go race tests and one-shot benchmarks passed. Gate is now running cross builds and remaining language bindings; only this worker note has changed.
 Go cross builds passed. Perl syntax and documentation checks are running; no source changes have been necessary.
+Final verification: XDG_CACHE_HOME=/tmp/dimen-refactory3-cache nice -n 10 tools/gate.sh exited 0 and ended with GATE GREEN, including Go static analysis (0 issues), race tests, and Rust/C/JavaScript fixture checks.
+Completed as stale/obsolete: no requested Go baseline entries or remaining listed lint findings exist. No source, fixture, public API, arithmetic, or lint baseline was changed; only this required worker note was added.
