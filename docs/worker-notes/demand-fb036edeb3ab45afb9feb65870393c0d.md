@@ -6,3 +6,4 @@ The previously missing Windows Rust target is installed in this session. All 51 
 The full gate passed prerequisite checks, workflow pins, fixture/spec checks, Rust formatting and clippy, and C lint. Continuing the existing implementation unchanged while the remaining gate steps run.
 - 2026-12-04T18:28:30Z launcher: no commit for 60 s; 121 s elapsed. Files changed so far: docs/worker-notes/demand-fb036edeb3ab45afb9feb65870393c0d.md.
 Rust workspace tests, no_std host tests, doctests, documentation, and the microcontroller build passed. The gate is now validating the C library and bindings.
+The gate reached Go staticcheck, then failed because its default cache is read-only in this sandbox. I will rerun with XDG_CACHE_HOME in target/gate-cache; prerequisite checks stay unchanged.
