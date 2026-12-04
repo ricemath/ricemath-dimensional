@@ -18,7 +18,7 @@ func DefaultRepeating(vars []Dimension, out []int) (int, error) {
 
 // RepeatingByPreference writes r independent indices in order, r=rank(vars).
 // Indices are unitless. ErrInvalidInput checks vars, then order permutation, then out capacity.
-func RepeatingByPreference(vars []Dimension, order []int, out []int) (int, error) {
+func RepeatingByPreference(vars []Dimension, order, out []int) (int, error) {
 	if err := checkVariables(vars); err != nil {
 		return 0, err
 	}
@@ -141,7 +141,7 @@ func PiValue[T Float](group []Rational, values []T) (T, error) {
 	if err != nil {
 		return 0, err
 	}
-	if err = checkPiValues(values, len(group), "values"); err != nil {
+	if err := checkPiValues(values, len(group), "values"); err != nil {
 		return 0, err
 	}
 	return evaluatePi(powers, values, nil, -1, 0)
@@ -152,15 +152,15 @@ func PiValue[T Float](group []Rational, values []T) (T, error) {
 // ErrInvalidInput checks group as PiValue, model then prototype (equal length, positive
 // finite), then unknown (an index with exponent +/-1). The placeholder is checked but unused.
 // Result overflow gives ErrNoValue.
-func PrototypeValue[T Float](group []Rational, model []T, prototype []T, unknown int) (T, error) {
+func PrototypeValue[T Float](group []Rational, model, prototype []T, unknown int) (T, error) {
 	powers, err := piHalfPowers(group)
 	if err != nil {
 		return 0, err
 	}
-	if err = checkPiValues(model, len(group), "model"); err != nil {
+	if err := checkPiValues(model, len(group), "model"); err != nil {
 		return 0, err
 	}
-	if err = checkPiValues(prototype, len(group), "prototype"); err != nil {
+	if err := checkPiValues(prototype, len(group), "prototype"); err != nil {
 		return 0, err
 	}
 	if unknown < 0 || unknown >= len(group) || (powers[unknown] != 2 && powers[unknown] != -2) {
