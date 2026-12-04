@@ -42,3 +42,8 @@ and similarity test modules; notation and repeating remain separate to load thei
 shared helper only once per executable. The supplied eleven-site run completed:
 8 missed (the eight equivalents above), 2 caught, and 1 timeout. Both bound
 mutations were caught with the production source left unchanged.
+
+The unfiltered command and broader follow-up sweeps were started; a completed
+267-mutant result is not claimed here. The completed result above covers precisely
+the ten supplied survivors and the supplied timeout. Broader sweep output remains
+under `target/` and is not part of this change.
