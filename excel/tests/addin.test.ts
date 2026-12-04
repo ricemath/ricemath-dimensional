@@ -97,6 +97,9 @@ await test("Given metadata, when registering, then the map contains every id exa
   assert.deepEqual(Object.keys(registrations).sort(), metadata.functions.map((f) => f.id).sort());
   assert.deepEqual(ids, []);
   assert.ok(ready);
+  Object.assign(globalThis, { fetch: (): Response => new Response(null, { status: 503 }) });
+  await assert.rejects(ready(), /Wasm fetch failed: 503/);
+  assert.deepEqual(ids, []);
   const wasm = process.env.RICEMATH_DIMENSIONAL_WASM;
   if (wasm) {
     Object.assign(globalThis, { fetch: (): Response => new Response(readFileSync(wasm)) });

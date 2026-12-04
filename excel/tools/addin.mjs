@@ -137,10 +137,11 @@ function checkManifest() {
   )
     throw new Error("Namespace must be DIMENSIONAL");
   const resources = new Set(elements.map((e) => e.attrs.id).filter(Boolean));
-  for (const { attrs } of elements) {
+  for (const { name, attrs } of elements) {
     if (attrs.resid && !resources.has(attrs.resid))
       throw new Error(`Missing resource ${attrs.resid}`);
-    for (const value of Object.values(attrs).filter((v) => /^https?:/.test(v))) {
+    if (attrs.DefaultValue && (name === "bt:Url" || name === "SourceLocation")) {
+      const value = attrs.DefaultValue;
       const url = new URL(value);
       if (url.origin !== "https://localhost:3000" || !assets.includes(url.pathname.slice(1)))
         throw new Error(`Missing build resource ${value}`);
