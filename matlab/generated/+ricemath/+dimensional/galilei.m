@@ -1,0 +1,9 @@
+function out = galilei(varargin)
+% GALILEI Call the C galilei function.
+% Usage: out = ricemath.dimensional.galilei(g, l, nu)
+% Inputs: coherent SI units for physical values; exact structs use C field names.
+% Output: dimensionless real array or a struct with C field names.
+% Errors: ricemath:dimensional:<kind>, with C field and reason.
+% Copyright (c) 2026 Kevin J. Rice
+    out = ricemath_dimensional_call('galilei', varargin{:});
+end

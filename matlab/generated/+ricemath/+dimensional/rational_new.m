@@ -1,0 +1,9 @@
+function out = rational_new(varargin)
+% RATIONAL_NEW Call the C rational_new function.
+% Usage: out = ricemath.dimensional.rational_new(num, den)
+% Inputs: coherent SI units for physical values; exact structs use C field names.
+% Output: dimensionless real array or a struct with C field names.
+% Errors: ricemath:dimensional:<kind>, with C field and reason.
+% Copyright (c) 2026 Kevin J. Rice
+    out = ricemath_dimensional_call('rational_new', varargin{:});
+end
