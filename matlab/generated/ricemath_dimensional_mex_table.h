@@ -87,7 +87,7 @@ mxArray *value = mxCreateNumericMatrix(1, 1, mxINT32_CLASS, mxREAL);
 const int32_t number = i == 2 ? e->rank : e->variables;
 memcpy(mxGetData(value), &number, sizeof(number));
 mxSetField(out, 0, fields[i], value); } return out; }
-static mxArray *call_reynolds(int nrhs, const mxArray *args[]) {
+static mxArray *call_reynolds(int nrhs, const mxArray *args[], mxArray **fault) {
 require_count(nrhs, 4);
 size_t count = 1;
 require_value(args[0], mxDOUBLE_CLASS, 0);
@@ -110,11 +110,11 @@ double mu;
 read_element(&mu, args[3], i, sizeof(mu));
 double result;
 rm_dimensional_error_detail detail;
-check_status(rm_dimensional_reynolds(rho, v, l, mu, &result, &detail), &detail);
+if (check_status(rm_dimensional_reynolds(rho, v, l, mu, &result, &detail), &detail, fault)) { if (out != NULL) { mxDestroyArray(out); } return mxCreateDoubleMatrix(0, 0, mxREAL); }
 memcpy((char *)mxGetData(out) + i * sizeof(result), &result, sizeof(result));
 }
 return out; }
-static mxArray *call_reynolds_f32(int nrhs, const mxArray *args[]) {
+static mxArray *call_reynolds_f32(int nrhs, const mxArray *args[], mxArray **fault) {
 require_count(nrhs, 4);
 size_t count = 1;
 require_value(args[0], mxSINGLE_CLASS, 0);
@@ -137,11 +137,11 @@ float mu;
 read_element(&mu, args[3], i, sizeof(mu));
 float result;
 rm_dimensional_error_detail detail;
-check_status(rm_dimensional_reynolds_f32(rho, v, l, mu, &result, &detail), &detail);
+if (check_status(rm_dimensional_reynolds_f32(rho, v, l, mu, &result, &detail), &detail, fault)) { if (out != NULL) { mxDestroyArray(out); } return mxCreateDoubleMatrix(0, 0, mxREAL); }
 memcpy((char *)mxGetData(out) + i * sizeof(result), &result, sizeof(result));
 }
 return out; }
-static mxArray *call_reynolds_kinematic(int nrhs, const mxArray *args[]) {
+static mxArray *call_reynolds_kinematic(int nrhs, const mxArray *args[], mxArray **fault) {
 require_count(nrhs, 3);
 size_t count = 1;
 require_value(args[0], mxDOUBLE_CLASS, 0);
@@ -160,11 +160,11 @@ double nu;
 read_element(&nu, args[2], i, sizeof(nu));
 double result;
 rm_dimensional_error_detail detail;
-check_status(rm_dimensional_reynolds_kinematic(v, l, nu, &result, &detail), &detail);
+if (check_status(rm_dimensional_reynolds_kinematic(v, l, nu, &result, &detail), &detail, fault)) { if (out != NULL) { mxDestroyArray(out); } return mxCreateDoubleMatrix(0, 0, mxREAL); }
 memcpy((char *)mxGetData(out) + i * sizeof(result), &result, sizeof(result));
 }
 return out; }
-static mxArray *call_reynolds_kinematic_f32(int nrhs, const mxArray *args[]) {
+static mxArray *call_reynolds_kinematic_f32(int nrhs, const mxArray *args[], mxArray **fault) {
 require_count(nrhs, 3);
 size_t count = 1;
 require_value(args[0], mxSINGLE_CLASS, 0);
@@ -183,11 +183,11 @@ float nu;
 read_element(&nu, args[2], i, sizeof(nu));
 float result;
 rm_dimensional_error_detail detail;
-check_status(rm_dimensional_reynolds_kinematic_f32(v, l, nu, &result, &detail), &detail);
+if (check_status(rm_dimensional_reynolds_kinematic_f32(v, l, nu, &result, &detail), &detail, fault)) { if (out != NULL) { mxDestroyArray(out); } return mxCreateDoubleMatrix(0, 0, mxREAL); }
 memcpy((char *)mxGetData(out) + i * sizeof(result), &result, sizeof(result));
 }
 return out; }
-static mxArray *call_mach(int nrhs, const mxArray *args[]) {
+static mxArray *call_mach(int nrhs, const mxArray *args[], mxArray **fault) {
 require_count(nrhs, 2);
 size_t count = 1;
 require_value(args[0], mxDOUBLE_CLASS, 0);
@@ -202,11 +202,11 @@ double c;
 read_element(&c, args[1], i, sizeof(c));
 double result;
 rm_dimensional_error_detail detail;
-check_status(rm_dimensional_mach(v, c, &result, &detail), &detail);
+if (check_status(rm_dimensional_mach(v, c, &result, &detail), &detail, fault)) { if (out != NULL) { mxDestroyArray(out); } return mxCreateDoubleMatrix(0, 0, mxREAL); }
 memcpy((char *)mxGetData(out) + i * sizeof(result), &result, sizeof(result));
 }
 return out; }
-static mxArray *call_mach_f32(int nrhs, const mxArray *args[]) {
+static mxArray *call_mach_f32(int nrhs, const mxArray *args[], mxArray **fault) {
 require_count(nrhs, 2);
 size_t count = 1;
 require_value(args[0], mxSINGLE_CLASS, 0);
@@ -221,11 +221,11 @@ float c;
 read_element(&c, args[1], i, sizeof(c));
 float result;
 rm_dimensional_error_detail detail;
-check_status(rm_dimensional_mach_f32(v, c, &result, &detail), &detail);
+if (check_status(rm_dimensional_mach_f32(v, c, &result, &detail), &detail, fault)) { if (out != NULL) { mxDestroyArray(out); } return mxCreateDoubleMatrix(0, 0, mxREAL); }
 memcpy((char *)mxGetData(out) + i * sizeof(result), &result, sizeof(result));
 }
 return out; }
-static mxArray *call_froude(int nrhs, const mxArray *args[]) {
+static mxArray *call_froude(int nrhs, const mxArray *args[], mxArray **fault) {
 require_count(nrhs, 3);
 size_t count = 1;
 require_value(args[0], mxDOUBLE_CLASS, 0);
@@ -244,11 +244,11 @@ double l;
 read_element(&l, args[2], i, sizeof(l));
 double result;
 rm_dimensional_error_detail detail;
-check_status(rm_dimensional_froude(v, g, l, &result, &detail), &detail);
+if (check_status(rm_dimensional_froude(v, g, l, &result, &detail), &detail, fault)) { if (out != NULL) { mxDestroyArray(out); } return mxCreateDoubleMatrix(0, 0, mxREAL); }
 memcpy((char *)mxGetData(out) + i * sizeof(result), &result, sizeof(result));
 }
 return out; }
-static mxArray *call_froude_f32(int nrhs, const mxArray *args[]) {
+static mxArray *call_froude_f32(int nrhs, const mxArray *args[], mxArray **fault) {
 require_count(nrhs, 3);
 size_t count = 1;
 require_value(args[0], mxSINGLE_CLASS, 0);
@@ -267,11 +267,11 @@ float l;
 read_element(&l, args[2], i, sizeof(l));
 float result;
 rm_dimensional_error_detail detail;
-check_status(rm_dimensional_froude_f32(v, g, l, &result, &detail), &detail);
+if (check_status(rm_dimensional_froude_f32(v, g, l, &result, &detail), &detail, fault)) { if (out != NULL) { mxDestroyArray(out); } return mxCreateDoubleMatrix(0, 0, mxREAL); }
 memcpy((char *)mxGetData(out) + i * sizeof(result), &result, sizeof(result));
 }
 return out; }
-static mxArray *call_euler(int nrhs, const mxArray *args[]) {
+static mxArray *call_euler(int nrhs, const mxArray *args[], mxArray **fault) {
 require_count(nrhs, 3);
 size_t count = 1;
 require_value(args[0], mxDOUBLE_CLASS, 0);
@@ -290,11 +290,11 @@ double v;
 read_element(&v, args[2], i, sizeof(v));
 double result;
 rm_dimensional_error_detail detail;
-check_status(rm_dimensional_euler(dp, rho, v, &result, &detail), &detail);
+if (check_status(rm_dimensional_euler(dp, rho, v, &result, &detail), &detail, fault)) { if (out != NULL) { mxDestroyArray(out); } return mxCreateDoubleMatrix(0, 0, mxREAL); }
 memcpy((char *)mxGetData(out) + i * sizeof(result), &result, sizeof(result));
 }
 return out; }
-static mxArray *call_euler_f32(int nrhs, const mxArray *args[]) {
+static mxArray *call_euler_f32(int nrhs, const mxArray *args[], mxArray **fault) {
 require_count(nrhs, 3);
 size_t count = 1;
 require_value(args[0], mxSINGLE_CLASS, 0);
@@ -313,11 +313,11 @@ float v;
 read_element(&v, args[2], i, sizeof(v));
 float result;
 rm_dimensional_error_detail detail;
-check_status(rm_dimensional_euler_f32(dp, rho, v, &result, &detail), &detail);
+if (check_status(rm_dimensional_euler_f32(dp, rho, v, &result, &detail), &detail, fault)) { if (out != NULL) { mxDestroyArray(out); } return mxCreateDoubleMatrix(0, 0, mxREAL); }
 memcpy((char *)mxGetData(out) + i * sizeof(result), &result, sizeof(result));
 }
 return out; }
-static mxArray *call_strouhal(int nrhs, const mxArray *args[]) {
+static mxArray *call_strouhal(int nrhs, const mxArray *args[], mxArray **fault) {
 require_count(nrhs, 3);
 size_t count = 1;
 require_value(args[0], mxDOUBLE_CLASS, 0);
@@ -336,11 +336,11 @@ double v;
 read_element(&v, args[2], i, sizeof(v));
 double result;
 rm_dimensional_error_detail detail;
-check_status(rm_dimensional_strouhal(f, l, v, &result, &detail), &detail);
+if (check_status(rm_dimensional_strouhal(f, l, v, &result, &detail), &detail, fault)) { if (out != NULL) { mxDestroyArray(out); } return mxCreateDoubleMatrix(0, 0, mxREAL); }
 memcpy((char *)mxGetData(out) + i * sizeof(result), &result, sizeof(result));
 }
 return out; }
-static mxArray *call_strouhal_f32(int nrhs, const mxArray *args[]) {
+static mxArray *call_strouhal_f32(int nrhs, const mxArray *args[], mxArray **fault) {
 require_count(nrhs, 3);
 size_t count = 1;
 require_value(args[0], mxSINGLE_CLASS, 0);
@@ -359,11 +359,11 @@ float v;
 read_element(&v, args[2], i, sizeof(v));
 float result;
 rm_dimensional_error_detail detail;
-check_status(rm_dimensional_strouhal_f32(f, l, v, &result, &detail), &detail);
+if (check_status(rm_dimensional_strouhal_f32(f, l, v, &result, &detail), &detail, fault)) { if (out != NULL) { mxDestroyArray(out); } return mxCreateDoubleMatrix(0, 0, mxREAL); }
 memcpy((char *)mxGetData(out) + i * sizeof(result), &result, sizeof(result));
 }
 return out; }
-static mxArray *call_knudsen(int nrhs, const mxArray *args[]) {
+static mxArray *call_knudsen(int nrhs, const mxArray *args[], mxArray **fault) {
 require_count(nrhs, 2);
 size_t count = 1;
 require_value(args[0], mxDOUBLE_CLASS, 0);
@@ -378,11 +378,11 @@ double l;
 read_element(&l, args[1], i, sizeof(l));
 double result;
 rm_dimensional_error_detail detail;
-check_status(rm_dimensional_knudsen(lambda, l, &result, &detail), &detail);
+if (check_status(rm_dimensional_knudsen(lambda, l, &result, &detail), &detail, fault)) { if (out != NULL) { mxDestroyArray(out); } return mxCreateDoubleMatrix(0, 0, mxREAL); }
 memcpy((char *)mxGetData(out) + i * sizeof(result), &result, sizeof(result));
 }
 return out; }
-static mxArray *call_knudsen_f32(int nrhs, const mxArray *args[]) {
+static mxArray *call_knudsen_f32(int nrhs, const mxArray *args[], mxArray **fault) {
 require_count(nrhs, 2);
 size_t count = 1;
 require_value(args[0], mxSINGLE_CLASS, 0);
@@ -397,11 +397,11 @@ float l;
 read_element(&l, args[1], i, sizeof(l));
 float result;
 rm_dimensional_error_detail detail;
-check_status(rm_dimensional_knudsen_f32(lambda, l, &result, &detail), &detail);
+if (check_status(rm_dimensional_knudsen_f32(lambda, l, &result, &detail), &detail, fault)) { if (out != NULL) { mxDestroyArray(out); } return mxCreateDoubleMatrix(0, 0, mxREAL); }
 memcpy((char *)mxGetData(out) + i * sizeof(result), &result, sizeof(result));
 }
 return out; }
-static mxArray *call_weber(int nrhs, const mxArray *args[]) {
+static mxArray *call_weber(int nrhs, const mxArray *args[], mxArray **fault) {
 require_count(nrhs, 4);
 size_t count = 1;
 require_value(args[0], mxDOUBLE_CLASS, 0);
@@ -424,11 +424,11 @@ double sigma;
 read_element(&sigma, args[3], i, sizeof(sigma));
 double result;
 rm_dimensional_error_detail detail;
-check_status(rm_dimensional_weber(rho, v, l, sigma, &result, &detail), &detail);
+if (check_status(rm_dimensional_weber(rho, v, l, sigma, &result, &detail), &detail, fault)) { if (out != NULL) { mxDestroyArray(out); } return mxCreateDoubleMatrix(0, 0, mxREAL); }
 memcpy((char *)mxGetData(out) + i * sizeof(result), &result, sizeof(result));
 }
 return out; }
-static mxArray *call_weber_f32(int nrhs, const mxArray *args[]) {
+static mxArray *call_weber_f32(int nrhs, const mxArray *args[], mxArray **fault) {
 require_count(nrhs, 4);
 size_t count = 1;
 require_value(args[0], mxSINGLE_CLASS, 0);
@@ -451,11 +451,11 @@ float sigma;
 read_element(&sigma, args[3], i, sizeof(sigma));
 float result;
 rm_dimensional_error_detail detail;
-check_status(rm_dimensional_weber_f32(rho, v, l, sigma, &result, &detail), &detail);
+if (check_status(rm_dimensional_weber_f32(rho, v, l, sigma, &result, &detail), &detail, fault)) { if (out != NULL) { mxDestroyArray(out); } return mxCreateDoubleMatrix(0, 0, mxREAL); }
 memcpy((char *)mxGetData(out) + i * sizeof(result), &result, sizeof(result));
 }
 return out; }
-static mxArray *call_capillary(int nrhs, const mxArray *args[]) {
+static mxArray *call_capillary(int nrhs, const mxArray *args[], mxArray **fault) {
 require_count(nrhs, 3);
 size_t count = 1;
 require_value(args[0], mxDOUBLE_CLASS, 0);
@@ -474,11 +474,11 @@ double sigma;
 read_element(&sigma, args[2], i, sizeof(sigma));
 double result;
 rm_dimensional_error_detail detail;
-check_status(rm_dimensional_capillary(mu, v, sigma, &result, &detail), &detail);
+if (check_status(rm_dimensional_capillary(mu, v, sigma, &result, &detail), &detail, fault)) { if (out != NULL) { mxDestroyArray(out); } return mxCreateDoubleMatrix(0, 0, mxREAL); }
 memcpy((char *)mxGetData(out) + i * sizeof(result), &result, sizeof(result));
 }
 return out; }
-static mxArray *call_capillary_f32(int nrhs, const mxArray *args[]) {
+static mxArray *call_capillary_f32(int nrhs, const mxArray *args[], mxArray **fault) {
 require_count(nrhs, 3);
 size_t count = 1;
 require_value(args[0], mxSINGLE_CLASS, 0);
@@ -497,11 +497,11 @@ float sigma;
 read_element(&sigma, args[2], i, sizeof(sigma));
 float result;
 rm_dimensional_error_detail detail;
-check_status(rm_dimensional_capillary_f32(mu, v, sigma, &result, &detail), &detail);
+if (check_status(rm_dimensional_capillary_f32(mu, v, sigma, &result, &detail), &detail, fault)) { if (out != NULL) { mxDestroyArray(out); } return mxCreateDoubleMatrix(0, 0, mxREAL); }
 memcpy((char *)mxGetData(out) + i * sizeof(result), &result, sizeof(result));
 }
 return out; }
-static mxArray *call_bond(int nrhs, const mxArray *args[]) {
+static mxArray *call_bond(int nrhs, const mxArray *args[], mxArray **fault) {
 require_count(nrhs, 4);
 size_t count = 1;
 require_value(args[0], mxDOUBLE_CLASS, 0);
@@ -524,11 +524,11 @@ double sigma;
 read_element(&sigma, args[3], i, sizeof(sigma));
 double result;
 rm_dimensional_error_detail detail;
-check_status(rm_dimensional_bond(drho, g, l, sigma, &result, &detail), &detail);
+if (check_status(rm_dimensional_bond(drho, g, l, sigma, &result, &detail), &detail, fault)) { if (out != NULL) { mxDestroyArray(out); } return mxCreateDoubleMatrix(0, 0, mxREAL); }
 memcpy((char *)mxGetData(out) + i * sizeof(result), &result, sizeof(result));
 }
 return out; }
-static mxArray *call_bond_f32(int nrhs, const mxArray *args[]) {
+static mxArray *call_bond_f32(int nrhs, const mxArray *args[], mxArray **fault) {
 require_count(nrhs, 4);
 size_t count = 1;
 require_value(args[0], mxSINGLE_CLASS, 0);
@@ -551,11 +551,11 @@ float sigma;
 read_element(&sigma, args[3], i, sizeof(sigma));
 float result;
 rm_dimensional_error_detail detail;
-check_status(rm_dimensional_bond_f32(drho, g, l, sigma, &result, &detail), &detail);
+if (check_status(rm_dimensional_bond_f32(drho, g, l, sigma, &result, &detail), &detail, fault)) { if (out != NULL) { mxDestroyArray(out); } return mxCreateDoubleMatrix(0, 0, mxREAL); }
 memcpy((char *)mxGetData(out) + i * sizeof(result), &result, sizeof(result));
 }
 return out; }
-static mxArray *call_prandtl(int nrhs, const mxArray *args[]) {
+static mxArray *call_prandtl(int nrhs, const mxArray *args[], mxArray **fault) {
 require_count(nrhs, 3);
 size_t count = 1;
 require_value(args[0], mxDOUBLE_CLASS, 0);
@@ -574,11 +574,11 @@ double k;
 read_element(&k, args[2], i, sizeof(k));
 double result;
 rm_dimensional_error_detail detail;
-check_status(rm_dimensional_prandtl(cp, mu, k, &result, &detail), &detail);
+if (check_status(rm_dimensional_prandtl(cp, mu, k, &result, &detail), &detail, fault)) { if (out != NULL) { mxDestroyArray(out); } return mxCreateDoubleMatrix(0, 0, mxREAL); }
 memcpy((char *)mxGetData(out) + i * sizeof(result), &result, sizeof(result));
 }
 return out; }
-static mxArray *call_prandtl_f32(int nrhs, const mxArray *args[]) {
+static mxArray *call_prandtl_f32(int nrhs, const mxArray *args[], mxArray **fault) {
 require_count(nrhs, 3);
 size_t count = 1;
 require_value(args[0], mxSINGLE_CLASS, 0);
@@ -597,11 +597,11 @@ float k;
 read_element(&k, args[2], i, sizeof(k));
 float result;
 rm_dimensional_error_detail detail;
-check_status(rm_dimensional_prandtl_f32(cp, mu, k, &result, &detail), &detail);
+if (check_status(rm_dimensional_prandtl_f32(cp, mu, k, &result, &detail), &detail, fault)) { if (out != NULL) { mxDestroyArray(out); } return mxCreateDoubleMatrix(0, 0, mxREAL); }
 memcpy((char *)mxGetData(out) + i * sizeof(result), &result, sizeof(result));
 }
 return out; }
-static mxArray *call_nusselt(int nrhs, const mxArray *args[]) {
+static mxArray *call_nusselt(int nrhs, const mxArray *args[], mxArray **fault) {
 require_count(nrhs, 3);
 size_t count = 1;
 require_value(args[0], mxDOUBLE_CLASS, 0);
@@ -620,11 +620,11 @@ double k;
 read_element(&k, args[2], i, sizeof(k));
 double result;
 rm_dimensional_error_detail detail;
-check_status(rm_dimensional_nusselt(h, l, k, &result, &detail), &detail);
+if (check_status(rm_dimensional_nusselt(h, l, k, &result, &detail), &detail, fault)) { if (out != NULL) { mxDestroyArray(out); } return mxCreateDoubleMatrix(0, 0, mxREAL); }
 memcpy((char *)mxGetData(out) + i * sizeof(result), &result, sizeof(result));
 }
 return out; }
-static mxArray *call_nusselt_f32(int nrhs, const mxArray *args[]) {
+static mxArray *call_nusselt_f32(int nrhs, const mxArray *args[], mxArray **fault) {
 require_count(nrhs, 3);
 size_t count = 1;
 require_value(args[0], mxSINGLE_CLASS, 0);
@@ -643,11 +643,11 @@ float k;
 read_element(&k, args[2], i, sizeof(k));
 float result;
 rm_dimensional_error_detail detail;
-check_status(rm_dimensional_nusselt_f32(h, l, k, &result, &detail), &detail);
+if (check_status(rm_dimensional_nusselt_f32(h, l, k, &result, &detail), &detail, fault)) { if (out != NULL) { mxDestroyArray(out); } return mxCreateDoubleMatrix(0, 0, mxREAL); }
 memcpy((char *)mxGetData(out) + i * sizeof(result), &result, sizeof(result));
 }
 return out; }
-static mxArray *call_biot(int nrhs, const mxArray *args[]) {
+static mxArray *call_biot(int nrhs, const mxArray *args[], mxArray **fault) {
 require_count(nrhs, 3);
 size_t count = 1;
 require_value(args[0], mxDOUBLE_CLASS, 0);
@@ -666,11 +666,11 @@ double k;
 read_element(&k, args[2], i, sizeof(k));
 double result;
 rm_dimensional_error_detail detail;
-check_status(rm_dimensional_biot(h, l, k, &result, &detail), &detail);
+if (check_status(rm_dimensional_biot(h, l, k, &result, &detail), &detail, fault)) { if (out != NULL) { mxDestroyArray(out); } return mxCreateDoubleMatrix(0, 0, mxREAL); }
 memcpy((char *)mxGetData(out) + i * sizeof(result), &result, sizeof(result));
 }
 return out; }
-static mxArray *call_biot_f32(int nrhs, const mxArray *args[]) {
+static mxArray *call_biot_f32(int nrhs, const mxArray *args[], mxArray **fault) {
 require_count(nrhs, 3);
 size_t count = 1;
 require_value(args[0], mxSINGLE_CLASS, 0);
@@ -689,11 +689,11 @@ float k;
 read_element(&k, args[2], i, sizeof(k));
 float result;
 rm_dimensional_error_detail detail;
-check_status(rm_dimensional_biot_f32(h, l, k, &result, &detail), &detail);
+if (check_status(rm_dimensional_biot_f32(h, l, k, &result, &detail), &detail, fault)) { if (out != NULL) { mxDestroyArray(out); } return mxCreateDoubleMatrix(0, 0, mxREAL); }
 memcpy((char *)mxGetData(out) + i * sizeof(result), &result, sizeof(result));
 }
 return out; }
-static mxArray *call_peclet(int nrhs, const mxArray *args[]) {
+static mxArray *call_peclet(int nrhs, const mxArray *args[], mxArray **fault) {
 require_count(nrhs, 3);
 size_t count = 1;
 require_value(args[0], mxDOUBLE_CLASS, 0);
@@ -712,11 +712,11 @@ double alpha;
 read_element(&alpha, args[2], i, sizeof(alpha));
 double result;
 rm_dimensional_error_detail detail;
-check_status(rm_dimensional_peclet(v, l, alpha, &result, &detail), &detail);
+if (check_status(rm_dimensional_peclet(v, l, alpha, &result, &detail), &detail, fault)) { if (out != NULL) { mxDestroyArray(out); } return mxCreateDoubleMatrix(0, 0, mxREAL); }
 memcpy((char *)mxGetData(out) + i * sizeof(result), &result, sizeof(result));
 }
 return out; }
-static mxArray *call_peclet_f32(int nrhs, const mxArray *args[]) {
+static mxArray *call_peclet_f32(int nrhs, const mxArray *args[], mxArray **fault) {
 require_count(nrhs, 3);
 size_t count = 1;
 require_value(args[0], mxSINGLE_CLASS, 0);
@@ -735,11 +735,11 @@ float alpha;
 read_element(&alpha, args[2], i, sizeof(alpha));
 float result;
 rm_dimensional_error_detail detail;
-check_status(rm_dimensional_peclet_f32(v, l, alpha, &result, &detail), &detail);
+if (check_status(rm_dimensional_peclet_f32(v, l, alpha, &result, &detail), &detail, fault)) { if (out != NULL) { mxDestroyArray(out); } return mxCreateDoubleMatrix(0, 0, mxREAL); }
 memcpy((char *)mxGetData(out) + i * sizeof(result), &result, sizeof(result));
 }
 return out; }
-static mxArray *call_stanton(int nrhs, const mxArray *args[]) {
+static mxArray *call_stanton(int nrhs, const mxArray *args[], mxArray **fault) {
 require_count(nrhs, 4);
 size_t count = 1;
 require_value(args[0], mxDOUBLE_CLASS, 0);
@@ -762,11 +762,11 @@ double cp;
 read_element(&cp, args[3], i, sizeof(cp));
 double result;
 rm_dimensional_error_detail detail;
-check_status(rm_dimensional_stanton(h, rho, v, cp, &result, &detail), &detail);
+if (check_status(rm_dimensional_stanton(h, rho, v, cp, &result, &detail), &detail, fault)) { if (out != NULL) { mxDestroyArray(out); } return mxCreateDoubleMatrix(0, 0, mxREAL); }
 memcpy((char *)mxGetData(out) + i * sizeof(result), &result, sizeof(result));
 }
 return out; }
-static mxArray *call_stanton_f32(int nrhs, const mxArray *args[]) {
+static mxArray *call_stanton_f32(int nrhs, const mxArray *args[], mxArray **fault) {
 require_count(nrhs, 4);
 size_t count = 1;
 require_value(args[0], mxSINGLE_CLASS, 0);
@@ -789,11 +789,11 @@ float cp;
 read_element(&cp, args[3], i, sizeof(cp));
 float result;
 rm_dimensional_error_detail detail;
-check_status(rm_dimensional_stanton_f32(h, rho, v, cp, &result, &detail), &detail);
+if (check_status(rm_dimensional_stanton_f32(h, rho, v, cp, &result, &detail), &detail, fault)) { if (out != NULL) { mxDestroyArray(out); } return mxCreateDoubleMatrix(0, 0, mxREAL); }
 memcpy((char *)mxGetData(out) + i * sizeof(result), &result, sizeof(result));
 }
 return out; }
-static mxArray *call_fourier(int nrhs, const mxArray *args[]) {
+static mxArray *call_fourier(int nrhs, const mxArray *args[], mxArray **fault) {
 require_count(nrhs, 3);
 size_t count = 1;
 require_value(args[0], mxDOUBLE_CLASS, 0);
@@ -812,11 +812,11 @@ double l;
 read_element(&l, args[2], i, sizeof(l));
 double result;
 rm_dimensional_error_detail detail;
-check_status(rm_dimensional_fourier(alpha, t, l, &result, &detail), &detail);
+if (check_status(rm_dimensional_fourier(alpha, t, l, &result, &detail), &detail, fault)) { if (out != NULL) { mxDestroyArray(out); } return mxCreateDoubleMatrix(0, 0, mxREAL); }
 memcpy((char *)mxGetData(out) + i * sizeof(result), &result, sizeof(result));
 }
 return out; }
-static mxArray *call_fourier_f32(int nrhs, const mxArray *args[]) {
+static mxArray *call_fourier_f32(int nrhs, const mxArray *args[], mxArray **fault) {
 require_count(nrhs, 3);
 size_t count = 1;
 require_value(args[0], mxSINGLE_CLASS, 0);
@@ -835,11 +835,11 @@ float l;
 read_element(&l, args[2], i, sizeof(l));
 float result;
 rm_dimensional_error_detail detail;
-check_status(rm_dimensional_fourier_f32(alpha, t, l, &result, &detail), &detail);
+if (check_status(rm_dimensional_fourier_f32(alpha, t, l, &result, &detail), &detail, fault)) { if (out != NULL) { mxDestroyArray(out); } return mxCreateDoubleMatrix(0, 0, mxREAL); }
 memcpy((char *)mxGetData(out) + i * sizeof(result), &result, sizeof(result));
 }
 return out; }
-static mxArray *call_schmidt(int nrhs, const mxArray *args[]) {
+static mxArray *call_schmidt(int nrhs, const mxArray *args[], mxArray **fault) {
 require_count(nrhs, 2);
 size_t count = 1;
 require_value(args[0], mxDOUBLE_CLASS, 0);
@@ -854,11 +854,11 @@ double d;
 read_element(&d, args[1], i, sizeof(d));
 double result;
 rm_dimensional_error_detail detail;
-check_status(rm_dimensional_schmidt(nu, d, &result, &detail), &detail);
+if (check_status(rm_dimensional_schmidt(nu, d, &result, &detail), &detail, fault)) { if (out != NULL) { mxDestroyArray(out); } return mxCreateDoubleMatrix(0, 0, mxREAL); }
 memcpy((char *)mxGetData(out) + i * sizeof(result), &result, sizeof(result));
 }
 return out; }
-static mxArray *call_schmidt_f32(int nrhs, const mxArray *args[]) {
+static mxArray *call_schmidt_f32(int nrhs, const mxArray *args[], mxArray **fault) {
 require_count(nrhs, 2);
 size_t count = 1;
 require_value(args[0], mxSINGLE_CLASS, 0);
@@ -873,11 +873,11 @@ float d;
 read_element(&d, args[1], i, sizeof(d));
 float result;
 rm_dimensional_error_detail detail;
-check_status(rm_dimensional_schmidt_f32(nu, d, &result, &detail), &detail);
+if (check_status(rm_dimensional_schmidt_f32(nu, d, &result, &detail), &detail, fault)) { if (out != NULL) { mxDestroyArray(out); } return mxCreateDoubleMatrix(0, 0, mxREAL); }
 memcpy((char *)mxGetData(out) + i * sizeof(result), &result, sizeof(result));
 }
 return out; }
-static mxArray *call_sherwood(int nrhs, const mxArray *args[]) {
+static mxArray *call_sherwood(int nrhs, const mxArray *args[], mxArray **fault) {
 require_count(nrhs, 3);
 size_t count = 1;
 require_value(args[0], mxDOUBLE_CLASS, 0);
@@ -896,11 +896,11 @@ double d;
 read_element(&d, args[2], i, sizeof(d));
 double result;
 rm_dimensional_error_detail detail;
-check_status(rm_dimensional_sherwood(hm, l, d, &result, &detail), &detail);
+if (check_status(rm_dimensional_sherwood(hm, l, d, &result, &detail), &detail, fault)) { if (out != NULL) { mxDestroyArray(out); } return mxCreateDoubleMatrix(0, 0, mxREAL); }
 memcpy((char *)mxGetData(out) + i * sizeof(result), &result, sizeof(result));
 }
 return out; }
-static mxArray *call_sherwood_f32(int nrhs, const mxArray *args[]) {
+static mxArray *call_sherwood_f32(int nrhs, const mxArray *args[], mxArray **fault) {
 require_count(nrhs, 3);
 size_t count = 1;
 require_value(args[0], mxSINGLE_CLASS, 0);
@@ -919,11 +919,11 @@ float d;
 read_element(&d, args[2], i, sizeof(d));
 float result;
 rm_dimensional_error_detail detail;
-check_status(rm_dimensional_sherwood_f32(hm, l, d, &result, &detail), &detail);
+if (check_status(rm_dimensional_sherwood_f32(hm, l, d, &result, &detail), &detail, fault)) { if (out != NULL) { mxDestroyArray(out); } return mxCreateDoubleMatrix(0, 0, mxREAL); }
 memcpy((char *)mxGetData(out) + i * sizeof(result), &result, sizeof(result));
 }
 return out; }
-static mxArray *call_lewis(int nrhs, const mxArray *args[]) {
+static mxArray *call_lewis(int nrhs, const mxArray *args[], mxArray **fault) {
 require_count(nrhs, 2);
 size_t count = 1;
 require_value(args[0], mxDOUBLE_CLASS, 0);
@@ -938,11 +938,11 @@ double d;
 read_element(&d, args[1], i, sizeof(d));
 double result;
 rm_dimensional_error_detail detail;
-check_status(rm_dimensional_lewis(alpha, d, &result, &detail), &detail);
+if (check_status(rm_dimensional_lewis(alpha, d, &result, &detail), &detail, fault)) { if (out != NULL) { mxDestroyArray(out); } return mxCreateDoubleMatrix(0, 0, mxREAL); }
 memcpy((char *)mxGetData(out) + i * sizeof(result), &result, sizeof(result));
 }
 return out; }
-static mxArray *call_lewis_f32(int nrhs, const mxArray *args[]) {
+static mxArray *call_lewis_f32(int nrhs, const mxArray *args[], mxArray **fault) {
 require_count(nrhs, 2);
 size_t count = 1;
 require_value(args[0], mxSINGLE_CLASS, 0);
@@ -957,11 +957,11 @@ float d;
 read_element(&d, args[1], i, sizeof(d));
 float result;
 rm_dimensional_error_detail detail;
-check_status(rm_dimensional_lewis_f32(alpha, d, &result, &detail), &detail);
+if (check_status(rm_dimensional_lewis_f32(alpha, d, &result, &detail), &detail, fault)) { if (out != NULL) { mxDestroyArray(out); } return mxCreateDoubleMatrix(0, 0, mxREAL); }
 memcpy((char *)mxGetData(out) + i * sizeof(result), &result, sizeof(result));
 }
 return out; }
-static mxArray *call_mass_peclet(int nrhs, const mxArray *args[]) {
+static mxArray *call_mass_peclet(int nrhs, const mxArray *args[], mxArray **fault) {
 require_count(nrhs, 3);
 size_t count = 1;
 require_value(args[0], mxDOUBLE_CLASS, 0);
@@ -980,11 +980,11 @@ double d;
 read_element(&d, args[2], i, sizeof(d));
 double result;
 rm_dimensional_error_detail detail;
-check_status(rm_dimensional_mass_peclet(v, l, d, &result, &detail), &detail);
+if (check_status(rm_dimensional_mass_peclet(v, l, d, &result, &detail), &detail, fault)) { if (out != NULL) { mxDestroyArray(out); } return mxCreateDoubleMatrix(0, 0, mxREAL); }
 memcpy((char *)mxGetData(out) + i * sizeof(result), &result, sizeof(result));
 }
 return out; }
-static mxArray *call_mass_peclet_f32(int nrhs, const mxArray *args[]) {
+static mxArray *call_mass_peclet_f32(int nrhs, const mxArray *args[], mxArray **fault) {
 require_count(nrhs, 3);
 size_t count = 1;
 require_value(args[0], mxSINGLE_CLASS, 0);
@@ -1003,11 +1003,11 @@ float d;
 read_element(&d, args[2], i, sizeof(d));
 float result;
 rm_dimensional_error_detail detail;
-check_status(rm_dimensional_mass_peclet_f32(v, l, d, &result, &detail), &detail);
+if (check_status(rm_dimensional_mass_peclet_f32(v, l, d, &result, &detail), &detail, fault)) { if (out != NULL) { mxDestroyArray(out); } return mxCreateDoubleMatrix(0, 0, mxREAL); }
 memcpy((char *)mxGetData(out) + i * sizeof(result), &result, sizeof(result));
 }
 return out; }
-static mxArray *call_grashof(int nrhs, const mxArray *args[]) {
+static mxArray *call_grashof(int nrhs, const mxArray *args[], mxArray **fault) {
 require_count(nrhs, 5);
 size_t count = 1;
 require_value(args[0], mxDOUBLE_CLASS, 0);
@@ -1034,11 +1034,11 @@ double nu;
 read_element(&nu, args[4], i, sizeof(nu));
 double result;
 rm_dimensional_error_detail detail;
-check_status(rm_dimensional_grashof(g, beta, dt, l, nu, &result, &detail), &detail);
+if (check_status(rm_dimensional_grashof(g, beta, dt, l, nu, &result, &detail), &detail, fault)) { if (out != NULL) { mxDestroyArray(out); } return mxCreateDoubleMatrix(0, 0, mxREAL); }
 memcpy((char *)mxGetData(out) + i * sizeof(result), &result, sizeof(result));
 }
 return out; }
-static mxArray *call_grashof_f32(int nrhs, const mxArray *args[]) {
+static mxArray *call_grashof_f32(int nrhs, const mxArray *args[], mxArray **fault) {
 require_count(nrhs, 5);
 size_t count = 1;
 require_value(args[0], mxSINGLE_CLASS, 0);
@@ -1065,11 +1065,11 @@ float nu;
 read_element(&nu, args[4], i, sizeof(nu));
 float result;
 rm_dimensional_error_detail detail;
-check_status(rm_dimensional_grashof_f32(g, beta, dt, l, nu, &result, &detail), &detail);
+if (check_status(rm_dimensional_grashof_f32(g, beta, dt, l, nu, &result, &detail), &detail, fault)) { if (out != NULL) { mxDestroyArray(out); } return mxCreateDoubleMatrix(0, 0, mxREAL); }
 memcpy((char *)mxGetData(out) + i * sizeof(result), &result, sizeof(result));
 }
 return out; }
-static mxArray *call_rayleigh(int nrhs, const mxArray *args[]) {
+static mxArray *call_rayleigh(int nrhs, const mxArray *args[], mxArray **fault) {
 require_count(nrhs, 6);
 size_t count = 1;
 require_value(args[0], mxDOUBLE_CLASS, 0);
@@ -1100,11 +1100,11 @@ double alpha;
 read_element(&alpha, args[5], i, sizeof(alpha));
 double result;
 rm_dimensional_error_detail detail;
-check_status(rm_dimensional_rayleigh(g, beta, dt, l, nu, alpha, &result, &detail), &detail);
+if (check_status(rm_dimensional_rayleigh(g, beta, dt, l, nu, alpha, &result, &detail), &detail, fault)) { if (out != NULL) { mxDestroyArray(out); } return mxCreateDoubleMatrix(0, 0, mxREAL); }
 memcpy((char *)mxGetData(out) + i * sizeof(result), &result, sizeof(result));
 }
 return out; }
-static mxArray *call_rayleigh_f32(int nrhs, const mxArray *args[]) {
+static mxArray *call_rayleigh_f32(int nrhs, const mxArray *args[], mxArray **fault) {
 require_count(nrhs, 6);
 size_t count = 1;
 require_value(args[0], mxSINGLE_CLASS, 0);
@@ -1135,11 +1135,11 @@ float alpha;
 read_element(&alpha, args[5], i, sizeof(alpha));
 float result;
 rm_dimensional_error_detail detail;
-check_status(rm_dimensional_rayleigh_f32(g, beta, dt, l, nu, alpha, &result, &detail), &detail);
+if (check_status(rm_dimensional_rayleigh_f32(g, beta, dt, l, nu, alpha, &result, &detail), &detail, fault)) { if (out != NULL) { mxDestroyArray(out); } return mxCreateDoubleMatrix(0, 0, mxREAL); }
 memcpy((char *)mxGetData(out) + i * sizeof(result), &result, sizeof(result));
 }
 return out; }
-static mxArray *call_richardson(int nrhs, const mxArray *args[]) {
+static mxArray *call_richardson(int nrhs, const mxArray *args[], mxArray **fault) {
 require_count(nrhs, 5);
 size_t count = 1;
 require_value(args[0], mxDOUBLE_CLASS, 0);
@@ -1166,11 +1166,11 @@ double v;
 read_element(&v, args[4], i, sizeof(v));
 double result;
 rm_dimensional_error_detail detail;
-check_status(rm_dimensional_richardson(g, beta, dt, l, v, &result, &detail), &detail);
+if (check_status(rm_dimensional_richardson(g, beta, dt, l, v, &result, &detail), &detail, fault)) { if (out != NULL) { mxDestroyArray(out); } return mxCreateDoubleMatrix(0, 0, mxREAL); }
 memcpy((char *)mxGetData(out) + i * sizeof(result), &result, sizeof(result));
 }
 return out; }
-static mxArray *call_richardson_f32(int nrhs, const mxArray *args[]) {
+static mxArray *call_richardson_f32(int nrhs, const mxArray *args[], mxArray **fault) {
 require_count(nrhs, 5);
 size_t count = 1;
 require_value(args[0], mxSINGLE_CLASS, 0);
@@ -1197,11 +1197,11 @@ float v;
 read_element(&v, args[4], i, sizeof(v));
 float result;
 rm_dimensional_error_detail detail;
-check_status(rm_dimensional_richardson_f32(g, beta, dt, l, v, &result, &detail), &detail);
+if (check_status(rm_dimensional_richardson_f32(g, beta, dt, l, v, &result, &detail), &detail, fault)) { if (out != NULL) { mxDestroyArray(out); } return mxCreateDoubleMatrix(0, 0, mxREAL); }
 memcpy((char *)mxGetData(out) + i * sizeof(result), &result, sizeof(result));
 }
 return out; }
-static mxArray *call_eckert(int nrhs, const mxArray *args[]) {
+static mxArray *call_eckert(int nrhs, const mxArray *args[], mxArray **fault) {
 require_count(nrhs, 3);
 size_t count = 1;
 require_value(args[0], mxDOUBLE_CLASS, 0);
@@ -1220,11 +1220,11 @@ double dt;
 read_element(&dt, args[2], i, sizeof(dt));
 double result;
 rm_dimensional_error_detail detail;
-check_status(rm_dimensional_eckert(v, cp, dt, &result, &detail), &detail);
+if (check_status(rm_dimensional_eckert(v, cp, dt, &result, &detail), &detail, fault)) { if (out != NULL) { mxDestroyArray(out); } return mxCreateDoubleMatrix(0, 0, mxREAL); }
 memcpy((char *)mxGetData(out) + i * sizeof(result), &result, sizeof(result));
 }
 return out; }
-static mxArray *call_eckert_f32(int nrhs, const mxArray *args[]) {
+static mxArray *call_eckert_f32(int nrhs, const mxArray *args[], mxArray **fault) {
 require_count(nrhs, 3);
 size_t count = 1;
 require_value(args[0], mxSINGLE_CLASS, 0);
@@ -1243,11 +1243,11 @@ float dt;
 read_element(&dt, args[2], i, sizeof(dt));
 float result;
 rm_dimensional_error_detail detail;
-check_status(rm_dimensional_eckert_f32(v, cp, dt, &result, &detail), &detail);
+if (check_status(rm_dimensional_eckert_f32(v, cp, dt, &result, &detail), &detail, fault)) { if (out != NULL) { mxDestroyArray(out); } return mxCreateDoubleMatrix(0, 0, mxREAL); }
 memcpy((char *)mxGetData(out) + i * sizeof(result), &result, sizeof(result));
 }
 return out; }
-static mxArray *call_echelon_form(int nrhs, const mxArray *args[]) {
+static mxArray *call_echelon_form(int nrhs, const mxArray *args[], mxArray **fault) {
 require_count(nrhs, 1);
 size_t vars_len = vector_length(args[0]);
 require_value(args[0], mxSTRUCT_CLASS, 0);
@@ -1259,10 +1259,10 @@ rm_dimensional_echelon result;
 rm_dimensional_error_detail detail;
 int32_t status = rm_dimensional_echelon_form(vars, vars_len, &result, &detail);
 mxFree(vars);
-check_status(status, &detail);
+if (check_status(status, &detail, fault)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
 mxArray *out = pack_rm_dimensional_echelon(&result);
 return out; }
-static mxArray *call_rank(int nrhs, const mxArray *args[]) {
+static mxArray *call_rank(int nrhs, const mxArray *args[], mxArray **fault) {
 require_count(nrhs, 1);
 size_t vars_len = vector_length(args[0]);
 require_value(args[0], mxSTRUCT_CLASS, 0);
@@ -1274,7 +1274,7 @@ size_t result;
 rm_dimensional_error_detail detail;
 int32_t status = rm_dimensional_rank(vars, vars_len, &result, &detail);
 mxFree(vars);
-check_status(status, &detail);
+if (check_status(status, &detail, fault)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
 mxArray *out = mxCreateNumericMatrix((mwSize)(1), 1,
 mxUINT64_CLASS, mxREAL);
 for (mwIndex i = 0; i < (mwIndex)(1); ++i) {
@@ -1282,7 +1282,7 @@ uint64_t value = result;
 memcpy((char *)mxGetData(out) + (size_t)i * sizeof(value),
 &value, sizeof(value)); }
 return out; }
-static mxArray *call_product_dimension(int nrhs, const mxArray *args[]) {
+static mxArray *call_product_dimension(int nrhs, const mxArray *args[], mxArray **fault) {
 require_count(nrhs, 2);
 size_t vars_len = vector_length(args[0]);
 require_value(args[0], mxSTRUCT_CLASS, 0);
@@ -1301,10 +1301,10 @@ rm_dimensional_error_detail detail;
 int32_t status = rm_dimensional_product_dimension(vars, vars_len, exponents, exponents_len, &result, &detail);
 mxFree(vars);
 mxFree(exponents);
-check_status(status, &detail);
+if (check_status(status, &detail, fault)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
 mxArray *out = pack_rm_dimensional_dimension(&result);
 return out; }
-static mxArray *call_nullspace_basis(int nrhs, const mxArray *args[]) {
+static mxArray *call_nullspace_basis(int nrhs, const mxArray *args[], mxArray **fault) {
 require_count(nrhs, 1);
 size_t vars_len = vector_length(args[0]);
 require_value(args[0], mxSTRUCT_CLASS, 0);
@@ -1317,12 +1317,12 @@ size_t written;
 rm_dimensional_error_detail detail;
 int32_t status = rm_dimensional_nullspace_basis(vars, vars_len, result, RM_DIMENSIONAL_MAX_VARIABLES, &written, &detail);
 mxFree(vars);
-check_status(status, &detail);
+if (check_status(status, &detail, fault)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
 mxArray *out = mxCreateNumericMatrix((mwSize)(written * RM_DIMENSIONAL_MAX_VARIABLES), 1,
 mxINT64_CLASS, mxREAL);
 memcpy(mxGetData(out), &result, (written * RM_DIMENSIONAL_MAX_VARIABLES) * sizeof(int64_t));
 return out; }
-static mxArray *call_default_repeating(int nrhs, const mxArray *args[]) {
+static mxArray *call_default_repeating(int nrhs, const mxArray *args[], mxArray **fault) {
 require_count(nrhs, 1);
 size_t vars_len = vector_length(args[0]);
 require_value(args[0], mxSTRUCT_CLASS, 0);
@@ -1335,7 +1335,7 @@ size_t written;
 rm_dimensional_error_detail detail;
 int32_t status = rm_dimensional_default_repeating(vars, vars_len, result, RM_DIMENSIONAL_MAX_VARIABLES, &written, &detail);
 mxFree(vars);
-check_status(status, &detail);
+if (check_status(status, &detail, fault)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
 mxArray *out = mxCreateNumericMatrix((mwSize)(written), 1,
 mxUINT64_CLASS, mxREAL);
 for (mwIndex i = 0; i < (mwIndex)(written); ++i) {
@@ -1343,7 +1343,7 @@ uint64_t value = result[i];
 memcpy((char *)mxGetData(out) + (size_t)i * sizeof(value),
 &value, sizeof(value)); }
 return out; }
-static mxArray *call_pi_groups(int nrhs, const mxArray *args[]) {
+static mxArray *call_pi_groups(int nrhs, const mxArray *args[], mxArray **fault) {
 require_count(nrhs, 2);
 size_t vars_len = vector_length(args[0]);
 require_value(args[0], mxSTRUCT_CLASS, 0);
@@ -1363,7 +1363,7 @@ rm_dimensional_error_detail detail;
 int32_t status = rm_dimensional_pi_groups(vars, vars_len, repeating, repeating_len, result, RM_DIMENSIONAL_MAX_VARIABLES, &written, &detail);
 mxFree(vars);
 mxFree(repeating);
-check_status(status, &detail);
+if (check_status(status, &detail, fault)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
 const char *fields[] = {"num", "den"};
 mxArray *out = mxCreateStructMatrix(
 (mwSize)(written * RM_DIMENSIONAL_MAX_VARIABLES), 1, 2, fields);
@@ -1374,7 +1374,7 @@ for (int k = 0; k < 2; ++k) {
 mxSetField(out, i * RM_DIMENSIONAL_MAX_VARIABLES + j, fields[k],
 mxDuplicateArray(mxGetField(item, 0, fields[k]))); } mxDestroyArray(item); } }
 return out; }
-static mxArray *call_dimension_product(int nrhs, const mxArray *args[]) {
+static mxArray *call_dimension_product(int nrhs, const mxArray *args[], mxArray **fault) {
 require_count(nrhs, 2);
 size_t count = 1;
 rm_dimensional_dimension a = unpack_rm_dimensional_dimension(args[0]);
@@ -1383,11 +1383,11 @@ mxArray *out = NULL;
 for (size_t i = 0; i < count; ++i) {
 rm_dimensional_dimension result;
 rm_dimensional_error_detail detail;
-check_status(rm_dimensional_dimension_product(&a, &b, &result, &detail), &detail);
+if (check_status(rm_dimensional_dimension_product(&a, &b, &result, &detail), &detail, fault)) { if (out != NULL) { mxDestroyArray(out); } return mxCreateDoubleMatrix(0, 0, mxREAL); }
 out = pack_rm_dimensional_dimension(&result);
 }
 return out; }
-static mxArray *call_dimension_quotient(int nrhs, const mxArray *args[]) {
+static mxArray *call_dimension_quotient(int nrhs, const mxArray *args[], mxArray **fault) {
 require_count(nrhs, 2);
 size_t count = 1;
 rm_dimensional_dimension a = unpack_rm_dimensional_dimension(args[0]);
@@ -1396,11 +1396,11 @@ mxArray *out = NULL;
 for (size_t i = 0; i < count; ++i) {
 rm_dimensional_dimension result;
 rm_dimensional_error_detail detail;
-check_status(rm_dimensional_dimension_quotient(&a, &b, &result, &detail), &detail);
+if (check_status(rm_dimensional_dimension_quotient(&a, &b, &result, &detail), &detail, fault)) { if (out != NULL) { mxDestroyArray(out); } return mxCreateDoubleMatrix(0, 0, mxREAL); }
 out = pack_rm_dimensional_dimension(&result);
 }
 return out; }
-static mxArray *call_dimension_power(int nrhs, const mxArray *args[]) {
+static mxArray *call_dimension_power(int nrhs, const mxArray *args[], mxArray **fault) {
 require_count(nrhs, 2);
 size_t count = 1;
 rm_dimensional_dimension a = unpack_rm_dimensional_dimension(args[0]);
@@ -1412,11 +1412,11 @@ int32_t k;
 read_element(&k, args[1], i, sizeof(k));
 rm_dimensional_dimension result;
 rm_dimensional_error_detail detail;
-check_status(rm_dimensional_dimension_power(&a, k, &result, &detail), &detail);
+if (check_status(rm_dimensional_dimension_power(&a, k, &result, &detail), &detail, fault)) { if (out != NULL) { mxDestroyArray(out); } return mxCreateDoubleMatrix(0, 0, mxREAL); }
 out = pack_rm_dimensional_dimension(&result);
 }
 return out; }
-static mxArray *call_rational_new(int nrhs, const mxArray *args[]) {
+static mxArray *call_rational_new(int nrhs, const mxArray *args[], mxArray **fault) {
 require_count(nrhs, 2);
 size_t count = 1;
 require_value(args[0], mxINT64_CLASS, 1);
@@ -1431,11 +1431,11 @@ int64_t den;
 read_element(&den, args[1], i, sizeof(den));
 rm_dimensional_rational result;
 rm_dimensional_error_detail detail;
-check_status(rm_dimensional_rational_new(num, den, &result, &detail), &detail);
+if (check_status(rm_dimensional_rational_new(num, den, &result, &detail), &detail, fault)) { if (out != NULL) { mxDestroyArray(out); } return mxCreateDoubleMatrix(0, 0, mxREAL); }
 out = pack_rm_dimensional_rational(&result);
 }
 return out; }
-static mxArray *call_rational_checked_add(int nrhs, const mxArray *args[]) {
+static mxArray *call_rational_checked_add(int nrhs, const mxArray *args[], mxArray **fault) {
 require_count(nrhs, 2);
 size_t count = 1;
 rm_dimensional_rational a = unpack_rm_dimensional_rational(args[0]);
@@ -1444,11 +1444,11 @@ mxArray *out = NULL;
 for (size_t i = 0; i < count; ++i) {
 rm_dimensional_rational result;
 rm_dimensional_error_detail detail;
-check_status(rm_dimensional_rational_checked_add(&a, &b, &result, &detail), &detail);
+if (check_status(rm_dimensional_rational_checked_add(&a, &b, &result, &detail), &detail, fault)) { if (out != NULL) { mxDestroyArray(out); } return mxCreateDoubleMatrix(0, 0, mxREAL); }
 out = pack_rm_dimensional_rational(&result);
 }
 return out; }
-static mxArray *call_rational_checked_sub(int nrhs, const mxArray *args[]) {
+static mxArray *call_rational_checked_sub(int nrhs, const mxArray *args[], mxArray **fault) {
 require_count(nrhs, 2);
 size_t count = 1;
 rm_dimensional_rational a = unpack_rm_dimensional_rational(args[0]);
@@ -1457,11 +1457,11 @@ mxArray *out = NULL;
 for (size_t i = 0; i < count; ++i) {
 rm_dimensional_rational result;
 rm_dimensional_error_detail detail;
-check_status(rm_dimensional_rational_checked_sub(&a, &b, &result, &detail), &detail);
+if (check_status(rm_dimensional_rational_checked_sub(&a, &b, &result, &detail), &detail, fault)) { if (out != NULL) { mxDestroyArray(out); } return mxCreateDoubleMatrix(0, 0, mxREAL); }
 out = pack_rm_dimensional_rational(&result);
 }
 return out; }
-static mxArray *call_rational_checked_mul(int nrhs, const mxArray *args[]) {
+static mxArray *call_rational_checked_mul(int nrhs, const mxArray *args[], mxArray **fault) {
 require_count(nrhs, 2);
 size_t count = 1;
 rm_dimensional_rational a = unpack_rm_dimensional_rational(args[0]);
@@ -1470,11 +1470,11 @@ mxArray *out = NULL;
 for (size_t i = 0; i < count; ++i) {
 rm_dimensional_rational result;
 rm_dimensional_error_detail detail;
-check_status(rm_dimensional_rational_checked_mul(&a, &b, &result, &detail), &detail);
+if (check_status(rm_dimensional_rational_checked_mul(&a, &b, &result, &detail), &detail, fault)) { if (out != NULL) { mxDestroyArray(out); } return mxCreateDoubleMatrix(0, 0, mxREAL); }
 out = pack_rm_dimensional_rational(&result);
 }
 return out; }
-static mxArray *call_rational_checked_div(int nrhs, const mxArray *args[]) {
+static mxArray *call_rational_checked_div(int nrhs, const mxArray *args[], mxArray **fault) {
 require_count(nrhs, 2);
 size_t count = 1;
 rm_dimensional_rational a = unpack_rm_dimensional_rational(args[0]);
@@ -1483,11 +1483,11 @@ mxArray *out = NULL;
 for (size_t i = 0; i < count; ++i) {
 rm_dimensional_rational result;
 rm_dimensional_error_detail detail;
-check_status(rm_dimensional_rational_checked_div(&a, &b, &result, &detail), &detail);
+if (check_status(rm_dimensional_rational_checked_div(&a, &b, &result, &detail), &detail, fault)) { if (out != NULL) { mxDestroyArray(out); } return mxCreateDoubleMatrix(0, 0, mxREAL); }
 out = pack_rm_dimensional_rational(&result);
 }
 return out; }
-static mxArray *call_rational_checked_neg(int nrhs, const mxArray *args[]) {
+static mxArray *call_rational_checked_neg(int nrhs, const mxArray *args[], mxArray **fault) {
 require_count(nrhs, 1);
 size_t count = 1;
 rm_dimensional_rational a = unpack_rm_dimensional_rational(args[0]);
@@ -1495,20 +1495,20 @@ mxArray *out = NULL;
 for (size_t i = 0; i < count; ++i) {
 rm_dimensional_rational result;
 rm_dimensional_error_detail detail;
-check_status(rm_dimensional_rational_checked_neg(&a, &result, &detail), &detail);
+if (check_status(rm_dimensional_rational_checked_neg(&a, &result, &detail), &detail, fault)) { if (out != NULL) { mxDestroyArray(out); } return mxCreateDoubleMatrix(0, 0, mxREAL); }
 out = pack_rm_dimensional_rational(&result);
 }
 return out; }
-static mxArray *call_format_dimension(int nrhs, const mxArray *args[]) {
+static mxArray *call_format_dimension(int nrhs, const mxArray *args[], mxArray **fault) {
 require_count(nrhs, 1);
 rm_dimensional_dimension d = unpack_rm_dimensional_dimension(args[0]);
 char buf[RM_DIMENSIONAL_TEXT_SIZE]; size_t written;
 rm_dimensional_error_detail detail;
-check_status(rm_dimensional_format_dimension(&d, buf, sizeof(buf),
-&written, &detail), &detail);
+if (check_status(rm_dimensional_format_dimension(&d, buf, sizeof(buf),
+&written, &detail), &detail, fault)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
 mxArray *out = mxCreateString(buf);
 mxSetM(out, (mwSize)written); mxSetN(out, 1); return out; }
-static mxArray *call_parse_dimension(int nrhs, const mxArray *args[]) {
+static mxArray *call_parse_dimension(int nrhs, const mxArray *args[], mxArray **fault) {
 require_count(nrhs, 1);
 size_t text_len = vector_length(args[0]);
 require_value(args[0], mxCHAR_CLASS, 0);
@@ -1523,10 +1523,10 @@ rm_dimensional_dimension result;
 rm_dimensional_error_detail detail;
 int32_t status = rm_dimensional_parse_dimension(text, text_len, &result, &detail);
 mxFree(text);
-check_status(status, &detail);
+if (check_status(status, &detail, fault)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
 mxArray *out = pack_rm_dimensional_dimension(&result);
 return out; }
-static mxArray *call_find(int nrhs, const mxArray *args[]) {
+static mxArray *call_find(int nrhs, const mxArray *args[], mxArray **fault) {
 require_count(nrhs, 1);
 size_t symbol_len = vector_length(args[0]);
 require_value(args[0], mxCHAR_CLASS, 0);
@@ -1541,10 +1541,10 @@ rm_dimensional_number result;
 rm_dimensional_error_detail detail;
 int32_t status = rm_dimensional_find(symbol, symbol_len, &result, &detail);
 mxFree(symbol);
-check_status(status, &detail);
+if (check_status(status, &detail, fault)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
 mxArray *out = pack_rm_dimensional_number(&result);
 return out; }
-static mxArray *call_catalog(int nrhs, const mxArray *args[]) {
+static mxArray *call_catalog(int nrhs, const mxArray *args[], mxArray **fault) {
 require_count(nrhs, 1);
 size_t count = 1;
 require_value(args[0], mxUINT64_CLASS, 1);
@@ -1555,11 +1555,11 @@ size_t index;
 read_element(&index, args[0], i, sizeof(index));
 rm_dimensional_number result;
 rm_dimensional_error_detail detail;
-check_status(rm_dimensional_catalog(index, &result, &detail), &detail);
+if (check_status(rm_dimensional_catalog(index, &result, &detail), &detail, fault)) { if (out != NULL) { mxDestroyArray(out); } return mxCreateDoubleMatrix(0, 0, mxREAL); }
 out = pack_rm_dimensional_number(&result);
 }
 return out; }
-static mxArray *call_archimedes(int nrhs, const mxArray *args[]) {
+static mxArray *call_archimedes(int nrhs, const mxArray *args[], mxArray **fault) {
 require_count(nrhs, 5);
 size_t count = 1;
 require_value(args[0], mxDOUBLE_CLASS, 0);
@@ -1586,11 +1586,11 @@ double mu;
 read_element(&mu, args[4], i, sizeof(mu));
 double result;
 rm_dimensional_error_detail detail;
-check_status(rm_dimensional_archimedes(rho, drho, g, l, mu, &result, &detail), &detail);
+if (check_status(rm_dimensional_archimedes(rho, drho, g, l, mu, &result, &detail), &detail, fault)) { if (out != NULL) { mxDestroyArray(out); } return mxCreateDoubleMatrix(0, 0, mxREAL); }
 memcpy((char *)mxGetData(out) + i * sizeof(result), &result, sizeof(result));
 }
 return out; }
-static mxArray *call_archimedes_f32(int nrhs, const mxArray *args[]) {
+static mxArray *call_archimedes_f32(int nrhs, const mxArray *args[], mxArray **fault) {
 require_count(nrhs, 5);
 size_t count = 1;
 require_value(args[0], mxSINGLE_CLASS, 0);
@@ -1617,11 +1617,11 @@ float mu;
 read_element(&mu, args[4], i, sizeof(mu));
 float result;
 rm_dimensional_error_detail detail;
-check_status(rm_dimensional_archimedes_f32(rho, drho, g, l, mu, &result, &detail), &detail);
+if (check_status(rm_dimensional_archimedes_f32(rho, drho, g, l, mu, &result, &detail), &detail, fault)) { if (out != NULL) { mxDestroyArray(out); } return mxCreateDoubleMatrix(0, 0, mxREAL); }
 memcpy((char *)mxGetData(out) + i * sizeof(result), &result, sizeof(result));
 }
 return out; }
-static mxArray *call_galilei(int nrhs, const mxArray *args[]) {
+static mxArray *call_galilei(int nrhs, const mxArray *args[], mxArray **fault) {
 require_count(nrhs, 3);
 size_t count = 1;
 require_value(args[0], mxDOUBLE_CLASS, 0);
@@ -1640,11 +1640,11 @@ double nu;
 read_element(&nu, args[2], i, sizeof(nu));
 double result;
 rm_dimensional_error_detail detail;
-check_status(rm_dimensional_galilei(g, l, nu, &result, &detail), &detail);
+if (check_status(rm_dimensional_galilei(g, l, nu, &result, &detail), &detail, fault)) { if (out != NULL) { mxDestroyArray(out); } return mxCreateDoubleMatrix(0, 0, mxREAL); }
 memcpy((char *)mxGetData(out) + i * sizeof(result), &result, sizeof(result));
 }
 return out; }
-static mxArray *call_galilei_f32(int nrhs, const mxArray *args[]) {
+static mxArray *call_galilei_f32(int nrhs, const mxArray *args[], mxArray **fault) {
 require_count(nrhs, 3);
 size_t count = 1;
 require_value(args[0], mxSINGLE_CLASS, 0);
@@ -1663,11 +1663,11 @@ float nu;
 read_element(&nu, args[2], i, sizeof(nu));
 float result;
 rm_dimensional_error_detail detail;
-check_status(rm_dimensional_galilei_f32(g, l, nu, &result, &detail), &detail);
+if (check_status(rm_dimensional_galilei_f32(g, l, nu, &result, &detail), &detail, fault)) { if (out != NULL) { mxDestroyArray(out); } return mxCreateDoubleMatrix(0, 0, mxREAL); }
 memcpy((char *)mxGetData(out) + i * sizeof(result), &result, sizeof(result));
 }
 return out; }
-static mxArray *call_morton(int nrhs, const mxArray *args[]) {
+static mxArray *call_morton(int nrhs, const mxArray *args[], mxArray **fault) {
 require_count(nrhs, 5);
 size_t count = 1;
 require_value(args[0], mxDOUBLE_CLASS, 0);
@@ -1694,11 +1694,11 @@ double sigma;
 read_element(&sigma, args[4], i, sizeof(sigma));
 double result;
 rm_dimensional_error_detail detail;
-check_status(rm_dimensional_morton(g, mu, drho, rho, sigma, &result, &detail), &detail);
+if (check_status(rm_dimensional_morton(g, mu, drho, rho, sigma, &result, &detail), &detail, fault)) { if (out != NULL) { mxDestroyArray(out); } return mxCreateDoubleMatrix(0, 0, mxREAL); }
 memcpy((char *)mxGetData(out) + i * sizeof(result), &result, sizeof(result));
 }
 return out; }
-static mxArray *call_morton_f32(int nrhs, const mxArray *args[]) {
+static mxArray *call_morton_f32(int nrhs, const mxArray *args[], mxArray **fault) {
 require_count(nrhs, 5);
 size_t count = 1;
 require_value(args[0], mxSINGLE_CLASS, 0);
@@ -1725,11 +1725,11 @@ float sigma;
 read_element(&sigma, args[4], i, sizeof(sigma));
 float result;
 rm_dimensional_error_detail detail;
-check_status(rm_dimensional_morton_f32(g, mu, drho, rho, sigma, &result, &detail), &detail);
+if (check_status(rm_dimensional_morton_f32(g, mu, drho, rho, sigma, &result, &detail), &detail, fault)) { if (out != NULL) { mxDestroyArray(out); } return mxCreateDoubleMatrix(0, 0, mxREAL); }
 memcpy((char *)mxGetData(out) + i * sizeof(result), &result, sizeof(result));
 }
 return out; }
-static mxArray *call_ohnesorge(int nrhs, const mxArray *args[]) {
+static mxArray *call_ohnesorge(int nrhs, const mxArray *args[], mxArray **fault) {
 require_count(nrhs, 4);
 size_t count = 1;
 require_value(args[0], mxDOUBLE_CLASS, 0);
@@ -1752,11 +1752,11 @@ double l;
 read_element(&l, args[3], i, sizeof(l));
 double result;
 rm_dimensional_error_detail detail;
-check_status(rm_dimensional_ohnesorge(mu, rho, sigma, l, &result, &detail), &detail);
+if (check_status(rm_dimensional_ohnesorge(mu, rho, sigma, l, &result, &detail), &detail, fault)) { if (out != NULL) { mxDestroyArray(out); } return mxCreateDoubleMatrix(0, 0, mxREAL); }
 memcpy((char *)mxGetData(out) + i * sizeof(result), &result, sizeof(result));
 }
 return out; }
-static mxArray *call_ohnesorge_f32(int nrhs, const mxArray *args[]) {
+static mxArray *call_ohnesorge_f32(int nrhs, const mxArray *args[], mxArray **fault) {
 require_count(nrhs, 4);
 size_t count = 1;
 require_value(args[0], mxSINGLE_CLASS, 0);
@@ -1779,11 +1779,11 @@ float l;
 read_element(&l, args[3], i, sizeof(l));
 float result;
 rm_dimensional_error_detail detail;
-check_status(rm_dimensional_ohnesorge_f32(mu, rho, sigma, l, &result, &detail), &detail);
+if (check_status(rm_dimensional_ohnesorge_f32(mu, rho, sigma, l, &result, &detail), &detail, fault)) { if (out != NULL) { mxDestroyArray(out); } return mxCreateDoubleMatrix(0, 0, mxREAL); }
 memcpy((char *)mxGetData(out) + i * sizeof(result), &result, sizeof(result));
 }
 return out; }
-static mxArray *call_dean(int nrhs, const mxArray *args[]) {
+static mxArray *call_dean(int nrhs, const mxArray *args[], mxArray **fault) {
 require_count(nrhs, 5);
 size_t count = 1;
 require_value(args[0], mxDOUBLE_CLASS, 0);
@@ -1810,11 +1810,11 @@ double dc;
 read_element(&dc, args[4], i, sizeof(dc));
 double result;
 rm_dimensional_error_detail detail;
-check_status(rm_dimensional_dean(rho, v, d, mu, dc, &result, &detail), &detail);
+if (check_status(rm_dimensional_dean(rho, v, d, mu, dc, &result, &detail), &detail, fault)) { if (out != NULL) { mxDestroyArray(out); } return mxCreateDoubleMatrix(0, 0, mxREAL); }
 memcpy((char *)mxGetData(out) + i * sizeof(result), &result, sizeof(result));
 }
 return out; }
-static mxArray *call_dean_f32(int nrhs, const mxArray *args[]) {
+static mxArray *call_dean_f32(int nrhs, const mxArray *args[], mxArray **fault) {
 require_count(nrhs, 5);
 size_t count = 1;
 require_value(args[0], mxSINGLE_CLASS, 0);
@@ -1841,11 +1841,11 @@ float dc;
 read_element(&dc, args[4], i, sizeof(dc));
 float result;
 rm_dimensional_error_detail detail;
-check_status(rm_dimensional_dean_f32(rho, v, d, mu, dc, &result, &detail), &detail);
+if (check_status(rm_dimensional_dean_f32(rho, v, d, mu, dc, &result, &detail), &detail, fault)) { if (out != NULL) { mxDestroyArray(out); } return mxCreateDoubleMatrix(0, 0, mxREAL); }
 memcpy((char *)mxGetData(out) + i * sizeof(result), &result, sizeof(result));
 }
 return out; }
-static mxArray *call_rossby(int nrhs, const mxArray *args[]) {
+static mxArray *call_rossby(int nrhs, const mxArray *args[], mxArray **fault) {
 require_count(nrhs, 3);
 size_t count = 1;
 require_value(args[0], mxDOUBLE_CLASS, 0);
@@ -1864,11 +1864,11 @@ double l;
 read_element(&l, args[2], i, sizeof(l));
 double result;
 rm_dimensional_error_detail detail;
-check_status(rm_dimensional_rossby(v, f, l, &result, &detail), &detail);
+if (check_status(rm_dimensional_rossby(v, f, l, &result, &detail), &detail, fault)) { if (out != NULL) { mxDestroyArray(out); } return mxCreateDoubleMatrix(0, 0, mxREAL); }
 memcpy((char *)mxGetData(out) + i * sizeof(result), &result, sizeof(result));
 }
 return out; }
-static mxArray *call_rossby_f32(int nrhs, const mxArray *args[]) {
+static mxArray *call_rossby_f32(int nrhs, const mxArray *args[], mxArray **fault) {
 require_count(nrhs, 3);
 size_t count = 1;
 require_value(args[0], mxSINGLE_CLASS, 0);
@@ -1887,11 +1887,11 @@ float l;
 read_element(&l, args[2], i, sizeof(l));
 float result;
 rm_dimensional_error_detail detail;
-check_status(rm_dimensional_rossby_f32(v, f, l, &result, &detail), &detail);
+if (check_status(rm_dimensional_rossby_f32(v, f, l, &result, &detail), &detail, fault)) { if (out != NULL) { mxDestroyArray(out); } return mxCreateDoubleMatrix(0, 0, mxREAL); }
 memcpy((char *)mxGetData(out) + i * sizeof(result), &result, sizeof(result));
 }
 return out; }
-static mxArray *call_ekman(int nrhs, const mxArray *args[]) {
+static mxArray *call_ekman(int nrhs, const mxArray *args[], mxArray **fault) {
 require_count(nrhs, 3);
 size_t count = 1;
 require_value(args[0], mxDOUBLE_CLASS, 0);
@@ -1910,11 +1910,11 @@ double l;
 read_element(&l, args[2], i, sizeof(l));
 double result;
 rm_dimensional_error_detail detail;
-check_status(rm_dimensional_ekman(nu, f, l, &result, &detail), &detail);
+if (check_status(rm_dimensional_ekman(nu, f, l, &result, &detail), &detail, fault)) { if (out != NULL) { mxDestroyArray(out); } return mxCreateDoubleMatrix(0, 0, mxREAL); }
 memcpy((char *)mxGetData(out) + i * sizeof(result), &result, sizeof(result));
 }
 return out; }
-static mxArray *call_ekman_f32(int nrhs, const mxArray *args[]) {
+static mxArray *call_ekman_f32(int nrhs, const mxArray *args[], mxArray **fault) {
 require_count(nrhs, 3);
 size_t count = 1;
 require_value(args[0], mxSINGLE_CLASS, 0);
@@ -1933,11 +1933,11 @@ float l;
 read_element(&l, args[2], i, sizeof(l));
 float result;
 rm_dimensional_error_detail detail;
-check_status(rm_dimensional_ekman_f32(nu, f, l, &result, &detail), &detail);
+if (check_status(rm_dimensional_ekman_f32(nu, f, l, &result, &detail), &detail, fault)) { if (out != NULL) { mxDestroyArray(out); } return mxCreateDoubleMatrix(0, 0, mxREAL); }
 memcpy((char *)mxGetData(out) + i * sizeof(result), &result, sizeof(result));
 }
 return out; }
-static mxArray *call_cauchy(int nrhs, const mxArray *args[]) {
+static mxArray *call_cauchy(int nrhs, const mxArray *args[], mxArray **fault) {
 require_count(nrhs, 3);
 size_t count = 1;
 require_value(args[0], mxDOUBLE_CLASS, 0);
@@ -1956,11 +1956,11 @@ double k_bulk;
 read_element(&k_bulk, args[2], i, sizeof(k_bulk));
 double result;
 rm_dimensional_error_detail detail;
-check_status(rm_dimensional_cauchy(rho, v, k_bulk, &result, &detail), &detail);
+if (check_status(rm_dimensional_cauchy(rho, v, k_bulk, &result, &detail), &detail, fault)) { if (out != NULL) { mxDestroyArray(out); } return mxCreateDoubleMatrix(0, 0, mxREAL); }
 memcpy((char *)mxGetData(out) + i * sizeof(result), &result, sizeof(result));
 }
 return out; }
-static mxArray *call_cauchy_f32(int nrhs, const mxArray *args[]) {
+static mxArray *call_cauchy_f32(int nrhs, const mxArray *args[], mxArray **fault) {
 require_count(nrhs, 3);
 size_t count = 1;
 require_value(args[0], mxSINGLE_CLASS, 0);
@@ -1979,11 +1979,11 @@ float k_bulk;
 read_element(&k_bulk, args[2], i, sizeof(k_bulk));
 float result;
 rm_dimensional_error_detail detail;
-check_status(rm_dimensional_cauchy_f32(rho, v, k_bulk, &result, &detail), &detail);
+if (check_status(rm_dimensional_cauchy_f32(rho, v, k_bulk, &result, &detail), &detail, fault)) { if (out != NULL) { mxDestroyArray(out); } return mxCreateDoubleMatrix(0, 0, mxREAL); }
 memcpy((char *)mxGetData(out) + i * sizeof(result), &result, sizeof(result));
 }
 return out; }
-static mxArray *call_stokes_number(int nrhs, const mxArray *args[]) {
+static mxArray *call_stokes_number(int nrhs, const mxArray *args[], mxArray **fault) {
 require_count(nrhs, 3);
 size_t count = 1;
 require_value(args[0], mxDOUBLE_CLASS, 0);
@@ -2002,11 +2002,11 @@ double l;
 read_element(&l, args[2], i, sizeof(l));
 double result;
 rm_dimensional_error_detail detail;
-check_status(rm_dimensional_stokes_number(tau, v, l, &result, &detail), &detail);
+if (check_status(rm_dimensional_stokes_number(tau, v, l, &result, &detail), &detail, fault)) { if (out != NULL) { mxDestroyArray(out); } return mxCreateDoubleMatrix(0, 0, mxREAL); }
 memcpy((char *)mxGetData(out) + i * sizeof(result), &result, sizeof(result));
 }
 return out; }
-static mxArray *call_stokes_number_f32(int nrhs, const mxArray *args[]) {
+static mxArray *call_stokes_number_f32(int nrhs, const mxArray *args[], mxArray **fault) {
 require_count(nrhs, 3);
 size_t count = 1;
 require_value(args[0], mxSINGLE_CLASS, 0);
@@ -2025,11 +2025,11 @@ float l;
 read_element(&l, args[2], i, sizeof(l));
 float result;
 rm_dimensional_error_detail detail;
-check_status(rm_dimensional_stokes_number_f32(tau, v, l, &result, &detail), &detail);
+if (check_status(rm_dimensional_stokes_number_f32(tau, v, l, &result, &detail), &detail, fault)) { if (out != NULL) { mxDestroyArray(out); } return mxCreateDoubleMatrix(0, 0, mxREAL); }
 memcpy((char *)mxGetData(out) + i * sizeof(result), &result, sizeof(result));
 }
 return out; }
-static mxArray *call_hartmann(int nrhs, const mxArray *args[]) {
+static mxArray *call_hartmann(int nrhs, const mxArray *args[], mxArray **fault) {
 require_count(nrhs, 4);
 size_t count = 1;
 require_value(args[0], mxDOUBLE_CLASS, 0);
@@ -2052,11 +2052,11 @@ double mu;
 read_element(&mu, args[3], i, sizeof(mu));
 double result;
 rm_dimensional_error_detail detail;
-check_status(rm_dimensional_hartmann(b, l, sigma_e, mu, &result, &detail), &detail);
+if (check_status(rm_dimensional_hartmann(b, l, sigma_e, mu, &result, &detail), &detail, fault)) { if (out != NULL) { mxDestroyArray(out); } return mxCreateDoubleMatrix(0, 0, mxREAL); }
 memcpy((char *)mxGetData(out) + i * sizeof(result), &result, sizeof(result));
 }
 return out; }
-static mxArray *call_hartmann_f32(int nrhs, const mxArray *args[]) {
+static mxArray *call_hartmann_f32(int nrhs, const mxArray *args[], mxArray **fault) {
 require_count(nrhs, 4);
 size_t count = 1;
 require_value(args[0], mxSINGLE_CLASS, 0);
@@ -2079,11 +2079,11 @@ float mu;
 read_element(&mu, args[3], i, sizeof(mu));
 float result;
 rm_dimensional_error_detail detail;
-check_status(rm_dimensional_hartmann_f32(b, l, sigma_e, mu, &result, &detail), &detail);
+if (check_status(rm_dimensional_hartmann_f32(b, l, sigma_e, mu, &result, &detail), &detail, fault)) { if (out != NULL) { mxDestroyArray(out); } return mxCreateDoubleMatrix(0, 0, mxREAL); }
 memcpy((char *)mxGetData(out) + i * sizeof(result), &result, sizeof(result));
 }
 return out; }
-static mxArray *call_jakob(int nrhs, const mxArray *args[]) {
+static mxArray *call_jakob(int nrhs, const mxArray *args[], mxArray **fault) {
 require_count(nrhs, 3);
 size_t count = 1;
 require_value(args[0], mxDOUBLE_CLASS, 0);
@@ -2102,11 +2102,11 @@ double h_fg;
 read_element(&h_fg, args[2], i, sizeof(h_fg));
 double result;
 rm_dimensional_error_detail detail;
-check_status(rm_dimensional_jakob(cp, dt, h_fg, &result, &detail), &detail);
+if (check_status(rm_dimensional_jakob(cp, dt, h_fg, &result, &detail), &detail, fault)) { if (out != NULL) { mxDestroyArray(out); } return mxCreateDoubleMatrix(0, 0, mxREAL); }
 memcpy((char *)mxGetData(out) + i * sizeof(result), &result, sizeof(result));
 }
 return out; }
-static mxArray *call_jakob_f32(int nrhs, const mxArray *args[]) {
+static mxArray *call_jakob_f32(int nrhs, const mxArray *args[], mxArray **fault) {
 require_count(nrhs, 3);
 size_t count = 1;
 require_value(args[0], mxSINGLE_CLASS, 0);
@@ -2125,11 +2125,11 @@ float h_fg;
 read_element(&h_fg, args[2], i, sizeof(h_fg));
 float result;
 rm_dimensional_error_detail detail;
-check_status(rm_dimensional_jakob_f32(cp, dt, h_fg, &result, &detail), &detail);
+if (check_status(rm_dimensional_jakob_f32(cp, dt, h_fg, &result, &detail), &detail, fault)) { if (out != NULL) { mxDestroyArray(out); } return mxCreateDoubleMatrix(0, 0, mxREAL); }
 memcpy((char *)mxGetData(out) + i * sizeof(result), &result, sizeof(result));
 }
 return out; }
-static mxArray *call_stefan(int nrhs, const mxArray *args[]) {
+static mxArray *call_stefan(int nrhs, const mxArray *args[], mxArray **fault) {
 require_count(nrhs, 3);
 size_t count = 1;
 require_value(args[0], mxDOUBLE_CLASS, 0);
@@ -2148,11 +2148,11 @@ double l_f;
 read_element(&l_f, args[2], i, sizeof(l_f));
 double result;
 rm_dimensional_error_detail detail;
-check_status(rm_dimensional_stefan(cp, dt, l_f, &result, &detail), &detail);
+if (check_status(rm_dimensional_stefan(cp, dt, l_f, &result, &detail), &detail, fault)) { if (out != NULL) { mxDestroyArray(out); } return mxCreateDoubleMatrix(0, 0, mxREAL); }
 memcpy((char *)mxGetData(out) + i * sizeof(result), &result, sizeof(result));
 }
 return out; }
-static mxArray *call_stefan_f32(int nrhs, const mxArray *args[]) {
+static mxArray *call_stefan_f32(int nrhs, const mxArray *args[], mxArray **fault) {
 require_count(nrhs, 3);
 size_t count = 1;
 require_value(args[0], mxSINGLE_CLASS, 0);
@@ -2171,11 +2171,11 @@ float l_f;
 read_element(&l_f, args[2], i, sizeof(l_f));
 float result;
 rm_dimensional_error_detail detail;
-check_status(rm_dimensional_stefan_f32(cp, dt, l_f, &result, &detail), &detail);
+if (check_status(rm_dimensional_stefan_f32(cp, dt, l_f, &result, &detail), &detail, fault)) { if (out != NULL) { mxDestroyArray(out); } return mxCreateDoubleMatrix(0, 0, mxREAL); }
 memcpy((char *)mxGetData(out) + i * sizeof(result), &result, sizeof(result));
 }
 return out; }
-static mxArray *call_graetz(int nrhs, const mxArray *args[]) {
+static mxArray *call_graetz(int nrhs, const mxArray *args[], mxArray **fault) {
 require_count(nrhs, 4);
 size_t count = 1;
 require_value(args[0], mxDOUBLE_CLASS, 0);
@@ -2198,11 +2198,11 @@ double alpha;
 read_element(&alpha, args[3], i, sizeof(alpha));
 double result;
 rm_dimensional_error_detail detail;
-check_status(rm_dimensional_graetz(v, d, x, alpha, &result, &detail), &detail);
+if (check_status(rm_dimensional_graetz(v, d, x, alpha, &result, &detail), &detail, fault)) { if (out != NULL) { mxDestroyArray(out); } return mxCreateDoubleMatrix(0, 0, mxREAL); }
 memcpy((char *)mxGetData(out) + i * sizeof(result), &result, sizeof(result));
 }
 return out; }
-static mxArray *call_graetz_f32(int nrhs, const mxArray *args[]) {
+static mxArray *call_graetz_f32(int nrhs, const mxArray *args[], mxArray **fault) {
 require_count(nrhs, 4);
 size_t count = 1;
 require_value(args[0], mxSINGLE_CLASS, 0);
@@ -2225,11 +2225,11 @@ float alpha;
 read_element(&alpha, args[3], i, sizeof(alpha));
 float result;
 rm_dimensional_error_detail detail;
-check_status(rm_dimensional_graetz_f32(v, d, x, alpha, &result, &detail), &detail);
+if (check_status(rm_dimensional_graetz_f32(v, d, x, alpha, &result, &detail), &detail, fault)) { if (out != NULL) { mxDestroyArray(out); } return mxCreateDoubleMatrix(0, 0, mxREAL); }
 memcpy((char *)mxGetData(out) + i * sizeof(result), &result, sizeof(result));
 }
 return out; }
-static mxArray *call_boiling(int nrhs, const mxArray *args[]) {
+static mxArray *call_boiling(int nrhs, const mxArray *args[], mxArray **fault) {
 require_count(nrhs, 3);
 size_t count = 1;
 require_value(args[0], mxDOUBLE_CLASS, 0);
@@ -2248,11 +2248,11 @@ double h_fg;
 read_element(&h_fg, args[2], i, sizeof(h_fg));
 double result;
 rm_dimensional_error_detail detail;
-check_status(rm_dimensional_boiling(q, mass_flux, h_fg, &result, &detail), &detail);
+if (check_status(rm_dimensional_boiling(q, mass_flux, h_fg, &result, &detail), &detail, fault)) { if (out != NULL) { mxDestroyArray(out); } return mxCreateDoubleMatrix(0, 0, mxREAL); }
 memcpy((char *)mxGetData(out) + i * sizeof(result), &result, sizeof(result));
 }
 return out; }
-static mxArray *call_boiling_f32(int nrhs, const mxArray *args[]) {
+static mxArray *call_boiling_f32(int nrhs, const mxArray *args[], mxArray **fault) {
 require_count(nrhs, 3);
 size_t count = 1;
 require_value(args[0], mxSINGLE_CLASS, 0);
@@ -2271,11 +2271,11 @@ float h_fg;
 read_element(&h_fg, args[2], i, sizeof(h_fg));
 float result;
 rm_dimensional_error_detail detail;
-check_status(rm_dimensional_boiling_f32(q, mass_flux, h_fg, &result, &detail), &detail);
+if (check_status(rm_dimensional_boiling_f32(q, mass_flux, h_fg, &result, &detail), &detail, fault)) { if (out != NULL) { mxDestroyArray(out); } return mxCreateDoubleMatrix(0, 0, mxREAL); }
 memcpy((char *)mxGetData(out) + i * sizeof(result), &result, sizeof(result));
 }
 return out; }
-static mxArray *call_damkohler(int nrhs, const mxArray *args[]) {
+static mxArray *call_damkohler(int nrhs, const mxArray *args[], mxArray **fault) {
 require_count(nrhs, 3);
 size_t count = 1;
 require_value(args[0], mxDOUBLE_CLASS, 0);
@@ -2294,11 +2294,11 @@ double v;
 read_element(&v, args[2], i, sizeof(v));
 double result;
 rm_dimensional_error_detail detail;
-check_status(rm_dimensional_damkohler(k, l, v, &result, &detail), &detail);
+if (check_status(rm_dimensional_damkohler(k, l, v, &result, &detail), &detail, fault)) { if (out != NULL) { mxDestroyArray(out); } return mxCreateDoubleMatrix(0, 0, mxREAL); }
 memcpy((char *)mxGetData(out) + i * sizeof(result), &result, sizeof(result));
 }
 return out; }
-static mxArray *call_damkohler_f32(int nrhs, const mxArray *args[]) {
+static mxArray *call_damkohler_f32(int nrhs, const mxArray *args[], mxArray **fault) {
 require_count(nrhs, 3);
 size_t count = 1;
 require_value(args[0], mxSINGLE_CLASS, 0);
@@ -2317,11 +2317,11 @@ float v;
 read_element(&v, args[2], i, sizeof(v));
 float result;
 rm_dimensional_error_detail detail;
-check_status(rm_dimensional_damkohler_f32(k, l, v, &result, &detail), &detail);
+if (check_status(rm_dimensional_damkohler_f32(k, l, v, &result, &detail), &detail, fault)) { if (out != NULL) { mxDestroyArray(out); } return mxCreateDoubleMatrix(0, 0, mxREAL); }
 memcpy((char *)mxGetData(out) + i * sizeof(result), &result, sizeof(result));
 }
 return out; }
-static mxArray *call_thiele_modulus(int nrhs, const mxArray *args[]) {
+static mxArray *call_thiele_modulus(int nrhs, const mxArray *args[], mxArray **fault) {
 require_count(nrhs, 3);
 size_t count = 1;
 require_value(args[0], mxDOUBLE_CLASS, 0);
@@ -2340,11 +2340,11 @@ double d;
 read_element(&d, args[2], i, sizeof(d));
 double result;
 rm_dimensional_error_detail detail;
-check_status(rm_dimensional_thiele_modulus(l, k, d, &result, &detail), &detail);
+if (check_status(rm_dimensional_thiele_modulus(l, k, d, &result, &detail), &detail, fault)) { if (out != NULL) { mxDestroyArray(out); } return mxCreateDoubleMatrix(0, 0, mxREAL); }
 memcpy((char *)mxGetData(out) + i * sizeof(result), &result, sizeof(result));
 }
 return out; }
-static mxArray *call_thiele_modulus_f32(int nrhs, const mxArray *args[]) {
+static mxArray *call_thiele_modulus_f32(int nrhs, const mxArray *args[], mxArray **fault) {
 require_count(nrhs, 3);
 size_t count = 1;
 require_value(args[0], mxSINGLE_CLASS, 0);
@@ -2363,11 +2363,11 @@ float d;
 read_element(&d, args[2], i, sizeof(d));
 float result;
 rm_dimensional_error_detail detail;
-check_status(rm_dimensional_thiele_modulus_f32(l, k, d, &result, &detail), &detail);
+if (check_status(rm_dimensional_thiele_modulus_f32(l, k, d, &result, &detail), &detail, fault)) { if (out != NULL) { mxDestroyArray(out); } return mxCreateDoubleMatrix(0, 0, mxREAL); }
 memcpy((char *)mxGetData(out) + i * sizeof(result), &result, sizeof(result));
 }
 return out; }
-static mxArray *call_mass_stanton(int nrhs, const mxArray *args[]) {
+static mxArray *call_mass_stanton(int nrhs, const mxArray *args[], mxArray **fault) {
 require_count(nrhs, 2);
 size_t count = 1;
 require_value(args[0], mxDOUBLE_CLASS, 0);
@@ -2382,11 +2382,11 @@ double v;
 read_element(&v, args[1], i, sizeof(v));
 double result;
 rm_dimensional_error_detail detail;
-check_status(rm_dimensional_mass_stanton(hm, v, &result, &detail), &detail);
+if (check_status(rm_dimensional_mass_stanton(hm, v, &result, &detail), &detail, fault)) { if (out != NULL) { mxDestroyArray(out); } return mxCreateDoubleMatrix(0, 0, mxREAL); }
 memcpy((char *)mxGetData(out) + i * sizeof(result), &result, sizeof(result));
 }
 return out; }
-static mxArray *call_mass_stanton_f32(int nrhs, const mxArray *args[]) {
+static mxArray *call_mass_stanton_f32(int nrhs, const mxArray *args[], mxArray **fault) {
 require_count(nrhs, 2);
 size_t count = 1;
 require_value(args[0], mxSINGLE_CLASS, 0);
@@ -2401,11 +2401,11 @@ float v;
 read_element(&v, args[1], i, sizeof(v));
 float result;
 rm_dimensional_error_detail detail;
-check_status(rm_dimensional_mass_stanton_f32(hm, v, &result, &detail), &detail);
+if (check_status(rm_dimensional_mass_stanton_f32(hm, v, &result, &detail), &detail, fault)) { if (out != NULL) { mxDestroyArray(out); } return mxCreateDoubleMatrix(0, 0, mxREAL); }
 memcpy((char *)mxGetData(out) + i * sizeof(result), &result, sizeof(result));
 }
 return out; }
-static mxArray *call_mass_biot(int nrhs, const mxArray *args[]) {
+static mxArray *call_mass_biot(int nrhs, const mxArray *args[], mxArray **fault) {
 require_count(nrhs, 3);
 size_t count = 1;
 require_value(args[0], mxDOUBLE_CLASS, 0);
@@ -2424,11 +2424,11 @@ double d;
 read_element(&d, args[2], i, sizeof(d));
 double result;
 rm_dimensional_error_detail detail;
-check_status(rm_dimensional_mass_biot(hm, l, d, &result, &detail), &detail);
+if (check_status(rm_dimensional_mass_biot(hm, l, d, &result, &detail), &detail, fault)) { if (out != NULL) { mxDestroyArray(out); } return mxCreateDoubleMatrix(0, 0, mxREAL); }
 memcpy((char *)mxGetData(out) + i * sizeof(result), &result, sizeof(result));
 }
 return out; }
-static mxArray *call_mass_biot_f32(int nrhs, const mxArray *args[]) {
+static mxArray *call_mass_biot_f32(int nrhs, const mxArray *args[], mxArray **fault) {
 require_count(nrhs, 3);
 size_t count = 1;
 require_value(args[0], mxSINGLE_CLASS, 0);
@@ -2447,11 +2447,11 @@ float d;
 read_element(&d, args[2], i, sizeof(d));
 float result;
 rm_dimensional_error_detail detail;
-check_status(rm_dimensional_mass_biot_f32(hm, l, d, &result, &detail), &detail);
+if (check_status(rm_dimensional_mass_biot_f32(hm, l, d, &result, &detail), &detail, fault)) { if (out != NULL) { mxDestroyArray(out); } return mxCreateDoubleMatrix(0, 0, mxREAL); }
 memcpy((char *)mxGetData(out) + i * sizeof(result), &result, sizeof(result));
 }
 return out; }
-static mxArray *call_repeating_by_preference(int nrhs, const mxArray *args[]) {
+static mxArray *call_repeating_by_preference(int nrhs, const mxArray *args[], mxArray **fault) {
 require_count(nrhs, 2);
 size_t vars_len = vector_length(args[0]);
 require_value(args[0], mxSTRUCT_CLASS, 0);
@@ -2471,7 +2471,7 @@ rm_dimensional_error_detail detail;
 int32_t status = rm_dimensional_repeating_by_preference(vars, vars_len, order, order_len, result, RM_DIMENSIONAL_MAX_VARIABLES, &written, &detail);
 mxFree(vars);
 mxFree(order);
-check_status(status, &detail);
+if (check_status(status, &detail, fault)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
 mxArray *out = mxCreateNumericMatrix((mwSize)(written), 1,
 mxUINT64_CLASS, mxREAL);
 for (mwIndex i = 0; i < (mwIndex)(written); ++i) {
@@ -2479,7 +2479,7 @@ uint64_t value = result[i];
 memcpy((char *)mxGetData(out) + (size_t)i * sizeof(value),
 &value, sizeof(value)); }
 return out; }
-static mxArray *call_is_repeating_set(int nrhs, const mxArray *args[]) {
+static mxArray *call_is_repeating_set(int nrhs, const mxArray *args[], mxArray **fault) {
 require_count(nrhs, 2);
 size_t vars_len = vector_length(args[0]);
 require_value(args[0], mxSTRUCT_CLASS, 0);
@@ -2498,7 +2498,7 @@ rm_dimensional_error_detail detail;
 int32_t status = rm_dimensional_is_repeating_set(vars, vars_len, repeating, repeating_len, &result, &detail);
 mxFree(vars);
 mxFree(repeating);
-check_status(status, &detail);
+if (check_status(status, &detail, fault)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
 mxArray *out = mxCreateNumericMatrix((mwSize)(1), 1,
 mxUINT64_CLASS, mxREAL);
 for (mwIndex i = 0; i < (mwIndex)(1); ++i) {
@@ -2506,7 +2506,7 @@ uint64_t value = result;
 memcpy((char *)mxGetData(out) + (size_t)i * sizeof(value),
 &value, sizeof(value)); }
 return out; }
-static mxArray *call_pi_value(int nrhs, const mxArray *args[]) {
+static mxArray *call_pi_value(int nrhs, const mxArray *args[], mxArray **fault) {
 require_count(nrhs, 2);
 size_t group_len = vector_length(args[0]);
 require_value(args[0], mxSTRUCT_CLASS, 0);
@@ -2525,12 +2525,12 @@ rm_dimensional_error_detail detail;
 int32_t status = rm_dimensional_pi_value(group, group_len, values, values_len, &result, &detail);
 mxFree(group);
 mxFree(values);
-check_status(status, &detail);
+if (check_status(status, &detail, fault)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
 mxArray *out = mxCreateNumericMatrix((mwSize)(1), 1,
 mxDOUBLE_CLASS, mxREAL);
 memcpy(mxGetData(out), &result, (1) * sizeof(double));
 return out; }
-static mxArray *call_pi_value_f32(int nrhs, const mxArray *args[]) {
+static mxArray *call_pi_value_f32(int nrhs, const mxArray *args[], mxArray **fault) {
 require_count(nrhs, 2);
 size_t group_len = vector_length(args[0]);
 require_value(args[0], mxSTRUCT_CLASS, 0);
@@ -2549,12 +2549,12 @@ rm_dimensional_error_detail detail;
 int32_t status = rm_dimensional_pi_value_f32(group, group_len, values, values_len, &result, &detail);
 mxFree(group);
 mxFree(values);
-check_status(status, &detail);
+if (check_status(status, &detail, fault)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
 mxArray *out = mxCreateNumericMatrix((mwSize)(1), 1,
 mxSINGLE_CLASS, mxREAL);
 memcpy(mxGetData(out), &result, (1) * sizeof(float));
 return out; }
-static mxArray *call_prototype_value(int nrhs, const mxArray *args[]) {
+static mxArray *call_prototype_value(int nrhs, const mxArray *args[], mxArray **fault) {
 require_count(nrhs, 4);
 size_t group_len = vector_length(args[0]);
 require_value(args[0], mxSTRUCT_CLASS, 0);
@@ -2582,12 +2582,12 @@ int32_t status = rm_dimensional_prototype_value(group, group_len, model, model_l
 mxFree(group);
 mxFree(model);
 mxFree(prototype);
-check_status(status, &detail);
+if (check_status(status, &detail, fault)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
 mxArray *out = mxCreateNumericMatrix((mwSize)(1), 1,
 mxDOUBLE_CLASS, mxREAL);
 memcpy(mxGetData(out), &result, (1) * sizeof(double));
 return out; }
-static mxArray *call_prototype_value_f32(int nrhs, const mxArray *args[]) {
+static mxArray *call_prototype_value_f32(int nrhs, const mxArray *args[], mxArray **fault) {
 require_count(nrhs, 4);
 size_t group_len = vector_length(args[0]);
 require_value(args[0], mxSTRUCT_CLASS, 0);
@@ -2615,121 +2615,121 @@ int32_t status = rm_dimensional_prototype_value_f32(group, group_len, model, mod
 mxFree(group);
 mxFree(model);
 mxFree(prototype);
-check_status(status, &detail);
+if (check_status(status, &detail, fault)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
 mxArray *out = mxCreateNumericMatrix((mwSize)(1), 1,
 mxSINGLE_CLASS, mxREAL);
 memcpy(mxGetData(out), &result, (1) * sizeof(float));
 return out; }
 static const char *function_names[] = {"reynolds","reynolds_kinematic","mach","froude","euler","strouhal","knudsen","weber","capillary","bond","prandtl","nusselt","biot","peclet","stanton","fourier","schmidt","sherwood","lewis","mass_peclet","grashof","rayleigh","richardson","eckert","echelon_form","rank","product_dimension","nullspace_basis","default_repeating","pi_groups","dimension_product","dimension_quotient","dimension_power","rational_new","rational_checked_add","rational_checked_sub","rational_checked_mul","rational_checked_div","rational_checked_neg","format_dimension","parse_dimension","find","catalog","archimedes","galilei","morton","ohnesorge","dean","rossby","ekman","cauchy","stokes_number","hartmann","jakob","stefan","graetz","boiling","damkohler","thiele_modulus","mass_stanton","mass_biot","repeating_by_preference","is_repeating_set","pi_value","prototype_value","version"};
-static mxArray *dispatch(const char *name, int nrhs, const mxArray *args[]) {
-if (strcmp(name, "reynolds") == 0) { return call_reynolds(nrhs, args); }
-if (strcmp(name, "reynolds_f32") == 0) { return call_reynolds_f32(nrhs, args); }
-if (strcmp(name, "reynolds_kinematic") == 0) { return call_reynolds_kinematic(nrhs, args); }
-if (strcmp(name, "reynolds_kinematic_f32") == 0) { return call_reynolds_kinematic_f32(nrhs, args); }
-if (strcmp(name, "mach") == 0) { return call_mach(nrhs, args); }
-if (strcmp(name, "mach_f32") == 0) { return call_mach_f32(nrhs, args); }
-if (strcmp(name, "froude") == 0) { return call_froude(nrhs, args); }
-if (strcmp(name, "froude_f32") == 0) { return call_froude_f32(nrhs, args); }
-if (strcmp(name, "euler") == 0) { return call_euler(nrhs, args); }
-if (strcmp(name, "euler_f32") == 0) { return call_euler_f32(nrhs, args); }
-if (strcmp(name, "strouhal") == 0) { return call_strouhal(nrhs, args); }
-if (strcmp(name, "strouhal_f32") == 0) { return call_strouhal_f32(nrhs, args); }
-if (strcmp(name, "knudsen") == 0) { return call_knudsen(nrhs, args); }
-if (strcmp(name, "knudsen_f32") == 0) { return call_knudsen_f32(nrhs, args); }
-if (strcmp(name, "weber") == 0) { return call_weber(nrhs, args); }
-if (strcmp(name, "weber_f32") == 0) { return call_weber_f32(nrhs, args); }
-if (strcmp(name, "capillary") == 0) { return call_capillary(nrhs, args); }
-if (strcmp(name, "capillary_f32") == 0) { return call_capillary_f32(nrhs, args); }
-if (strcmp(name, "bond") == 0) { return call_bond(nrhs, args); }
-if (strcmp(name, "bond_f32") == 0) { return call_bond_f32(nrhs, args); }
-if (strcmp(name, "prandtl") == 0) { return call_prandtl(nrhs, args); }
-if (strcmp(name, "prandtl_f32") == 0) { return call_prandtl_f32(nrhs, args); }
-if (strcmp(name, "nusselt") == 0) { return call_nusselt(nrhs, args); }
-if (strcmp(name, "nusselt_f32") == 0) { return call_nusselt_f32(nrhs, args); }
-if (strcmp(name, "biot") == 0) { return call_biot(nrhs, args); }
-if (strcmp(name, "biot_f32") == 0) { return call_biot_f32(nrhs, args); }
-if (strcmp(name, "peclet") == 0) { return call_peclet(nrhs, args); }
-if (strcmp(name, "peclet_f32") == 0) { return call_peclet_f32(nrhs, args); }
-if (strcmp(name, "stanton") == 0) { return call_stanton(nrhs, args); }
-if (strcmp(name, "stanton_f32") == 0) { return call_stanton_f32(nrhs, args); }
-if (strcmp(name, "fourier") == 0) { return call_fourier(nrhs, args); }
-if (strcmp(name, "fourier_f32") == 0) { return call_fourier_f32(nrhs, args); }
-if (strcmp(name, "schmidt") == 0) { return call_schmidt(nrhs, args); }
-if (strcmp(name, "schmidt_f32") == 0) { return call_schmidt_f32(nrhs, args); }
-if (strcmp(name, "sherwood") == 0) { return call_sherwood(nrhs, args); }
-if (strcmp(name, "sherwood_f32") == 0) { return call_sherwood_f32(nrhs, args); }
-if (strcmp(name, "lewis") == 0) { return call_lewis(nrhs, args); }
-if (strcmp(name, "lewis_f32") == 0) { return call_lewis_f32(nrhs, args); }
-if (strcmp(name, "mass_peclet") == 0) { return call_mass_peclet(nrhs, args); }
-if (strcmp(name, "mass_peclet_f32") == 0) { return call_mass_peclet_f32(nrhs, args); }
-if (strcmp(name, "grashof") == 0) { return call_grashof(nrhs, args); }
-if (strcmp(name, "grashof_f32") == 0) { return call_grashof_f32(nrhs, args); }
-if (strcmp(name, "rayleigh") == 0) { return call_rayleigh(nrhs, args); }
-if (strcmp(name, "rayleigh_f32") == 0) { return call_rayleigh_f32(nrhs, args); }
-if (strcmp(name, "richardson") == 0) { return call_richardson(nrhs, args); }
-if (strcmp(name, "richardson_f32") == 0) { return call_richardson_f32(nrhs, args); }
-if (strcmp(name, "eckert") == 0) { return call_eckert(nrhs, args); }
-if (strcmp(name, "eckert_f32") == 0) { return call_eckert_f32(nrhs, args); }
-if (strcmp(name, "echelon_form") == 0) { return call_echelon_form(nrhs, args); }
-if (strcmp(name, "rank") == 0) { return call_rank(nrhs, args); }
-if (strcmp(name, "product_dimension") == 0) { return call_product_dimension(nrhs, args); }
-if (strcmp(name, "nullspace_basis") == 0) { return call_nullspace_basis(nrhs, args); }
-if (strcmp(name, "default_repeating") == 0) { return call_default_repeating(nrhs, args); }
-if (strcmp(name, "pi_groups") == 0) { return call_pi_groups(nrhs, args); }
-if (strcmp(name, "dimension_product") == 0) { return call_dimension_product(nrhs, args); }
-if (strcmp(name, "dimension_quotient") == 0) { return call_dimension_quotient(nrhs, args); }
-if (strcmp(name, "dimension_power") == 0) { return call_dimension_power(nrhs, args); }
-if (strcmp(name, "rational_new") == 0) { return call_rational_new(nrhs, args); }
-if (strcmp(name, "rational_checked_add") == 0) { return call_rational_checked_add(nrhs, args); }
-if (strcmp(name, "rational_checked_sub") == 0) { return call_rational_checked_sub(nrhs, args); }
-if (strcmp(name, "rational_checked_mul") == 0) { return call_rational_checked_mul(nrhs, args); }
-if (strcmp(name, "rational_checked_div") == 0) { return call_rational_checked_div(nrhs, args); }
-if (strcmp(name, "rational_checked_neg") == 0) { return call_rational_checked_neg(nrhs, args); }
-if (strcmp(name, "format_dimension") == 0) { return call_format_dimension(nrhs, args); }
-if (strcmp(name, "parse_dimension") == 0) { return call_parse_dimension(nrhs, args); }
-if (strcmp(name, "find") == 0) { return call_find(nrhs, args); }
-if (strcmp(name, "catalog") == 0) { return call_catalog(nrhs, args); }
-if (strcmp(name, "archimedes") == 0) { return call_archimedes(nrhs, args); }
-if (strcmp(name, "archimedes_f32") == 0) { return call_archimedes_f32(nrhs, args); }
-if (strcmp(name, "galilei") == 0) { return call_galilei(nrhs, args); }
-if (strcmp(name, "galilei_f32") == 0) { return call_galilei_f32(nrhs, args); }
-if (strcmp(name, "morton") == 0) { return call_morton(nrhs, args); }
-if (strcmp(name, "morton_f32") == 0) { return call_morton_f32(nrhs, args); }
-if (strcmp(name, "ohnesorge") == 0) { return call_ohnesorge(nrhs, args); }
-if (strcmp(name, "ohnesorge_f32") == 0) { return call_ohnesorge_f32(nrhs, args); }
-if (strcmp(name, "dean") == 0) { return call_dean(nrhs, args); }
-if (strcmp(name, "dean_f32") == 0) { return call_dean_f32(nrhs, args); }
-if (strcmp(name, "rossby") == 0) { return call_rossby(nrhs, args); }
-if (strcmp(name, "rossby_f32") == 0) { return call_rossby_f32(nrhs, args); }
-if (strcmp(name, "ekman") == 0) { return call_ekman(nrhs, args); }
-if (strcmp(name, "ekman_f32") == 0) { return call_ekman_f32(nrhs, args); }
-if (strcmp(name, "cauchy") == 0) { return call_cauchy(nrhs, args); }
-if (strcmp(name, "cauchy_f32") == 0) { return call_cauchy_f32(nrhs, args); }
-if (strcmp(name, "stokes_number") == 0) { return call_stokes_number(nrhs, args); }
-if (strcmp(name, "stokes_number_f32") == 0) { return call_stokes_number_f32(nrhs, args); }
-if (strcmp(name, "hartmann") == 0) { return call_hartmann(nrhs, args); }
-if (strcmp(name, "hartmann_f32") == 0) { return call_hartmann_f32(nrhs, args); }
-if (strcmp(name, "jakob") == 0) { return call_jakob(nrhs, args); }
-if (strcmp(name, "jakob_f32") == 0) { return call_jakob_f32(nrhs, args); }
-if (strcmp(name, "stefan") == 0) { return call_stefan(nrhs, args); }
-if (strcmp(name, "stefan_f32") == 0) { return call_stefan_f32(nrhs, args); }
-if (strcmp(name, "graetz") == 0) { return call_graetz(nrhs, args); }
-if (strcmp(name, "graetz_f32") == 0) { return call_graetz_f32(nrhs, args); }
-if (strcmp(name, "boiling") == 0) { return call_boiling(nrhs, args); }
-if (strcmp(name, "boiling_f32") == 0) { return call_boiling_f32(nrhs, args); }
-if (strcmp(name, "damkohler") == 0) { return call_damkohler(nrhs, args); }
-if (strcmp(name, "damkohler_f32") == 0) { return call_damkohler_f32(nrhs, args); }
-if (strcmp(name, "thiele_modulus") == 0) { return call_thiele_modulus(nrhs, args); }
-if (strcmp(name, "thiele_modulus_f32") == 0) { return call_thiele_modulus_f32(nrhs, args); }
-if (strcmp(name, "mass_stanton") == 0) { return call_mass_stanton(nrhs, args); }
-if (strcmp(name, "mass_stanton_f32") == 0) { return call_mass_stanton_f32(nrhs, args); }
-if (strcmp(name, "mass_biot") == 0) { return call_mass_biot(nrhs, args); }
-if (strcmp(name, "mass_biot_f32") == 0) { return call_mass_biot_f32(nrhs, args); }
-if (strcmp(name, "repeating_by_preference") == 0) { return call_repeating_by_preference(nrhs, args); }
-if (strcmp(name, "is_repeating_set") == 0) { return call_is_repeating_set(nrhs, args); }
-if (strcmp(name, "pi_value") == 0) { return call_pi_value(nrhs, args); }
-if (strcmp(name, "pi_value_f32") == 0) { return call_pi_value_f32(nrhs, args); }
-if (strcmp(name, "prototype_value") == 0) { return call_prototype_value(nrhs, args); }
-if (strcmp(name, "prototype_value_f32") == 0) { return call_prototype_value_f32(nrhs, args); }
+static mxArray *dispatch(const char *name, int nrhs, const mxArray *args[], mxArray **fault) {
+if (strcmp(name, "reynolds") == 0) { return call_reynolds(nrhs, args, fault); }
+if (strcmp(name, "reynolds_f32") == 0) { return call_reynolds_f32(nrhs, args, fault); }
+if (strcmp(name, "reynolds_kinematic") == 0) { return call_reynolds_kinematic(nrhs, args, fault); }
+if (strcmp(name, "reynolds_kinematic_f32") == 0) { return call_reynolds_kinematic_f32(nrhs, args, fault); }
+if (strcmp(name, "mach") == 0) { return call_mach(nrhs, args, fault); }
+if (strcmp(name, "mach_f32") == 0) { return call_mach_f32(nrhs, args, fault); }
+if (strcmp(name, "froude") == 0) { return call_froude(nrhs, args, fault); }
+if (strcmp(name, "froude_f32") == 0) { return call_froude_f32(nrhs, args, fault); }
+if (strcmp(name, "euler") == 0) { return call_euler(nrhs, args, fault); }
+if (strcmp(name, "euler_f32") == 0) { return call_euler_f32(nrhs, args, fault); }
+if (strcmp(name, "strouhal") == 0) { return call_strouhal(nrhs, args, fault); }
+if (strcmp(name, "strouhal_f32") == 0) { return call_strouhal_f32(nrhs, args, fault); }
+if (strcmp(name, "knudsen") == 0) { return call_knudsen(nrhs, args, fault); }
+if (strcmp(name, "knudsen_f32") == 0) { return call_knudsen_f32(nrhs, args, fault); }
+if (strcmp(name, "weber") == 0) { return call_weber(nrhs, args, fault); }
+if (strcmp(name, "weber_f32") == 0) { return call_weber_f32(nrhs, args, fault); }
+if (strcmp(name, "capillary") == 0) { return call_capillary(nrhs, args, fault); }
+if (strcmp(name, "capillary_f32") == 0) { return call_capillary_f32(nrhs, args, fault); }
+if (strcmp(name, "bond") == 0) { return call_bond(nrhs, args, fault); }
+if (strcmp(name, "bond_f32") == 0) { return call_bond_f32(nrhs, args, fault); }
+if (strcmp(name, "prandtl") == 0) { return call_prandtl(nrhs, args, fault); }
+if (strcmp(name, "prandtl_f32") == 0) { return call_prandtl_f32(nrhs, args, fault); }
+if (strcmp(name, "nusselt") == 0) { return call_nusselt(nrhs, args, fault); }
+if (strcmp(name, "nusselt_f32") == 0) { return call_nusselt_f32(nrhs, args, fault); }
+if (strcmp(name, "biot") == 0) { return call_biot(nrhs, args, fault); }
+if (strcmp(name, "biot_f32") == 0) { return call_biot_f32(nrhs, args, fault); }
+if (strcmp(name, "peclet") == 0) { return call_peclet(nrhs, args, fault); }
+if (strcmp(name, "peclet_f32") == 0) { return call_peclet_f32(nrhs, args, fault); }
+if (strcmp(name, "stanton") == 0) { return call_stanton(nrhs, args, fault); }
+if (strcmp(name, "stanton_f32") == 0) { return call_stanton_f32(nrhs, args, fault); }
+if (strcmp(name, "fourier") == 0) { return call_fourier(nrhs, args, fault); }
+if (strcmp(name, "fourier_f32") == 0) { return call_fourier_f32(nrhs, args, fault); }
+if (strcmp(name, "schmidt") == 0) { return call_schmidt(nrhs, args, fault); }
+if (strcmp(name, "schmidt_f32") == 0) { return call_schmidt_f32(nrhs, args, fault); }
+if (strcmp(name, "sherwood") == 0) { return call_sherwood(nrhs, args, fault); }
+if (strcmp(name, "sherwood_f32") == 0) { return call_sherwood_f32(nrhs, args, fault); }
+if (strcmp(name, "lewis") == 0) { return call_lewis(nrhs, args, fault); }
+if (strcmp(name, "lewis_f32") == 0) { return call_lewis_f32(nrhs, args, fault); }
+if (strcmp(name, "mass_peclet") == 0) { return call_mass_peclet(nrhs, args, fault); }
+if (strcmp(name, "mass_peclet_f32") == 0) { return call_mass_peclet_f32(nrhs, args, fault); }
+if (strcmp(name, "grashof") == 0) { return call_grashof(nrhs, args, fault); }
+if (strcmp(name, "grashof_f32") == 0) { return call_grashof_f32(nrhs, args, fault); }
+if (strcmp(name, "rayleigh") == 0) { return call_rayleigh(nrhs, args, fault); }
+if (strcmp(name, "rayleigh_f32") == 0) { return call_rayleigh_f32(nrhs, args, fault); }
+if (strcmp(name, "richardson") == 0) { return call_richardson(nrhs, args, fault); }
+if (strcmp(name, "richardson_f32") == 0) { return call_richardson_f32(nrhs, args, fault); }
+if (strcmp(name, "eckert") == 0) { return call_eckert(nrhs, args, fault); }
+if (strcmp(name, "eckert_f32") == 0) { return call_eckert_f32(nrhs, args, fault); }
+if (strcmp(name, "echelon_form") == 0) { return call_echelon_form(nrhs, args, fault); }
+if (strcmp(name, "rank") == 0) { return call_rank(nrhs, args, fault); }
+if (strcmp(name, "product_dimension") == 0) { return call_product_dimension(nrhs, args, fault); }
+if (strcmp(name, "nullspace_basis") == 0) { return call_nullspace_basis(nrhs, args, fault); }
+if (strcmp(name, "default_repeating") == 0) { return call_default_repeating(nrhs, args, fault); }
+if (strcmp(name, "pi_groups") == 0) { return call_pi_groups(nrhs, args, fault); }
+if (strcmp(name, "dimension_product") == 0) { return call_dimension_product(nrhs, args, fault); }
+if (strcmp(name, "dimension_quotient") == 0) { return call_dimension_quotient(nrhs, args, fault); }
+if (strcmp(name, "dimension_power") == 0) { return call_dimension_power(nrhs, args, fault); }
+if (strcmp(name, "rational_new") == 0) { return call_rational_new(nrhs, args, fault); }
+if (strcmp(name, "rational_checked_add") == 0) { return call_rational_checked_add(nrhs, args, fault); }
+if (strcmp(name, "rational_checked_sub") == 0) { return call_rational_checked_sub(nrhs, args, fault); }
+if (strcmp(name, "rational_checked_mul") == 0) { return call_rational_checked_mul(nrhs, args, fault); }
+if (strcmp(name, "rational_checked_div") == 0) { return call_rational_checked_div(nrhs, args, fault); }
+if (strcmp(name, "rational_checked_neg") == 0) { return call_rational_checked_neg(nrhs, args, fault); }
+if (strcmp(name, "format_dimension") == 0) { return call_format_dimension(nrhs, args, fault); }
+if (strcmp(name, "parse_dimension") == 0) { return call_parse_dimension(nrhs, args, fault); }
+if (strcmp(name, "find") == 0) { return call_find(nrhs, args, fault); }
+if (strcmp(name, "catalog") == 0) { return call_catalog(nrhs, args, fault); }
+if (strcmp(name, "archimedes") == 0) { return call_archimedes(nrhs, args, fault); }
+if (strcmp(name, "archimedes_f32") == 0) { return call_archimedes_f32(nrhs, args, fault); }
+if (strcmp(name, "galilei") == 0) { return call_galilei(nrhs, args, fault); }
+if (strcmp(name, "galilei_f32") == 0) { return call_galilei_f32(nrhs, args, fault); }
+if (strcmp(name, "morton") == 0) { return call_morton(nrhs, args, fault); }
+if (strcmp(name, "morton_f32") == 0) { return call_morton_f32(nrhs, args, fault); }
+if (strcmp(name, "ohnesorge") == 0) { return call_ohnesorge(nrhs, args, fault); }
+if (strcmp(name, "ohnesorge_f32") == 0) { return call_ohnesorge_f32(nrhs, args, fault); }
+if (strcmp(name, "dean") == 0) { return call_dean(nrhs, args, fault); }
+if (strcmp(name, "dean_f32") == 0) { return call_dean_f32(nrhs, args, fault); }
+if (strcmp(name, "rossby") == 0) { return call_rossby(nrhs, args, fault); }
+if (strcmp(name, "rossby_f32") == 0) { return call_rossby_f32(nrhs, args, fault); }
+if (strcmp(name, "ekman") == 0) { return call_ekman(nrhs, args, fault); }
+if (strcmp(name, "ekman_f32") == 0) { return call_ekman_f32(nrhs, args, fault); }
+if (strcmp(name, "cauchy") == 0) { return call_cauchy(nrhs, args, fault); }
+if (strcmp(name, "cauchy_f32") == 0) { return call_cauchy_f32(nrhs, args, fault); }
+if (strcmp(name, "stokes_number") == 0) { return call_stokes_number(nrhs, args, fault); }
+if (strcmp(name, "stokes_number_f32") == 0) { return call_stokes_number_f32(nrhs, args, fault); }
+if (strcmp(name, "hartmann") == 0) { return call_hartmann(nrhs, args, fault); }
+if (strcmp(name, "hartmann_f32") == 0) { return call_hartmann_f32(nrhs, args, fault); }
+if (strcmp(name, "jakob") == 0) { return call_jakob(nrhs, args, fault); }
+if (strcmp(name, "jakob_f32") == 0) { return call_jakob_f32(nrhs, args, fault); }
+if (strcmp(name, "stefan") == 0) { return call_stefan(nrhs, args, fault); }
+if (strcmp(name, "stefan_f32") == 0) { return call_stefan_f32(nrhs, args, fault); }
+if (strcmp(name, "graetz") == 0) { return call_graetz(nrhs, args, fault); }
+if (strcmp(name, "graetz_f32") == 0) { return call_graetz_f32(nrhs, args, fault); }
+if (strcmp(name, "boiling") == 0) { return call_boiling(nrhs, args, fault); }
+if (strcmp(name, "boiling_f32") == 0) { return call_boiling_f32(nrhs, args, fault); }
+if (strcmp(name, "damkohler") == 0) { return call_damkohler(nrhs, args, fault); }
+if (strcmp(name, "damkohler_f32") == 0) { return call_damkohler_f32(nrhs, args, fault); }
+if (strcmp(name, "thiele_modulus") == 0) { return call_thiele_modulus(nrhs, args, fault); }
+if (strcmp(name, "thiele_modulus_f32") == 0) { return call_thiele_modulus_f32(nrhs, args, fault); }
+if (strcmp(name, "mass_stanton") == 0) { return call_mass_stanton(nrhs, args, fault); }
+if (strcmp(name, "mass_stanton_f32") == 0) { return call_mass_stanton_f32(nrhs, args, fault); }
+if (strcmp(name, "mass_biot") == 0) { return call_mass_biot(nrhs, args, fault); }
+if (strcmp(name, "mass_biot_f32") == 0) { return call_mass_biot_f32(nrhs, args, fault); }
+if (strcmp(name, "repeating_by_preference") == 0) { return call_repeating_by_preference(nrhs, args, fault); }
+if (strcmp(name, "is_repeating_set") == 0) { return call_is_repeating_set(nrhs, args, fault); }
+if (strcmp(name, "pi_value") == 0) { return call_pi_value(nrhs, args, fault); }
+if (strcmp(name, "pi_value_f32") == 0) { return call_pi_value_f32(nrhs, args, fault); }
+if (strcmp(name, "prototype_value") == 0) { return call_prototype_value(nrhs, args, fault); }
+if (strcmp(name, "prototype_value_f32") == 0) { return call_prototype_value_f32(nrhs, args, fault); }
 mexErrMsgIdAndTxt("ricemath:dimensional:invalid_input", "Unknown function: %s", name);
 return NULL; }
