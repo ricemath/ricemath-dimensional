@@ -15,3 +15,4 @@ All 9 focused Excel dispatch tests pass, including four missing-dependency cases
 The final rerun again passed prerequisites, Rust, C, WebAssembly, Go, Perl, and Python. MATLAB integration is running; the only source edit remains the authorized Excel test correction.
 The final rerun passed MATLAB replay and all 26 Excel tests, including the corrected required-dependency assertions. Windows static-library and XLL cross builds passed; XLL lint and Wine remain.
 All 26 Excel tests passed. XLL lint failed on size_t despite direct stddef.h includes in both C files. I will test matching clang-tidy’s header search to the MinGW compiler, without suppressing any lint.
+Adding GCC internal headers was incompatible with clang and was not applied. Testing clang’s native MinGW target header discovery to avoid duplicate system-header paths.
