@@ -301,32 +301,23 @@ export function peclet(v: number, l: number, alpha: number): number {
   return call(() => engine().f64.peclet(v, l, alpha));
 }
 
+function badRange(reason: string): DimensionalError {
+  return new DimensionalError(STATUS.BAD_CALL, "bad_call", "", reason);
+}
 function integer(value: number, min: number, max: number): number {
   if (!Number.isInteger(value) || value < min || value > max)
-    throw new DimensionalError(STATUS.BAD_CALL, "bad_call", "", "integer outside range");
+    throw badRange("integer outside range");
   return value;
 }
 function dimensions(vars: number[][]): { exponents: number[] }[] {
   return vars.map((row) => {
-    if (row.length !== 7)
-      throw new DimensionalError(
-        STATUS.BAD_CALL,
-        "bad_call",
-        "",
-        "dimension needs seven exponents",
-      );
+    if (row.length !== 7) throw badRange("dimension needs seven exponents");
     return { exponents: row.map((v) => integer(v, -2147483648, 2147483647)) };
   });
 }
 function rationals(group: number[][]): { num: number; den: number }[] {
   return group.map((row) => {
-    if (row.length !== 2)
-      throw new DimensionalError(
-        STATUS.BAD_CALL,
-        "bad_call",
-        "",
-        "rational needs numerator and denominator",
-      );
+    if (row.length !== 2) throw badRange("rational needs numerator and denominator");
     return {
       num: integer(row[0] ?? NaN, -Number.MAX_SAFE_INTEGER, Number.MAX_SAFE_INTEGER),
       den: integer(row[1] ?? NaN, -Number.MAX_SAFE_INTEGER, Number.MAX_SAFE_INTEGER),
