@@ -15,30 +15,30 @@ func flowForce[T Float](values []T, names []string, rules []rule, num, den []T, 
 
 // Reynolds computes dimensionless Re = rho v l / mu; SI units: rho kg/m³, v m/s, l m, mu Pa s.
 // ErrInvalidInput names the first nonfinite input or bound violation (rho, l, mu <= 0; v < 0). ErrNoValue means the result overflows the chosen float type.
-func Reynolds[T Float](rho T, v T, l T, mu T) (T, error) {
+func Reynolds[T Float](rho, v, l, mu T) (T, error) {
 	return flowForce([]T{rho, v, l, mu}, []string{"rho", "v", "l", "mu"}, []rule{positive, nonNegative, positive, positive}, []T{rho, v, l}, []T{mu}, false)
 }
 
 // ReynoldsKinematic computes dimensionless Re = v l / nu; SI units: v m/s, l m, nu m²/s.
 // ErrInvalidInput names the first nonfinite input or bound violation (l, nu <= 0; v < 0). ErrNoValue means the result overflows the chosen float type.
-func ReynoldsKinematic[T Float](v T, l T, nu T) (T, error) {
+func ReynoldsKinematic[T Float](v, l, nu T) (T, error) {
 	return flowForce([]T{v, l, nu}, []string{"v", "l", "nu"}, []rule{nonNegative, positive, positive}, []T{v, l}, []T{nu}, false)
 }
 
 // Mach computes dimensionless Ma = v / c; SI units: v and c m/s.
 // ErrInvalidInput names the first nonfinite input or bound violation (c <= 0; v < 0). ErrNoValue means the result overflows the chosen float type.
-func Mach[T Float](v T, c T) (T, error) {
+func Mach[T Float](v, c T) (T, error) {
 	return flowForce([]T{v, c}, []string{"v", "c"}, []rule{nonNegative, positive}, []T{v}, []T{c}, false)
 }
 
 // Froude computes dimensionless Fr = v / sqrt(g l); SI units: v m/s, g m/s², l m.
 // ErrInvalidInput names the first nonfinite input or bound violation (g, l <= 0; v < 0). ErrNoValue means the result overflows the chosen float type.
-func Froude[T Float](v T, g T, l T) (T, error) {
+func Froude[T Float](v, g, l T) (T, error) {
 	return flowForce([]T{v, g, l}, []string{"v", "g", "l"}, []rule{nonNegative, positive, positive}, []T{v, v}, []T{g, l}, true)
 }
 
 // Euler computes dimensionless Eu = dp / (rho v²); SI units: dp Pa, rho kg/m³, v m/s.
 // ErrInvalidInput names the first nonfinite input or bound violation (rho, v <= 0). ErrNoValue means the result overflows the chosen float type.
-func Euler[T Float](dp T, rho T, v T) (T, error) {
+func Euler[T Float](dp, rho, v T) (T, error) {
 	return flowForce([]T{dp, rho, v}, []string{"dp", "rho", "v"}, []rule{finiteRule, positive, positive}, []T{dp}, []T{rho, v, v}, false)
 }
