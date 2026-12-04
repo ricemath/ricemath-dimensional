@@ -106,8 +106,7 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
         plhs[1] = fault == NULL ? mxCreateDoubleMatrix(0, 0, mxREAL) : fault;
     } else if (fault != NULL) {
         mxDestroyArray(fault);
-        mxDestroyArray(out);
-        mexErrMsgIdAndTxt("ricemath:dimensional:invalid_input", "Use the public wrapper for errors");
+
     }
     if (nlhs == 0) { mxDestroyArray(out); } else { plhs[0] = out; }
 }

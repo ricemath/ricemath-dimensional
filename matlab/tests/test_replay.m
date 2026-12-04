@@ -102,23 +102,17 @@ function [inputs, width] = arguments_for(name, args, precision)
                 inputs{2} = single(inputs{2});
             end
         case {'parse_dimension', 'find'}
-            inputs = {native2unicode(uint8(args), 'UTF-8')};
+            inputs = {''};
+            if ~isempty(args)
+                inputs = {native2unicode(uint8(args), 'UTF-8')};
+            end
         case 'format_dimension'
             inputs = {dimensions(args(1:7)), uint64(args(8) + 1)};
-        case {'dimension_product', 'dimension_quotient'}
-            inputs = {dimensions(args(1:7)), dimensions(args(8:14))};
-        case 'dimension_power'
-            inputs = {dimensions(args(1:7)), int32(args(8))};
-        case 'catalog'
-            inputs = {uint64(0)};
-        case 'rational_new'
-            inputs = {int64(args(1)), int64(args(2))};
-        case 'rational_checked_neg'
-            inputs = {rationals(args)};
-        case {'rational_checked_add', 'rational_checked_sub', ...
-              'rational_checked_mul', 'rational_checked_div'}
-            inputs = {rationals(args(1:2)), rationals(args(3:4))};
         otherwise
+            if strncmp(name, 'dimension_', 10) || strncmp(name, 'rational_', 9) || strcmp(name, 'catalog')
+                inputs = exact_arguments(name, args);
+                return
+            end
             if strcmp(precision, 'f32')
                 args = single(args);
             end
@@ -191,10 +185,29 @@ function status = c_status(name, status)
         if strcmp(name, 'prototype_value')
             position = 2 * position - 1;
         elseif any(strcmp(name, {'product_dimension', 'nullspace_basis', ...
-                                'default_repeating', 'repeating_by_preference', ...
-                                'is_repeating_set', 'pi_groups', 'pi_value'}))
+                                 'default_repeating', 'repeating_by_preference', ...
+                                 'is_repeating_set', 'pi_groups', 'pi_value'}))
             position = 2 * position - 1;
         end
         status = mod(status, 256) + 256 * position;
+    end
+end
+
+function inputs = exact_arguments(name, args)
+    % EXACT_ARGUMENTS Preserve exact scalar argument types.
+    switch name
+        case {'dimension_product', 'dimension_quotient'}
+            inputs = {dimensions(args(1:7)), dimensions(args(8:14))};
+        case 'dimension_power'
+            inputs = {dimensions(args(1:7)), int32(args(8))};
+        case 'catalog'
+            inputs = {uint64(0)};
+        case 'rational_new'
+            inputs = {int64(args(1)), int64(args(2))};
+        case 'rational_checked_neg'
+            inputs = {rationals(args)};
+        case {'rational_checked_add', 'rational_checked_sub', ...
+              'rational_checked_mul', 'rational_checked_div'}
+            inputs = {rationals(args(1:2)), rationals(args(3:4))};
     end
 end
