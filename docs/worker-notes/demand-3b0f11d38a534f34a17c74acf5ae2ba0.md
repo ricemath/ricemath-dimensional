@@ -2,3 +2,6 @@ I will verify whether the requested Go lint sites exist in the current lint stan
 I will preserve source behavior and public APIs, and skip sites already absent from the base.
 I will run the declared project gate and record evidence before completing this task.
 Verified baseline contains only src/float.rs 1 and examples/validation_report.rs 4; no Go baseline entries exist.
+The nine requested Go files contain no suppression markers; lint standard v1 has no Go analyzer configuration, while the gate separately runs Go tools when installed.
+The requested baseline reduction is obsolete on this base. No source, API, arithmetic, configuration, or fixture change is needed.
+Focused verification passed: all six tests in tests/lint_standard.rs and python3 -I tools/lint/check_lints.py (five existing exceptions). Full project gate is running.
