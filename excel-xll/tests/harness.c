@@ -45,7 +45,9 @@ static void numeric(const XLOPER12 *v, double expected) { check(v != NULL && v->
 static void error(const XLOPER12 *v) { check(v != NULL && v->xltype == xltypeErr && v->val.err == xlerrNum); }
 int main(int argc, char **argv) {
     if (argc < 2) { return 1; }
-    HMODULE dll = LoadLibraryA(argv[1]);
+    wchar_t path[MAX_PATH];
+    if (MultiByteToWideChar(CP_UTF8, 0, argv[1], -1, path, MAX_PATH) == 0) { return 1; }
+    HMODULE dll = LoadLibraryW(path);
     if (dll == NULL) { (void)fprintf(stderr, "LoadLibrary failed: %lu\n", GetLastError()); return 1; }
     LOAD(Open, open_xll, "xlAutoOpen"); LOAD(Open, close_xll, "xlAutoClose");
     LOAD(Zero, catalog, "xll_catalog"); LOAD(One, find, "xll_find"); LOAD(One, info, "xlAddInManagerInfo12");

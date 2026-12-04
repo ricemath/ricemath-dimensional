@@ -10,7 +10,7 @@ static XLOPER12 *finish(int32_t code, double value) {
     else { result.val.err = kind == RM_DIMENSIONAL_INVALID_INPUT || kind == RM_DIMENSIONAL_NO_VALUE ? xlerrNum : xlerrValue; }
     return &result;
 }
-static int pascal(XLOPER12 *out, XCHAR *buf, const char *text) {
+static int make_string(XLOPER12 *out, XCHAR *buf, const char *text) {
     size_t n = strlen(text);
     if (n > 255) { return 0; }
     buf[0] = (XCHAR)n;
@@ -73,7 +73,7 @@ int WINAPI xlAutoOpen(void) {
         const char *texts[] = {rows[i].proc, rows[i].type, rows[i].name, "", "ricemath dimensional", "", "", rows[i].help, rows[i].help};
         XLOPER12 values[9] = {0}, macro = {.val.num = 1, .xltype = xltypeNum}, registered = {0};
         XCHAR strings[9][256];
-        for (size_t j = 0; j < 9; ++j) { if (pascal(&values[j], strings[j], texts[j]) == 0) { ok = 0; } }
+        for (size_t j = 0; j < 9; ++j) { if (make_string(&values[j], strings[j], texts[j]) == 0) { ok = 0; } }
         XLOPER12 *args[] = {&module, &values[0], &values[1], &values[2], &values[3], &macro, &values[4], &values[5], &values[6], &values[7], &values[8]};
         if (ok == 0 || callback(xlfRegister, 11, args, &registered) != xlretSuccess || registered.xltype == xltypeErr) { ok = 0; break; }
     }
@@ -85,5 +85,5 @@ __declspec(dllexport) XLOPER12 *WINAPI xlAddInManagerInfo12(XLOPER12 *action);
 XLOPER12 *WINAPI xlAddInManagerInfo12(XLOPER12 *action) {
     static _Thread_local XCHAR name[256];
     if (action == NULL || action->xltype != xltypeNum || action->val.num != 1) { return finish(RM_DIMENSIONAL_UNKNOWN_ERROR, 0); }
-    (void)pascal(&result, name, "ricemath dimensional"); return &result;
+    (void)make_string(&result, name, "ricemath dimensional"); return &result;
 }
