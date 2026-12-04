@@ -66,7 +66,7 @@ return out; }
 static mxArray *pack_rationals(const rm_dimensional_rational *rows, size_t n) {
 const char *fields[] = {"num", "den"};
 mxArray *out = mxCreateStructMatrix((mwSize)n, 1, 2, fields);
-for (mwIndex i = 0; i < n; ++i) {
+for (mwIndex i = 0; i < (mwIndex)n; ++i) {
 mxArray *item = pack_rm_dimensional_rational(&rows[i]);
 for (int j = 0; j < 2; ++j) {
 mxSetField(out, i, fields[j], mxDuplicateArray(mxGetField(item, 0, fields[j]))); }
@@ -1251,7 +1251,7 @@ require_count(nrhs, 1);
 size_t vars_len = vector_length(args[0]);
 require_value(args[0], mxSTRUCT_CLASS, 0);
 rm_dimensional_dimension *vars = mxCalloc(vars_len + 1, sizeof(rm_dimensional_dimension));
-for (mwIndex i = 0; i < vars_len; ++i) {
+for (mwIndex i = 0; i < (mwIndex)vars_len; ++i) {
 vars[i] = unpack_at_rm_dimensional_dimension(args[0], i);
 }
 rm_dimensional_echelon result;
@@ -1266,7 +1266,7 @@ require_count(nrhs, 1);
 size_t vars_len = vector_length(args[0]);
 require_value(args[0], mxSTRUCT_CLASS, 0);
 rm_dimensional_dimension *vars = mxCalloc(vars_len + 1, sizeof(rm_dimensional_dimension));
-for (mwIndex i = 0; i < vars_len; ++i) {
+for (mwIndex i = 0; i < (mwIndex)vars_len; ++i) {
 vars[i] = unpack_at_rm_dimensional_dimension(args[0], i);
 }
 size_t result;
@@ -1275,7 +1275,7 @@ int32_t status = rm_dimensional_rank(vars, vars_len, &result, &detail);
 mxFree(vars);
 check_status(status, &detail);
 mxArray *out = mxCreateNumericMatrix(1, 1, mxUINT64_CLASS, mxREAL);
-for (mwIndex i = 0; i < 1; ++i) {
+for (mwIndex i = 0; i < (mwIndex)(1); ++i) {
 uint64_t value = result;
 memcpy((char *)mxGetData(out) + i * sizeof(value), &value, sizeof(value)); }
 return out; }
@@ -1284,13 +1284,13 @@ require_count(nrhs, 2);
 size_t vars_len = vector_length(args[0]);
 require_value(args[0], mxSTRUCT_CLASS, 0);
 rm_dimensional_dimension *vars = mxCalloc(vars_len + 1, sizeof(rm_dimensional_dimension));
-for (mwIndex i = 0; i < vars_len; ++i) {
+for (mwIndex i = 0; i < (mwIndex)vars_len; ++i) {
 vars[i] = unpack_at_rm_dimensional_dimension(args[0], i);
 }
 size_t exponents_len = vector_length(args[1]);
 require_value(args[1], mxINT64_CLASS, 0);
 int64_t *exponents = mxCalloc(exponents_len + 1, sizeof(int64_t));
-for (mwIndex i = 0; i < exponents_len; ++i) {
+for (mwIndex i = 0; i < (mwIndex)exponents_len; ++i) {
 read_element(&exponents[i], args[1], i, sizeof(int64_t));
 }
 rm_dimensional_dimension result;
@@ -1306,7 +1306,7 @@ require_count(nrhs, 1);
 size_t vars_len = vector_length(args[0]);
 require_value(args[0], mxSTRUCT_CLASS, 0);
 rm_dimensional_dimension *vars = mxCalloc(vars_len + 1, sizeof(rm_dimensional_dimension));
-for (mwIndex i = 0; i < vars_len; ++i) {
+for (mwIndex i = 0; i < (mwIndex)vars_len; ++i) {
 vars[i] = unpack_at_rm_dimensional_dimension(args[0], i);
 }
 int64_t result[RM_DIMENSIONAL_MAX_VARIABLES][RM_DIMENSIONAL_MAX_VARIABLES];
@@ -1323,7 +1323,7 @@ require_count(nrhs, 1);
 size_t vars_len = vector_length(args[0]);
 require_value(args[0], mxSTRUCT_CLASS, 0);
 rm_dimensional_dimension *vars = mxCalloc(vars_len + 1, sizeof(rm_dimensional_dimension));
-for (mwIndex i = 0; i < vars_len; ++i) {
+for (mwIndex i = 0; i < (mwIndex)vars_len; ++i) {
 vars[i] = unpack_at_rm_dimensional_dimension(args[0], i);
 }
 size_t result[RM_DIMENSIONAL_MAX_VARIABLES];
@@ -1333,7 +1333,7 @@ int32_t status = rm_dimensional_default_repeating(vars, vars_len, result, RM_DIM
 mxFree(vars);
 check_status(status, &detail);
 mxArray *out = mxCreateNumericMatrix(written, 1, mxUINT64_CLASS, mxREAL);
-for (mwIndex i = 0; i < written; ++i) {
+for (mwIndex i = 0; i < (mwIndex)(written); ++i) {
 uint64_t value = result[i];
 memcpy((char *)mxGetData(out) + i * sizeof(value), &value, sizeof(value)); }
 return out; }
@@ -1342,13 +1342,13 @@ require_count(nrhs, 2);
 size_t vars_len = vector_length(args[0]);
 require_value(args[0], mxSTRUCT_CLASS, 0);
 rm_dimensional_dimension *vars = mxCalloc(vars_len + 1, sizeof(rm_dimensional_dimension));
-for (mwIndex i = 0; i < vars_len; ++i) {
+for (mwIndex i = 0; i < (mwIndex)vars_len; ++i) {
 vars[i] = unpack_at_rm_dimensional_dimension(args[0], i);
 }
 size_t repeating_len = vector_length(args[1]);
 require_value(args[1], mxUINT64_CLASS, 0);
 size_t *repeating = mxCalloc(repeating_len + 1, sizeof(size_t));
-for (mwIndex i = 0; i < repeating_len; ++i) {
+for (mwIndex i = 0; i < (mwIndex)repeating_len; ++i) {
 repeating[i] = read_size(args[1], i);
 }
 rm_dimensional_rational result[RM_DIMENSIONAL_MAX_VARIABLES][RM_DIMENSIONAL_MAX_VARIABLES];
@@ -1358,9 +1358,14 @@ int32_t status = rm_dimensional_pi_groups(vars, vars_len, repeating, repeating_l
 mxFree(vars);
 mxFree(repeating);
 check_status(status, &detail);
-mxArray *out = mxCreateStructMatrix(0, 1, 0, NULL);
-mxDestroyArray(out);
-out = pack_rationals(result[0], written * RM_DIMENSIONAL_MAX_VARIABLES);
+const char *fields[] = {"num", "den"};
+mxArray *out = mxCreateStructMatrix((mwSize)(written * RM_DIMENSIONAL_MAX_VARIABLES), 1, 2, fields);
+for (mwIndex i = 0; i < (mwIndex)written; ++i) {
+for (mwIndex j = 0; j < RM_DIMENSIONAL_MAX_VARIABLES; ++j) {
+mxArray *item = pack_rm_dimensional_rational(&result[i][j]);
+for (int k = 0; k < 2; ++k) {
+mxSetField(out, i * RM_DIMENSIONAL_MAX_VARIABLES + j, fields[k],
+mxDuplicateArray(mxGetField(item, 0, fields[k]))); } mxDestroyArray(item); } }
 return out; }
 static mxArray *call_dimension_product(int nrhs, const mxArray *args[]) {
 require_count(nrhs, 2);
@@ -1499,7 +1504,7 @@ static mxArray *call_parse_dimension(int nrhs, const mxArray *args[]) {
 require_count(nrhs, 1);
 size_t text_len = vector_length(args[0]);
 require_value(args[0], mxCHAR_CLASS, 0);
-char *text = mxArrayToUTF8String(args[0]);
+char *text = mxArrayToString(args[0]);
 text_len = strlen(text);
 rm_dimensional_dimension result;
 rm_dimensional_error_detail detail;
@@ -1512,7 +1517,7 @@ static mxArray *call_find(int nrhs, const mxArray *args[]) {
 require_count(nrhs, 1);
 size_t symbol_len = vector_length(args[0]);
 require_value(args[0], mxCHAR_CLASS, 0);
-char *symbol = mxArrayToUTF8String(args[0]);
+char *symbol = mxArrayToString(args[0]);
 symbol_len = strlen(symbol);
 rm_dimensional_number result;
 rm_dimensional_error_detail detail;
@@ -2433,13 +2438,13 @@ require_count(nrhs, 2);
 size_t vars_len = vector_length(args[0]);
 require_value(args[0], mxSTRUCT_CLASS, 0);
 rm_dimensional_dimension *vars = mxCalloc(vars_len + 1, sizeof(rm_dimensional_dimension));
-for (mwIndex i = 0; i < vars_len; ++i) {
+for (mwIndex i = 0; i < (mwIndex)vars_len; ++i) {
 vars[i] = unpack_at_rm_dimensional_dimension(args[0], i);
 }
 size_t order_len = vector_length(args[1]);
 require_value(args[1], mxUINT64_CLASS, 0);
 size_t *order = mxCalloc(order_len + 1, sizeof(size_t));
-for (mwIndex i = 0; i < order_len; ++i) {
+for (mwIndex i = 0; i < (mwIndex)order_len; ++i) {
 order[i] = read_size(args[1], i);
 }
 size_t result[RM_DIMENSIONAL_MAX_VARIABLES];
@@ -2450,7 +2455,7 @@ mxFree(vars);
 mxFree(order);
 check_status(status, &detail);
 mxArray *out = mxCreateNumericMatrix(written, 1, mxUINT64_CLASS, mxREAL);
-for (mwIndex i = 0; i < written; ++i) {
+for (mwIndex i = 0; i < (mwIndex)(written); ++i) {
 uint64_t value = result[i];
 memcpy((char *)mxGetData(out) + i * sizeof(value), &value, sizeof(value)); }
 return out; }
@@ -2459,13 +2464,13 @@ require_count(nrhs, 2);
 size_t vars_len = vector_length(args[0]);
 require_value(args[0], mxSTRUCT_CLASS, 0);
 rm_dimensional_dimension *vars = mxCalloc(vars_len + 1, sizeof(rm_dimensional_dimension));
-for (mwIndex i = 0; i < vars_len; ++i) {
+for (mwIndex i = 0; i < (mwIndex)vars_len; ++i) {
 vars[i] = unpack_at_rm_dimensional_dimension(args[0], i);
 }
 size_t repeating_len = vector_length(args[1]);
 require_value(args[1], mxUINT64_CLASS, 0);
 size_t *repeating = mxCalloc(repeating_len + 1, sizeof(size_t));
-for (mwIndex i = 0; i < repeating_len; ++i) {
+for (mwIndex i = 0; i < (mwIndex)repeating_len; ++i) {
 repeating[i] = read_size(args[1], i);
 }
 size_t result;
@@ -2475,7 +2480,7 @@ mxFree(vars);
 mxFree(repeating);
 check_status(status, &detail);
 mxArray *out = mxCreateNumericMatrix(1, 1, mxUINT64_CLASS, mxREAL);
-for (mwIndex i = 0; i < 1; ++i) {
+for (mwIndex i = 0; i < (mwIndex)(1); ++i) {
 uint64_t value = result;
 memcpy((char *)mxGetData(out) + i * sizeof(value), &value, sizeof(value)); }
 return out; }
@@ -2484,13 +2489,13 @@ require_count(nrhs, 2);
 size_t group_len = vector_length(args[0]);
 require_value(args[0], mxSTRUCT_CLASS, 0);
 rm_dimensional_rational *group = mxCalloc(group_len + 1, sizeof(rm_dimensional_rational));
-for (mwIndex i = 0; i < group_len; ++i) {
+for (mwIndex i = 0; i < (mwIndex)group_len; ++i) {
 group[i] = unpack_at_rm_dimensional_rational(args[0], i);
 }
 size_t values_len = vector_length(args[1]);
 require_value(args[1], mxDOUBLE_CLASS, 0);
 double *values = mxCalloc(values_len + 1, sizeof(double));
-for (mwIndex i = 0; i < values_len; ++i) {
+for (mwIndex i = 0; i < (mwIndex)values_len; ++i) {
 read_element(&values[i], args[1], i, sizeof(double));
 }
 double result;
@@ -2507,13 +2512,13 @@ require_count(nrhs, 2);
 size_t group_len = vector_length(args[0]);
 require_value(args[0], mxSTRUCT_CLASS, 0);
 rm_dimensional_rational *group = mxCalloc(group_len + 1, sizeof(rm_dimensional_rational));
-for (mwIndex i = 0; i < group_len; ++i) {
+for (mwIndex i = 0; i < (mwIndex)group_len; ++i) {
 group[i] = unpack_at_rm_dimensional_rational(args[0], i);
 }
 size_t values_len = vector_length(args[1]);
 require_value(args[1], mxSINGLE_CLASS, 0);
 float *values = mxCalloc(values_len + 1, sizeof(float));
-for (mwIndex i = 0; i < values_len; ++i) {
+for (mwIndex i = 0; i < (mwIndex)values_len; ++i) {
 read_element(&values[i], args[1], i, sizeof(float));
 }
 float result;
@@ -2530,19 +2535,19 @@ require_count(nrhs, 4);
 size_t group_len = vector_length(args[0]);
 require_value(args[0], mxSTRUCT_CLASS, 0);
 rm_dimensional_rational *group = mxCalloc(group_len + 1, sizeof(rm_dimensional_rational));
-for (mwIndex i = 0; i < group_len; ++i) {
+for (mwIndex i = 0; i < (mwIndex)group_len; ++i) {
 group[i] = unpack_at_rm_dimensional_rational(args[0], i);
 }
 size_t model_len = vector_length(args[1]);
 require_value(args[1], mxDOUBLE_CLASS, 0);
 double *model = mxCalloc(model_len + 1, sizeof(double));
-for (mwIndex i = 0; i < model_len; ++i) {
+for (mwIndex i = 0; i < (mwIndex)model_len; ++i) {
 read_element(&model[i], args[1], i, sizeof(double));
 }
 size_t prototype_len = vector_length(args[2]);
 require_value(args[2], mxDOUBLE_CLASS, 0);
 double *prototype = mxCalloc(prototype_len + 1, sizeof(double));
-for (mwIndex i = 0; i < prototype_len; ++i) {
+for (mwIndex i = 0; i < (mwIndex)prototype_len; ++i) {
 read_element(&prototype[i], args[2], i, sizeof(double));
 }
 require_value(args[3], mxUINT64_CLASS, 1);
@@ -2562,19 +2567,19 @@ require_count(nrhs, 4);
 size_t group_len = vector_length(args[0]);
 require_value(args[0], mxSTRUCT_CLASS, 0);
 rm_dimensional_rational *group = mxCalloc(group_len + 1, sizeof(rm_dimensional_rational));
-for (mwIndex i = 0; i < group_len; ++i) {
+for (mwIndex i = 0; i < (mwIndex)group_len; ++i) {
 group[i] = unpack_at_rm_dimensional_rational(args[0], i);
 }
 size_t model_len = vector_length(args[1]);
 require_value(args[1], mxSINGLE_CLASS, 0);
 float *model = mxCalloc(model_len + 1, sizeof(float));
-for (mwIndex i = 0; i < model_len; ++i) {
+for (mwIndex i = 0; i < (mwIndex)model_len; ++i) {
 read_element(&model[i], args[1], i, sizeof(float));
 }
 size_t prototype_len = vector_length(args[2]);
 require_value(args[2], mxSINGLE_CLASS, 0);
 float *prototype = mxCalloc(prototype_len + 1, sizeof(float));
-for (mwIndex i = 0; i < prototype_len; ++i) {
+for (mwIndex i = 0; i < (mwIndex)prototype_len; ++i) {
 read_element(&prototype[i], args[2], i, sizeof(float));
 }
 require_value(args[3], mxUINT64_CLASS, 1);

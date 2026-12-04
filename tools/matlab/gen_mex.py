@@ -64,7 +64,7 @@ def buffer_converters() -> list[str]:
         "static mxArray *pack_rationals(const rm_dimensional_rational *rows, size_t n) {",
         'const char *fields[] = {"num", "den"};',
         "mxArray *out = mxCreateStructMatrix((mwSize)n, 1, 2, fields);",
-        "for (mwIndex i = 0; i < n; ++i) {",
+        "for (mwIndex i = 0; i < (mwIndex)n; ++i) {",
         "mxArray *item = pack_rm_dimensional_rational(&rows[i]);",
         "for (int j = 0; j < 2; ++j) {",
         "mxSetField(out, i, fields[j], mxDuplicateArray(mxGetField(item, 0, fields[j]))); }",
@@ -92,12 +92,12 @@ def slice_input(kind: str, field: str, index: int) -> list[str]:
     code = [f"size_t {field}_len = vector_length(args[{index}]);"]
     if kind == "char":
         return [*code, f"require_value(args[{index}], mxCHAR_CLASS, 0);",
-                f"char *{field} = mxArrayToUTF8String(args[{index}]);",
+                f"char *{field} = mxArrayToString(args[{index}]);",
                 f"{field}_len = strlen({field});"]
     cls = "STRUCT" if kind.startswith("rm_") else CLASSES[kind]
     code += [f"require_value(args[{index}], mx{cls}_CLASS, 0);",
              f"{kind} *{field} = mxCalloc({field}_len + 1, sizeof({kind}));",
-             f"for (mwIndex i = 0; i < {field}_len; ++i) {{"]
+             f"for (mwIndex i = 0; i < (mwIndex){field}_len; ++i) {{"]
     if cls == "STRUCT":
         code += [f"{field}[i] = unpack_at_{kind}(args[{index}], i);"]
     elif kind == "size_t":
@@ -149,9 +149,14 @@ def slice_binding(name: str, params: str) -> tuple[list[str], list[str]]:
     code += [f"mxFree({field});" for field in owned]
     code += ["check_status(status, &detail);"]
     if rows and kind == "rm_dimensional_rational":
-        code += ["mxArray *out = mxCreateStructMatrix(0, 1, 0, NULL);",
-                 "mxDestroyArray(out);",
-                 "out = pack_rationals(result[0], written * RM_DIMENSIONAL_MAX_VARIABLES);"]
+        code += ["const char *fields[] = {\"num\", \"den\"};",
+                 "mxArray *out = mxCreateStructMatrix((mwSize)(written * RM_DIMENSIONAL_MAX_VARIABLES), 1, 2, fields);",
+                 "for (mwIndex i = 0; i < (mwIndex)written; ++i) {",
+                 "for (mwIndex j = 0; j < RM_DIMENSIONAL_MAX_VARIABLES; ++j) {",
+                 "mxArray *item = pack_rm_dimensional_rational(&result[i][j]);",
+                 "for (int k = 0; k < 2; ++k) {",
+                 "mxSetField(out, i * RM_DIMENSIONAL_MAX_VARIABLES + j, fields[k],",
+                 "mxDuplicateArray(mxGetField(item, 0, fields[k]))); } mxDestroyArray(item); } }"]
     elif kind.startswith("rm_"):
         code += [f"mxArray *out = pack_{kind}(&result);"]
     else:
@@ -159,7 +164,7 @@ def slice_binding(name: str, params: str) -> tuple[list[str], list[str]]:
             "written" if buffered else "1")
         code += [f"mxArray *out = mxCreateNumericMatrix({count}, 1, mx{CLASSES[kind]}_CLASS, mxREAL);"]
         if kind == "size_t":
-            code += [f"for (mwIndex i = 0; i < {count}; ++i) {{",
+            code += [f"for (mwIndex i = 0; i < (mwIndex)({count}); ++i) {{",
                      "uint64_t value = " + ("result[i];" if buffered else "result;"),
                      "memcpy((char *)mxGetData(out) + i * sizeof(value), &value, sizeof(value)); }"]
         else:
