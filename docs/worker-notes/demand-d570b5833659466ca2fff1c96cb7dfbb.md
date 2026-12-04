@@ -7,3 +7,5 @@ Configured golangci-lint completed with 0 issues; all listed sites are already c
 Pure Go tests passed; cgo initially failed because its C static library had not been built. The full gate builds that prerequisite before Go checks.
 Rust clippy, fixture integrity, spec checks and lint baseline checks passed in the gate. Confirmed no code, API, fixture, or baseline changes are needed for the already-cleared sites.
 After the gate built the C library, all Go tests including cgo passed. Full gate continues through Rust and binding checks.
+Full gate reached Go static analysis after passing Rust tests, no_std host tests, docs, C smoke and C examples; staticcheck failed writing its read-only home cache.
+Rerunning the unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under writable /tmp; this changes no repository configuration.
