@@ -28,11 +28,11 @@ function test_replay()
             assert(status, str2double(row{7}));
             assert(field, row{8});
             actual = result_values(row{3}, value, width);
-            assert(typecast(double(actual(:)), 'uint64'), ...
-                   typecast(decode_hex(row{6})(:), 'uint64'));
+            expected = decode_hex(row{6});
+            assert(typecast(double(actual(:)), 'uint64'), typecast(expected(:), 'uint64'));
         catch fault
             differences{end + 1} = sprintf('%d %s (%s): %s', ...
-                                          line, row{3}, row{4}, fault.message);
+                                           line, row{3}, row{4}, fault.message);
         end
     end
     fprintf('MATLAB replay: %d rows, %d functions, %d differences\n', ...
@@ -48,12 +48,9 @@ function values = decode_hex(text)
     % DECODE_HEX Keep all 64 bits; a dash is an empty list.
     values = [];
     if ~strcmp(text, '-')
-        words = strsplit(text, ',');
-        bits = zeros(1, numel(words), 'uint64');
-        for index = 1:numel(words)
-            bits(index) = bitor(bitshift(uint64(hex2dec(words{index}(1:8))), 32), ...
-                                uint64(hex2dec(words{index}(9:16))));
-        end
+        words = char(strsplit(text, ','));
+        bits = bitor(bitshift(uint64(hex2dec(words(:, 1:8))), 32), ...
+                     uint64(hex2dec(words(:, 9:16))));
         values = typecast(bits, 'double');
     end
 end
