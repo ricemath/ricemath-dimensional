@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { fileURLToPath } from "node:url";
 
 const documentUrl = new URL("../../docs/excel.md", import.meta.url);
 const marker = "<!-- expected output of excel/examples/example.ts -->";
@@ -63,11 +64,12 @@ await test("Given wasm, when running the example, then output equals the documen
     process.execPath,
     [
       "--experimental-strip-types",
-      new URL("../examples/example.ts", import.meta.url).pathname,
+      fileURLToPath(new URL("../examples/example.ts", import.meta.url)),
       wasm,
     ],
     { encoding: "utf8", timeout: 10000 },
   );
+  assert.ifError(result.error);
   assert.equal(result.status, 0, result.stderr);
   equalLines(result.stdout, block(readFileSync(documentUrl, "utf8"), "text", marker));
 });
