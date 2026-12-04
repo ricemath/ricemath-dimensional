@@ -56,3 +56,15 @@ fn exponents_outside_bounds_report_group_before_values() {
     rejected_exponents::<f32>();
     rejected_exponents::<f64>();
 }
+
+// Reuse the relevant regression suites in one executable to keep mutation builds small.
+#[path = "mutants_1_notation_rational.rs"]
+mod rational_regressions;
+#[path = "notation.rs"]
+mod notation_regressions;
+#[path = "pi.rs"]
+mod group_regressions;
+#[path = "repeating.rs"]
+mod repeating_regressions;
+#[path = "similarity.rs"]
+mod similarity_regressions;
