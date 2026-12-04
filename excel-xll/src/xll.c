@@ -1,7 +1,4 @@
 #include "xll_abi.h"
-#include <windows.h>
-#include <stddef.h>
-#include <stdint.h>
 #include "ricemath_dimensional.h"
 #include <string.h>
 static ExcelCallback callback;

@@ -1,11 +1,9 @@
 #include "xll_abi.h"
-#include <windows.h>
-#include <stddef.h>
-#include <stdint.h>
 #include "ricemath_dimensional.h"
 #include <stdio.h>
 #include <string.h>
 #include <float.h>
+#include <stdlib.h>
 #define ROW(fn, id, shape, help) {"xll_" #fn, "DIMENSIONAL." #id, TYPE_##shape, help, 0},
 static struct { const char *proc, *name, *type, *help; int seen; } rows[] = {
 #include "udf_list.h"
@@ -39,13 +37,29 @@ int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *out) {
     }
     check(matched == 1); out->xltype = xltypeNum; out->val.num = 1; return xlretSuccess;
 }
-#define LOAD(type, var, name) type var; do { FARPROC address = GetProcAddress(dll, name); _Static_assert(sizeof(var) == sizeof(address), "function pointer size"); memcpy((void *)&(var), (const void *)&address, sizeof(var)); check((var) != NULL); if ((var) == NULL) { return 1; } } while (0)
+static void load_symbol(HMODULE dll, const char *name, void *out, size_t size) {
+    FARPROC address = GetProcAddress(dll, name);
+    check(address != NULL && size == sizeof(address));
+    if (address == NULL || size != sizeof(address)) { exit(1); }
+    memcpy(out, (const void *)&address, size);
+}
+#define LOAD(type, var, name) type var; load_symbol(dll, name, (void *)&(var), sizeof(var))
+
 typedef int (WINAPI *Open)(void);
 typedef XLOPER12 *(WINAPI *Zero)(void);
 typedef XLOPER12 *(WINAPI *One)(XLOPER12 *);
 typedef XLOPER12 *(WINAPI *Five)(double, double, double, double, double);
 typedef XLOPER12 *(WINAPI *Six)(double, double, double, double, double, double);
-static void numeric(const XLOPER12 *v, double expected) { check(v != NULL && v->xltype == xltypeNum && memcmp(&v->val.num, &expected, sizeof(expected)) == 0); }
+static void numeric(const XLOPER12 *v, double expected) {
+    uint64_t actual_bits = 0;
+    uint64_t expected_bits = 0;
+    _Static_assert(sizeof(double) == sizeof(uint64_t), "64-bit double");
+    check(v != NULL && v->xltype == xltypeNum);
+    if (v == NULL) { return; }
+    memcpy(&actual_bits, &v->val.num, sizeof(actual_bits));
+    memcpy(&expected_bits, &expected, sizeof(expected_bits));
+    check(actual_bits == expected_bits);
+}
 static void error(const XLOPER12 *v) { check(v != NULL && v->xltype == xltypeErr && v->val.err == xlerrNum); }
 int main(int argc, char **argv) {
     if (argc < 2) { return 1; }
