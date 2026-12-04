@@ -11,3 +11,4 @@ All five new Octave blocks pass; MATLAB style and complexity checks pass. Starte
 Strict gcc analysis passes after explicit Octave index casts. A direct Rust rlib probe could not link; checking recorded result bits through the Rust C exports instead.
 Recorded f64/f32 pi and prototype bits through typed Rust C calls; they match the tests. Expanded buffer and malformed-input coverage; rerunning lint and shape tests before the gate.
 MATLAB and Python lint checks pass without exceptions. Expanded shape tests now cover full-capacity buffers, missing struct fields and embedded-null text.
+All seven shape blocks pass in 0.218 seconds. gcc, clang-tidy and cppcheck report no gateway findings; full gate rerun is in progress.
