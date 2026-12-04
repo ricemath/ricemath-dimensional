@@ -18,3 +18,4 @@ All 26 Excel tests passed. XLL lint failed on size_t despite direct stddef.h inc
 Adding GCC internal headers was incompatible with clang and was not applied. Testing clang’s native MinGW target header discovery to avoid duplicate system-header paths.
 XLL clang-tidy passes when the Windows target discovers its own headers. Removed the redundant explicit system-header path from the gate; retained all checks and warning flags. Running the full gate again.
 The rerun with both fixes has passed prerequisites and checks through MATLAB. Awaiting Excel and XLL results; no lint configuration or prerequisite requirement was weakened.
+The complete rerun now passes XLL lint with the native target headers. Wine failed while creating its server directory under read-only /run/user/1001, despite the gate setting a writable runtime directory. Investigating an environment-only workaround.
