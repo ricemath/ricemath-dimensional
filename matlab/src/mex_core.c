@@ -15,6 +15,11 @@ static void require_value(const mxArray *value, mxClassID kind, size_t count) {
         mexErrMsgIdAndTxt("ricemath:dimensional:invalid_input", "Wrong input type or shape");
     }
 }
+static void require_struct(const mxArray *value) {
+    if (!mxIsStruct(value) || mxGetNumberOfElements(value) != 1) {
+        mexErrMsgIdAndTxt("ricemath:dimensional:invalid_input", "Expected a scalar struct");
+    }
+}
 static size_t array_count(size_t count, const mxArray *value) {
     const size_t next = mxGetNumberOfElements(value);
     if (count != 1 && next != 1 && next != count) {

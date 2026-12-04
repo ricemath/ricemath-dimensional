@@ -25,7 +25,7 @@ def converters(types: dict[str, list[tuple[str, str, str]]]) -> list[str]:
     code = []
     for name, fields in types.items():
         code += [f"static mxArray *pack_{name}(const {name} *value) {{",
-                 'const char *names[] = {' + ','.join(f'"{f}"' for _, f, _ in fields) + '};',
+                 "const char *names[] = {" + ",".join(f'"{f}"' for _, f, _ in fields) + "};",
                  f"mxArray *out = mxCreateStructMatrix(1, 1, {len(fields)}, names);"]
         for kind, field, count in fields:
             if kind == "char":
@@ -37,14 +37,14 @@ def converters(types: dict[str, list[tuple[str, str, str]]]) -> list[str]:
                          ("[i]" if count else "") + ")); }"]
                 expr = field
             else:
-                code += [f"mxArray *{field} = mxCreateNumericMatrix(1, {count or 1}, "
-                         f"mx{CLASSES[kind]}_CLASS, mxREAL);",
+                code += [(f"mxArray *{field} = mxCreateNumericMatrix(1, {count or 1}, "
+                         f"mx{CLASSES[kind]}_CLASS, mxREAL);"),
                          f"memcpy(mxGetData({field}), &value->{field}, sizeof(value->{field}));"]
                 expr = field
             code += [f'mxSetField(out, 0, "{field}", {expr});']
         code += ["return out; }"]
         if name.endswith(("dimension", "rational")):
-            code += [f"static {name} unpack_{name}(const mxArray *value) {{", f"{name} out;"]
+            code += [f"static {name} unpack_{name}(const mxArray *value) {{", f"{name} out;", "require_struct(value);"]
             for kind, field, count in fields:
                 code += [f'const mxArray *{field} = mxGetField(value, 0, "{field}");',
                          f"require_value({field}, mx{CLASSES[kind]}_CLASS, {count or 1});",
@@ -53,7 +53,7 @@ def converters(types: dict[str, list[tuple[str, str, str]]]) -> list[str]:
     return code
 
 
-def binding(name: str, params: str, types: dict) -> tuple[list[str], list[str]]:
+def binding(name: str, params: str) -> tuple[list[str], list[str]]:
     """Emit one typed adapter with a shared element loop."""
     args = [re.fullmatch(r"(const )?(\w+) (\*?)(\w+)", p.strip())
             for p in params.split(",")][:-2]
@@ -72,10 +72,10 @@ def binding(name: str, params: str, types: dict) -> tuple[list[str], list[str]]:
             code += [f"{kind} {field} = unpack_{kind}(args[{index}]);"]
             calls.append(f"&{field}")
         else:
-            code += [f"require_value(args[{index}], mx{CLASSES[kind]}_CLASS, 0);",
+            code += [f"require_value(args[{index}], mx{CLASSES[kind]}_CLASS, {0 if floating else 1});",
                      f"count = array_count(count, args[{index}]);"]
             calls.append(field)
-    code += [f"mxArray *out = " + (f"array_output(nrhs, args, mx{CLASSES[out_kind]}_CLASS);"
+    code += ["mxArray *out = " + (f"array_output(nrhs, args, mx{CLASSES[out_kind]}_CLASS);"
                                    if floating else "NULL;"),
              "for (size_t i = 0; i < count; ++i) {"]
     for index, arg in enumerate(args):
@@ -84,7 +84,8 @@ def binding(name: str, params: str, types: dict) -> tuple[list[str], list[str]]:
             code += [f"{kind} {field};",
                      f"read_element(&{field}, args[{index}], i, sizeof({field}));"]
     code += [f"{out_kind} result;", "rm_dimensional_error_detail detail;",
-             f"check_status(rm_dimensional_{name}({', '.join([*calls, '&result', '&detail'])}), &detail);"]
+             ("check_status(rm_dimensional_" + name + "(" +
+              ", ".join([*calls, "&result", "&detail"]) + "), &detail);")]
     code += (["memcpy((char *)mxGetData(out) + i * sizeof(result), &result, sizeof(result));"]
              if floating else [f"out = pack_{out_kind}(&result);"])
     return [*code, "}", "return out; }"], inputs
@@ -100,14 +101,14 @@ def generate() -> tuple[dict[Path, str], list[str], list[str]]:
     for name, params in re.findall(r"int32_t rm_dimensional_(\w+)\(([^;]+)\);", header):
         if name.endswith("_f32") or name == "error_kind":
             continue
-        if "size_t " in params or "char " in params or "(*" in params:
+        if "_len" in params or "char " in params or "(*" in params:
             skipped.append(name)
             continue
-        adapter, inputs = binding(name, params, types)
+        adapter, inputs = binding(name, params)
         code += adapter
         if params.startswith("double "):
             single = params.replace("double", "float")
-            code += binding(name + "_f32", single, types)[0]
+            code += binding(name + "_f32", single)[0]
         names.append(name)
         usage = ", ".join(inputs)
         files[DEST / f"+ricemath/+dimensional/{name}.m"] = (
@@ -117,13 +118,15 @@ def generate() -> tuple[dict[Path, str], list[str], list[str]]:
             "% Output: dimensionless real array or a struct with C field names.\n"
             "% Errors: ricemath:dimensional:<kind>, with C field and reason.\n" + COPYRIGHT +
             f"    out = ricemath_dimensional_call('{name}', varargin{{:}});\nend\n")
-    code += ['static const char *function_names[] = {' + ','.join(f'"{n}"' for n in names) + '};',
+    code += ["static const char *function_names[] = {" + ",".join(f'"{n}"' for n in names) + "};",
              "static mxArray *dispatch(const char *name, int nrhs, const mxArray *args[]) {"]
     for name in names:
         code += [f'if (strcmp(name, "{name}") == 0) {{ return call_{name}(nrhs, args); }}']
         if f"call_{name}_f32(" in "\n".join(code):
-            code += [f'if (strcmp(name, "{name}_f32") == 0) {{ return call_{name}_f32(nrhs, args); }}']
-    code += ['mexErrMsgIdAndTxt("ricemath:dimensional:invalid_input", "Unknown function: %s", name);',
+            code += [(f'if (strcmp(name, "{name}_f32") == 0) {{'
+                      f" return call_{name}_f32(nrhs, args); }}")]
+    code += [('mexErrMsgIdAndTxt("ricemath:dimensional:invalid_input",'
+              ' "Unknown function: %s", name);'),
              "return NULL; }"]
     files[DEST / "ricemath_dimensional_mex_table.h"] = "\n".join(code) + "\n"
     files[DEST / "+ricemath/+dimensional/version.m"] = (
@@ -144,12 +147,12 @@ def main() -> int:
         actual = path.read_text() if path.exists() else ""
         if "--check" in sys.argv:
             if actual != expected or path not in files:
-                print("".join(difflib.unified_diff(actual.splitlines(True), expected.splitlines(True),
+                print("".join(difflib.unified_diff(actual.splitlines(keepends=True), expected.splitlines(keepends=True),
                                                  fromfile=str(path), tofile="generated")))
                 return 1
         else:
             if path not in files:
-                raise ValueError(f"Stale generated file: {path}")
+                raise ValueError(path)
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(expected)
     return 0

@@ -7,6 +7,7 @@ mxSetField(out, 0, "exponents", exponents);
 return out; }
 static rm_dimensional_dimension unpack_rm_dimensional_dimension(const mxArray *value) {
 rm_dimensional_dimension out;
+require_struct(value);
 const mxArray *exponents = mxGetField(value, 0, "exponents");
 require_value(exponents, mxINT32_CLASS, RM_DIMENSIONAL_BASE_COUNT);
 memcpy(&out.exponents, mxGetData(exponents), sizeof(out.exponents));
@@ -23,6 +24,7 @@ mxSetField(out, 0, "den", den);
 return out; }
 static rm_dimensional_rational unpack_rm_dimensional_rational(const mxArray *value) {
 rm_dimensional_rational out;
+require_struct(value);
 const mxArray *num = mxGetField(value, 0, "num");
 require_value(num, mxINT64_CLASS, 1);
 memcpy(&out.num, mxGetData(num), sizeof(out.num));
@@ -1250,7 +1252,7 @@ static mxArray *call_dimension_power(int nrhs, const mxArray *args[]) {
 require_count(nrhs, 2);
 size_t count = 1;
 rm_dimensional_dimension a = unpack_rm_dimensional_dimension(args[0]);
-require_value(args[1], mxINT32_CLASS, 0);
+require_value(args[1], mxINT32_CLASS, 1);
 count = array_count(count, args[1]);
 mxArray *out = NULL;
 for (size_t i = 0; i < count; ++i) {
@@ -1265,9 +1267,9 @@ return out; }
 static mxArray *call_rational_new(int nrhs, const mxArray *args[]) {
 require_count(nrhs, 2);
 size_t count = 1;
-require_value(args[0], mxINT64_CLASS, 0);
+require_value(args[0], mxINT64_CLASS, 1);
 count = array_count(count, args[0]);
-require_value(args[1], mxINT64_CLASS, 0);
+require_value(args[1], mxINT64_CLASS, 1);
 count = array_count(count, args[1]);
 mxArray *out = NULL;
 for (size_t i = 0; i < count; ++i) {
@@ -1343,6 +1345,21 @@ rm_dimensional_rational result;
 rm_dimensional_error_detail detail;
 check_status(rm_dimensional_rational_checked_neg(&a, &result, &detail), &detail);
 out = pack_rm_dimensional_rational(&result);
+}
+return out; }
+static mxArray *call_catalog(int nrhs, const mxArray *args[]) {
+require_count(nrhs, 1);
+size_t count = 1;
+require_value(args[0], mxUINT64_CLASS, 1);
+count = array_count(count, args[0]);
+mxArray *out = NULL;
+for (size_t i = 0; i < count; ++i) {
+size_t index;
+read_element(&index, args[0], i, sizeof(index));
+rm_dimensional_number result;
+rm_dimensional_error_detail detail;
+check_status(rm_dimensional_catalog(index, &result, &detail), &detail);
+out = pack_rm_dimensional_number(&result);
 }
 return out; }
 static mxArray *call_archimedes(int nrhs, const mxArray *args[]) {
@@ -2237,7 +2254,7 @@ check_status(rm_dimensional_mass_biot_f32(hm, l, d, &result, &detail), &detail);
 memcpy((char *)mxGetData(out) + i * sizeof(result), &result, sizeof(result));
 }
 return out; }
-static const char *function_names[] = {"reynolds","reynolds_kinematic","mach","froude","euler","strouhal","knudsen","weber","capillary","bond","prandtl","nusselt","biot","peclet","stanton","fourier","schmidt","sherwood","lewis","mass_peclet","grashof","rayleigh","richardson","eckert","dimension_product","dimension_quotient","dimension_power","rational_new","rational_checked_add","rational_checked_sub","rational_checked_mul","rational_checked_div","rational_checked_neg","archimedes","galilei","morton","ohnesorge","dean","rossby","ekman","cauchy","stokes_number","hartmann","jakob","stefan","graetz","boiling","damkohler","thiele_modulus","mass_stanton","mass_biot"};
+static const char *function_names[] = {"reynolds","reynolds_kinematic","mach","froude","euler","strouhal","knudsen","weber","capillary","bond","prandtl","nusselt","biot","peclet","stanton","fourier","schmidt","sherwood","lewis","mass_peclet","grashof","rayleigh","richardson","eckert","dimension_product","dimension_quotient","dimension_power","rational_new","rational_checked_add","rational_checked_sub","rational_checked_mul","rational_checked_div","rational_checked_neg","catalog","archimedes","galilei","morton","ohnesorge","dean","rossby","ekman","cauchy","stokes_number","hartmann","jakob","stefan","graetz","boiling","damkohler","thiele_modulus","mass_stanton","mass_biot"};
 static mxArray *dispatch(const char *name, int nrhs, const mxArray *args[]) {
 if (strcmp(name, "reynolds") == 0) { return call_reynolds(nrhs, args); }
 if (strcmp(name, "reynolds_f32") == 0) { return call_reynolds_f32(nrhs, args); }
@@ -2296,6 +2313,7 @@ if (strcmp(name, "rational_checked_sub") == 0) { return call_rational_checked_su
 if (strcmp(name, "rational_checked_mul") == 0) { return call_rational_checked_mul(nrhs, args); }
 if (strcmp(name, "rational_checked_div") == 0) { return call_rational_checked_div(nrhs, args); }
 if (strcmp(name, "rational_checked_neg") == 0) { return call_rational_checked_neg(nrhs, args); }
+if (strcmp(name, "catalog") == 0) { return call_catalog(nrhs, args); }
 if (strcmp(name, "archimedes") == 0) { return call_archimedes(nrhs, args); }
 if (strcmp(name, "archimedes_f32") == 0) { return call_archimedes_f32(nrhs, args); }
 if (strcmp(name, "galilei") == 0) { return call_galilei(nrhs, args); }
