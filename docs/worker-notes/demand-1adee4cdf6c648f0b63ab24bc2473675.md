@@ -3,3 +3,4 @@ Read the repository plan and provenance first, then write Node tests before impl
 Keep changes within the named Excel files plus this required worker record; preserve generated fixtures.
 Run focused Excel checks and tools/gate.sh; report any environment limitation.
 The merged task files already exist; added regression checks for a JavaScript Script resource, a missing source resource, and emitted build paths. Microsoft docs are outside the provenance allowlist and network is prohibited, so no external source was read.
+The new manifest regression failed because Script referenced HTML; changed Script to a dedicated register.js resource. Focused tests and the full gate are now running, including the existing registration checks.
