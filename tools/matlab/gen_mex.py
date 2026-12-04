@@ -1,4 +1,4 @@
-"""Generate scalar MEX bindings from the C header; defer slices and caller buffers."""
+"""Generate MEX bindings from the C header, including slices and caller buffers."""
 
 import difflib
 import re
@@ -46,14 +46,138 @@ def converters(types: dict[str, list[tuple[str, str, str]]]) -> list[str]:
             code += [f'mxSetField(out, 0, "{field}", {expr});']
         code += ["return out; }"]
         if name.endswith(("dimension", "rational")):
-            code += [f"static {name} unpack_{name}(const mxArray *value) {{",
-                     f"{name} out;", "require_struct(value);"]
+            code += [f"static {name} unpack_at_{name}(const mxArray *value, mwIndex i) {{",
+                     f"{name} out;"]
             for kind, field, count in fields:
-                code += [f'const mxArray *{field} = mxGetField(value, 0, "{field}");',
+                code += [f'const mxArray *{field} = mxGetField(value, i, "{field}");',
                          f"require_value({field}, mx{CLASSES[kind]}_CLASS, {count or 1});",
                          f"memcpy(&out.{field}, mxGetData({field}), sizeof(out.{field}));"]
             code += ["return out; }"]
+            code += [f"static {name} unpack_{name}(const mxArray *value) {{",
+                     "require_struct(value);", f"return unpack_at_{name}(value, 0); }}"]
     return code
+
+
+def buffer_converters() -> list[str]:
+    """Pack rational rows and the fixed-layout echelon result without narrowing."""
+    return [
+        "static mxArray *pack_rationals(const rm_dimensional_rational *rows, size_t n) {",
+        'const char *fields[] = {"num", "den"};',
+        "mxArray *out = mxCreateStructMatrix((mwSize)n, 1, 2, fields);",
+        "for (mwIndex i = 0; i < n; ++i) {",
+        "mxArray *item = pack_rm_dimensional_rational(&rows[i]);",
+        "for (int j = 0; j < 2; ++j) {",
+        "mxSetField(out, i, fields[j], mxDuplicateArray(mxGetField(item, 0, fields[j]))); }",
+        "mxDestroyArray(item); } return out; }",
+        "static mxArray *pack_rm_dimensional_echelon(const rm_dimensional_echelon *e) {",
+        'const char *fields[] = {"entries", "pivots", "rank", "variables"};',
+        "mxArray *out = mxCreateStructMatrix(1, 1, 4, fields);",
+        "mxArray *entries = mxCreateCellMatrix(RM_DIMENSIONAL_BASE_COUNT, 1);",
+        "for (mwIndex i = 0; i < RM_DIMENSIONAL_BASE_COUNT; ++i) {",
+        "mxSetCell(entries, i, pack_rationals(e->entries[i], RM_DIMENSIONAL_MAX_VARIABLES)); }",
+        'mxSetField(out, 0, "entries", entries);',
+        "mxArray *pivots = mxCreateNumericMatrix(RM_DIMENSIONAL_BASE_COUNT, 1, mxINT32_CLASS, mxREAL);",
+        "memcpy(mxGetData(pivots), e->pivots, sizeof(e->pivots));",
+        'mxSetField(out, 0, "pivots", pivots);',
+        "for (int i = 2; i < 4; ++i) {",
+        "mxArray *value = mxCreateNumericMatrix(1, 1, mxINT32_CLASS, mxREAL);",
+        "const int32_t number = i == 2 ? e->rank : e->variables;",
+        "memcpy(mxGetData(value), &number, sizeof(number));",
+        "mxSetField(out, 0, fields[i], value); } return out; }",
+    ]
+
+
+def slice_input(kind: str, field: str, index: int) -> list[str]:
+    """Copy one vector to aligned C storage, including a non-null empty slice."""
+    code = [f"size_t {field}_len = vector_length(args[{index}]);"]
+    if kind == "char":
+        return [*code, f"require_value(args[{index}], mxCHAR_CLASS, 0);",
+                f"char *{field} = mxArrayToUTF8String(args[{index}]);",
+                f"{field}_len = strlen({field});"]
+    cls = "STRUCT" if kind.startswith("rm_") else CLASSES[kind]
+    code += [f"require_value(args[{index}], mx{cls}_CLASS, 0);",
+             f"{kind} *{field} = mxCalloc({field}_len + 1, sizeof({kind}));",
+             f"for (mwIndex i = 0; i < {field}_len; ++i) {{"]
+    if cls == "STRUCT":
+        code += [f"{field}[i] = unpack_at_{kind}(args[{index}], i);"]
+    elif kind == "size_t":
+        code += [f"{field}[i] = read_size(args[{index}], i);"]
+    else:
+        code += [f"read_element(&{field}[i], args[{index}], i, sizeof({kind}));"]
+    return [*code, "}"]
+
+
+def slice_binding(name: str, params: str) -> tuple[list[str], list[str]]:
+    """Emit slice arguments and bounded caller buffers using the header layout."""
+    before, after = re.split(r", (?=[^,]*\*\(?out\b)", params, maxsplit=1)
+    inputs, calls, code, owned = [], [], [], []
+    for part in before.split(", "):
+        match = re.fullmatch(r"(const )?(\w+) (\*?)(\w+)", part)
+        if match is None:
+            raise ValueError(part)
+        _, kind, pointer, field = match.groups()
+        if field.endswith("_len"):
+            calls.append(field)
+            continue
+        index = len(inputs)
+        inputs.append(field)
+        if pointer and f"{field}_len" in before:
+            code += slice_input(kind, field, index)
+            owned.append(field)
+            calls.append(field)
+        elif pointer:
+            code += [f"{kind} {field} = unpack_{kind}(args[{index}]);"]
+            calls.append(f"&{field}")
+        else:
+            code += [f"require_value(args[{index}], mx{CLASSES[kind]}_CLASS, 1);",
+                     f"{kind} {field} = read_size(args[{index}], 0);"]
+            calls.append(field)
+    kind = after.split()[0]
+    rows = "(*out)" in after
+    buffered = "out_len" in after
+    if buffered:
+        width = "[RM_DIMENSIONAL_MAX_VARIABLES]" if rows else ""
+        code += [f"{kind} result[RM_DIMENSIONAL_MAX_VARIABLES]{width};", "size_t written;"]
+        calls += ["result", "RM_DIMENSIONAL_MAX_VARIABLES", "&written"]
+    elif "char *buf" in params:
+        raise ValueError(params)
+    else:
+        code += [f"{kind} result;"]
+        calls.append("&result")
+    code += ["rm_dimensional_error_detail detail;",
+             f"int32_t status = rm_dimensional_{name}({', '.join([*calls, '&detail'])});"]
+    code += [f"mxFree({field});" for field in owned]
+    code += ["check_status(status, &detail);"]
+    if rows and kind == "rm_dimensional_rational":
+        code += ["mxArray *out = mxCreateStructMatrix(0, 1, 0, NULL);",
+                 "mxDestroyArray(out);",
+                 "out = pack_rationals(result[0], written * RM_DIMENSIONAL_MAX_VARIABLES);"]
+    elif kind.startswith("rm_"):
+        code += [f"mxArray *out = pack_{kind}(&result);"]
+    else:
+        count = "written * RM_DIMENSIONAL_MAX_VARIABLES" if rows else (
+            "written" if buffered else "1")
+        code += [f"mxArray *out = mxCreateNumericMatrix({count}, 1, mx{CLASSES[kind]}_CLASS, mxREAL);"]
+        if kind == "size_t":
+            code += [f"for (mwIndex i = 0; i < {count}; ++i) {{",
+                     "uint64_t value = " + ("result[i];" if buffered else "result;"),
+                     "memcpy((char *)mxGetData(out) + i * sizeof(value), &value, sizeof(value)); }"]
+        else:
+            code += [f"memcpy(mxGetData(out), &result, ({count}) * sizeof({kind}));"]
+    return [f"static mxArray *call_{name}(int nrhs, const mxArray *args[]) {{",
+            f"require_count(nrhs, {len(inputs)});", *code, "return out; }"], inputs
+
+
+def format_binding() -> tuple[list[str], list[str]]:
+    """Use the documented maximum text buffer and return a character column."""
+    return ["static mxArray *call_format_dimension(int nrhs, const mxArray *args[]) {",
+            "require_count(nrhs, 1);",
+            "rm_dimensional_dimension d = unpack_rm_dimensional_dimension(args[0]);",
+            "char buf[RM_DIMENSIONAL_TEXT_SIZE]; size_t written;",
+            "rm_dimensional_error_detail detail;",
+            "check_status(rm_dimensional_format_dimension(&d, buf, sizeof(buf), &written, &detail), &detail);",
+            "mxArray *out = mxCreateString(buf);",
+            "mxSetM(out, (mwSize)written); mxSetN(out, 1); return out; }"], ["d"]
 
 
 def binding(name: str, params: str) -> tuple[list[str], list[str]]:
@@ -99,20 +223,18 @@ def generate() -> tuple[dict[Path, str], list[str], list[str]]:
     """Return every generated artifact and both public name lists."""
     header = (ROOT / "capi/include/ricemath_dimensional.h").read_text()
     types = structures(header)
-    code = converters(types)
+    code = converters(types) + buffer_converters()
     files = {DEST / "miss_hit.cfg": "enable: false\n"}
     names, skipped = [], []
     for name, params in re.findall(r"int32_t rm_dimensional_(\w+)\(([^;]+)\);", header):
         if name.endswith("_f32") or name == "error_kind":
             continue
-        if "_len" in params or "char " in params or "(*" in params:
-            skipped.append(name)
-            continue
-        adapter, inputs = binding(name, params)
+        make_binding = slice_binding if "_len" in params else binding
+        adapter, inputs = format_binding() if name == "format_dimension" else make_binding(name, params)
         code += adapter
-        if params.startswith("double "):
+        if "double" in params:
             single = params.replace("double", "float")
-            code += binding(name + "_f32", single)[0]
+            code += make_binding(name + "_f32", single)[0]
         names.append(name)
         usage = ", ".join(inputs)
         files[DEST / f"+ricemath/+dimensional/{name}.m"] = (
@@ -146,7 +268,9 @@ def main() -> int:
     """Write generated files, check drift, or print supported and skipped names."""
     files, names, skipped = generate()
     if "--list" in sys.argv or "--list-skipped" in sys.argv:
-        print("\n".join(skipped if "--list-skipped" in sys.argv else names))
+        output = skipped if "--list-skipped" in sys.argv else names
+        if output:
+            print("\n".join(output))
         return 0
     stale = set(DEST.rglob("*")) - set(files) if DEST.exists() else set()
     for path in sorted(set(files) | {p for p in stale if p.is_file()}):
