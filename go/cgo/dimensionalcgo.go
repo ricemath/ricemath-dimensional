@@ -45,7 +45,7 @@ import "C"
 import (
 	"fmt"
 
-	"github.com/ricemath/ricemath-dimensional-rust/go"
+	dimensional "github.com/ricemath/ricemath-dimensional-rust/go"
 )
 
 func status(code C.int32_t, detail *C.rm_dimensional_error_detail) error {
