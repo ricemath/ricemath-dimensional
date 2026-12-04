@@ -1,9 +1,9 @@
-function out = hartmann(varargin)
+function varargout = hartmann(varargin)
 % HARTMANN Call the C hartmann function.
 % Usage: out = ricemath.dimensional.hartmann(b, l, sigma_e, mu)
 % Inputs: coherent SI units for physical values; exact structs use C field names.
 % Output: numeric, text or struct; caller buffers are columns in C row order.
 % Errors: ricemath:dimensional:<kind>, with C field and reason.
 % Copyright (c) 2026 Kevin J. Rice
-    out = ricemath_dimensional_call('hartmann', varargin{:});
+    [varargout{1:nargout}] = ricemath_dimensional_call('hartmann', varargin{:});
 end
