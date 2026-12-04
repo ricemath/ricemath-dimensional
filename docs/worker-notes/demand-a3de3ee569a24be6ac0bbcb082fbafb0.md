@@ -9,3 +9,4 @@ Gate progress: fixture MANIFEST, specs, rustdoc, formatting, workspace Clippy, l
 Gate progress: workspace/no_std tests and doctests, validation report, documentation, microcontroller builds, generated C header and symbol checks, 312 C smoke checks, C examples and WebAssembly example passed. Go and remaining binding stages are running.
 Gate stopped at Go staticcheck because its default cache under /home/kevin/.cache is read-only. This is an execution environment issue, not a lint finding. Rerun with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under /tmp, retaining TMPDIR=/tmp.
 Cache workaround succeeded: Go build, vet, formatters, staticcheck and golangci-lint passed; golangci-lint reported 0 issues. The rerun has reached Go race tests and benchmarks.
+Go race tests passed in both the pure Go and cgo packages; benchmarks passed. Gate is continuing cross-platform builds and remaining language-binding checks. No source change is required.
