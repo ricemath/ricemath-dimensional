@@ -4,3 +4,4 @@ Keep changes within the named Excel files plus this required worker record; pres
 Run focused Excel checks and tools/gate.sh; report any environment limitation.
 The merged task files already exist; added regression checks for a JavaScript Script resource, a missing source resource, and emitted build paths. Microsoft docs are outside the provenance allowlist and network is prohibited, so no external source was read.
 The new manifest regression failed because Script referenced HTML; changed Script to a dedicated register.js resource. Focused tests and the full gate are now running, including the existing registration checks.
+All five focused add-in tests pass in about five seconds, including the build and missing-resource checks. Applied Prettier to the modified test; the gate has passed fixture/spec/lint checks and is progressing through compiled tests.
