@@ -35,11 +35,11 @@ static size_t symbol_text(const XLOPER12 *input, char text[8]) {
 static XLOPER12 *lookup(XLOPER12 *input) {
     XLOPER12 coerced = {0};
     XLOPER12 type = {.val.integer = xltypeStr, .xltype = xltypeInt};
-    XLOPER12 *args[] = {input, &type};
     int owned = 0;
     char text[8] = {0};
     if (input == NULL) { return finish(RM_DIMENSIONAL_INVALID_INPUT, 0); }
     if (input->xltype != xltypeStr) {
+        XLOPER12 *args[] = {input, &type};
         if (callback == NULL || callback(xlCoerce, 2, args, &coerced) != xlretSuccess) { return finish(RM_DIMENSIONAL_INVALID_INPUT, 0); }
         input = &coerced; owned = 1;
     }
@@ -93,6 +93,7 @@ int WINAPI xlAutoOpen(void) {
 __declspec(dllexport) int WINAPI xlAutoClose(void);
 int WINAPI xlAutoClose(void) { return 1; }
 __declspec(dllexport) XLOPER12 *WINAPI xlAddInManagerInfo12(XLOPER12 *action);
+// cppcheck-suppress constParameterPointer ; Excel lifecycle signature uses a mutable XLOPER12 pointer.
 XLOPER12 *WINAPI xlAddInManagerInfo12(XLOPER12 *action) {
     static _Thread_local XCHAR name[256];
     if (action == NULL || action->xltype != xltypeNum || action->val.num != 1) { return finish(RM_DIMENSIONAL_UNKNOWN_ERROR, 0); }
