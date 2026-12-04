@@ -16,3 +16,4 @@ Full gate has passed workspace Rust tests and lint tests. Generator --check pass
 Gate stopped at Go staticcheck because its default cache is outside writable roots. Rerun with XDG_CACHE_HOME, STATICCHECK_CACHE and GOLANGCI_LINT_CACHE under target/cache; no repository configuration changes.
 Scope review against the actual checkout base finds only authorized MATLAB files, the generator and the required notes. Added lines outside generated files: 335, below 400.
 Writable-cache rerun has passed Go static analysis (zero issues). Waiting for race tests and the MATLAB and Excel gate steps; implementation remains unchanged.
+Go analysis, race tests and cross builds pass with writable caches. The full gate is now checking Perl before Python, MATLAB and Excel.
