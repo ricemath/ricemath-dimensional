@@ -1,3 +1,8 @@
+#include <stddef.h>
+#include <stdint.h>
+#include <windows.h>
+#include <minwindef.h>
+#include <libloaderapi.h>
 #include "xll_abi.h"
 #include "ricemath_dimensional.h"
 #include <string.h>

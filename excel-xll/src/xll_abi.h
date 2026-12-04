@@ -1,11 +1,8 @@
 #ifndef RICEMATH_XLL_ABI_H
 #define RICEMATH_XLL_ABI_H
 /* Own interoperability declarations: 64-bit Windows only, no SDK dependency. */
-// IWYU pragma: begin_exports
-#include <windows.h>
 #include <stddef.h>
 #include <stdint.h>
-// IWYU pragma: end_exports
 typedef uint16_t XCHAR;
 typedef struct XLOPER12 XLOPER12;
 struct XLOPER12 {
@@ -32,5 +29,5 @@ enum { xltypeNum = 1, xltypeStr = 2, xltypeErr = 16, xltypeMulti = 64,
 #define TYPE_FIND "QQ$"
 #define TYPE_FIVE "QBBBBB$"
 #define TYPE_SIX "QBBBBBB$"
-typedef int (WINAPI *ExcelCallback)(int, int, XLOPER12 **, XLOPER12 *);
+typedef int (__stdcall *ExcelCallback)(int, int, XLOPER12 **, XLOPER12 *);
 #endif
