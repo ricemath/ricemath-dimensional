@@ -21,6 +21,7 @@ static struct { const char *proc, *name, *type, *help; int seen; } rows[] = {
 #undef ROW
 static int failures;
 static int frees;
+static int reject_registration;
 static void check(int ok) { if (!ok) { ++failures; (void)fprintf(stderr, "XLL check failed\n"); } }
 static int same(const XLOPER12 *v, const char *s) {
     if (v == NULL || v->xltype != xltypeStr || v->val.str == NULL) { return 0; }
@@ -45,6 +46,7 @@ int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *out) {
             ++rows[i].seen; ++matched;
         }
     }
+    if (reject_registration != 0) { return 1; }
     check(matched == 1); out->xltype = xltypeNum; out->val.num = 1; return xlretSuccess;
 }
 static void load_symbol(HMODULE dll, const char *name, void *out, size_t size) {
@@ -93,13 +95,21 @@ int main(int argc, char **argv) {
         if (strcmp(candidate.function, entry.function) == 0) { break; }
     }
     numeric(find(&symbol), (double)index); symbol.val.str = bad; error(find(&symbol));
+    XCHAR empty[] = {0};
+    XCHAR long_symbol[] = {8};
+    symbol.val.str = empty; error(find(&symbol)); symbol.val.str = long_symbol; error(find(&symbol));
+    symbol.val.str = NULL; error(find(&symbol)); error(find(NULL));
     symbol.xltype = xltypeNum; symbol.val.num = 1; error(find(&symbol));
     check(info(&symbol)->xltype == xltypeStr); symbol.val.num = 0; check(info(&symbol)->xltype == xltypeErr);
     double expected = 0;
     check(rm_dimensional_grashof(2, 3, -4, 5, 6, &expected, NULL) == 0); numeric(grashof(2, 3, -4, 5, 6), expected);
     error(grashof(0, 3, 4, 5, 6)); error(grashof(DBL_MAX, DBL_MAX, 4, 5, 6));
     check(rm_dimensional_rayleigh(2, 3, -4, 5, 6, 7, &expected, NULL) == 0); numeric(rayleigh(2, 3, -4, 5, 6, 7), expected);
-    error(rayleigh(2, 3, 4, 5, 6, 0)); check(close_xll() == 1); check(FreeLibrary(dll) != 0);
+    error(rayleigh(2, 3, 4, 5, 6, 0));
+    check(strcmp(TYPE_CATALOG, "Q$") == 0 && strcmp(TYPE_FIND, "QQ$") == 0);
+    check(strcmp(TYPE_FIVE, "QBBBBB$") == 0 && strcmp(TYPE_SIX, "QBBBBBB$") == 0);
+    reject_registration = 1; check(open_xll() == 0); check(frees == 3);
+    check(close_xll() == 1); check(FreeLibrary(dll) != 0);
     (void)printf("XLL: %zu registrations, four UDFs, %d failures\n", sizeof(rows) / sizeof(rows[0]), failures);
     return failures == 0 ? 0 : 1;
 }
