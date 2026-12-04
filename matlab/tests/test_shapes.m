@@ -1,7 +1,7 @@
 % Copyright (c) 2026 Kevin J. Rice
 % Given slice inputs, when wrappers call Rust, then exact results and shapes agree.
-% Expected integers, rationals, text and float bits were recorded from one Rust
-% core run with vars = [L, T, L/T], group = [1, -1], values = [6, 2].
+% Expected integers, rationals, text and float bits were recorded from Rust
+% functions through their C exports: vars = [L, T, L/T], group = [1, -1], values = [6, 2].
 
 %!shared l, t, vars, group
 %! l = struct('exponents', int32([0 1 0 0 0 0 0]));
@@ -52,6 +52,30 @@
 %! rows = ricemath.dimensional.pi_groups(zero, uint64([]));
 %! assert(rows(1).num, int64(1));
 %! assert(size(ricemath.dimensional.nullspace_basis([l t])), [0 1]);
+
+%!test
+%! % Given two free variables, when buffers return, then C rows flatten in order.
+%! basis = ricemath.dimensional.nullspace_basis([vars l]);
+%! assert(size(basis), [32 1]);
+%! assert(basis, int64([-1; 1; 1; zeros(13, 1); -1; 0; 0; 1; zeros(12, 1)]));
+%! rows = ricemath.dimensional.pi_groups([vars l], uint64([0; 1]));
+%! assert([rows.num]', basis);
+%! assert([rows.den]', ones(32, 1, 'int64'));
+%! rows = ricemath.dimensional.pi_groups(repmat(l, 1, 16), uint64(0));
+%! assert(size(rows), [240 1]);
+%! assert(rows(1).num, int64(-1));
+%! assert(rows(end).num, int64(1));
+%! d = ricemath.dimensional.parse_dimension('M L^-1 T^-2');
+%! assert(ricemath.dimensional.format_dimension(d), ['M L^-1 T^-2']');
+
+%!test
+%! % Given the header, when checked, then no function is skipped and no file drifts.
+%! [status, skipped] = system('python3 -I tools/matlab/gen_mex.py --list-skipped');
+%! assert(status, 0);
+%! assert(skipped, '');
+%! [status, drift] = system('python3 -I tools/matlab/gen_mex.py --check');
+%! assert(status, 0);
+%! assert(drift, '');
 
 %!test
 %! calls = {@() ricemath.dimensional.rank(vars([])), ...
