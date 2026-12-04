@@ -19,7 +19,7 @@ function decode(name: string, args: number[], text: string): unknown[] {
   if (name === "find" || name === "parse_dimension") return [text];
   if (name === "format_dimension") return [[args.slice(0, 7)], args[7]];
   if (["pi_value", "prototype_value"].includes(name)) {
-    const n = (args[0] ?? 0);
+    const n = args[0] ?? 0;
     const group = Array.from({ length: n }, (_, i) => args.slice(1 + 2 * i, 3 + 2 * i));
     const rest = args.slice(1 + 2 * n);
     return name === "pi_value"

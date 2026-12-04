@@ -328,8 +328,8 @@ function rationals(group: number[][]): { num: number; den: number }[] {
         "rational needs numerator and denominator",
       );
     return {
-      num: integer((row[0] ?? NaN), -Number.MAX_SAFE_INTEGER, Number.MAX_SAFE_INTEGER),
-      den: integer((row[1] ?? NaN), -Number.MAX_SAFE_INTEGER, Number.MAX_SAFE_INTEGER),
+      num: integer(row[0] ?? NaN, -Number.MAX_SAFE_INTEGER, Number.MAX_SAFE_INTEGER),
+      den: integer(row[1] ?? NaN, -Number.MAX_SAFE_INTEGER, Number.MAX_SAFE_INTEGER),
     };
   });
 }
@@ -471,14 +471,14 @@ export function rank(vars: number[][]): number {
 /** Product dimension.
  * @customfunction PRODUCT_DIMENSION
  * @param vars 1–16 rows of seven integer exponents M, L, T, I, Θ, N, J (unitless; ±16).
- * @param exponents Integer powers (unitless; i32), one per variable, row by row.
+ * @param exponents Integer powers (unitless; safe integers), one per variable, row by row.
  * @returns One row: M, L, T, I, Θ, N, J integer exponents (unitless). */
 export function product_dimension(vars: number[][], exponents: number[][]): number[][] {
   return call(() => [
     Array.from(
       engine().f64.productDimension(
         dimensions(vars),
-        exponents.flat().map((v) => integer(v, -2147483648, 2147483647)),
+        exponents.flat().map((v) => integer(v, -Number.MAX_SAFE_INTEGER, Number.MAX_SAFE_INTEGER)),
       ).exponents,
     ),
   ]);
@@ -490,7 +490,10 @@ export function product_dimension(vars: number[][], exponents: number[][]): numb
  * @returns Dimension text (unitless). */
 export function format_dimension(d: number[][], buf: number): string {
   return call(() =>
-    engine().f64.formatDimension((dimensions(d)[0] ?? { exponents: [] }), integer(buf, 0, Number.MAX_SAFE_INTEGER)),
+    engine().f64.formatDimension(
+      dimensions(d)[0] ?? { exponents: [] },
+      integer(buf, 0, Number.MAX_SAFE_INTEGER),
+    ),
   );
 }
 /** Parse dimension.

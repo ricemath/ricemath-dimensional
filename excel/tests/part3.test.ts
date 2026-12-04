@@ -20,20 +20,20 @@ const group: [number, number][] = [
 ];
 const cases: [(...args: number[]) => number, (...args: number[]) => number, number[], number[]][] =
   [
-    [functions.stanton, wrapper.f64.stanton, [3, 2, 1, 4], [0, 2, 3, 4]],
-    [functions.fourier, wrapper.f64.fourier, [2, 3, 4], [2, 0, 4]],
-    [functions.jakob, wrapper.f64.jakob, [2, 3, 4], [2, -3, 4]],
-    [functions.stefan, wrapper.f64.stefan, [2, 3, 4], [2, -3, 4]],
-    [functions.graetz, wrapper.f64.graetz, [2, 4, 8, 2], [0, 4, 8, 2]],
-    [functions.boiling, wrapper.f64.boiling, [8, 2, 4], [0, 2, 4]],
-    [functions.schmidt, wrapper.f64.schmidt, [2, 4], [8, 2]],
-    [functions.sherwood, wrapper.f64.sherwood, [3, 2, 4], [0, 2, 4]],
-    [functions.lewis, wrapper.f64.lewis, [2, 4], [8, 2]],
-    [functions.mass_peclet, wrapper.f64.massPeclet, [3, 2, 4], [0, 2, 4]],
-    [functions.damkohler, wrapper.f64.damkohler, [3, 2, 4], [0, 2, 4]],
-    [functions.thiele_modulus, wrapper.f64.thieleModulus, [2, 3, 4], [2, 0, 4]],
-    [functions.mass_stanton, wrapper.f64.massStanton, [2, 4], [0, 4]],
-    [functions.mass_biot, wrapper.f64.massBiot, [3, 2, 4], [0, 2, 4]],
+    [functions.stanton, wrapper.f64.stanton.bind(wrapper.f64), [3, 2, 1, 4], [0, 2, 3, 4]],
+    [functions.fourier, wrapper.f64.fourier.bind(wrapper.f64), [2, 3, 4], [2, 0, 4]],
+    [functions.jakob, wrapper.f64.jakob.bind(wrapper.f64), [2, 3, 4], [2, -3, 4]],
+    [functions.stefan, wrapper.f64.stefan.bind(wrapper.f64), [2, 3, 4], [2, -3, 4]],
+    [functions.graetz, wrapper.f64.graetz.bind(wrapper.f64), [2, 4, 8, 2], [0, 4, 8, 2]],
+    [functions.boiling, wrapper.f64.boiling.bind(wrapper.f64), [8, 2, 4], [0, 2, 4]],
+    [functions.schmidt, wrapper.f64.schmidt.bind(wrapper.f64), [2, 4], [8, 2]],
+    [functions.sherwood, wrapper.f64.sherwood.bind(wrapper.f64), [3, 2, 4], [0, 2, 4]],
+    [functions.lewis, wrapper.f64.lewis.bind(wrapper.f64), [2, 4], [8, 2]],
+    [functions.mass_peclet, wrapper.f64.massPeclet.bind(wrapper.f64), [3, 2, 4], [0, 2, 4]],
+    [functions.damkohler, wrapper.f64.damkohler.bind(wrapper.f64), [3, 2, 4], [0, 2, 4]],
+    [functions.thiele_modulus, wrapper.f64.thieleModulus.bind(wrapper.f64), [2, 3, 4], [2, 0, 4]],
+    [functions.mass_stanton, wrapper.f64.massStanton.bind(wrapper.f64), [2, 4], [0, 4]],
+    [functions.mass_biot, wrapper.f64.massBiot.bind(wrapper.f64), [3, 2, 4], [0, 2, 4]],
   ];
 await test("Given two valid inputs per float function, when called, then wrapper bits match", (): void => {
   for (const [name, member, ...inputs] of cases) {
@@ -64,11 +64,11 @@ await test("Given exact functions and two valid inputs, when called, then wrappe
       wrapper.f64.repeatingByPreference(ds, order).map((x) => [x]),
     );
     assert.equal(
-      functions.is_repeating_set(dimensions, [repeating]),
+      functions.is_repeating_set(dimensions, [Array.from(repeating)]),
       wrapper.f64.isRepeatingSet(ds, repeating),
     );
     assert.deepEqual(
-      functions.pi_groups(dimensions, [repeating]),
+      functions.pi_groups(dimensions, [Array.from(repeating)]),
       wrapper.f64
         .piGroups(ds, repeating)
         .map((row) => row.flatMap((r) => [Number(r.num), Number(r.den)])),
