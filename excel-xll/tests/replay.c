@@ -39,6 +39,16 @@ static XLOPER12 vector(XLOPER12 *cells_out, const double *values, size_t n) {
     for (size_t i = 0; i < n; ++i) { cells_out[i].xltype = xltypeNum; cells_out[i].val.num = values[i]; }
     XLOPER12 v = {.xltype = xltypeMulti}; v.val.array.lparray = cells_out; v.val.array.rows = 1; v.val.array.columns = (int32_t)n; return v;
 }
+static XLOPER12 *invoke_similarity(HMODULE dll, const char *proc, const char *name, const double *a, size_t n) {
+    XLOPER12 storage[3][1024]; XLOPER12 v[3];
+        if (n == 0 || !(a[0] >= 0 && a[0] <= 16)) { return NULL; }
+        size_t k = (size_t)a[0]; size_t head = 1 + 2*k;
+        if (n < head+k) { return NULL; }
+        v[0] = vector(storage[0], a+1, 2*k); v[1] = vector(storage[1], a+head, k);
+        if (strcmp(name, "pi_value") == 0) { LOAD(Pair, f, proc); return f(&v[0], &v[1]); }
+        if (n != head+2*k+1) { return NULL; }
+        v[2] = vector(storage[2], a+head+k, k); LOAD(Prototype, f, proc); return f(&v[0], &v[1], &v[2], a[n-1]);
+}
 static XLOPER12 *invoke_list(HMODULE dll, const char *proc, const char *name, const double *a, size_t n) {
     XLOPER12 storage[3][1024]; XLOPER12 v[3]; XCHAR text[1025] = {0};
     if (strcmp(name, "parse_dimension") == 0 || strcmp(name, "find") == 0) {
@@ -52,15 +62,7 @@ static XLOPER12 *invoke_list(HMODULE dll, const char *proc, const char *name, co
     if (strcmp(name, "format_dimension") == 0) {
         if (n != 8) { return NULL; } v[0] = vector(storage[0], a, 7); LOAD(Format, f, proc); return f(&v[0], a[7]);
     }
-    if (strcmp(name, "pi_value") == 0 || strcmp(name, "prototype_value") == 0) {
-        if (n == 0 || !(a[0] >= 0 && a[0] <= 16)) { return NULL; }
-        size_t k = (size_t)a[0]; size_t head = 1 + 2*k;
-        if (n < head+k) { return NULL; }
-        v[0] = vector(storage[0], a+1, 2*k); v[1] = vector(storage[1], a+head, k);
-        if (strcmp(name, "pi_value") == 0) { LOAD(Pair, f, proc); return f(&v[0], &v[1]); }
-        if (n != head+2*k+1) { return NULL; }
-        v[2] = vector(storage[2], a+head+k, k); LOAD(Prototype, f, proc); return f(&v[0], &v[1], &v[2], a[n-1]);
-    }
+    if (strcmp(name, "pi_value") == 0 || strcmp(name, "prototype_value") == 0) { return invoke_similarity(dll, proc, name, a, n); }
     if (strcmp(name, "rank") == 0 || strcmp(name, "nullspace_basis") == 0 || strcmp(name, "default_repeating") == 0) {
         v[0] = vector(storage[0], a, n); LOAD(One, f, proc); return f(&v[0]);
     }
