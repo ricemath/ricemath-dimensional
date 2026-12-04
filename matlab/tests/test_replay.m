@@ -9,8 +9,11 @@ function test_replay()
     seen = {};
     for line = 1:numel(lines) - 1
         row = strsplit(lines{line}, '\t');
-        assert(strcmp(row{1}, 'R'), 'Expected an R line');
-        count = count + 1;
+        if strcmp(row{1}, 'U')
+            continue
+        end
+        assert(any(strcmp(row{1}, {'R', 'B'})), 'Expected a result line');
+        count = count + strcmp(row{1}, 'R');
         seen{end + 1} = row{3};
         try
             args = decode_hex(row{5});
@@ -25,7 +28,7 @@ function test_replay()
                     field = err.field;
                 end
             end
-            assert(status, str2double(row{7}));
+            assert(status, c_status(row{3}, str2double(row{7})));
             assert(field, row{8});
             actual = result_values(row{3}, value, width);
             expected = decode_hex(row{6});
@@ -101,11 +104,13 @@ function [inputs, width] = arguments_for(name, args, precision)
         case {'parse_dimension', 'find'}
             inputs = {native2unicode(uint8(args), 'UTF-8')};
         case 'format_dimension'
-            inputs = {dimensions(args(1:7)), uint64(args(8))};
+            inputs = {dimensions(args(1:7)), uint64(args(8) + 1)};
         case {'dimension_product', 'dimension_quotient'}
             inputs = {dimensions(args(1:7)), dimensions(args(8:14))};
         case 'dimension_power'
             inputs = {dimensions(args(1:7)), int32(args(8))};
+        case 'catalog'
+            inputs = {uint64(0)};
         case 'rational_new'
             inputs = {int64(args(1)), int64(args(2))};
         case 'rational_checked_neg'
@@ -127,10 +132,16 @@ function values = result_values(name, value, width)
     if isempty(value)
         values = [];
     elseif strcmp(name, 'catalog')
-        values = numel(value);
+        values = catalog_count();
     elseif strcmp(name, 'find')
-        entries = ricemath.dimensional.catalog();
-        values = find(strcmp({entries.symbol}, value.symbol)) - 1;
+        values = 0;
+        while true
+            entry = ricemath.dimensional.catalog(uint64(values));
+            if strcmp(entry.symbol, value.symbol)
+                break
+            end
+            values = values + 1;
+        end
     elseif strcmp(name, 'echelon_form')
         values = [double(value.rank) double(value.variables)];
     elseif isstruct(value) && isfield(value, 'exponents')
@@ -160,3 +171,30 @@ end
 %! unwind_protect_cleanup
 %!     setenv('RICEMATH_DIMENSIONAL_RESULTS', previous);
 %! end_unwind_protect
+
+function count = catalog_count()
+    % CATALOG_COUNT Traverse the indexed C catalog until the first invalid index.
+    count = 0;
+    while true
+        [~, err] = ricemath.dimensional.catalog(uint64(count));
+        if ~isempty(err)
+            return
+        end
+        count = count + 1;
+    end
+end
+
+function status = c_status(name, status)
+    % C_STATUS Account for C slice lengths in parameter positions.
+    position = floor(status / 256);
+    if position > 0
+        if strcmp(name, 'prototype_value')
+            position = 2 * position - 1;
+        elseif any(strcmp(name, {'product_dimension', 'nullspace_basis', ...
+                                'default_repeating', 'repeating_by_preference', ...
+                                'is_repeating_set', 'pi_groups', 'pi_value'}))
+            position = 2 * position - 1;
+        end
+        status = mod(status, 256) + 256 * position;
+    end
+end
