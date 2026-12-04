@@ -47,3 +47,9 @@ The unfiltered command and broader follow-up sweeps were started; a completed
 267-mutant result is not claimed here. The completed result above covers precisely
 the ten supplied survivors and the supplied timeout. Broader sweep output remains
 under `target/` and is not part of this change.
+
+The complete project gate exited 0 and ended with `GATE GREEN`. It used writable
+caches under `target/gate-cache` through `XDG_CACHE_HOME`, `GOCACHE`, and
+`GOLANGCI_LINT_CACHE`, with `GOMAXPROCS=2`; the initial gate attempt stopped at
+staticcheck's read-only default cache. The gate passed the new tests in both
+standard and no_std configurations. No production source was changed.
