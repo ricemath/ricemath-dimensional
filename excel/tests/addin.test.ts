@@ -24,7 +24,8 @@ await test("Given JSDoc, when generated and checked, then 55 typed functions mat
   const dir = sandbox();
   assert.equal(run(dir, "functions-json").status, 0);
   assert.equal(run(dir, "functions-json", "--check").status, 0);
-  const metadata = JSON.parse(readFileSync(join(dir, "generated/functions.json"), "utf8")) as {
+  const original = readFileSync(join(dir, "generated/functions.json"), "utf8");
+  const metadata = JSON.parse(original) as {
     functions: { id: string; parameters: { type: string; dimensionality: string }[] }[];
   };
   assert.equal(metadata.functions.length, 55);
@@ -37,6 +38,7 @@ await test("Given JSDoc, when generated and checked, then 55 typed functions mat
   const changed = run(dir, "functions-json", "--check");
   assert.notEqual(changed.status, 0);
   assert.match(String(changed.stderr), /FIND.*line/);
+  assert.equal(readFileSync(join(dir, "generated/functions.json"), "utf8"), original);
 });
 await test("Given missing documentation, when generated, then the function is named", (): void => {
   for (const [from, to] of [
@@ -117,21 +119,27 @@ await test("Given metadata, when registering, then the map contains every id exa
     assert.equal(member, functions[id.toLowerCase() as keyof typeof functions]);
   }
 });
-await test("Given a build, when emitted, then manifest URLs and wrapper imports resolve", (): void => {
-  const dir = sandbox();
-  cpSync(new URL("../../wasm/js/", import.meta.url), join(dir, "../wasm/js"), { recursive: true });
-  const out = join(dir, "../dist");
-  const result = run(dir, "build", out);
-  assert.equal(result.status, 0, String(result.stdout) + String(result.stderr));
-  for (const path of [
-    "manifest.xml",
-    "excel/src/register.js",
-    "excel/src/functions.js",
-    "wasm/js/dimensional.js",
-    "excel/src/functions.html",
-    "excel/generated/functions.json",
-  ]) {
-    assert.ok(existsSync(join(out, path)), path);
-  }
-  assert.match(String(result.stdout), /SKIPPED: wasm module is not built/);
-});
+await test(
+  "Given a build, when emitted, then manifest URLs and wrapper imports resolve",
+  { skip: !!spawnSync("tsc", ["--version"]).error },
+  (): void => {
+    const dir = sandbox();
+    cpSync(new URL("../../wasm/js/", import.meta.url), join(dir, "../wasm/js"), {
+      recursive: true,
+    });
+    const out = join(dir, "../dist");
+    const result = run(dir, "build", out);
+    assert.equal(result.status, 0, String(result.stdout) + String(result.stderr));
+    for (const path of [
+      "manifest.xml",
+      "excel/src/register.js",
+      "excel/src/functions.js",
+      "wasm/js/dimensional.js",
+      "excel/src/functions.html",
+      "excel/generated/functions.json",
+    ]) {
+      assert.ok(existsSync(join(out, path)), path);
+    }
+    assert.match(String(result.stdout), /SKIPPED: wasm module is not built/);
+  },
+);
