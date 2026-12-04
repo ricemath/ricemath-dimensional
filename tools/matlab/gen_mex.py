@@ -44,7 +44,8 @@ def converters(types: dict[str, list[tuple[str, str, str]]]) -> list[str]:
             code += [f'mxSetField(out, 0, "{field}", {expr});']
         code += ["return out; }"]
         if name.endswith(("dimension", "rational")):
-            code += [f"static {name} unpack_{name}(const mxArray *value) {{", f"{name} out;", "require_struct(value);"]
+            code += [f"static {name} unpack_{name}(const mxArray *value) {{", 
+                     f"{name} out;", "require_struct(value);"]
             for kind, field, count in fields:
                 code += [f'const mxArray *{field} = mxGetField(value, 0, "{field}");',
                          f"require_value({field}, mx{CLASSES[kind]}_CLASS, {count or 1});",
@@ -72,7 +73,8 @@ def binding(name: str, params: str) -> tuple[list[str], list[str]]:
             code += [f"{kind} {field} = unpack_{kind}(args[{index}]);"]
             calls.append(f"&{field}")
         else:
-            code += [f"require_value(args[{index}], mx{CLASSES[kind]}_CLASS, {0 if floating else 1});",
+            code += [(f"require_value(args[{index}], mx{CLASSES[kind]}_CLASS, " +
+                      f"{0 if floating else 1});"),
                      f"count = array_count(count, args[{index}]);"]
             calls.append(field)
     code += ["mxArray *out = " + (f"array_output(nrhs, args, mx{CLASSES[out_kind]}_CLASS);"
@@ -147,7 +149,8 @@ def main() -> int:
         actual = path.read_text() if path.exists() else ""
         if "--check" in sys.argv:
             if actual != expected or path not in files:
-                print("".join(difflib.unified_diff(actual.splitlines(keepends=True), expected.splitlines(keepends=True),
+                print("".join(difflib.unified_diff(
+                    actual.splitlines(keepends=True), expected.splitlines(keepends=True),
                                                  fromfile=str(path), tofile="generated")))
                 return 1
         else:
