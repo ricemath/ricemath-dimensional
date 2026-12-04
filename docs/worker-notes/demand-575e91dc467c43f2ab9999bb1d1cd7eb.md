@@ -19,3 +19,4 @@ Confirmed Octave history shutdown was the host issue: same run_tests reports Oct
 Excel C API facts: public Microsoft reference, own declarations (owner decision 2026-12-04). No SDK files read or added. XLL timing on this host is skipped (missing Rust Windows target); fresh/kept Wine timings require a provisioned host.
 Final full gate rerun is green through Rust and Go and has reached Perl tests; OCTAVE_HISTFILE is disabled for sandbox-compatible shutdown.
 The full gate exposed an interaction in my environment override: MATLAB package tests require temporary output outside the checkout. Moved TMPDIR to the task-owned /tmp root; checking those tests there before the final gate rerun.
+Confirmed outside-checkout TMPDIR passes the complete Octave run (0 failures, exit 0). Final gate uses that task-owned /tmp directory, writable Go caches and disabled Octave history.
