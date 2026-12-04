@@ -12,3 +12,5 @@ Isolated installation passes; full gate is running. Strengthened package checks 
 Focused checks include archive contents and in-tree output rejection; reviewing final scope while the full gate compiles and runs.
 All four new test blocks pass in 2.318 seconds total; full gate has passed Rust tests, doctests and validation report and is now checking no_std.
 Scope check shows only the seven task deliverables and required notes; README differs from the starting checkout by exactly one added line. Package assertion now permits unrelated globally installed packages.
+Full gate passed no_std host tests, docs, C symbols, C smoke and C example; it is now running Go checks. No further implementation changes are planned.
+Gate stopped because staticcheck tried to write its default read-only user cache. Rerunning the unchanged gate with XDG_CACHE_HOME in a temporary writable directory.
