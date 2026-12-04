@@ -2,6 +2,7 @@ function test_part1()
     % TEST_PART1 Check scalar bindings, broadcasting, errors, and wrapper coverage.
     % Copyright (c) 2026 Kevin J. Rice
 end
+
 %!test
 %! % Expected bits come from one Rust fixture_results run, never handwritten values.
 %! fid = fopen(getenv('RICEMATH_DIMENSIONAL_RESULTS'), 'r');
