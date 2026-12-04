@@ -43,7 +43,8 @@ function test_pkg()
     assert(isa(ricemath.dimensional.mach(single(6), 2), 'single'));
     pkg('unload', 'ricemath-dimensional');
     pkg('uninstall', '-local', 'ricemath-dimensional');
-    assert(isempty(pkg('list')));
+    [local_packages, ~] = pkg('list');
+    assert(isempty(local_packages));
     clear cleanup;
     assert(exist(root, 'dir'), 0);
     assert(path(), old_path);
