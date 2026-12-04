@@ -151,9 +151,9 @@ def slice_binding(name: str, params: str) -> tuple[list[str], list[str]]:
     code += ["rm_dimensional_error_detail detail;",
              f"int32_t status = rm_dimensional_{name}({', '.join([*calls, '&detail'])});"]
     code += [f"mxFree({field});" for field in owned]
-    code += ["check_status(status, &detail);"]
+    code += ["if (check_status(status, &detail, fault)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }"]
     code += slice_result(kind, rows=rows, buffered=buffered)
-    return [f"static mxArray *call_{name}(int nrhs, const mxArray *args[]) {{",
+    return [f"static mxArray *call_{name}(int nrhs, const mxArray *args[], mxArray **fault) {{",
             f"require_count(nrhs, {len(inputs)});", *code, "return out; }"], inputs
 
 
@@ -187,13 +187,13 @@ def slice_result(kind: str, *, rows: bool, buffered: bool) -> list[str]:
 
 def format_binding() -> tuple[list[str], list[str]]:
     """Use the documented maximum text buffer and return a character column."""
-    return ["static mxArray *call_format_dimension(int nrhs, const mxArray *args[]) {",
+    return ["static mxArray *call_format_dimension(int nrhs, const mxArray *args[], mxArray **fault) {",
             "require_count(nrhs, 1);",
             "rm_dimensional_dimension d = unpack_rm_dimensional_dimension(args[0]);",
             "char buf[RM_DIMENSIONAL_TEXT_SIZE]; size_t written;",
             "rm_dimensional_error_detail detail;",
-            "check_status(rm_dimensional_format_dimension(&d, buf, sizeof(buf),",
-            "&written, &detail), &detail);",
+            "if (check_status(rm_dimensional_format_dimension(&d, buf, sizeof(buf),",
+            "&written, &detail), &detail, fault)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }",
             "mxArray *out = mxCreateString(buf);",
             "mxSetM(out, (mwSize)written); mxSetN(out, 1); return out; }"], ["d"]
 
@@ -204,7 +204,7 @@ def binding(name: str, params: str) -> tuple[list[str], list[str]]:
             for p in params.split(",")][:-2]
     out_kind = params.split(",")[-2].strip().split()[0]
     floating = out_kind in {"double", "float"}
-    code = [f"static mxArray *call_{name}(int nrhs, const mxArray *args[]) {{",
+    code = [f"static mxArray *call_{name}(int nrhs, const mxArray *args[], mxArray **fault) {{",
             f"require_count(nrhs, {len(args)});", "size_t count = 1;"]
     calls = []
     inputs = []
@@ -230,8 +230,9 @@ def binding(name: str, params: str) -> tuple[list[str], list[str]]:
             code += [f"{kind} {field};",
                      f"read_element(&{field}, args[{index}], i, sizeof({field}));"]
     code += [f"{out_kind} result;", "rm_dimensional_error_detail detail;",
-             ("check_status(rm_dimensional_" + name + "(" +
-              ", ".join([*calls, "&result", "&detail"]) + "), &detail);")]
+             ("if (check_status(rm_dimensional_" + name + "(" +
+              ", ".join([*calls, "&result", "&detail"]) + "), &detail, fault)) { if (out != NULL) { mxDestroyArray(out); }"
+              " return mxCreateDoubleMatrix(0, 0, mxREAL); }")]
     code += (["memcpy((char *)mxGetData(out) + i * sizeof(result), &result, sizeof(result));"]
              if floating else [f"out = pack_{out_kind}(&result);"])
     return [*code, "}", "return out; }"], inputs
@@ -257,20 +258,20 @@ def generate() -> tuple[dict[Path, str], list[str], list[str]]:
         names.append(name)
         usage = ", ".join(inputs)
         files[DEST / f"+ricemath/+dimensional/{name}.m"] = (
-            f"function out = {name}(varargin)\n% {name.upper()} Call the C {name} function.\n"
+            f"function varargout = {name}(varargin)\n% {name.upper()} Call the C {name} function.\n"
             f"% Usage: out = ricemath.dimensional.{name}({usage})\n"
             "% Inputs: coherent SI units for physical values; exact structs use C field names.\n"
             "% Output: numeric, text or struct; caller buffers are columns in C row order.\n"
             "% Errors: ricemath:dimensional:<kind>, with C field and reason.\n" + COPYRIGHT +
-            f"    out = ricemath_dimensional_call('{name}', varargin{{:}});\nend\n")
+            f"    [varargout{{1:nargout}}] = ricemath_dimensional_call('{name}', varargin{{:}});\nend\n")
     code += ["static const char *function_names[] = {" +
              ",".join(f'"{n}"' for n in [*names, "version"]) + "};",
-             "static mxArray *dispatch(const char *name, int nrhs, const mxArray *args[]) {"]
+             "static mxArray *dispatch(const char *name, int nrhs, const mxArray *args[], mxArray **fault) {"]
     for name in names:
-        code += [f'if (strcmp(name, "{name}") == 0) {{ return call_{name}(nrhs, args); }}']
+        code += [f'if (strcmp(name, "{name}") == 0) {{ return call_{name}(nrhs, args, fault); }}']
         if f"call_{name}_f32(" in "\n".join(code):
             code += [(f'if (strcmp(name, "{name}_f32") == 0) {{'
-                      f" return call_{name}_f32(nrhs, args); }}")]
+                      f" return call_{name}_f32(nrhs, args, fault); }}")]
     code += [('mexErrMsgIdAndTxt("ricemath:dimensional:invalid_input",'
               ' "Unknown function: %s", name);'),
              "return NULL; }"]
