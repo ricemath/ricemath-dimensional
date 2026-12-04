@@ -9,3 +9,5 @@ All listed lint sites are already clean in the starting checkout; skipped them p
 Restoring via git output exposed command-output truncation in one long test line; repaired the decoder assertion and will verify the restored bytes and rerun Go tests.
 Confirmed all Go files match the starting checkout byte for byte using raw Git blob data. Rust workspace tests, C replay and validation-report comparison passed; the gate is checking no_std next.
 Focused go test -p 2 ./... now passes for Go, cgo and fixture packages. No_std tests and rustdoc passed; the gate is building the embedded target.
+C header/export checks, 312 C smoke checks, embedded C build and WebAssembly documentation example passed. The gate has reached Go build and vet.
+Gate stopped at staticcheck because its default cache is read-only. Rerunning the unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under writable /tmp; no repository settings changed.
