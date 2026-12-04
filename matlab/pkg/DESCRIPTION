@@ -1,0 +1,9 @@
+Name: ricemath-dimensional
+Version: 0.1.0
+Author: Copyright (c) 2026 Kevin J. Rice
+Maintainer: Copyright (c) 2026 Kevin J. Rice
+Title: Exact dimensional analysis and dimensionless numbers
+Description: MATLAB-compatible functions over the ricemath-dimensional C library.
+ Exact Buckingham pi groups and named dimensionless numbers with single and double precision.
+License: MIT OR Apache-2.0
+Depends: octave (>= 8.0.0)
