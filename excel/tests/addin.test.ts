@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { cpSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdtempSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -56,6 +56,11 @@ await test("Given missing documentation, when generated, then the function is na
 await test("Given a manifest, when checked, then invalid namespace, resource, XML and version fail", (): void => {
   const dir = sandbox();
   assert.equal(run(dir, "check-manifest").status, 0);
+  const manifest = readFileSync(join(dir, "manifest.xml"), "utf8");
+  assert.match(manifest, /<Script><SourceLocation resid="Functions.Script.Url"\/><\/Script>/);
+  renameSync(join(dir, "src/register.ts"), join(dir, "src/register.missing"));
+  assert.match(String(run(dir, "check-manifest").stderr), /Missing resource file.*register.ts/);
+  renameSync(join(dir, "src/register.missing"), join(dir, "src/register.ts"));
   for (const [from, to] of [
     ['"DIMENSIONAL"', '"WRONG"'],
     ["excel/generated/functions.json", "missing.json"],
@@ -111,4 +116,16 @@ await test("Given metadata, when registering, then the map contains every id exa
   for (const [id, member] of Object.entries(registrations)) {
     assert.equal(member, functions[id.toLowerCase() as keyof typeof functions]);
   }
+});
+await test("Given a build, when emitted, then manifest URLs and wrapper imports resolve", (): void => {
+  const dir = sandbox();
+  cpSync(new URL("../../wasm/js/", import.meta.url), join(dir, "../wasm/js"), { recursive: true });
+  const out = join(dir, "../dist");
+  const result = run(dir, "build", out);
+  assert.equal(result.status, 0, String(result.stdout) + String(result.stderr));
+  for (const path of ["manifest.xml", "excel/src/register.js", "excel/src/functions.js",
+    "wasm/js/dimensional.js", "excel/src/functions.html", "excel/generated/functions.json"]) {
+    assert.ok(existsSync(join(out, path)), path);
+  }
+  assert.match(String(result.stdout), /SKIPPED: wasm module is not built/);
 });
