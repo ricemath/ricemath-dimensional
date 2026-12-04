@@ -17,3 +17,4 @@ Gate stopped at Go staticcheck because its default cache is outside writable roo
 Scope review against the actual checkout base finds only authorized MATLAB files, the generator and the required notes. Added lines outside generated files: 335, below 400.
 Writable-cache rerun has passed Go static analysis (zero issues). Waiting for race tests and the MATLAB and Excel gate steps; implementation remains unchanged.
 Go analysis, race tests and cross builds pass with writable caches. The full gate is now checking Perl before Python, MATLAB and Excel.
+Finished: all thirteen previously skipped wrappers are generated, seven shape test blocks pass in 0.218 seconds, generator drift check passes, and the full gate exits 0 with last line GATE GREEN using writable build caches. No commit or push was run.
