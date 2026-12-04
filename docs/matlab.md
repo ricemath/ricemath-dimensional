@@ -2,15 +2,12 @@
 
 ## Status
 
-The `ricemath.dimensional` namespace is not published on Octave Packages or MATLAB File Exchange.
-It calls the Rust C library through one MEX gateway. There are no formulas in the MATLAB wrappers.
-All numbers in the example and tests are test numbers, not material or fluid property data.
-The package archive contains a compiled MEX and is specific to its host platform and Octave ABI.
+The `ricemath.dimensional` namespace is not published on Octave Packages or MATLAB File Exchange. It calls the Rust C library through one MEX gateway. There are no formulas in the MATLAB wrappers. All
+numbers in the example and tests are test numbers, not material or fluid property data. The package archive contains a compiled MEX and is specific to its host platform and Octave ABI.
 
 ## Build with Octave
 
-Use Octave 8 or later, `mkoctfile`, Cargo and Python 3 (for the package index). From the checkout root,
-build the static C library and the MEX as in the gate:
+Use Octave 8 or later, `mkoctfile`, Cargo and Python 3 (for the package index). From the checkout root, build the static C library and the MEX as in the gate:
 
 ```sh
 nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-dimensional-capi
@@ -29,19 +26,14 @@ pkg('install', '-local', archive);
 pkg('load', 'ricemath-dimensional');
 ```
 
-`build_pkg(out_dir, mex_file)` returns the absolute path of
-`ricemath-dimensional-0.1.0.tar.gz`. Choose an output directory outside the checkout.
-The builder stages `matlab/src`, the generated `+ricemath` namespace, the supplied MEX,
-DESCRIPTION, an INDEX from `tools/matlab/gen_mex.py --list`, and both licences under that directory.
-COPYING carries the MIT licence; LICENSE-MIT and LICENSE-APACHE preserve both licence choices.
-The staging folder is removed on return. Installation requires no compilation or network access.
-Use `pkg unload ricemath-dimensional` and `pkg uninstall -local ricemath-dimensional` to remove it.
-The package test uses a temporary prefix and package list and restores the session on cleanup.
+`build_pkg(out_dir, mex_file)` returns the absolute path of `ricemath-dimensional-0.1.0.tar.gz`. Choose an output directory outside the checkout. The builder stages `matlab/src`, the generated
+`+ricemath` namespace, the supplied MEX, DESCRIPTION, an INDEX from `tools/matlab/gen_mex.py --list`, and both licences under that directory. COPYING carries the MIT licence; LICENSE-MIT and
+LICENSE-APACHE preserve both licence choices. The staging folder is removed on return. Installation requires no compilation or network access. Use `pkg unload ricemath-dimensional` and `pkg uninstall
+-local ricemath-dimensional` to remove it. The package test uses a temporary prefix and package list and restores the session on cleanup.
 
 ## Build with MATLAB
 
-A MATLAB installation with a configured C compiler is required. Build the static library with the
-Cargo command above. On a Linux host, from MATLAB at the checkout root:
+A MATLAB installation with a configured C compiler is required. Build the static library with the Cargo command above. On a Linux host, from MATLAB at the checkout root:
 
 ```octave
 mex('-R2018a', '-Icapi/include', '-Imatlab/src', '-Imatlab/generated', ...
@@ -52,27 +44,20 @@ addpath(fullfile(pwd(), 'matlab/src'), fullfile(pwd(), 'matlab/generated'), ...
         fullfile(pwd(), 'target/matlab'));
 ```
 
-Use the linker flags and static library filename appropriate to other hosts.
-The gate does not run MATLAB: no MATLAB licence is available to it.
-Running MATLAB `checkcode` is an owner step (D54); the Octave package manager is for Octave only.
+Use the linker flags and static library filename appropriate to other hosts. The gate does not run MATLAB: no MATLAB licence is available to it. Running MATLAB `checkcode` is an owner step (D54); the
+Octave package manager is for Octave only.
 
 ## API
 
-Every call below returns `out`; a fallible call also accepts `[out, err] = ...`.
-Named-number arguments use one coherent unit system. No unit conversion or property data is supplied.
-Ordinary numeric inputs are converted to `double`. If any float input is `single`, all float inputs
-and the result use `single` and the C `_f32` export. The table lists both C forms with `[_f32]`.
-Compatible array sizes broadcast by singleton expansion, including scalar inputs and empty arrays.
-`pi_value` and `prototype_value` take independent vectors rather than broadcasting them; any single
-model or prototype vector selects single precision.
+Every call below returns `out`; a fallible call also accepts `[out, err] = ...`. Named-number arguments use one coherent unit system. No unit conversion or property data is supplied. Ordinary numeric
+inputs are converted to `double`. If any float input is `single`, all float inputs and the result use `single` and the C `_f32` export. The table lists both C forms with `[_f32]`. Compatible array
+sizes broadcast by singleton expansion, including scalar inputs and empty arrays. `pi_value` and `prototype_value` take independent vectors rather than broadcasting them; any single model or prototype
+vector selects single precision.
 
-Exact inputs retain the C integer types: a dimension is a scalar struct with `exponents`, seven
-`int32` values in M, L, T, I, Theta, N, J order. `vars` is a row or column vector of these structs
-(1 to 16 variables, exponent magnitude at most 16). A rational has scalar `int64` fields `num` and
-`den`. Exact rational arithmetic reduces the result and makes its denominator positive.
-`powers` are an `int64` vector; indices, capacities, `repeating`, `order` and `unknown` are `uint64`.
-Indices are zero based, as in C. `group` is a vector of rational structs. Text inputs are character
-vectors. Use `Theta` as an ASCII spelling of the temperature symbol when needed.
+Exact inputs retain the C integer types: a dimension is a scalar struct with `exponents`, seven `int32` values in M, L, T, I, Theta, N, J order. `vars` is a row or column vector of these structs (1 to
+16 variables, exponent magnitude at most 16). A rational has scalar `int64` fields `num` and `den`. Exact rational arithmetic reduces the result and makes its denominator positive. `powers` are an
+`int64` vector; indices, capacities, `repeating`, `order` and `unknown` are `uint64`. Indices are zero based, as in C. `group` is a vector of rational structs. Text inputs are character vectors. Use
+`Theta` as an ASCII spelling of the temperature symbol when needed.
 
 Result descriptions in the table use these layouts:
 
@@ -90,8 +75,7 @@ Result descriptions in the table use these layouts:
   `exponent / denominator`.
 - **text**: character column from `format_dimension`; version is a character row.
 
-Lengths and output counts are handled by the gateway. The optional `uint64` capacity for
-`format_dimension(d, capacity)` includes the null terminator; its default is the C text buffer size.
+Lengths and output counts are handled by the gateway. The optional `uint64` capacity for `format_dimension(d, capacity)` includes the null terminator; its default is the C text buffer size.
 
 | C export | MATLAB call | Arguments in order | Result fields or type |
 |---|---|---|---|
@@ -162,42 +146,30 @@ Lengths and output counts are handled by the gateway. The optional `uint64` capa
 | `rm_dimensional_prototype_value[_f32]` | `ricemath.dimensional.prototype_value(group, model, prototype, unknown)` | `group, model, prototype, unknown` | double / single array |
 | `rm_dimensional_version` | `ricemath.dimensional.version()` | `` | version text |
 
-The C helpers `rm_dimensional_error_kind`, `rm_dimensional_error_kind_name` and
-`rm_dimensional_catalog_len` have no separate namespace wrappers. Error information is returned in
-`err`, and catalog entries are selected by zero-based index. The gateway's `functions` command lists
-all bound namespace functions. See [the C API](c-api.md) for the C structs and status encoding.
+The C helpers `rm_dimensional_error_kind`, `rm_dimensional_error_kind_name` and `rm_dimensional_catalog_len` have no separate namespace wrappers. Error information is returned in `err`, and catalog
+entries are selected by zero-based index. The gateway's `functions` command lists all bound namespace functions. See [the C API](c-api.md) for the C structs and status encoding.
 
-With one output, a core failure throws `ricemath:dimensional:<kind>`, for example
-`ricemath:dimensional:invalid_input` or `ricemath:dimensional:no_value`.
-With two outputs, success gives `err = []`; a core failure gives `out = []` and an error struct:
-`status` (C status code), `kind_name`, `field`, `reason`, `message` (Rust Display text).
-Optional `expected`, `found`, `index` (`uint64`), `expected_value`, `found_value` (`double`) exist
-only when the C detail sets them. Other C kinds are `null_pointer`, `panic`, `unknown_error`.
-Argument count, type, shape and broadcasting errors throw `ricemath:dimensional:invalid_input`
-even in the two-output form. Array calls stop at the first core error and return no partial result.
+With one output, a core failure throws `ricemath:dimensional:<kind>`, for example `ricemath:dimensional:invalid_input` or `ricemath:dimensional:no_value`. With two outputs, success gives `err = []`; a
+core failure gives `out = []` and an error struct: `status` (C status code), `kind_name`, `field`, `reason`, `message` (Rust Display text). Optional `expected`, `found`, `index` (`uint64`),
+`expected_value`, `found_value` (`double`) exist only when the C detail sets them. Other C kinds are `null_pointer`, `panic`, `unknown_error`. Argument count, type, shape and broadcasting errors throw
+`ricemath:dimensional:invalid_input` even in the two-output form. Array calls stop at the first core error and return no partial result.
 
 ## Bits
 
-The wrappers contain no numerical formulas. The MEX calls the same f64 or f32 C exports as the other
-bindings. Integer and rational results preserve their exact types. Floating results are checked
-bit for bit against native Rust results, including extreme inputs and error codes. Converting a
-value to `single` rounds its input before the call; it does not promise the same result as casting
-a double result afterward. No comparison here assumes a fixed platform's printed float formatting.
+The wrappers contain no numerical formulas. The MEX calls the same f64 or f32 C exports as the other bindings. Integer and rational results preserve their exact types. Floating results are checked bit
+for bit against native Rust results, including extreme inputs and error codes. Converting a value to `single` rounds its input before the call; it does not promise the same result as casting a double
+result afterward. No comparison here assumes a fixed platform's printed float formatting.
 
 ## Lint and tests
 
-Run `nice -n 10 tools/gate.sh`; success ends with `GATE GREEN`. It checks the generated bindings
-with `python3 -I tools/matlab/gen_mex.py --check`, runs `mh_style matlab/`, `mh_lint matlab/`
-and `mh_metric --ci matlab/` when installed, and lints the gateway C with the available C tools.
-The MATLAB style exception syntax is `% mh:ignore_style -- <reason>`; a metric exception is
-`%| pragma Justify(mh_metric, "<metric>", "<reason>");`. This row needs no exceptions.
+Run `nice -n 10 tools/gate.sh`; success ends with `GATE GREEN`. It checks the generated bindings with `python3 -I tools/matlab/gen_mex.py --check`, runs `mh_style matlab/`, `mh_lint matlab/` and
+`mh_metric --ci matlab/` when installed, and lints the gateway C with the available C tools. The MATLAB style exception syntax is `% mh:ignore_style
+-- <reason>`; a metric exception is `%| pragma Justify(mh_metric, "<metric>", "<reason>");`. This row needs no
+exceptions.
 
-With Octave and mkoctfile available, the gate builds the MEX and native fixture-results example,
-then calls `matlab/tests/run_tests.m`, which runs every `test_*.m` file's `%!test` blocks.
-Replay checks all fixture rows, float bits, codes and detail fields. The documentation test compares
-the script and every output line below; a changed output names the mismatching line. The package
-test builds, installs, loads and calls the package from a temporary prefix, then uninstalls it and
-removes the temporary folders with `onCleanup`. These new tests run in under one minute.
+With Octave and mkoctfile available, the gate builds the MEX and native fixture-results example, then calls `matlab/tests/run_tests.m`, which runs every `test_*.m` file's `%!test` blocks. Replay
+checks all fixture rows, float bits, codes and detail fields. The documentation test compares the script and every output line below; a changed output names the mismatching line. The package test
+builds, installs, loads and calls the package from a temporary prefix, then uninstalls it and removes the temporary folders with `onCleanup`. These new tests run in under one minute.
 
 ## Example
 
