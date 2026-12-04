@@ -122,7 +122,8 @@ def generate() -> tuple[dict[Path, str], list[str], list[str]]:
             "% Output: dimensionless real array or a struct with C field names.\n"
             "% Errors: ricemath:dimensional:<kind>, with C field and reason.\n" + COPYRIGHT +
             f"    out = ricemath_dimensional_call('{name}', varargin{{:}});\nend\n")
-    code += ["static const char *function_names[] = {" + ",".join(f'"{n}"' for n in names) + "};",
+    code += ["static const char *function_names[] = {" +
+             ",".join(f'"{n}"' for n in [*names, "version"]) + "};",
              "static mxArray *dispatch(const char *name, int nrhs, const mxArray *args[]) {"]
     for name in names:
         code += [f'if (strcmp(name, "{name}") == 0) {{ return call_{name}(nrhs, args); }}']
@@ -134,8 +135,8 @@ def generate() -> tuple[dict[Path, str], list[str], list[str]]:
              "return NULL; }"]
     files[DEST / "ricemath_dimensional_mex_table.h"] = "\n".join(code) + "\n"
     files[DEST / "+ricemath/+dimensional/version.m"] = (
-        "function out = version()\n% VERSION Return the C library version.\n" +
-        "% Usage: out = ricemath.dimensional.version(); no inputs or errors.\n" +
+        "function out = version()\n% VERSION Return the C library version.\n"
+        "% Usage: out = ricemath.dimensional.version(); no inputs or errors.\n"
         "% Output: version string.\n" + COPYRIGHT +
         "    out = ricemath_dimensional_mex('version');\nend\n")
     return files, [*names, "version"], skipped
