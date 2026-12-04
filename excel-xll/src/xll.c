@@ -91,7 +91,7 @@ static XLOPER12 *spill(int32_t code, const double *values, size_t n) {
     for (size_t i = 0; i < n; ++i) { cells[i].xltype = xltypeNum; cells[i].val.num = values[i]; }
     result.xltype = xltypeMulti; result.val.array.lparray = cells; result.val.array.rows = 1; result.val.array.columns = (int32_t)n; return &result;
 }
-static int dimensions(const double *a, size_t n, rm_dimensional_dimension vars[16]) {
+static int dimensions(const double *a, size_t n, rm_dimensional_dimension *vars) {
     if (n % 7 != 0 || n > 112) { return 0; }
     for (size_t i = 0; i < n; ++i) {
         int64_t v = 0; if (integer_value(a[i], &v) == 0 || v < INT32_MIN || v > INT32_MAX) { return 0; }
