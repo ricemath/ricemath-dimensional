@@ -45,34 +45,33 @@ await test("Given two valid inputs per float function, when called, then wrapper
 await test("Given exact functions and two valid inputs, when called, then wrapper results match", (): void => {
   for (const dimensions of [vars, [vars[1] ?? []]]) {
     const ds = dimensions.map((exponents) => ({ exponents }));
-    assert.equal(functions.rank(dimensions), wrapper.f64.rank(ds));
-    assert.deepEqual(functions.product_dimension(dimensions, [dimensions.map(() => 2)]), [
-      wrapper.f64.productDimension(
-        ds,
-        dimensions.map(() => 2),
-      ).exponents,
-    ]);
-    assert.deepEqual(functions.nullspace_basis(dimensions), wrapper.f64.nullspaceBasis(ds));
-    const repeating = wrapper.f64.defaultRepeating(ds);
-    assert.deepEqual(
-      functions.default_repeating(dimensions),
-      repeating.map((x) => [x]),
-    );
+    const repeating = Array.from(wrapper.f64.defaultRepeating(ds));
     const order = dimensions.map((_, i) => i).reverse();
-    assert.deepEqual(
-      functions.repeating_by_preference(dimensions, [order]),
-      wrapper.f64.repeatingByPreference(ds, order).map((x) => [x]),
-    );
-    assert.equal(
-      functions.is_repeating_set(dimensions, [Array.from(repeating)]),
-      wrapper.f64.isRepeatingSet(ds, repeating),
-    );
-    assert.deepEqual(
-      functions.pi_groups(dimensions, [Array.from(repeating)]),
-      wrapper.f64
-        .piGroups(ds, repeating)
-        .map((row) => row.flatMap((r) => [Number(r.num), Number(r.den)])),
-    );
+    const powers = dimensions.map(() => 2);
+    const pairs = [
+      [functions.rank(dimensions), wrapper.f64.rank(ds)],
+      [
+        functions.product_dimension(dimensions, [powers]),
+        [wrapper.f64.productDimension(ds, powers).exponents],
+      ],
+      [functions.nullspace_basis(dimensions), wrapper.f64.nullspaceBasis(ds)],
+      [functions.default_repeating(dimensions), repeating.map((x) => [x])],
+      [
+        functions.repeating_by_preference(dimensions, [order]),
+        wrapper.f64.repeatingByPreference(ds, order).map((x) => [x]),
+      ],
+      [
+        functions.is_repeating_set(dimensions, [repeating]),
+        wrapper.f64.isRepeatingSet(ds, repeating),
+      ],
+      [
+        functions.pi_groups(dimensions, [repeating]),
+        wrapper.f64
+          .piGroups(ds, repeating)
+          .map((row) => row.flatMap((r) => [Number(r.num), Number(r.den)])),
+      ],
+    ];
+    for (const [actual, expected] of pairs) assert.deepEqual(actual, expected);
   }
   for (const text of ["L^2 T^-1", "Theta"]) {
     const dimension = wrapper.f64.parseDimension(text);
