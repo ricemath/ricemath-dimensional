@@ -15,3 +15,4 @@ The remaining gate is doing Go cross builds; all available XLL static checks pas
 Go cross builds passed; gate advanced to Perl checks. Final source checks remain clean, with no unrelated gate changes.
 Perl tests pass (6 files, 19 tests), Python package tests pass (87), and MATLAB lint is green. Waiting for Octave, Excel and final XLL skip checks.
 Gate reached Octave: replay reports 2240 rows, 65 functions, 0 differences, but Octave exited 1 during shutdown. Checking the same tests with history disabled to avoid sandbox home writes; no MATLAB sources changed.
+Confirmed Octave history shutdown was the host issue: same run_tests reports Octave failures: 0 and exits 0 with OCTAVE_HISTFILE=/dev/null. Rerunning full unchanged gate with this environment plus isolated Go caches/temp.
