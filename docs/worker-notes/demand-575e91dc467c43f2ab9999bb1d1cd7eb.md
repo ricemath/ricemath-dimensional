@@ -20,3 +20,4 @@ Excel C API facts: public Microsoft reference, own declarations (owner decision 
 Final full gate rerun is green through Rust and Go and has reached Perl tests; OCTAVE_HISTFILE is disabled for sandbox-compatible shutdown.
 The full gate exposed an interaction in my environment override: MATLAB package tests require temporary output outside the checkout. Moved TMPDIR to the task-owned /tmp root; checking those tests there before the final gate rerun.
 Confirmed outside-checkout TMPDIR passes the complete Octave run (0 failures, exit 0). Final gate uses that task-owned /tmp directory, writable Go caches and disabled Octave history.
+Final gate with outside-checkout temporary directory again passes Rust/Go and is finishing the remaining language checks. Focused Octave already passed with this exact temporary-directory environment.
