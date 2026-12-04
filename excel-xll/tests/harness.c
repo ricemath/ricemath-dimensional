@@ -84,8 +84,8 @@ int main(int argc, char **argv) {
     LOAD(Five, grashof, "xll_grashof"); LOAD(Six, rayleigh, "xll_rayleigh");
     check(open_xll() == 1);
     for (size_t i = 0; i < sizeof(rows) / sizeof(rows[0]); ++i) { check(rows[i].seen == 1); }
-    failures += coverage(dll); failures += replay(dll, argc > 2 ? argv[2] : "");
-    frees = 1; numeric(catalog(), (double)rm_dimensional_catalog_len());
+    failures += coverage(dll);
+    check(frees == 1); numeric(catalog(), (double)rm_dimensional_catalog_len());
     XCHAR re[] = {2, 'R', 'e'};
     XCHAR bad[] = {1, '?'};
     XLOPER12 symbol = {.val.str = re, .xltype = xltypeStr};
@@ -110,7 +110,7 @@ int main(int argc, char **argv) {
     check(strcmp(TYPE_CATALOG, "Q$") == 0 && strcmp(TYPE_FIND, "QQ$") == 0);
     check(strcmp(TYPE_FIVE, "QBBBBB$") == 0 && strcmp(TYPE_SIX, "QBBBBBB$") == 0);
     reject_registration = 1; check(open_xll() == 0); check(frees == 3);
-    check(close_xll() == 1); check(FreeLibrary(dll) != 0);
+    check(close_xll() == 1); failures += replay(dll, argc > 2 ? argv[2] : ""); check(FreeLibrary(dll) != 0);
     (void)printf("XLL: %u registrations, all UDFs, %d failures\n", (unsigned int)(sizeof(rows) / sizeof(rows[0])), failures);
     return failures == 0 ? 0 : 1;
 }

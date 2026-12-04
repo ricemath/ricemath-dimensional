@@ -99,17 +99,20 @@ static int dimensions(const double *a, size_t n, rm_dimensional_dimension vars[1
     }
     return 1;
 }
+static int powers_and_indices(const double *values, size_t n, int product, int64_t *powers, size_t *indices) {
+    for (size_t i = 0; i < n; ++i) {
+        if (integer_value(values[i], &powers[i]) == 0 || (product == 0 && powers[i] < 0)) { return 0; }
+        if (product == 0) { indices[i] = (size_t)powers[i]; }
+    } return 1;
+}
 static XLOPER12 *matrix_call(const char *name, XLOPER12 *a, XLOPER12 *b) {
-    double av[112] = {0}, bv[16] = {0}, output[512] = {0}; size_t an = 0, bn = 0, count = 0, indices[16] = {0}, set[16] = {0};
-    rm_dimensional_dimension vars[16] = {0}, dimension = {0}; int64_t powers[16] = {0}, basis[16][16] = {{0}};
+    double av[112] = {0}; double bv[16] = {0}; double output[512] = {0}; size_t an = 0; size_t bn = 0; size_t count = 0; size_t indices[16] = {0}; size_t set[16] = {0};
+    rm_dimensional_dimension vars[16] = {0}; rm_dimensional_dimension dimension = {0}; int64_t powers[16] = {0}; int64_t basis[16][16] = {{0}};
     rm_dimensional_rational groups[16][16] = {{{0}}};
     if (slice(a, av, 112, &an) == 0 || dimensions(av, an, vars) == 0) { return finish(1, 0); }
     if (b != NULL && slice(b, bv, 16, &bn) == 0) { return finish(1, 0); }
     int product = strcmp(name, "product_dimension") == 0;
-    for (size_t i = 0; i < bn; ++i) {
-        if (integer_value(bv[i], &powers[i]) == 0 || (product == 0 && powers[i] < 0)) { return finish(1, 0); }
-        if (product == 0) { indices[i] = (size_t)powers[i]; }
-    }
+    if (powers_and_indices(bv, bn, product, powers, indices) == 0) { return finish(1, 0); }
     size_t n = an / 7; int32_t code = 0;
     if (strcmp(name, "rank") == 0) { code = rm_dimensional_rank(vars, n, &count, NULL); return finish(code, (double)count); }
     if (strcmp(name, "is_repeating_set") == 0) { code = rm_dimensional_is_repeating_set(vars, n, indices, bn, &count, NULL); return finish(code, (double)count); }
@@ -118,10 +121,10 @@ static XLOPER12 *matrix_call(const char *name, XLOPER12 *a, XLOPER12 *b) {
         for (size_t i = 0; i < 7; ++i) { output[i] = (double)dimension.exponents[i]; } count = 7;
     } else if (strcmp(name, "nullspace_basis") == 0) {
         code = rm_dimensional_nullspace_basis(vars, n, basis, 16, &count, NULL);
-        for (size_t i = 0; i < count * n; ++i) { output[i] = (double)basis[i / n][i % n]; } count *= n;
+        for (size_t i = 0; i < count * n; ++i) { size_t r = i / n; size_t c = i % n; output[i] = (double)basis[r][c]; } count *= n;
     } else if (strcmp(name, "pi_groups") == 0) {
         code = rm_dimensional_pi_groups(vars, n, indices, bn, groups, 16, &count, NULL);
-        for (size_t i = 0; i < count * n; ++i) { output[2*i] = (double)groups[i / n][i % n].num; output[2*i+1] = (double)groups[i / n][i % n].den; } count *= 2*n;
+        for (size_t i = 0; i < count * n; ++i) { size_t r = i / n; size_t c = i % n; output[2*i] = (double)groups[r][c].num; output[2*i+1] = (double)groups[r][c].den; } count *= 2*n;
     } else {
         if (b == NULL) { code = rm_dimensional_default_repeating(vars, n, set, 16, &count, NULL); }
         else { code = rm_dimensional_repeating_by_preference(vars, n, indices, bn, set, 16, &count, NULL); }
@@ -130,7 +133,7 @@ static XLOPER12 *matrix_call(const char *name, XLOPER12 *a, XLOPER12 *b) {
     return spill(code, output, count);
 }
 static XLOPER12 *similarity(XLOPER12 *g, XLOPER12 *v, XLOPER12 *p, double unknown) {
-    double gv[32] = {0}, values[16] = {0}, proto[16] = {0}, out = 0; size_t gn = 0, vn = 0, pn = 0;
+    double gv[32] = {0}; double values[16] = {0}; double proto[16] = {0}; double out = 0; size_t gn = 0; size_t vn = 0; size_t pn = 0;
     rm_dimensional_rational group[16] = {{0}}; int64_t u = 0;
     if (slice(g, gv, 32, &gn) == 0 || gn % 2 != 0 || slice(v, values, 16, &vn) == 0) { return finish(1, 0); }
     for (size_t i = 0; i < gn / 2; ++i) { if (integer_value(gv[2*i], &group[i].num) == 0 || integer_value(gv[2*i+1], &group[i].den) == 0) { return finish(1, 0); } }
@@ -160,11 +163,11 @@ static XLOPER12 *notation(XLOPER12 *input, double capacity, int parse) {
     if (chars == 0) { return finish(5, 0); } wide[0] = (XCHAR)chars; result.xltype = xltypeStr; result.val.str = wide; return &result;
 }
 #define DEFINE_LIST(fn) __declspec(dllexport) XLOPER12 *WINAPI xll_##fn(XLOPER12 *a); XLOPER12 *WINAPI xll_##fn(XLOPER12 *a) { return matrix_call(#fn, a, NULL); }
-#define DEFINE_LIST2(fn) __declspec(dllexport) XLOPER12 *WINAPI xll_##fn(XLOPER12 *a, XLOPER12 *b); XLOPER12 *WINAPI xll_##fn(XLOPER12 *a, XLOPER12 *b) { return matrix_call(#fn, a, b); }
+#define DEFINE_LIST2(fn) __declspec(dllexport) XLOPER12 *WINAPI xll_##fn(XLOPER12 *a, XLOPER12 *b); XLOPER12 *WINAPI xll_##fn(XLOPER12 *a, XLOPER12 *b) { return b == NULL ? finish(1, 0) : matrix_call(#fn, a, b); }
 #define DEFINE_FORMAT(fn) __declspec(dllexport) XLOPER12 *WINAPI xll_##fn(XLOPER12 *a, double b); XLOPER12 *WINAPI xll_##fn(XLOPER12 *a, double b) { return notation(a, b, 0); }
 #define DEFINE_TEXT(fn) __declspec(dllexport) XLOPER12 *WINAPI xll_##fn(XLOPER12 *a); XLOPER12 *WINAPI xll_##fn(XLOPER12 *a) { return notation(a, 0, 1); }
 #define DEFINE_SIM(fn) __declspec(dllexport) XLOPER12 *WINAPI xll_##fn(XLOPER12 *a, XLOPER12 *b); XLOPER12 *WINAPI xll_##fn(XLOPER12 *a, XLOPER12 *b) { return similarity(a, b, NULL, 0); }
-#define DEFINE_PROTO(fn) __declspec(dllexport) XLOPER12 *WINAPI xll_##fn(XLOPER12 *a, XLOPER12 *b, XLOPER12 *c, double d); XLOPER12 *WINAPI xll_##fn(XLOPER12 *a, XLOPER12 *b, XLOPER12 *c, double d) { return similarity(a, b, c, d); }
+#define DEFINE_PROTO(fn) __declspec(dllexport) XLOPER12 *WINAPI xll_##fn(XLOPER12 *a, XLOPER12 *b, XLOPER12 *c, double d); XLOPER12 *WINAPI xll_##fn(XLOPER12 *a, XLOPER12 *b, XLOPER12 *c, double d) { return c == NULL ? finish(1, 0) : similarity(a, b, c, d); }
 #define DEFINE_TWO(fn) __declspec(dllexport) XLOPER12 *WINAPI xll_##fn(double a, double b); XLOPER12 *WINAPI xll_##fn(double a, double b) { double value = 0; int32_t code = rm_dimensional_##fn(a, b, &value, NULL); return finish(code, value); }
 #define DEFINE_THREE(fn) __declspec(dllexport) XLOPER12 *WINAPI xll_##fn(double a, double b, double c); XLOPER12 *WINAPI xll_##fn(double a, double b, double c) { double value = 0; int32_t code = rm_dimensional_##fn(a, b, c, &value, NULL); return finish(code, value); }
 #define DEFINE_FOUR(fn) __declspec(dllexport) XLOPER12 *WINAPI xll_##fn(double a, double b, double c, double d); XLOPER12 *WINAPI xll_##fn(double a, double b, double c, double d) { double value = 0; int32_t code = rm_dimensional_##fn(a, b, c, d, &value, NULL); return finish(code, value); }
