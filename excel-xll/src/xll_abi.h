@@ -1,9 +1,11 @@
 #ifndef RICEMATH_XLL_ABI_H
 #define RICEMATH_XLL_ABI_H
 /* Own interoperability declarations: 64-bit Windows only, no SDK dependency. */
+// IWYU pragma: begin_exports
 #include <windows.h>
 #include <stddef.h>
 #include <stdint.h>
+// IWYU pragma: end_exports
 typedef uint16_t XCHAR;
 typedef struct XLOPER12 XLOPER12;
 struct XLOPER12 {
