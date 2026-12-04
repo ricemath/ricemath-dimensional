@@ -1,7 +1,6 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <wchar.h>
-#include <corecrt.h>
 #include <minwindef.h>
 #include <libloaderapi.h>
 #include <winnls.h>

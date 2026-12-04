@@ -133,7 +133,7 @@ static int replay(HMODULE dll, const char *path) {
     if (ferror(file) != 0 || ended == 0 || r.total != end_count || r.checked == 0) { ++r.differences; }
     (void)fclose(file);
     for (size_t i = 0; i < sizeof(rows)/sizeof(rows[0]); ++i) { if (r.hits[i] == 0) { (void)fprintf(stderr, "No valid replay for %s\n", rows[i].proc); ++r.differences; } }
-    (void)printf("XLL replay: %zu lines, %zu f64 checked, %zu unregistered, %zu differences\n", r.total, r.checked, r.skipped, r.differences);
+    (void)printf("XLL replay: %llu lines, %llu f64 checked, %llu unregistered, %llu differences\n", (unsigned long long)r.total, (unsigned long long)r.checked, (unsigned long long)r.skipped, (unsigned long long)r.differences);
     return r.differences == 0 ? 0 : 1;
 }
 /* Given malformed Excel arguments, reject them before integer casts or reads. */
