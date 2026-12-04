@@ -45,7 +45,7 @@ import "C"
 import (
 	"fmt"
 
-	d "github.com/ricemath/ricemath-dimensional-rust/go"
+	dimensional "github.com/ricemath/ricemath-dimensional-rust/go"
 )
 
 func status(code C.int32_t, detail *C.rm_dimensional_error_detail) error {
@@ -53,9 +53,9 @@ func status(code C.int32_t, detail *C.rm_dimensional_error_detail) error {
 	case C.RM_DIMENSIONAL_OK:
 		return nil
 	case C.RM_DIMENSIONAL_INVALID_INPUT:
-		return &d.InvalidInputError{Name: C.GoString(&detail.field[0]), Reason: C.GoString(&detail.reason[0])}
+		return &dimensional.InvalidInputError{Name: C.GoString(&detail.field[0]), Reason: C.GoString(&detail.reason[0])}
 	case C.RM_DIMENSIONAL_NO_VALUE:
-		return &d.NoValueError{Reason: C.GoString(&detail.reason[0])}
+		return &dimensional.NoValueError{Reason: C.GoString(&detail.reason[0])}
 	default:
 		return fmt.Errorf("dimensional cgo status %s (%d)", C.GoString(C.rm_dimensional_error_kind_name(code)), int32(code))
 	}
@@ -246,10 +246,10 @@ func Eckert(v, cp, dt float64) (float64, error) { return call64(23, [6]float64{v
 func EckertF32(v, cp, dt float32) (float32, error) { return call32(23, [6]float32{v, cp, dt}) }
 
 // Dimension is the pure Go dimension type, shared by the C-backed functions.
-type Dimension = d.Dimension
+type Dimension = dimensional.Dimension
 
 // Rational is the pure Go rational type, shared by the C-backed functions.
-type Rational = d.Rational
+type Rational = dimensional.Rational
 
 func cdim(v Dimension) C.rm_dimensional_dimension {
 	var out C.rm_dimensional_dimension
@@ -268,7 +268,7 @@ func dimension(v C.rm_dimensional_dimension) Dimension {
 }
 
 func rational(v C.rm_dimensional_rational) Rational {
-	out, err := d.NewRational(int64(v.num), int64(v.den))
+	out, err := dimensional.NewRational(int64(v.num), int64(v.den))
 	if err != nil {
 		panic(err)
 	}
@@ -316,8 +316,9 @@ func DefaultRepeating(vars []Dimension, out []int) (int, error) {
 	var count C.size_t
 	var detail C.rm_dimensional_error_detail
 	code := C.rm_dimensional_default_repeating(&a[0], C.size_t(len(vars)), &indices[0], C.size_t(len(out)), &count, &detail)
-	if err := status(code, &detail); err != nil {
-		return 0, err
+	statusErr := status(code, &detail)
+	if statusErr != nil {
+		return 0, statusErr
 	}
 	for i := range int(count) {
 		out[i] = int(indices[i])
@@ -328,7 +329,7 @@ func DefaultRepeating(vars []Dimension, out []int) (int, error) {
 func checkRows[T any](out [][]T, count int) error {
 	for _, row := range out[:count] {
 		if len(row) < MaxVariables {
-			return &d.InvalidInputError{Name: "out", Reason: "each row must hold 16 entries"}
+			return &dimensional.InvalidInputError{Name: "out", Reason: "each row must hold 16 entries"}
 		}
 	}
 	return nil
@@ -341,11 +342,13 @@ func NullspaceBasis(vars []Dimension, out [][]int64) (int, error) {
 	var count C.size_t
 	var detail C.rm_dimensional_error_detail
 	code := C.rm_dimensional_nullspace_basis(&a[0], C.size_t(len(vars)), &rows[0], C.size_t(len(out)), &count, &detail)
-	if err := status(code, &detail); err != nil {
-		return 0, err
+	statusErr := status(code, &detail)
+	if statusErr != nil {
+		return 0, statusErr
 	}
-	if err := checkRows(out, int(count)); err != nil {
-		return 0, err
+	rowsErr := checkRows(out, int(count))
+	if rowsErr != nil {
+		return 0, rowsErr
 	}
 	for i := range int(count) {
 		for j, v := range rows[i] {
@@ -366,11 +369,13 @@ func PiGroups(vars []Dimension, repeating []int, out [][]Rational) (int, error) 
 	var count C.size_t
 	var detail C.rm_dimensional_error_detail
 	code := C.rm_dimensional_pi_groups(&a[0], C.size_t(len(vars)), &indices[0], C.size_t(len(repeating)), &rows[0], C.size_t(len(out)), &count, &detail)
-	if err := status(code, &detail); err != nil {
-		return 0, err
+	statusErr := status(code, &detail)
+	if statusErr != nil {
+		return 0, statusErr
 	}
-	if err := checkRows(out, int(count)); err != nil {
-		return 0, err
+	rowsErr := checkRows(out, int(count))
+	if rowsErr != nil {
+		return 0, rowsErr
 	}
 	for i := range int(count) {
 		for j, v := range rows[i] {
@@ -414,16 +419,16 @@ func ParseDimension(text string) (Dimension, error) {
 }
 
 // Factor describes one factor in a named dimensionless number.
-type Factor = d.Factor
+type Factor = dimensional.Factor
 
 // Number describes a named dimensionless number.
-type Number = d.Number
+type Number = dimensional.Number
 
 func number(v *C.rm_dimensional_number) Number {
 	out := Number{Symbol: C.GoString(&v.symbol[0]), Name: C.GoString(&v.name[0]), Function: C.GoString(&v.function[0]), Definition: C.GoString(&v.definition[0]), Denominator: int32(v.denominator), Factors: make([]Factor, int(v.factor_count))}
 	for i := range out.Factors {
 		f := &v.factors[i]
-		out.Factors[i] = Factor{Name: C.GoString(&f.name[0]), Dimension: d.Dimension(dimension(f.dimension)), Exponent: int32(f.exponent)}
+		out.Factors[i] = Factor{Name: C.GoString(&f.name[0]), Dimension: dimensional.Dimension(dimension(f.dimension)), Exponent: int32(f.exponent)}
 	}
 	return out
 }

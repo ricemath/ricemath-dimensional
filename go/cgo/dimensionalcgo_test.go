@@ -169,31 +169,32 @@ func TestConcurrentCalls(t *testing.T) {
 	wg.Wait()
 }
 
-func benchmarkVariables(b *testing.B) ([]Dimension, []int) {
+func benchmarkVariables(b *testing.B) (vars []Dimension, out []int) {
 	b.Helper()
 	table, err := fixture.Read("../../tests/fixtures/exact.tsv")
 	if err != nil {
 		b.Fatal(err)
 	}
 	for _, row := range table.Rows {
-		if row[0] == "default_repeating" && row[2] == "-" {
-			fields := strings.Split(row[1], ",")
-			n, err := strconv.Atoi(fields[0])
-			if err != nil {
-				b.Fatal(err)
-			}
-			vars := make([]Dimension, n)
-			for i := range vars {
-				for j := range 7 {
-					v, err := strconv.ParseInt(fields[1+7*i+j], 10, 32)
-					if err != nil {
-						b.Fatal(err)
-					}
-					vars[i].Exponents[j] = int32(v)
-				}
-			}
-			return vars, make([]int, int(numeric(b, fields[len(fields)-1])))
+		if row[0] != "default_repeating" || row[2] != "-" {
+			continue
 		}
+		fields := strings.Split(row[1], ",")
+		n, err := strconv.Atoi(fields[0])
+		if err != nil {
+			b.Fatal(err)
+		}
+		vars = make([]Dimension, n)
+		for i := range vars {
+			for j := range 7 {
+				v, err := strconv.ParseInt(fields[1+7*i+j], 10, 32)
+				if err != nil {
+					b.Fatal(err)
+				}
+				vars[i].Exponents[j] = int32(v)
+			}
+		}
+		return vars, make([]int, int(numeric(b, fields[len(fields)-1])))
 	}
 	b.Fatal("no default_repeating row")
 	return nil, nil
