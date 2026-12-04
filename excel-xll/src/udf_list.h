@@ -55,7 +55,7 @@ ROW(mass_stanton, MASS_STANTON, TWO, "mass_stanton: dimensionless result. hm: m/
 ROW(mass_biot, MASS_BIOT, THREE, "mass_biot: dimensionless result. hm: m/s; l: m; d: m^2/s.")
 ROW(rank, RANK, LIST, "Dimensions: rows of seven integer SI exponents; dimensionless rank.")
 ROW(product_dimension, PRODUCT_DIMENSION, LIST2, "Dimensions: rows of seven SI exponents; integer powers; result: seven SI exponents.")
-ROW(format_dimension, FORMAT_DIMENSION, FORMAT, "Seven integer SI exponents; buffer capacity in bytes; result: dimension text.")
+ROW(format_dimension, FORMAT_DIMENSION, FORMAT, "Seven integer SI exponents; text capacity in UTF-8 bytes (excluding terminator); result: dimension text.")
 ROW(parse_dimension, PARSE_DIMENSION, TEXT, "Dimension text in SI base symbols; result: seven integer SI exponents.")
 ROW(nullspace_basis, NULLSPACE_BASIS, LIST, "Dimensions: rows of seven integer SI exponents; flattened integer basis, row by row.")
 ROW(default_repeating, DEFAULT_REPEATING, LIST, "Dimensions: rows of seven integer SI exponents; zero-based variable indices.")

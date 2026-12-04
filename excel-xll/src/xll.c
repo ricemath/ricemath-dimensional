@@ -152,7 +152,7 @@ static XLOPER12 *similarity(XLOPER12 *g, XLOPER12 *v, XLOPER12 *p, double unknow
     return finish(code, out);
 }
 static XLOPER12 *notation(XLOPER12 *input, double capacity, int parse) {
-    static _Thread_local XCHAR wide[256]; char text[1024] = {0}; rm_dimensional_dimension d = {0};
+    static _Thread_local XCHAR wide[256]; char text[1025] = {0}; rm_dimensional_dimension d = {0};
     double numbers[7] = {0}; size_t n = 0; int32_t code = 0;
     if (parse != 0) {
         if (input == NULL || input->xltype != xltypeStr || input->val.str == NULL || input->val.str[0] > 255) { return finish(1, 0); }
@@ -163,7 +163,7 @@ static XLOPER12 *notation(XLOPER12 *input, double capacity, int parse) {
     }
     int64_t size = 0;
     if (slice(input, numbers, 7, &n) == 0 || n != 7 || dimensions(numbers, n, &d) == 0 || integer_value(capacity, &size) == 0 || size < 0 || size > 1024) { return finish(1, 0); }
-    code = rm_dimensional_format_dimension(&d, text, (size_t)size, &n, NULL);
+    code = rm_dimensional_format_dimension(&d, text, (size_t)size + 1, &n, NULL);
     if (code != 0) { return finish(code, 0); }
     int chars = MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, text, (int)n, (wchar_t *)(wide + 1), 255);
     if (chars == 0) { return finish(5, 0); } wide[0] = (XCHAR)chars; result.xltype = xltypeStr; result.val.str = wide; return &result;
