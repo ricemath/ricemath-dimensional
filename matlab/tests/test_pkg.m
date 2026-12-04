@@ -37,7 +37,12 @@ function restore_package(root, old_path, old_prefix, old_arch, old_list)
     clear ricemath_dimensional_mex ricemath_dimensional_call;
     path(old_path);
     pkg('prefix', old_prefix, old_arch);
-    pkg('local_list', old_list);
+    if exist(old_list, 'file')
+        pkg('local_list', old_list);
+    else
+        clear pkg;
+        pkg('prefix', old_prefix, old_arch);
+    end
     if exist(root, 'dir')
         rmdir(root, 's');
     end
