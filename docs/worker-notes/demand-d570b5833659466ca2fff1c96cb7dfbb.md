@@ -11,3 +11,4 @@ Full gate reached Go static analysis after passing Rust tests, no_std host tests
 Rerunning the unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under writable /tmp; this changes no repository configuration.
 Gate rerun is using writable temporary caches; no source changes or suppressions were introduced.
 With writable caches, staticcheck and golangci-lint passed (0 issues). The gate is running Go race tests and remaining language checks.
+Go race tests and benchmarks passed. Cross builds are in progress; all task sites remain clean without source edits.
