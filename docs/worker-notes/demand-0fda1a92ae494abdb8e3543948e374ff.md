@@ -12,3 +12,4 @@ The host has no wasm target, so the gate skips wasm-dependent tests. Added an un
 The gate has reached the Go lint checks. Manifest validation now also rejects malformed attribute entities and invalid XML name starts; the standalone manifest check and add-in build pass, with the documented missing-wasm skip.
 The gate stopped at Go staticcheck because its default cache is read-only. Rerun with XDG_CACHE_HOME under target/ so all build caches stay writable; no gate or source configuration change is needed.
 Final scope review shows only the five named new Excel files, generated functions.json, and this required worker note. Build output contains compiled sources, wrapper, HTML, metadata and manifest; waiting for the gate with the writable cache.
+The writable-cache rerun passed Go staticcheck with zero issues and reached the race tests; final TypeScript, metadata and manifest checks pass.
