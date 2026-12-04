@@ -71,9 +71,16 @@ await test("Given a manifest, when checked, then invalid namespace, resource, XM
 });
 await test("Given metadata, when registering, then the map contains every id exactly once", async (): Promise<void> => {
   const ids: string[] = [];
+  let ready: (() => Promise<void>) | undefined;
   Object.assign(globalThis, {
-    Office: { onReady: (): void => {} },
+    Office: {
+      onReady: (callback: () => Promise<void>): void => {
+        ready = callback;
+      },
+    },
     CustomFunctions: {
+      Error,
+      ErrorCode: { invalidNumber: "#NUM!", notAvailable: "#N/A", invalidValue: "#VALUE!" },
       associate: (id: string): void => {
         ids.push(id);
       },
@@ -86,6 +93,16 @@ await test("Given metadata, when registering, then the map contains every id exa
     functions: { id: string }[];
   };
   assert.deepEqual(Object.keys(registrations).sort(), metadata.functions.map((f) => f.id).sort());
+  assert.deepEqual(ids, []);
+  assert.ok(ready);
+  const wasm = process.env.RICEMATH_DIMENSIONAL_WASM;
+  if (wasm) {
+    Object.assign(globalThis, { fetch: (): Response => new Response(readFileSync(wasm)) });
+    await ready();
+    assert.deepEqual(ids.sort(), Object.keys(registrations).sort());
+    assert.equal(functions.reynolds(1, 2, 3, 4), 1.5);
+    assert.throws((): number => functions.reynolds(1, 2, 3, 0), /#NUM!/);
+  }
   for (const [id, member] of Object.entries(registrations)) {
     assert.equal(member, functions[id.toLowerCase() as keyof typeof functions]);
   }

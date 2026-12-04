@@ -81,6 +81,7 @@ function functionsJson(check) {
 // Parse the manifest's XML subset without a dependency; reject declarations with external entities.
 function xmlElements(xml) {
   const clean = xml.replace(/<\?xml\s[^?]*\?>/, "").replace(/<!--[\s\S]*?-->/g, "");
+  if ((clean.match(/<[^>]*>|[^<]+/g) ?? []).join("") !== clean) throw new Error("Malformed XML");
   const stack = [],
     elements = [];
   let roots = 0;
