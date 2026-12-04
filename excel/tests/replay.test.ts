@@ -8,6 +8,49 @@ import { setEngine, setErrorFactory } from "../src/engine.ts";
 import * as functions from "../src/functions.ts";
 import { bits, fixtures, numbers, results } from "./lib/fixtures.ts";
 
+// Unassigned wrapper members remain later work under the owner's coverage decision.
+const laterWork = new Set([
+  "call",
+  "echelonForm",
+  "dimensionProduct",
+  "dimensionQuotient",
+  "dimensionPower",
+  "rationalNew",
+  "rationalCheckedAdd",
+  "rationalCheckedSub",
+  "rationalCheckedMul",
+  "rationalCheckedDiv",
+  "rationalCheckedNeg",
+]);
+
+function inventory(members: readonly string[], available: object): Set<string> {
+  const assigned = new Set<string>();
+  for (const member of members) {
+    if (laterWork.has(member)) continue;
+    const name = member.replace(/[A-Z]/g, (letter) => `_${letter.toLowerCase()}`);
+    assert.ok(Object.hasOwn(available, name), `missing custom function: ${member}`);
+    assigned.add(name);
+  }
+  return assigned;
+}
+
+await test("Given an assigned wrapper member without a custom function, when inventoried, then it fails and names the member", async (): Promise<void> => {
+  const path = process.env.RICEMATH_DIMENSIONAL_WASM;
+  assert.ok(path, "RICEMATH_DIMENSIONAL_WASM must name the wasm module");
+  const wrapper = await load(await readFile(path));
+  const members = Object.keys(wrapper.f64);
+  const assigned = inventory(members, functions);
+  const source = await readFile(new URL("../src/functions.ts", import.meta.url), "utf8");
+  for (const name of assigned) {
+    assert.equal(source.split(`@customfunction ${name.toUpperCase()}\n`).length - 1, 1, name);
+    const remaining = Object.fromEntries(Object.entries(functions).filter(([key]) => key !== name));
+    assert.throws(() => inventory(members, remaining), {
+      message: `missing custom function: ${name.replace(/_([a-z])/g, (_, letter: string) => letter.toUpperCase())}`,
+    });
+  }
+  assert.deepEqual(new Set(Object.keys(functions)), assigned);
+});
+
 function flatten(value: unknown): number[] {
   if (typeof value === "number") return [value];
   if (typeof value === "boolean") return [Number(value)];
@@ -65,6 +108,7 @@ await test("Given native results, when Excel functions replay fixtures, then bit
   const path = process.env.RICEMATH_DIMENSIONAL_WASM;
   assert.ok(path, "RICEMATH_DIMENSIONAL_WASM must name the wasm module");
   const wrapper = await load(await readFile(path));
+  const assigned = inventory(Object.keys(wrapper.f64), functions);
   setEngine(wrapper);
   setErrorFactory((code, message): Error => new Error(`${code}: ${message}`));
   const source = await fixtures();
@@ -73,6 +117,7 @@ await test("Given native results, when Excel functions replay fixtures, then bit
   for (const row of rows) {
     const [, , name, id, args, expected, status, field] = row;
     assert.ok(name && id && args && expected && status && field, "complete R line");
+    if (!assigned.has(name)) continue;
     const fixture = source.get(id);
     assert.ok(fixture, id);
     assert.equal(fixture[0], name, id);
@@ -97,6 +142,6 @@ await test("Given native results, when Excel functions replay fixtures, then bit
     replayed += 1;
   }
   for (const name of Object.keys(functions)) assert.ok(seen.has(name), `replayed ${name}`);
-  assert.equal(replayed, rows.length);
+  assert.equal(replayed, rows.filter((row) => assigned.has(row[2] ?? "")).length);
   context.diagnostic(`Replayed ${String(replayed)} f64 R lines`);
 });
