@@ -7,3 +7,4 @@ The full gate has passed initial Rust/C/JS/Python lint stages. Windows Rust targ
 Focused MinGW compilation exposed a real harness failure: msvcrt printf rejects %zu with -Werror. Changed the bounded registration count to unsigned int with %u; rerunning the exact warning check.
 MinGW compilation now exits 0 with all XLL -Werror flags and ABI static assertions. The full gate has passed the Rust workspace tests; XLL clang-tidy and cppcheck checks are running separately.
 The gate stopped at Go staticcheck because its shared default cache is read-only in this sandbox. Rerunning unchanged gate with writable task-local cache and temporary directories also isolates the previously reported golangci lock.
+XLL clang-tidy identified unused corecrt.h includes in both C files; removed them without lint exceptions. MinGW and cppcheck passed before this include cleanup; rerunning validation.

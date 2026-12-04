@@ -1,4 +1,3 @@
-#include <corecrt.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <minwindef.h>
