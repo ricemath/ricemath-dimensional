@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { load } from "../../wasm/js/dimensional.js";
 import { setEngine } from "../src/engine.ts";
-import * as f from "../src/f.ts";
+import * as f from "../src/functions.ts";
 
 const path = process.env.RICEMATH_DIMENSIONAL_WASM;
 assert.ok(path, "RICEMATH_DIMENSIONAL_WASM must name the wasm module");
