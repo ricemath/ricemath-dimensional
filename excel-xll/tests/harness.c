@@ -112,7 +112,7 @@ int main(int argc, char **argv) {
     check(strcmp(TYPE_CATALOG, "Q$") == 0 && strcmp(TYPE_FIND, "QQ$") == 0);
     check(strcmp(TYPE_FIVE, "QBBBBB$") == 0 && strcmp(TYPE_SIX, "QBBBBBB$") == 0);
     reject_registration = 1; check(open_xll() == 0); check(frees == 3);
-    check(close_xll() == 1); failures += replay(dll, argc > 2 ? argv[2] : ""); check(FreeLibrary(dll) != 0);
+    check(close_xll() == 1); failures += replay(dll, argc > 2 ? argv[2] : ""); replay_edges(dll); check(FreeLibrary(dll) != 0);
     (void)printf("XLL: %u registrations, all UDFs, %d failures\n", (unsigned int)(sizeof(rows) / sizeof(rows[0])), failures);
     return failures == 0 ? 0 : 1;
 }

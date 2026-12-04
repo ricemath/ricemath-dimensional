@@ -41,7 +41,7 @@ static XLOPER12 vector(XLOPER12 *cells_out, const double *values, size_t n) {
 }
 static XLOPER12 *invoke_similarity(HMODULE dll, const char *proc, const char *name, const double *a, size_t n) {
     static XLOPER12 storage[3][1024]; static XLOPER12 v[3];
-        if (n == 0 || !(a[0] >= 0 && a[0] <= 16)) { return NULL; }
+        if (n == 0 || !(a[0] >= 0 && a[0] <= 146)) { return NULL; }
         size_t k = (size_t)a[0]; size_t head = 1 + 2*k;
         if (n < head+k) { return NULL; }
         v[0] = vector(storage[0], a+1, 2*k); v[1] = vector(storage[1], a+head, k);
@@ -66,7 +66,7 @@ static XLOPER12 *invoke_list(HMODULE dll, const char *proc, const char *name, co
     if (strcmp(name, "rank") == 0 || strcmp(name, "nullspace_basis") == 0 || strcmp(name, "default_repeating") == 0) {
         v[0] = vector(storage[0], a, n); LOAD(One, f, proc); return f(&v[0]);
     }
-    if (n == 0 || !(a[0] >= 0 && a[0] <= 16)) { return NULL; }
+    if (n == 0 || !(a[0] >= 0 && a[0] <= 146)) { return NULL; }
     size_t head = 1 + 7*(size_t)a[0]; if (head > n) { return NULL; }
     v[0] = vector(storage[0], a+1, head-1); v[1] = vector(storage[1], a+head, n-head);
     LOAD(Pair, f, proc); return f(&v[0], &v[1]);
@@ -135,4 +135,18 @@ static int replay(HMODULE dll, const char *path) {
     for (size_t i = 0; i < sizeof(rows)/sizeof(rows[0]); ++i) { if (r.hits[i] == 0) { (void)fprintf(stderr, "No valid replay for %s\n", rows[i].proc); ++r.differences; } }
     (void)printf("XLL replay: %zu lines, %zu f64 checked, %zu unregistered, %zu differences\n", r.total, r.checked, r.skipped, r.differences);
     return r.differences == 0 ? 0 : 1;
+}
+/* Given malformed Excel arguments, reject them before integer casts or reads. */
+static void replay_edges(HMODULE dll) {
+    double values[1024] = {0}; char none[] = "-"; char bad_hex[] = "xyz";
+    check(unhex(none, values) == 0); check(unhex(bad_hex, values) == 1025);
+    XLOPER12 num = {.val.num = -0.0, .xltype = xltypeNum}; double positive_zero = 0.0;
+    check(compare(&num, &positive_zero, 1, 0) == 0);
+    XLOPER12 err = {.val.err = xlerrValue, .xltype = xltypeErr};
+    check(compare(&err, values, 0, 3) == 1); check(compare(&err, values, 0, 1) == 0);
+    LOAD(One, rank, "xll_rank"); LOAD(Pair, product, "xll_product_dimension"); LOAD(Format, format, "xll_format_dimension");
+    XLOPER12 cells_in[7]; double dimension[7] = {0}; XLOPER12 input = vector(cells_in, dimension, 7);
+    error(rank(NULL)); error(product(&input, NULL)); error(format(&input, 1.5));
+    cells_in[0].val.num = 0.5; error(rank(&input)); cells_in[0].xltype = xltypeStr; cells_in[0].val.str = NULL; error(rank(&input));
+    input.val.array.rows = -1; error(rank(&input)); input.val.array.rows = 1; input.val.array.lparray = NULL; error(rank(&input));
 }
