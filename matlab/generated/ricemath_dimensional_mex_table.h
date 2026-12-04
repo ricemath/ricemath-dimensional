@@ -78,7 +78,8 @@ mxArray *entries = mxCreateCellMatrix(RM_DIMENSIONAL_BASE_COUNT, 1);
 for (mwIndex i = 0; i < RM_DIMENSIONAL_BASE_COUNT; ++i) {
 mxSetCell(entries, i, pack_rationals(e->entries[i], RM_DIMENSIONAL_MAX_VARIABLES)); }
 mxSetField(out, 0, "entries", entries);
-mxArray *pivots = mxCreateNumericMatrix(RM_DIMENSIONAL_BASE_COUNT, 1, mxINT32_CLASS, mxREAL);
+mxArray *pivots = mxCreateNumericMatrix(RM_DIMENSIONAL_BASE_COUNT, 1,
+mxINT32_CLASS, mxREAL);
 memcpy(mxGetData(pivots), e->pivots, sizeof(e->pivots));
 mxSetField(out, 0, "pivots", pivots);
 for (int i = 2; i < 4; ++i) {
@@ -1274,7 +1275,8 @@ rm_dimensional_error_detail detail;
 int32_t status = rm_dimensional_rank(vars, vars_len, &result, &detail);
 mxFree(vars);
 check_status(status, &detail);
-mxArray *out = mxCreateNumericMatrix(1, 1, mxUINT64_CLASS, mxREAL);
+mxArray *out = mxCreateNumericMatrix(1, 1,
+mxUINT64_CLASS, mxREAL);
 for (mwIndex i = 0; i < (mwIndex)(1); ++i) {
 uint64_t value = result;
 memcpy((char *)mxGetData(out) + i * sizeof(value), &value, sizeof(value)); }
@@ -1315,7 +1317,8 @@ rm_dimensional_error_detail detail;
 int32_t status = rm_dimensional_nullspace_basis(vars, vars_len, result, RM_DIMENSIONAL_MAX_VARIABLES, &written, &detail);
 mxFree(vars);
 check_status(status, &detail);
-mxArray *out = mxCreateNumericMatrix(written * RM_DIMENSIONAL_MAX_VARIABLES, 1, mxINT64_CLASS, mxREAL);
+mxArray *out = mxCreateNumericMatrix(written * RM_DIMENSIONAL_MAX_VARIABLES, 1,
+mxINT64_CLASS, mxREAL);
 memcpy(mxGetData(out), &result, (written * RM_DIMENSIONAL_MAX_VARIABLES) * sizeof(int64_t));
 return out; }
 static mxArray *call_default_repeating(int nrhs, const mxArray *args[]) {
@@ -1332,7 +1335,8 @@ rm_dimensional_error_detail detail;
 int32_t status = rm_dimensional_default_repeating(vars, vars_len, result, RM_DIMENSIONAL_MAX_VARIABLES, &written, &detail);
 mxFree(vars);
 check_status(status, &detail);
-mxArray *out = mxCreateNumericMatrix(written, 1, mxUINT64_CLASS, mxREAL);
+mxArray *out = mxCreateNumericMatrix(written, 1,
+mxUINT64_CLASS, mxREAL);
 for (mwIndex i = 0; i < (mwIndex)(written); ++i) {
 uint64_t value = result[i];
 memcpy((char *)mxGetData(out) + i * sizeof(value), &value, sizeof(value)); }
@@ -1359,7 +1363,8 @@ mxFree(vars);
 mxFree(repeating);
 check_status(status, &detail);
 const char *fields[] = {"num", "den"};
-mxArray *out = mxCreateStructMatrix((mwSize)(written * RM_DIMENSIONAL_MAX_VARIABLES), 1, 2, fields);
+mxArray *out = mxCreateStructMatrix(
+(mwSize)(written * RM_DIMENSIONAL_MAX_VARIABLES), 1, 2, fields);
 for (mwIndex i = 0; i < (mwIndex)written; ++i) {
 for (mwIndex j = 0; j < RM_DIMENSIONAL_MAX_VARIABLES; ++j) {
 mxArray *item = pack_rm_dimensional_rational(&result[i][j]);
@@ -1497,7 +1502,8 @@ require_count(nrhs, 1);
 rm_dimensional_dimension d = unpack_rm_dimensional_dimension(args[0]);
 char buf[RM_DIMENSIONAL_TEXT_SIZE]; size_t written;
 rm_dimensional_error_detail detail;
-check_status(rm_dimensional_format_dimension(&d, buf, sizeof(buf), &written, &detail), &detail);
+check_status(rm_dimensional_format_dimension(&d, buf, sizeof(buf),
+&written, &detail), &detail);
 mxArray *out = mxCreateString(buf);
 mxSetM(out, (mwSize)written); mxSetN(out, 1); return out; }
 static mxArray *call_parse_dimension(int nrhs, const mxArray *args[]) {
@@ -2454,7 +2460,8 @@ int32_t status = rm_dimensional_repeating_by_preference(vars, vars_len, order, o
 mxFree(vars);
 mxFree(order);
 check_status(status, &detail);
-mxArray *out = mxCreateNumericMatrix(written, 1, mxUINT64_CLASS, mxREAL);
+mxArray *out = mxCreateNumericMatrix(written, 1,
+mxUINT64_CLASS, mxREAL);
 for (mwIndex i = 0; i < (mwIndex)(written); ++i) {
 uint64_t value = result[i];
 memcpy((char *)mxGetData(out) + i * sizeof(value), &value, sizeof(value)); }
@@ -2479,7 +2486,8 @@ int32_t status = rm_dimensional_is_repeating_set(vars, vars_len, repeating, repe
 mxFree(vars);
 mxFree(repeating);
 check_status(status, &detail);
-mxArray *out = mxCreateNumericMatrix(1, 1, mxUINT64_CLASS, mxREAL);
+mxArray *out = mxCreateNumericMatrix(1, 1,
+mxUINT64_CLASS, mxREAL);
 for (mwIndex i = 0; i < (mwIndex)(1); ++i) {
 uint64_t value = result;
 memcpy((char *)mxGetData(out) + i * sizeof(value), &value, sizeof(value)); }
@@ -2504,7 +2512,8 @@ int32_t status = rm_dimensional_pi_value(group, group_len, values, values_len, &
 mxFree(group);
 mxFree(values);
 check_status(status, &detail);
-mxArray *out = mxCreateNumericMatrix(1, 1, mxDOUBLE_CLASS, mxREAL);
+mxArray *out = mxCreateNumericMatrix(1, 1,
+mxDOUBLE_CLASS, mxREAL);
 memcpy(mxGetData(out), &result, (1) * sizeof(double));
 return out; }
 static mxArray *call_pi_value_f32(int nrhs, const mxArray *args[]) {
@@ -2527,7 +2536,8 @@ int32_t status = rm_dimensional_pi_value_f32(group, group_len, values, values_le
 mxFree(group);
 mxFree(values);
 check_status(status, &detail);
-mxArray *out = mxCreateNumericMatrix(1, 1, mxSINGLE_CLASS, mxREAL);
+mxArray *out = mxCreateNumericMatrix(1, 1,
+mxSINGLE_CLASS, mxREAL);
 memcpy(mxGetData(out), &result, (1) * sizeof(float));
 return out; }
 static mxArray *call_prototype_value(int nrhs, const mxArray *args[]) {
@@ -2559,7 +2569,8 @@ mxFree(group);
 mxFree(model);
 mxFree(prototype);
 check_status(status, &detail);
-mxArray *out = mxCreateNumericMatrix(1, 1, mxDOUBLE_CLASS, mxREAL);
+mxArray *out = mxCreateNumericMatrix(1, 1,
+mxDOUBLE_CLASS, mxREAL);
 memcpy(mxGetData(out), &result, (1) * sizeof(double));
 return out; }
 static mxArray *call_prototype_value_f32(int nrhs, const mxArray *args[]) {
@@ -2591,7 +2602,8 @@ mxFree(group);
 mxFree(model);
 mxFree(prototype);
 check_status(status, &detail);
-mxArray *out = mxCreateNumericMatrix(1, 1, mxSINGLE_CLASS, mxREAL);
+mxArray *out = mxCreateNumericMatrix(1, 1,
+mxSINGLE_CLASS, mxREAL);
 memcpy(mxGetData(out), &result, (1) * sizeof(float));
 return out; }
 static const char *function_names[] = {"reynolds","reynolds_kinematic","mach","froude","euler","strouhal","knudsen","weber","capillary","bond","prandtl","nusselt","biot","peclet","stanton","fourier","schmidt","sherwood","lewis","mass_peclet","grashof","rayleigh","richardson","eckert","echelon_form","rank","product_dimension","nullspace_basis","default_repeating","pi_groups","dimension_product","dimension_quotient","dimension_power","rational_new","rational_checked_add","rational_checked_sub","rational_checked_mul","rational_checked_div","rational_checked_neg","format_dimension","parse_dimension","find","catalog","archimedes","galilei","morton","ohnesorge","dean","rossby","ekman","cauchy","stokes_number","hartmann","jakob","stefan","graetz","boiling","damkohler","thiele_modulus","mass_stanton","mass_biot","repeating_by_preference","is_repeating_set","pi_value","prototype_value","version"};

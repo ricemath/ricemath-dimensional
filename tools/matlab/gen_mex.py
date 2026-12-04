@@ -76,7 +76,8 @@ def buffer_converters() -> list[str]:
         "for (mwIndex i = 0; i < RM_DIMENSIONAL_BASE_COUNT; ++i) {",
         "mxSetCell(entries, i, pack_rationals(e->entries[i], RM_DIMENSIONAL_MAX_VARIABLES)); }",
         'mxSetField(out, 0, "entries", entries);',
-        "mxArray *pivots = mxCreateNumericMatrix(RM_DIMENSIONAL_BASE_COUNT, 1, mxINT32_CLASS, mxREAL);",
+        "mxArray *pivots = mxCreateNumericMatrix(RM_DIMENSIONAL_BASE_COUNT, 1,",
+        "mxINT32_CLASS, mxREAL);",
         "memcpy(mxGetData(pivots), e->pivots, sizeof(e->pivots));",
         'mxSetField(out, 0, "pivots", pivots);',
         "for (int i = 2; i < 4; ++i) {",
@@ -139,8 +140,6 @@ def slice_binding(name: str, params: str) -> tuple[list[str], list[str]]:
         width = "[RM_DIMENSIONAL_MAX_VARIABLES]" if rows else ""
         code += [f"{kind} result[RM_DIMENSIONAL_MAX_VARIABLES]{width};", "size_t written;"]
         calls += ["result", "RM_DIMENSIONAL_MAX_VARIABLES", "&written"]
-    elif "char *buf" in params:
-        raise ValueError(params)
     else:
         code += [f"{kind} result;"]
         calls.append("&result")
@@ -148,29 +147,36 @@ def slice_binding(name: str, params: str) -> tuple[list[str], list[str]]:
              f"int32_t status = rm_dimensional_{name}({', '.join([*calls, '&detail'])});"]
     code += [f"mxFree({field});" for field in owned]
     code += ["check_status(status, &detail);"]
+    code += slice_result(kind, rows=rows, buffered=buffered)
+    return [f"static mxArray *call_{name}(int nrhs, const mxArray *args[]) {{",
+            f"require_count(nrhs, {len(inputs)});", *code, "return out; }"], inputs
+
+
+def slice_result(kind: str, *, rows: bool, buffered: bool) -> list[str]:
+    """Return only the written buffer entries as a column vector."""
     if rows and kind == "rm_dimensional_rational":
-        code += ["const char *fields[] = {\"num\", \"den\"};",
-                 "mxArray *out = mxCreateStructMatrix((mwSize)(written * RM_DIMENSIONAL_MAX_VARIABLES), 1, 2, fields);",
+        return ['const char *fields[] = {"num", "den"};',
+                 "mxArray *out = mxCreateStructMatrix(",
+                 "(mwSize)(written * RM_DIMENSIONAL_MAX_VARIABLES), 1, 2, fields);",
                  "for (mwIndex i = 0; i < (mwIndex)written; ++i) {",
                  "for (mwIndex j = 0; j < RM_DIMENSIONAL_MAX_VARIABLES; ++j) {",
                  "mxArray *item = pack_rm_dimensional_rational(&result[i][j]);",
                  "for (int k = 0; k < 2; ++k) {",
                  "mxSetField(out, i * RM_DIMENSIONAL_MAX_VARIABLES + j, fields[k],",
                  "mxDuplicateArray(mxGetField(item, 0, fields[k]))); } mxDestroyArray(item); } }"]
-    elif kind.startswith("rm_"):
-        code += [f"mxArray *out = pack_{kind}(&result);"]
+    if kind.startswith("rm_"):
+        return [f"mxArray *out = pack_{kind}(&result);"]
+    count = "written * RM_DIMENSIONAL_MAX_VARIABLES" if rows else (
+        "written" if buffered else "1")
+    code = [f"mxArray *out = mxCreateNumericMatrix({count}, 1,",
+            f"mx{CLASSES[kind]}_CLASS, mxREAL);"]
+    if kind == "size_t":
+        code += [f"for (mwIndex i = 0; i < (mwIndex)({count}); ++i) {{",
+                 "uint64_t value = " + ("result[i];" if buffered else "result;"),
+                 "memcpy((char *)mxGetData(out) + i * sizeof(value), &value, sizeof(value)); }"]
     else:
-        count = "written * RM_DIMENSIONAL_MAX_VARIABLES" if rows else (
-            "written" if buffered else "1")
-        code += [f"mxArray *out = mxCreateNumericMatrix({count}, 1, mx{CLASSES[kind]}_CLASS, mxREAL);"]
-        if kind == "size_t":
-            code += [f"for (mwIndex i = 0; i < (mwIndex)({count}); ++i) {{",
-                     "uint64_t value = " + ("result[i];" if buffered else "result;"),
-                     "memcpy((char *)mxGetData(out) + i * sizeof(value), &value, sizeof(value)); }"]
-        else:
-            code += [f"memcpy(mxGetData(out), &result, ({count}) * sizeof({kind}));"]
-    return [f"static mxArray *call_{name}(int nrhs, const mxArray *args[]) {{",
-            f"require_count(nrhs, {len(inputs)});", *code, "return out; }"], inputs
+        code += [f"memcpy(mxGetData(out), &result, ({count}) * sizeof({kind}));"]
+    return code
 
 
 def format_binding() -> tuple[list[str], list[str]]:
@@ -180,7 +186,8 @@ def format_binding() -> tuple[list[str], list[str]]:
             "rm_dimensional_dimension d = unpack_rm_dimensional_dimension(args[0]);",
             "char buf[RM_DIMENSIONAL_TEXT_SIZE]; size_t written;",
             "rm_dimensional_error_detail detail;",
-            "check_status(rm_dimensional_format_dimension(&d, buf, sizeof(buf), &written, &detail), &detail);",
+            "check_status(rm_dimensional_format_dimension(&d, buf, sizeof(buf),",
+            "&written, &detail), &detail);",
             "mxArray *out = mxCreateString(buf);",
             "mxSetM(out, (mwSize)written); mxSetN(out, 1); return out; }"], ["d"]
 
@@ -235,7 +242,8 @@ def generate() -> tuple[dict[Path, str], list[str], list[str]]:
         if name.endswith("_f32") or name == "error_kind":
             continue
         make_binding = slice_binding if "_len" in params else binding
-        adapter, inputs = format_binding() if name == "format_dimension" else make_binding(name, params)
+        adapter, inputs = (format_binding() if name == "format_dimension"
+                           else make_binding(name, params))
         code += adapter
         if "double" in params:
             single = params.replace("double", "float")
