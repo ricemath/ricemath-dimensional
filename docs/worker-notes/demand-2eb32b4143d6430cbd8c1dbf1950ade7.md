@@ -13,3 +13,4 @@ Recorded f64/f32 pi and prototype bits through typed Rust C calls; they match th
 MATLAB and Python lint checks pass without exceptions. Expanded shape tests now cover full-capacity buffers, missing struct fields and embedded-null text.
 All seven shape blocks pass in 0.218 seconds. gcc, clang-tidy and cppcheck report no gateway findings; full gate rerun is in progress.
 Full gate has passed workspace Rust tests and lint tests. Generator --check passes and --list-skipped emits zero bytes; waiting for the remaining gate steps.
+Gate stopped at Go staticcheck because its default cache is outside writable roots. Rerun with XDG_CACHE_HOME, STATICCHECK_CACHE and GOLANGCI_LINT_CACHE under target/cache; no repository configuration changes.
