@@ -18,8 +18,11 @@ func fromF64[T Float](v float64) T { return T(v) }
 func isFinite[T Float](x T) bool   { return !math.IsNaN(float64(x)) && !math.IsInf(float64(x), 0) }
 func abs[T Float](x T) T           { return T(math.Abs(float64(x))) }
 func sqrt[T Float](x T) T          { return T(math.Sqrt(float64(x))) }
-func frexp[T Float](x T) (T, int)  { m, e := math.Frexp(float64(x)); return T(m), e }
-func ldexp[T Float](x T, e int) T  { return T(math.Ldexp(float64(x), e)) }
+func frexp[T Float](x T) (T, int) {
+	m, e := math.Frexp(float64(x))
+	return T(m), e
+}
+func ldexp[T Float](x T, e int) T { return T(math.Ldexp(float64(x), e)) }
 
 type rule uint8
 
