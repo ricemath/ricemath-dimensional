@@ -1,9 +1,9 @@
-function out = dean(varargin)
+function varargout = dean(varargin)
 % DEAN Call the C dean function.
 % Usage: out = ricemath.dimensional.dean(rho, v, d, mu, dc)
 % Inputs: coherent SI units for physical values; exact structs use C field names.
 % Output: numeric, text or struct; caller buffers are columns in C row order.
 % Errors: ricemath:dimensional:<kind>, with C field and reason.
 % Copyright (c) 2026 Kevin J. Rice
-    out = ricemath_dimensional_call('dean', varargin{:});
+    [varargout{1:nargout}] = ricemath_dimensional_call('dean', varargin{:});
 end
