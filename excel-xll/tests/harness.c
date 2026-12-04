@@ -74,6 +74,7 @@ static void numeric(const XLOPER12 *v, double expected) {
 static void error(const XLOPER12 *v) { check(v != NULL && v->xltype == xltypeErr && v->val.err == xlerrNum); }
 /* The gate compiles one translation unit, so the replay is included here. */
 #include "replay.c" // NOLINT(bugprone-suspicious-include): The gate builds the harness as one translation unit.
+#include "docs.c" // NOLINT(bugprone-suspicious-include): The gate builds the harness as one translation unit.
 int main(int argc, char **argv) {
     if (argc < 2) { return 1; }
     wchar_t path[MAX_PATH];
@@ -86,6 +87,7 @@ int main(int argc, char **argv) {
     check(open_xll() == 1);
     for (size_t i = 0; i < sizeof(rows) / sizeof(rows[0]); ++i) { check(rows[i].seen == 1); }
     failures += coverage(dll);
+    failures += docs_check(dll);
     check(frees == 1); numeric(catalog(), (double)rm_dimensional_catalog_len());
     XCHAR re[] = {2, 'R', 'e'};
     XCHAR bad[] = {1, '?'};
