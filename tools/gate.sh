@@ -377,9 +377,8 @@ echo "XLL cross build: $((SECONDS - XLL_START)) seconds"
 step "XLL: clang-tidy and cppcheck"
 XLL_START=$SECONDS
 if have_xll; then
-  XLL_INC=$($XLL_CC -print-file-name=include)
   XLL_SYS=$(dirname "$($XLL_CC -print-file-name=libmingw32.a)")/../include
-  if have clang-tidy; then clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel-xll/tests/harness.c -- --target=x86_64-w64-mingw32 $XLL_FLAGS -isystem "$XLL_INC" -isystem "$XLL_SYS"; fi
+  if have clang-tidy; then clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel-xll/tests/harness.c -- --target=x86_64-w64-mingw32 $XLL_FLAGS -isystem "$XLL_SYS"; fi
   if have cppcheck; then cppcheck --platform=win64 --library=windows --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet -Icapi/include -Iexcel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c; fi
 fi
 echo "XLL lint: $((SECONDS - XLL_START)) seconds"
