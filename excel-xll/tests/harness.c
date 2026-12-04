@@ -74,10 +74,7 @@ static void numeric(const XLOPER12 *v, double expected) {
 static void error(const XLOPER12 *v) { check(v != NULL && v->xltype == xltypeErr && v->val.err == xlerrNum); }
 /* The gate compiles one translation unit, so the replay is included here. */
 #include "replay.c" // NOLINT(bugprone-suspicious-include): The gate builds the harness as one translation unit.
-/* Keep the document check in the gate's single translation unit. */
-#define XLL_DOCS_SOURCE "docs.c"
-#include XLL_DOCS_SOURCE
-#undef XLL_DOCS_SOURCE
+#include "docs.c" // NOLINT(bugprone-suspicious-include): The gate builds the harness as one translation unit.
 int main(int argc, char **argv) {
     if (argc < 2) { return 1; }
     wchar_t path[MAX_PATH];

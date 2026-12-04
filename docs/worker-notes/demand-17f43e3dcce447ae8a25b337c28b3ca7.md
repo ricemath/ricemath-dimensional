@@ -7,3 +7,4 @@ The focused build is running from the unchanged gate XLL commands. The first she
 The focused C build passed. Wine startup failed because its server tried a read-only /run/user path; checking a repository-local runtime directory before declaring a host limitation.
 Wrote the complete XLL guide and the single README bullet. Corrected lint feedback in docs.c; the full project gate is running. Wine startup remains blocked even with an explicit local runtime and server binary.
 Full gate stopped at the lint exception counter: the second literal C include added an exception. Switched the intentional docs include to a named source macro, preserving the baseline count; rerunning gate and focused XLL lint.
+The new checker compiles, but clang-tidy requires a second intentional C-include exception. Its baseline is protected by task scope, so an owner decision is required; restored the explicit, justified include instead of a macro.
