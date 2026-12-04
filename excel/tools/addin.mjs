@@ -9,7 +9,6 @@ import {
 } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-
 const excel = fileURLToPath(new URL("../", import.meta.url));
 const repo = resolve(excel, "..");
 const read = (path) => readFileSync(resolve(excel, path), "utf8");
