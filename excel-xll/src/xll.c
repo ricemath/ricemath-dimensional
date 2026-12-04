@@ -8,6 +8,10 @@
 #include <string.h>
 static ExcelCallback callback;
 static _Thread_local XLOPER12 result;
+static int Excel12v(int function, XLOPER12 *output, int count, XLOPER12 **args) {
+    if (callback == NULL) { return 1; }
+    return callback(function, count, args, output);
+}
 static XLOPER12 *finish(int32_t code, double value) {
     int32_t kind = rm_dimensional_error_kind(code);
     result.xltype = code == 0 ? xltypeNum : xltypeErr;
@@ -40,11 +44,11 @@ static XLOPER12 *lookup(XLOPER12 *input) {
     if (input == NULL) { return finish(RM_DIMENSIONAL_INVALID_INPUT, 0); }
     if (input->xltype != xltypeStr) {
         XLOPER12 *args[] = {input, &type};
-        if (callback == NULL || callback(xlCoerce, 2, args, &coerced) != xlretSuccess) { return finish(RM_DIMENSIONAL_INVALID_INPUT, 0); }
+        if (callback == NULL || Excel12v(xlCoerce, &coerced, 2, args) != xlretSuccess) { return finish(RM_DIMENSIONAL_INVALID_INPUT, 0); }
         input = &coerced; owned = 1;
     }
     size_t n = symbol_text(input, text);
-    if (owned != 0) { XLOPER12 *free_args[] = {&coerced}; (void)callback(xlFree, 1, free_args, NULL); }
+    if (owned != 0) { XLOPER12 *free_args[] = {&coerced}; (void)Excel12v(xlFree, NULL, 1, free_args); }
     if (n == 0) { return finish(RM_DIMENSIONAL_INVALID_INPUT, 0); }
     rm_dimensional_number found;
     int32_t code = rm_dimensional_find(text, n, &found, NULL);
@@ -76,7 +80,7 @@ int WINAPI xlAutoOpen(void) {
     memcpy((void *)&callback, (const void *)&address, sizeof(callback));
     if (callback == NULL) { return 0; }
     XLOPER12 module = {0};
-    if (callback(xlGetName, 0, NULL, &module) != xlretSuccess) { return 0; }
+    if (Excel12v(xlGetName, &module, 0, NULL) != xlretSuccess) { return 0; }
     int ok = 1;
     for (size_t i = 0; i < sizeof(rows) / sizeof(rows[0]); ++i) {
         const char *texts[] = {rows[i].proc, rows[i].type, rows[i].name, "", "ricemath dimensional", "", "", rows[i].help, rows[i].help};
@@ -86,9 +90,9 @@ int WINAPI xlAutoOpen(void) {
         XCHAR strings[9][256];
         for (size_t j = 0; j < 9; ++j) { if (make_string(&values[j], strings[j], texts[j]) == 0) { ok = 0; } }
         XLOPER12 *args[] = {&module, &values[0], &values[1], &values[2], &values[3], &macro, &values[4], &values[5], &values[6], &values[7], &values[8]};
-        if (ok == 0 || callback(xlfRegister, 11, args, &registered) != xlretSuccess || registered.xltype == xltypeErr) { ok = 0; break; }
+        if (ok == 0 || Excel12v(xlfRegister, &registered, 11, args) != xlretSuccess || registered.xltype == xltypeErr) { ok = 0; break; }
     }
-    XLOPER12 *args[] = {&module}; (void)callback(xlFree, 1, args, NULL); return ok;
+    XLOPER12 *args[] = {&module}; (void)Excel12v(xlFree, NULL, 1, args); return ok;
 }
 __declspec(dllexport) int WINAPI xlAutoClose(void);
 int WINAPI xlAutoClose(void) { return 1; }
