@@ -17,3 +17,4 @@ Gate stopped because staticcheck tried to write its default read-only user cache
 Rerun with a writable temporary cache is progressing through the unchanged gate; final source and tests are fixed, with 199 MATLAB/package lines against the 400-line limit.
 Writable-cache rerun cleared Go static analysis with zero issues and is running Go race tests; all final changes remain within the task paths plus mandatory notes.
 Go race tests and one-pass benchmarks passed; gate is cross-building the Go targets before reaching Perl and MATLAB.
+Cross-compilation continues without reported errors; keeping source fixed while waiting for the complete gate result.
