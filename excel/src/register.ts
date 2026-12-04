@@ -1,18 +1,15 @@
 import { load } from "../../wasm/js/dimensional.js";
 import { setEngine, setErrorFactory } from "./engine.ts";
 import * as functions from "./functions.ts";
-
 declare const Office: { onReady(callback: () => Promise<void>): void };
 declare const CustomFunctions: {
   associate(id: string, member: (typeof functions)[keyof typeof functions]): void;
   Error: new (code: string, message: string) => Error;
   ErrorCode: { invalidNumber: string; notAvailable: string; invalidValue: string };
 };
-
 export const registrations = Object.fromEntries(
   Object.entries(functions).map(([name, member]) => [name.toUpperCase(), member]),
 );
-
 Office.onReady(async (): Promise<void> => {
   const response = await fetch(new URL("./ricemath_dimensional_wasm.wasm", import.meta.url));
   if (!response.ok) throw new Error(`Wasm fetch failed: ${String(response.status)}`);
