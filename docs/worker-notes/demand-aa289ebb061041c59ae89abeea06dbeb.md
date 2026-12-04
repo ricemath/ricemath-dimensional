@@ -5,3 +5,4 @@ Reflowed documentation prose without changing content; focused document and temp
 Focused Octave documentation and package tests passed; documentation compaction preserves the script, expected output and full API table. Full project gate is running.
 Gate reached Go lint but staticcheck could not write its default cache in the sandbox; rerunning with disposable cache directories under /tmp.
 Gate passed Go lint with temporary caches and is continuing; direct check confirms the document still contains the exact example script.
+Gate passed Rust, C and Go checks and reached Perl formatting; waiting for the remaining language checks without changing implementation or tests.
