@@ -5,3 +5,4 @@ The CodeGraph index has no indexed symbols; direct source reads supply the XLL c
 Added docs.c first and wired it into the harness. Preparing a focused XLL build to demonstrate the missing-guide failure before writing the guide.
 The focused build is running from the unchanged gate XLL commands. The first shell extraction failed; switched to a temporary script without changing the gate.
 The focused C build passed. Wine startup failed because its server tried a read-only /run/user path; checking a repository-local runtime directory before declaring a host limitation.
+Wrote the complete XLL guide and the single README bullet. Corrected lint feedback in docs.c; the full project gate is running. Wine startup remains blocked even with an explicit local runtime and server binary.
