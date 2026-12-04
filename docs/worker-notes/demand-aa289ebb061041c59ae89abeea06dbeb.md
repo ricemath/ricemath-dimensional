@@ -9,3 +9,5 @@ Builder and example are written; checking their lint and obtaining the example o
 Documentation now includes all 66 listed functions, build commands, layouts, error forms, and the example output captured from MEX; README has one added bullet.
 Documentation tests pass, including the deliberate output mutation; package install required DESCRIPTION Date, now added. All new MATLAB files pass style, lint and metric checks.
 Isolated installation passes; full gate is running. Strengthened package checks for index, version and licences, and rejected in-tree output before creating directories.
+Focused checks include archive contents and in-tree output rejection; reviewing final scope while the full gate compiles and runs.
+All four new test blocks pass in 2.318 seconds total; full gate has passed Rust tests, doctests and validation report and is now checking no_std.
