@@ -2,3 +2,5 @@ I will inspect the existing MATLAB documentation and package implementation agai
 I will remove unnecessary lines while preserving the specified behavior and permitted file scope.
 I will run the focused MATLAB checks and the declared project gate, then record the result.
 Reflowed documentation prose without changing content; focused document and temporary-package tests are running.
+Focused Octave documentation and package tests passed; documentation compaction preserves the script, expected output and full API table. Full project gate is running.
+Gate reached Go lint but staticcheck could not write its default cache in the sandbox; rerunning with disposable cache directories under /tmp.
