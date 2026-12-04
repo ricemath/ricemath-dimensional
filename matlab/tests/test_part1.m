@@ -19,16 +19,16 @@ end
 %!     key = [name fields{2}];
 %!     if any(strcmp(key, seen)) || ~strcmp(fields{7}, '0'), continue; end
 %!     words = strsplit(fields{5}, ',');
-%!     args = cellfun(@(x) typecast(uint64(sscanf(x, '%lx')), 'double'), ...
+%!     args = cellfun(@hex2num, ...
 %!                    words, 'UniformOutput', false);
 %!     if strcmp(fields{2}, 'f32'), args = cellfun(@single, args, 'UniformOutput', false); end
 %!     value = feval(['ricemath.dimensional.' name], args{:});
-%!     expected = uint64(sscanf(fields{6}, '%lx'));
+%!     expected = hex2num(fields{6});
 %!     if strcmp(fields{2}, 'f32')
 %!         assert(isa(value, 'single'));
-%!         assert(typecast(value, 'uint32'), uint32(expected));
+%!         assert(typecast(value, 'uint32'), typecast(single(expected), 'uint32'));
 %!     else
-%!         assert(typecast(value, 'uint64'), expected);
+%!         assert(typecast(value, 'uint64'), typecast(expected, 'uint64'));
 %!     end
 %!     seen{end + 1} = key;
 %! end
