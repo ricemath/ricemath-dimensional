@@ -1,9 +1,9 @@
-function out = biot(varargin)
+function varargout = biot(varargin)
 % BIOT Call the C biot function.
 % Usage: out = ricemath.dimensional.biot(h, l, k)
 % Inputs: coherent SI units for physical values; exact structs use C field names.
 % Output: numeric, text or struct; caller buffers are columns in C row order.
 % Errors: ricemath:dimensional:<kind>, with C field and reason.
 % Copyright (c) 2026 Kevin J. Rice
-    out = ricemath_dimensional_call('biot', varargin{:});
+    [varargout{1:nargout}] = ricemath_dimensional_call('biot', varargin{:});
 end

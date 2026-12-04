@@ -1,6 +1,6 @@
 #include <mex.h>
 #include <string.h>
-#include <stdio.h>
+#include <stdbool.h>
 #include "ricemath_dimensional.h"
 static void require_count(int actual, int expected) {
     if (actual != expected) {
@@ -54,22 +54,41 @@ static mxArray *array_output(int nrhs, const mxArray *args[], mxClassID kind) {
     }
     return mxCreateNumericMatrix(1, 1, kind, mxREAL);
 }
-static void check_status(int32_t status, const rm_dimensional_error_detail *detail) {
-    if (status != 0) {
-        char identifier[96];
-        (void)snprintf(identifier, sizeof(identifier), "ricemath:dimensional:%s",
-                       rm_dimensional_error_kind_name(status));
-        mexErrMsgIdAndTxt(identifier, "%s: %s", detail->field, detail->reason);
+static bool check_status(int32_t status, const rm_dimensional_error_detail *detail,
+                         mxArray **fault) {
+    if (status == 0) { return false; }
+    const char *fields[] = {"status", "kind_name", "field", "reason"};
+    *fault = mxCreateStructMatrix(1, 1, 4, fields);
+    mxSetField(*fault, 0, "status", mxCreateDoubleScalar((double)status));
+    mxSetField(*fault, 0, "kind_name", mxCreateString(rm_dimensional_error_kind_name(status)));
+    mxSetField(*fault, 0, "field", mxCreateString(detail->field));
+    mxSetField(*fault, 0, "reason", mxCreateString(detail->reason));
+    const char *optional[] = {"expected", "found", "index", "expected_value", "found_value"};
+    for (unsigned int i = 0; i < 5; ++i) {
+        if ((detail->set & (1U << i)) != 0) {
+            mxArray *value;
+            if (i < 3) {
+                const uint64_t integers[] = {detail->expected, detail->found, detail->index};
+                value = mxCreateNumericMatrix(1, 1, mxUINT64_CLASS, mxREAL);
+                memcpy(mxGetData(value), &integers[i], sizeof(uint64_t));
+            } else {
+                value = mxCreateDoubleScalar(i == 3 ? detail->expected_value : detail->found_value);
+            }
+            (void)mxAddField(*fault, optional[i]);
+            mxSetField(*fault, 0, optional[i], value);
+        }
     }
+    return true;
 }
 #include "ricemath_dimensional_mex_table.h"
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
     char name[96];
-    if (nrhs < 1 || nlhs > 1 || !mxIsChar(prhs[0]) ||
+    if (nrhs < 1 || nlhs > 2 || !mxIsChar(prhs[0]) ||
         mxGetString(prhs[0], name, sizeof(name)) != 0) {
         mexErrMsgIdAndTxt("ricemath:dimensional:invalid_input", "Expected a function name");
     }
     mxArray *out = NULL;
+    mxArray *fault = NULL;
     if (strcmp(name, "version") == 0) {
         require_count(nrhs, 1);
         out = mxCreateString(rm_dimensional_version());
@@ -81,7 +100,12 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
             mxSetCell(out, i, mxCreateString(function_names[i]));
         }
     } else {
-        out = dispatch(name, nrhs - 1, prhs + 1);
+        out = dispatch(name, nrhs - 1, prhs + 1, &fault);
+    }
+    if (nlhs == 2) {
+        plhs[1] = fault == NULL ? mxCreateDoubleMatrix(0, 0, mxREAL) : fault;
+    } else if (fault != NULL) {
+        mxDestroyArray(fault);
     }
     if (nlhs == 0) { mxDestroyArray(out); } else { plhs[0] = out; }
 }
