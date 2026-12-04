@@ -1279,7 +1279,8 @@ mxArray *out = mxCreateNumericMatrix((mwSize)(1), 1,
 mxUINT64_CLASS, mxREAL);
 for (mwIndex i = 0; i < (mwIndex)(1); ++i) {
 uint64_t value = result;
-memcpy((char *)mxGetData(out) + (size_t)i * sizeof(value), &value, sizeof(value)); }
+memcpy((char *)mxGetData(out) + (size_t)i * sizeof(value),
+&value, sizeof(value)); }
 return out; }
 static mxArray *call_product_dimension(int nrhs, const mxArray *args[]) {
 require_count(nrhs, 2);
@@ -1339,7 +1340,8 @@ mxArray *out = mxCreateNumericMatrix((mwSize)(written), 1,
 mxUINT64_CLASS, mxREAL);
 for (mwIndex i = 0; i < (mwIndex)(written); ++i) {
 uint64_t value = result[i];
-memcpy((char *)mxGetData(out) + (size_t)i * sizeof(value), &value, sizeof(value)); }
+memcpy((char *)mxGetData(out) + (size_t)i * sizeof(value),
+&value, sizeof(value)); }
 return out; }
 static mxArray *call_pi_groups(int nrhs, const mxArray *args[]) {
 require_count(nrhs, 2);
@@ -1510,7 +1512,12 @@ static mxArray *call_parse_dimension(int nrhs, const mxArray *args[]) {
 require_count(nrhs, 1);
 size_t text_len = vector_length(args[0]);
 require_value(args[0], mxCHAR_CLASS, 0);
+for (mwIndex i = 0; i < (mwIndex)text_len; ++i) {
+if (mxGetChars(args[0])[i] == 0) {
+mexErrMsgIdAndTxt("ricemath:dimensional:invalid_input", "Embedded null"); } }
 char *text = mxArrayToString(args[0]);
+if (text == NULL) {
+mexErrMsgIdAndTxt("ricemath:dimensional:invalid_input", "Invalid text"); }
 text_len = strlen(text);
 rm_dimensional_dimension result;
 rm_dimensional_error_detail detail;
@@ -1523,7 +1530,12 @@ static mxArray *call_find(int nrhs, const mxArray *args[]) {
 require_count(nrhs, 1);
 size_t symbol_len = vector_length(args[0]);
 require_value(args[0], mxCHAR_CLASS, 0);
+for (mwIndex i = 0; i < (mwIndex)symbol_len; ++i) {
+if (mxGetChars(args[0])[i] == 0) {
+mexErrMsgIdAndTxt("ricemath:dimensional:invalid_input", "Embedded null"); } }
 char *symbol = mxArrayToString(args[0]);
+if (symbol == NULL) {
+mexErrMsgIdAndTxt("ricemath:dimensional:invalid_input", "Invalid text"); }
 symbol_len = strlen(symbol);
 rm_dimensional_number result;
 rm_dimensional_error_detail detail;
@@ -2464,7 +2476,8 @@ mxArray *out = mxCreateNumericMatrix((mwSize)(written), 1,
 mxUINT64_CLASS, mxREAL);
 for (mwIndex i = 0; i < (mwIndex)(written); ++i) {
 uint64_t value = result[i];
-memcpy((char *)mxGetData(out) + (size_t)i * sizeof(value), &value, sizeof(value)); }
+memcpy((char *)mxGetData(out) + (size_t)i * sizeof(value),
+&value, sizeof(value)); }
 return out; }
 static mxArray *call_is_repeating_set(int nrhs, const mxArray *args[]) {
 require_count(nrhs, 2);
@@ -2490,7 +2503,8 @@ mxArray *out = mxCreateNumericMatrix((mwSize)(1), 1,
 mxUINT64_CLASS, mxREAL);
 for (mwIndex i = 0; i < (mwIndex)(1); ++i) {
 uint64_t value = result;
-memcpy((char *)mxGetData(out) + (size_t)i * sizeof(value), &value, sizeof(value)); }
+memcpy((char *)mxGetData(out) + (size_t)i * sizeof(value),
+&value, sizeof(value)); }
 return out; }
 static mxArray *call_pi_value(int nrhs, const mxArray *args[]) {
 require_count(nrhs, 2);

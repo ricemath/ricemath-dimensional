@@ -93,7 +93,12 @@ def slice_input(kind: str, field: str, index: int) -> list[str]:
     code = [f"size_t {field}_len = vector_length(args[{index}]);"]
     if kind == "char":
         return [*code, f"require_value(args[{index}], mxCHAR_CLASS, 0);",
+                f"for (mwIndex i = 0; i < (mwIndex){field}_len; ++i) {{",
+                f"if (mxGetChars(args[{index}])[i] == 0) {{",
+                'mexErrMsgIdAndTxt("ricemath:dimensional:invalid_input", "Embedded null"); } }',
                 f"char *{field} = mxArrayToString(args[{index}]);",
+                f"if ({field} == NULL) {{",
+                'mexErrMsgIdAndTxt("ricemath:dimensional:invalid_input", "Invalid text"); }',
                 f"{field}_len = strlen({field});"]
     cls = "STRUCT" if kind.startswith("rm_") else CLASSES[kind]
     code += [f"require_value(args[{index}], mx{cls}_CLASS, 0);",
@@ -173,7 +178,8 @@ def slice_result(kind: str, *, rows: bool, buffered: bool) -> list[str]:
     if kind == "size_t":
         code += [f"for (mwIndex i = 0; i < (mwIndex)({count}); ++i) {{",
                  "uint64_t value = " + ("result[i];" if buffered else "result;"),
-                 "memcpy((char *)mxGetData(out) + (size_t)i * sizeof(value), &value, sizeof(value)); }"]
+                 "memcpy((char *)mxGetData(out) + (size_t)i * sizeof(value),",
+                 "&value, sizeof(value)); }"]
     else:
         code += [f"memcpy(mxGetData(out), &result, ({count}) * sizeof({kind}));"]
     return code
@@ -254,7 +260,7 @@ def generate() -> tuple[dict[Path, str], list[str], list[str]]:
             f"function out = {name}(varargin)\n% {name.upper()} Call the C {name} function.\n"
             f"% Usage: out = ricemath.dimensional.{name}({usage})\n"
             "% Inputs: coherent SI units for physical values; exact structs use C field names.\n"
-            "% Output: dimensionless real array or a struct with C field names.\n"
+            "% Output: numeric, text or struct; caller buffers are columns in C row order.\n"
             "% Errors: ricemath:dimensional:<kind>, with C field and reason.\n" + COPYRIGHT +
             f"    out = ricemath_dimensional_call('{name}', varargin{{:}});\nend\n")
     code += ["static const char *function_names[] = {" +
