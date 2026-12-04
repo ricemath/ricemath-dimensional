@@ -8,3 +8,4 @@ The full gate passed prerequisite checks, workflow pins, fixture/spec checks, Ru
 Rust workspace tests, no_std host tests, doctests, documentation, and the microcontroller build passed. The gate is now validating the C library and bindings.
 The gate reached Go staticcheck, then failed because its default cache is read-only in this sandbox. I will rerun with XDG_CACHE_HOME in target/gate-cache; prerequisite checks stay unchanged.
 With XDG_CACHE_HOME under target/, staticcheck and golangci-lint passed with zero issues. The rerun passed Rust, C, and WebAssembly checks and reached Go race tests.
+Go race tests and benchmarks passed. The gate is cross-building the Go package before Perl, Python, MATLAB, Excel, and XLL checks.
