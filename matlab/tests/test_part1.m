@@ -19,8 +19,7 @@ end
 %!     key = [name fields{2}];
 %!     if any(strcmp(key, seen)) || ~strcmp(fields{7}, '0'), continue; end
 %!     words = strsplit(fields{5}, ',');
-%!     args = cellfun(@hex2num, ...
-%!                    words, 'UniformOutput', false);
+%!     args = cellfun(@hex2num, words, 'UniformOutput', false);
 %!     if strcmp(fields{2}, 'f32'), args = cellfun(@single, args, 'UniformOutput', false); end
 %!     value = feval(['ricemath.dimensional.' name], args{:});
 %!     expected = hex2num(fields{6});
