@@ -267,72 +267,41 @@ fn row(
 fn binding_rows(out: &mut String) -> Result<(), String> {
     use ricemath_dimensional::{Dimension, Echelon, Rational};
     let d = Dimension::LENGTH;
+    let pair = [d.exponents, d.exponents].concat();
+    let power = [d.exponents.as_slice(), &[2]].concat();
     for (name, args, result) in [
-        (
-            "dimension_product",
-            [d.exponents.as_slice(), d.exponents.as_slice()].concat(),
-            d.product(d),
-        ),
-        (
-            "dimension_quotient",
-            [d.exponents.as_slice(), d.exponents.as_slice()].concat(),
-            d.quotient(d),
-        ),
-        (
-            "dimension_power",
-            [d.exponents.as_slice(), &[2]].concat(),
-            d.power(2),
-        ),
+        ("dimension_product", pair.clone(), d.product(d)),
+        ("dimension_quotient", pair, d.quotient(d)),
+        ("dimension_power", power, d.power(2)),
     ] {
-        let args = args.into_iter().map(f64::from).collect::<Vec<_>>();
-        let values = result.map_err(|e| e.to_string())?.exponents.map(f64::from);
-        writeln!(
-            out,
-            "B\tf64\t{name}\tbinding:1\t{}\t{}\t0\t-",
-            hex(&args),
-            hex(&values)
-        )
-        .map_err(|e| e.to_string())?;
+        let args = hex(&args.into_iter().map(f64::from).collect::<Vec<_>>());
+        let values = hex(&result.map_err(|e| e.to_string())?.exponents.map(f64::from));
+        writeln!(out, "B\tf64\t{name}\tbinding:1\t{args}\t{values}\t0\t-")
+            .map_err(|e| e.to_string())?;
     }
     let a = Rational::new(2, 3).map_err(|e| e.to_string())?;
     let b = Rational::new(3, 4).map_err(|e| e.to_string())?;
-    for (name, args, result) in [
-        ("rational_new", vec![2.0, 3.0], Rational::new(2, 3)),
-        ("rational_checked_neg", vec![2.0, 3.0], a.checked_neg()),
-        (
-            "rational_checked_add",
-            vec![2.0, 3.0, 3.0, 4.0],
-            a.checked_add(b),
-        ),
-        (
-            "rational_checked_sub",
-            vec![2.0, 3.0, 3.0, 4.0],
-            a.checked_sub(b),
-        ),
-        (
-            "rational_checked_mul",
-            vec![2.0, 3.0, 3.0, 4.0],
-            a.checked_mul(b),
-        ),
-        (
-            "rational_checked_div",
-            vec![2.0, 3.0, 3.0, 4.0],
-            a.checked_div(b),
-        ),
+    for (name, result) in [
+        ("rational_new", Rational::new(2, 3)),
+        ("rational_checked_neg", a.checked_neg()),
+        ("rational_checked_add", a.checked_add(b)),
+        ("rational_checked_sub", a.checked_sub(b)),
+        ("rational_checked_mul", a.checked_mul(b)),
+        ("rational_checked_div", a.checked_div(b)),
     ] {
         let q = result.map_err(|e| e.to_string())?;
         let values = [q.numer(), q.denom()].map(|v| i32::try_from(v).map(f64::from));
-        let values = values
+        let values = hex(&values
             .into_iter()
             .collect::<Result<Vec<_>, _>>()
+            .map_err(|e| e.to_string())?);
+        let args = hex(if name.ends_with("new") || name.ends_with("neg") {
+            &[2.0, 3.0]
+        } else {
+            &[2.0, 3.0, 3.0, 4.0]
+        });
+        writeln!(out, "B\tf64\t{name}\tbinding:1\t{args}\t{values}\t0\t-")
             .map_err(|e| e.to_string())?;
-        writeln!(
-            out,
-            "B\tf64\t{name}\tbinding:1\t{}\t{}\t0\t-",
-            hex(&args),
-            hex(&values)
-        )
-        .map_err(|e| e.to_string())?;
     }
     let error = Echelon::new(&[])
         .err()
