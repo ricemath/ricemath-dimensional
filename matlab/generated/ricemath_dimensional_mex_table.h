@@ -35,10 +35,7 @@ return out; }
 static mxArray *pack_rm_dimensional_factor(const rm_dimensional_factor *value) {
 const char *names[] = {"dimension","exponent","name"};
 mxArray *out = mxCreateStructMatrix(1, 1, 3, names);
-mxArray *dimension = mxCreateCellMatrix(1, 1);
-for (size_t i = 0; i < 1; ++i) {
-mxSetCell(dimension, i, pack_rm_dimensional_dimension(&value->dimension)); }
-mxSetField(out, 0, "dimension", dimension);
+mxSetField(out, 0, "dimension", pack_rm_dimensional_dimension(&value->dimension));
 mxArray *exponent = mxCreateNumericMatrix(1, 1, mxINT32_CLASS, mxREAL);
 memcpy(mxGetData(exponent), &value->exponent, sizeof(value->exponent));
 mxSetField(out, 0, "exponent", exponent);
@@ -58,7 +55,7 @@ mxArray *factor_count = mxCreateNumericMatrix(1, 1, mxINT32_CLASS, mxREAL);
 memcpy(mxGetData(factor_count), &value->factor_count, sizeof(value->factor_count));
 mxSetField(out, 0, "factor_count", factor_count);
 mxArray *factors = mxCreateCellMatrix(1, RM_DIMENSIONAL_MAX_FACTORS);
-for (size_t i = 0; i < RM_DIMENSIONAL_MAX_FACTORS; ++i) {
+for (mwIndex i = 0; i < RM_DIMENSIONAL_MAX_FACTORS; ++i) {
 mxSetCell(factors, i, pack_rm_dimensional_factor(&value->factors[i])); }
 mxSetField(out, 0, "factors", factors);
 return out; }

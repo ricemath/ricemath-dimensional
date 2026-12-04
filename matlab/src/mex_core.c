@@ -62,9 +62,9 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
         out = mxCreateString(rm_dimensional_version());
     } else if (strcmp(name, "functions") == 0) {
         require_count(nrhs, 1);
-        const size_t count = sizeof(function_names) / sizeof(function_names[0]);
+        const mwSize count = (mwSize)(sizeof(function_names) / sizeof(function_names[0]));
         out = mxCreateCellMatrix(1, count);
-        for (size_t i = 0; i < count; ++i) {
+        for (mwIndex i = 0; i < count; ++i) {
             mxSetCell(out, i, mxCreateString(function_names[i]));
         }
     } else {
