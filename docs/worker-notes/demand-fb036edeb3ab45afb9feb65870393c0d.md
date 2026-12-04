@@ -13,3 +13,4 @@ Go cross builds, Perl lint and 19 tests, Python lint and 87 tests, and MATLAB li
 The full gate exposed the obsolete Excel test that expected missing tools to be skipped. Using the packet’s authorized test-only exception, I updated it to require failure for missing eslint, prettier, @types/node, and typescript-eslint.
 All 9 focused Excel dispatch tests pass, including four missing-dependency cases. Formatting is clean. The complete gate is rerunning with a writable cache and the corrected regression test.
 The final rerun again passed prerequisites, Rust, C, WebAssembly, Go, Perl, and Python. MATLAB integration is running; the only source edit remains the authorized Excel test correction.
+The final rerun passed MATLAB replay and all 26 Excel tests, including the corrected required-dependency assertions. Windows static-library and XLL cross builds passed; XLL lint and Wine remain.
