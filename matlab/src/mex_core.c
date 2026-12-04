@@ -1,4 +1,3 @@
-/* MATLAB and Octave gateway over the stateless C interface. */
 #include <mex.h>
 #include <string.h>
 #include <stdio.h>
