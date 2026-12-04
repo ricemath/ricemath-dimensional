@@ -1,3 +1,4 @@
+#include <corecrt.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <windows.h>
@@ -23,7 +24,7 @@ static int frees;
 static void check(int ok) { if (!ok) { ++failures; (void)fprintf(stderr, "XLL check failed\n"); } }
 static int same(const XLOPER12 *v, const char *s) {
     if (v == NULL || v->xltype != xltypeStr || v->val.str == NULL) { return 0; }
-    size_t n = strlen(s); // NOLINT(misc-include-cleaner): Clang 18 cannot attribute cross-target size_t to stddef.h.
+    size_t n = strlen(s);
     if (v->val.str[0] != n) { return 0; }
     for (size_t i = 0; i < n; ++i) { if (v->val.str[i + 1] != (unsigned char)s[i]) { return 0; } }
     return 1;

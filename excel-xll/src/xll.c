@@ -1,6 +1,6 @@
+#include <corecrt.h>
 #include <stddef.h>
 #include <stdint.h>
-#include <windows.h> // NOLINT(misc-include-cleaner): MinGW component headers require the Windows umbrella.
 #include <minwindef.h>
 #include <libloaderapi.h>
 #include "xll_abi.h"
@@ -16,7 +16,7 @@ static XLOPER12 *finish(int32_t code, double value) {
     return &result;
 }
 static int make_string(XLOPER12 *out, XCHAR *buf, const char *text) {
-    size_t n = strlen(text); // NOLINT(misc-include-cleaner): Clang 18 cannot attribute cross-target size_t to stddef.h.
+    size_t n = strlen(text);
     if (n > 255) { return 0; }
     buf[0] = (XCHAR)n;
     for (size_t i = 0; i < n; ++i) { buf[i + 1] = (unsigned char)text[i]; }
@@ -92,9 +92,8 @@ int WINAPI xlAutoOpen(void) {
 }
 __declspec(dllexport) int WINAPI xlAutoClose(void);
 int WINAPI xlAutoClose(void) { return 1; }
-__declspec(dllexport) XLOPER12 *WINAPI xlAddInManagerInfo12(XLOPER12 *action);
-// cppcheck-suppress constParameterPointer ; Excel lifecycle signature uses a mutable XLOPER12 pointer.
-XLOPER12 *WINAPI xlAddInManagerInfo12(XLOPER12 *action) {
+__declspec(dllexport) XLOPER12 *WINAPI xlAddInManagerInfo12(const XLOPER12 *action);
+XLOPER12 *WINAPI xlAddInManagerInfo12(const XLOPER12 *action) {
     static _Thread_local XCHAR name[256];
     if (action == NULL || action->xltype != xltypeNum || action->val.num != 1) { return finish(RM_DIMENSIONAL_UNKNOWN_ERROR, 0); }
     (void)make_string(&result, name, "ricemath dimensional"); return &result;
