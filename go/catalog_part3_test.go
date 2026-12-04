@@ -38,7 +38,10 @@ func part3Replay[T Float](t *testing.T) {
 		return n.Function, nil
 	}, 29, 6, 0)
 }
-func TestCatalogConvectionReplay(t *testing.T) { part3Replay[float64](t); part3Replay[float32](t) }
+func TestCatalogConvectionReplay(t *testing.T) {
+	part3Replay[float64](t)
+	part3Replay[float32](t)
+}
 func TestCatalogFactorsAndFind(t *testing.T) {
 	entries := Catalog()
 	failIf(t, len(entries) != 23, len(entries))
@@ -95,7 +98,10 @@ func TestReplayRejectsWrongValues(t *testing.T) {
 	failIf(t, d[0] != NewDimension(1, -1, -2, 0, 0, 0, 0) || d[1] != NewDimension(0, 1, 0, 0, 0, 0, 0) || join(rest) != "5,-6" || join([]Rational{RationalFromInt(1), must(NewRational(-1, 2))}) != "1,-1/2" || join(ints("3,-4")) != "3,-4", "decoders")
 	for _, factor := range []float64{1 + 1e-6, 1 + 0x1p-40} {
 		c := &replayCapture{}
-		replay(c, "grashof", shape[float64](func(g, b, d, l, n float64) (float64, error) { v, e := Grashof(g, b, d, l, n); return v * factor, e }))
+		replay(c, "grashof", shape[float64](func(g, b, d, l, n float64) (float64, error) {
+			v, e := Grashof(g, b, d, l, n)
+			return v * factor, e
+		}))
 		failIf(t, len(*c) != 1 || !strings.HasPrefix((*c)[0], "failed rows"), *c)
 	}
 	c := &replayCapture{}
