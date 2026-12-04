@@ -15,7 +15,7 @@ static int docs_functions(FILE *file) {
     char line[4096];
     unsigned int seen[sizeof(rows) / sizeof(rows[0])] = {0};
     int failed = 0;
-    rewind(file);
+    if (fseek(file, 0, SEEK_SET) != 0) { return 1; }
     while (docs_read_line(file, line, sizeof(line)) != 0) {
         if (strncmp(line, "| `DIMENSIONAL.", 14) != 0) { continue; }
         int matched = 0;
@@ -62,7 +62,7 @@ static void docs_example(HMODULE dll, char lines[4][160]) {
 }
 static int docs_compare(FILE *file, char example[4][160]) {
     char line[4096];
-    rewind(file);
+    if (fseek(file, 0, SEEK_SET) != 0) { return 1; }
     if (docs_find_line(file, "<!-- expected output of the XLL harness example -->") == 0 ||
         docs_find_line(file, "```text") == 0) {
         (void)fprintf(stderr, "XLL document missing example marker or text block\n");
