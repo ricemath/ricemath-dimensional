@@ -19,7 +19,7 @@ static int same(const XLOPER12 *v, const char *s) {
 }
 __declspec(dllexport) int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *out);
 int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *out) {
-    static XCHAR name[] = {4, t, e, s, t};
+    static XCHAR name[] = {4, 't', 'e', 's', 't'};
     if (fn == xlGetName && count == 0 && out != NULL) { out->xltype = xltypeStr; out->val.str = name; return xlretSuccess; }
     if (fn == xlFree && count == 1) { ++frees; return xlretSuccess; }
     if (fn == xlCoerce && count == 2 && args != NULL && out != NULL) { *out = *args[0]; return xlretSuccess; }
@@ -55,7 +55,7 @@ int main(int argc, char **argv) {
     check(open_xll() == 1);
     for (size_t i = 0; i < sizeof(rows) / sizeof(rows[0]); ++i) { check(rows[i].seen == 1); }
     check(frees == 1); numeric(catalog(), (double)rm_dimensional_catalog_len());
-    XCHAR re[] = {2, R, e}, bad[] = {1, ?};
+    XCHAR re[] = {2, 'R', 'e'}, bad[] = {1, '?'};
     XLOPER12 symbol = {.val.str = re, .xltype = xltypeStr};
     rm_dimensional_number entry; check(rm_dimensional_find("Re", 2, &entry, NULL) == 0);
     size_t index = 0;
