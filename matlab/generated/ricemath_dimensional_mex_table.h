@@ -1275,11 +1275,11 @@ rm_dimensional_error_detail detail;
 int32_t status = rm_dimensional_rank(vars, vars_len, &result, &detail);
 mxFree(vars);
 check_status(status, &detail);
-mxArray *out = mxCreateNumericMatrix(1, 1,
+mxArray *out = mxCreateNumericMatrix((mwSize)(1), 1,
 mxUINT64_CLASS, mxREAL);
 for (mwIndex i = 0; i < (mwIndex)(1); ++i) {
 uint64_t value = result;
-memcpy((char *)mxGetData(out) + i * sizeof(value), &value, sizeof(value)); }
+memcpy((char *)mxGetData(out) + (size_t)i * sizeof(value), &value, sizeof(value)); }
 return out; }
 static mxArray *call_product_dimension(int nrhs, const mxArray *args[]) {
 require_count(nrhs, 2);
@@ -1293,7 +1293,7 @@ size_t exponents_len = vector_length(args[1]);
 require_value(args[1], mxINT64_CLASS, 0);
 int64_t *exponents = mxCalloc(exponents_len + 1, sizeof(int64_t));
 for (mwIndex i = 0; i < (mwIndex)exponents_len; ++i) {
-read_element(&exponents[i], args[1], i, sizeof(int64_t));
+read_element(&exponents[i], args[1], (size_t)i, sizeof(int64_t));
 }
 rm_dimensional_dimension result;
 rm_dimensional_error_detail detail;
@@ -1317,7 +1317,7 @@ rm_dimensional_error_detail detail;
 int32_t status = rm_dimensional_nullspace_basis(vars, vars_len, result, RM_DIMENSIONAL_MAX_VARIABLES, &written, &detail);
 mxFree(vars);
 check_status(status, &detail);
-mxArray *out = mxCreateNumericMatrix(written * RM_DIMENSIONAL_MAX_VARIABLES, 1,
+mxArray *out = mxCreateNumericMatrix((mwSize)(written * RM_DIMENSIONAL_MAX_VARIABLES), 1,
 mxINT64_CLASS, mxREAL);
 memcpy(mxGetData(out), &result, (written * RM_DIMENSIONAL_MAX_VARIABLES) * sizeof(int64_t));
 return out; }
@@ -1335,11 +1335,11 @@ rm_dimensional_error_detail detail;
 int32_t status = rm_dimensional_default_repeating(vars, vars_len, result, RM_DIMENSIONAL_MAX_VARIABLES, &written, &detail);
 mxFree(vars);
 check_status(status, &detail);
-mxArray *out = mxCreateNumericMatrix(written, 1,
+mxArray *out = mxCreateNumericMatrix((mwSize)(written), 1,
 mxUINT64_CLASS, mxREAL);
 for (mwIndex i = 0; i < (mwIndex)(written); ++i) {
 uint64_t value = result[i];
-memcpy((char *)mxGetData(out) + i * sizeof(value), &value, sizeof(value)); }
+memcpy((char *)mxGetData(out) + (size_t)i * sizeof(value), &value, sizeof(value)); }
 return out; }
 static mxArray *call_pi_groups(int nrhs, const mxArray *args[]) {
 require_count(nrhs, 2);
@@ -2460,11 +2460,11 @@ int32_t status = rm_dimensional_repeating_by_preference(vars, vars_len, order, o
 mxFree(vars);
 mxFree(order);
 check_status(status, &detail);
-mxArray *out = mxCreateNumericMatrix(written, 1,
+mxArray *out = mxCreateNumericMatrix((mwSize)(written), 1,
 mxUINT64_CLASS, mxREAL);
 for (mwIndex i = 0; i < (mwIndex)(written); ++i) {
 uint64_t value = result[i];
-memcpy((char *)mxGetData(out) + i * sizeof(value), &value, sizeof(value)); }
+memcpy((char *)mxGetData(out) + (size_t)i * sizeof(value), &value, sizeof(value)); }
 return out; }
 static mxArray *call_is_repeating_set(int nrhs, const mxArray *args[]) {
 require_count(nrhs, 2);
@@ -2486,11 +2486,11 @@ int32_t status = rm_dimensional_is_repeating_set(vars, vars_len, repeating, repe
 mxFree(vars);
 mxFree(repeating);
 check_status(status, &detail);
-mxArray *out = mxCreateNumericMatrix(1, 1,
+mxArray *out = mxCreateNumericMatrix((mwSize)(1), 1,
 mxUINT64_CLASS, mxREAL);
 for (mwIndex i = 0; i < (mwIndex)(1); ++i) {
 uint64_t value = result;
-memcpy((char *)mxGetData(out) + i * sizeof(value), &value, sizeof(value)); }
+memcpy((char *)mxGetData(out) + (size_t)i * sizeof(value), &value, sizeof(value)); }
 return out; }
 static mxArray *call_pi_value(int nrhs, const mxArray *args[]) {
 require_count(nrhs, 2);
@@ -2504,7 +2504,7 @@ size_t values_len = vector_length(args[1]);
 require_value(args[1], mxDOUBLE_CLASS, 0);
 double *values = mxCalloc(values_len + 1, sizeof(double));
 for (mwIndex i = 0; i < (mwIndex)values_len; ++i) {
-read_element(&values[i], args[1], i, sizeof(double));
+read_element(&values[i], args[1], (size_t)i, sizeof(double));
 }
 double result;
 rm_dimensional_error_detail detail;
@@ -2512,7 +2512,7 @@ int32_t status = rm_dimensional_pi_value(group, group_len, values, values_len, &
 mxFree(group);
 mxFree(values);
 check_status(status, &detail);
-mxArray *out = mxCreateNumericMatrix(1, 1,
+mxArray *out = mxCreateNumericMatrix((mwSize)(1), 1,
 mxDOUBLE_CLASS, mxREAL);
 memcpy(mxGetData(out), &result, (1) * sizeof(double));
 return out; }
@@ -2528,7 +2528,7 @@ size_t values_len = vector_length(args[1]);
 require_value(args[1], mxSINGLE_CLASS, 0);
 float *values = mxCalloc(values_len + 1, sizeof(float));
 for (mwIndex i = 0; i < (mwIndex)values_len; ++i) {
-read_element(&values[i], args[1], i, sizeof(float));
+read_element(&values[i], args[1], (size_t)i, sizeof(float));
 }
 float result;
 rm_dimensional_error_detail detail;
@@ -2536,7 +2536,7 @@ int32_t status = rm_dimensional_pi_value_f32(group, group_len, values, values_le
 mxFree(group);
 mxFree(values);
 check_status(status, &detail);
-mxArray *out = mxCreateNumericMatrix(1, 1,
+mxArray *out = mxCreateNumericMatrix((mwSize)(1), 1,
 mxSINGLE_CLASS, mxREAL);
 memcpy(mxGetData(out), &result, (1) * sizeof(float));
 return out; }
@@ -2552,13 +2552,13 @@ size_t model_len = vector_length(args[1]);
 require_value(args[1], mxDOUBLE_CLASS, 0);
 double *model = mxCalloc(model_len + 1, sizeof(double));
 for (mwIndex i = 0; i < (mwIndex)model_len; ++i) {
-read_element(&model[i], args[1], i, sizeof(double));
+read_element(&model[i], args[1], (size_t)i, sizeof(double));
 }
 size_t prototype_len = vector_length(args[2]);
 require_value(args[2], mxDOUBLE_CLASS, 0);
 double *prototype = mxCalloc(prototype_len + 1, sizeof(double));
 for (mwIndex i = 0; i < (mwIndex)prototype_len; ++i) {
-read_element(&prototype[i], args[2], i, sizeof(double));
+read_element(&prototype[i], args[2], (size_t)i, sizeof(double));
 }
 require_value(args[3], mxUINT64_CLASS, 1);
 size_t unknown = read_size(args[3], 0);
@@ -2569,7 +2569,7 @@ mxFree(group);
 mxFree(model);
 mxFree(prototype);
 check_status(status, &detail);
-mxArray *out = mxCreateNumericMatrix(1, 1,
+mxArray *out = mxCreateNumericMatrix((mwSize)(1), 1,
 mxDOUBLE_CLASS, mxREAL);
 memcpy(mxGetData(out), &result, (1) * sizeof(double));
 return out; }
@@ -2585,13 +2585,13 @@ size_t model_len = vector_length(args[1]);
 require_value(args[1], mxSINGLE_CLASS, 0);
 float *model = mxCalloc(model_len + 1, sizeof(float));
 for (mwIndex i = 0; i < (mwIndex)model_len; ++i) {
-read_element(&model[i], args[1], i, sizeof(float));
+read_element(&model[i], args[1], (size_t)i, sizeof(float));
 }
 size_t prototype_len = vector_length(args[2]);
 require_value(args[2], mxSINGLE_CLASS, 0);
 float *prototype = mxCalloc(prototype_len + 1, sizeof(float));
 for (mwIndex i = 0; i < (mwIndex)prototype_len; ++i) {
-read_element(&prototype[i], args[2], i, sizeof(float));
+read_element(&prototype[i], args[2], (size_t)i, sizeof(float));
 }
 require_value(args[3], mxUINT64_CLASS, 1);
 size_t unknown = read_size(args[3], 0);
@@ -2602,7 +2602,7 @@ mxFree(group);
 mxFree(model);
 mxFree(prototype);
 check_status(status, &detail);
-mxArray *out = mxCreateNumericMatrix(1, 1,
+mxArray *out = mxCreateNumericMatrix((mwSize)(1), 1,
 mxSINGLE_CLASS, mxREAL);
 memcpy(mxGetData(out), &result, (1) * sizeof(float));
 return out; }
