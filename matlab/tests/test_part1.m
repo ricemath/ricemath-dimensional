@@ -55,3 +55,16 @@ end
 %! value = ricemath.dimensional.rational_new(int64(6), int64(4));
 %! assert(value.num, int64(3));
 %! assert(value.den, int64(2));
+
+%!test
+%! value = ricemath.dimensional.mach(single([2; 4]), [2, 4]);
+%! assert(isa(value, 'single'));
+%! assert(value, single([1, .5; 2, 1]));
+%! for args = {{ones(2), ones(3)}, {1i, 2}, {sparse(1), 2}, {'x', 2}}
+%!     try
+%!         ricemath.dimensional.mach(args{1}{:});
+%!         error('test:missing', 'Expected an input error');
+%!     catch fault
+%!         assert(fault.identifier, 'ricemath:dimensional:invalid_input');
+%!     end
+%! end
