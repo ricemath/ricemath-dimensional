@@ -9,3 +9,4 @@ Full gate has passed fixture integrity, spec checks, rustdoc sections, formattin
 Workspace tests, no_std tests, validation report comparison, documentation, embedded builds, generated C header, symbol checks, and 312 C smoke checks passed. Gate continues through binding checks.
 Gate stopped at Go staticcheck because its default cache path is read-only in this sandbox. I will rerun with XDG_CACHE_HOME under /tmp; no repository configuration change is needed.
 With the temporary cache, Go build, vet, formatting, staticcheck, and golangci-lint pass; golangci-lint reports 0 issues. The requested sites are already clear.
+Go race tests and one-shot benchmarks passed. Gate is now running cross builds and remaining language bindings; only this worker note has changed.
