@@ -12,3 +12,4 @@ The rerun has reached Go static analysis using writable isolated caches. XLL cla
 Go static analysis now passes with 0 issues, resolving the retained lock finding through task-local runtime directories. Final XLL clang-tidy, MinGW -Werror and cppcheck all exit 0; waiting for the remaining gate stages.
 Go race tests pass (Go 2.437s, cgo 1.117s), benchmarks pass, and cross builds are running. No production gate step was modified; only XLL printf compatibility and unused includes changed.
 The remaining gate is doing Go cross builds; all available XLL static checks passed. Windows runtime timings remain unavailable because the required Rust target is not installed.
+Go cross builds passed; gate advanced to Perl checks. Final source checks remain clean, with no unrelated gate changes.
