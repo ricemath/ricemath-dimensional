@@ -10,3 +10,4 @@ Focused Octave shape tests pass 5/5. Refactored generator and MATLAB dispatcher 
 All five new Octave blocks pass; MATLAB style and complexity checks pass. Started the full gate and strict C analysis.
 Strict gcc analysis passes after explicit Octave index casts. A direct Rust rlib probe could not link; checking recorded result bits through the Rust C exports instead.
 Recorded f64/f32 pi and prototype bits through typed Rust C calls; they match the tests. Expanded buffer and malformed-input coverage; rerunning lint and shape tests before the gate.
+MATLAB and Python lint checks pass without exceptions. Expanded shape tests now cover full-capacity buffers, missing struct fields and embedded-null text.

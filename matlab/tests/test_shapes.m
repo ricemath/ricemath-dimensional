@@ -66,7 +66,8 @@
 %! assert(rows(1).num, int64(-1));
 %! assert(rows(end).num, int64(1));
 %! d = ricemath.dimensional.parse_dimension('M L^-1 T^-2');
-%! assert(ricemath.dimensional.format_dimension(d), 'M L^-1 T^-2');
+%! expected = 'M L^-1 T^-2';
+%! assert(ricemath.dimensional.format_dimension(d), expected');
 %! assert(size(ricemath.dimensional.format_dimension(d)), [11 1]);
 
 %!test
