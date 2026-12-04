@@ -2,7 +2,6 @@ function test_part1()
     % TEST_PART1 Check scalar bindings, broadcasting, errors, and wrapper coverage.
     % Copyright (c) 2026 Kevin J. Rice
 end
-
 %!test
 %! % Expected bits come from one Rust fixture_results run, never handwritten values.
 %! fid = fopen(getenv('RICEMATH_DIMENSIONAL_RESULTS'), 'r');
@@ -34,7 +33,6 @@ end
 %!     if numel(seen) == 6, break; end
 %! end
 %! assert(numel(seen), 6);
-
 %!test
 %! assert(ricemath.dimensional.mach([2; 4], [2, 4, 8]), [1, .5, .25; 2, 1, .5]);
 %! assert(size(ricemath.dimensional.mach(zeros(0, 3), 2)), [0, 3]);

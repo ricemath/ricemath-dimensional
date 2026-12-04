@@ -3,7 +3,6 @@
 #include <string.h>
 #include <stdio.h>
 #include "ricemath_dimensional.h"
-
 static void require_count(int actual, int expected) {
     if (actual != expected) {
         mexErrMsgIdAndTxt("ricemath:dimensional:invalid_input", "Wrong argument count");
@@ -49,7 +48,6 @@ static void check_status(int32_t status, const rm_dimensional_error_detail *deta
     }
 }
 #include "ricemath_dimensional_mex_table.h"
-
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
     char name[96];
     if (nrhs < 1 || nlhs > 1 || !mxIsChar(prhs[0]) ||

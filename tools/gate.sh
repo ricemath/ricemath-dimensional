@@ -254,7 +254,6 @@ fi
 
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check
-
 step "MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)"
 python3 -I - <<'PY_CHECK'
 from pathlib import Path
@@ -271,7 +270,6 @@ for tool in mh_style mh_lint mh_metric; do
     if [ "$tool" = mh_metric ]; then "$tool" --ci matlab/; else "$tool" matlab/; fi
   fi
 done
-
 step "MATLAB: MEX gateway C lint"
 if have mkoctfile; then
   MATLAB_INC="$(mkoctfile -p OCTINCLUDEDIR)"
@@ -280,7 +278,6 @@ if have mkoctfile; then
   if have clang-tidy; then clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- "${MATLAB_FLAGS[@]}"; fi
   if have cppcheck; then cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet -Icapi/include -Imatlab/src -Imatlab/generated -i"$MATLAB_INC" matlab/src/mex_core.c; fi
 fi
-
 step "MATLAB: mkoctfile --mex build and Octave tests"
 if have octave && have mkoctfile; then
   cargo build --offline --locked $J --release -p ricemath-dimensional-capi
@@ -289,5 +286,4 @@ if have octave && have mkoctfile; then
   cargo run --offline --locked $J --quiet -p ricemath-dimensional-wasm --example fixture_results > target/matlab/fixture_results.tsv
   RICEMATH_DIMENSIONAL_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
 fi
-
 printf '\nGATE GREEN\n'
