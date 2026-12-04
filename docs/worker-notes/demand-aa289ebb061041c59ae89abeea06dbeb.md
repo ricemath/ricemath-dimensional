@@ -22,3 +22,4 @@ Go cross-builds, Perl lint/tests and Python binding checks passed. Full gate has
 Gate exposed relative search paths during Octave untar, unlike the focused absolute-path run. Normalized test-session paths before archive operations and retained restoration of the original path.
 Exact gate MATLAB invocation now exits 0: 2240 replay rows across 65 fixture-covered functions, zero differences, plus all documentation/package tests. Final complete gate rerun uses the already-warmed writable cache.
 Final rerun again passed Rust/C/Go checks, including all cross-builds; Perl and subsequent MATLAB checks remain in progress with source unchanged.
+Final gate MATLAB generation and all miss_hit checks passed; rebuilt MEX tests are running without the earlier relative-path failures.
