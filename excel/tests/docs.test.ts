@@ -15,8 +15,8 @@ function block(document: string, language: string, after = ""): string {
 }
 
 function equalLines(actual: string, expected: string): void {
-  const lines = actual.trimEnd().split("\n");
-  const expectedLines = expected.trimEnd().split("\n");
+  const lines = actual.replace(/\n$/, "").split("\n");
+  const expectedLines = expected.replace(/\n$/, "").split("\n");
   for (let index = 0; index < Math.max(lines.length, expectedLines.length); index++) {
     assert.equal(lines[index], expectedLines[index], `Example output line ${String(index + 1)}`);
   }
@@ -50,9 +50,9 @@ await test("Given functions.json, when reading the document, then every Excel id
 });
 
 await test("Given the example source, when reading the ts block, then they are equal", (): void => {
-  equalLines(
+  assert.equal(
     readFileSync(new URL("../examples/example.ts", import.meta.url), "utf8"),
-    block(readFileSync(documentUrl, "utf8"), "ts", marker),
+    block(readFileSync(documentUrl, "utf8"), "ts", marker) + "\n",
   );
 });
 
@@ -73,9 +73,13 @@ await test("Given wasm, when running the example, then output equals the documen
 });
 
 await test("Given a changed output line, when compared, then failure names that line", (): void => {
-  const expected = block(readFileSync(documentUrl, "utf8"), "text", marker);
+  const document = readFileSync(documentUrl, "utf8");
+  const expected = block(document, "text", marker);
   const changed = expected.split("\n");
   assert.ok(changed.length > 1);
   changed[1] = "changed output";
-  assert.throws((): void => equalLines(expected, changed.join("\n")), /Example output line 2/);
+  const edited = document.replace(expected, changed.join("\n"));
+  assert.throws((): void => {
+    equalLines(expected, block(edited, "text", marker));
+  }, /Example output line 2/);
 });
