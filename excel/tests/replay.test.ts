@@ -42,7 +42,11 @@ await test("Given native results, when Excel functions replay fixtures, then bit
       unbound.set(name, (unbound.get(name) ?? 0) + 1);
       continue;
     }
-    const invoke = (): number => (name === "find" ? find(fixture[1] ?? "") : fn!(...numbers(args)));
+    const invoke = (): number => {
+      if (name === "find") return find(fixture[1] ?? "");
+      assert.ok(fn);
+      return fn(...numbers(args));
+    };
     if (status === "0") assert.equal(bits(invoke()), expected, id);
     else {
       const kind = Number(status) & 255;
