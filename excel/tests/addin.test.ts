@@ -9,8 +9,9 @@ import * as functions from "../src/functions.ts";
 const root = new URL("../", import.meta.url);
 function sandbox(): string {
   const dir = mkdtempSync(join(tmpdir(), "dimensional-addin-"));
-  cpSync(root, dir, { recursive: true });
-  return dir;
+  const excel = join(dir, "excel");
+  cpSync(root, excel, { recursive: true });
+  return excel;
 }
 function run(dir: string, ...args: string[]): ReturnType<typeof spawnSync> {
   return spawnSync(process.execPath, [join(dir, "tools/addin.mjs"), ...args], { encoding: "utf8" });
@@ -50,7 +51,7 @@ await test("Given a manifest, when checked, then invalid namespace, resource, XM
   const dir = sandbox();
   assert.equal(run(dir, "check-manifest").status, 0);
   for (const [from, to] of [
-    [">DIMENSIONAL<", ">WRONG<"],
+    ['"DIMENSIONAL"', '"WRONG"'],
     ["excel/generated/functions.json", "missing.json"],
     ["</OfficeApp>", "</Broken>"],
     ["0.1.0.0", "0.2.0.0"],
