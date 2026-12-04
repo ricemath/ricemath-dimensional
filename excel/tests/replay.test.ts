@@ -18,7 +18,10 @@ await test("Given native results, when Excel functions replay fixtures, then bit
   assert.ok(rows.length > 0);
   const { find, ...numeric } = functions;
   const bound: Partial<Record<string, (...args: number[]) => number>> = numeric;
-  const required = "richardson eckert reynolds reynolds_kinematic mach froude euler strouhal knudsen weber capillary bond archimedes galilei morton ohnesorge dean rossby ekman cauchy stokes_number hartmann prandtl nusselt biot peclet".split(" ");
+  const required =
+    "richardson eckert reynolds reynolds_kinematic mach froude euler strouhal knudsen weber capillary bond archimedes galilei morton ohnesorge dean rossby ekman cauchy stokes_number hartmann prandtl nusselt biot peclet".split(
+      " ",
+    );
   for (const name of required) assert.equal(typeof bound[name], "function", name);
   const path = process.env.RICEMATH_DIMENSIONAL_WASM;
   assert.ok(path, "RICEMATH_DIMENSIONAL_WASM must name the wasm module");
@@ -39,18 +42,26 @@ await test("Given native results, when Excel functions replay fixtures, then bit
       unbound.set(name, (unbound.get(name) ?? 0) + 1);
       continue;
     }
-    const invoke = (): number => name === "find" ? find(fixture[1] ?? "") : fn!(...numbers(args));
+    const invoke = (): number => (name === "find" ? find(fixture[1] ?? "") : fn!(...numbers(args)));
     if (status === "0") assert.equal(bits(invoke()), expected, id);
     else {
       const kind = Number(status) & 255;
       const code = kind === 1 || kind === 2 ? "#NUM!" : "#VALUE!";
-      assert.throws(invoke, (error: unknown): boolean => error instanceof Error &&
-        error.message.startsWith(`${code}:`) && (field === "-" || error.message.includes(`(${field})`)), id);
+      assert.throws(
+        invoke,
+        (error: unknown): boolean =>
+          error instanceof Error &&
+          error.message.startsWith(`${code}:`) &&
+          (field === "-" || error.message.includes(`(${field})`)),
+        id,
+      );
     }
     seen.add(name);
     replayed += 1;
   }
   for (const name of Object.keys(functions)) assert.ok(seen.has(name), `replayed ${name}`);
   assert.equal(replayed + [...unbound.values()].reduce((a, b): number => a + b, 0), rows.length);
-  context.diagnostic(`Replayed ${String(replayed)} f64 R lines; unbound: ${JSON.stringify(Object.fromEntries(unbound))}`);
+  context.diagnostic(
+    `Replayed ${String(replayed)} f64 R lines; unbound: ${JSON.stringify(Object.fromEntries(unbound))}`,
+  );
 });
