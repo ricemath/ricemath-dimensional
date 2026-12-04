@@ -5,3 +5,4 @@ Run the focused MATLAB tests and the declared project gate; leave git writes to 
 Added documentation and isolated-package tests first; running them before implementation to confirm missing deliverables fail.
 Both initial tests failed as expected on missing document/builder. Added staging builder, metadata and example; installed Octave manual confirms COPYING and INDEX requirements.
 Builder and example are written; checking their lint and obtaining the example output directly from the built MEX.
+- 2026-12-04T12:22:42Z launcher: no commit for 60 s; 181 s elapsed. Files changed so far: docs/worker-notes/demand-aa289ebb061041c59ae89abeea06dbeb.md, matlab/examples/example.m, matlab/pkg/DESCRIPTION, matlab/pkg/build_pkg.m, matlab/tests/test_docs.m, matlab/tests/test_pkg.m.
