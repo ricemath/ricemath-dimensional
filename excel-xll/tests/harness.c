@@ -72,6 +72,7 @@ static void numeric(const XLOPER12 *v, double expected) {
     check(actual_bits == expected_bits);
 }
 static void error(const XLOPER12 *v) { check(v != NULL && v->xltype == xltypeErr && v->val.err == xlerrNum); }
+#include "replay.c"
 int main(int argc, char **argv) {
     if (argc < 2) { return 1; }
     wchar_t path[MAX_PATH];
@@ -83,6 +84,7 @@ int main(int argc, char **argv) {
     LOAD(Five, grashof, "xll_grashof"); LOAD(Six, rayleigh, "xll_rayleigh");
     check(open_xll() == 1);
     for (size_t i = 0; i < sizeof(rows) / sizeof(rows[0]); ++i) { check(rows[i].seen == 1); }
+    failures += replay(dll, argc > 2 ? argv[2] : "");
     check(frees == 1); numeric(catalog(), (double)rm_dimensional_catalog_len());
     XCHAR re[] = {2, 'R', 'e'};
     XCHAR bad[] = {1, '?'};
