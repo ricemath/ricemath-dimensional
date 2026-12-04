@@ -28,7 +28,7 @@ static size_t vector_length(const mxArray *value) {
 }
 static size_t read_size(const mxArray *value, mwIndex index) {
     uint64_t number;
-    memcpy(&number, (const char *)mxGetData(value) + index * sizeof(number), sizeof(number));
+    memcpy(&number, (const char *)mxGetData(value) + (size_t)index * sizeof(number), sizeof(number));
     if (number > SIZE_MAX) {
         mexErrMsgIdAndTxt("ricemath:dimensional:invalid_input", "Index exceeds size_t");
     }

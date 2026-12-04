@@ -104,7 +104,7 @@ def slice_input(kind: str, field: str, index: int) -> list[str]:
     elif kind == "size_t":
         code += [f"{field}[i] = read_size(args[{index}], i);"]
     else:
-        code += [f"read_element(&{field}[i], args[{index}], i, sizeof({kind}));"]
+        code += [f"read_element(&{field}[i], args[{index}], (size_t)i, sizeof({kind}));"]
     return [*code, "}"]
 
 
@@ -168,12 +168,12 @@ def slice_result(kind: str, *, rows: bool, buffered: bool) -> list[str]:
         return [f"mxArray *out = pack_{kind}(&result);"]
     count = "written * RM_DIMENSIONAL_MAX_VARIABLES" if rows else (
         "written" if buffered else "1")
-    code = [f"mxArray *out = mxCreateNumericMatrix({count}, 1,",
+    code = [f"mxArray *out = mxCreateNumericMatrix((mwSize)({count}), 1,",
             f"mx{CLASSES[kind]}_CLASS, mxREAL);"]
     if kind == "size_t":
         code += [f"for (mwIndex i = 0; i < (mwIndex)({count}); ++i) {{",
                  "uint64_t value = " + ("result[i];" if buffered else "result;"),
-                 "memcpy((char *)mxGetData(out) + i * sizeof(value), &value, sizeof(value)); }"]
+                 "memcpy((char *)mxGetData(out) + (size_t)i * sizeof(value), &value, sizeof(value)); }"]
     else:
         code += [f"memcpy(mxGetData(out), &result, ({count}) * sizeof({kind}));"]
     return code
