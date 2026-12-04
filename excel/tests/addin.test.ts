@@ -28,7 +28,10 @@ await test("Given JSDoc, when generated and checked, then 55 typed functions mat
     functions: { id: string; parameters: { type: string; dimensionality: string }[] }[];
   };
   assert.equal(metadata.functions.length, 55);
-  assert.equal(metadata.functions.find((f) => f.id === "RANK")?.parameters[0]?.dimensionality, "matrix");
+  assert.equal(
+    metadata.functions.find((f) => f.id === "RANK")?.parameters[0]?.dimensionality,
+    "matrix",
+  );
   assert.equal(metadata.functions.find((f) => f.id === "FIND")?.parameters[0]?.type, "string");
   edit(dir, "src/functions.ts", "@param symbol Case-sensitive", "@param symbol Changed");
   const changed = run(dir, "functions-json", "--check");
@@ -38,7 +41,10 @@ await test("Given JSDoc, when generated and checked, then 55 typed functions mat
 await test("Given missing documentation, when generated, then the function is named", (): void => {
   for (const [from, to] of [
     ["Find the zero-based index of a named dimensionless number.", ""],
-    ["@param symbol Case-sensitive catalog symbol (unitless; exact match, including spaces).", "@param symbol"],
+    [
+      "@param symbol Case-sensitive catalog symbol (unitless; exact match, including spaces).",
+      "@param symbol",
+    ],
   ]) {
     const dir = sandbox();
     edit(dir, "src/functions.ts", from ?? "", to ?? "");
@@ -67,10 +73,16 @@ await test("Given metadata, when registering, then the map contains every id exa
   const ids: string[] = [];
   Object.assign(globalThis, {
     Office: { onReady: (): void => {} },
-    CustomFunctions: { associate: (id: string): void => { ids.push(id); } },
+    CustomFunctions: {
+      associate: (id: string): void => {
+        ids.push(id);
+      },
+    },
   });
   const { registrations } = await import("../src/register.ts");
-  const metadata = JSON.parse(readFileSync(new URL("../generated/functions.json", import.meta.url), "utf8")) as {
+  const metadata = JSON.parse(
+    readFileSync(new URL("../generated/functions.json", import.meta.url), "utf8"),
+  ) as {
     functions: { id: string }[];
   };
   assert.deepEqual(Object.keys(registrations).sort(), metadata.functions.map((f) => f.id).sort());

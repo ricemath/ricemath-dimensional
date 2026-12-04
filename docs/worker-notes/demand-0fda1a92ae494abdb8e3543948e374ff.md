@@ -4,3 +4,4 @@ Validate generated metadata and manifest, then run the full project gate without
 Keep generated fixtures and unrelated project files untouched; record verification and any constraints here.
 The gate already invokes the requested commands; regression tests now fail because the generator, manifest and registration are absent. Network restrictions prevent consulting external Microsoft documentation; preserve provenance and use local interfaces.
 - 2026-12-04T12:44:02Z launcher: no commit for 60 s; 121 s elapsed. Files changed so far: docs/worker-notes/demand-0fda1a92ae494abdb8e3543948e374ff.md, excel/tests/addin.test.ts.
+Implemented all three commands and generated 55 metadata entries. Initial focused checks found the temporary test checkout needed the real excel/ parent layout; corrected it and added rejection checks for malformed XML and version mismatches.

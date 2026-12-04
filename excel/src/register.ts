@@ -4,7 +4,7 @@ import * as functions from "./functions.ts";
 
 declare const Office: { onReady(callback: () => Promise<void>): void };
 declare const CustomFunctions: {
-  associate(id: string, member: typeof functions[keyof typeof functions]): void;
+  associate(id: string, member: (typeof functions)[keyof typeof functions]): void;
   Error: new (code: string, message: string) => Error;
   ErrorCode: { invalidNumber: string; notAvailable: string; invalidValue: string };
 };
