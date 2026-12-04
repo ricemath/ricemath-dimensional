@@ -110,6 +110,6 @@ int main(int argc, char **argv) {
     check(strcmp(TYPE_FIVE, "QBBBBB$") == 0 && strcmp(TYPE_SIX, "QBBBBBB$") == 0);
     reject_registration = 1; check(open_xll() == 0); check(frees == 3);
     check(close_xll() == 1); check(FreeLibrary(dll) != 0);
-    (void)printf("XLL: %zu registrations, four UDFs, %d failures\n", sizeof(rows) / sizeof(rows[0]), failures);
+    (void)printf("XLL: %u registrations, four UDFs, %d failures\n", (unsigned int)(sizeof(rows) / sizeof(rows[0])), failures);
     return failures == 0 ? 0 : 1;
 }
