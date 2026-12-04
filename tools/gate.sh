@@ -185,7 +185,6 @@ for pair in linux/arm64 darwin/arm64 windows/amd64 js/wasm linux/s390x; do
 done
 (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
 
-
 step "Perl: perl -c and podchecker (perl/)"
 mapfile -t PERL_FILES < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)
 for f in "${PERL_FILES[@]}"; do

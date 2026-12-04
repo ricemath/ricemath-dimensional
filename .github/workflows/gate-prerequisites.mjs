@@ -26,38 +26,10 @@ after(() => {
 
 const gate = resolve("tools/gate.sh");
 const source = readFileSync(gate, "utf8");
-const tools = [
-  "c++",
-  "cargo",
-  "cc",
-  "clang-tidy",
-  "cppcheck",
-  "g++",
-  "gcc",
-  "go",
-  "gofumpt",
-  "goimports",
-  "golangci-lint",
-  "mh_lint",
-  "mh_metric",
-  "mh_style",
-  "mkoctfile",
-  "nm",
-  "node",
-  "octave",
-  "perl",
-  "perlcritic",
-  "perltidy",
-  "podchecker",
-  "prove",
-  "python3",
-  "ruff",
-  "rustup",
-  "staticcheck",
-  "tsc",
-  "wine",
-  "x86_64-w64-mingw32-gcc",
-];
+const tools = `c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports
+  golangci-lint mh_lint mh_metric mh_style mkoctfile nm node octave perl
+  perlcritic perltidy podchecker prove python3 ruff rustup staticcheck tsc
+  wine x86_64-w64-mingw32-gcc`.split(/\s+/);
 const targets = [
   "thumbv7em-none-eabihf",
   "wasm32-unknown-unknown",
