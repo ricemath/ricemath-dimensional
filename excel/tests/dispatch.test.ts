@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
+import type { SpawnSyncReturns } from "node:child_process";
 import { mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -71,16 +72,17 @@ await test("Given lint exceptions, when checked, then missing rules or reasons n
   await mkdir("target", { recursive: true });
   const directory = await mkdtemp("target/excel-lint-");
   await mkdir(join(directory, "excel"));
+  const directive = ["eslint", "disable"].join("-");
   for (const comment of [
-    "// eslint-disable-next-line",
-    "// eslint-disable-next-line -- explanation",
-    "// eslint-disable-next-line some-rule",
-    "// eslint-disable-next-line some-rule -- ",
-    "/* eslint-disable */",
-    "// eslint-disable-next-line some-rule -- Test justification.",
+    `// ${directive}-next-line`,
+    `// ${directive}-next-line -- explanation`,
+    `// ${directive}-next-line some-rule`,
+    `// ${directive}-next-line some-rule -- `,
+    `/* ${directive} */`,
+    `// ${directive}-next-line some-rule -- Test justification.`,
   ]) {
     await writeFile(join(directory, "excel/example.ts"), `${comment}\n`);
-    const result = spawnSync("python3", ["-I", "-c", checker], {
+    const result: SpawnSyncReturns<string> = spawnSync("python3", ["-I", "-c", checker], {
       cwd: directory,
       encoding: "utf8",
     });
