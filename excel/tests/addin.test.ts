@@ -123,8 +123,14 @@ await test("Given a build, when emitted, then manifest URLs and wrapper imports 
   const out = join(dir, "../dist");
   const result = run(dir, "build", out);
   assert.equal(result.status, 0, String(result.stdout) + String(result.stderr));
-  for (const path of ["manifest.xml", "excel/src/register.js", "excel/src/functions.js",
-    "wasm/js/dimensional.js", "excel/src/functions.html", "excel/generated/functions.json"]) {
+  for (const path of [
+    "manifest.xml",
+    "excel/src/register.js",
+    "excel/src/functions.js",
+    "wasm/js/dimensional.js",
+    "excel/src/functions.html",
+    "excel/generated/functions.json",
+  ]) {
     assert.ok(existsSync(join(out, path)), path);
   }
   assert.match(String(result.stdout), /SKIPPED: wasm module is not built/);
