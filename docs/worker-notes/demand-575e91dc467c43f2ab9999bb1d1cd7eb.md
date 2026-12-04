@@ -8,3 +8,4 @@ Focused MinGW compilation exposed a real harness failure: msvcrt printf rejects 
 MinGW compilation now exits 0 with all XLL -Werror flags and ABI static assertions. The full gate has passed the Rust workspace tests; XLL clang-tidy and cppcheck checks are running separately.
 The gate stopped at Go staticcheck because its shared default cache is read-only in this sandbox. Rerunning unchanged gate with writable task-local cache and temporary directories also isolates the previously reported golangci lock.
 XLL clang-tidy identified unused corecrt.h includes in both C files; removed them without lint exceptions. MinGW and cppcheck passed before this include cleanup; rerunning validation.
+The rerun has reached Go static analysis using writable isolated caches. XLL clang-tidy required removing two unused includes; final focused compiler and cppcheck checks are running on that cleanup.
