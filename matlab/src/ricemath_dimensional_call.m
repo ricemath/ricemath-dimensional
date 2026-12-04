@@ -12,7 +12,11 @@ function out = ricemath_dimensional_call(name, varargin)
         if ~isnumeric(value) || ~isreal(value) || issparse(value)
             error('ricemath:dimensional:invalid_input', 'Expected full real numeric inputs');
         end
-        shape = bsxfun(@plus, shape, zeros(size(value)));
+        try
+            shape = bsxfun(@plus, shape, zeros(size(value)));
+        catch fault
+            error('ricemath:dimensional:invalid_input', '%s', fault.message);
+        end
     end
     for index = 1:numel(varargin)
         value = bsxfun(@plus, varargin{index}, zeros(size(shape)));
