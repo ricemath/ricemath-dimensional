@@ -24,7 +24,15 @@ function equalLines(actual: string, expected: string): void {
 
 await test("Given the Excel document, when read, then owner steps and all required sections exist", (): void => {
   const document = readFileSync(documentUrl, "utf8");
-  for (const section of ["Status", "Functions", "Errors", "How it works", "Build and sideload", "Lint and tests", "Example"]) {
+  for (const section of [
+    "Status",
+    "Functions",
+    "Errors",
+    "How it works",
+    "Build and sideload",
+    "Lint and tests",
+    "Example",
+  ]) {
     assert.ok(document.includes(`## ${section}\n`), section);
   }
   assert.match(document, /owner steps/i);
@@ -34,18 +42,32 @@ await test("Given the Excel document, when read, then owner steps and all requir
 
 await test("Given functions.json, when reading the document, then every Excel id is listed", (): void => {
   const document = readFileSync(documentUrl, "utf8");
-  const metadata = JSON.parse(readFileSync(new URL("../generated/functions.json", import.meta.url), "utf8")) as { functions: { id: string }[] };
-  for (const { id } of metadata.functions) assert.ok(document.includes(`\`DIMENSIONAL.${id}\``), id);
+  const metadata = JSON.parse(
+    readFileSync(new URL("../generated/functions.json", import.meta.url), "utf8"),
+  ) as { functions: { id: string }[] };
+  for (const { id } of metadata.functions)
+    assert.ok(document.includes(`\`DIMENSIONAL.${id}\``), id);
 });
 
 await test("Given the example source, when reading the ts block, then they are equal", (): void => {
-  equalLines(readFileSync(new URL("../examples/example.ts", import.meta.url), "utf8"), block(readFileSync(documentUrl, "utf8"), "ts", marker));
+  equalLines(
+    readFileSync(new URL("../examples/example.ts", import.meta.url), "utf8"),
+    block(readFileSync(documentUrl, "utf8"), "ts", marker),
+  );
 });
 
 await test("Given wasm, when running the example, then output equals the documented table", (): void => {
   const wasm = process.env.RICEMATH_DIMENSIONAL_WASM;
   assert.ok(wasm, "RICEMATH_DIMENSIONAL_WASM must name the wasm module");
-  const result = spawnSync(process.execPath, ["--experimental-strip-types", new URL("../examples/example.ts", import.meta.url).pathname, wasm], { encoding: "utf8", timeout: 10000 });
+  const result = spawnSync(
+    process.execPath,
+    [
+      "--experimental-strip-types",
+      new URL("../examples/example.ts", import.meta.url).pathname,
+      wasm,
+    ],
+    { encoding: "utf8", timeout: 10000 },
+  );
   assert.equal(result.status, 0, result.stderr);
   equalLines(result.stdout, block(readFileSync(documentUrl, "utf8"), "text", marker));
 });
