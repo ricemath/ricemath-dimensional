@@ -102,3 +102,41 @@ func TestReplayRejectsWrongValues(t *testing.T) {
 	replay(c, "absent", shape[float64](Eckert[float64]))
 	failIf(t, len(*c) != 1, *c)
 }
+
+func TestReplayDecodersRejectMalformedNumbers(t *testing.T) {
+	// Given malformed numeric fields, when decoded, then errors stop the replay.
+	for _, tc := range []struct {
+		name string
+		run  func()
+	}{
+		{"integer syntax", func() { ints("1,not-an-integer") }},
+		{"integer overflow", func() { ints("9223372036854775808") }},
+		{"float syntax", func() { number("not-a-float") }},
+		{"float overflow", func() { number("1e9999") }},
+		{"dimension overflow", func() { variables("1,2147483648,0,0,0,0,0,0") }},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			defer func() {
+				if recover() == nil {
+					t.Fatal("malformed fixture number was accepted")
+				}
+			}()
+			tc.run()
+		})
+	}
+}
+
+func TestReplayRejectsWrongResultKinds(t *testing.T) {
+	// Given fixture rows, when a callback returns the wrong type, then replay reports failure.
+	for _, name := range []string{"grashof", "catalog"} {
+		t.Run(name, func(t *testing.T) {
+			c := &replayCapture{}
+			replay[float64](c, name, func(_ []float64, _ string) (any, error) {
+				return nil, nil
+			})
+			if len(*c) != 1 || !strings.Contains((*c)[0], "wrong kind of result") {
+				t.Fatalf("wrong result kind was not rejected: %v", *c)
+			}
+		})
+	}
+}
