@@ -5,13 +5,15 @@ mxArray *exponents = mxCreateNumericMatrix(1, RM_DIMENSIONAL_BASE_COUNT, mxINT32
 memcpy(mxGetData(exponents), &value->exponents, sizeof(value->exponents));
 mxSetField(out, 0, "exponents", exponents);
 return out; }
-static rm_dimensional_dimension unpack_rm_dimensional_dimension(const mxArray *value) {
+static rm_dimensional_dimension unpack_at_rm_dimensional_dimension(const mxArray *value, mwIndex i) {
 rm_dimensional_dimension out;
-require_struct(value);
-const mxArray *exponents = mxGetField(value, 0, "exponents");
+const mxArray *exponents = mxGetField(value, i, "exponents");
 require_value(exponents, mxINT32_CLASS, RM_DIMENSIONAL_BASE_COUNT);
 memcpy(&out.exponents, mxGetData(exponents), sizeof(out.exponents));
 return out; }
+static rm_dimensional_dimension unpack_rm_dimensional_dimension(const mxArray *value) {
+require_struct(value);
+return unpack_at_rm_dimensional_dimension(value, 0); }
 static mxArray *pack_rm_dimensional_rational(const rm_dimensional_rational *value) {
 const char *names[] = {"num","den"};
 mxArray *out = mxCreateStructMatrix(1, 1, 2, names);
@@ -22,16 +24,18 @@ mxArray *den = mxCreateNumericMatrix(1, 1, mxINT64_CLASS, mxREAL);
 memcpy(mxGetData(den), &value->den, sizeof(value->den));
 mxSetField(out, 0, "den", den);
 return out; }
-static rm_dimensional_rational unpack_rm_dimensional_rational(const mxArray *value) {
+static rm_dimensional_rational unpack_at_rm_dimensional_rational(const mxArray *value, mwIndex i) {
 rm_dimensional_rational out;
-require_struct(value);
-const mxArray *num = mxGetField(value, 0, "num");
+const mxArray *num = mxGetField(value, i, "num");
 require_value(num, mxINT64_CLASS, 1);
 memcpy(&out.num, mxGetData(num), sizeof(out.num));
-const mxArray *den = mxGetField(value, 0, "den");
+const mxArray *den = mxGetField(value, i, "den");
 require_value(den, mxINT64_CLASS, 1);
 memcpy(&out.den, mxGetData(den), sizeof(out.den));
 return out; }
+static rm_dimensional_rational unpack_rm_dimensional_rational(const mxArray *value) {
+require_struct(value);
+return unpack_at_rm_dimensional_rational(value, 0); }
 static mxArray *pack_rm_dimensional_factor(const rm_dimensional_factor *value) {
 const char *names[] = {"dimension","exponent","name"};
 mxArray *out = mxCreateStructMatrix(1, 1, 3, names);
@@ -59,6 +63,30 @@ for (mwIndex i = 0; i < RM_DIMENSIONAL_MAX_FACTORS; ++i) {
 mxSetCell(factors, i, pack_rm_dimensional_factor(&value->factors[i])); }
 mxSetField(out, 0, "factors", factors);
 return out; }
+static mxArray *pack_rationals(const rm_dimensional_rational *rows, size_t n) {
+const char *fields[] = {"num", "den"};
+mxArray *out = mxCreateStructMatrix((mwSize)n, 1, 2, fields);
+for (mwIndex i = 0; i < (mwIndex)n; ++i) {
+mxArray *item = pack_rm_dimensional_rational(&rows[i]);
+for (int j = 0; j < 2; ++j) {
+mxSetField(out, i, fields[j], mxDuplicateArray(mxGetField(item, 0, fields[j]))); }
+mxDestroyArray(item); } return out; }
+static mxArray *pack_rm_dimensional_echelon(const rm_dimensional_echelon *e) {
+const char *fields[] = {"entries", "pivots", "rank", "variables"};
+mxArray *out = mxCreateStructMatrix(1, 1, 4, fields);
+mxArray *entries = mxCreateCellMatrix(RM_DIMENSIONAL_BASE_COUNT, 1);
+for (mwIndex i = 0; i < RM_DIMENSIONAL_BASE_COUNT; ++i) {
+mxSetCell(entries, i, pack_rationals(e->entries[i], RM_DIMENSIONAL_MAX_VARIABLES)); }
+mxSetField(out, 0, "entries", entries);
+mxArray *pivots = mxCreateNumericMatrix(RM_DIMENSIONAL_BASE_COUNT, 1,
+mxINT32_CLASS, mxREAL);
+memcpy(mxGetData(pivots), e->pivots, sizeof(e->pivots));
+mxSetField(out, 0, "pivots", pivots);
+for (int i = 2; i < 4; ++i) {
+mxArray *value = mxCreateNumericMatrix(1, 1, mxINT32_CLASS, mxREAL);
+const int32_t number = i == 2 ? e->rank : e->variables;
+memcpy(mxGetData(value), &number, sizeof(number));
+mxSetField(out, 0, fields[i], value); } return out; }
 static mxArray *call_reynolds(int nrhs, const mxArray *args[]) {
 require_count(nrhs, 4);
 size_t count = 1;
@@ -1219,6 +1247,133 @@ check_status(rm_dimensional_eckert_f32(v, cp, dt, &result, &detail), &detail);
 memcpy((char *)mxGetData(out) + i * sizeof(result), &result, sizeof(result));
 }
 return out; }
+static mxArray *call_echelon_form(int nrhs, const mxArray *args[]) {
+require_count(nrhs, 1);
+size_t vars_len = vector_length(args[0]);
+require_value(args[0], mxSTRUCT_CLASS, 0);
+rm_dimensional_dimension *vars = mxCalloc(vars_len + 1, sizeof(rm_dimensional_dimension));
+for (mwIndex i = 0; i < (mwIndex)vars_len; ++i) {
+vars[i] = unpack_at_rm_dimensional_dimension(args[0], i);
+}
+rm_dimensional_echelon result;
+rm_dimensional_error_detail detail;
+int32_t status = rm_dimensional_echelon_form(vars, vars_len, &result, &detail);
+mxFree(vars);
+check_status(status, &detail);
+mxArray *out = pack_rm_dimensional_echelon(&result);
+return out; }
+static mxArray *call_rank(int nrhs, const mxArray *args[]) {
+require_count(nrhs, 1);
+size_t vars_len = vector_length(args[0]);
+require_value(args[0], mxSTRUCT_CLASS, 0);
+rm_dimensional_dimension *vars = mxCalloc(vars_len + 1, sizeof(rm_dimensional_dimension));
+for (mwIndex i = 0; i < (mwIndex)vars_len; ++i) {
+vars[i] = unpack_at_rm_dimensional_dimension(args[0], i);
+}
+size_t result;
+rm_dimensional_error_detail detail;
+int32_t status = rm_dimensional_rank(vars, vars_len, &result, &detail);
+mxFree(vars);
+check_status(status, &detail);
+mxArray *out = mxCreateNumericMatrix((mwSize)(1), 1,
+mxUINT64_CLASS, mxREAL);
+for (mwIndex i = 0; i < (mwIndex)(1); ++i) {
+uint64_t value = result;
+memcpy((char *)mxGetData(out) + (size_t)i * sizeof(value),
+&value, sizeof(value)); }
+return out; }
+static mxArray *call_product_dimension(int nrhs, const mxArray *args[]) {
+require_count(nrhs, 2);
+size_t vars_len = vector_length(args[0]);
+require_value(args[0], mxSTRUCT_CLASS, 0);
+rm_dimensional_dimension *vars = mxCalloc(vars_len + 1, sizeof(rm_dimensional_dimension));
+for (mwIndex i = 0; i < (mwIndex)vars_len; ++i) {
+vars[i] = unpack_at_rm_dimensional_dimension(args[0], i);
+}
+size_t exponents_len = vector_length(args[1]);
+require_value(args[1], mxINT64_CLASS, 0);
+int64_t *exponents = mxCalloc(exponents_len + 1, sizeof(int64_t));
+for (mwIndex i = 0; i < (mwIndex)exponents_len; ++i) {
+read_element(&exponents[i], args[1], (size_t)i, sizeof(int64_t));
+}
+rm_dimensional_dimension result;
+rm_dimensional_error_detail detail;
+int32_t status = rm_dimensional_product_dimension(vars, vars_len, exponents, exponents_len, &result, &detail);
+mxFree(vars);
+mxFree(exponents);
+check_status(status, &detail);
+mxArray *out = pack_rm_dimensional_dimension(&result);
+return out; }
+static mxArray *call_nullspace_basis(int nrhs, const mxArray *args[]) {
+require_count(nrhs, 1);
+size_t vars_len = vector_length(args[0]);
+require_value(args[0], mxSTRUCT_CLASS, 0);
+rm_dimensional_dimension *vars = mxCalloc(vars_len + 1, sizeof(rm_dimensional_dimension));
+for (mwIndex i = 0; i < (mwIndex)vars_len; ++i) {
+vars[i] = unpack_at_rm_dimensional_dimension(args[0], i);
+}
+int64_t result[RM_DIMENSIONAL_MAX_VARIABLES][RM_DIMENSIONAL_MAX_VARIABLES];
+size_t written;
+rm_dimensional_error_detail detail;
+int32_t status = rm_dimensional_nullspace_basis(vars, vars_len, result, RM_DIMENSIONAL_MAX_VARIABLES, &written, &detail);
+mxFree(vars);
+check_status(status, &detail);
+mxArray *out = mxCreateNumericMatrix((mwSize)(written * RM_DIMENSIONAL_MAX_VARIABLES), 1,
+mxINT64_CLASS, mxREAL);
+memcpy(mxGetData(out), &result, (written * RM_DIMENSIONAL_MAX_VARIABLES) * sizeof(int64_t));
+return out; }
+static mxArray *call_default_repeating(int nrhs, const mxArray *args[]) {
+require_count(nrhs, 1);
+size_t vars_len = vector_length(args[0]);
+require_value(args[0], mxSTRUCT_CLASS, 0);
+rm_dimensional_dimension *vars = mxCalloc(vars_len + 1, sizeof(rm_dimensional_dimension));
+for (mwIndex i = 0; i < (mwIndex)vars_len; ++i) {
+vars[i] = unpack_at_rm_dimensional_dimension(args[0], i);
+}
+size_t result[RM_DIMENSIONAL_MAX_VARIABLES];
+size_t written;
+rm_dimensional_error_detail detail;
+int32_t status = rm_dimensional_default_repeating(vars, vars_len, result, RM_DIMENSIONAL_MAX_VARIABLES, &written, &detail);
+mxFree(vars);
+check_status(status, &detail);
+mxArray *out = mxCreateNumericMatrix((mwSize)(written), 1,
+mxUINT64_CLASS, mxREAL);
+for (mwIndex i = 0; i < (mwIndex)(written); ++i) {
+uint64_t value = result[i];
+memcpy((char *)mxGetData(out) + (size_t)i * sizeof(value),
+&value, sizeof(value)); }
+return out; }
+static mxArray *call_pi_groups(int nrhs, const mxArray *args[]) {
+require_count(nrhs, 2);
+size_t vars_len = vector_length(args[0]);
+require_value(args[0], mxSTRUCT_CLASS, 0);
+rm_dimensional_dimension *vars = mxCalloc(vars_len + 1, sizeof(rm_dimensional_dimension));
+for (mwIndex i = 0; i < (mwIndex)vars_len; ++i) {
+vars[i] = unpack_at_rm_dimensional_dimension(args[0], i);
+}
+size_t repeating_len = vector_length(args[1]);
+require_value(args[1], mxUINT64_CLASS, 0);
+size_t *repeating = mxCalloc(repeating_len + 1, sizeof(size_t));
+for (mwIndex i = 0; i < (mwIndex)repeating_len; ++i) {
+repeating[i] = read_size(args[1], i);
+}
+rm_dimensional_rational result[RM_DIMENSIONAL_MAX_VARIABLES][RM_DIMENSIONAL_MAX_VARIABLES];
+size_t written;
+rm_dimensional_error_detail detail;
+int32_t status = rm_dimensional_pi_groups(vars, vars_len, repeating, repeating_len, result, RM_DIMENSIONAL_MAX_VARIABLES, &written, &detail);
+mxFree(vars);
+mxFree(repeating);
+check_status(status, &detail);
+const char *fields[] = {"num", "den"};
+mxArray *out = mxCreateStructMatrix(
+(mwSize)(written * RM_DIMENSIONAL_MAX_VARIABLES), 1, 2, fields);
+for (mwIndex i = 0; i < (mwIndex)written; ++i) {
+for (mwIndex j = 0; j < RM_DIMENSIONAL_MAX_VARIABLES; ++j) {
+mxArray *item = pack_rm_dimensional_rational(&result[i][j]);
+for (int k = 0; k < 2; ++k) {
+mxSetField(out, i * RM_DIMENSIONAL_MAX_VARIABLES + j, fields[k],
+mxDuplicateArray(mxGetField(item, 0, fields[k]))); } mxDestroyArray(item); } }
+return out; }
 static mxArray *call_dimension_product(int nrhs, const mxArray *args[]) {
 require_count(nrhs, 2);
 size_t count = 1;
@@ -1343,6 +1498,51 @@ rm_dimensional_error_detail detail;
 check_status(rm_dimensional_rational_checked_neg(&a, &result, &detail), &detail);
 out = pack_rm_dimensional_rational(&result);
 }
+return out; }
+static mxArray *call_format_dimension(int nrhs, const mxArray *args[]) {
+require_count(nrhs, 1);
+rm_dimensional_dimension d = unpack_rm_dimensional_dimension(args[0]);
+char buf[RM_DIMENSIONAL_TEXT_SIZE]; size_t written;
+rm_dimensional_error_detail detail;
+check_status(rm_dimensional_format_dimension(&d, buf, sizeof(buf),
+&written, &detail), &detail);
+mxArray *out = mxCreateString(buf);
+mxSetM(out, (mwSize)written); mxSetN(out, 1); return out; }
+static mxArray *call_parse_dimension(int nrhs, const mxArray *args[]) {
+require_count(nrhs, 1);
+size_t text_len = vector_length(args[0]);
+require_value(args[0], mxCHAR_CLASS, 0);
+for (mwIndex i = 0; i < (mwIndex)text_len; ++i) {
+if (mxGetChars(args[0])[i] == 0) {
+mexErrMsgIdAndTxt("ricemath:dimensional:invalid_input", "Embedded null"); } }
+char *text = mxArrayToString(args[0]);
+if (text == NULL) {
+mexErrMsgIdAndTxt("ricemath:dimensional:invalid_input", "Invalid text"); }
+text_len = strlen(text);
+rm_dimensional_dimension result;
+rm_dimensional_error_detail detail;
+int32_t status = rm_dimensional_parse_dimension(text, text_len, &result, &detail);
+mxFree(text);
+check_status(status, &detail);
+mxArray *out = pack_rm_dimensional_dimension(&result);
+return out; }
+static mxArray *call_find(int nrhs, const mxArray *args[]) {
+require_count(nrhs, 1);
+size_t symbol_len = vector_length(args[0]);
+require_value(args[0], mxCHAR_CLASS, 0);
+for (mwIndex i = 0; i < (mwIndex)symbol_len; ++i) {
+if (mxGetChars(args[0])[i] == 0) {
+mexErrMsgIdAndTxt("ricemath:dimensional:invalid_input", "Embedded null"); } }
+char *symbol = mxArrayToString(args[0]);
+if (symbol == NULL) {
+mexErrMsgIdAndTxt("ricemath:dimensional:invalid_input", "Invalid text"); }
+symbol_len = strlen(symbol);
+rm_dimensional_number result;
+rm_dimensional_error_detail detail;
+int32_t status = rm_dimensional_find(symbol, symbol_len, &result, &detail);
+mxFree(symbol);
+check_status(status, &detail);
+mxArray *out = pack_rm_dimensional_number(&result);
 return out; }
 static mxArray *call_catalog(int nrhs, const mxArray *args[]) {
 require_count(nrhs, 1);
@@ -2251,7 +2451,176 @@ check_status(rm_dimensional_mass_biot_f32(hm, l, d, &result, &detail), &detail);
 memcpy((char *)mxGetData(out) + i * sizeof(result), &result, sizeof(result));
 }
 return out; }
-static const char *function_names[] = {"reynolds","reynolds_kinematic","mach","froude","euler","strouhal","knudsen","weber","capillary","bond","prandtl","nusselt","biot","peclet","stanton","fourier","schmidt","sherwood","lewis","mass_peclet","grashof","rayleigh","richardson","eckert","dimension_product","dimension_quotient","dimension_power","rational_new","rational_checked_add","rational_checked_sub","rational_checked_mul","rational_checked_div","rational_checked_neg","catalog","archimedes","galilei","morton","ohnesorge","dean","rossby","ekman","cauchy","stokes_number","hartmann","jakob","stefan","graetz","boiling","damkohler","thiele_modulus","mass_stanton","mass_biot","version"};
+static mxArray *call_repeating_by_preference(int nrhs, const mxArray *args[]) {
+require_count(nrhs, 2);
+size_t vars_len = vector_length(args[0]);
+require_value(args[0], mxSTRUCT_CLASS, 0);
+rm_dimensional_dimension *vars = mxCalloc(vars_len + 1, sizeof(rm_dimensional_dimension));
+for (mwIndex i = 0; i < (mwIndex)vars_len; ++i) {
+vars[i] = unpack_at_rm_dimensional_dimension(args[0], i);
+}
+size_t order_len = vector_length(args[1]);
+require_value(args[1], mxUINT64_CLASS, 0);
+size_t *order = mxCalloc(order_len + 1, sizeof(size_t));
+for (mwIndex i = 0; i < (mwIndex)order_len; ++i) {
+order[i] = read_size(args[1], i);
+}
+size_t result[RM_DIMENSIONAL_MAX_VARIABLES];
+size_t written;
+rm_dimensional_error_detail detail;
+int32_t status = rm_dimensional_repeating_by_preference(vars, vars_len, order, order_len, result, RM_DIMENSIONAL_MAX_VARIABLES, &written, &detail);
+mxFree(vars);
+mxFree(order);
+check_status(status, &detail);
+mxArray *out = mxCreateNumericMatrix((mwSize)(written), 1,
+mxUINT64_CLASS, mxREAL);
+for (mwIndex i = 0; i < (mwIndex)(written); ++i) {
+uint64_t value = result[i];
+memcpy((char *)mxGetData(out) + (size_t)i * sizeof(value),
+&value, sizeof(value)); }
+return out; }
+static mxArray *call_is_repeating_set(int nrhs, const mxArray *args[]) {
+require_count(nrhs, 2);
+size_t vars_len = vector_length(args[0]);
+require_value(args[0], mxSTRUCT_CLASS, 0);
+rm_dimensional_dimension *vars = mxCalloc(vars_len + 1, sizeof(rm_dimensional_dimension));
+for (mwIndex i = 0; i < (mwIndex)vars_len; ++i) {
+vars[i] = unpack_at_rm_dimensional_dimension(args[0], i);
+}
+size_t repeating_len = vector_length(args[1]);
+require_value(args[1], mxUINT64_CLASS, 0);
+size_t *repeating = mxCalloc(repeating_len + 1, sizeof(size_t));
+for (mwIndex i = 0; i < (mwIndex)repeating_len; ++i) {
+repeating[i] = read_size(args[1], i);
+}
+size_t result;
+rm_dimensional_error_detail detail;
+int32_t status = rm_dimensional_is_repeating_set(vars, vars_len, repeating, repeating_len, &result, &detail);
+mxFree(vars);
+mxFree(repeating);
+check_status(status, &detail);
+mxArray *out = mxCreateNumericMatrix((mwSize)(1), 1,
+mxUINT64_CLASS, mxREAL);
+for (mwIndex i = 0; i < (mwIndex)(1); ++i) {
+uint64_t value = result;
+memcpy((char *)mxGetData(out) + (size_t)i * sizeof(value),
+&value, sizeof(value)); }
+return out; }
+static mxArray *call_pi_value(int nrhs, const mxArray *args[]) {
+require_count(nrhs, 2);
+size_t group_len = vector_length(args[0]);
+require_value(args[0], mxSTRUCT_CLASS, 0);
+rm_dimensional_rational *group = mxCalloc(group_len + 1, sizeof(rm_dimensional_rational));
+for (mwIndex i = 0; i < (mwIndex)group_len; ++i) {
+group[i] = unpack_at_rm_dimensional_rational(args[0], i);
+}
+size_t values_len = vector_length(args[1]);
+require_value(args[1], mxDOUBLE_CLASS, 0);
+double *values = mxCalloc(values_len + 1, sizeof(double));
+for (mwIndex i = 0; i < (mwIndex)values_len; ++i) {
+read_element(&values[i], args[1], (size_t)i, sizeof(double));
+}
+double result;
+rm_dimensional_error_detail detail;
+int32_t status = rm_dimensional_pi_value(group, group_len, values, values_len, &result, &detail);
+mxFree(group);
+mxFree(values);
+check_status(status, &detail);
+mxArray *out = mxCreateNumericMatrix((mwSize)(1), 1,
+mxDOUBLE_CLASS, mxREAL);
+memcpy(mxGetData(out), &result, (1) * sizeof(double));
+return out; }
+static mxArray *call_pi_value_f32(int nrhs, const mxArray *args[]) {
+require_count(nrhs, 2);
+size_t group_len = vector_length(args[0]);
+require_value(args[0], mxSTRUCT_CLASS, 0);
+rm_dimensional_rational *group = mxCalloc(group_len + 1, sizeof(rm_dimensional_rational));
+for (mwIndex i = 0; i < (mwIndex)group_len; ++i) {
+group[i] = unpack_at_rm_dimensional_rational(args[0], i);
+}
+size_t values_len = vector_length(args[1]);
+require_value(args[1], mxSINGLE_CLASS, 0);
+float *values = mxCalloc(values_len + 1, sizeof(float));
+for (mwIndex i = 0; i < (mwIndex)values_len; ++i) {
+read_element(&values[i], args[1], (size_t)i, sizeof(float));
+}
+float result;
+rm_dimensional_error_detail detail;
+int32_t status = rm_dimensional_pi_value_f32(group, group_len, values, values_len, &result, &detail);
+mxFree(group);
+mxFree(values);
+check_status(status, &detail);
+mxArray *out = mxCreateNumericMatrix((mwSize)(1), 1,
+mxSINGLE_CLASS, mxREAL);
+memcpy(mxGetData(out), &result, (1) * sizeof(float));
+return out; }
+static mxArray *call_prototype_value(int nrhs, const mxArray *args[]) {
+require_count(nrhs, 4);
+size_t group_len = vector_length(args[0]);
+require_value(args[0], mxSTRUCT_CLASS, 0);
+rm_dimensional_rational *group = mxCalloc(group_len + 1, sizeof(rm_dimensional_rational));
+for (mwIndex i = 0; i < (mwIndex)group_len; ++i) {
+group[i] = unpack_at_rm_dimensional_rational(args[0], i);
+}
+size_t model_len = vector_length(args[1]);
+require_value(args[1], mxDOUBLE_CLASS, 0);
+double *model = mxCalloc(model_len + 1, sizeof(double));
+for (mwIndex i = 0; i < (mwIndex)model_len; ++i) {
+read_element(&model[i], args[1], (size_t)i, sizeof(double));
+}
+size_t prototype_len = vector_length(args[2]);
+require_value(args[2], mxDOUBLE_CLASS, 0);
+double *prototype = mxCalloc(prototype_len + 1, sizeof(double));
+for (mwIndex i = 0; i < (mwIndex)prototype_len; ++i) {
+read_element(&prototype[i], args[2], (size_t)i, sizeof(double));
+}
+require_value(args[3], mxUINT64_CLASS, 1);
+size_t unknown = read_size(args[3], 0);
+double result;
+rm_dimensional_error_detail detail;
+int32_t status = rm_dimensional_prototype_value(group, group_len, model, model_len, prototype, prototype_len, unknown, &result, &detail);
+mxFree(group);
+mxFree(model);
+mxFree(prototype);
+check_status(status, &detail);
+mxArray *out = mxCreateNumericMatrix((mwSize)(1), 1,
+mxDOUBLE_CLASS, mxREAL);
+memcpy(mxGetData(out), &result, (1) * sizeof(double));
+return out; }
+static mxArray *call_prototype_value_f32(int nrhs, const mxArray *args[]) {
+require_count(nrhs, 4);
+size_t group_len = vector_length(args[0]);
+require_value(args[0], mxSTRUCT_CLASS, 0);
+rm_dimensional_rational *group = mxCalloc(group_len + 1, sizeof(rm_dimensional_rational));
+for (mwIndex i = 0; i < (mwIndex)group_len; ++i) {
+group[i] = unpack_at_rm_dimensional_rational(args[0], i);
+}
+size_t model_len = vector_length(args[1]);
+require_value(args[1], mxSINGLE_CLASS, 0);
+float *model = mxCalloc(model_len + 1, sizeof(float));
+for (mwIndex i = 0; i < (mwIndex)model_len; ++i) {
+read_element(&model[i], args[1], (size_t)i, sizeof(float));
+}
+size_t prototype_len = vector_length(args[2]);
+require_value(args[2], mxSINGLE_CLASS, 0);
+float *prototype = mxCalloc(prototype_len + 1, sizeof(float));
+for (mwIndex i = 0; i < (mwIndex)prototype_len; ++i) {
+read_element(&prototype[i], args[2], (size_t)i, sizeof(float));
+}
+require_value(args[3], mxUINT64_CLASS, 1);
+size_t unknown = read_size(args[3], 0);
+float result;
+rm_dimensional_error_detail detail;
+int32_t status = rm_dimensional_prototype_value_f32(group, group_len, model, model_len, prototype, prototype_len, unknown, &result, &detail);
+mxFree(group);
+mxFree(model);
+mxFree(prototype);
+check_status(status, &detail);
+mxArray *out = mxCreateNumericMatrix((mwSize)(1), 1,
+mxSINGLE_CLASS, mxREAL);
+memcpy(mxGetData(out), &result, (1) * sizeof(float));
+return out; }
+static const char *function_names[] = {"reynolds","reynolds_kinematic","mach","froude","euler","strouhal","knudsen","weber","capillary","bond","prandtl","nusselt","biot","peclet","stanton","fourier","schmidt","sherwood","lewis","mass_peclet","grashof","rayleigh","richardson","eckert","echelon_form","rank","product_dimension","nullspace_basis","default_repeating","pi_groups","dimension_product","dimension_quotient","dimension_power","rational_new","rational_checked_add","rational_checked_sub","rational_checked_mul","rational_checked_div","rational_checked_neg","format_dimension","parse_dimension","find","catalog","archimedes","galilei","morton","ohnesorge","dean","rossby","ekman","cauchy","stokes_number","hartmann","jakob","stefan","graetz","boiling","damkohler","thiele_modulus","mass_stanton","mass_biot","repeating_by_preference","is_repeating_set","pi_value","prototype_value","version"};
 static mxArray *dispatch(const char *name, int nrhs, const mxArray *args[]) {
 if (strcmp(name, "reynolds") == 0) { return call_reynolds(nrhs, args); }
 if (strcmp(name, "reynolds_f32") == 0) { return call_reynolds_f32(nrhs, args); }
@@ -2301,6 +2670,12 @@ if (strcmp(name, "richardson") == 0) { return call_richardson(nrhs, args); }
 if (strcmp(name, "richardson_f32") == 0) { return call_richardson_f32(nrhs, args); }
 if (strcmp(name, "eckert") == 0) { return call_eckert(nrhs, args); }
 if (strcmp(name, "eckert_f32") == 0) { return call_eckert_f32(nrhs, args); }
+if (strcmp(name, "echelon_form") == 0) { return call_echelon_form(nrhs, args); }
+if (strcmp(name, "rank") == 0) { return call_rank(nrhs, args); }
+if (strcmp(name, "product_dimension") == 0) { return call_product_dimension(nrhs, args); }
+if (strcmp(name, "nullspace_basis") == 0) { return call_nullspace_basis(nrhs, args); }
+if (strcmp(name, "default_repeating") == 0) { return call_default_repeating(nrhs, args); }
+if (strcmp(name, "pi_groups") == 0) { return call_pi_groups(nrhs, args); }
 if (strcmp(name, "dimension_product") == 0) { return call_dimension_product(nrhs, args); }
 if (strcmp(name, "dimension_quotient") == 0) { return call_dimension_quotient(nrhs, args); }
 if (strcmp(name, "dimension_power") == 0) { return call_dimension_power(nrhs, args); }
@@ -2310,6 +2685,9 @@ if (strcmp(name, "rational_checked_sub") == 0) { return call_rational_checked_su
 if (strcmp(name, "rational_checked_mul") == 0) { return call_rational_checked_mul(nrhs, args); }
 if (strcmp(name, "rational_checked_div") == 0) { return call_rational_checked_div(nrhs, args); }
 if (strcmp(name, "rational_checked_neg") == 0) { return call_rational_checked_neg(nrhs, args); }
+if (strcmp(name, "format_dimension") == 0) { return call_format_dimension(nrhs, args); }
+if (strcmp(name, "parse_dimension") == 0) { return call_parse_dimension(nrhs, args); }
+if (strcmp(name, "find") == 0) { return call_find(nrhs, args); }
 if (strcmp(name, "catalog") == 0) { return call_catalog(nrhs, args); }
 if (strcmp(name, "archimedes") == 0) { return call_archimedes(nrhs, args); }
 if (strcmp(name, "archimedes_f32") == 0) { return call_archimedes_f32(nrhs, args); }
@@ -2347,5 +2725,11 @@ if (strcmp(name, "mass_stanton") == 0) { return call_mass_stanton(nrhs, args); }
 if (strcmp(name, "mass_stanton_f32") == 0) { return call_mass_stanton_f32(nrhs, args); }
 if (strcmp(name, "mass_biot") == 0) { return call_mass_biot(nrhs, args); }
 if (strcmp(name, "mass_biot_f32") == 0) { return call_mass_biot_f32(nrhs, args); }
+if (strcmp(name, "repeating_by_preference") == 0) { return call_repeating_by_preference(nrhs, args); }
+if (strcmp(name, "is_repeating_set") == 0) { return call_is_repeating_set(nrhs, args); }
+if (strcmp(name, "pi_value") == 0) { return call_pi_value(nrhs, args); }
+if (strcmp(name, "pi_value_f32") == 0) { return call_pi_value_f32(nrhs, args); }
+if (strcmp(name, "prototype_value") == 0) { return call_prototype_value(nrhs, args); }
+if (strcmp(name, "prototype_value_f32") == 0) { return call_prototype_value_f32(nrhs, args); }
 mexErrMsgIdAndTxt("ricemath:dimensional:invalid_input", "Unknown function: %s", name);
 return NULL; }
