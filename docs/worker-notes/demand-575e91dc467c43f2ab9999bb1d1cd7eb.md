@@ -11,3 +11,4 @@ XLL clang-tidy identified unused corecrt.h includes in both C files; removed the
 The rerun has reached Go static analysis using writable isolated caches. XLL clang-tidy required removing two unused includes; final focused compiler and cppcheck checks are running on that cleanup.
 Go static analysis now passes with 0 issues, resolving the retained lock finding through task-local runtime directories. Final XLL clang-tidy, MinGW -Werror and cppcheck all exit 0; waiting for the remaining gate stages.
 Go race tests pass (Go 2.437s, cgo 1.117s), benchmarks pass, and cross builds are running. No production gate step was modified; only XLL printf compatibility and unused includes changed.
+The remaining gate is doing Go cross builds; all available XLL static checks passed. Windows runtime timings remain unavailable because the required Rust target is not installed.
