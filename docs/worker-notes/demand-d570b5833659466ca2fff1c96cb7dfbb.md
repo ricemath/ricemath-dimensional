@@ -9,3 +9,4 @@ Rust clippy, fixture integrity, spec checks and lint baseline checks passed in t
 After the gate built the C library, all Go tests including cgo passed. Full gate continues through Rust and binding checks.
 Full gate reached Go static analysis after passing Rust tests, no_std host tests, docs, C smoke and C examples; staticcheck failed writing its read-only home cache.
 Rerunning the unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under writable /tmp; this changes no repository configuration.
+Gate rerun is using writable temporary caches; no source changes or suppressions were introduced.
