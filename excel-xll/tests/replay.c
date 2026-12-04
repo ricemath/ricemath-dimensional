@@ -145,8 +145,8 @@ static void replay_edges(HMODULE dll) {
     XLOPER12 err = {.val.err = xlerrValue, .xltype = xltypeErr};
     check(compare(&err, values, 0, 3) == 1); check(compare(&err, values, 0, 1) == 0);
     LOAD(One, rank, "xll_rank"); LOAD(Pair, product, "xll_product_dimension"); LOAD(Format, format, "xll_format_dimension");
-    XLOPER12 cells_in[7]; double dimension[7] = {0}; XLOPER12 input = vector(cells_in, dimension, 7);
+    XLOPER12 cells_in[7]; const double dimension[7] = {0}; XLOPER12 input = vector(cells_in, dimension, 7);
     error(rank(NULL)); error(product(&input, NULL)); error(format(&input, 1.5));
-    cells_in[0].val.num = 0.5; error(rank(&input)); cells_in[0].xltype = xltypeStr; cells_in[0].val.str = NULL; error(rank(&input));
+    cells_in[0].val.num = 0.5; error(rank(&input)); cells_in[0] = (XLOPER12){.val.str = NULL, .xltype = xltypeStr}; error(rank(&input));
     input.val.array.rows = -1; error(rank(&input)); input.val.array.rows = 1; input.val.array.lparray = NULL; error(rank(&input));
 }
