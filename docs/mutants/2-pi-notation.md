@@ -34,3 +34,11 @@ Timeout analysis:
 
 Production code is unchanged; the timeout mutation exposes an unbounded mutated
 loop, not a failure of the original Euclidean algorithm.
+
+Validation used cargo-mutants 27.1.0 with two workers and two jobserver tasks,
+a 10-second test timeout, and `--lib --test mutants_2_pi_notation --test notation
+--test repeating`. The new executable reuses the existing pi, rational regression,
+and similarity test modules; notation and repeating remain separate to load their
+shared helper only once per executable. The supplied eleven-site run completed:
+8 missed (the eight equivalents above), 2 caught, and 1 timeout. Both bound
+mutations were caught with the production source left unchanged.
