@@ -2,3 +2,6 @@ Review the listed Go lint sites and existing suppressions against the repository
 Apply local refactors that preserve arithmetic order and public signatures.
 Run focused Go checks and the declared project gate; record results and remaining limits.
 The merged base has no Go suppression counts to remove; running the configured Go linter identifies the remaining source findings.
+Started the full declared gate. The initial Go test command used the repository root; reran from go/, the actual module directory.
+Configured golangci-lint completed with 0 issues; all listed sites are already clear in the base, so no source refactor is needed.
+Pure Go tests passed; cgo initially failed because its C static library had not been built. The full gate builds that prerequisite before Go checks.
