@@ -7,3 +7,5 @@ Focused Go package tests passed (0.638s); cgo tests need the C static library, w
 The initial linter found no remaining listed findings. Expanded compact multi-statement functions without changing operations, and applied gofumpt; the full gate is running.
 All listed lint sites are already clean in the starting checkout; skipped them per the packet and restored the temporary formatting-only edits. No Go source or baseline changes are needed.
 Restoring via git output exposed command-output truncation in one long test line; repaired the decoder assertion and will verify the restored bytes and rerun Go tests.
+Confirmed all Go files match the starting checkout byte for byte using raw Git blob data. Rust workspace tests, C replay and validation-report comparison passed; the gate is checking no_std next.
+Focused go test -p 2 ./... now passes for Go, cgo and fixture packages. No_std tests and rustdoc passed; the gate is building the embedded target.
