@@ -84,17 +84,16 @@ function functionsJson(check) {
 function xmlElements(xml) {
   const clean = xml.replace(/<\?xml\s[^?]*\?>/, "").replace(/<!--[\s\S]*?-->/g, "");
   if ((clean.match(/<[^>]*>|[^<]+/g) ?? []).join("") !== clean) throw new Error("Malformed XML");
+  if (/&(?!(?:amp|lt|gt|quot|apos|#\d+|#x[\da-fA-F]+);)/.test(clean)) throw new Error("XML entity");
   const stack = [],
     elements = [];
   let roots = 0;
   for (const token of clean.match(/<[^>]*>|[^<]+/g) ?? []) {
     if (!token.startsWith("<")) {
       if (!stack.length && token.trim()) throw new Error("XML text outside root");
-      if (/&(?!(?:amp|lt|gt|quot|apos|#\d+|#x[\da-fA-F]+);)/.test(token))
-        throw new Error("XML entity");
       continue;
     }
-    const tag = /^<(\/?)([\w:.-]+)([\s\S]*?)(\/?)>$/.exec(token);
+    const tag = /^<(\/?)([A-Za-z_][\w:.-]*)([\s\S]*?)(\/?)>$/.exec(token);
     if (!tag) throw new Error("Malformed XML tag");
     const [, closing, name, body, empty] = tag;
     if (closing) {
@@ -102,11 +101,14 @@ function xmlElements(xml) {
     } else {
       if (!stack.length) roots++;
       const attrs = {};
-      const rest = body.replace(/\s+([\w:.-]+)\s*=\s*("[^"<>]*"|'[^'<>]*')/g, (_, key, value) => {
-        if (key in attrs) throw new Error("Duplicate XML attribute");
-        attrs[key] = value.slice(1, -1);
-        return "";
-      });
+      const rest = body.replace(
+        /\s+([A-Za-z_][\w:.-]*)\s*=\s*("[^"<>]*"|'[^'<>]*')/g,
+        (_, key, value) => {
+          if (key in attrs) throw new Error("Duplicate XML attribute");
+          attrs[key] = value.slice(1, -1);
+          return "";
+        },
+      );
       if (rest.trim()) throw new Error("Malformed XML attribute");
       elements.push({ name, attrs });
       if (!empty) stack.push(name);
