@@ -73,8 +73,8 @@ static void numeric(const XLOPER12 *v, double expected) {
     check(actual_bits == expected_bits);
 }
 static void error(const XLOPER12 *v) { check(v != NULL && v->xltype == xltypeErr && v->val.err == xlerrNum); }
-/* The gate compiles one translation unit; resolve replay through its include path. */
-#include <../tests/replay.c>
+/* The gate compiles one translation unit, so the replay is included here. */
+#include "replay.c"
 int main(int argc, char **argv) {
     if (argc < 2) { return 1; }
     wchar_t path[MAX_PATH];
