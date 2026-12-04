@@ -19,7 +19,7 @@ function decode(name: string, args: number[], text: string): unknown[] {
   if (name === "find" || name === "parse_dimension") return [text];
   if (name === "format_dimension") return [[args.slice(0, 7)], args[7]];
   if (["pi_value", "prototype_value"].includes(name)) {
-    const n = args[0]!;
+    const n = (args[0] ?? 0);
     const group = Array.from({ length: n }, (_, i) => args.slice(1 + 2 * i, 3 + 2 * i));
     const rest = args.slice(1 + 2 * n);
     return name === "pi_value"
@@ -28,7 +28,7 @@ function decode(name: string, args: number[], text: string): unknown[] {
   }
   const counted = ["product_dimension", "pi_groups", "repeating_by_preference", "is_repeating_set"];
   if (!["rank", "nullspace_basis", "default_repeating", ...counted].includes(name)) return args;
-  const n = counted.includes(name) ? args.shift()! : args.length / 7;
+  const n = counted.includes(name) ? (args.shift() ?? 0) : args.length / 7;
   const vars = Array.from({ length: n }, (_, i) => args.slice(7 * i, 7 * i + 7));
   return counted.includes(name) ? [vars, [args.slice(7 * n)]] : [vars];
 }
