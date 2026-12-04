@@ -22,7 +22,9 @@ export async function fixtures(): Promise<Map<string, string[]>> {
     for (const file of await readdir(root)) {
       if (!file.endsWith(".tsv")) continue;
       const lines = (await readFile(new URL(file, root), "utf8"))
-        .trimEnd().split("\n").filter((line): boolean => !line.startsWith("#"));
+        .trimEnd()
+        .split("\n")
+        .filter((line): boolean => !line.startsWith("#"));
       for (const [index, line] of lines.slice(1).entries()) {
         rows.set(`${file.slice(0, -4)}:${String(index + 1)}`, line.split("\t"));
       }
@@ -34,7 +36,8 @@ export async function fixtures(): Promise<Map<string, string[]>> {
 export async function results(): Promise<string[][]> {
   const path = process.env.RICEMATH_DIMENSIONAL_RESULTS;
   if (!path) throw new Error("RICEMATH_DIMENSIONAL_RESULTS must name the native results file");
-  return (await readFile(path, "utf8")).split("\n")
+  return (await readFile(path, "utf8"))
+    .split("\n")
     .map((line): string[] => line.split("\t"))
     .filter((fields): boolean => fields[0] === "R" && fields[1] === "f64");
 }

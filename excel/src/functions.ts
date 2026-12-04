@@ -54,3 +54,10 @@ export function rayleigh(
 ): number {
   return call(() => engine().f64.rayleigh(g, beta, dt, l, nu, alpha));
 }
+
+/** Compute the Richardson number.
+ * @customfunction RICHARDSON
+ * @param g Gravity (m/s²; finite, greater than 0).
+ * @param beta Expansion coefficient (K⁻¹; finite, any sign or zero).
+ * @param dt Temperature difference (K; finite, any sign or zero).
+ * @param l Length (m; finite, greater than 0).
