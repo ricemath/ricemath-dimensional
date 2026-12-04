@@ -10,3 +10,4 @@ Workspace tests, no_std tests, validation report comparison, documentation, embe
 Gate stopped at Go staticcheck because its default cache path is read-only in this sandbox. I will rerun with XDG_CACHE_HOME under /tmp; no repository configuration change is needed.
 With the temporary cache, Go build, vet, formatting, staticcheck, and golangci-lint pass; golangci-lint reports 0 issues. The requested sites are already clear.
 Go race tests and one-shot benchmarks passed. Gate is now running cross builds and remaining language bindings; only this worker note has changed.
+Go cross builds passed. Perl syntax and documentation checks are running; no source changes have been necessary.
