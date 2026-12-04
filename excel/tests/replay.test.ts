@@ -1,10 +1,30 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
+import { fileURLToPath } from "node:url";
 import { load } from "../../wasm/js/dimensional.js";
 import { setEngine, setErrorFactory } from "../src/engine.ts";
 import * as functions from "../src/functions.ts";
 import { bits, fixtures, numbers, results } from "./lib/fixtures.ts";
+
+await test("Given no results path, when replay runs, then it fails without skipping", (): void => {
+  const env = { ...process.env };
+  delete env.RICEMATH_DIMENSIONAL_RESULTS;
+  const replay = spawnSync(
+    process.execPath,
+    [
+      "--experimental-strip-types",
+      "--test",
+      "--test-name-pattern=native results",
+      fileURLToPath(import.meta.url),
+    ],
+    { env, encoding: "utf8", timeout: 10_000 },
+  );
+  assert.ifError(replay.error);
+  assert.equal(replay.status, 1);
+  assert.match(replay.stdout + replay.stderr, /RICEMATH_DIMENSIONAL_RESULTS must name/);
+});
 
 await test("Given bit fields, when decoded, then none, signed zero and nonfinite values survive", (): void => {
   assert.deepEqual(numbers("-"), []);
