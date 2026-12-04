@@ -14,39 +14,36 @@ const vars = [
   [0, 1, 0, 0, 0, 0, 0],
   [0, 0, 1, 0, 0, 0, 0],
 ];
-const group = [
+const group: [number, number][] = [
   [1, 1],
   [-1, 2],
 ];
-const cases = [
-  ["stanton", "stanton", [3, 2, 1, 4], [0, 2, 3, 4]],
-  ["fourier", "fourier", [2, 3, 4], [2, 0, 4]],
-  ["jakob", "jakob", [2, 3, 4], [2, -3, 4]],
-  ["stefan", "stefan", [2, 3, 4], [2, -3, 4]],
-  ["graetz", "graetz", [2, 4, 8, 2], [0, 4, 8, 2]],
-  ["boiling", "boiling", [8, 2, 4], [0, 2, 4]],
-  ["schmidt", "schmidt", [2, 4], [8, 2]],
-  ["sherwood", "sherwood", [3, 2, 4], [0, 2, 4]],
-  ["lewis", "lewis", [2, 4], [8, 2]],
-  ["mass_peclet", "massPeclet", [3, 2, 4], [0, 2, 4]],
-  ["damkohler", "damkohler", [3, 2, 4], [0, 2, 4]],
-  ["thiele_modulus", "thieleModulus", [2, 3, 4], [2, 0, 4]],
-  ["mass_stanton", "massStanton", [2, 4], [0, 4]],
-  ["mass_biot", "massBiot", [3, 2, 4], [0, 2, 4]],
-];
+const cases: [(...args: number[]) => number, (...args: number[]) => number, number[], number[]][] =
+  [
+    [functions.stanton, wrapper.f64.stanton, [3, 2, 1, 4], [0, 2, 3, 4]],
+    [functions.fourier, wrapper.f64.fourier, [2, 3, 4], [2, 0, 4]],
+    [functions.jakob, wrapper.f64.jakob, [2, 3, 4], [2, -3, 4]],
+    [functions.stefan, wrapper.f64.stefan, [2, 3, 4], [2, -3, 4]],
+    [functions.graetz, wrapper.f64.graetz, [2, 4, 8, 2], [0, 4, 8, 2]],
+    [functions.boiling, wrapper.f64.boiling, [8, 2, 4], [0, 2, 4]],
+    [functions.schmidt, wrapper.f64.schmidt, [2, 4], [8, 2]],
+    [functions.sherwood, wrapper.f64.sherwood, [3, 2, 4], [0, 2, 4]],
+    [functions.lewis, wrapper.f64.lewis, [2, 4], [8, 2]],
+    [functions.mass_peclet, wrapper.f64.massPeclet, [3, 2, 4], [0, 2, 4]],
+    [functions.damkohler, wrapper.f64.damkohler, [3, 2, 4], [0, 2, 4]],
+    [functions.thiele_modulus, wrapper.f64.thieleModulus, [2, 3, 4], [2, 0, 4]],
+    [functions.mass_stanton, wrapper.f64.massStanton, [2, 4], [0, 4]],
+    [functions.mass_biot, wrapper.f64.massBiot, [3, 2, 4], [0, 2, 4]],
+  ];
 await test("Given two valid inputs per float function, when called, then wrapper bits match", (): void => {
   for (const [name, member, ...inputs] of cases) {
     for (const args of inputs) {
-      assert.equal(
-        Reflect.apply(Reflect.get(functions, name), null, args),
-        Reflect.apply(Reflect.get(wrapper.f64, member), null, args),
-        String(name),
-      );
+      assert.equal(name(...args), member(...args), String(name));
     }
   }
 });
 await test("Given exact functions and two valid inputs, when called, then wrapper results match", (): void => {
-  for (const dimensions of [vars, [vars[1]]]) {
+  for (const dimensions of [vars, [vars[1]!]]) {
     const ds = dimensions.map((exponents) => ({ exponents }));
     assert.equal(functions.rank(dimensions), wrapper.f64.rank(ds));
     assert.deepEqual(functions.product_dimension(dimensions, [dimensions.map(() => 2)]), [
