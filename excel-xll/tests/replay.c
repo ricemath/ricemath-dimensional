@@ -28,7 +28,7 @@ typedef XLOPER12 *(WINAPI *Prototype)(XLOPER12 *, XLOPER12 *, XLOPER12 *, double
 static size_t unhex(char *text, double out[1024]) {
     if (strcmp(text, "-") == 0) { return 0; }
     size_t n = 0; char *context = NULL;
-    for (char *part = strtok_s(text, ",", &context); part != NULL; part = strtok_s(NULL, ",", &context)) {
+    for (const char *part = strtok_s(text, ",", &context); part != NULL; part = strtok_s(NULL, ",", &context)) {
         char *end = NULL; uint64_t bits = strtoull(part, &end, 16);
         if (strlen(part) != 16 || end == part || *end != '\0' || n == 1024) { return 1025; }
         memcpy(&out[n], &bits, sizeof(bits)); ++n;
@@ -40,7 +40,7 @@ static XLOPER12 vector(XLOPER12 *cells_out, const double *values, size_t n) {
     XLOPER12 v = {.xltype = xltypeMulti}; v.val.array.lparray = cells_out; v.val.array.rows = 1; v.val.array.columns = (int32_t)n; return v;
 }
 static XLOPER12 *invoke_similarity(HMODULE dll, const char *proc, const char *name, const double *a, size_t n) {
-    XLOPER12 storage[3][1024]; XLOPER12 v[3];
+    static XLOPER12 storage[3][1024]; static XLOPER12 v[3];
         if (n == 0 || !(a[0] >= 0 && a[0] <= 16)) { return NULL; }
         size_t k = (size_t)a[0]; size_t head = 1 + 2*k;
         if (n < head+k) { return NULL; }
@@ -50,7 +50,7 @@ static XLOPER12 *invoke_similarity(HMODULE dll, const char *proc, const char *na
         v[2] = vector(storage[2], a+head+k, k); LOAD(Prototype, f, proc); return f(&v[0], &v[1], &v[2], a[n-1]);
 }
 static XLOPER12 *invoke_list(HMODULE dll, const char *proc, const char *name, const double *a, size_t n) {
-    XLOPER12 storage[3][1024]; XLOPER12 v[3]; XCHAR text[1025] = {0};
+    static XLOPER12 storage[3][1024]; static XLOPER12 v[3]; XCHAR text[1025] = {0};
     if (strcmp(name, "parse_dimension") == 0 || strcmp(name, "find") == 0) {
         char bytes[1024]; if (n > sizeof(bytes)) { return NULL; }
         for (size_t i = 0; i < n; ++i) { bytes[i] = (char)(unsigned char)a[i]; }

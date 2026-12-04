@@ -138,13 +138,14 @@ static XLOPER12 *matrix_call(const char *name, XLOPER12 *a, XLOPER12 *b) {
     return spill(code, output, count);
 }
 static XLOPER12 *similarity(XLOPER12 *g, XLOPER12 *v, XLOPER12 *p, double unknown) {
-    double gv[32] = {0}; double values[16] = {0}; double proto[16] = {0}; double out = 0; size_t gn = 0; size_t vn = 0; size_t pn = 0;
+    double gv[32] = {0}; double values[16] = {0}; double out = 0; size_t gn = 0; size_t vn = 0; 
     rm_dimensional_rational group[16] = {{0}}; int64_t u = 0;
     if (slice(g, gv, 32, &gn) == 0 || gn % 2 != 0 || slice(v, values, 16, &vn) == 0) { return finish(1, 0); }
     for (size_t i = 0; i < gn / 2; ++i) { if (integer_value(gv[2*i], &group[i].num) == 0 || integer_value(gv[2*i+1], &group[i].den) == 0) { return finish(1, 0); } }
     int32_t code = 0;
     if (p == NULL) { code = rm_dimensional_pi_value(group, gn / 2, values, vn, &out, NULL); }
     else {
+        double proto[16] = {0}; size_t pn = 0;
         if (slice(p, proto, 16, &pn) == 0 || integer_value(unknown, &u) == 0 || u < 0) { return finish(1, 0); }
         code = rm_dimensional_prototype_value(group, gn / 2, values, vn, proto, pn, (size_t)u, &out, NULL);
     }
