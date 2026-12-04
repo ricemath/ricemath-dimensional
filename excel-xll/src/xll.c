@@ -1,5 +1,7 @@
 #include <stddef.h>
 #include <stdint.h>
+#include <wchar.h>
+#include <corecrt.h>
 #include <minwindef.h>
 #include <libloaderapi.h>
 #include <winnls.h>
@@ -105,6 +107,10 @@ static int powers_and_indices(const double *values, size_t n, int product, int64
         if (product == 0) { indices[i] = (size_t)powers[i]; }
     } return 1;
 }
+static int32_t repeating(const char *name, const rm_dimensional_dimension *vars, size_t n, const size_t *indices, size_t bn, size_t *set, size_t *count) {
+    if (strcmp(name, "default_repeating") == 0) { return rm_dimensional_default_repeating(vars, n, set, 16, count, NULL); }
+    return rm_dimensional_repeating_by_preference(vars, n, indices, bn, set, 16, count, NULL);
+}
 static XLOPER12 *matrix_call(const char *name, XLOPER12 *a, XLOPER12 *b) {
     double av[112] = {0}; double bv[16] = {0}; double output[512] = {0}; size_t an = 0; size_t bn = 0; size_t count = 0; size_t indices[16] = {0}; size_t set[16] = {0};
     rm_dimensional_dimension vars[16] = {0}; rm_dimensional_dimension dimension = {0}; int64_t powers[16] = {0}; int64_t basis[16][16] = {{0}};
@@ -126,8 +132,7 @@ static XLOPER12 *matrix_call(const char *name, XLOPER12 *a, XLOPER12 *b) {
         code = rm_dimensional_pi_groups(vars, n, indices, bn, groups, 16, &count, NULL);
         for (size_t i = 0; i < count * n; ++i) { size_t r = i / n; size_t c = i % n; output[2*i] = (double)groups[r][c].num; output[2*i+1] = (double)groups[r][c].den; } count *= 2*n;
     } else {
-        if (b == NULL) { code = rm_dimensional_default_repeating(vars, n, set, 16, &count, NULL); }
-        else { code = rm_dimensional_repeating_by_preference(vars, n, indices, bn, set, 16, &count, NULL); }
+        code = repeating(name, vars, n, indices, bn, set, &count);
         for (size_t i = 0; i < count; ++i) { output[i] = (double)set[i]; }
     }
     return spill(code, output, count);
