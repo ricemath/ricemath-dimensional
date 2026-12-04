@@ -1,5 +1,4 @@
-Implement the Excel metadata generator, manifest, runtime registration, and build within the named Excel paths.
-Read the plan and existing Excel interfaces first; write Node regression tests before implementation.
+Implement the Excel metadata generator, manifest, runtime registration, and build within the named Excel paths. Read the plan and existing Excel interfaces first; write Node regression tests before implementation.
 Validate generated metadata and manifest, then run the full project gate without changing its configuration.
 Keep generated fixtures and unrelated project files untouched; record verification and any constraints here.
 The gate already invokes the requested commands; regression tests now fail because the generator, manifest and registration are absent. Network restrictions prevent consulting external Microsoft documentation; preserve provenance and use local interfaces.
@@ -16,3 +15,4 @@ The writable-cache rerun passed Go staticcheck with zero issues and reached the 
 - 2026-12-04T12:50:08Z launcher: no commit for 60 s; 486 s elapsed. Files changed so far: docs/worker-notes/demand-0fda1a92ae494abdb8e3543948e374ff.md, excel/generated/functions.json, excel/manifest.xml, excel/src/functions.html, excel/src/register.ts, excel/tests/addin.test.ts, excel/tools/addin.mjs.
 Go race tests passed; the gate is compiling its cross-platform targets before the remaining language and Excel checks. No implementation changes remain.
 Cross-platform builds and Perl syntax/lint checks passed; the gate is running the remaining Perl tests before MATLAB and Excel checks.
+Complete: gate exited 0 with final line GATE GREEN using XDG_CACHE_HOME under target/. Four focused Node tests pass; wasm-dependent execution is skipped because the target is unavailable. All requested files are written and no git writes were performed.
