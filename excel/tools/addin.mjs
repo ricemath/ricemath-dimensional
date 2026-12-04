@@ -31,7 +31,7 @@ function metadata() {
     for (const match of source.matchAll(
       /\/\*\*([\s\S]*?)\*\/\s*export function (\w+)\s*\(([^)]*)\):\s*([\w[\]]+)/g,
     )) {
-      const [, block, member, args, result] = match;
+      const [, block, , args, result] = match;
       const doc = block
         .split("\n")
         .map((line) => line.replace(/^\s*\*?\s?/, "").trim())
@@ -64,7 +64,9 @@ function functionsJson(check) {
     const actual = existsSync(generated) ? readFileSync(generated, "utf8") : "";
     if (actual !== expected) {
       const lines = expected.split("\n");
-      const index = lines.findIndex((line, i) => line !== actual.split("\n")[i]);
+      const actualLines = actual.split("\n");
+      const difference = lines.findIndex((line, i) => line !== actualLines[i]);
+      const index = difference < 0 ? lines.length : difference;
       const ids = [
         ...lines
           .slice(0, index + 1)
@@ -138,10 +140,9 @@ function checkManifest() {
   for (const { attrs } of elements) {
     if (attrs.resid && !resources.has(attrs.resid))
       throw new Error(`Missing resource ${attrs.resid}`);
-    for (const value of Object.values(attrs).filter((v) =>
-      v.startsWith("https://localhost:3000/"),
-    )) {
-      if (!assets.includes(new URL(value).pathname.slice(1)))
+    for (const value of Object.values(attrs).filter((v) => /^https?:/.test(v))) {
+      const url = new URL(value);
+      if (url.origin !== "https://localhost:3000" || !assets.includes(url.pathname.slice(1)))
         throw new Error(`Missing build resource ${value}`);
     }
   }
