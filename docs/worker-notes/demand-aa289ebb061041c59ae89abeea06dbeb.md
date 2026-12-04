@@ -6,3 +6,5 @@ Added documentation and isolated-package tests first; running them before implem
 Both initial tests failed as expected on missing document/builder. Added staging builder, metadata and example; installed Octave manual confirms COPYING and INDEX requirements.
 Builder and example are written; checking their lint and obtaining the example output directly from the built MEX.
 - 2026-12-04T12:22:42Z launcher: no commit for 60 s; 181 s elapsed. Files changed so far: docs/worker-notes/demand-aa289ebb061041c59ae89abeea06dbeb.md, matlab/examples/example.m, matlab/pkg/DESCRIPTION, matlab/pkg/build_pkg.m, matlab/tests/test_docs.m, matlab/tests/test_pkg.m.
+Documentation now includes all 66 listed functions, build commands, layouts, error forms, and the example output captured from MEX; README has one added bullet.
+Documentation tests pass, including the deliberate output mutation; package install required DESCRIPTION Date, now added. All new MATLAB files pass style, lint and metric checks.
