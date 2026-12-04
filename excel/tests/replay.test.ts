@@ -11,6 +11,7 @@ import { bits, fixtures, numbers, results } from "./lib/fixtures.ts";
 await test("Given no results path, when replay runs, then it fails without skipping", (): void => {
   const env = { ...process.env };
   delete env.RICEMATH_DIMENSIONAL_RESULTS;
+  delete env.NODE_TEST_CONTEXT;
   const replay = spawnSync(
     process.execPath,
     [
