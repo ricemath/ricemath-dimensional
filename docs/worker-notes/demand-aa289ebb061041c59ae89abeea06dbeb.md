@@ -14,3 +14,4 @@ All four new test blocks pass in 2.318 seconds total; full gate has passed Rust 
 Scope check shows only the seven task deliverables and required notes; README differs from the starting checkout by exactly one added line. Package assertion now permits unrelated globally installed packages.
 Full gate passed no_std host tests, docs, C symbols, C smoke and C example; it is now running Go checks. No further implementation changes are planned.
 Gate stopped because staticcheck tried to write its default read-only user cache. Rerunning the unchanged gate with XDG_CACHE_HOME in a temporary writable directory.
+Rerun with a writable temporary cache is progressing through the unchanged gate; final source and tests are fixed, with 199 MATLAB/package lines against the 400-line limit.
