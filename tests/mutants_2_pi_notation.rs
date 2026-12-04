@@ -6,7 +6,7 @@ fn exponent_boundaries<T: Float>() {
     // Given integral and half-integral exponents at both signs of the allowed boundary,
     // when the base is four, then the result is the exact corresponding power of two.
     for (numerator, denominator, expected) in [
-        (16, 1, 4_294_967_296.0),
+        (16, 1, 4_294_967_296.0_f64),
         (-16, 1, 1.0 / 4_294_967_296.0),
         (31, 2, 2_147_483_648.0),
         (-31, 2, 1.0 / 2_147_483_648.0),
