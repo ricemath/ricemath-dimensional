@@ -7,3 +7,4 @@ Added test_shapes.m first: all ten wrappers, float bits, column buffers, empty s
 Base shape tests fail 0/5 because wrappers do not exist. Generator now emits all slice forms; fixing Octave C type compatibility before lint.
 The first implementation builds; focused Octave and MATLAB/Python lint checks are running. Preserve C indices as zero-based uint64 values.
 Focused Octave shape tests pass 5/5. Refactored generator and MATLAB dispatcher to satisfy complexity limits without lint exceptions.
+All five new Octave blocks pass; MATLAB style and complexity checks pass. Started the full gate and strict C analysis.
