@@ -1,0 +1,9 @@
+function out = is_repeating_set(varargin)
+% IS_REPEATING_SET Call the C is_repeating_set function.
+% Usage: out = ricemath.dimensional.is_repeating_set(vars, repeating)
+% Inputs: coherent SI units for physical values; exact structs use C field names.
+% Output: dimensionless real array or a struct with C field names.
+% Errors: ricemath:dimensional:<kind>, with C field and reason.
+% Copyright (c) 2026 Kevin J. Rice
+    out = ricemath_dimensional_call('is_repeating_set', varargin{:});
+end
