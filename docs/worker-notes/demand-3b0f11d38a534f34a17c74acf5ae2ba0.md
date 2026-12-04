@@ -6,3 +6,4 @@ The nine requested Go files contain no suppression markers; lint standard v1 has
 The requested baseline reduction is obsolete on this base. No source, API, arithmetic, configuration, or fixture change is needed.
 Focused verification passed: all six tests in tests/lint_standard.rs and python3 -I tools/lint/check_lints.py (five existing exceptions). Full project gate is running.
 Full gate has passed fixture integrity, spec checks, rustdoc sections, formatting, workspace Clippy, lint checker self-tests, and C/JavaScript/Python/shell lint steps; Rust workspace tests are compiling.
+Workspace tests, no_std tests, validation report comparison, documentation, embedded builds, generated C header, symbol checks, and 312 C smoke checks passed. Gate continues through binding checks.
