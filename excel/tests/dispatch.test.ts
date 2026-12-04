@@ -39,11 +39,24 @@ await test("Given dimensional errors, when mapped, then factory receives code an
     [STATUS.BAD_CALL, "bad_call", "#VALUE!"],
     [STATUS.PANIC, "panic", "#VALUE!"],
   ] as const) {
-    assert.throws((): never => call((): never => {
-      throw new DimensionalError(status, code, "nu", "test reason");
-    }), new RegExp(`${expected.replace("!", "!")}.*nu.*test reason`));
+    assert.throws(
+      (): never =>
+        call((): never => {
+          throw new DimensionalError(status, code, "nu", "test reason");
+        }),
+      new RegExp(`${expected.replace("!", "!")}.*nu.*test reason`),
+    );
   }
   const original = new TypeError("unrelated");
-  assert.throws((): never => call((): never => { throw original; }), (error: unknown): boolean => error === original);
-  assert.equal(call((): number => 42), 42);
+  assert.throws(
+    (): never =>
+      call((): never => {
+        throw original;
+      }),
+    (error: unknown): boolean => error === original,
+  );
+  assert.equal(
+    call((): number => 42),
+    42,
+  );
 });
