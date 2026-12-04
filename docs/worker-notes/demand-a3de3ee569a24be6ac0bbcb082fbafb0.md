@@ -1,0 +1,5 @@
+This task checks whether the reported Go lint findings still apply to this checkout.
+Read PLAN.md and AGENTS.md, then inspect the named lint test and the current lint baselines.
+If the report is stale, record the evidence without changing production code or lint policy.
+Run the declared project gate and record its outcome before handing back the task.
+Inspection found only src/float.rs (1) and examples/validation_report.rs (4) in the baseline; none of the nine named Go files contains a suppression or listed lint marker. No matching baseline entry can be reduced.
