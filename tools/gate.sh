@@ -370,8 +370,8 @@ if have_xll; then
   NATIVE=$(printf '%s\n' "$NATIVE" | sed -n 's/.*native-static-libs: //p' | tail -1)
   NATIVE=${NATIVE:--lkernel32 -ladvapi32 -lntdll -luserenv -lws2_32 -lbcrypt}
   XLL_LIB="target/$XLL_TARGET/release/libricemath_dimensional_capi.a"
-  $XLL_CC $XLL_FLAGS -fanalyzer -shared excel-xll/src/xll.c "$XLL_LIB" $NATIVE -o target/xll/ricemath_dimensional.xll
-  $XLL_CC $XLL_FLAGS -fanalyzer -Wl,--export-all-symbols excel-xll/tests/harness.c "$XLL_LIB" $NATIVE -o target/xll/harness.exe
+  $XLL_CC $XLL_FLAGS -fanalyzer -static-libgcc -Wl,--gc-sections -shared excel-xll/src/xll.c "$XLL_LIB" $NATIVE -o target/xll/ricemath_dimensional.xll
+  $XLL_CC $XLL_FLAGS -fanalyzer -static-libgcc -Wl,--gc-sections -Wl,--export-all-symbols excel-xll/tests/harness.c "$XLL_LIB" $NATIVE -o target/xll/harness.exe
 fi
 echo "XLL cross build: $((SECONDS - XLL_START)) seconds"
 step "XLL: clang-tidy and cppcheck"
