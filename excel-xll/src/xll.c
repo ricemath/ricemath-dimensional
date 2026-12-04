@@ -1,6 +1,6 @@
 #include <stddef.h>
 #include <stdint.h>
-#include <windows.h>
+#include <windows.h> // NOLINT(misc-include-cleaner): MinGW component headers require the Windows umbrella.
 #include <minwindef.h>
 #include <libloaderapi.h>
 #include "xll_abi.h"
@@ -16,7 +16,7 @@ static XLOPER12 *finish(int32_t code, double value) {
     return &result;
 }
 static int make_string(XLOPER12 *out, XCHAR *buf, const char *text) {
-    size_t n = strlen(text);
+    size_t n = strlen(text); // NOLINT(misc-include-cleaner): Clang 18 cannot attribute cross-target size_t to stddef.h.
     if (n > 255) { return 0; }
     buf[0] = (XCHAR)n;
     for (size_t i = 0; i < n; ++i) { buf[i + 1] = (unsigned char)text[i]; }
