@@ -151,8 +151,8 @@ def slice_binding(name: str, params: str) -> tuple[list[str], list[str]]:
     code += ["rm_dimensional_error_detail detail;",
              f"int32_t status = rm_dimensional_{name}({', '.join([*calls, '&detail'])});"]
     code += [f"mxFree({field});" for field in owned]
-    code += ["if (check_status(status, &detail, fault)) {"
-             " return mxCreateDoubleMatrix(0, 0, mxREAL); }"]
+    code += [("if (check_status(status, &detail, fault)) {"
+             " return mxCreateDoubleMatrix(0, 0, mxREAL); }")]
     code += slice_result(kind, rows=rows, buffered=buffered)
     return [f"static mxArray *call_{name}(int nrhs, const mxArray *args[], mxArray **fault) {{",
             f"require_count(nrhs, {len(inputs)});", *code, "return out; }"], inputs
@@ -188,8 +188,8 @@ def slice_result(kind: str, *, rows: bool, buffered: bool) -> list[str]:
 
 def format_binding() -> tuple[list[str], list[str]]:
     """Use the documented maximum text buffer and return a character column."""
-    return ["static mxArray *call_format_dimension(int nrhs, const mxArray *args[],"
-            " mxArray **fault) {",
+    return [("static mxArray *call_format_dimension(int nrhs, const mxArray *args[],"
+            " mxArray **fault) {"),
             "if (nrhs != 1 && nrhs != 2) { require_count(nrhs, 1); }",
             "size_t capacity = RM_DIMENSIONAL_TEXT_SIZE;",
             "if (nrhs == 2) { require_value(args[1], mxUINT64_CLASS, 1);",
@@ -274,8 +274,8 @@ def generate() -> tuple[dict[Path, str], list[str], list[str]]:
             " varargin{:});\nend\n")
     code += ["static const char *function_names[] = {" +
              ",".join(f'"{n}"' for n in [*names, "version"]) + "};",
-             "static mxArray *dispatch(const char *name, int nrhs, const mxArray *args[],"
-             " mxArray **fault) {"]
+             ("static mxArray *dispatch(const char *name, int nrhs, const mxArray *args[],"
+             " mxArray **fault) {")]
     for name in names:
         code += [f'if (strcmp(name, "{name}") == 0) {{ return call_{name}(nrhs, args, fault); }}']
         if f"call_{name}_f32(" in "\n".join(code):

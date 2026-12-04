@@ -109,7 +109,8 @@ function [inputs, width] = arguments_for(name, args, precision)
         case 'format_dimension'
             inputs = {dimensions(args(1:7)), uint64(args(8) + 1)};
         otherwise
-            if strncmp(name, 'dimension_', 10) || strncmp(name, 'rational_', 9) || strcmp(name, 'catalog')
+            if strncmp(name, 'dimension_', 10) || strncmp(name, 'rational_', 9) || ...
+                    strcmp(name, 'catalog')
                 inputs = exact_arguments(name, args);
                 return
             end
