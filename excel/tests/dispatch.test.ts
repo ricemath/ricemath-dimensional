@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { spawnSync } from "node:child_process";
+import { mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
+import { join } from "node:path";
 import { test } from "node:test";
 import { DimensionalError, load, STATUS } from "../../wasm/js/dimensional.js";
 import { call, engine, setEngine, setErrorFactory } from "../src/engine.ts";
@@ -44,7 +46,7 @@ await test("Given dimensional errors, when mapped, then factory receives code an
         call((): never => {
           throw new DimensionalError(status, code, "nu", "test reason");
         }),
-      new RegExp(`${expected.replace("!", "!")}.*nu.*test reason`),
+      new RegExp(`${expected}.*nu.*test reason`),
     );
   }
   const original = new TypeError("unrelated");
@@ -59,4 +61,44 @@ await test("Given dimensional errors, when mapped, then factory receives code an
     call((): number => 42),
     42,
   );
+});
+
+const gate = await readFile(new URL("../../tools/gate.sh", import.meta.url), "utf8");
+
+await test("Given lint exceptions, when checked, then missing rules or reasons name file and line", async (): Promise<void> => {
+  const checker = gate.split("<<'EXCEL_LINT'\n")[1]?.split("\nEXCEL_LINT")[0];
+  assert.ok(checker);
+  await mkdir("target", { recursive: true });
+  const directory = await mkdtemp("target/excel-lint-");
+  await mkdir(join(directory, "excel"));
+  for (const comment of [
+    "// eslint-disable-next-line",
+    "// eslint-disable-next-line -- explanation",
+    "// eslint-disable-next-line some-rule",
+    "// eslint-disable-next-line some-rule -- ",
+    "/* eslint-disable */",
+    "// eslint-disable-next-line some-rule -- Test justification.",
+  ]) {
+    await writeFile(join(directory, "excel/example.ts"), `${comment}\n`);
+    const result = spawnSync("python3", ["-I", "-c", checker], {
+      cwd: directory,
+      encoding: "utf8",
+    });
+    if (comment.endsWith("Test justification.")) assert.equal(result.status, 0, result.stderr);
+    else {
+      assert.equal(result.status, 1, result.stderr);
+      assert.match(result.stderr, /excel\/example.ts:1: lint exception needs/);
+    }
+  }
+});
+
+await test("Given no TypeScript or lint tools, when Excel checks run, then each tool is skipped", (): void => {
+  const types = gate.slice(gate.indexOf('step "Excel: tsc'), gate.indexOf('step "Excel: manifest'));
+  const script = `set -eu\nstep() { :; }\nhave() { echo "SKIPPED: $1 is not installed"; return 1; }\nJS_TOOLS=/nonexistent\n${types}\nprintf '\\nGATE GREEN\\n'`;
+  const result = spawnSync("bash", ["-c", script], { encoding: "utf8" });
+  assert.equal(result.status, 0, result.stderr);
+  for (const tool of ["tsc", "eslint", "prettier"]) {
+    assert.match(result.stdout, new RegExp(`SKIPPED: .*${tool}`));
+  }
+  assert.ok(result.stdout.endsWith("GATE GREEN\n"));
 });
