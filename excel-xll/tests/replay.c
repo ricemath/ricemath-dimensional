@@ -17,4 +17,108 @@ static int coverage(HMODULE dll) {
     }
     return missing;
 }
-static int replay(HMODULE dll, const char *path) { (void)path; return coverage(dll); }
+
+/* Given generated R records, call the registered entry point and compare bits. */
+typedef XLOPER12 *(WINAPI *Two)(double, double);
+typedef XLOPER12 *(WINAPI *Three)(double, double, double);
+typedef XLOPER12 *(WINAPI *Four)(double, double, double, double);
+typedef XLOPER12 *(WINAPI *Pair)(XLOPER12 *, XLOPER12 *);
+typedef XLOPER12 *(WINAPI *Format)(XLOPER12 *, double);
+typedef XLOPER12 *(WINAPI *Prototype)(XLOPER12 *, XLOPER12 *, XLOPER12 *, double);
+static size_t unhex(char *text, double out[1024]) {
+    if (strcmp(text, "-") == 0) { return 0; }
+    size_t n = 0; char *context = NULL;
+    for (char *part = strtok_s(text, ",", &context); part != NULL; part = strtok_s(NULL, ",", &context)) {
+        char *end = NULL; uint64_t bits = strtoull(part, &end, 16);
+        if (strlen(part) != 16 || end == part || *end != '\0' || n == 1024) { return 1025; }
+        memcpy(&out[n], &bits, sizeof(bits)); ++n;
+    }
+    return n;
+}
+static XLOPER12 vector(XLOPER12 *cells_out, const double *values, size_t n) {
+    for (size_t i = 0; i < n; ++i) { cells_out[i].xltype = xltypeNum; cells_out[i].val.num = values[i]; }
+    XLOPER12 v = {.xltype = xltypeMulti}; v.val.array.lparray = cells_out; v.val.array.rows = 1; v.val.array.columns = (int32_t)n; return v;
+}
+static XLOPER12 *invoke_list(HMODULE dll, const char *proc, const char *name, const double *a, size_t n) {
+    XLOPER12 storage[3][1024]; XLOPER12 v[3]; XCHAR text[1025] = {0};
+    if (strcmp(name, "parse_dimension") == 0 || strcmp(name, "find") == 0) {
+        char bytes[1024]; if (n > sizeof(bytes)) { return NULL; }
+        for (size_t i = 0; i < n; ++i) { bytes[i] = (char)(unsigned char)a[i]; }
+        int chars = MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, bytes, (int)n, (wchar_t *)(text+1), 1024);
+        if (chars == 0 && n != 0) { return NULL; }
+        text[0] = (XCHAR)chars; v[0].xltype = xltypeStr; v[0].val.str = text;
+        LOAD(One, f, proc); return f(&v[0]);
+    }
+    if (strcmp(name, "format_dimension") == 0) {
+        if (n != 8) { return NULL; } v[0] = vector(storage[0], a, 7); LOAD(Format, f, proc); return f(&v[0], a[7]);
+    }
+    if (strcmp(name, "pi_value") == 0 || strcmp(name, "prototype_value") == 0) {
+        if (n == 0 || !(a[0] >= 0 && a[0] <= 16)) { return NULL; }
+        size_t k = (size_t)a[0]; size_t head = 1 + 2*k;
+        if (n < head+k) { return NULL; }
+        v[0] = vector(storage[0], a+1, 2*k); v[1] = vector(storage[1], a+head, k);
+        if (strcmp(name, "pi_value") == 0) { LOAD(Pair, f, proc); return f(&v[0], &v[1]); }
+        if (n != head+2*k+1) { return NULL; }
+        v[2] = vector(storage[2], a+head+k, k); LOAD(Prototype, f, proc); return f(&v[0], &v[1], &v[2], a[n-1]);
+    }
+    if (strcmp(name, "rank") == 0 || strcmp(name, "nullspace_basis") == 0 || strcmp(name, "default_repeating") == 0) {
+        v[0] = vector(storage[0], a, n); LOAD(One, f, proc); return f(&v[0]);
+    }
+    if (n == 0 || !(a[0] >= 0 && a[0] <= 16)) { return NULL; }
+    size_t head = 1 + 7*(size_t)a[0]; if (head > n) { return NULL; }
+    v[0] = vector(storage[0], a+1, head-1); v[1] = vector(storage[1], a+head, n-head);
+    LOAD(Pair, f, proc); return f(&v[0], &v[1]);
+}
+static XLOPER12 *invoke(HMODULE dll, size_t row, const double *a, size_t n) {
+    const char *proc = rows[row].proc;
+    if (strcmp(rows[row].type, TYPE_CATALOG) == 0) { LOAD(Zero, f, proc); return f(); }
+    if (strcmp(rows[row].type, TYPE_TWO) == 0 && n == 2) { LOAD(Two, f, proc); return f(a[0], a[1]); }
+    if (strcmp(rows[row].type, TYPE_THREE) == 0 && n == 3) { LOAD(Three, f, proc); return f(a[0], a[1], a[2]); }
+    if (strcmp(rows[row].type, TYPE_FOUR) == 0 && n == 4) { LOAD(Four, f, proc); return f(a[0], a[1], a[2], a[3]); }
+    if (strcmp(rows[row].type, TYPE_FIVE) == 0 && n == 5) { LOAD(Five, f, proc); return f(a[0], a[1], a[2], a[3], a[4]); }
+    if (strcmp(rows[row].type, TYPE_SIX) == 0 && n == 6) { LOAD(Six, f, proc); return f(a[0], a[1], a[2], a[3], a[4], a[5]); }
+    return invoke_list(dll, proc, proc+4, a, n);
+}
+static int compare(const XLOPER12 *actual, const double *expected, size_t n, int32_t status) {
+    if (actual == NULL) { return 0; }
+    if (status != 0) {
+        int kind = status & 255; int error_code = kind == 1 || kind == 2 ? xlerrNum : xlerrValue;
+        return actual->xltype == xltypeErr && actual->val.err == error_code;
+    }
+    if (actual->xltype == xltypeNum) { return n == 1 && memcmp(&actual->val.num, expected, sizeof(double)) == 0; }
+    if (actual->xltype == xltypeStr) {
+        char bytes[4096]; int count = WideCharToMultiByte(CP_UTF8, WC_ERR_INVALID_CHARS, (const wchar_t *)(actual->val.str+1), actual->val.str[0], bytes, (int)sizeof(bytes), NULL, NULL);
+        if (count < 0 || (size_t)count != n) { return 0; }
+        for (size_t i = 0; i < n; ++i) { if ((double)(unsigned char)bytes[i] != expected[i]) { return 0; } } return 1;
+    }
+    if (actual->xltype != xltypeMulti || actual->val.array.rows != 1 || actual->val.array.columns < 0 || (size_t)actual->val.array.columns != n) { return 0; }
+    for (size_t i = 0; i < n; ++i) {
+        const XLOPER12 *cell = &actual->val.array.lparray[i];
+        if (cell->xltype != xltypeNum || memcmp(&cell->val.num, &expected[i], sizeof(double)) != 0) { return 0; }
+    }
+    return 1;
+}
+static int replay(HMODULE dll, const char *path) {
+    FILE *file = fopen(path, "r"); if (file == NULL) { (void)fprintf(stderr, "Missing results file: %s\n", path); return 1; }
+    char line[65536]; size_t total = 0, checked = 0, skipped = 0, differences = 0, end_count = 0, hits[sizeof(rows)/sizeof(rows[0])] = {0}; int ended = 0;
+    while (fgets(line, (int)sizeof(line), file) != NULL) {
+        if (sscanf(line, "END %zu", &end_count) == 1) { ended = 1; continue; }
+        if (strncmp(line, "R\t", 2) != 0) { continue; } ++total;
+        char *fields[8]; char *context = NULL; size_t count = 0;
+        for (char *part = strtok_s(line, "\t\r\n", &context); part != NULL && count < 8; part = strtok_s(NULL, "\t\r\n", &context)) { fields[count++] = part; }
+        if (count != 8) { ++differences; continue; }
+        if (strcmp(fields[1], "f64") != 0) { continue; }
+        size_t row = 0; for (; row < sizeof(rows)/sizeof(rows[0]); ++row) { if (strcmp(rows[row].proc+4, fields[2]) == 0) { break; } }
+        if (row == sizeof(rows)/sizeof(rows[0])) { ++skipped; continue; }
+        double a[1024] = {0}, expected[1024] = {0}; size_t an = unhex(fields[4], a), en = unhex(fields[5], expected);
+        int32_t status = (int32_t)strtol(fields[6], NULL, 10); int ok = 0;
+        if (an <= 1024 && en <= 1024) { ok = compare(invoke(dll, row, a, an), expected, en, status); }
+        ++checked; if (status == 0 && ok != 0) { ++hits[row]; }
+        if (ok == 0) { if (differences < 10) { (void)fprintf(stderr, "Replay differs: %s %s status %ld\n", fields[2], fields[3], (long)status); } ++differences; }
+    }
+    if (ferror(file) != 0 || ended == 0 || total != end_count || checked == 0) { ++differences; }
+    (void)fclose(file);
+    for (size_t i = 0; i < sizeof(rows)/sizeof(rows[0]); ++i) { if (hits[i] == 0) { (void)fprintf(stderr, "No valid replay for %s\n", rows[i].proc); ++differences; } }
+    (void)printf("XLL replay: %zu lines, %zu f64 checked, %zu unregistered, %zu differences\n", total, checked, skipped, differences);
+    return differences == 0 ? 0 : 1;
+}
