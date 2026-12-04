@@ -45,7 +45,7 @@ import "C"
 import (
 	"fmt"
 
-	dimensional "github.com/ricemath/ricemath-dimensional-rust/go"
+	"github.com/ricemath/ricemath-dimensional-rust/go"
 )
 
 func status(code C.int32_t, detail *C.rm_dimensional_error_detail) error {
@@ -139,12 +139,12 @@ func Capillary(mu, v, sigma float64) (float64, error) { return call64(8, [6]floa
 // CapillaryF32 returns the Rust capillary result in float32; input rules and errors match dimensional.Capillary.
 func CapillaryF32(mu, v, sigma float32) (float32, error) { return call32(8, [6]float32{mu, v, sigma}) }
 
-// Bond returns the Rust bond result in float64; input rules and errors match dimensional.Bondimensional.
+// Bond returns the Rust bond result in float64; input rules and errors match dimensional.Bond.
 func Bond(drho, g, l, sigma float64) (float64, error) {
 	return call64(9, [6]float64{drho, g, l, sigma})
 }
 
-// BondF32 returns the Rust bond result in float32; input rules and errors match dimensional.Bondimensional.
+// BondF32 returns the Rust bond result in float32; input rules and errors match dimensional.Bond.
 func BondF32(drho, g, l, sigma float32) (float32, error) {
 	return call32(9, [6]float32{drho, g, l, sigma})
 }
@@ -191,10 +191,10 @@ func Schmidt(nu, d float64) (float64, error) { return call64(16, [6]float64{nu, 
 // SchmidtF32 returns the Rust schmidt result in float32; input rules and errors match dimensional.Schmidt.
 func SchmidtF32(nu, d float32) (float32, error) { return call32(16, [6]float32{nu, d}) }
 
-// Sherwood returns the Rust sherwood result in float64; input rules and errors match dimensional.Sherwoodimensional.
+// Sherwood returns the Rust sherwood result in float64; input rules and errors match dimensional.Sherwood.
 func Sherwood(hm, l, d float64) (float64, error) { return call64(17, [6]float64{hm, l, d}) }
 
-// SherwoodF32 returns the Rust sherwood result in float32; input rules and errors match dimensional.Sherwoodimensional.
+// SherwoodF32 returns the Rust sherwood result in float32; input rules and errors match dimensional.Sherwood.
 func SherwoodF32(hm, l, d float32) (float32, error) { return call32(17, [6]float32{hm, l, d}) }
 
 // Lewis returns the Rust lewis result in float64; input rules and errors match dimensional.Lewis.
