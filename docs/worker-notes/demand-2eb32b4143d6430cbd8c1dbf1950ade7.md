@@ -4,3 +4,5 @@ Keep changes within the named implementation files plus this required worker rec
 Base generator skips thirteen functions; include echelon_form, parse_dimension, and find to meet the empty skipped-list criterion.
 Added test_shapes.m first: all ten wrappers, float bits, column buffers, empty slices and invalid lengths.
 - 2026-12-04T05:15:50Z launcher: no commit for 60 s; 182 s elapsed. Files changed so far: docs/worker-notes/demand-2eb32b4143d6430cbd8c1dbf1950ade7.md, matlab/tests/test_shapes.m.
+Base shape tests fail 0/5 because wrappers do not exist. Generator now emits all slice forms; fixing Octave C type compatibility before lint.
+The first implementation builds; focused Octave and MATLAB/Python lint checks are running. Preserve C indices as zero-based uint64 values.
