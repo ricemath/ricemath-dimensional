@@ -6,3 +6,4 @@ The existing XLL files and gate steps are present; the full gate is running unch
 The full gate has passed initial Rust/C/JS/Python lint stages. Windows Rust target is absent, so runtime XLL steps will be skipped; running the available MinGW syntax/static checks separately.
 Focused MinGW compilation exposed a real harness failure: msvcrt printf rejects %zu with -Werror. Changed the bounded registration count to unsigned int with %u; rerunning the exact warning check.
 MinGW compilation now exits 0 with all XLL -Werror flags and ABI static assertions. The full gate has passed the Rust workspace tests; XLL clang-tidy and cppcheck checks are running separately.
+The gate stopped at Go staticcheck because its shared default cache is read-only in this sandbox. Rerunning unchanged gate with writable task-local cache and temporary directories also isolates the previously reported golangci lock.
