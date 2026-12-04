@@ -1,7 +1,7 @@
 function out = ricemath_dimensional_call(name, varargin)
     % RICEMATH_DIMENSIONAL_CALL Broadcast real arrays and call the MEX gateway.
     % Copyright (c) 2026 Kevin J. Rice
-    if isempty(varargin) || isstruct(varargin{1}) || isinteger(varargin{1})
+    if isempty(varargin) || isstruct(varargin{1}) || any(strcmp(name, {'rational_new', 'catalog'}))
         out = ricemath_dimensional_mex(name, varargin{:});
         return
     end
