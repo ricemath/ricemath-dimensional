@@ -14,9 +14,25 @@ static void require_value(const mxArray *value, mxClassID kind, size_t count) {
     }
 }
 static void require_struct(const mxArray *value) {
-    if (!mxIsStruct(value) || mxGetNumberOfElements(value) != 1) {
+    if (value == NULL || !mxIsStruct(value) || mxGetNumberOfElements(value) != 1) {
         mexErrMsgIdAndTxt("ricemath:dimensional:invalid_input", "Expected a scalar struct");
     }
+}
+static size_t vector_length(const mxArray *value) {
+    const size_t count = mxGetNumberOfElements(value);
+    if (mxGetNumberOfDimensions(value) != 2 ||
+        (count != 0 && mxGetM(value) != 1 && mxGetN(value) != 1)) {
+        mexErrMsgIdAndTxt("ricemath:dimensional:invalid_input", "Expected a real vector");
+    }
+    return count;
+}
+static size_t read_size(const mxArray *value, mwIndex index) {
+    uint64_t number;
+    memcpy(&number, (const char *)mxGetData(value) + (size_t)index * sizeof(number), sizeof(number));
+    if (number > SIZE_MAX) {
+        mexErrMsgIdAndTxt("ricemath:dimensional:invalid_input", "Index exceeds size_t");
+    }
+    return (size_t)number;
 }
 static size_t array_count(size_t count, const mxArray *value) {
     const size_t next = mxGetNumberOfElements(value);
