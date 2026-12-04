@@ -7,3 +7,4 @@ The requested baseline reduction is obsolete on this base. No source, API, arith
 Focused verification passed: all six tests in tests/lint_standard.rs and python3 -I tools/lint/check_lints.py (five existing exceptions). Full project gate is running.
 Full gate has passed fixture integrity, spec checks, rustdoc sections, formatting, workspace Clippy, lint checker self-tests, and C/JavaScript/Python/shell lint steps; Rust workspace tests are compiling.
 Workspace tests, no_std tests, validation report comparison, documentation, embedded builds, generated C header, symbol checks, and 312 C smoke checks passed. Gate continues through binding checks.
+Gate stopped at Go staticcheck because its default cache path is read-only in this sandbox. I will rerun with XDG_CACHE_HOME under /tmp; no repository configuration change is needed.
