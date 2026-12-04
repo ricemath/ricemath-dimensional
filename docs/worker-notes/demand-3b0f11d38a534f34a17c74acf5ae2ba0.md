@@ -5,3 +5,4 @@ Verified baseline contains only src/float.rs 1 and examples/validation_report.rs
 The nine requested Go files contain no suppression markers; lint standard v1 has no Go analyzer configuration, while the gate separately runs Go tools when installed.
 The requested baseline reduction is obsolete on this base. No source, API, arithmetic, configuration, or fixture change is needed.
 Focused verification passed: all six tests in tests/lint_standard.rs and python3 -I tools/lint/check_lints.py (five existing exceptions). Full project gate is running.
+Full gate has passed fixture integrity, spec checks, rustdoc sections, formatting, workspace Clippy, lint checker self-tests, and C/JavaScript/Python/shell lint steps; Rust workspace tests are compiling.
