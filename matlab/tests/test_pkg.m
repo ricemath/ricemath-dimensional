@@ -11,6 +11,23 @@ function test_pkg()
     mex_file = which('ricemath_dimensional_mex');
     archive = build_pkg(fullfile(root, 'build'), mex_file);
     assert(exist(archive, 'file'), 2);
+    unpacked = fullfile(root, 'inspect');
+    untar(archive, unpacked);
+    package = dir(fullfile(unpacked, 'ricemath-dimensional-*'));
+    staged = fullfile(unpacked, package(1).name);
+    assert(fileread(fullfile(staged, 'DESCRIPTION')), fileread('matlab/pkg/DESCRIPTION'));
+    metadata = fileread(fullfile(staged, 'DESCRIPTION'));
+    version = regexp(metadata, 'Version: ([^\n]+)', 'tokens', 'once');
+    assert(strtrim(version{1}), ricemath.dimensional.version());
+    for licence = {'LICENSE-MIT', 'LICENSE-APACHE'}
+        assert(fileread(fullfile(staged, licence{1})), fileread(licence{1}));
+    end
+    [status, names] = system('python3 -I tools/matlab/gen_mex.py --list');
+    assert(status, 0);
+    index = fileread(fullfile(staged, 'INDEX'));
+    for name = strsplit(strtrim(names))
+        assert(~isempty(strfind(index, [' ricemath.dimensional.' name{1} char(10)])));
+    end
     pkg('prefix', fullfile(root, 'install'), fullfile(root, 'arch'));
     pkg('local_list', fullfile(root, 'packages'));
     pkg('install', '-local', archive);
@@ -51,3 +68,13 @@ end
 %!test
 %! % Given a built MEX, when installed locally, then the isolated package works and cleans up.
 %! test_pkg();
+
+%!test
+%! % Given an output inside the checkout, when built, then no folder is created.
+%! previous = path();
+%! cleanup = onCleanup(@() path(previous));
+%! addpath(fullfile(pwd(), 'matlab/pkg'));
+%! destination = fullfile(pwd(), 'matlab/pkg/not-created');
+%! fail('build_pkg(destination, which(''ricemath_dimensional_mex''))', ...
+%!      'Package output must be outside the checkout');
+%! assert(exist(destination, 'dir'), 0);

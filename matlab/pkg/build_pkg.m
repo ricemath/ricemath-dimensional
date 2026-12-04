@@ -5,12 +5,12 @@ function archive = build_pkg(out_dir, mex_file)
     if ~exist(mex_file, 'file')
         error('ricemath:package:mex', 'MEX file does not exist: %s', mex_file);
     end
-    if ~exist(out_dir, 'dir')
-        mkdir(out_dir);
-    end
-    out_dir = canonicalize_file_name(out_dir);
+    out_dir = output_path(out_dir);
     if strcmp(out_dir, repo) || strncmp(out_dir, [repo filesep()], numel(repo) + 1)
         error('ricemath:package:output', 'Package output must be outside the checkout');
+    end
+    if ~exist(out_dir, 'dir')
+        mkdir(out_dir);
     end
     description = fileread(fullfile(repo, 'matlab/pkg/DESCRIPTION'));
     token = regexp(description, 'Version: ([^\n]+)', 'tokens', 'once');
@@ -42,4 +42,17 @@ function archive = build_pkg(out_dir, mex_file)
     clear close_index;
     archive = fullfile(out_dir, [name '.tar.gz']);
     tar(archive, name, stage);
+end
+
+function target = output_path(target)
+    % OUTPUT_PATH Resolve existing ancestors before creating any output folder.
+    target = make_absolute_filename(target);
+    tail = {};
+    while ~exist(target, 'dir')
+        [parent, name, extension] = fileparts(target);
+        assert(~strcmp(parent, target), 'Cannot resolve output directory');
+        tail = [{[name extension]} tail];
+        target = parent;
+    end
+    target = fullfile(canonicalize_file_name(target), tail{:});
 end
