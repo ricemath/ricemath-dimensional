@@ -13,3 +13,5 @@ Go static analysis now passes with 0 issues, resolving the retained lock finding
 Go race tests pass (Go 2.437s, cgo 1.117s), benchmarks pass, and cross builds are running. No production gate step was modified; only XLL printf compatibility and unused includes changed.
 The remaining gate is doing Go cross builds; all available XLL static checks passed. Windows runtime timings remain unavailable because the required Rust target is not installed.
 Go cross builds passed; gate advanced to Perl checks. Final source checks remain clean, with no unrelated gate changes.
+Perl tests pass (6 files, 19 tests), Python package tests pass (87), and MATLAB lint is green. Waiting for Octave, Excel and final XLL skip checks.
+Gate reached Octave: replay reports 2240 rows, 65 functions, 0 differences, but Octave exited 1 during shutdown. Checking the same tests with history disabled to avoid sandbox home writes; no MATLAB sources changed.
