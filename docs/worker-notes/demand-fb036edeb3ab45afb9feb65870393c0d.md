@@ -16,3 +16,4 @@ The final rerun again passed prerequisites, Rust, C, WebAssembly, Go, Perl, and 
 The final rerun passed MATLAB replay and all 26 Excel tests, including the corrected required-dependency assertions. Windows static-library and XLL cross builds passed; XLL lint and Wine remain.
 All 26 Excel tests passed. XLL lint failed on size_t despite direct stddef.h includes in both C files. I will test matching clang-tidy’s header search to the MinGW compiler, without suppressing any lint.
 Adding GCC internal headers was incompatible with clang and was not applied. Testing clang’s native MinGW target header discovery to avoid duplicate system-header paths.
+XLL clang-tidy passes when the Windows target discovers its own headers. Removed the redundant explicit system-header path from the gate; retained all checks and warning flags. Running the full gate again.
