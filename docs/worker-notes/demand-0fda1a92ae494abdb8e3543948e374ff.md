@@ -14,3 +14,4 @@ The gate stopped at Go staticcheck because its default cache is read-only. Rerun
 Final scope review shows only the five named new Excel files, generated functions.json, and this required worker note. Build output contains compiled sources, wrapper, HTML, metadata and manifest; waiting for the gate with the writable cache.
 The writable-cache rerun passed Go staticcheck with zero issues and reached the race tests; final TypeScript, metadata and manifest checks pass.
 - 2026-12-04T12:50:08Z launcher: no commit for 60 s; 486 s elapsed. Files changed so far: docs/worker-notes/demand-0fda1a92ae494abdb8e3543948e374ff.md, excel/generated/functions.json, excel/manifest.xml, excel/src/functions.html, excel/src/register.ts, excel/tests/addin.test.ts, excel/tools/addin.mjs.
+Go race tests passed; the gate is compiling its cross-platform targets before the remaining language and Excel checks. No implementation changes remain.
