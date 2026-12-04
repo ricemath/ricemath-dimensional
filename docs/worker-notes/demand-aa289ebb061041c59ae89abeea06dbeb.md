@@ -23,3 +23,4 @@ Gate exposed relative search paths during Octave untar, unlike the focused absol
 Exact gate MATLAB invocation now exits 0: 2240 replay rows across 65 fixture-covered functions, zero differences, plus all documentation/package tests. Final complete gate rerun uses the already-warmed writable cache.
 Final rerun again passed Rust/C/Go checks, including all cross-builds; Perl and subsequent MATLAB checks remain in progress with source unchanged.
 Final gate MATLAB generation and all miss_hit checks passed; rebuilt MEX tests are running without the earlier relative-path failures.
+Finished: full unchanged tools/gate.sh exited 0 with final line GATE GREEN using writable XDG_CACHE_HOME. Documentation, isolated install, mutation detection, 2240-row replay, README one-line diff and scoped-file checks all passed; no git writes or publication performed.
