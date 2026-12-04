@@ -94,13 +94,31 @@ await test("Given lint exceptions, when checked, then missing rules or reasons n
   }
 });
 
-await test("Given no TypeScript or lint tools, when Excel checks run, then each tool is skipped", (): void => {
-  const types = gate.slice(gate.indexOf('step "Excel: tsc'), gate.indexOf('step "Excel: manifest'));
-  const script = `set -eu\nstep() { :; }\nhave() { echo "SKIPPED: $1 is not installed"; return 1; }\nJS_TOOLS=/nonexistent\n${types}\nprintf '\\nGATE GREEN\\n'`;
-  const result = spawnSync("bash", ["-c", script], { encoding: "utf8" });
-  assert.equal(result.status, 0, result.stderr);
-  for (const tool of ["tsc", "eslint", "prettier"]) {
-    assert.match(result.stdout, new RegExp(`SKIPPED: .*${tool}`));
-  }
-  assert.ok(result.stdout.endsWith("GATE GREEN\n"));
-});
+for (const dependency of ["@types/node", "eslint", "prettier", "typescript-eslint"]) {
+  await test(`Given no ${dependency}, when Excel checks run, then the gate fails without skipping`, (): void => {
+    const marker = dependency === "@types/node" ? 'step "Excel: tsc' : 'step "Excel: eslint';
+    const checks = gate.slice(gate.indexOf(marker), gate.indexOf('step "Excel: manifest'));
+    const script = `set -eu
+step() { :; }
+fail() { printf 'gate: ERROR: %s\\n' "$*" >&2; exit 1; }
+require_tool() {
+  [ "$1" != "${dependency}" ] || fail "required tool $1 is not installed"
+}
+tsc() { :; }
+python3() { :; }
+JS_TOOLS=/nonexistent
+${checks}
+printf '\\nGATE GREEN\\n'`;
+    const result = spawnSync("bash", ["-c", script], { encoding: "utf8", timeout: 5000 });
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+    const kind =
+      dependency.includes("/") || dependency === "typescript-eslint"
+        ? "JavaScript package"
+        : "tool";
+    assert.ok(
+      result.stderr.includes(`gate: ERROR: required ${kind} ${dependency} is not installed`),
+      result.stderr,
+    );
+    assert.doesNotMatch(result.stdout + result.stderr, /SKIPPED|GATE GREEN/);
+  });
+}

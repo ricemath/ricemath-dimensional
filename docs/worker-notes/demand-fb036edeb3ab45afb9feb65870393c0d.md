@@ -10,3 +10,5 @@ The gate reached Go staticcheck, then failed because its default cache is read-o
 With XDG_CACHE_HOME under target/, staticcheck and golangci-lint passed with zero issues. The rerun passed Rust, C, and WebAssembly checks and reached Go race tests.
 Go race tests and benchmarks passed. The gate is cross-building the Go package before Perl, Python, MATLAB, Excel, and XLL checks.
 Go cross builds, Perl lint and 19 tests, Python lint and 87 tests, and MATLAB lint passed. Octave integration tests are running before Excel and XLL.
+The full gate exposed the obsolete Excel test that expected missing tools to be skipped. Using the packet’s authorized test-only exception, I updated it to require failure for missing eslint, prettier, @types/node, and typescript-eslint.
+All 9 focused Excel dispatch tests pass, including four missing-dependency cases. Formatting is clean. The complete gate is rerunning with a writable cache and the corrected regression test.
