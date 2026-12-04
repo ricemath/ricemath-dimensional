@@ -12,3 +12,4 @@ Rerunning the unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under w
 Gate rerun is using writable temporary caches; no source changes or suppressions were introduced.
 With writable caches, staticcheck and golangci-lint passed (0 issues). The gate is running Go race tests and remaining language checks.
 Go race tests and benchmarks passed. Cross builds are in progress; all task sites remain clean without source edits.
+All Go cross builds passed. Perl syntax and critic checks passed; gate continues through remaining bindings.
