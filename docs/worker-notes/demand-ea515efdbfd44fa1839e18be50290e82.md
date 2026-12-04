@@ -12,3 +12,5 @@ Focused go test -p 2 ./... now passes for Go, cgo and fixture packages. No_std t
 C header/export checks, 312 C smoke checks, embedded C build and WebAssembly documentation example passed. The gate has reached Go build and vet.
 Gate stopped at staticcheck because its default cache is read-only. Rerunning the unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under writable /tmp; no repository settings changed.
 The cache-adjusted gate is rerunning; all eight assigned source files remain identical to the initial checkout and the original baseline still has five unrelated exceptions.
+Cache-adjusted gate has repeated Rust, no_std, fixture and documentation checks successfully; waiting for Go analysis and remaining binding checks.
+Staticcheck passed with writable caches and golangci-lint reports 0 issues. The gate is running Go race tests and benchmarks; only worker notes differ from the initial checkout.
