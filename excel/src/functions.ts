@@ -328,8 +328,8 @@ function rationals(group: number[][]): { num: number; den: number }[] {
         "rational needs numerator and denominator",
       );
     return {
-      num: integer(row[0]!, -Number.MAX_SAFE_INTEGER, Number.MAX_SAFE_INTEGER),
-      den: integer(row[1]!, -Number.MAX_SAFE_INTEGER, Number.MAX_SAFE_INTEGER),
+      num: integer((row[0] ?? NaN), -Number.MAX_SAFE_INTEGER, Number.MAX_SAFE_INTEGER),
+      den: integer((row[1] ?? NaN), -Number.MAX_SAFE_INTEGER, Number.MAX_SAFE_INTEGER),
     };
   });
 }
@@ -490,7 +490,7 @@ export function product_dimension(vars: number[][], exponents: number[][]): numb
  * @returns Dimension text (unitless). */
 export function format_dimension(d: number[][], buf: number): string {
   return call(() =>
-    engine().f64.formatDimension(dimensions(d)[0]!, integer(buf, 0, Number.MAX_SAFE_INTEGER)),
+    engine().f64.formatDimension((dimensions(d)[0] ?? { exponents: [] }), integer(buf, 0, Number.MAX_SAFE_INTEGER)),
   );
 }
 /** Parse dimension.

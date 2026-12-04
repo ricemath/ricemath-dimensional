@@ -43,7 +43,7 @@ await test("Given two valid inputs per float function, when called, then wrapper
   }
 });
 await test("Given exact functions and two valid inputs, when called, then wrapper results match", (): void => {
-  for (const dimensions of [vars, [vars[1]!]]) {
+  for (const dimensions of [vars, [vars[1] ?? []]]) {
     const ds = dimensions.map((exponents) => ({ exponents }));
     assert.equal(functions.rank(dimensions), wrapper.f64.rank(ds));
     assert.deepEqual(functions.product_dimension(dimensions, [dimensions.map(() => 2)]), [
@@ -96,12 +96,12 @@ await test("Given exact functions and two valid inputs, when called, then wrappe
 });
 await test("Given one invalid input per module, when called, then Excel errors match", (): void => {
   for (const invoke of [
-    () => functions.stanton(1, 0, 1, 1),
-    () => functions.schmidt(1, 0),
-    () => functions.rank([[0, 17, 0, 0, 0, 0, 0]]),
-    () => functions.parse_dimension("invalid"),
-    () => functions.nullspace_basis([]),
-    () => functions.pi_value(group, [[0, 1]]),
+    (): number => functions.stanton(1, 0, 1, 1),
+    (): number => functions.schmidt(1, 0),
+    (): number => functions.rank([[0, 17, 0, 0, 0, 0, 0]]),
+    (): number[][] => functions.parse_dimension("invalid"),
+    (): number[][] => functions.nullspace_basis([]),
+    (): number => functions.pi_value(group, [[0, 1]]),
   ])
     assert.throws(invoke, /#NUM!/);
 });
