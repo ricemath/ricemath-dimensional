@@ -159,6 +159,8 @@ node wasm/js/example.mjs target/wasm32-unknown-unknown/release/ricemath_dimensio
 diff -u target/wasm-example/example.expected target/wasm-example/example.actual
 
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=
+export STATICCHECK_CACHE="$PWD/target/staticcheck"
+export GOLANGCI_LINT_CACHE="$PWD/target/golangci-lint"
 
 step "Go: build, vet, standard library only (go/)"
 test ! -e go/go.sum
