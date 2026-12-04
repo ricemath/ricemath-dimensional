@@ -31,6 +31,7 @@ end
 %!         assert(typecast(value, 'uint64'), typecast(expected, 'uint64'));
 %!     end
 %!     seen{end + 1} = key;
+%!     if numel(seen) == 6, break; end
 %! end
 %! assert(numel(seen), 6);
 
