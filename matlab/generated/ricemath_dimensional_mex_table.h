@@ -1500,11 +1500,15 @@ out = pack_rm_dimensional_rational(&result);
 }
 return out; }
 static mxArray *call_format_dimension(int nrhs, const mxArray *args[], mxArray **fault) {
-require_count(nrhs, 1);
+if (nrhs != 1 && nrhs != 2) { require_count(nrhs, 1); }
+size_t capacity = RM_DIMENSIONAL_TEXT_SIZE;
+if (nrhs == 2) { require_value(args[1], mxUINT64_CLASS, 1);
+size_t requested = read_size(args[1], 0);
+if (requested < capacity) { capacity = requested; } }
 rm_dimensional_dimension d = unpack_rm_dimensional_dimension(args[0]);
 char buf[RM_DIMENSIONAL_TEXT_SIZE]; size_t written;
 rm_dimensional_error_detail detail;
-if (check_status(rm_dimensional_format_dimension(&d, buf, sizeof(buf),
+if (check_status(rm_dimensional_format_dimension(&d, buf, capacity,
 &written, &detail), &detail, fault)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
 mxArray *out = mxCreateString(buf);
 mxSetM(out, (mwSize)written); mxSetN(out, 1); return out; }
