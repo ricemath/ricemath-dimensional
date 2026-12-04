@@ -1,4 +1,7 @@
 #include "xll_abi.h"
+#include <windows.h>
+#include <stddef.h>
+#include <stdint.h>
 #include "ricemath_dimensional.h"
 #include <stdio.h>
 #include <string.h>
@@ -8,7 +11,8 @@ static struct { const char *proc, *name, *type, *help; int seen; } rows[] = {
 #include "udf_list.h"
 };
 #undef ROW
-static int failures, frees;
+static int failures;
+static int frees;
 static void check(int ok) { if (!ok) { ++failures; (void)fprintf(stderr, "XLL check failed\n"); } }
 static int same(const XLOPER12 *v, const char *s) {
     if (v == NULL || v->xltype != xltypeStr || v->val.str == NULL) { return 0; }
@@ -35,7 +39,7 @@ int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *out) {
     }
     check(matched == 1); out->xltype = xltypeNum; out->val.num = 1; return xlretSuccess;
 }
-#define LOAD(type, var, name) type var; do { FARPROC address = GetProcAddress(dll, name); _Static_assert(sizeof(var) == sizeof(address), "function pointer size"); memcpy(&var, &address, sizeof(var)); check(var != NULL); if (var == NULL) { return 1; } } while (0)
+#define LOAD(type, var, name) type var; do { FARPROC address = GetProcAddress(dll, name); _Static_assert(sizeof(var) == sizeof(address), "function pointer size"); memcpy((void *)&(var), (const void *)&address, sizeof(var)); check((var) != NULL); if ((var) == NULL) { return 1; } } while (0)
 typedef int (WINAPI *Open)(void);
 typedef XLOPER12 *(WINAPI *Zero)(void);
 typedef XLOPER12 *(WINAPI *One)(XLOPER12 *);
@@ -55,7 +59,8 @@ int main(int argc, char **argv) {
     check(open_xll() == 1);
     for (size_t i = 0; i < sizeof(rows) / sizeof(rows[0]); ++i) { check(rows[i].seen == 1); }
     check(frees == 1); numeric(catalog(), (double)rm_dimensional_catalog_len());
-    XCHAR re[] = {2, 'R', 'e'}, bad[] = {1, '?'};
+    XCHAR re[] = {2, 'R', 'e'};
+    XCHAR bad[] = {1, '?'};
     XLOPER12 symbol = {.val.str = re, .xltype = xltypeStr};
     rm_dimensional_number entry; check(rm_dimensional_find("Re", 2, &entry, NULL) == 0);
     size_t index = 0;
