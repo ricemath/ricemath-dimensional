@@ -1,0 +1,9 @@
+function out = rational_checked_div(varargin)
+% RATIONAL_CHECKED_DIV Call the C rational_checked_div function.
+% Usage: out = ricemath.dimensional.rational_checked_div(a, b)
+% Inputs: coherent SI units for physical values; exact structs use C field names.
+% Output: dimensionless real array or a struct with C field names.
+% Errors: ricemath:dimensional:<kind>, with C field and reason.
+% Copyright (c) 2026 Kevin J. Rice
+    out = ricemath_dimensional_call('rational_checked_div', varargin{:});
+end
