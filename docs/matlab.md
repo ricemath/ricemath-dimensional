@@ -1,7 +1,6 @@
 # MATLAB and Octave functions
 
 ## Status
-
 The `ricemath.dimensional` namespace is not published on Octave Packages or MATLAB File Exchange. It calls the Rust C library through one MEX gateway. There are no formulas in the MATLAB wrappers. All
 numbers in the example and tests are test numbers, not material or fluid property data. The package archive contains a compiled MEX and is specific to its host platform and Octave ABI.
 
@@ -48,7 +47,6 @@ Use the linker flags and static library filename appropriate to other hosts. The
 Octave package manager is for Octave only.
 
 ## API
-
 Every call below returns `out`; a fallible call also accepts `[out, err] = ...`. Named-number arguments use one coherent unit system. No unit conversion or property data is supplied. Ordinary numeric
 inputs are converted to `double`. If any float input is `single`, all float inputs and the result use `single` and the C `_f32` export. The table lists both C forms with `[_f32]`. Compatible array
 sizes broadcast by singleton expansion, including scalar inputs and empty arrays. `pi_value` and `prototype_value` take independent vectors rather than broadcasting them; any single model or prototype
@@ -155,7 +153,6 @@ core failure gives `out = []` and an error struct: `status` (C status code), `ki
 `ricemath:dimensional:invalid_input` even in the two-output form. Array calls stop at the first core error and return no partial result.
 
 ## Bits
-
 The wrappers contain no numerical formulas. The MEX calls the same f64 or f32 C exports as the other bindings. Integer and rational results preserve their exact types. Floating results are checked bit
 for bit against native Rust results, including extreme inputs and error codes. Converting a value to `single` rounds its input before the call; it does not promise the same result as casting a double
 result afterward. No comparison here assumes a fixed platform's printed float formatting.
