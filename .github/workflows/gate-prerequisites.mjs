@@ -230,3 +230,103 @@ for (const name of ["eslint", "prettier", "@types/node", "typescript-eslint"]) {
     );
   });
 }
+
+function expectReleaseFailure(result) {
+  assert.ifError(result.error);
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+  assert.match(
+    result.stderr,
+    /gate: ERROR: release files: CITATION\.cff and \.zenodo\.json/,
+  );
+  assert.match(result.stderr, /doi is not empty/);
+  assert.doesNotMatch(result.stdout + result.stderr, /GATE GREEN/);
+}
+
+test("Given CITATION.cff and .zenodo.json, when the release-file step runs, then it passes", () => {
+  const result = runStep(
+    "release files: CITATION.cff and .zenodo.json",
+    resolve("."),
+  );
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+});
+
+test("Given a filled doi in .zenodo.json, when the release-file step runs, then it fails", () => {
+  const root = temporaryRoot("gate-release-zenodo-");
+  const zenodo = JSON.parse(readFileSync(".zenodo.json", "utf8"));
+  zenodo.doi = "10.0000/filled";
+  writeFileSync(
+    join(root, ".zenodo.json"),
+    `${JSON.stringify(zenodo, null, 2)}\n`,
+  );
+  writeFileSync(join(root, "CITATION.cff"), readFileSync("CITATION.cff"));
+  expectReleaseFailure(
+    runStep("release files: CITATION.cff and .zenodo.json", root),
+  );
+});
+
+test("Given a filled doi in CITATION.cff, when the release-file step runs, then it fails", () => {
+  const root = temporaryRoot("gate-release-citation-");
+  writeFileSync(join(root, ".zenodo.json"), readFileSync(".zenodo.json"));
+  const citation = readFileSync("CITATION.cff", "utf8").replace(/\s*$/, "\n");
+  writeFileSync(
+    join(root, "CITATION.cff"),
+    `${citation}doi: "10.0000/filled"\n`,
+  );
+  expectReleaseFailure(
+    runStep("release files: CITATION.cff and .zenodo.json", root),
+  );
+});
+
+test("Given empty owner fields in CITATION.cff, when the release-file step runs, then it passes", () => {
+  const root = temporaryRoot("gate-release-empty-");
+  writeFileSync(join(root, ".zenodo.json"), readFileSync(".zenodo.json"));
+  const citation = readFileSync("CITATION.cff", "utf8").replace(/\s*$/, "\n");
+  writeFileSync(
+    join(root, "CITATION.cff"),
+    `${citation}doi: ""\norcid: ""\ndate-released: ""\n`,
+  );
+  const result = runStep("release files: CITATION.cff and .zenodo.json", root);
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+});
+
+test("Given ci.yml, when it is read, then push and pull request run the pinned gate", () => {
+  const text = readFileSync(".github/workflows/ci.yml", "utf8");
+  assert.match(text, /^name: gate$/m);
+  assert.match(text, /^on: \[push, pull_request\]$/m);
+  assert.match(text, /^permissions:\n {2}contents: read$/m);
+  assert.match(text, /runs-on: ubuntu-24\.04/);
+  const rustup = text.indexOf(
+    "rustup toolchain install 1.100.1 --profile minimal --component clippy,rustfmt",
+  );
+  const rustDefault = text.indexOf("rustup default 1.100.1");
+  const setup = text.indexOf("bash .github/workflows/gate-setup.sh");
+  const prerequisites = text.indexOf(
+    "node --test .github/workflows/gate-prerequisites.mjs",
+  );
+  const gateRun = text.indexOf("nice -n 10 tools/gate.sh");
+  assert.ok(rustup !== -1 && rustDefault !== -1);
+  assert.ok(setup !== -1 && prerequisites !== -1 && gateRun !== -1);
+  assert.ok(
+    rustup < rustDefault &&
+      rustDefault < setup &&
+      setup < prerequisites &&
+      prerequisites < gateRun,
+  );
+  assert.match(text, /node-version: 22/);
+  assert.match(text, /go-version: '1\.26\.11'/);
+  assert.match(text, /cache: false/);
+  assert.doesNotMatch(text, /dtolnay\/rust-toolchain/);
+  const uses = text.split("\n").filter((line) => /^\s*- uses:/.test(line));
+  assert.deepEqual(
+    uses.map((line) => line.trim()),
+    [
+      "- uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2",
+      "- uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0",
+      "- uses: actions/setup-go@0a12ed9d6a96ab950c8f026ed9f722fe0da7ef32 # v5.0.2",
+    ],
+  );
+  for (const line of uses)
+    assert.match(line, /@[a-f0-9]{40} # \S+$/);
+});
