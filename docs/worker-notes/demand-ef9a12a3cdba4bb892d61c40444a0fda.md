@@ -3,3 +3,4 @@
 Add seed release files the root allowlist permits: `.zenodo.json`, `.github/workflows/ci.yml`, and `.github/workflows/gate-setup.sh`. Keep owner fields in `CITATION.cff` and `.zenodo.json` blank. Pin workflow `uses:` lines by full hash; install Rust 1.100.1 with rustup, not dtolnay/rust-toolchain. Add one `tools/gate.sh` step that checks those files, plus prerequisite tests that a filled `doi` fails.
 
 Next: read AGENTS.md, PLAN.md, CITATION.cff, tools/gate.sh, and the existing workflow tests.
+- 2026-12-05T00:04:53Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-ef9a12a3cdba4bb892d61c40444a0fda.md.
