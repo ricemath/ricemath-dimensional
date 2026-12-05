@@ -4,6 +4,7 @@ Add seed release files the root allowlist permits: `.zenodo.json`, `.github/work
 
 Next: read AGENTS.md, PLAN.md, CITATION.cff, tools/gate.sh, and the existing workflow tests.
 Read the gate, citation file, and prerequisite tests. CITATION.cff already leaves orcid, doi, and date-released absent. miss_hit on this box prints MISS_HIT 0.9.44. rustc is 1.100.1. Next: add .zenodo.json, ci.yml, gate-setup.sh, the release-file gate step, and doi failure tests.
+Wrote .zenodo.json, ci.yml, gate-setup.sh, the release-file step, and prerequisite tests. Next: bash -n and node --test on the prerequisite file.
 - 2026-12-05T00:04:53Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-ef9a12a3cdba4bb892d61c40444a0fda.md.
 - 2026-12-05T00:05:53Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: docs/worker-notes/demand-ef9a12a3cdba4bb892d61c40444a0fda.md.
 - 2026-12-05T00:06:54Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: docs/worker-notes/demand-ef9a12a3cdba4bb892d61c40444a0fda.md.
