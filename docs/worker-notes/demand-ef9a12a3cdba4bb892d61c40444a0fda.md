@@ -13,3 +13,4 @@ bash -n passed for both scripts. node --test .github/workflows/gate-prerequisite
 - 2026-12-05T00:08:58Z launcher: no commit for 60 s; 335 s elapsed. Files changed so far: docs/worker-notes/demand-ef9a12a3cdba4bb892d61c40444a0fda.md.
 - 2026-12-05T00:10:03Z launcher: no commit for 60 s; 400 s elapsed. Files changed so far: docs/worker-notes/demand-ef9a12a3cdba4bb892d61c40444a0fda.md.
 - 2026-12-05T00:11:34Z launcher: no commit for 60 s; 491 s elapsed. Files changed so far: docs/worker-notes/demand-ef9a12a3cdba4bb892d61c40444a0fda.md.
+- 2026-12-05T00:15:07Z launcher: no commit for 60 s; 705 s elapsed. Files changed so far: .github/workflows/ci.yml, .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, .zenodo.json, docs/worker-notes/demand-ef9a12a3cdba4bb892d61c40444a0fda.md, tools/gate.sh.
