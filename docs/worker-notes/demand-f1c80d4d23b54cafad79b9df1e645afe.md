@@ -31,3 +31,5 @@ mutants-pi-notation: 134 complete, 1 missed, 1 timeout; mutants-pi-notation-list
 mutants-pi-notation: 137 complete, 1 missed, 1 timeout; mutants-pi-notation-listed: 2 complete, 1 missed, 1 timeout. Verifying listed cases and gate.
 mutants-pi-notation: 139 complete, 1 missed, 1 timeout; mutants-pi-notation-listed: 4 complete, 3 missed, 1 timeout. Verifying listed cases and gate.
 The first gate passed through XLL static analysis, but Wine failed to create sockets in read-only /run/user/1000. Restarted the gate with XDG_RUNTIME_DIR inside target; no repository setting changed. The focused mutation run has confirmed the first three equivalent misses and reproduced gcd timeout.
+- 2026-12-06T14:13:33Z launcher: no commit for 60 s; 1512 s elapsed. Files changed so far: docs/mutants/3-pi-notation.md, docs/worker-notes/demand-f1c80d4d23b54cafad79b9df1e645afe.md, tests/mutants_3_pi_notation.rs.
+Focused mutation verification: 7/9 complete, 6 equivalent misses, 1 timeout. Broad scan stopped to leave time for the gate retry.
