@@ -175,3 +175,31 @@ func shape[T Float](f any) func([]T, string) (any, error) {
 func selectRows(all [][]string, function string) [][]string {
 	return slices.DeleteFunc(all, func(r []string) bool { return r[0] != function })
 }
+
+func TestShapeRejectsWrongErrorResult(t *testing.T) {
+	// Given a malformed callback, when adapted, then its error result is checked.
+	_, err := shape[float64](func(float64) (float64, string) {
+		return 0, "invalid error type"
+	})([]float64{1}, "")
+	if err == nil || !strings.Contains(err.Error(), "unexpected error result type") {
+		t.Fatalf("wrong error result was not rejected: %v", err)
+	}
+}
+
+func TestEchelonValueAccessPreserved(t *testing.T) {
+	// Given a zero or copied echelon, when read, then its value access remains stable.
+	var zero Echelon
+	if zero.Rank() != 0 || zero.Variables() != 0 || len(zero.Pivots()) != 0 || zero.Entry(0, 0) != RationalFromInt(0) {
+		t.Fatal("zero echelon changed")
+	}
+	vars := []Dimension{DimensionLength, DimensionTime}
+	original := must(NewEchelon(vars))
+	copied := original
+	pivots := copied.Pivots()
+	pivots[0] = 15
+	vars[0] = DimensionMass
+	_ = must(NewEchelon(vars))
+	if original.Entry(0, 0) != RationalFromInt(1) || copied.Entry(0, 0) != original.Entry(0, 0) || original.Pivots()[0] != 0 {
+		t.Fatal("echelon value changed through a copy or independent construction")
+	}
+}
