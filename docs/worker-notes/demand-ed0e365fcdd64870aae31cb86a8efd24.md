@@ -12,3 +12,4 @@ The gate has reached Go race tests after passing Go build and lint checks. The f
 Go race tests and benchmarks passed; the gate is checking cross-platform builds. All requested Perl deliverables and focused checks are complete; I am waiting for the required final gate result.
 Cross-platform Go builds passed. The gate has reached Perl: syntax and POD checks passed, and it is running the configured critic, formatting and full-suite checks.
 The gate's Perl critic and perltidy checks passed for all files. The prove step has passed catalog, flow, heat and matrix tests and is finishing pi and documentation/distribution checks.
+The gate passed all nine Perl files, including both new tests, plus Python checks and MATLAB replay (2240 rows, zero differences). It is now checking Excel and XLL before the final report.
