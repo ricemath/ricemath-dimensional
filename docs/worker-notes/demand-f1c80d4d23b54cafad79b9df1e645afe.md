@@ -26,3 +26,4 @@ Mutation scan: 114/267 completed; 1 missed, 1 timed out. Continuing verification
 The broad mutation scan has reached 114/267 cases and the gate is checking Windows XLL support. Started a second focused mutation run covering exactly the eight supplied misses and gcd timeout against the new tests, to secure direct verification within the session limit.
 - 2026-12-06T14:08:22Z launcher: no commit for 60 s; 1202 s elapsed. Files changed so far: docs/mutants/3-pi-notation.md, docs/worker-notes/demand-f1c80d4d23b54cafad79b9df1e645afe.md, tests/mutants_3_pi_notation.rs.
 mutants-pi-notation: 125 complete, 1 missed, 1 timeout. Verifying listed cases and gate.
+mutants-pi-notation: 130 complete, 1 missed, 1 timeout; mutants-pi-notation-listed: 0 complete, 0 missed, 0 timeout. Verifying listed cases and gate.
