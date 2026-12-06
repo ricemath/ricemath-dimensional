@@ -218,7 +218,9 @@ fn given_validation_report_when_counted_then_no_lint_exceptions_remain() {
         exceptions(include_str!("../examples/validation_report.rs")),
         "0\n\n"
     );
-    assert!(!include_str!("../tools/lint/baseline.txt")
-        .lines()
-        .any(|line| line.starts_with("examples/validation_report.rs ")));
+    assert!(
+        !include_str!("../tools/lint/baseline.txt")
+            .lines()
+            .any(|line| line.starts_with("examples/validation_report.rs "))
+    );
 }
