@@ -172,7 +172,10 @@ fn fresh_points_are_not_fixtures() {
             .filter(|s| **s != "-")
             .map(|s| s.parse().expect("arg"))
             .collect();
-        let a32: Vec<f64> = a.iter().map(|v| f64::from(*v as f32)).collect();
+        let a32: Vec<f64> = a
+            .iter()
+            .map(|v| <f32 as Float>::from_f64(*v).to_f64())
+            .collect();
         assert!(
             fixed64.binary_search(&key(f[0], &a)).is_err(),
             "f64 fixture row: {l}"
