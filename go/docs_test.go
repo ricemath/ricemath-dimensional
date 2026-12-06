@@ -125,7 +125,7 @@ func TestDocsGoNamesEveryFunction(t *testing.T) {
 					t.Fatal("functions map entry must have a key")
 				}
 				value := entry.Value
-				if indexed, ok := value.(*ast.IndexExpr); ok {
+				if indexed, isIndexed := value.(*ast.IndexExpr); isIndexed {
 					value = indexed.X
 				}
 				name, ok := value.(*ast.Ident)

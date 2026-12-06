@@ -126,12 +126,12 @@ func forceProperties[T Float](t *testing.T) {
 		{StokesNumber[T], []T{0, 1, 1}},
 		{Hartmann[T], []T{0, 1, 1, 1}},
 	} {
-		got, e := shape[T](tc.f)(tc.a, "")
+		got, err := shape[T](tc.f)(tc.a, "")
 		value, ok := got.(T)
 		if !ok {
 			t.Fatalf("unexpected result type: %T", got)
 		}
-		checkFlowValue(t, value, e, 0)
+		checkFlowValue(t, value, err, 0)
 	}
 	ga, e := Galilei(T(1), 4, 1)
 	checkFlowValue(t, ga, e, 64)
