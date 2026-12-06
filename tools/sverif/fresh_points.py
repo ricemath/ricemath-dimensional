@@ -142,7 +142,7 @@ def load_seen() -> Seen:
     return seen
 
 
-def upstream_value(mods: dict[str, ModuleType], name: str, a: list[float]) -> object:
+def upstream_value(mods: dict[str, ModuleType], name: str, a: list[float]) -> float | None:
     """Return the route X value of one point, or None when the upstream code has none."""
     fo, gf, g2 = mods["formulas"], mods["gen_fixtures"], mods["gen_forces2"]
     core = mods["fluids"].core
@@ -169,7 +169,7 @@ def usable(
     spec: Spec,
     r64: Sequence[float],
     r32: Sequence[float],
-    outs: Sequence[object],
+    outs: Sequence[float],
 ) -> bool:
     """Return True when the point and both oracle values are inside the f32 normal range."""
     info = np_.finfo(np_.float32)
@@ -183,7 +183,7 @@ def usable(
     return all(v > 0 for v, r in zip(r32, spec[1], strict=True) if r == "P")
 
 
-def x_column(mods: dict[str, ModuleType], name: str, a: list[float], o: object) -> str:
+def x_column(mods: dict[str, ModuleType], name: str, a: list[float], o: float) -> str:
     """Return the upstream value text when it agrees with the oracle, else a dash."""
     xv = upstream_value(mods, name, a) if "fluids" in mods else None
     if xv is None or not math.isfinite(xv):
