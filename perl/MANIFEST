@@ -24,3 +24,6 @@ t/16-matrix.t
 t/lib/Fixture.pm
 lib/Math/RiceMath/Dimensional/Pi.pm
 t/17-pi.t
+examples/example.pl
+t/20-docs.t
+t/21-dist.t
