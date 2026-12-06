@@ -85,7 +85,7 @@ func (e Echelon) Variables() int { return e.variables }
 // Pivots copies the increasing unitless independent column indices; it cannot fail.
 func (e Echelon) Pivots() []int {
 	if e.echelonData == nil {
-		return nil
+		return []int{}
 	}
 	return slices.Clone(e.pivots[:e.rank])
 }

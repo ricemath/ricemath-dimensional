@@ -8,6 +8,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"testing"
 
 	"github.com/ricemath/ricemath-dimensional-rust/go/internal/fixture"
 )
@@ -178,7 +179,7 @@ func selectRows(all [][]string, function string) [][]string {
 
 func TestShapeRejectsWrongErrorResult(t *testing.T) {
 	// Given a malformed callback, when adapted, then its error result is checked.
-	_, err := shape[float64](func(float64) (float64, string) {
+	_, err := shape[float64](func(float64) (float64, any) {
 		return 0, "invalid error type"
 	})([]float64{1}, "")
 	if err == nil || !strings.Contains(err.Error(), "unexpected error result type") {
