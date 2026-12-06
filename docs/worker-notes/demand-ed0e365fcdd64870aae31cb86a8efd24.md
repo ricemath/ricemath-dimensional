@@ -13,3 +13,5 @@ Go race tests and benchmarks passed; the gate is checking cross-platform builds.
 Cross-platform Go builds passed. The gate has reached Perl: syntax and POD checks passed, and it is running the configured critic, formatting and full-suite checks.
 The gate's Perl critic and perltidy checks passed for all files. The prove step has passed catalog, flow, heat and matrix tests and is finishing pi and documentation/distribution checks.
 The gate passed all nine Perl files, including both new tests, plus Python checks and MATLAB replay (2240 rows, zero differences). It is now checking Excel and XLL before the final report.
+Excel type, lint, formatting, replay and add-in checks passed. XLL cross-build passed; the gate is finishing XLL lint and harness checks. No new code changes are needed.
+The gate stopped at the XLL Wine harness because Wine tried to create its runtime socket directory under read-only /run/user/1000. All preceding checks passed. I will rerun the unchanged gate with XDG_RUNTIME_DIR set to a writable temporary directory.
