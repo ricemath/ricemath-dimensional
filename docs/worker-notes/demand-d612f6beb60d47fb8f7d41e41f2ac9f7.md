@@ -15,3 +15,4 @@ Rust default/no-default-feature tests, doctests, validation-report comparison an
 Microcontroller no_std, generated C header/symbol checks, C smoke/example and wasm example passed; gate reached Go checks. Only criteria and required worker notes differ from the base.
 Go lint and pure/cgo race tests passed; the gate is running Go cross builds. No implementation or fixture files were changed.
 Go cross builds are still running with no new failure output; waiting for the configured gate to finish before handoff.
+Go cross builds completed; Perl syntax, documentation and critic checks passed, with the remaining configured gate stages continuing.
