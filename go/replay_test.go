@@ -57,7 +57,7 @@ func ints(s string) []int64 {
 	return mapped(strings.Split(s, ","), func(v string) int64 { return must(strconv.ParseInt(v, 10, 64)) })
 }
 
-func variables(s string) ([]Dimension, []int64) {
+func variables(s string) (dimensions []Dimension, exponents []int64) {
 	v := ints(s)
 	n := v[0]
 	require(n >= 0 && n <= int64((len(v)-1)/7))
