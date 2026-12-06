@@ -13,3 +13,4 @@ Gate prerequisite, provenance-integrity, spec, rustdoc-section, formatting, clip
 The gate has reached Rust tests after C, JavaScript, Python and shell lint steps; criteria remain independent of the implementation and test results.
 Rust default/no-default-feature tests, doctests, validation-report comparison and cargo doc passed; the gate is continuing target and binding checks.
 Microcontroller no_std, generated C header/symbol checks, C smoke/example and wasm example passed; gate reached Go checks. Only criteria and required worker notes differ from the base.
+Go lint and pure/cgo race tests passed; the gate is running Go cross builds. No implementation or fixture files were changed.
