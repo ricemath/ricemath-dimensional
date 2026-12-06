@@ -10,3 +10,4 @@ The initial mutation scan has reproduced the rational sign-comparison miss and g
 - 2026-12-06T13:53:57Z launcher: no commit for 61 s; 336 s elapsed. Files changed so far: docs/mutants/3-pi-notation.md, docs/worker-notes/demand-f1c80d4d23b54cafad79b9df1e645afe.md, tests/mutants_3_pi_notation.rs.
 Full cargo test completed successfully, including the six new tests. Production src files have no diff. The gate has passed Rust lint checks and is checking the C library; mutation verification continues.
 Mutation scan: 45 completed, 38 caught, 1 missed, 1 timed out. No production changes; waiting for verification.
+Mutation scan: 51 completed, 43 caught, 1 missed, 1 timed out. No production changes; waiting for verification.
