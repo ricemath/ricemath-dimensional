@@ -182,7 +182,7 @@ mod common {
         Ok((dims, rest.to_vec()))
     }
 
-    /// The comma-separated text of a list of values (integers or [`Rational`] values).
+    /// The comma-separated text of a list of values (integers or `Rational` values).
     pub(crate) fn join<D: Display>(items: &[D]) -> String {
         items
             .iter()
@@ -340,6 +340,40 @@ mod common {
             )));
         }
         Ok(report)
+    }
+
+    #[cfg(test)]
+    mod tests {
+        use super::*;
+
+        /// Given malformed fixture text, when decoded, then parsing returns an error.
+        #[test]
+        fn given_malformed_rows_when_decoded_then_errors_are_returned() {
+            for text in ["", "1\t2", "reynolds\tbad\t-\t0\t0\t16\t-\t-\t-"] {
+                assert!(float_row("probe", text).is_err());
+            }
+            assert!(exact_row("rank\t0").is_err());
+            assert!(num("bad").is_err());
+            assert!(opt("bad").is_err());
+            for text in [
+                "",
+                "-1",
+                "1",
+                "9223372036854775807",
+                "1,2147483648,0,0,0,0,0,0",
+            ] {
+                assert!(variables(text).is_err(), "{text}");
+            }
+        }
+
+        /// Given wrong results or a missing function, when replayed, then replay fails.
+        #[test]
+        fn given_wrong_results_when_replayed_then_errors_are_returned() {
+            assert!(replay::<f64, _>("missing", |_, _| Ok(Out::Value(0.0))).is_err());
+            assert!(replay::<f64, _>("reynolds", |_, _| Ok(Out::Value(f64::NAN))).is_err());
+            assert!(replay::<f64, _>("reynolds", |_, _| Ok(Out::Text(String::new()))).is_err());
+            assert!(replay::<f64, _>("rank", |_, _| Ok(Out::Text("wrong".to_string()))).is_err());
+        }
     }
 }
 
