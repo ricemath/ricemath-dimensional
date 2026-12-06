@@ -9,3 +9,4 @@ Focused tests and lint pass; the dist test now also asserts its temporary path i
 All nine Perl test files pass (24 top-level tests). The README diff against the starting head is exactly one added Perl link; only the six assigned files and this required note changed. The new tests complete in a few seconds; the gate continues.
 The gate has passed Rust tests, doctests, no_std builds and C smoke/example checks. I also verified the distribution test reports its explicit skip reason when make is absent; the gate is continuing through the language bindings.
 The gate has reached Go race tests after passing Go build and lint checks. The final source diff remains whitespace-clean; no additional implementation change is needed.
+Go race tests and benchmarks passed; the gate is checking cross-platform builds. All requested Perl deliverables and focused checks are complete; I am waiting for the required final gate result.
