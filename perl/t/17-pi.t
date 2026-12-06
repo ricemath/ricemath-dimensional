@@ -6,7 +6,8 @@ use Test2::V0;
 use FindBin qw($Bin);
 use POSIX   qw(isfinite);
 use lib "$Bin/../lib", "$Bin/lib";
-use Fixture qw(read_fixture float_failure);
+use Fixture qw(float_failure);
+use Carp    qw(croak);
 use Math::RiceMath::Dimensional;
 use Math::RiceMath::Dimensional::Pi
     qw(default_repeating repeating_by_preference is_repeating_set pi_groups pi_value prototype_value);
@@ -15,6 +16,25 @@ my $R      = 'Math::RiceMath::Dimensional::Rational';
 my $E      = 'Math::RiceMath::Dimensional::Error';
 my %wanted = map { $_ => 1 }
     qw(default_repeating repeating_by_preference is_repeating_set pi_groups pi_value prototype_value);
+
+# Preserve missing fields in list context so columns keep their positions.
+sub read_fixture {
+    my ($path) = @_;
+    open my $in, '<', $path or croak "Cannot open $path: $!";
+    my @lines = grep { !m{\A\#}x } <$in>;
+    close $in or croak "Cannot close $path: $!";
+    chomp @lines;
+    my @columns = split /\t/x, shift @lines;
+    my @rows;
+    for my $line (@lines) {
+        my @fields = split /\t/x, $line, -1;
+        croak "Bad row in $path: $line" if @fields != @columns;
+        my %row;
+        @row{@columns} = map { $_ eq q{-} ? undef : $_ } @fields;
+        push @rows, \%row;
+    }
+    return \@rows;
+}
 
 sub error_matches {
     my ( $want, $got ) = @_;
