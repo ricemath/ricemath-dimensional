@@ -4,3 +4,4 @@ Resolve the retained formatting failure within the named Perl files.
 Run focused replay tests and the full gate, recording evidence and remaining limits.
 Confirmed the retained failure is perltidy layout in Pi::_invalid; applied the configured formatter. The focused Pi replay is running.
 Focused prove passed in 16 seconds: 310 fixture rows plus Rust edge cases. Pi.pm perlcritic and POD checks pass; full gate has passed initial formatting and lint stages.
+- 2026-12-06T16:03:17Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: docs/worker-notes/demand-8e660afdb1e9454cbd2d27b56ce2ae15.md, perl/lib/Math/RiceMath/Dimensional/Pi.pm.
