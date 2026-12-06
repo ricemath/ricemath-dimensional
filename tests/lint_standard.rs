@@ -210,3 +210,15 @@ with patch('asyncio.create_subprocess_exec', spawn):
     );
     assert!(output.status.success(), "{output:?}");
 }
+
+/// Given the report source, when lints are counted, then it needs no exceptions.
+#[test]
+fn given_validation_report_when_counted_then_no_lint_exceptions_remain() {
+    assert_eq!(
+        exceptions(include_str!("../examples/validation_report.rs")),
+        "0\n\n"
+    );
+    assert!(!include_str!("../tools/lint/baseline.txt")
+        .lines()
+        .any(|line| line.starts_with("examples/validation_report.rs ")));
+}
