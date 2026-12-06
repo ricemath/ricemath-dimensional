@@ -11,3 +11,4 @@ Wrote the first complete criteria document, covering all spec extensions and the
 Structural checks passed: 101 unique D1–D7 criteria, 115 lines, four columns per row and every spec function named. Started the required gate after criteria authoring.
 Gate prerequisite, provenance-integrity, spec, rustdoc-section, formatting, clippy and initial lint steps have passed; continuing the required gate without using its output to reshape the criteria.
 The gate has reached Rust tests after C, JavaScript, Python and shell lint steps; criteria remain independent of the implementation and test results.
+Rust default/no-default-feature tests, doctests, validation-report comparison and cargo doc passed; the gate is continuing target and binding checks.
