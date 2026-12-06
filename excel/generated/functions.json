@@ -1,0 +1,1580 @@
+{
+  "functions": [
+    {
+      "id": "CATALOG",
+      "name": "CATALOG",
+      "description": "Return the count of named dimensionless numbers.",
+      "parameters": [],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FIND",
+      "name": "FIND",
+      "description": "Find the zero-based index of a named dimensionless number.",
+      "parameters": [
+        {
+          "name": "symbol",
+          "description": "Case-sensitive catalog symbol (unitless; exact match, including spaces).",
+          "type": "string",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "GRASHOF",
+      "name": "GRASHOF",
+      "description": "Compute the Grashof number comparing thermal buoyancy with viscosity.",
+      "parameters": [
+        {
+          "name": "g",
+          "description": "Gravity (m/s²; finite, greater than 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "beta",
+          "description": "Expansion coefficient (K⁻¹; finite, any sign or zero).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dt",
+          "description": "Temperature difference (K; finite, any sign or zero).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l",
+          "description": "Length (m; finite, greater than 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "nu",
+          "description": "Kinematic viscosity (m²/s; finite, greater than 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "RAYLEIGH",
+      "name": "RAYLEIGH",
+      "description": "Compute the Rayleigh number including viscous and thermal diffusion.",
+      "parameters": [
+        {
+          "name": "g",
+          "description": "Gravity (m/s²; finite, greater than 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "beta",
+          "description": "Expansion coefficient (K⁻¹; finite, any sign or zero).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dt",
+          "description": "Temperature difference (K; finite, any sign or zero).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l",
+          "description": "Length (m; finite, greater than 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "nu",
+          "description": "Kinematic viscosity (m²/s; finite, greater than 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "alpha",
+          "description": "Thermal diffusivity (m²/s; finite, greater than 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "RICHARDSON",
+      "name": "RICHARDSON",
+      "description": "Compute the Richardson number.",
+      "parameters": [
+        {
+          "name": "g",
+          "description": "Gravity (m/s²; finite, greater than 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "beta",
+          "description": "Expansion coefficient (K⁻¹; finite, any sign or zero).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dt",
+          "description": "Temperature difference (K; finite, any sign or zero).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l",
+          "description": "Length (m; finite, greater than 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "v",
+          "description": "Speed (m/s; finite, greater than 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ECKERT",
+      "name": "ECKERT",
+      "description": "Compute the Eckert number.",
+      "parameters": [
+        {
+          "name": "v",
+          "description": "Speed (m/s; finite, not negative).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cp",
+          "description": "Specific heat (J/(kg K); finite, greater than 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dt",
+          "description": "Temperature difference (K; finite, any sign, not 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "REYNOLDS",
+      "name": "REYNOLDS",
+      "description": "Compute the Reynolds number.",
+      "parameters": [
+        {
+          "name": "rho",
+          "description": "Density (kg/m³; finite, greater than 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "v",
+          "description": "Speed (m/s; finite, not negative).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l",
+          "description": "Length (m; finite, greater than 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mu",
+          "description": "Dynamic viscosity (Pa s; finite, greater than 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "REYNOLDS_KINEMATIC",
+      "name": "REYNOLDS_KINEMATIC",
+      "description": "Compute the Reynolds number from kinematic viscosity.",
+      "parameters": [
+        {
+          "name": "v",
+          "description": "Speed (m/s; finite, not negative).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l",
+          "description": "Length (m; finite, greater than 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "nu",
+          "description": "Kinematic viscosity (m²/s; finite, greater than 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "MACH",
+      "name": "MACH",
+      "description": "Compute the Mach number.",
+      "parameters": [
+        {
+          "name": "v",
+          "description": "Speed (m/s; finite, not negative).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c",
+          "description": "Sound speed (m/s; finite, greater than 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FROUDE",
+      "name": "FROUDE",
+      "description": "Compute the Froude number.",
+      "parameters": [
+        {
+          "name": "v",
+          "description": "Speed (m/s; finite, not negative).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravity (m/s²; finite, greater than 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l",
+          "description": "Length (m; finite, greater than 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "EULER",
+      "name": "EULER",
+      "description": "Compute the Euler number.",
+      "parameters": [
+        {
+          "name": "dp",
+          "description": "Pressure difference (Pa; finite, any sign or zero).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho",
+          "description": "Density (kg/m³; finite, greater than 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "v",
+          "description": "Speed (m/s; finite, greater than 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "STROUHAL",
+      "name": "STROUHAL",
+      "description": "Compute the Strouhal number.",
+      "parameters": [
+        {
+          "name": "f",
+          "description": "Oscillation frequency (Hz; finite, not negative).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l",
+          "description": "Length (m; finite, greater than 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "v",
+          "description": "Speed (m/s; finite, greater than 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "KNUDSEN",
+      "name": "KNUDSEN",
+      "description": "Compute the Knudsen number.",
+      "parameters": [
+        {
+          "name": "lambda",
+          "description": "Mean free path (m; finite, greater than 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l",
+          "description": "Length (m; finite, greater than 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "WEBER",
+      "name": "WEBER",
+      "description": "Compute the Weber number.",
+      "parameters": [
+        {
+          "name": "rho",
+          "description": "Density (kg/m³; finite, greater than 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "v",
+          "description": "Speed (m/s; finite, not negative).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l",
+          "description": "Length (m; finite, greater than 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sigma",
+          "description": "Surface tension (N/m; finite, greater than 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CAPILLARY",
+      "name": "CAPILLARY",
+      "description": "Compute the Capillary number.",
+      "parameters": [
+        {
+          "name": "mu",
+          "description": "Dynamic viscosity (Pa s; finite, greater than 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "v",
+          "description": "Speed (m/s; finite, not negative).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sigma",
+          "description": "Surface tension (N/m; finite, greater than 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BOND",
+      "name": "BOND",
+      "description": "Compute the Bond number.",
+      "parameters": [
+        {
+          "name": "drho",
+          "description": "Density difference (kg/m³; finite, any sign or zero).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravity (m/s²; finite, greater than 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l",
+          "description": "Length (m; finite, greater than 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sigma",
+          "description": "Surface tension (N/m; finite, greater than 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ARCHIMEDES",
+      "name": "ARCHIMEDES",
+      "description": "Compute the Archimedes number.",
+      "parameters": [
+        {
+          "name": "rho",
+          "description": "Density (kg/m³; finite, greater than 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "drho",
+          "description": "Density difference (kg/m³; finite, any sign or zero).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravity (m/s²; finite, greater than 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l",
+          "description": "Length (m; finite, greater than 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mu",
+          "description": "Dynamic viscosity (Pa s; finite, greater than 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "GALILEI",
+      "name": "GALILEI",
+      "description": "Compute the Galilei number.",
+      "parameters": [
+        {
+          "name": "g",
+          "description": "Gravity (m/s²; finite, greater than 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l",
+          "description": "Length (m; finite, greater than 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "nu",
+          "description": "Kinematic viscosity (m²/s; finite, greater than 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "MORTON",
+      "name": "MORTON",
+      "description": "Compute the Morton number.",
+      "parameters": [
+        {
+          "name": "g",
+          "description": "Gravity (m/s²; finite, greater than 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mu",
+          "description": "Dynamic viscosity (Pa s; finite, not negative).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "drho",
+          "description": "Density difference (kg/m³; finite, any sign or zero).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho",
+          "description": "Density (kg/m³; finite, greater than 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sigma",
+          "description": "Surface tension (N/m; finite, greater than 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "OHNESORGE",
+      "name": "OHNESORGE",
+      "description": "Compute the Ohnesorge number.",
+      "parameters": [
+        {
+          "name": "mu",
+          "description": "Dynamic viscosity (Pa s; finite, not negative).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho",
+          "description": "Density (kg/m³; finite, greater than 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sigma",
+          "description": "Surface tension (N/m; finite, greater than 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l",
+          "description": "Length (m; finite, greater than 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DEAN",
+      "name": "DEAN",
+      "description": "Compute the Dean number.",
+      "parameters": [
+        {
+          "name": "rho",
+          "description": "Density (kg/m³; finite, greater than 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "v",
+          "description": "Speed (m/s; finite, not negative).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d",
+          "description": "Pipe diameter (m; finite, greater than 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mu",
+          "description": "Dynamic viscosity (Pa s; finite, greater than 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dc",
+          "description": "Coil diameter (m; finite, greater than 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ROSSBY",
+      "name": "ROSSBY",
+      "description": "Compute the Rossby number.",
+      "parameters": [
+        {
+          "name": "v",
+          "description": "Speed (m/s; finite, not negative).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "f",
+          "description": "Coriolis parameter (rad/s; finite, greater than 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l",
+          "description": "Length (m; finite, greater than 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "EKMAN",
+      "name": "EKMAN",
+      "description": "Compute the Ekman number.",
+      "parameters": [
+        {
+          "name": "nu",
+          "description": "Kinematic viscosity (m²/s; finite, not negative).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "f",
+          "description": "Coriolis parameter (rad/s; finite, greater than 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l",
+          "description": "Length (m; finite, greater than 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CAUCHY",
+      "name": "CAUCHY",
+      "description": "Compute the Cauchy number.",
+      "parameters": [
+        {
+          "name": "rho",
+          "description": "Density (kg/m³; finite, greater than 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "v",
+          "description": "Speed (m/s; finite, not negative).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k_bulk",
+          "description": "Bulk modulus (Pa; finite, greater than 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "STOKES_NUMBER",
+      "name": "STOKES_NUMBER",
+      "description": "Compute the Stokes number.",
+      "parameters": [
+        {
+          "name": "tau",
+          "description": "Particle relaxation time (s; finite, not negative).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "v",
+          "description": "Speed (m/s; finite, not negative).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l",
+          "description": "Length (m; finite, greater than 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "HARTMANN",
+      "name": "HARTMANN",
+      "description": "Compute the Hartmann number.",
+      "parameters": [
+        {
+          "name": "b",
+          "description": "Magnetic flux density (T; finite, not negative).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l",
+          "description": "Length (m; finite, greater than 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sigma_e",
+          "description": "Electrical conductivity (S/m; finite, not negative).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mu",
+          "description": "Dynamic viscosity (Pa s; finite, greater than 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PRANDTL",
+      "name": "PRANDTL",
+      "description": "Compute the Prandtl number.",
+      "parameters": [
+        {
+          "name": "cp",
+          "description": "Specific heat (J/(kg K); finite, greater than 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mu",
+          "description": "Dynamic viscosity (Pa s; finite, greater than 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k",
+          "description": "Thermal conductivity (W/(m K); finite, greater than 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "NUSSELT",
+      "name": "NUSSELT",
+      "description": "Compute the Nusselt number.",
+      "parameters": [
+        {
+          "name": "h",
+          "description": "Heat transfer coefficient (W/(m² K); finite, not negative).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l",
+          "description": "Length (m; finite, greater than 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k",
+          "description": "Thermal conductivity (W/(m K); finite, greater than 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BIOT",
+      "name": "BIOT",
+      "description": "Compute the Biot number.",
+      "parameters": [
+        {
+          "name": "h",
+          "description": "Heat transfer coefficient (W/(m² K); finite, not negative).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l",
+          "description": "Length (m; finite, greater than 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k",
+          "description": "Thermal conductivity (W/(m K); finite, greater than 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PECLET",
+      "name": "PECLET",
+      "description": "Compute the Peclet number.",
+      "parameters": [
+        {
+          "name": "v",
+          "description": "Speed (m/s; finite, not negative).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l",
+          "description": "Length (m; finite, greater than 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "alpha",
+          "description": "Thermal diffusivity (m²/s; finite, greater than 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "STANTON",
+      "name": "STANTON",
+      "description": "Compute the stanton number.",
+      "parameters": [
+        {
+          "name": "h",
+          "description": "Heat transfer coefficient (W/(m² K)); finite, not negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho",
+          "description": "Density (kg/m³); finite, greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "v",
+          "description": "Speed (m/s); finite, greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cp",
+          "description": "Specific heat (J/(kg K)); finite, greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FOURIER",
+      "name": "FOURIER",
+      "description": "Compute the fourier number.",
+      "parameters": [
+        {
+          "name": "alpha",
+          "description": "Thermal diffusivity (m²/s); finite, greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "Time (s); finite, not negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l",
+          "description": "Length (m); finite, greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "JAKOB",
+      "name": "JAKOB",
+      "description": "Compute the jakob number.",
+      "parameters": [
+        {
+          "name": "cp",
+          "description": "Specific heat (J/(kg K)); finite, greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dt",
+          "description": "Temperature difference (K); finite, any sign.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "h_fg",
+          "description": "Vaporization latent heat (J/kg); finite, greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "STEFAN",
+      "name": "STEFAN",
+      "description": "Compute the stefan number.",
+      "parameters": [
+        {
+          "name": "cp",
+          "description": "Specific heat (J/(kg K)); finite, greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dt",
+          "description": "Temperature difference (K); finite, any sign.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l_f",
+          "description": "Melting latent heat (J/kg); finite, greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "GRAETZ",
+      "name": "GRAETZ",
+      "description": "Compute the graetz number.",
+      "parameters": [
+        {
+          "name": "v",
+          "description": "Speed (m/s); finite, not negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d",
+          "description": "Diameter (m); finite, greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Entrance distance (m); finite, greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "alpha",
+          "description": "Thermal diffusivity (m²/s); finite, greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BOILING",
+      "name": "BOILING",
+      "description": "Compute the boiling number.",
+      "parameters": [
+        {
+          "name": "q",
+          "description": "Heat flux (W/m²); finite, not negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mass_flux",
+          "description": "Mass flux (kg/(m² s)); finite, greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "h_fg",
+          "description": "Vaporization latent heat (J/kg); finite, greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SCHMIDT",
+      "name": "SCHMIDT",
+      "description": "Compute the schmidt number.",
+      "parameters": [
+        {
+          "name": "nu",
+          "description": "Kinematic viscosity (m²/s); finite, greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d",
+          "description": "Diffusivity (m²/s); finite, greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SHERWOOD",
+      "name": "SHERWOOD",
+      "description": "Compute the sherwood number.",
+      "parameters": [
+        {
+          "name": "hm",
+          "description": "Mass transfer coefficient (m/s); finite, not negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l",
+          "description": "Length (m); finite, greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d",
+          "description": "Diffusivity (m²/s); finite, greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "LEWIS",
+      "name": "LEWIS",
+      "description": "Compute the lewis number.",
+      "parameters": [
+        {
+          "name": "alpha",
+          "description": "Thermal diffusivity (m²/s); finite, greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d",
+          "description": "Diffusivity (m²/s); finite, greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "MASS_PECLET",
+      "name": "MASS_PECLET",
+      "description": "Compute the mass peclet number.",
+      "parameters": [
+        {
+          "name": "v",
+          "description": "Speed (m/s); finite, not negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l",
+          "description": "Length (m); finite, greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d",
+          "description": "Diffusivity (m²/s); finite, greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DAMKOHLER",
+      "name": "DAMKOHLER",
+      "description": "Compute the damkohler number.",
+      "parameters": [
+        {
+          "name": "k",
+          "description": "Reaction rate (s⁻¹); finite, not negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l",
+          "description": "Length (m); finite, greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "v",
+          "description": "Speed (m/s); finite, greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "THIELE_MODULUS",
+      "name": "THIELE_MODULUS",
+      "description": "Compute the thiele modulus number.",
+      "parameters": [
+        {
+          "name": "l",
+          "description": "Length (m); finite, not negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k",
+          "description": "Reaction rate (s⁻¹); finite, not negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d",
+          "description": "Diffusivity (m²/s); finite, greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "MASS_STANTON",
+      "name": "MASS_STANTON",
+      "description": "Compute the mass stanton number.",
+      "parameters": [
+        {
+          "name": "hm",
+          "description": "Mass transfer coefficient (m/s); finite, not negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "v",
+          "description": "Speed (m/s); finite, greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "MASS_BIOT",
+      "name": "MASS_BIOT",
+      "description": "Compute the mass biot number.",
+      "parameters": [
+        {
+          "name": "hm",
+          "description": "Mass transfer coefficient (m/s); finite, not negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l",
+          "description": "Length (m); finite, greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d",
+          "description": "Diffusivity (m²/s); finite, greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "RANK",
+      "name": "RANK",
+      "description": "Rank.",
+      "parameters": [
+        {
+          "name": "vars",
+          "description": "1–16 rows of seven integer exponents M, L, T, I, Θ, N, J (unitless; ±16).",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PRODUCT_DIMENSION",
+      "name": "PRODUCT_DIMENSION",
+      "description": "Product dimension.",
+      "parameters": [
+        {
+          "name": "vars",
+          "description": "1–16 rows of seven integer exponents M, L, T, I, Θ, N, J (unitless; ±16).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "exponents",
+          "description": "Integer powers (unitless; safe integers), one per variable, row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FORMAT_DIMENSION",
+      "name": "FORMAT_DIMENSION",
+      "description": "Format dimension.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "One row of seven i32 exponents, M, L, T, I, Θ, N, J (unitless).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "buf",
+          "description": "UTF-8 byte capacity (unitless nonnegative integer); must fit text.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "string",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PARSE_DIMENSION",
+      "name": "PARSE_DIMENSION",
+      "description": "Parse dimension.",
+      "parameters": [
+        {
+          "name": "text",
+          "description": "Dimension grammar M L T I Θ N J, alias Theta, signed i32 powers (unitless).",
+          "type": "string",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "NULLSPACE_BASIS",
+      "name": "NULLSPACE_BASIS",
+      "description": "Nullspace basis.",
+      "parameters": [
+        {
+          "name": "vars",
+          "description": "1–16 rows of seven integer exponents M, L, T, I, Θ, N, J (unitless; ±16).",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "DEFAULT_REPEATING",
+      "name": "DEFAULT_REPEATING",
+      "description": "Default repeating.",
+      "parameters": [
+        {
+          "name": "vars",
+          "description": "1–16 rows of seven integer exponents M, L, T, I, Θ, N, J (unitless; ±16).",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "REPEATING_BY_PREFERENCE",
+      "name": "REPEATING_BY_PREFERENCE",
+      "description": "Repeating by preference.",
+      "parameters": [
+        {
+          "name": "vars",
+          "description": "1–16 rows of seven integer exponents M, L, T, I, Θ, N, J (unitless; ±16).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "order",
+          "description": "Permutation of zero-based variable indices (unitless integers), row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "IS_REPEATING_SET",
+      "name": "IS_REPEATING_SET",
+      "description": "Is repeating set.",
+      "parameters": [
+        {
+          "name": "vars",
+          "description": "1–16 rows of seven integer exponents M, L, T, I, Θ, N, J (unitless; ±16).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "repeating",
+          "description": "Distinct zero-based indices below variable count (unitless integers), row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "boolean",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PI_GROUPS",
+      "name": "PI_GROUPS",
+      "description": "Pi groups.",
+      "parameters": [
+        {
+          "name": "vars",
+          "description": "1–16 rows of seven integer exponents M, L, T, I, Θ, N, J (unitless; ±16).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "repeating",
+          "description": "Independent rank-size set of distinct zero-based variable indices (unitless integers).",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PI_VALUE",
+      "name": "PI_VALUE",
+      "description": "Pi value.",
+      "parameters": [
+        {
+          "name": "group",
+          "description": "1–16 numerator, denominator pairs; half-integers within ±16 (unitless).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "values",
+          "description": "Positive finite coherent values in group order, row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PROTOTYPE_VALUE",
+      "name": "PROTOTYPE_VALUE",
+      "description": "Prototype value.",
+      "parameters": [
+        {
+          "name": "group",
+          "description": "1–16 numerator, denominator pairs; half-integers within ±16 (unitless).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "model",
+          "description": "Positive finite coherent model values in group order, row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "prototype",
+          "description": "Positive finite prototype values in group order, row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "unknown",
+          "description": "Zero-based integer index of exponent 1 or -1 (unitless).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    }
+  ]
+}

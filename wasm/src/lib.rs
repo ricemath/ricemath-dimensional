@@ -945,8 +945,8 @@ mod tests {
             .filter_map(|l| l.split(", rm_dimensional_").nth(1))
             .filter_map(|rest| rest.split(',').next())
             .collect();
-        assert_eq!(names.len(), 61);
-        assert_eq!(FUNCTION_NAMES.len(), names.len() + 4);
+        assert_eq!(names.len(), 65);
+        assert_eq!(FUNCTION_NAMES.len(), names.len());
         for (name, c_name) in FUNCTION_NAMES.iter().zip(&names) {
             assert_eq!(name.to_bytes(), c_name.as_bytes());
         }

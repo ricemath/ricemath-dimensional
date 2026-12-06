@@ -80,6 +80,11 @@ static void matrices(void) {
     Dim out;
     int64_t basis[1][16] = {{0}};
     Rat groups[1][16] = {{{0, 1}}};
+    double value;
+    float value32;
+    const double model[] = {4, 2, 1};
+    const float model32[] = {4, 2, 1};
+    const size_t order[] = {1, 0, 2};
     size_t rank = 777;
     size_t count = 777;
     size_t repeating[2] = {777, 777};
@@ -95,6 +100,13 @@ static void matrices(void) {
     CHECK(groups[0][0].num == -1 && groups[0][0].den == 2);
     CHECK(groups[0][1].num == 1 && groups[0][1].den == 1);
     CHECK(groups[0][2].num == 0 && groups[0][2].den == 1);
+    CHECK(rm_dimensional_pi_value(groups[0], 3, model, 3, &value, NULL) == 0); CHECK(value == 1);
+    CHECK(rm_dimensional_pi_value_f32(groups[0], 3, model32, 3, &value32, NULL) == 0); CHECK(value32 == 1);
+    CHECK(rm_dimensional_prototype_value(groups[0], 3, model, 3, model, 3, 1, &value, NULL) == 0); CHECK(value == 2);
+    CHECK(rm_dimensional_prototype_value_f32(groups[0], 3, model32, 3, model32, 3, 1, &value32, NULL) == 0); CHECK(value32 == 2);
+    CHECK(rm_dimensional_is_repeating_set(pi, 3, repeating, 2, &count, NULL) == 0); CHECK(count == 1);
+    CHECK(rm_dimensional_repeating_by_preference(pi, 3, order, 3, repeating, 2, &count, NULL) == 0);
+    CHECK(count == 2 && repeating[0] == 1 && repeating[1] == 2);
 }
 #define FRACTION(call, n, d) do { CHECK((call) == 0); CHECK(out.num == (n) && out.den == (d)); } while (0)
 static void arithmetic(void) {

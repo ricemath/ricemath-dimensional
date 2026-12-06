@@ -8,6 +8,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"testing"
 
 	"github.com/ricemath/ricemath-dimensional-rust/go/internal/fixture"
 )
@@ -57,7 +58,7 @@ func ints(s string) []int64 {
 	return mapped(strings.Split(s, ","), func(v string) int64 { return must(strconv.ParseInt(v, 10, 64)) })
 }
 
-func variables(s string) ([]Dimension, []int64) {
+func variables(s string) (dimensions []Dimension, exponents []int64) {
 	v := ints(s)
 	n := v[0]
 	require(n >= 0 && n <= int64((len(v)-1)/7))
@@ -162,7 +163,11 @@ func shape[T Float](f any) func([]T, string) (any, error) {
 		v := reflect.ValueOf(f).Call(mapped(a, func(x T) reflect.Value { return reflect.ValueOf(x) }))
 		var err error
 		if !v[1].IsNil() {
-			err = v[1].Interface().(error)
+			var ok bool
+			err, ok = v[1].Interface().(error)
+			if !ok {
+				return nil, fmt.Errorf("unexpected error result type: %T", v[1].Interface())
+			}
 		}
 		return v[0].Interface(), err
 	}
@@ -170,4 +175,32 @@ func shape[T Float](f any) func([]T, string) (any, error) {
 
 func selectRows(all [][]string, function string) [][]string {
 	return slices.DeleteFunc(all, func(r []string) bool { return r[0] != function })
+}
+
+func TestShapeRejectsWrongErrorResult(t *testing.T) {
+	// Given a malformed callback, when adapted, then its error result is checked.
+	_, err := shape[float64](func(float64) (float64, any) {
+		return 0, "invalid error type"
+	})([]float64{1}, "")
+	if err == nil || !strings.Contains(err.Error(), "unexpected error result type") {
+		t.Fatalf("wrong error result was not rejected: %v", err)
+	}
+}
+
+func TestEchelonValueAccessPreserved(t *testing.T) {
+	// Given a zero or copied echelon, when read, then its value access remains stable.
+	var zero Echelon
+	if zero.Rank() != 0 || zero.Variables() != 0 || len(zero.Pivots()) != 0 || zero.Entry(0, 0) != RationalFromInt(0) {
+		t.Fatal("zero echelon changed")
+	}
+	vars := []Dimension{NewDimension(0, 1, 0, 0, 0, 0, 0), NewDimension(0, 0, 1, 0, 0, 0, 0)}
+	original := must(NewEchelon(vars))
+	copied := original
+	pivots := copied.Pivots()
+	pivots[0] = 15
+	vars[0] = NewDimension(1, 0, 0, 0, 0, 0, 0)
+	_ = must(NewEchelon(vars))
+	if original.Entry(0, 0) != RationalFromInt(1) || copied.Entry(0, 0) != original.Entry(0, 0) || original.Pivots()[0] != 0 {
+		t.Fatal("echelon value changed through a copy or independent construction")
+	}
 }

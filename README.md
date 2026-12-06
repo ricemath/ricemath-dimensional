@@ -126,6 +126,14 @@ A pure Go port of every function is in `go/` (package `dimensional`, standard li
 The workspace member `wasm/` builds a WebAssembly module with a plain C ABI, and `wasm/js/` has a JavaScript wrapper for Node.
 It is not published; see [docs/wasm.md](docs/wasm.md).
 
+## Python
+
+The package `python/ricemath_dimensional` calls the C library through `ctypes`, with the standard library only.
+It is not published; see [docs/python.md](docs/python.md).
+
+- MATLAB/Octave functions: [docs/matlab.md](docs/matlab.md).
+- [Excel add-in](docs/excel.md)
+- [Excel XLL](docs/excel-xll.md)
 ## Trace definitions and citations
 
 The [specifications](spec/) record these mathematical sources with `read: none` and `locator: missing`:

@@ -27,7 +27,7 @@ func NullspaceBasis(vars []Dimension, out [][]int64) (int, error) {
 		if slices.Contains(e.pivots[:e.rank], column) {
 			continue
 		}
-		vector, err := primitiveForColumn(e, column)
+		vector, err := primitiveForColumn(&e, column)
 		if err != nil {
 			return 0, err
 		}
@@ -37,7 +37,7 @@ func NullspaceBasis(vars []Dimension, out [][]int64) (int, error) {
 	return count, nil
 }
 
-func primitiveForColumn(e Echelon, free int) ([MaxVariables]int64, error) {
+func primitiveForColumn(e *Echelon, free int) ([MaxVariables]int64, error) {
 	var out [MaxVariables]int64
 	values := make([]Rational, e.rank+1)
 	values[e.rank] = RationalFromInt(1)
