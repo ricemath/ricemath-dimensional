@@ -14,6 +14,19 @@ use File::Spec;
 use File::Temp qw(tempdir);
 use FindBin    qw($Bin);
 
+sub inventory {
+    my @files;
+    find(
+        {   no_chdir => 1,
+            wanted   => sub {
+                push @files, $File::Find::name if -f $File::Find::name;
+            }
+        },
+        "$Bin/.."
+    );
+    return [ sort @files ];
+}
+
 sub run_command {
     my (@command) = @_;
     open my $run, '-|', @command or croak "Cannot run @command: $!";
@@ -28,8 +41,12 @@ subtest 'Given the dist, when built outside the tree, then distcheck and the tar
     my ($make) = grep { -f $_ && -x _ }
         map { File::Spec->catfile( $_, 'make' ) } File::Spec->path;
     skip_all 'make is missing; distribution checks require make' if !$make;
-    my $origin = getcwd();
-    my $temp   = tempdir( 'dimensional-dist-XXXXXX', TMPDIR => 1, CLEANUP => 1 );
+    my $before        = inventory();
+    my $origin        = getcwd();
+    my $temp          = tempdir( 'dimensional-dist-XXXXXX', TMPDIR => 1, CLEANUP => 1 );
+    my $relative_temp = File::Spec->abs2rel( $temp, "$Bin/../.." );
+    croak 'Temporary distribution must be outside the checkout'
+        if $relative_temp !~ m{\A[.][.](?:/|\\|\z)}x;
     find(
         {   no_chdir => 1,
             wanted   => sub {
@@ -61,6 +78,7 @@ subtest 'Given the dist, when built outside the tree, then distcheck and the tar
         }
     }
     chdir $origin or croak "Cannot restore working directory: $!";
+    is( inventory(), $before, 'distribution commands left no file in the source tree' );
     };
 done_testing;
 1;

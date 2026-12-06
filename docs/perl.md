@@ -124,7 +124,7 @@ nonnegative; F means finite with either sign. See each module's POD for formulas
 | Pi | `prototype_value` | `$group, $model, $prototype, $unknown` | prototype value at index `$unknown` that preserves the model group |
 | Notation | `format_dimension` | `$dimension, $buf` | text; also writes UTF-8 byte integers into `$buf` |
 | Notation | `parse_dimension` | `$text` | Dimension |
-| Catalog | `catalog` | none | array reference of Number objects |
+| Catalog | `catalog` | none | list of Number objects (count in scalar context) |
 | Catalog | `find` | `$symbol` | Number object; case-sensitive lookup |
 
 Nullspace rows have 16 integer entries, padded with zero, one per free column in
