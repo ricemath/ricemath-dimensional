@@ -2,33 +2,25 @@
 
 ## Status
 
-`Math::RiceMath::Dimensional` version 0.1.0 in `perl/` is not on CPAN.
-Nothing has been uploaded. All numbers in the example and tests are test numbers,
-not material or fluid property data. The library defines dimensional analysis and
-named dimensionless numbers; it supplies no unit conversions or correlations.
+`Math::RiceMath::Dimensional` 0.1.0 in `perl/` is not on CPAN. All example and test numbers are test numbers, not property data.
+The library supplies dimensional analysis and named numbers, with no unit conversions or correlations.
 
 ## Why this route
 
-This is a pure-Perl port, with no compiler or native library to build. Its runtime
-uses only the Perl core, including `Math::BigInt` for checked exact arithmetic.
-Unlike the [C binding](c-api.md) and [Python package](python.md), it evaluates the
-formulas in Perl. Float functions use the scaled product method and Perl's native
-numeric type; there are no separate `_f32` functions. Fixture tests replay both
-float grids with the corresponding tolerances; this is not a promise of equal
-bits across interpreters or platforms.
+This pure-Perl port needs no compiler or native library. Runtime dependencies are Perl core modules, including `Math::BigInt`.
+Unlike the [C](c-api.md) and [Python](python.md) bindings, it evaluates formulas itself using scaled products and Perl's native numeric type.
+There are no `_f32` functions. Tests replay both float grids with their tolerances; equal bits across interpreters are not guaranteed.
 
 ## Setup
 
-Use Perl 5.20 or later. From the repository root, no installation is needed:
+Use Perl 5.20 or later; tests also require `Test2::V0`. From the repository root:
 
 ```sh
 perl -Iperl/lib perl/examples/example.pl
 prove -I perl/lib -r perl/t
 ```
 
-Tests require `Test2::V0`; the library has no non-core runtime dependency.
-To prepare a local tarball, copy `perl/` into a temporary directory outside the
-checkout, enter that copy, and run:
+For a local tarball, copy `perl/` outside the checkout, enter that copy, then run:
 
 ```sh
 perl Makefile.PL
@@ -36,32 +28,23 @@ make distcheck
 make dist
 ```
 
-These commands do not publish it. `21-dist.t` performs this check in a temporary
-copy and confirms that the example and new tests are packaged. The full test
-suite refers to repository fixtures, the Cargo version and this document; run
-`prove` from a complete checkout. Keep build artifacts outside `perl/`, whose
-inventory test requires its files to match `MANIFEST` exactly.
+These commands do not publish. `21-dist.t` checks the temporary build and packaged example and tests.
+Run `prove` from a complete checkout: tests use repository fixtures, the Cargo version and this document.
+Keep build artifacts outside `perl/`; its inventory must match `MANIFEST` exactly.
 
 ## API
 
-Import functions from their submodule, for example
-`use Math::RiceMath::Dimensional::Flow qw(reynolds);`. Nothing is exported by
-default. The root module loads the packages below; its `@EXPORT_OK` lists package
-names, rather than the individual functions. Use the submodule imports shown in
-the example. Arguments below are in call order. `$vars`, `$out`, `$group`,
-`$values`, `$order`, `$repeating`, `$model`, `$prototype`, `$exponents` and `$buf`
-are array references. Indices are zero based. `$out` and `$buf` must already have
-enough slots, for example `my @out = (0) x 16`; unused tail slots are unchanged.
-
-Dimensions hold seven signed 32-bit exponents in order M, L, T, I, Θ, N, J.
-Matrix operations require 1 to 16 Dimension objects, each exponent within ±16.
-Rationals are reduced with a positive denominator and signed 64-bit parts.
+Import from submodules: `use Math::RiceMath::Dimensional::Flow qw(reynolds);`. Nothing is exported by default.
+The root module's `@EXPORT_OK` lists packages, not functions. Arguments below are in call order; indices are zero based.
+`$vars`, `$out`, `$group`, `$values`, `$order`, `$repeating`, `$model`, `$prototype`, `$exponents` and `$buf` are array references.
+Preallocate `$out` and `$buf`, e.g. `my @out = (0) x 16`; unused tail slots are unchanged.
+Dimensions hold seven i32 exponents in order M, L, T, I, Θ, N, J. Matrices need 1–16 Dimensions with exponents within ±16.
+Rationals are reduced, with a positive denominator and signed 64-bit parts.
 
 ### Named numbers
 
-Each function returns a dimensionless Perl number. Use one coherent unit system.
-Rules in argument order: P means finite and positive; N means finite and
-nonnegative; F means finite with either sign. See each module's POD for formulas.
+All return dimensionless Perl numbers; use coherent units. Input rules: P = finite positive, N = finite nonnegative, F = finite either sign.
+See module POD for formulas.
 
 | Module | Function | Arguments | Result | Rules |
 |---|---|---|---|---|
@@ -128,28 +111,17 @@ nonnegative; F means finite with either sign. See each module's POD for formulas
 | Catalog | `catalog` | none | list of Number objects (count in scalar context) |
 | Catalog | `find` | `$symbol` | Number object; case-sensitive lookup |
 
-Nullspace rows have 16 integer entries, padded with zero, one per free column in
-ascending order. Each is primitive with a positive free entry. Pi rows have 16
-Rational entries with zero padding and free entry one, in nonrepeating column
-order. A repeating set for `pi_groups` must contain exactly rank independent
-indices. `is_repeating_set` returns false for a short or dependent set, but throws
-for duplicate or out-of-range indices.
+Nullspace rows have 16 integers, zero padding and a positive free entry, one primitive row per free column in ascending order.
+Pi rows have 16 Rationals, zero padding and free entry one, in nonrepeating column order.
+`pi_groups` needs exactly rank independent indices; `is_repeating_set` returns false for short/dependent sets and throws for duplicate/out-of-range indices.
+`pi_value` and `prototype_value` need 1–16 Rational exponents (integers or half-integers within ±16) and equally long positive finite value arrays.
+The unknown prototype exponent must be ±1; its positive finite placeholder is validated but unused.
 
-`pi_value` and `prototype_value` require 1 to 16 Rational exponents, integers or
-half-integers within ±16, and equally long arrays of positive finite values.
-The unknown prototype exponent must be 1 or −1. The positive finite placeholder
-at that index is validated but not used in the calculation.
-
-Notation accepts `1` for dimensionless, symbols M L T I Θ N J (or `Theta`),
-optional `^` and signed decimal i32 powers, with space, `*` or `·` separators.
-Formatting uses base order; `$buf` capacity is measured in UTF-8 bytes.
-
-Catalog Number objects are blessed hashes with fields `symbol`, `name`,
-`function`, `definition`, `denominator` and `factors` (an array reference).
-Factor objects have `name`, `exponent` and `dimension` fields. Each exponent is
-divided by the Number's denominator. The catalog contains definitions, not
-property data. The constructors `Catalog::Number->new(%fields)` and
-`Catalog::Factor->new(%fields)` return objects with the supplied fields.
+Notation accepts `1`, symbols M L T I Θ N J (alias `Theta`), optional `^` and signed i32 powers, separated by space, `*` or `·`.
+Formatting uses base order and UTF-8 byte capacity.
+Catalog Number hashes hold `symbol`, `name`, `function`, `definition`, `denominator`, `factors` (array reference).
+Factor hashes hold `name`, `exponent`, `dimension`; powers are divided by the Number denominator.
+`Catalog::Number->new(%fields)` and `Catalog::Factor->new(%fields)` bless the supplied fields; the catalog contains definitions, not property data.
 
 ### Objects and constants
 
@@ -185,35 +157,23 @@ Methods below use the indicated class or object invocant in addition to the argu
 | Error and variants | `throw` | named fields | throws the error object |
 | Error object | `kind`, `message`, `name`, `reason` | none | corresponding field; `name` is undefined for NoValue |
 
-Fully qualified packages loaded by the root module:
+The root module loads these packages:
 
-- `Math::RiceMath::Dimensional::Dimension`
-- `Math::RiceMath::Dimensional::Rational`
-- `Math::RiceMath::Dimensional::Error`
-- `Math::RiceMath::Dimensional::Catalog`
-- `Math::RiceMath::Dimensional::Flow`
-- `Math::RiceMath::Dimensional::Forces`
-- `Math::RiceMath::Dimensional::Heat`
-- `Math::RiceMath::Dimensional::Convection`
-- `Math::RiceMath::Dimensional::Mass`
-- `Math::RiceMath::Dimensional::Matrix`
-- `Math::RiceMath::Dimensional::Notation`
-- `Math::RiceMath::Dimensional::Nullspace`
-- `Math::RiceMath::Dimensional::Pi`
+`Math::RiceMath::Dimensional::Dimension`, `Math::RiceMath::Dimensional::Rational`, `Math::RiceMath::Dimensional::Error`
+`Math::RiceMath::Dimensional::Catalog`, `Math::RiceMath::Dimensional::Flow`, `Math::RiceMath::Dimensional::Forces`
+`Math::RiceMath::Dimensional::Heat`, `Math::RiceMath::Dimensional::Convection`, `Math::RiceMath::Dimensional::Mass`
+`Math::RiceMath::Dimensional::Matrix`, `Math::RiceMath::Dimensional::Notation`, `Math::RiceMath::Dimensional::Nullspace`
+`Math::RiceMath::Dimensional::Pi`
 
 ## Errors
 
-Catch errors with `eval`, save `$@` immediately, and check `ref($error)` before
-calling `$error->isa(...)`, as the example does. Both variants inherit from
-`Math::RiceMath::Dimensional::Error` and stringify to their message.
+Catch with `eval`, save `$@` immediately and check `ref($error)` before `$error->isa(...)`, as in the example.
+Both variants inherit from `Math::RiceMath::Dimensional::Error` and stringify to their message:
 
-`Math::RiceMath::Dimensional::Error::InvalidInput` reports the first invalid
-argument in signature order. Its `kind` is `InvalidInput`; `name` identifies the
-argument and `reason` explains the rule. A zero rational divisor is named `divisor`.
-`Math::RiceMath::Dimensional::Error::NoValue` has kind `NoValue` and a `reason`:
-a result is not finite, or checked integer arithmetic cannot represent it.
-There is no error status stored between calls. Supply the documented object
-and array shapes; constructors do not validate arbitrary Perl types.
+- `Math::RiceMath::Dimensional::Error::InvalidInput`: first invalid argument in signature order; `kind` is `InvalidInput`, `name` identifies the argument, `reason` explains it. Zero rational divisors use `divisor`.
+- `Math::RiceMath::Dimensional::Error::NoValue`: `kind` is `NoValue`; `reason` explains a nonfinite result or checked integer overflow.
+
+Calls store no error state. Supply documented object/array shapes; constructors do not validate arbitrary Perl types.
 
 ## Lint and tests
 
@@ -222,19 +182,15 @@ Run `nice -n 10 tools/gate.sh` from the repository root. Its Perl steps are:
 1. `perl -Iperl/lib -c` on all Perl files and `podchecker -warnings -warnings` on modules.
 2. `perlcritic --profile perl/.perlcriticrc` at severity 3.
 3. `perltidy --profile=perl/.perltidyrc -st` compared with each original file.
-4. `prove -I perl/lib -r perl/t`, including fixture replay, this checked example
-   (`20-docs.t`) and temporary distribution builds (`21-dist.t`). The distribution
-   check skips with a reason if `make` is unavailable.
+4. `prove -I perl/lib -r perl/t`: fixtures, checked example (`20-docs.t`), temporary dist builds (`21-dist.t`, skipped with a reason if `make` is missing).
 
-A lint exception must name its policy and explain why:
-`## no critic (Policy::Name) -- reason`. Do not use an unrestricted exception.
-The complete gate must exit successfully with its last line `GATE GREEN`.
+Exceptions must use `## no critic (Policy::Name) -- reason`, naming the policy and reason.
+The complete gate must exit successfully with last line `GATE GREEN`.
 
 ## Example
 
-The complete script is [perl/examples/example.pl](../perl/examples/example.pl).
-`perl/t/20-docs.t` checks this source block against the script, runs it, and
-compares each output line with the marked block below, reporting the line number.
+[perl/examples/example.pl](../perl/examples/example.pl) is reproduced below.
+`20-docs.t` compares the script and source block, then each output line against the marked block, reporting its line number.
 
 ```perl
 package main;
