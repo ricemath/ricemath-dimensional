@@ -11,3 +11,4 @@ Go build and lint steps passed with zero issues; full gate now runs Go race test
 Go race tests and benchmarks passed; gate is cross-building Go targets before the remaining bindings. Replay implementation, fixtures and public API are unchanged.
 Go cross builds passed. Perl syntax, documentation and critic checks passed; formatting and remaining binding tests continue in the full gate.
 Perl tests, 87 Python tests, and MATLAB replay (2240 rows, zero differences) passed. Excel checks are running before the final XLL cross-build and Wine replay.
+Full gate passed all builds and lint checks, including XLL, but Wine failed creating its server directory under read-only /run/user/1000. Checking a checkout-local temporary directory override to finish XLL replay without source changes.
