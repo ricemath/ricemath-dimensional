@@ -9,3 +9,4 @@ Six focused tests pass in 0.28 seconds and focused Clippy passes after adding th
 The initial mutation scan has reproduced the rational sign-comparison miss and gcd timeout. Full Rust compilation is still active and the gate waits for its build lock; equivalence documentation and tests are ready.
 - 2026-12-06T13:53:57Z launcher: no commit for 61 s; 336 s elapsed. Files changed so far: docs/mutants/3-pi-notation.md, docs/worker-notes/demand-f1c80d4d23b54cafad79b9df1e645afe.md, tests/mutants_3_pi_notation.rs.
 Full cargo test completed successfully, including the six new tests. Production src files have no diff. The gate has passed Rust lint checks and is checking the C library; mutation verification continues.
+Mutation scan: 45 completed, 38 caught, 1 missed, 1 timed out. No production changes; waiting for verification.
