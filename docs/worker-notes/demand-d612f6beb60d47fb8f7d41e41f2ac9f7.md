@@ -19,3 +19,4 @@ Go cross builds completed; Perl syntax, documentation and critic checks passed, 
 Perl fixture and property tests are progressing without a reported failure; waiting for the remaining gate stages.
 The prescribed gate failed at Perl distribution testing because target/sverif-tmp is inside the checkout; the test explicitly requires its temporary distribution outside the checkout.
 Rerunning the unchanged gate with a unique /tmp directory and the same local cache to resolve that environment conflict; no source/test changes are needed.
+The environment-adjusted gate rerun is in progress; the criteria document remains unchanged after the first gate run.
