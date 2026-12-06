@@ -10,3 +10,4 @@ Confirmed replay.h is byte-identical to the original task base (cfb1755), and fo
 Go build and lint steps passed with zero issues; full gate now runs Go race tests. No further source changes are needed while verification continues.
 Go race tests and benchmarks passed; gate is cross-building Go targets before the remaining bindings. Replay implementation, fixtures and public API are unchanged.
 Go cross builds passed. Perl syntax, documentation and critic checks passed; formatting and remaining binding tests continue in the full gate.
+Perl tests, 87 Python tests, and MATLAB replay (2240 rows, zero differences) passed. Excel checks are running before the final XLL cross-build and Wine replay.
