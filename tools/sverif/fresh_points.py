@@ -15,8 +15,9 @@ import random
 import sys
 from collections.abc import Sequence
 from types import ModuleType
-from typing import Any
+from typing import Any, TypeAlias
 
+MpValue: TypeAlias = Any
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 ORACLE = ROOT / "tools" / "oracle"
 OUT = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
@@ -67,7 +68,7 @@ def table(mods: dict[str, ModuleType]) -> dict[str, Spec]:
     return out
 
 
-def oracle(mp: ModuleType, spec: Spec, a: Sequence[float]) -> Any:
+def oracle(mp: ModuleType, spec: Spec, a: Sequence[float]) -> MpValue:
     """Return the route O value: the defining product of powers at 60 digits."""
     with mp.workdps(60):
         p = mp.mpf(1)
