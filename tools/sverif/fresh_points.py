@@ -14,8 +14,8 @@ import pathlib
 import random
 import sys
 from collections.abc import Sequence
-from typing import Any
 from types import ModuleType
+from typing import Any
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 ORACLE = ROOT / "tools" / "oracle"
@@ -238,10 +238,14 @@ def main() -> None:
     mp = mods["mpmath"]
     up = mods["fluids"].__version__ if "fluids" in mods else "none"
     lines = [
-        f"# generator: tools/sverif/fresh_points.py {args.date} mpmath {mp.__version__} "
-        f"upstream {up}",
-        "# columns: function, a0..a5 (- unused), o64 = route O at the f64 arguments, "
-        "o32 = route O at the arguments rounded to f32, x = upstream value (f64) or -",
+        (
+            f"# generator: tools/sverif/fresh_points.py {args.date} mpmath {mp.__version__} "
+            f"upstream {up}"
+        ),
+        (
+            "# columns: function, a0..a5 (- unused), o64 = route O at the f64 arguments, "
+            "o32 = route O at the arguments rounded to f32, x = upstream value (f64) or -"
+        ),
         "function\ta0\ta1\ta2\ta3\ta4\ta5\to64\to32\tx",
     ]
     seen = load_seen()
