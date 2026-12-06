@@ -45,3 +45,11 @@ mutation scan. All MISSED cases observed in either run appear in the table.
 
 The full Rust test suite and focused Clippy checks pass. The six new tests take
 less than one second together, including in the no_std host test run.
+
+The project gate passed all steps before the XLL Wine harness, including normal
+and no_std Rust tests, fixture integrity, linting, C, WebAssembly, Go, Perl,
+Python, MATLAB, Excel, and XLL compilation/static analysis. It could not finish:
+Wine reports `wineserver: mkdir /run/user/1000/wine/server-fc02-13651195:
+Read-only file system`. Retrying with a different inherited `XDG_RUNTIME_DIR`
+and with that variable unset did not resolve the sandbox runtime failure.
+`GATE GREEN` was not reached; no gate or production source was changed to bypass it.
