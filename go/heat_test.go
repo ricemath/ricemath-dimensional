@@ -30,7 +30,11 @@ func generatedReplay[T Float](t *testing.T, file string, fns map[string]any) map
 				t.Errorf("%s(%s): %v", name, r[1], e)
 				continue
 			}
-			floatChecks[T](r, float64(got.(T)), &rep, last, func(ok bool, m string) {
+			value, ok := got.(T)
+			if !ok {
+				t.Fatalf("unexpected result type: %T", got)
+			}
+			floatChecks[T](r, float64(value), &rep, last, func(ok bool, m string) {
 				if !ok {
 					t.Errorf("%s(%s): %s", name, r[1], m)
 				}

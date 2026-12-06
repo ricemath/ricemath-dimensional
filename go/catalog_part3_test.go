@@ -8,7 +8,7 @@ import (
 	"testing"
 )
 
-func catalogText(n Number) string {
+func catalogText(n *Number) string {
 	f := mapped(n.Factors, func(v Factor) string {
 		return fmt.Sprintf("%s:%d:%s", v.Name, v.Exponent, join(v.Dimension.Exponents[:]))
 	})
@@ -29,7 +29,7 @@ func part3Replay[T Float](t *testing.T) {
 	checkedReplay(t, "rayleigh", shape[T](Rayleigh[T]), 40, 24, 11)
 	checkedReplay(t, "richardson", shape[T](Richardson[T]), 36, 19, 12)
 	checkedReplay(t, "eckert", shape[T](Eckert[T]), 27, 11, 12)
-	checkedReplay(t, "catalog", func(_ []T, s string) (any, error) { return catalogText(Catalog()[ints(s)[0]]), nil }, 23, 0, 0)
+	checkedReplay(t, "catalog", func(_ []T, s string) (any, error) { return catalogText(&Catalog()[ints(s)[0]]), nil }, 23, 0, 0)
 	checkedReplay(t, "find", func(_ []T, s string) (any, error) {
 		n, e := Find(s)
 		if e != nil {

@@ -4,6 +4,7 @@ package dimensionalcgo
 
 import (
 	"errors"
+	"fmt"
 	"math"
 	"reflect"
 	"strconv"
@@ -56,7 +57,11 @@ func invoke(f any, args []float64, narrow bool) (float64, error) {
 	r := reflect.ValueOf(f).Call(a)
 	var err error
 	if !r[1].IsNil() {
-		err = r[1].Interface().(error)
+		var ok bool
+		err, ok = r[1].Interface().(error)
+		if !ok {
+			return 0, fmt.Errorf("unexpected error result type: %T", r[1].Interface())
+		}
 	}
 	return r[0].Convert(reflect.TypeFor[float64]()).Float(), err
 }
@@ -282,10 +287,18 @@ func TestExactAgreement(t *testing.T) {
 			if c[i].Type().Implements(reflect.TypeFor[error]()) {
 				var ce, ge error
 				if !c[i].IsNil() {
-					ce = c[i].Interface().(error)
+					var ok bool
+					ce, ok = c[i].Interface().(error)
+					if !ok {
+						t.Fatalf("unexpected error result type: %T", c[i].Interface())
+					}
 				}
 				if !g[i].IsNil() {
-					ge = g[i].Interface().(error)
+					var ok bool
+					ge, ok = g[i].Interface().(error)
+					if !ok {
+						t.Fatalf("unexpected error result type: %T", g[i].Interface())
+					}
 				}
 				if !sameError(ce, ge) {
 					t.Fatalf("exact errors: %v %v", ce, ge)
@@ -314,4 +327,14 @@ func clone(v reflect.Value) reflect.Value {
 		out.Index(i).Set(clone(v.Index(i)))
 	}
 	return out
+}
+
+func TestInvokeRejectsWrongErrorResult(t *testing.T) {
+	// Given a malformed callback, when invoked, then its error result is checked.
+	_, err := invoke(func(float64) (float64, any) {
+		return 0, "invalid error type"
+	}, []float64{1}, false)
+	if err == nil || !strings.Contains(err.Error(), "unexpected error result type") {
+		t.Fatalf("wrong error result was not rejected: %v", err)
+	}
 }
