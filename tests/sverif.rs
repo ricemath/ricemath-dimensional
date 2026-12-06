@@ -78,7 +78,10 @@ fn k_of<T: Float>(name: &str) -> f64 {
 
 /// Replays `tests/sverif/generated/fresh_points.tsv` for the type `T`; returns the row count.
 fn fresh<T: Float>() -> usize {
-    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/sverif/generated/fresh_points.tsv");
+    let path = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/tests/sverif/generated/fresh_points.tsv"
+    );
     let text = std::fs::read_to_string(path).expect("fresh_points.tsv");
     let f32_type = T::MANTISSA_DIGITS == 24;
     let (eps, tiny) = if f32_type {
@@ -88,7 +91,10 @@ fn fresh<T: Float>() -> usize {
     };
     let mut failures = Vec::new();
     let mut count = 0;
-    for l in text.lines().filter(|l| !l.starts_with('#') && !l.starts_with("function")) {
+    for l in text
+        .lines()
+        .filter(|l| !l.starts_with('#') && !l.starts_with("function"))
+    {
         let f: Vec<&str> = l.split('\t').collect();
         assert_eq!(f.len(), 10, "bad row {l:?}");
         let a: Vec<T> = f[1..7]
@@ -102,7 +108,12 @@ fn fresh<T: Float>() -> usize {
             Some(Ok(y)) => {
                 let err = (y.to_f64() - o).abs();
                 if err > bound {
-                    failures.push(format!("{}({:?}): got {} want {o}", f[0], f[1..7].to_vec(), y.to_f64()));
+                    failures.push(format!(
+                        "{}({:?}): got {} want {o}",
+                        f[0],
+                        f[1..7].to_vec(),
+                        y.to_f64()
+                    ));
                 }
                 if !f32_type && f[9] != "-" {
                     let x: f64 = f[9].parse().expect("upstream");
@@ -136,17 +147,36 @@ fn fresh_points_are_not_fixtures() {
     // after rounding to the type.
     let r = common::replay::<f64, _>("mach", |a, _| mach(a[0], a[1]).map(Out::Value));
     assert!(r.rows > 0 && r.counts().0 == r.rows);
-    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/sverif/generated/fresh_points.tsv");
+    let path = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/tests/sverif/generated/fresh_points.tsv"
+    );
     let text = std::fs::read_to_string(path).expect("fresh_points.tsv");
     let key = |name: &str, a: &[f64]| format!("{name} {a:?}");
-    let mut fixed64: Vec<String> = common::rows::<f64>().iter().map(|r| key(&r.function, &r.args)).collect();
-    let fixed32: Vec<String> = common::rows::<f32>().iter().map(|r| key(&r.function, &r.args)).collect();
+    let mut fixed64: Vec<String> = common::rows::<f64>()
+        .iter()
+        .map(|r| key(&r.function, &r.args))
+        .collect();
+    let fixed32: Vec<String> = common::rows::<f32>()
+        .iter()
+        .map(|r| key(&r.function, &r.args))
+        .collect();
     fixed64.sort();
-    for l in text.lines().filter(|l| !l.starts_with('#') && !l.starts_with("function")) {
+    for l in text
+        .lines()
+        .filter(|l| !l.starts_with('#') && !l.starts_with("function"))
+    {
         let f: Vec<&str> = l.split('\t').collect();
-        let a: Vec<f64> = f[1..7].iter().filter(|s| **s != "-").map(|s| s.parse().expect("arg")).collect();
+        let a: Vec<f64> = f[1..7]
+            .iter()
+            .filter(|s| **s != "-")
+            .map(|s| s.parse().expect("arg"))
+            .collect();
         let a32: Vec<f64> = a.iter().map(|v| f64::from(*v as f32)).collect();
-        assert!(fixed64.binary_search(&key(f[0], &a)).is_err(), "f64 fixture row: {l}");
+        assert!(
+            fixed64.binary_search(&key(f[0], &a)).is_err(),
+            "f64 fixture row: {l}"
+        );
         assert!(!fixed32.contains(&key(f[0], &a32)), "f32 fixture row: {l}");
     }
 }
