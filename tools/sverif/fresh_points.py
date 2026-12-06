@@ -14,6 +14,7 @@ import pathlib
 import random
 import sys
 from collections.abc import Sequence
+from typing import Any
 from types import ModuleType
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -66,7 +67,7 @@ def table(mods: dict[str, ModuleType]) -> dict[str, Spec]:
     return out
 
 
-def oracle(mp: ModuleType, spec: Spec, a: Sequence[float]) -> object:
+def oracle(mp: ModuleType, spec: Spec, a: Sequence[float]) -> Any:
     """Return the route O value: the defining product of powers at 60 digits."""
     with mp.workdps(60):
         p = mp.mpf(1)
