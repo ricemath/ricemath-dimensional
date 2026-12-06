@@ -34,3 +34,14 @@ There is **no iteration limit**: the loop stops only when `b == 0`. With inputs
 `a = b = 1`, the mutant repeats `(1, 1)` forever, whereas Euclid's remainder
 step terminates. `Rational::new(1, 1)` reaches that case, already exercised by the
 new denominator boundary test. Production code is unchanged in this row.
+
+Verification used cargo-mutants 27.1.0 with two workers to respect the repository
+CPU limit. A second scan filtered to exactly the eight listed changes and the
+one listed timeout completed all nine cases: eight MISSED and one TIMEOUT,
+matching the analysis above (exit 3 is expected for this result). The broader
+267-case scan was interrupted to leave time for the project gate within the
+session limit; it did not complete, so this report does not claim an exhaustive
+mutation scan. All MISSED cases observed in either run appear in the table.
+
+The full Rust test suite and focused Clippy checks pass. The six new tests take
+less than one second together, including in the no_std host test run.
