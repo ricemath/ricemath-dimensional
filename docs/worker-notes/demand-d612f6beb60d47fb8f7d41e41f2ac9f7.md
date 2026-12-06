@@ -27,3 +27,4 @@ MATLAB replay passed 2240 rows across 65 functions with zero differences; gate h
 Excel checks and Node replay passed; XLL static/cross builds passed and XLL lint/integration stages are running.
 The second gate run passed through XLL lint but Wine failed to create a socket under the read-only inherited runtime directory. Rerunning with a writable per-run XDG_RUNTIME_DIR as well as external TMPDIR.
 The third gate run uses isolated writable temporary/runtime directories and the repository-local cache; no criteria, implementation or test edits were made for either environmental failure.
+Third run has passed earlier build/lint stages and is executing Perl tests; waiting on the remaining integrations.
