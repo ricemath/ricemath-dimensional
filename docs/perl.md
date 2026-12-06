@@ -27,19 +27,20 @@ prove -I perl/lib -r perl/t
 ```
 
 Tests require `Test2::V0`; the library has no non-core runtime dependency.
-To install a local distribution, run these commands from `perl/`:
+To prepare a local tarball, copy `perl/` into a temporary directory outside the
+checkout, enter that copy, and run:
 
 ```sh
 perl Makefile.PL
-make
-make test
-make install
+make distcheck
+make dist
 ```
 
-The full repository tests refer to the repository's fixtures, Cargo version and
-this document, so run them from a complete checkout. `make distcheck` and
-`make dist` prepare a local tarball; they do not publish it. The distribution test
-runs those commands in a temporary copy outside the checkout.
+These commands do not publish it. `21-dist.t` performs this check in a temporary
+copy and confirms that the example and new tests are packaged. The full test
+suite refers to repository fixtures, the Cargo version and this document; run
+`prove` from a complete checkout. Keep build artifacts outside `perl/`, whose
+inventory test requires its files to match `MANIFEST` exactly.
 
 ## API
 
