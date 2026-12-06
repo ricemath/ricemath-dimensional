@@ -15,8 +15,10 @@ my $M = 'Math::RiceMath::Dimensional::Matrix::Echelon';
 
 sub _invalid {
     my ( $name, $reason ) = @_;
-    return Math::RiceMath::Dimensional::Error::InvalidInput->throw( name => $name,
-        reason => $reason );
+    return Math::RiceMath::Dimensional::Error::InvalidInput->throw(
+        name   => $name,
+        reason => $reason
+    );
 }
 
 sub _indices {
