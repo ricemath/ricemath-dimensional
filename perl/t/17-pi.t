@@ -6,8 +6,7 @@ use Test2::V0;
 use FindBin qw($Bin);
 use POSIX   qw(isfinite);
 use lib "$Bin/../lib", "$Bin/lib";
-use Fixture qw(float_failure);
-use Carp    qw(croak);
+use Fixture qw(read_fixture float_failure);
 use Math::RiceMath::Dimensional;
 use Math::RiceMath::Dimensional::Pi
     qw(default_repeating repeating_by_preference is_repeating_set pi_groups pi_value prototype_value);
@@ -16,22 +15,6 @@ my $R      = 'Math::RiceMath::Dimensional::Rational';
 my $E      = 'Math::RiceMath::Dimensional::Error';
 my %wanted = map { $_ => 1 }
     qw(default_repeating repeating_by_preference is_repeating_set pi_groups pi_value prototype_value);
-
-sub read_fixture {
-    my ($path) = @_;
-    open my $in, '<', $path or croak "Cannot open $path: $!";
-    my @lines = grep { !m{\A\#}x } <$in>;
-    close $in or croak "Cannot close $path: $!";
-    chomp @lines;
-    my @columns = split /\t/x, shift @lines;
-    my @rows;
-    for my $line (@lines) {
-        my %row;
-        @row{@columns} = map { $_ eq q{-} ? undef : $_ } split /\t/x, $line, -1;
-        push @rows, \%row;
-    }
-    return \@rows;
-}
 
 sub error_matches {
     my ( $want, $got ) = @_;
@@ -56,6 +39,21 @@ sub exact_value {
     if ( $name eq 'pi_groups' ) {
         shift @a;
         $k = pi_groups( \@vars, \@a, \@out );
+        is( [ @out[ $k .. $#out ] ], [ (7) x ( $len - $k ) ], 'group tail unchanged' );
+        for my $group ( @out[ 0 .. $k - 1 ] ) {
+            is( [ map { $_->to_string } @{$group}[ $n .. 15 ] ],
+                [ ('0') x ( 16 - $n ) ],
+                'group padding is zero'
+            );
+            for my $base ( 0 .. 6 ) {
+                my $sum = $R->zero;
+                for my $j ( 0 .. $n - 1 ) {
+                    $sum = $sum->checked_add(
+                        $group->[$j]->checked_mul( $R->from_int( $vars[$j]{exponents}[$base] ) ) );
+                }
+                ok( $sum->is_zero, 'group is dimensionless' );
+            }
+        }
         return join q{,}, $k, map {
             map { $_->to_string }
                 @{$_}[ 0 .. $n - 1 ]
