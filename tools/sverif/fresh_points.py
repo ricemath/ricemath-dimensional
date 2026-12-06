@@ -73,7 +73,9 @@ def table(mods: dict[str, ModuleType]) -> dict[str, Spec]:
         args, num, den, root = fo.spec_of(name)
         names = [a[0] for a in args]
         rules = "".join(a[1] for a in args)
-        out[name] = (names, rules, [names.index(n) for n in num], [names.index(n) for n in den], root)
+        ni = [names.index(n) for n in num]
+        di = [names.index(n) for n in den]
+        out[name] = (names, rules, ni, di, root)
     for key in ("gen_forces2", "gen_forces3", "gen_mass2"):
         out.update(
             {
@@ -247,7 +249,12 @@ def usable(
     return all(v > 0 for v, r in zip(r32, spec[1], strict=True) if r == "P")
 
 
-def check_number(mods: dict[str, ModuleType], name: str, r64: Sequence[float], o64: object) -> None:
+def check_number(
+    mods: dict[str, ModuleType],
+    name: str,
+    r64: Sequence[float],
+    o64: object,
+) -> None:
     """Check route O against the closed form of the oracle for a dimensionless number."""
     fo, mp = mods["formulas"], mods["mpmath"]
     if name in fo.NUMBERS:
