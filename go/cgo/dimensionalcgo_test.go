@@ -331,7 +331,7 @@ func clone(v reflect.Value) reflect.Value {
 
 func TestInvokeRejectsWrongErrorResult(t *testing.T) {
 	// Given a malformed callback, when invoked, then its error result is checked.
-	_, err := invoke(func(float64) (float64, string) {
+	_, err := invoke(func(float64) (float64, any) {
 		return 0, "invalid error type"
 	}, []float64{1}, false)
 	if err == nil || !strings.Contains(err.Error(), "unexpected error result type") {
