@@ -208,9 +208,9 @@ def rows_for(mods: dict[str, ModuleType], name: str, spec: Spec, seen: Seen) -> 
             assert abs(s - outs[0]) <= mp.mpf("1e-45") * abs(outs[0]), name
         x = "-"
         xv = upstream_value(mods, name, r64) if "fluids" in mods else None
-        if xv is not None and math.isfinite(xv):
-            if abs(mp.mpf(xv) - outs[0]) <= mp.mpf("1e-9") * abs(outs[0]):
-                x = repr(float(xv))
+        close = xv is not None and math.isfinite(xv)
+        if close and abs(mp.mpf(xv) - outs[0]) <= mp.mpf("1e-9") * abs(outs[0]):
+            x = repr(float(xv))
         cols = [*(repr(v) for v in r64), *["-"] * (MAX_ARGS - len(r64))]
         out.append("\t".join([name, *cols, mp.nstr(outs[0], 17), mp.nstr(outs[1], 17), x]))
     return out
