@@ -243,3 +243,42 @@ fn exact_notation_and_rank_edges() {
     let text = format_dimension(d, &mut buf).expect("format");
     assert_eq!(parse_dimension(text), Ok(d));
 }
+
+/// The functions that the cgo Go binding must export, with the pure-Go names (CamelCase).
+const CGO_NAMES: [&str; 22] = [
+    "Archimedes",
+    "Galilei",
+    "Morton",
+    "Ohnesorge",
+    "Dean",
+    "Rossby",
+    "Ekman",
+    "Cauchy",
+    "StokesNumber",
+    "Hartmann",
+    "Jakob",
+    "Stefan",
+    "Graetz",
+    "Boiling",
+    "Damkohler",
+    "ThieleModulus",
+    "MassStanton",
+    "MassBiot",
+    "PiValue",
+    "PrototypeValue",
+    "RepeatingByPreference",
+    "IsRepeatingSet",
+];
+
+#[test]
+#[ignore = "SVERIF F1: the cgo Go binding lacks 22 functions that the Rust crate and the pure Go binding export"]
+fn cgo_binding_exports_every_function() {
+    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/go/cgo/dimensionalcgo.go");
+    let text = std::fs::read_to_string(path).expect("dimensionalcgo.go");
+    let missing: Vec<&str> = CGO_NAMES
+        .iter()
+        .copied()
+        .filter(|n| !text.contains(&format!("func {n}(")) && !text.contains(&format!("func {n}[")))
+        .collect();
+    assert!(missing.is_empty(), "missing in go/cgo: {missing:?}");
+}
