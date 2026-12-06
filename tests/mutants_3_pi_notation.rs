@@ -20,8 +20,17 @@ fn zero_exponents_are_omitted_from_notation() {
 #[test]
 fn exponent_syntax_and_integer_parser_agree_at_boundaries() {
     for text in [
-        "M^", "M^+", "M^-", "M^++1", "M^+-1", "M^--1", "M^-+1", "M^1a", "M^１",
-        "M^2147483648", "M^-2147483649",
+        "M^",
+        "M^+",
+        "M^-",
+        "M^++1",
+        "M^+-1",
+        "M^--1",
+        "M^-+1",
+        "M^1a",
+        "M^１",
+        "M^2147483648",
+        "M^-2147483649",
     ] {
         assert_eq!(
             parse_dimension(text),
@@ -54,9 +63,12 @@ fn maximum_group_uses_every_factor_in_both_directions() {
         let group = [Rational::from_int(exponent); MAX_VARIABLES];
         let expected: f64 = if exponent > 0 { 65536.0 } else { 1.0 / 65536.0 };
         for index in 0..MAX_VARIABLES {
-            let mut values = [1.0; MAX_VARIABLES];
+            let mut values = [1.0_f64; MAX_VARIABLES];
             values[index] = 2.0;
-            assert_eq!(pi_value(&group, &values).unwrap().to_bits(), expected.to_bits());
+            assert_eq!(
+                pi_value(&group, &values).unwrap().to_bits(),
+                expected.to_bits()
+            );
         }
     }
 }
@@ -68,7 +80,7 @@ fn prototype_keeps_all_factors_for_either_unknown_sign() {
             for unknown in 0..MAX_VARIABLES {
                 let mut group = [Rational::from_int(exponent); MAX_VARIABLES];
                 group[unknown] = Rational::from_int(sign);
-                let mut model = [1.0; MAX_VARIABLES];
+                let mut model = [1.0_f64; MAX_VARIABLES];
                 model[unknown] = 2.0;
                 for index in 0..MAX_VARIABLES {
                     if index == unknown {
