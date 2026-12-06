@@ -30,3 +30,6 @@ The third gate run uses isolated writable temporary/runtime directories and the 
 Third run has passed earlier build/lint stages and is executing Perl tests; waiting on the remaining integrations.
 Continuing the third full gate run; criteria and scope are complete, with final gate confirmation and final diff checks remaining.
 Perl distribution and ctypes tests passed on the third run; MATLAB and Excel stages are progressing before the Wine check.
+Final document/scope checks passed: exactly docs/sverif/dod.md and mandatory worker notes differ from base; 101 criteria and 115 document lines. Awaiting the final gate result.
+The third gate run again failed only when Wine attempted to create its server socket under the inherited read-only runtime path; the writable runtime override did not affect Wine's chosen location.
+Finished: docs/sverif/dod.md contains 101 criteria in D1–D7 and all permitted API/spec inventories, with upstream/input limitations disclosed. Final scope and whitespace checks passed. GATE GREEN was not reached: the remaining XLL UDF harness under Wine is blocked by this environment; no protected source/test changes were made.
