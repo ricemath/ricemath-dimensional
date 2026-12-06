@@ -39,7 +39,7 @@ Verification used cargo-mutants 27.1.0 with two workers to respect the repositor
 CPU limit. A second scan filtered to exactly the eight listed changes and the
 one listed timeout completed all nine cases: eight MISSED and one TIMEOUT,
 matching the analysis above (exit 3 is expected for this result). The broader
-267-case scan was interrupted to leave time for the project gate within the
+267-case scan completed 148 cases before it was interrupted to leave time for the project gate within the
 session limit; it did not complete, so this report does not claim an exhaustive
 mutation scan. All MISSED cases observed in either run appear in the table.
 

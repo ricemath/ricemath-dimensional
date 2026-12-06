@@ -43,3 +43,4 @@ The final gate invocation is running with XDG_RUNTIME_DIR unset; all nine listed
 The final gate invocation is running with XDG_RUNTIME_DIR unset; all nine listed mutation checks and six new regression tests have completed. Waiting for gate completion without changing production code.
 The final gate invocation is running with XDG_RUNTIME_DIR unset; all nine listed mutation checks and six new regression tests have completed. Waiting for gate completion without changing production code.
 The final gate invocation is running with XDG_RUNTIME_DIR unset; all nine listed mutation checks and six new regression tests have completed. Waiting for gate completion without changing production code.
+Approaching the final minutes of the session: all changes are complete and all nine supplied mutation cases have been verified; the gate has reached Excel after passing MATLAB replay. The full 267-case scan did not finish (148 completed), as recorded in the report.
