@@ -26,10 +26,14 @@ func checkVariables(vars []Dimension) error {
 
 // Echelon holds the unitless exact RREF of the 7-by-n dimension matrix.
 type Echelon struct {
-	// Rows are initialized once by NewEchelon and remain immutable afterward.
-	rows            *[7][MaxVariables]big.Rat
-	pivots          [7]int
+	*echelonData
 	rank, variables int
+}
+
+// The matrix and pivots are initialized once and remain immutable after construction.
+type echelonData struct {
+	rows   [7][MaxVariables]big.Rat
+	pivots [7]int
 }
 
 // NewEchelon computes unitless RREF(vars); ErrInvalidInput names vars for count outside 1..16 or |exponent| > 16.
@@ -37,7 +41,7 @@ func NewEchelon(vars []Dimension) (Echelon, error) {
 	if err := checkVariables(vars); err != nil {
 		return Echelon{}, err
 	}
-	out := Echelon{rows: new([7][MaxVariables]big.Rat), variables: len(vars)}
+	out := Echelon{echelonData: new(echelonData), variables: len(vars)}
 	for j, d := range vars {
 		for i, e := range d.Exponents {
 			out.rows[i][j].SetInt64(int64(e))
@@ -79,11 +83,16 @@ func (e Echelon) Rank() int { return e.rank }
 func (e Echelon) Variables() int { return e.variables }
 
 // Pivots copies the increasing unitless independent column indices; it cannot fail.
-func (e Echelon) Pivots() []int { return slices.Clone(e.pivots[:e.rank]) }
+func (e Echelon) Pivots() []int {
+	if e.echelonData == nil {
+		return nil
+	}
+	return slices.Clone(e.pivots[:e.rank])
+}
 
 // Entry returns a unitless RREF coefficient, or zero outside 7-by-16 storage; it cannot fail.
 func (e Echelon) Entry(row, column int) Rational {
-	if e.rows == nil || row < 0 || row >= 7 || column < 0 || column >= MaxVariables {
+	if e.echelonData == nil || row < 0 || row >= 7 || column < 0 || column >= MaxVariables {
 		return RationalFromInt(0)
 	}
 	v := &e.rows[row][column]
