@@ -26,8 +26,7 @@ Run `prove` from a complete checkout: tests use repository fixtures, the Cargo v
 
 ## API
 
-Import from submodules: `use Math::RiceMath::Dimensional::Flow qw(reynolds);`. Nothing is exported by default.
-Arguments below are in call order; indices are zero based.
+Arguments are in call order; indices are zero based. Import from submodules: `use Math::RiceMath::Dimensional::Flow qw(reynolds);`. Nothing is exported by default.
 `$vars`, `$out`, `$group`, `$values`, `$order`, `$repeating`, `$model`, `$prototype`, `$exponents` and `$buf` are array references.
 Preallocate `$out` and `$buf`, e.g. `my @out = (0) x 16`; unused tail slots are unchanged.
 Dimensions hold seven i32 exponents in order M, L, T, I, Θ, N, J. Matrices need 1–16 Dimensions with exponents within ±16.
@@ -57,8 +56,7 @@ All return dimensionless Perl numbers; use coherent units. Input rules: P = fini
 | `Forces` | `stokes_number` | `$tau, $v, $l` | number | NNP |
 | `Forces` | `hartmann` | `$b, $l, $sigma_e, $mu` | number | NPNP |
 | `Math::RiceMath::Dimensional::Heat` | `prandtl` | `$cp, $mu, $k` | number | PPP |
-| `Heat` | `nusselt` | `$h, $l, $k` | number | NPP |
-| `Heat` | `biot` | `$h, $l, $k` | number | NPP |
+| `Heat` | `nusselt`, `biot` | `$h, $l, $k` | number | NPP |
 | `Heat` | `peclet` | `$v, $l, $alpha` | number | NPP |
 | `Heat` | `stanton` | `$h, $rho, $v, $cp` | number | NPPP |
 | `Heat` | `fourier` | `$alpha, $t, $l` | number | PNP |
@@ -71,13 +69,12 @@ All return dimensionless Perl numbers; use coherent units. Input rules: P = fini
 | `Convection` | `richardson` | `$g, $beta, $dt, $l, $v` | number | PFFPP |
 | `Convection` | `eckert` | `$v, $cp, $dt` | number | NPF |
 | `Math::RiceMath::Dimensional::Mass` | `schmidt` | `$nu, $d` | number | PP |
-| `Mass` | `sherwood` | `$hm, $l, $d` | number | NPP |
+| `Mass` | `sherwood`, `mass_biot` | `$hm, $l, $d` | number | NPP |
 | `Mass` | `lewis` | `$alpha, $d` | number | PP |
 | `Mass` | `mass_peclet` | `$v, $l, $d` | number | NPP |
 | `Mass` | `damkohler` | `$k, $l, $v` | number | NPP |
 | `Mass` | `thiele_modulus` | `$l, $k, $d` | number | NNP |
 | `Mass` | `mass_stanton` | `$hm, $v` | number | NP |
-| `Mass` | `mass_biot` | `$hm, $l, $d` | number | NPP |
 
 `eckert` also requires nonzero `$dt`.
 
@@ -103,8 +100,7 @@ Nullspace rows are primitive integer vectors with positive free entries; Pi rows
 The unknown prototype exponent must be ±1; its positive finite placeholder is validated but unused.
 
 Notation accepts `1`, symbols M L T I Θ N J (alias `Theta`), optional `^` and signed i32 powers, separated by space, `*` or `·`.
-Catalog Number hashes hold `symbol`, `name`, `function`, `definition`, `denominator`, `factors` (array reference).
-Factor hashes hold `name`, `exponent`, `dimension`; powers are divided by the Number denominator.
+Catalog Number hashes hold `symbol`, `name`, `function`, `definition`, `denominator`, `factors` (array reference); Factor hashes hold `name`, `exponent`, `dimension`. Powers are divided by the Number denominator.
 `Catalog::Number->new(%fields)` and `Catalog::Factor->new(%fields)` bless the supplied fields; the catalog contains definitions, not property data.
 
 Methods include a class or object invocant. Rationals are reduced with positive denominator and i64 parts; formatted dimensions use base order and UTF-8 byte capacity.
@@ -145,8 +141,6 @@ Catch with `eval`, save `$@` immediately, check `ref($error)`, then use `->isa`.
 
 - `Math::RiceMath::Dimensional::Error::InvalidInput`: first invalid argument in signature order; `kind` is `InvalidInput`, `name` identifies the argument, `reason` explains it. Zero rational divisors use `divisor`.
 - `Math::RiceMath::Dimensional::Error::NoValue`: `kind` is `NoValue`; `reason` explains a nonfinite result or checked integer overflow.
-
-Calls store no error state. Supply documented object/array shapes; constructors do not validate arbitrary Perl types.
 
 ## Lint and tests
 
