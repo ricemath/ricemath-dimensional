@@ -18,8 +18,9 @@ sub read_text {
 }
 
 subtest 'Given the example, when run, then every output line equals the document' => sub {
-    my $doc = read_text("$Bin/../../docs/perl.md");
-    my ($expected) = $doc =~ m{<!-- expected output of perl/examples/example[.]pl -->\s*```text\n(.*?)``` }msx;
+    my $doc        = read_text("$Bin/../../docs/perl.md");
+    my $marker     = qr{<!-- expected output of perl/examples/example[.]pl -->}x;
+    my ($expected) = $doc =~ m{$marker\s*```text\n(.*?)```}msx;
     ok( defined $expected, 'marked output block exists' );
     open my $run, '-|', $^X, "-I$Bin/../lib", "$Bin/../examples/example.pl"
         or croak "Cannot run example: $!";
@@ -27,11 +28,13 @@ subtest 'Given the example, when run, then every output line equals the document
     ok( close($run), 'example exits successfully' );
     my @expected = split /(?<=\n)/x, $expected // q{};
     is( scalar @actual, scalar @expected, 'output line count' );
+
     for my $at ( 0 .. $#expected ) {
         is( $actual[$at], $expected[$at], 'example output line ' . ( $at + 1 ) );
     }
     my ($script) = $doc =~ m{```perl\n(.*?)``` }msx;
-    is( $script, read_text("$Bin/../examples/example.pl"), 'Perl block equals the complete script' );
+    is( $script, read_text("$Bin/../examples/example.pl"),
+        'Perl block equals the complete script' );
 };
 
 subtest 'Given the API exports, when read, then the document names every export' => sub {
@@ -40,7 +43,7 @@ subtest 'Given the API exports, when read, then the document names every export'
         like( $doc, qr/\Q$module\E/x, "$module is documented" );
         my $exports = $module->can('import') ? $module->can('import') : undef;
         next if !$exports;
-        no strict 'refs'; ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Read each loaded module's export inventory.
+        no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Read each loaded module's export inventory.
         my @names = @{ $module . '::EXPORT_OK' };
         for my $name (@names) {
             like( $doc, qr/`\Q$name\E`/x, "$module export $name is documented" );
