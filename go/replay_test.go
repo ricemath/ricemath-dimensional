@@ -162,7 +162,11 @@ func shape[T Float](f any) func([]T, string) (any, error) {
 		v := reflect.ValueOf(f).Call(mapped(a, func(x T) reflect.Value { return reflect.ValueOf(x) }))
 		var err error
 		if !v[1].IsNil() {
-			err = v[1].Interface().(error)
+			var ok bool
+			err, ok = v[1].Interface().(error)
+			if !ok {
+				return nil, fmt.Errorf("unexpected error result type: %T", v[1].Interface())
+			}
 		}
 		return v[0].Interface(), err
 	}

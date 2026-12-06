@@ -43,7 +43,11 @@ func supplementalReplays[T Float](t *testing.T) {
 					t.Errorf("%s: %v", r[1], e)
 					continue
 				}
-				y := float64(got.(T))
+				value, ok := got.(T)
+				if !ok {
+					t.Fatalf("unexpected result type: %T", got)
+				}
+				y := float64(value)
 				if r[7] == "up" {
 					if previous, ok := last[r[8]]; ok && !(y > previous[0]) {
 						t.Errorf("%s: route P not strictly increasing", r[1])
@@ -83,13 +87,20 @@ func forceProperties[T Float](t *testing.T) {
 		{Hartmann[T], []T{1, 1, 1, 1}, 1, 2},
 	} {
 		f := shape[T](tc.f)
-		a := must(f(tc.a, ""))
+		a, ok := must(f(tc.a, "")).(T)
+		if !ok {
+			t.Fatal("unexpected initial result type")
+		}
 		tc.a[tc.index] *= 2
 		b, e := f(tc.a, "")
 		if e != nil {
 			t.Fatal(e)
 		}
-		checkFlowValue(t, b.(T), e, T(a.(T)*tc.factor))
+		value, ok := b.(T)
+		if !ok {
+			t.Fatalf("unexpected result type: %T", b)
+		}
+		checkFlowValue(t, value, e, T(a*tc.factor))
 	}
 	bo := must(Bond(T(1.2), 3, 0.7, 0.9))
 	y, e := Bond(T(-1.2), 3, 0.7, 0.9)
@@ -116,7 +127,11 @@ func forceProperties[T Float](t *testing.T) {
 		{Hartmann[T], []T{0, 1, 1, 1}},
 	} {
 		got, e := shape[T](tc.f)(tc.a, "")
-		checkFlowValue(t, got.(T), e, 0)
+		value, ok := got.(T)
+		if !ok {
+			t.Fatalf("unexpected result type: %T", got)
+		}
+		checkFlowValue(t, value, e, 0)
 	}
 	ga, e := Galilei(T(1), 4, 1)
 	checkFlowValue(t, ga, e, 64)
