@@ -8,3 +8,4 @@ Clang-tidy rejected the temporary circular include wrapper. Replaced it with the
 The corrected header inclusion passes focused GCC -fanalyzer compilation and the reduced lint baseline check. Full gate Rust fixture replay tests passed; remaining binding checks are running. Snapshot commits advanced HEAD during the source comparison, so compare against the original parent next.
 Confirmed replay.h is byte-identical to the original task base (cfb1755), and focused clang-tidy passes. Rust std/no_std replay, docs, manifest checks and C smoke checks passed; gate is checking the language bindings next.
 Go build and lint steps passed with zero issues; full gate now runs Go race tests. No further source changes are needed while verification continues.
+Go race tests and benchmarks passed; gate is cross-building Go targets before the remaining bindings. Replay implementation, fixtures and public API are unchanged.
