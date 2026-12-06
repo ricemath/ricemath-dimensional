@@ -29,3 +29,4 @@ The second gate run passed through XLL lint but Wine failed to create a socket u
 The third gate run uses isolated writable temporary/runtime directories and the repository-local cache; no criteria, implementation or test edits were made for either environmental failure.
 Third run has passed earlier build/lint stages and is executing Perl tests; waiting on the remaining integrations.
 Continuing the third full gate run; criteria and scope are complete, with final gate confirmation and final diff checks remaining.
+Perl distribution and ctypes tests passed on the third run; MATLAB and Excel stages are progressing before the Wine check.
