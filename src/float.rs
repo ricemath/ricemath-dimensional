@@ -114,7 +114,7 @@ macro_rules! impl_float {
 /// The `f32` nearest to `v` (IEEE 754 round to nearest, even on a tie).
 #[expect(
     clippy::cast_possible_truncation,
-    reason = "the narrowing to f32 is the purpose of this function"
+    reason = "intentional native narrowing preserves IEEE 754 rounding, overflow and underflow"
 )]
 fn f32_from_f64(v: f64) -> f32 {
     v as f32
