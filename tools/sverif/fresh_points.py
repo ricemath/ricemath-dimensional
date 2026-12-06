@@ -183,6 +183,15 @@ def usable(
     return all(v > 0 for v, r in zip(r32, spec[1], strict=True) if r == "P")
 
 
+def x_column(mods: dict[str, ModuleType], name: str, a: list[float], o: object) -> str:
+    """Return the upstream value text when it agrees with the oracle, else a dash."""
+    xv = upstream_value(mods, name, a) if "fluids" in mods else None
+    if xv is None or not math.isfinite(xv):
+        return "-"
+    mp = mods["mpmath"]
+    return repr(float(xv)) if abs(mp.mpf(xv) - o) <= mp.mpf("1e-9") * abs(o) else "-"
+
+
 def rows_for(mods: dict[str, ModuleType], name: str, spec: Spec, seen: Seen) -> list[str]:
     """Build the tsv rows of one function."""
     np_, mp, fo = mods["numpy"], mods["mpmath"], mods["formulas"]
@@ -205,11 +214,7 @@ def rows_for(mods: dict[str, ModuleType], name: str, spec: Spec, seen: Seen) -> 
         if name in fo.NUMBERS:
             s = fo.number_s(name, r64)
             assert abs(s - outs[0]) <= mp.mpf("1e-45") * abs(outs[0]), name
-        x = "-"
-        xv = upstream_value(mods, name, r64) if "fluids" in mods else None
-        close = xv is not None and math.isfinite(xv)
-        if close and abs(mp.mpf(xv) - outs[0]) <= mp.mpf("1e-9") * abs(outs[0]):
-            x = repr(float(xv))
+        x = x_column(mods, name, r64, outs[0])
         cols = [*(repr(v) for v in r64), *["-"] * (MAX_ARGS - len(r64))]
         out.append("\t".join([name, *cols, mp.nstr(outs[0], 17), mp.nstr(outs[1], 17), x]))
     return out
