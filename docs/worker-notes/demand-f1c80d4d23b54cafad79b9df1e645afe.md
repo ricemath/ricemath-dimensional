@@ -23,3 +23,4 @@ Mutation scan: 97/267 completed; 1 missed, 1 timed out. Continuing verification.
 Mutation scan: 103/267 completed; 1 missed, 1 timed out. Continuing verification.
 Mutation scan: 109/267 completed; 1 missed, 1 timed out. Continuing verification.
 Mutation scan: 114/267 completed; 1 missed, 1 timed out. Continuing verification.
+The broad mutation scan has reached 114/267 cases and the gate is checking Windows XLL support. Started a second focused mutation run covering exactly the eight supplied misses and gcd timeout against the new tests, to secure direct verification within the session limit.
