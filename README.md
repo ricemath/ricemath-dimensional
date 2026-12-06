@@ -131,6 +131,7 @@ It is not published; see [docs/wasm.md](docs/wasm.md).
 The package `python/ricemath_dimensional` calls the C library through `ctypes`, with the standard library only.
 It is not published; see [docs/python.md](docs/python.md).
 
+- Pure-Perl port: [docs/perl.md](docs/perl.md).
 - MATLAB/Octave functions: [docs/matlab.md](docs/matlab.md).
 - [Excel add-in](docs/excel.md)
 - [Excel XLL](docs/excel-xll.md)
