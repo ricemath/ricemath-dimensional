@@ -15,7 +15,6 @@ import random
 import sys
 from collections.abc import Sequence
 from types import ModuleType
-from typing import Any
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 ORACLE = ROOT / "tools" / "oracle"
@@ -67,7 +66,7 @@ def table(mods: dict[str, ModuleType]) -> dict[str, Spec]:
     return out
 
 
-def oracle(mp: ModuleType, spec: Spec, a: Sequence[float]) -> Any:
+def oracle(mp: ModuleType, spec: Spec, a: Sequence[float]) -> object:
     """Return the route O value: the defining product of powers at 60 digits."""
     with mp.workdps(60):
         p = mp.mpf(1)
@@ -143,7 +142,7 @@ def load_seen() -> Seen:
     return seen
 
 
-def upstream_value(mods: dict[str, ModuleType], name: str, a: list[float]) -> Any:
+def upstream_value(mods: dict[str, ModuleType], name: str, a: list[float]) -> object:
     """Return the route X value of one point, or None when the upstream code has none."""
     fo, gf, g2 = mods["formulas"], mods["gen_fixtures"], mods["gen_forces2"]
     core = mods["fluids"].core
@@ -170,7 +169,7 @@ def usable(
     spec: Spec,
     r64: Sequence[float],
     r32: Sequence[float],
-    outs: Sequence[Any],
+    outs: Sequence[object],
 ) -> bool:
     """Return True when the point and both oracle values are inside the f32 normal range."""
     info = np_.finfo(np_.float32)
