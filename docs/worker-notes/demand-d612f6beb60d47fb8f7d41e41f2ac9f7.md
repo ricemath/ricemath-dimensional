@@ -7,3 +7,5 @@ A Go glob filter unexpectedly included test declaration lines and two one-line m
 - 2026-12-06T20:30:13Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: docs/worker-notes/demand-d612f6beb60d47fb8f7d41e41f2ac9f7.md.
 - 2026-12-06T20:31:13Z launcher: no commit for 60 s; 180 s elapsed. Files changed so far: docs/worker-notes/demand-d612f6beb60d47fb8f7d41e41f2ac9f7.md.
 - 2026-12-06T20:32:14Z launcher: no commit for 60 s; 241 s elapsed. Files changed so far: docs/worker-notes/demand-d612f6beb60d47fb8f7d41e41f2ac9f7.md.
+Wrote the first complete criteria document, covering all spec extensions and the five requested present binding surfaces; verification is prospective, not a code assessment.
+Structural checks passed: 101 unique D1–D7 criteria, 115 lines, four columns per row and every spec function named. Started the required gate after criteria authoring.
