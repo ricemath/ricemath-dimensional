@@ -11,3 +11,4 @@ The initial mutation scan has reproduced the rational sign-comparison miss and g
 Full cargo test completed successfully, including the six new tests. Production src files have no diff. The gate has passed Rust lint checks and is checking the C library; mutation verification continues.
 Mutation scan: 45 completed, 38 caught, 1 missed, 1 timed out. No production changes; waiting for verification.
 Mutation scan: 51 completed, 43 caught, 1 missed, 1 timed out. No production changes; waiting for verification.
+Mutation scan: 60 completed, 50 caught, 1 missed, 1 timed out. No production changes; waiting for verification.
