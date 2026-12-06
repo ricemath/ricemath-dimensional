@@ -16,3 +16,6 @@ Microcontroller no_std, generated C header/symbol checks, C smoke/example and wa
 Go lint and pure/cgo race tests passed; the gate is running Go cross builds. No implementation or fixture files were changed.
 Go cross builds are still running with no new failure output; waiting for the configured gate to finish before handoff.
 Go cross builds completed; Perl syntax, documentation and critic checks passed, with the remaining configured gate stages continuing.
+Perl fixture and property tests are progressing without a reported failure; waiting for the remaining gate stages.
+The prescribed gate failed at Perl distribution testing because target/sverif-tmp is inside the checkout; the test explicitly requires its temporary distribution outside the checkout.
+Rerunning the unchanged gate with a unique /tmp directory and the same local cache to resolve that environment conflict; no source/test changes are needed.
