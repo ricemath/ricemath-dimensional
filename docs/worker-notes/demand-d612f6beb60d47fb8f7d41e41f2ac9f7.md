@@ -21,3 +21,5 @@ The prescribed gate failed at Perl distribution testing because target/sverif-tm
 Rerunning the unchanged gate with a unique /tmp directory and the same local cache to resolve that environment conflict; no source/test changes are needed.
 The environment-adjusted gate rerun is in progress; the criteria document remains unchanged after the first gate run.
 The rerun passed Rust, C, wasm and Go stages and reached Perl again with the external per-run temporary directory.
+Perl tests are progressing on the rerun; waiting for the distribution test and subsequent configured stages before final validation.
+The external temporary directory resolved the Perl distribution failure; all Perl tests and 87 ctypes tests passed. Gate reached MATLAB checks.
