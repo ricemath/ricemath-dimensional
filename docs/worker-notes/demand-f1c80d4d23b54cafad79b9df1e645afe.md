@@ -30,3 +30,4 @@ mutants-pi-notation: 130 complete, 1 missed, 1 timeout; mutants-pi-notation-list
 mutants-pi-notation: 134 complete, 1 missed, 1 timeout; mutants-pi-notation-listed: 0 complete, 0 missed, 0 timeout. Verifying listed cases and gate.
 mutants-pi-notation: 137 complete, 1 missed, 1 timeout; mutants-pi-notation-listed: 2 complete, 1 missed, 1 timeout. Verifying listed cases and gate.
 mutants-pi-notation: 139 complete, 1 missed, 1 timeout; mutants-pi-notation-listed: 4 complete, 3 missed, 1 timeout. Verifying listed cases and gate.
+The first gate passed through XLL static analysis, but Wine failed to create sockets in read-only /run/user/1000. Restarted the gate with XDG_RUNTIME_DIR inside target; no repository setting changed. The focused mutation run has confirmed the first three equivalent misses and reproduced gcd timeout.
