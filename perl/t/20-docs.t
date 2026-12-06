@@ -19,7 +19,7 @@ sub read_text {
 
 subtest 'Given the example, when run, then every output line equals the document' => sub {
     my $doc        = read_text("$Bin/../../docs/perl.md");
-    my $marker     = qr{<!-- expected output of perl/examples/example[.]pl -->}x;
+    my $marker     = quotemeta '<!-- expected output of perl/examples/example.pl -->';
     my ($expected) = $doc =~ m{$marker\s*```text\n(.*?)```}msx;
     ok( defined $expected, 'marked output block exists' );
     open my $run, '-|', $^X, "-I$Bin/../lib", "$Bin/../examples/example.pl"
@@ -41,8 +41,7 @@ subtest 'Given the API exports, when read, then the document names every export'
     my $doc = read_text("$Bin/../../docs/perl.md");
     for my $module (@Math::RiceMath::Dimensional::EXPORT_OK) {
         like( $doc, qr/\Q$module\E/x, "$module is documented" );
-        my $exports = $module->can('import') ? $module->can('import') : undef;
-        next if !$exports;
+        next if !$module->can('import');
         no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Read each loaded module's export inventory.
         my @names = @{ $module . '::EXPORT_OK' };
         for my $name (@names) {
