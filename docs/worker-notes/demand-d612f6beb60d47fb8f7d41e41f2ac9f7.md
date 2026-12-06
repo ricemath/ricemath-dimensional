@@ -24,3 +24,5 @@ The rerun passed Rust, C, wasm and Go stages and reached Perl again with the ext
 Perl tests are progressing on the rerun; waiting for the distribution test and subsequent configured stages before final validation.
 The external temporary directory resolved the Perl distribution failure; all Perl tests and 87 ctypes tests passed. Gate reached MATLAB checks.
 MATLAB replay passed 2240 rows across 65 functions with zero differences; gate has reached Excel TypeScript/lint/integration checks.
+Excel checks and Node replay passed; XLL static/cross builds passed and XLL lint/integration stages are running.
+The second gate run passed through XLL lint but Wine failed to create a socket under the read-only inherited runtime directory. Rerunning with a writable per-run XDG_RUNTIME_DIR as well as external TMPDIR.
