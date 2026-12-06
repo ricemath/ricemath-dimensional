@@ -9,3 +9,4 @@ The corrected header inclusion passes focused GCC -fanalyzer compilation and the
 Confirmed replay.h is byte-identical to the original task base (cfb1755), and focused clang-tidy passes. Rust std/no_std replay, docs, manifest checks and C smoke checks passed; gate is checking the language bindings next.
 Go build and lint steps passed with zero issues; full gate now runs Go race tests. No further source changes are needed while verification continues.
 Go race tests and benchmarks passed; gate is cross-building Go targets before the remaining bindings. Replay implementation, fixtures and public API are unchanged.
+Go cross builds passed. Perl syntax, documentation and critic checks passed; formatting and remaining binding tests continue in the full gate.
