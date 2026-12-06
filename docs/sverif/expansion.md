@@ -41,8 +41,8 @@ Row 5 is kept as a recorded rejection: it needs gas data, which the code may not
 
 ## Draft specs
 
-Draft specs are in docs/sverif/proposed/ (6 files, `status: proposed`): `solve_unknown`, `rayleigh_from`,
-`reynolds_flow`, `archimedes_galilei`, `choose_repeating`, `check_homogeneity`. Each one is a candidate with
+Draft specs are in docs/sverif/proposed/ (4 files, `status: proposed`): `solve_unknown`, `rayleigh_from`,
+`reynolds_flow`, `check_homogeneity`. Each one is a candidate with
 a small size and no new tool. They are not in spec/, which tools/check_specs.py checks.
 
 ## Ranked list (best ratio of use to size first)
@@ -55,10 +55,10 @@ a small size and no new tool. They are not in spec/, which tools/check_specs.py 
    mass-flow form, and the argument order.
 4. `check_homogeneity` (candidate 12): `proposed/check_homogeneity.yaml`. Decide: the type of a term and
    the error that names the first bad term.
-5. `choose_repeating` (candidate 9): `proposed/choose_repeating.yaml`. Decide: whether a preference list may
-   be partial, and what a dependent choice returns.
-6. `archimedes_galilei` (candidates 6 to 8, first group): `proposed/archimedes_galilei.yaml`. Decide:
-   the definition (density ratio form) to adopt, since textbooks differ, and the catalog change.
+5. `choose_repeating` (candidate 9, no draft file): decide whether a preference list may be partial, and
+   what a dependent choice returns.
+6. `archimedes_galilei` (candidates 6 to 8, first group, no draft file): decide the definition (density
+   ratio form) to adopt, since textbooks differ, and the catalog change.
 
-Not drafted: candidates 4, 7, 8, 11 (next in order after the six), 5 (rejected), 10, 13 to 15 (owner or other
-crate).
+Not drafted: candidates 4, 7, 8, 9, 11 (next in order after the four), 5 (rejected), 10, 13 to 15 (owner or
+other crate).
