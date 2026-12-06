@@ -192,12 +192,12 @@ func TestEchelonValueAccessPreserved(t *testing.T) {
 	if zero.Rank() != 0 || zero.Variables() != 0 || len(zero.Pivots()) != 0 || zero.Entry(0, 0) != RationalFromInt(0) {
 		t.Fatal("zero echelon changed")
 	}
-	vars := []Dimension{DimensionLength, DimensionTime}
+	vars := []Dimension{NewDimension(0, 1, 0, 0, 0, 0, 0), NewDimension(0, 0, 1, 0, 0, 0, 0)}
 	original := must(NewEchelon(vars))
 	copied := original
 	pivots := copied.Pivots()
 	pivots[0] = 15
-	vars[0] = DimensionMass
+	vars[0] = NewDimension(1, 0, 0, 0, 0, 0, 0)
 	_ = must(NewEchelon(vars))
 	if original.Entry(0, 0) != RationalFromInt(1) || copied.Entry(0, 0) != original.Entry(0, 0) || original.Pivots()[0] != 0 {
 		t.Fatal("echelon value changed through a copy or independent construction")
