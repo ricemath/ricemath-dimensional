@@ -7,3 +7,4 @@ The gate passed Perl syntax, POD, critic, and formatting checks; fixture replay 
 All Perl tests passed in the gate; MATLAB and Excel checks passed too. The gate is completing XLL checks, with no task artifacts in the source tree.
 The gate stopped at Wine because /run/user/1000 is read-only. I will rerun it with a temporary XDG_RUNTIME_DIR; repository code needs no change.
 The rerun passed the earlier checks with a writable runtime directory. Shared API table rows now avoid duplication while preserving all function names and signatures.
+The final document passed every Perl test again during the gate rerun. Remaining checks are MATLAB, Excel, and Wine/XLL.
