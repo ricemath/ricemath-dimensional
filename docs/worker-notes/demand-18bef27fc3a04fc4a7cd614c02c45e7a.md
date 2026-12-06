@@ -4,3 +4,4 @@ Preserve arithmetic order, fixture bytes, and public signatures.
 Run focused compilation and replay checks, then the declared project gate.
 Reproduced missing harness declarations in standalone replay compilation; the baseline already has no replay entry. Use the existing harness context for standalone Windows compilation without changing replay expressions.
 Standalone Windows GCC compilation now passes with all v1 warnings as errors and -fanalyzer; verified the replay body is byte-identical to base. The gate has passed clippy, baseline checks, and fixture manifest checks and is continuing.
+Clang-tidy rejected the temporary circular include wrapper. Replaced it with the task-authorized test rename to replay.h, updated the harness include, and removed its obsolete suppression (baseline 2 to 1); replay contents remain unchanged.
