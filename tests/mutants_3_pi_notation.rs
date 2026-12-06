@@ -92,7 +92,7 @@ fn prototype_keeps_all_factors_for_either_unknown_sign() {
                     let expected: f64 = if exponent == 16 * sign {
                         1.0 / 32768.0
                     } else {
-                        131072.0
+                        131_072.0
                     };
                     assert_eq!(
                         prototype_value(&group, &model, &prototype, unknown)
