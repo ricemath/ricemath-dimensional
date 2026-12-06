@@ -6,3 +6,4 @@ Read all 16 specs and filtered signatures; specs extend beyond the old scope tab
 A Go glob filter unexpectedly included test declaration lines and two one-line method bodies; no test body was inspected. Corrected subsequent filtering to exclude test paths before reading.
 - 2026-12-06T20:30:13Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: docs/worker-notes/demand-d612f6beb60d47fb8f7d41e41f2ac9f7.md.
 - 2026-12-06T20:31:13Z launcher: no commit for 60 s; 180 s elapsed. Files changed so far: docs/worker-notes/demand-d612f6beb60d47fb8f7d41e41f2ac9f7.md.
+- 2026-12-06T20:32:14Z launcher: no commit for 60 s; 241 s elapsed. Files changed so far: docs/worker-notes/demand-d612f6beb60d47fb8f7d41e41f2ac9f7.md.
