@@ -1,8 +1,4 @@
-/* Standalone compilation uses the same declarations and callers as the gate.
- * harness.c defines LOAD before including this file, ending the include cycle. */
-#ifndef LOAD
-#include "harness.c"
-#else
+/* Included by harness.c so the declared gate links the replay. */
 static int replay(HMODULE dll, const char *path);
 static int coverage(HMODULE dll) {
     static const char *const required[] = {
@@ -154,4 +150,3 @@ static void replay_edges(HMODULE dll) {
     cells_in[0].val.num = 0.5; error(rank(&input)); error(rank(&err));
     input.val.array.rows = -1; error(rank(&input)); input.val.array.rows = 1; input.val.array.lparray = NULL; error(rank(&input));
 }
-#endif

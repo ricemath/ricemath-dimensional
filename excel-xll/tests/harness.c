@@ -73,7 +73,7 @@ static void numeric(const XLOPER12 *v, double expected) {
 }
 static void error(const XLOPER12 *v) { check(v != NULL && v->xltype == xltypeErr && v->val.err == xlerrNum); }
 /* The gate compiles one translation unit, so the replay is included here. */
-#include "replay.c" // NOLINT(bugprone-suspicious-include): The gate builds the harness as one translation unit.
+#include "replay.h"
 #include "docs.c" // NOLINT(bugprone-suspicious-include): The gate builds the harness as one translation unit.
 int main(int argc, char **argv) {
     if (argc < 2) { return 1; }
