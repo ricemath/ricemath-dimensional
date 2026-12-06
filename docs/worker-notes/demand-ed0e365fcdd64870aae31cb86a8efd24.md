@@ -5,3 +5,4 @@ Focused documentation and distribution tests passed. I shortened repeated prose 
 The reduced document passes focused tests; an isolated changed-output copy fails and identifies output line 1. The full gate is running.
 The gate passed Perl syntax, POD, critic, and formatting checks; fixture replay is in progress. Total additions including these notes remain below 400.
 All Perl tests passed in the gate; MATLAB and Excel checks passed too. The gate is completing XLL checks, with no task artifacts in the source tree.
+The gate stopped at Wine because /run/user/1000 is read-only. I will rerun it with a temporary XDG_RUNTIME_DIR; repository code needs no change.
