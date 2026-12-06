@@ -38,3 +38,4 @@ The focused nine-case scan completed: eight MISSED (all documented equivalent), 
 Adjusted the gate retry to unset XDG_RUNTIME_DIR so Wine uses its normal writable temporary runtime location; the checkout path is too long for a Unix-domain socket runtime path. No tracked configuration changed; all mutation checks for the listed cases are complete.
 The final gate invocation is running with XDG_RUNTIME_DIR unset; all nine listed mutation checks and six new regression tests have completed. Waiting for gate completion without changing production code.
 The final gate invocation is running with XDG_RUNTIME_DIR unset; all nine listed mutation checks and six new regression tests have completed. Waiting for gate completion without changing production code.
+The final gate invocation is running with XDG_RUNTIME_DIR unset; all nine listed mutation checks and six new regression tests have completed. Waiting for gate completion without changing production code.
