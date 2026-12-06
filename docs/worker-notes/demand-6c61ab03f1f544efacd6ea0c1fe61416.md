@@ -1,0 +1,4 @@
+Will reproduce the reported TS2345 finding in wasm/js/dimensional.js.
+Will keep runtime behavior and public signatures unchanged and edit only the required code and this task record.
+Will run focused lint and replay checks, then tools/gate.sh, and record results here.
+Initial focused tsc check passes with TypeScript 5.9.3; no dimensional.js baseline entry exists. Checking the gate toolchain before deciding whether the reported site is already clear.
