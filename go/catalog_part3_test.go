@@ -8,7 +8,7 @@ import (
 	"testing"
 )
 
-func catalogText(n Number) string {
+func catalogText(n *Number) string {
 	f := mapped(n.Factors, func(v Factor) string {
 		return fmt.Sprintf("%s:%d:%s", v.Name, v.Exponent, join(v.Dimension.Exponents[:]))
 	})
@@ -29,7 +29,7 @@ func part3Replay[T Float](t *testing.T) {
 	checkedReplay(t, "rayleigh", shape[T](Rayleigh[T]), 40, 24, 11)
 	checkedReplay(t, "richardson", shape[T](Richardson[T]), 36, 19, 12)
 	checkedReplay(t, "eckert", shape[T](Eckert[T]), 27, 11, 12)
-	checkedReplay(t, "catalog", func(_ []T, s string) (any, error) { return catalogText(Catalog()[ints(s)[0]]), nil }, 23, 0, 0)
+	checkedReplay(t, "catalog", func(_ []T, s string) (any, error) { return catalogText(&Catalog()[ints(s)[0]]), nil }, 23, 0, 0)
 	checkedReplay(t, "find", func(_ []T, s string) (any, error) {
 		n, e := Find(s)
 		if e != nil {
@@ -101,4 +101,42 @@ func TestReplayRejectsWrongValues(t *testing.T) {
 	c := &replayCapture{}
 	replay(c, "absent", shape[float64](Eckert[float64]))
 	failIf(t, len(*c) != 1, *c)
+}
+
+func TestReplayDecodersRejectMalformedNumbers(t *testing.T) {
+	// Given malformed numeric fields, when decoded, then errors stop the replay.
+	for _, tc := range []struct {
+		name string
+		run  func()
+	}{
+		{"integer syntax", func() { ints("1,not-an-integer") }},
+		{"integer overflow", func() { ints("9223372036854775808") }},
+		{"float syntax", func() { number("not-a-float") }},
+		{"float overflow", func() { number("1e9999") }},
+		{"dimension overflow", func() { variables("1,2147483648,0,0,0,0,0,0") }},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			defer func() {
+				if recover() == nil {
+					t.Fatal("malformed fixture number was accepted")
+				}
+			}()
+			tc.run()
+		})
+	}
+}
+
+func TestReplayRejectsWrongResultKinds(t *testing.T) {
+	// Given fixture rows, when a callback returns the wrong type, then replay reports failure.
+	for _, name := range []string{"grashof", "catalog"} {
+		t.Run(name, func(t *testing.T) {
+			c := &replayCapture{}
+			replay[float64](c, name, func(_ []float64, _ string) (any, error) {
+				return nil, nil
+			})
+			if len(*c) != 1 || !strings.Contains((*c)[0], "wrong kind of result") {
+				t.Fatalf("wrong result kind was not rejected: %v", *c)
+			}
+		})
+	}
 }

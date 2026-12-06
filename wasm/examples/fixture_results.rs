@@ -263,6 +263,58 @@ fn row(
     writeln!(out, "R\t{ty}\t{name}\t{case}\t{a}\t{r}\t{status}\t{shown}").map_err(|e| e.to_string())
 }
 
+/// Extra binding checks use B lines so existing fixture-only consumers retain their R count.
+fn binding_rows(out: &mut String) -> Result<(), String> {
+    use ricemath_dimensional::{Dimension, Echelon, Rational};
+    let d = Dimension::LENGTH;
+    let pair = [d.exponents, d.exponents].concat();
+    let power = [d.exponents.as_slice(), &[2]].concat();
+    for (name, args, result) in [
+        ("dimension_product", pair.clone(), d.product(d)),
+        ("dimension_quotient", pair, d.quotient(d)),
+        ("dimension_power", power, d.power(2)),
+    ] {
+        let args = hex(&args.into_iter().map(f64::from).collect::<Vec<_>>());
+        let values = hex(&result.map_err(|e| e.to_string())?.exponents.map(f64::from));
+        writeln!(out, "B\tf64\t{name}\tbinding:1\t{args}\t{values}\t0\t-")
+            .map_err(|e| e.to_string())?;
+    }
+    let a = Rational::new(2, 3).map_err(|e| e.to_string())?;
+    let b = Rational::new(3, 4).map_err(|e| e.to_string())?;
+    for (name, result) in [
+        ("rational_new", Rational::new(2, 3)),
+        ("rational_checked_neg", a.checked_neg()),
+        ("rational_checked_add", a.checked_add(b)),
+        ("rational_checked_sub", a.checked_sub(b)),
+        ("rational_checked_mul", a.checked_mul(b)),
+        ("rational_checked_div", a.checked_div(b)),
+    ] {
+        let q = result.map_err(|e| e.to_string())?;
+        let values = [q.numer(), q.denom()].map(|v| i32::try_from(v).map(f64::from));
+        let values = hex(&values
+            .into_iter()
+            .collect::<Result<Vec<_>, _>>()
+            .map_err(|e| e.to_string())?);
+        let args = hex(if name.ends_with("new") || name.ends_with("neg") {
+            &[2.0, 3.0]
+        } else {
+            &[2.0, 3.0, 3.0, 4.0]
+        });
+        writeln!(out, "B\tf64\t{name}\tbinding:1\t{args}\t{values}\t0\t-")
+            .map_err(|e| e.to_string())?;
+    }
+    let error = Echelon::new(&[])
+        .err()
+        .ok_or("expected empty matrix error")?;
+    let detail = ricemath_dimensional_capi::fault_of(&error, &["vars"]).detail();
+    writeln!(
+        out,
+        "B\tf64\techelon_form\tbinding:1\t-\t-\t{}\tvars",
+        detail.code
+    )
+    .map_err(|e| e.to_string())
+}
+
 /// Replays every file; the output text and the row count.
 fn replay() -> Result<(String, usize), String> {
     let mut out = String::new();
@@ -280,6 +332,7 @@ fn replay() -> Result<(String, usize), String> {
             writeln!(out, "U\t{}", name.to_string_lossy()).map_err(|e| e.to_string())?;
         }
     }
+    binding_rows(&mut out)?;
     Ok((out, count))
 }
 
