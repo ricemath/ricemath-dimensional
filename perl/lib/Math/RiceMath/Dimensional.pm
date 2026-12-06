@@ -18,8 +18,10 @@ use Math::RiceMath::Dimensional::Mass;
 use Math::RiceMath::Dimensional::Matrix;
 use Math::RiceMath::Dimensional::Notation;
 use Math::RiceMath::Dimensional::Nullspace;
+use Math::RiceMath::Dimensional::Pi;
 our $VERSION   = '0.1.0';
 our @EXPORT_OK = qw(
+    Math::RiceMath::Dimensional::Pi
     Math::RiceMath::Dimensional::Nullspace
     Math::RiceMath::Dimensional::Notation
     Math::RiceMath::Dimensional::Matrix
@@ -50,6 +52,12 @@ A pure-Perl port of the dimensional analysis API. It needs only the Perl core.
 
 C<Matrix>: C<rank>, C<product_dimension>, C<Matrix::Echelon>. C<Notation>:
 C<format_dimension>, C<parse_dimension>. C<Nullspace>: C<nullspace_basis>.
+
+=head1 PI GROUPS AND SIMILARITY
+
+C<Pi>: C<default_repeating>, C<repeating_by_preference>, C<is_repeating_set>,
+C<pi_groups>, C<pi_value>, C<prototype_value>. See L<Math::RiceMath::Dimensional::Pi>
+for arguments and validation rules.
 
 =head1 LICENSE
 

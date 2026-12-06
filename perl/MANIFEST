@@ -22,3 +22,5 @@ t/14-flow.t
 t/15-heat.t
 t/16-matrix.t
 t/lib/Fixture.pm
+lib/Math/RiceMath/Dimensional/Pi.pm
+t/17-pi.t
