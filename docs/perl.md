@@ -94,6 +94,10 @@ nonnegative; F means finite with either sign. See each module's POD for formulas
 | `Heat` | `stefan` | `$cp, $dt, $l_f` | number | PFP |
 | `Heat` | `graetz` | `$v, $d, $x, $alpha` | number | NPPP |
 | `Heat` | `boiling` | `$q, $mass_flux, $h_fg` | number | NPP |
+| `Convection` | `grashof` | `$g, $beta, $dt, $l, $nu` | number | PFFPP |
+| `Convection` | `rayleigh` | `$g, $beta, $dt, $l, $nu, $alpha` | number | PFFPPP |
+| `Convection` | `richardson` | `$g, $beta, $dt, $l, $v` | number | PFFPP |
+| `Convection` | `eckert` | `$v, $cp, $dt` | number | NPF |
 | `Mass` | `schmidt` | `$nu, $d` | number | PP |
 | `Mass` | `sherwood` | `$hm, $l, $d` | number | NPP |
 | `Mass` | `lewis` | `$alpha, $d` | number | PP |
