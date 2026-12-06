@@ -4,3 +4,4 @@ I will document equivalent mutations and the gcd timeout without changing produc
 I will run focused tests, mutation checks available locally, and the declared project gate.
 All eight original misses appear equivalent by input validation and loop bounds; added exact boundary tests to support that analysis. The initial mutation run is active with two workers to respect the repository CPU limit.
 The focused test initially needed explicit f64 array types; corrected those annotations. Documented proofs for all eight equivalent mutations and the unbounded gcd division mutant, which cycles at (1, 1).
+Six focused tests pass in 0.28 seconds and focused Clippy passes after adding the required numeric separator. The mutation runner reproduced gcd division TIMEOUT; the full gate and full Rust tests are running.
