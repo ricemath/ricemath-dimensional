@@ -1265,3 +1265,170 @@ fn d1_12_to_d1_14_signatures() {
     };
     assert_eq!(f.exponent, 1);
 }
+
+// F3: named witnesses for the wasm, Go and Python binding statements (D5.4 to D5.6, D5.9, D5.10,
+// D5.12, D5.14). They read the public declarations of each binding and the tests that exist there.
+
+/// Reads a file of the repository.
+fn repo_text(rel: &str) -> String {
+    let path = format!("{}/{rel}", env!("CARGO_MANIFEST_DIR"));
+    std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("{path}: {e}"))
+}
+
+#[test]
+fn d5_4_wasm_exports_every_abi_function() {
+    let lib = repo_text("wasm/src/lib.rs");
+    for name in [
+        "args",
+        "call",
+        "call_f32",
+        "result_ptr",
+        "result_len",
+        "error_ptr",
+        "function_count",
+        "function_name",
+        "status_name",
+        "version",
+    ] {
+        let decl = format!("pub extern \"C\" fn rm_dimensional_wasm_{name}(");
+        let at = lib
+            .find(&decl)
+            .unwrap_or_else(|| panic!("wasm export missing: {name}"));
+        assert!(
+            lib[..at].trim_end().ends_with("#[unsafe(no_mangle)]"),
+            "export {name} is not unmangled"
+        );
+    }
+    // A malformed call reports BAD_CALL.
+    assert!(lib.contains("pub const RM_DIMENSIONAL_WASM_BAD_CALL: i32 = 100;"));
+    assert!(lib.contains("Err(Fault::BadCall(reason))"));
+    assert!(lib.contains("RM_DIMENSIONAL_WASM_BAD_CALL => c\"bad_call\""));
+}
+
+#[test]
+fn d5_5_wasm_js_surface_declares_members() {
+    let js = repo_text("wasm/js/dimensional.js");
+    let dts = repo_text("wasm/js/dimensional.d.ts");
+    for name in [
+        "echelonForm",
+        "dimensionProduct",
+        "dimensionQuotient",
+        "dimensionPower",
+        "rationalNew",
+        "rationalCheckedAdd",
+        "rationalCheckedSub",
+        "rationalCheckedMul",
+        "rationalCheckedDiv",
+        "rationalCheckedNeg",
+        "reynoldsKinematic",
+        "massPeclet",
+        "stokesNumber",
+    ] {
+        assert!(dts.contains(name), "d.ts lacks {name}");
+    }
+    assert!(js.contains("call_f32") && js.contains("function bad("));
+}
+
+#[test]
+fn d5_6_wasm_error_keeps_status_code_input_reason() {
+    let js = repo_text("wasm/js/dimensional.js");
+    let dts = repo_text("wasm/js/dimensional.d.ts");
+    assert!(dts.contains("INVALID_INPUT: 1") && dts.contains("NO_VALUE: 2"));
+    assert!(dts.contains("BAD_CALL: 100"));
+    assert!(js.contains("class DimensionalError"));
+    // status, code name, input (field) and reason come from the error record of the module.
+    assert!(js.contains("new DimensionalError(status, codePtr ? text(codePtr)"));
+    assert!(js.contains("text(detail + 48, 32), text(detail + 80, 128)"));
+    // Malformed ABI calls throw BAD_CALL and never return a value.
+    assert!(js.contains("function bad(reason) { return new DimensionalError(STATUS.BAD_CALL"));
+    assert!(js.contains("throw bad(\"unknown function name\")"));
+    let lib = repo_text("wasm/src/lib.rs");
+    assert!(lib.contains("Err(Fault::BadCall(reason)) => {\n                result.clear();"));
+}
+
+#[test]
+fn d5_9_go_exact_methods_are_declared() {
+    let text =
+        repo_text("go/dimension.go") + &repo_text("go/matrix.go") + &repo_text("go/rational.go");
+    for m in [
+        "IsDimensionless",
+        "Product",
+        "Quotient",
+        "Power",
+        "Rank",
+        "Variables",
+        "Pivots",
+        "Entry",
+        "Numer",
+        "Denom",
+        "IsZero",
+        "IsInteger",
+        "CheckedAdd",
+        "CheckedSub",
+        "CheckedMul",
+        "CheckedDiv",
+        "CheckedNeg",
+        "String",
+    ] {
+        assert!(text.contains(&format!(") {m}(")), "Go method missing: {m}");
+    }
+    assert!(repo_text("go/rational_test.go").contains("func Test"));
+}
+
+#[test]
+fn d5_10_go_errors_keep_variants_apart() {
+    let errs = repo_text("go/errors.go");
+    assert!(errs.contains("type InvalidInputError struct {\n\tName, Reason string"));
+    assert!(errs.contains("type NoValueError struct {\n\tReason string"));
+    assert!(errs.contains("return target == ErrInvalidInput"));
+    assert!(errs.contains("return target == ErrNoValue"));
+    // The existing Go test checks errors.Is both ways, errors.As and the fields.
+    let test = repo_text("go/dimensional_test.go");
+    assert!(test.contains("func TestErrors("));
+    assert!(test.contains("errors.Is(wrapped, tc.other)"));
+    assert!(test.contains("errors.As("));
+}
+
+#[test]
+fn d5_12_go_cgo_maps_c_errors_to_core_errors() {
+    let cgo = repo_text("go/cgo/dimensionalcgo.go");
+    for alias in ["Dimension", "Rational"] {
+        let tail = format!("= dimensional.{alias}");
+        assert!(cgo.contains(&tail), "cgo alias missing: {alias}");
+    }
+    assert!(cgo.contains("&dimensional.InvalidInputError{Name: C.GoString(&detail.field[0]), Reason: C.GoString(&detail.reason[0])}"));
+    assert!(cgo.contains("&dimensional.NoValueError{Reason: C.GoString(&detail.reason[0])}"));
+}
+
+#[test]
+fn d5_14_python_error_types_are_distinct() {
+    let errs = repo_text("python/ricemath_dimensional/_errors.py");
+    for (name, base) in [
+        ("InvalidInputError", "(DimensionalError, ValueError)"),
+        ("NoValueError", "(DimensionalError, ArithmeticError)"),
+        ("NullPointerError", "(DimensionalError,)"),
+        ("PanicError", "(DimensionalError,)"),
+        ("UnknownError", "(DimensionalError,)"),
+    ] {
+        assert!(
+            errs.contains(&format!("{name} = type(\"{name}\", {base}")),
+            "{name}"
+        );
+    }
+    assert!(
+        errs.contains("self.name, self.reason = detail.field.decode(), detail.reason.decode()")
+    );
+    assert!(errs.contains("raise _CLASSES[min(code & 255, 5)](code, detail)"));
+    let init = repo_text("python/ricemath_dimensional/__init__.pyi");
+    for n in [
+        "InvalidInputError",
+        "NoValueError",
+        "NullPointerError",
+        "PanicError",
+        "UnknownError",
+        "LibraryNotFoundError",
+    ] {
+        assert!(init.contains(n), "pyi lacks {n}");
+    }
+    assert!(repo_text("python/tests/test_part1.py").contains("def test_error_details"));
+}
