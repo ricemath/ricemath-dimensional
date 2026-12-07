@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import NamedTuple
 
 import pytest
-import ricemath_dimensional as dim
+import pyrmdimensional as dim
 
 VARIABLE = "RICEMATH_DIMENSIONAL_RESULTS"
 LINE_FIELDS = 8
