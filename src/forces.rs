@@ -231,6 +231,7 @@ pub fn bond<T: Float>(drho: T, g: T, l: T, sigma: T) -> Result<T, Error> {
 /// # Usage
 /// Compare buoyancy with viscous forces. `rho` and `drho` are density and signed density difference.
 /// Use coherent units. All inputs must be finite: `rho > 0, drho any sign, g > 0, l > 0, mu > 0`.
+/// Choose `f64` if inputs or the result exceed finite `f32` range; the same rules apply to both types.
 /// # Errors
 /// [`Error::InvalidInput`]: first invalid argument; [`Error::NoValue`]: result overflow.
 /// # Examples
@@ -251,6 +252,7 @@ pub fn archimedes<T: Float>(rho: T, drho: T, g: T, l: T, mu: T) -> Result<T, Err
 /// # Usage
 /// Compare gravity with viscosity. `nu` is kinematic viscosity; this definition is not square-rooted.
 /// Use coherent units. All inputs must be finite: `g > 0, l > 0, nu > 0`.
+/// Choose `f64` if inputs or the result exceed finite `f32` range; the same rules apply to both types.
 /// # Errors
 /// [`Error::InvalidInput`]: first invalid argument; [`Error::NoValue`]: result overflow.
 /// # Examples
@@ -269,6 +271,7 @@ pub fn galilei<T: Float>(g: T, l: T, nu: T) -> Result<T, Error> {
 /// # Usage
 /// Compare gravity, viscosity and surface tension. `drho` is a signed density difference.
 /// Use coherent units. All inputs must be finite: `g > 0, mu >= 0, drho any sign, rho > 0, sigma > 0`.
+/// Choose `f64` if inputs or the result exceed finite `f32` range; the same rules apply to both types.
 /// # Errors
 /// [`Error::InvalidInput`]: first invalid argument; [`Error::NoValue`]: result overflow.
 /// # Examples
@@ -289,6 +292,7 @@ pub fn morton<T: Float>(g: T, mu: T, drho: T, rho: T, sigma: T) -> Result<T, Err
 /// # Usage
 /// Compare viscosity with inertia and surface tension. `mu` is dynamic viscosity.
 /// Use coherent units. All inputs must be finite: `mu >= 0, rho > 0, sigma > 0, l > 0`.
+/// Choose `f64` if inputs or the result exceed finite `f32` range; the same rules apply to both types.
 /// # Errors
 /// [`Error::InvalidInput`]: first invalid argument; [`Error::NoValue`]: result overflow.
 /// # Examples
@@ -308,6 +312,7 @@ pub fn ohnesorge<T: Float>(mu: T, rho: T, sigma: T, l: T) -> Result<T, Error> {
 /// # Usage
 /// Compare curved-pipe flow with viscous effects. `d` is pipe diameter; `dc` is coil diameter, not radius.
 /// Use coherent units. All inputs must be finite: `rho > 0, v >= 0, d > 0, mu > 0, dc > 0`.
+/// Choose `f64` if inputs or the result exceed finite `f32` range; the same rules apply to both types.
 /// # Errors
 /// [`Error::InvalidInput`]: first invalid argument; [`Error::NoValue`]: result overflow.
 /// # Examples
@@ -328,6 +333,7 @@ pub fn dean<T: Float>(rho: T, v: T, d: T, mu: T, dc: T) -> Result<T, Error> {
 /// # Usage
 /// Compare inertia with the Coriolis force. `f` is the Coriolis parameter in rad/s (`f`, not `2 Omega`).
 /// Use coherent units. All inputs must be finite: `v >= 0, f > 0, l > 0`.
+/// Choose `f64` if inputs or the result exceed finite `f32` range; the same rules apply to both types.
 /// # Errors
 /// [`Error::InvalidInput`]: first invalid argument; [`Error::NoValue`]: result overflow.
 /// # Examples
@@ -346,6 +352,7 @@ pub fn rossby<T: Float>(v: T, f: T, l: T) -> Result<T, Error> {
 /// # Usage
 /// Compare viscous force with the Coriolis force. `f` is the Coriolis parameter in rad/s (`f`, not `2 Omega`).
 /// Use coherent units. All inputs must be finite: `nu >= 0, f > 0, l > 0`.
+/// Choose `f64` if inputs or the result exceed finite `f32` range; the same rules apply to both types.
 /// # Errors
 /// [`Error::InvalidInput`]: first invalid argument; [`Error::NoValue`]: result overflow.
 /// # Examples
@@ -364,6 +371,7 @@ pub fn ekman<T: Float>(nu: T, f: T, l: T) -> Result<T, Error> {
 /// # Usage
 /// Compare inertia with compressibility. `k_bulk` is the bulk modulus.
 /// Use coherent units. All inputs must be finite: `rho > 0, v >= 0, k_bulk > 0`.
+/// Choose `f64` if inputs or the result exceed finite `f32` range; the same rules apply to both types.
 /// # Errors
 /// [`Error::InvalidInput`]: first invalid argument; [`Error::NoValue`]: result overflow.
 /// # Examples
@@ -382,6 +390,7 @@ pub fn cauchy<T: Float>(rho: T, v: T, k_bulk: T) -> Result<T, Error> {
 /// # Usage
 /// Compare particle relaxation time with a flow time. `tau` is the particle relaxation time.
 /// Use coherent units. All inputs must be finite: `tau >= 0, v >= 0, l > 0`.
+/// Choose `f64` if inputs or the result exceed finite `f32` range; the same rules apply to both types.
 /// # Errors
 /// [`Error::InvalidInput`]: first invalid argument; [`Error::NoValue`]: result overflow.
 /// # Examples
@@ -400,6 +409,7 @@ pub fn stokes_number<T: Float>(tau: T, v: T, l: T) -> Result<T, Error> {
 /// # Usage
 /// Compare electromagnetic force with viscous force. `b` is the magnetic flux density.
 /// Use coherent units. All inputs must be finite: `b >= 0, l > 0, sigma_e >= 0, mu > 0`.
+/// Choose `f64` if inputs or the result exceed finite `f32` range; the same rules apply to both types.
 /// # Errors
 /// [`Error::InvalidInput`]: first invalid argument; [`Error::NoValue`]: result overflow.
 /// # Examples

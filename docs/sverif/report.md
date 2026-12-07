@@ -4,13 +4,13 @@ Base commit 5691ea3, first check 2026-12-06; recheck 1 on base b499bf7, 2026-12-
 Fresh points: tests/sverif/generated/fresh_points.tsv, made by tools/sverif/fresh_points.py
 (mpmath 1.4.1 at 60 digits, upstream 1.3.1 as route X). Tests: tests/sverif.rs.
 
-Grade: **B** (recheck 2, base 12cd1c1). Findings F1 and F2 are closed. F3, F4 and F5 stay open at grade B.
+Grade: **B** (recheck 2, base 12cd1c1). Findings F1, F2 and F3 are closed. F4 and F5 stay open at grade B.
 
 ## Statements
 
 Evidence key: T = `cargo test --offline --test sverif` (recheck 2: 51 passed, 0 ignored); S = stub search;
 L = `python3 -I tools/lint/check_fn_docs.py`; M = `python3 -I tools/check_fixtures.py`.
-SKIPPED statements are grouped in findings F3 to F5. Nothing is marked yes without evidence.
+SKIPPED statements are grouped in findings F4 and F5. Nothing is marked yes without evidence.
 
 | Id | Result | Evidence |
 |---|---|---|
@@ -102,7 +102,7 @@ SKIPPED statements are grouped in findings F3 to F5. Nothing is marked yes witho
 | D5.14 | yes | T: `d5_14_python_error_types_are_distinct` (five error types, field and reason kept) |
 | D5.15 | yes | capi/tests/replay.rs `replay_extensions_match_core_and_fixture_errors` runs in the gate; F1 and F2 closed |
 | D6.1 | yes | T: `d6_1_every_public_function_has_the_doc_sections` (`# Usage`, `# Examples`, `# See also` on every `pub fn` of src/) and `d6_1_float_functions_document_errors`; citation honesty not machine-checked |
-| D6.2 | PARTIAL | T: `d6_2_float_functions_document_the_f32_rule`; the gaps are listed on the D6.2 gaps line below  F3 stays open (recheck 2) |
+| D6.2 | yes | T: `d6_2_float_functions_document_the_f32_rule` passes with no D6.2 gaps line: every float `pub fn` rustdoc mentions `f32` (fix row R3-1 closed F3) |
 | D6.3 | SKIPPED | See F4 (recheck 2: no named witness test yet) |
 | D6.4 | SKIPPED | See F4 (recheck 2: no named witness test yet) |
 | D6.5 | SKIPPED | See F4 (recheck 2: no named witness test yet) |
@@ -116,8 +116,6 @@ SKIPPED statements are grouped in findings F3 to F5. Nothing is marked yes witho
 | D7.6 | yes | T: `fresh_points_are_not_fixtures`; the first line of the tsv names the script, date, mpmath 1.4.1 and upstream 1.3.1 |
 | D7.7 | yes | `#![forbid(unsafe_code)]` in src/lib.rs:51; `cargo build --offline --release --no-default-features` finishes; gate exit 0, last line GATE GREEN (no_std allocation and libm-only dependency not inspected line by line) |
 
-D6.2 gaps: the rustdoc of these functions does not mention f32: `archimedes`, `galilei`, `morton`, `ohnesorge`, `dean`, `rossby`, `ekman`, `cauchy`, `stokes_number`, `hartmann`, `jakob`, `stefan`, `graetz`, `boiling`, `damkohler`, `thiele_modulus`, `mass_stanton`, `mass_biot`. Source files are outside this row; a later row adds the sentence.
-
 Docs check (D6.1 partial): L reports that all public functions have the required rustdoc sections.
 
 ## Findings
@@ -127,8 +125,8 @@ Docs check (D6.1 partial): L reports that all public functions have the required
   `cargo test --offline --test sverif` (39 passed, 0 ignored).
 - **F2 (closed, D5.15)**: capi/tests/replay.rs now replays tests/data (extension rows, f64 and f32);
   python/tests/test_replay.py runs in the pytest step of the gate. Both pass in the gate.
-- **F3 (grade B, D6.2)**: 18 float functions still lack the f32 sentence in their rustdoc (the D6.2 gaps line).
-  Recheck 2: `cargo test --offline --test sverif` 51 passed, 0 ignored; the D6.2 test passes only because the gaps are listed. Fixing it changes src/, so it is a follow-up row.
+- **F3 (closed, D6.2)**: fix row R3-1 added the f32 sentence to the rustdoc of the 18 listed functions
+  (src/forces.rs, src/heat.rs, src/mass.rs) and removed the D6.2 gaps line; the D6.2 test now passes without it.
 - **F4 (grade B, D6.3 to D6.7, D7.2)**: no named witness test. Recheck 2: `cargo test --offline --doc` gives 78 passed, which is part of D6.3 only; scope text (D6.4 to D6.6), the f32 error wording (D6.7) and the executed-row count by route (D7.2) are not read by a test. They stay SKIPPED.
 - **F5 (grade B, D1.16, D1.17)**: D1.16 needs the upstream documentation inventory (no network). D1.17 is a scope reading with no test. Both stay SKIPPED.
 - Closed in recheck 2 with evidence (51 passed, 0 ignored): D5.4 to D5.6, D5.9, D5.10, D5.12, D5.14 (fix row R2-1 witnesses), D7.3 to D7.5 (fix row R2-2).
