@@ -28,7 +28,7 @@ def test_wheel_uses_the_pyo3_module() -> None:
     if os.environ.get("RICEMATH_DIMENSIONAL_BACKEND") != "pyo3":
         pytest.skip("not the installed wheel (RICEMATH_DIMENSIONAL_BACKEND is not pyo3)")
     native = sys.modules["pyrmdimensional._native_pyo3"]
-    assert dim.BACKEND == "pyo3"
+    assert vars(dim)["BACKEND"] == "pyo3"
     assert native.__file__ is not None
     assert Path(native.__file__).name.startswith("_native_pyo3.")
     assert dim.reynolds is native.reynolds
@@ -44,7 +44,7 @@ def test_ctypes_fallback(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delattr(dim, "_native_pyo3", raising=False)
     try:
         importlib.reload(dim)
-        assert dim.BACKEND == "ctypes"
+        assert vars(dim)["BACKEND"] == "ctypes"
         assert dim.__all__ == _functions.__all__
         missing = [n for n in _functions.__all__ if getattr(dim, n) is not getattr(_functions, n)]
         assert not missing, missing

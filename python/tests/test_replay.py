@@ -153,7 +153,7 @@ TABLE: dict[str, Adapter] = {name: lambda f, a: [f(*a)] for name in SCALARS.spli
     "format_dimension": lambda f, a: [
         float(b)
         for b in f(
-            tuple(int(x) for x in a[:BASE_COUNT]), int(a[BASE_COUNT]) + (dim.BACKEND != "pyo3")
+            tuple(int(x) for x in a[:BASE_COUNT]), int(a[BASE_COUNT]) + (vars(dim)["BACKEND"] != "pyo3")
         ).encode()
     ],
     "parse_dimension": lambda f, a: _list(f, bytes(int(x) for x in a).decode("utf-8")),
@@ -213,7 +213,7 @@ def compare(line: Line) -> str | None:
     except (ArithmeticError, TypeError, ValueError, IndexError) as error:
         return f"{line.case}: {line.function} raised {error!r}"
     want = (c_status(line), line.results if line.status == 0 else "-", line.field)
-    if dim.BACKEND == "pyo3":
+    if vars(dim)["BACKEND"] == "pyo3":
         # The pyo3 errors carry the error kind as the status; the argument is in the field.
         got, want = (got[0] & KIND_MASK, *got[1:]), (want[0] & KIND_MASK, *want[1:])
     if got == want:
@@ -283,7 +283,7 @@ def test_comparison_rejects_changed_status_bits_and_field() -> None:
     assert c_status(error) == 769
     assert compare(error) is None
     assert compare(error._replace(status=error.status + 1)) is not None
-    if dim.BACKEND == "ctypes":
+    if vars(dim)["BACKEND"] == "ctypes":
         assert compare(error._replace(status=257)) is not None
     assert compare(error._replace(field="vars")) is not None
     success = next(line for line in lines if line.status == 0 and line.results != "-")
@@ -298,6 +298,6 @@ def test_backend_is_pyo3_when_required() -> None:
     required = os.environ.get("RICEMATH_DIMENSIONAL_BACKEND")
     if required is None:
         pytest.skip("RICEMATH_DIMENSIONAL_BACKEND is not set")
-    assert required == dim.BACKEND
+    assert required == vars(dim)["BACKEND"]
     if required == "pyo3":
         assert dim.reynolds is sys.modules["pyrmdimensional._native_pyo3"].reynolds

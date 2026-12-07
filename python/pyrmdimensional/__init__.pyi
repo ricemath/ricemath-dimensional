@@ -19,7 +19,6 @@ _Values: TypeAlias = Sequence[float]
 _Group: TypeAlias = Sequence[Fraction | int]
 
 __version__: str
-BACKEND: str
 
 def reynolds(rho: float, v: float, l: float, mu: float) -> float: ...
 def reynolds_f32(rho: float, v: float, l: float, mu: float) -> float: ...
