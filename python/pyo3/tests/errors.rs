@@ -134,21 +134,32 @@ fn status_to_class_mapping() {
     }
 }
 
-/// The built module: the first `lib_native_pyo3.so` in a folder above this test binary, or in
-/// its `debug` or `release` folder (the target folder layout differs between cargo versions).
+/// Builds the module with the cargo that runs this test and gives the path of the artifact
+/// that cargo reports (so the test never loads a stale file).
 fn built_module() -> PathBuf {
-    let exe = std::env::current_exe().unwrap_or_else(|e| panic!("{e}"));
-    let name = "lib_native_pyo3.so";
-    exe.ancestors()
-        .flat_map(|dir| {
-            [
-                dir.join(name),
-                dir.join("debug").join(name),
-                dir.join("release").join(name),
-            ]
-        })
-        .find(|path| path.exists())
-        .unwrap_or_else(|| panic!("{name} is built before the tests, above {}", exe.display()))
+    let manifest = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("Cargo.toml");
+    let out = Command::new(env!("CARGO"))
+        .args([
+            "build",
+            "--offline",
+            "--locked",
+            "--message-format=json",
+            "--manifest-path",
+        ])
+        .arg(&manifest)
+        .output()
+        .unwrap_or_else(|e| panic!("cargo did not run: {e}"));
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    let path = stdout
+        .split('"')
+        .find(|part| part.ends_with("lib_native_pyo3.so"))
+        .map(PathBuf::from);
+    path.unwrap_or_else(|| panic!("cargo reports no lib_native_pyo3.so"))
 }
 
 /// The Python check of the built module: classes, bases, fields, status numbers and the map.
