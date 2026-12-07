@@ -1,7 +1,7 @@
 """Given the maturin wheel, the package uses the pyo3 module, else the ctypes layer."""
 
+import importlib
 import os
-import subprocess
 import sys
 import tomllib
 import zipfile
@@ -10,6 +10,7 @@ from pathlib import Path
 import pyrmdimensional as dim
 import pytest
 import yaml
+from pyrmdimensional import _functions
 
 ROOT = Path(__file__).resolve().parents[2]
 # The platforms of the cibuildwheel matrix of the base commit, as Rust targets.
@@ -20,15 +21,6 @@ PLATFORMS = {
     "aarch64-apple-darwin",
     "x86_64-pc-windows-msvc",
 }
-FALLBACK = """
-import sys
-sys.modules["pyrmdimensional._native_pyo3"] = None
-import pyrmdimensional, pyrmdimensional._functions as layer
-assert pyrmdimensional.BACKEND == "ctypes", pyrmdimensional.BACKEND
-missing = [n for n in layer.__all__ if getattr(pyrmdimensional, n) is not getattr(layer, n)]
-assert not missing, missing
-print(len(layer.__all__))
-"""
 
 
 def test_wheel_uses_the_pyo3_module() -> None:
@@ -45,19 +37,20 @@ def test_wheel_uses_the_pyo3_module() -> None:
     assert raised.value.kind_name
 
 
-def test_ctypes_fallback() -> None:
+def test_ctypes_fallback(monkeypatch: pytest.MonkeyPatch) -> None:
     """Given no importable pyo3 module, then the ctypes layer gives every public name."""
-    environment = dict(os.environ, PYTHONPATH=str(Path(dim.__file__).parents[1]))
-    done = subprocess.run(
-        [sys.executable, "-c", FALLBACK],
-        env=environment,
-        capture_output=True,
-        text=True,
-        timeout=50,
-        check=False,
-    )
-    assert done.returncode == 0, done.stderr
-    assert int(done.stdout) == len(dim.__all__)
+    monkeypatch.setitem(sys.modules, "pyrmdimensional._native_pyo3", None)
+    try:
+        importlib.reload(dim)
+        assert dim.BACKEND == "ctypes"
+        assert dim.__all__ == _functions.__all__
+        missing = [n for n in _functions.__all__ if getattr(dim, n) is not getattr(_functions, n)]
+        assert not missing, missing
+        with pytest.raises(_functions.InvalidInputError):
+            dim.reynolds(-1.0, 1.0, 1.0, 1.0)
+    finally:
+        monkeypatch.undo()
+        importlib.reload(dim)
 
 
 def test_pyproject_uses_maturin() -> None:

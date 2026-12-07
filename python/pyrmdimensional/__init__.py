@@ -13,11 +13,11 @@ from types import ModuleType
 from . import _functions
 from ._functions import __all__ as __all__
 
-_native: ModuleType | None
+_pyo3: ModuleType | None
 try:
-    from . import _native_pyo3 as _native
+    from . import _native_pyo3 as _pyo3
 except ImportError:
-    _native = None
+    _pyo3 = None
 
 _ATTRIBUTES = "status kind kind_name name reason position expected found index"
 _ATTRIBUTES += " expected_value found_value"
@@ -53,5 +53,5 @@ def _public(native: ModuleType | None) -> dict[str, object]:
     return names
 
 
-BACKEND = "ctypes" if _native is None else "pyo3"
-globals().update(_public(_native))
+BACKEND = "ctypes" if _pyo3 is None else "pyo3"
+globals().update(_public(_pyo3))

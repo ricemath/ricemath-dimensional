@@ -23,7 +23,7 @@ pip install pyrmdimensional
 import pyrmdimensional
 ```
 
-## Why ctypes, and why pyo3
+## Why ctypes
 
 The ctypes layer calls the C library of [docs/c-api.md](c-api.md) through `ctypes`. The Python code holds
 no formula: each public function checks its arguments, calls one C function and turns the status into an
