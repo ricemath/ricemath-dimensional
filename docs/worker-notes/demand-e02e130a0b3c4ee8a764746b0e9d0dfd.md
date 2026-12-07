@@ -4,3 +4,4 @@ Why: finding F4 says these statements are SKIPPED since no test names them.
 - surveyed: 40 non-fn pub items lack doc examples (D6.3 gap); f32 argument overflow wording absent (D6.7 gap). Writing tests with gap lines in report.
 - 2026-12-07T05:51:59Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: docs/worker-notes/demand-e02e130a0b3c4ee8a764746b0e9d0dfd.md.
 - appended 6 witness tests (d6_3..d6_7, d7_2) to tests/sverif.rs; running them
+- added D6.3/D6.5/D6.7 gap lines, updated rows and F4 in report.md; rerunning tests
