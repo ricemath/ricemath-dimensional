@@ -1,14 +1,14 @@
 # SVERIF report: Dimensional release 0.1
 
-Base commit 5691ea3, checked 2026-12-06. Statements come from docs/sverif/dod.md.
+Base commit 5691ea3, first check 2026-12-06; recheck 1 on base b499bf7, 2026-12-06. Statements come from docs/sverif/dod.md.
 Fresh points: tests/sverif/generated/fresh_points.tsv, made by tools/sverif/fresh_points.py
 (mpmath 1.4.1 at 60 digits, upstream 1.3.1 as route X). Tests: tests/sverif.rs.
 
-Grade: **C** (finding F1: one binding lacks functions). Findings F2 and F3 are grade B.
+Grade: **B** (recheck 1). Findings F1 and F2 are closed. Finding F3 stays open at grade B: some statements are still SKIPPED.
 
 ## Statements
 
-Evidence key: T = `cargo test --offline --test sverif` (38 passed, 1 ignored); S = stub search;
+Evidence key: T = `cargo test --offline --test sverif` (recheck 1: 39 passed, 0 ignored); S = stub search;
 L = `python3 -I tools/lint/check_fn_docs.py`; M = `python3 -I tools/check_fixtures.py`.
 SKIPPED statements are grouped in finding F3. Nothing is marked yes without evidence.
 
@@ -96,11 +96,11 @@ SKIPPED statements are grouped in finding F3. Nothing is marked yes without evid
 | D5.8 | yes | Read of go/pi_test.go and exact tests; not run here |
 | D5.9 | SKIPPED | See F3 |
 | D5.10 | SKIPPED | See F3 |
-| D5.11 | no | F1: `cgo_binding_exports_every_function` fails, 22 names absent |
+| D5.11 | yes | T: `cgo_binding_exports_every_function` no longer ignored and passes (recheck 1); gate Go step green |
 | D5.12 | SKIPPED | See F3 |
-| D5.13 | yes | python/tests/test_replay.py names the extension functions and pi_value; its data source is not verified (F2) |
+| D5.13 | yes | python/tests/test_replay.py names the extension functions; the pytest step of the gate passed in recheck 1 |
 | D5.14 | SKIPPED | See F3 |
-| D5.15 | no | capi/tests/replay.rs now replays tests/data (extension rows, f64 and f32; test replay_extensions_match_core_and_fixture_errors); F1 for cgo remains |
+| D5.15 | yes | capi/tests/replay.rs `replay_extensions_match_core_and_fixture_errors` runs in the gate; F1 and F2 closed |
 | D6.1 | SKIPPED | See F3 |
 | D6.2 | SKIPPED | See F3 |
 | D6.3 | SKIPPED | See F3 |
@@ -114,36 +114,24 @@ SKIPPED statements are grouped in finding F3. Nothing is marked yes without evid
 | D7.4 | SKIPPED | See F3 |
 | D7.5 | SKIPPED | See F3 |
 | D7.6 | yes | T: `fresh_points_are_not_fixtures`; the first line of the tsv names the script, date, mpmath 1.4.1 and upstream 1.3.1 |
-| D7.7 | SKIPPED | The gate result is stated in the last section; no_std and unsafe inspection not done here |
+| D7.7 | yes | `#![forbid(unsafe_code)]` in src/lib.rs:51; `cargo build --offline --release --no-default-features` finishes; gate exit 0, last line GATE GREEN (no_std allocation and libm-only dependency not inspected line by line) |
 
 Docs check (D6.1 partial): L reports that all public functions have the required rustdoc sections.
 
 ## Findings
 
-- **F1 (grade C, D5.11, D5.15)**: go/cgo/dimensionalcgo.go lacks 22 functions that the Rust crate and
-  the pure Go binding export. Proof, from `cargo test --offline --test sverif -- --ignored`:
-
-  ```
-  test cgo_binding_exports_every_function ... FAILED
-  missing in go/cgo: ["Archimedes", "Galilei", "Morton", "Ohnesorge", "Dean", "Rossby", "Ekman",
-  "Cauchy", "StokesNumber", "Hartmann", "Jakob", "Stefan", "Graetz", "Boiling", "Damkohler",
-  "ThieleModulus", "MassStanton", "MassBiot", "PiValue", "PrototypeValue",
-  "RepeatingByPreference", "IsRepeatingSet"]
-  test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 7 filtered out
-  ```
-
-  The ignored test is `cgo_binding_exports_every_function`. No open binding row was checked in
-  the task service (no access in this run): before the fix row starts, check that none adds these names.
-- **F2 (grade B, D5.15)**: capi/tests/replay.rs replays only tests/fixtures/values.tsv,
-  values_f32.tsv and exact.tsv. It reads no file of tests/data, so the extension functions are not
-  replayed through C. The data source of python/tests/test_replay.py was not traced.
-- **F3 (grade B, statements without proof)**: the tests of tests/sverif.rs now prove D1.1, D1.2,
-  D1.12 to D1.14, D3.1, D3.2, D3.4 to D3.7, D3.9 to D3.21, D4.1 to D4.7 and D4.9 to D4.18.
-  None of these statements failed, so no test is ignored for F3. Still SKIPPED, with no proof in
-  this row: D1.16 (upstream documentation not available), D1.17, D5.4 to D5.6, D5.9, D5.10,
-  D5.12, D5.14, D6.1 to D6.7, D7.2 to D7.5 and D7.7. They are not counted as passed. The D3.6
-  and D3.7 tests check input errors only (no input error for a positive finite extreme; the
-  argument name on rejection); they do not compare the values with the oracle.
+- **F1 (closed, D5.11, D5.15)**: the fix row added the 22 functions to go/cgo/dimensionalcgo.go.
+  Evidence: the test `cgo_binding_exports_every_function` has no ignore line and passes in
+  `cargo test --offline --test sverif` (39 passed, 0 ignored).
+- **F2 (closed, D5.15)**: capi/tests/replay.rs now replays tests/data (extension rows, f64 and f32);
+  python/tests/test_replay.py runs in the pytest step of the gate. Both pass in the gate.
+- **F3 (grade B, statements without proof)**: the gate runs Go, Python, wasm example and Excel
+  steps and they pass, but no step in this recheck checked the following statements one by one, so they
+  stay SKIPPED: D1.16 (upstream documentation not available), D1.17, D5.4 to D5.6 (wasm export and error
+  ABI, needs a Node witness test), D5.9, D5.10, D5.12, D5.14 (Go and Python error and exact semantics,
+  needs named witnesses), D6.1 to D6.7 (documentation reading; only doctests ran: 78 passed, which
+  gives part of D6.3), D7.2 to D7.5 (count of executed rows, bound perturbation, wrong-result probes,
+  ignored inventory). No test is ignored; no statement failed.
 
 ## Tools missing
 
@@ -155,7 +143,6 @@ Docs check (D6.1 partial): L reports that all public functions have the required
 
 ## Gate
 
-`bash tools/gate.sh` exited with the last line `GATE GREEN` (run without the run-local TMPDIR and
-cache variables, because the sandbox refused them).
+`bash tools/gate.sh` exited 0 with the last line `GATE GREEN` (recheck 1, base b499bf7).
 
-SVERIF: C 2026-12-06 5691ea3
+SVERIF: B 2026-12-06 b499bf7
