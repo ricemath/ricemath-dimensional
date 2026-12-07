@@ -101,8 +101,8 @@ SKIPPED statements are grouped in finding F3. Nothing is marked yes without evid
 | D5.13 | yes | python/tests/test_replay.py names the extension functions; the pytest step of the gate passed in recheck 1 |
 | D5.14 | SKIPPED | See F3 |
 | D5.15 | yes | capi/tests/replay.rs `replay_extensions_match_core_and_fixture_errors` runs in the gate; F1 and F2 closed |
-| D6.1 | SKIPPED | See F3 |
-| D6.2 | SKIPPED | See F3 |
+| D6.1 | yes | T: `d6_1_every_public_function_has_the_doc_sections` (`# Usage`, `# Examples`, `# See also` on every `pub fn` of src/) and `d6_1_float_functions_document_errors`; citation honesty not machine-checked |
+| D6.2 | PARTIAL | T: `d6_2_float_functions_document_the_f32_rule`; the gaps are listed on the D6.2 gaps line below |
 | D6.3 | SKIPPED | See F3 |
 | D6.4 | SKIPPED | See F3 |
 | D6.5 | SKIPPED | See F3 |
@@ -110,11 +110,13 @@ SKIPPED statements are grouped in finding F3. Nothing is marked yes without evid
 | D6.7 | SKIPPED | See F3 |
 | D7.1 | yes | M: `check_fixtures: 6 files match tests/fixtures/MANIFEST`; fresh points come from mpmath and upstream, never from the crate |
 | D7.2 | SKIPPED | See F3 |
-| D7.3 | SKIPPED | See F3 |
-| D7.4 | SKIPPED | See F3 |
-| D7.5 | SKIPPED | See F3 |
+| D7.3 | yes | T: `d7_3_d7_4_perturbed_results_are_rejected` (a result one unit past the bound, a 0.1 percent error and a sign flip are rejected) |
+| D7.4 | yes | T: same test (wrong result and wrong argument name probes); limited to the probes in that test |
+| D7.5 | yes | T: `d7_5_ignored_tests_have_a_concrete_reason` scans src, tests, capi, wasm, examples: 0 ignored, and any future `#[ignore]` needs a reason of 10 characters or more. Go, Python and Node paths not scanned |
 | D7.6 | yes | T: `fresh_points_are_not_fixtures`; the first line of the tsv names the script, date, mpmath 1.4.1 and upstream 1.3.1 |
 | D7.7 | yes | `#![forbid(unsafe_code)]` in src/lib.rs:51; `cargo build --offline --release --no-default-features` finishes; gate exit 0, last line GATE GREEN (no_std allocation and libm-only dependency not inspected line by line) |
+
+D6.2 gaps: the rustdoc of these functions does not mention f32: `archimedes`, `galilei`, `morton`, `ohnesorge`, `dean`, `rossby`, `ekman`, `cauchy`, `stokes_number`, `hartmann`, `jakob`, `stefan`, `graetz`, `boiling`, `damkohler`, `thiele_modulus`, `mass_stanton`, `mass_biot`. Source files are outside this row; a later row adds the sentence.
 
 Docs check (D6.1 partial): L reports that all public functions have the required rustdoc sections.
 

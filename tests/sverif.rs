@@ -1280,7 +1280,7 @@ fn rust_files(dir: &std::path::Path, out: &mut Vec<(String, String)>) {
             if name != "target" && name != ".git" {
                 rust_files(&p, out);
             }
-        } else if name.ends_with(".rs") {
+        } else if p.extension().is_some_and(|x| x == "rs") {
             if let Ok(t) = std::fs::read_to_string(&p) {
                 out.push((p.display().to_string(), t));
             }
@@ -1307,17 +1307,24 @@ fn doc_block(lines: &[&str], i: usize) -> String {
 /// Every `pub fn` of `src/` as (path, name, doc block).
 fn public_fns() -> Vec<(String, String, String)> {
     let mut files = Vec::new();
-    rust_files(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src"), &mut files);
+    rust_files(
+        &std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src"),
+        &mut files,
+    );
     let mut out = Vec::new();
     for (path, text) in &files {
         let lines: Vec<&str> = text.lines().collect();
         for (i, l) in lines.iter().enumerate() {
             let t = l.trim_start();
             if let Some(rest) = t.strip_prefix("pub ") {
-                let rest = rest.trim_start_matches("const ").trim_start_matches("unsafe ");
+                let rest = rest
+                    .trim_start_matches("const ")
+                    .trim_start_matches("unsafe ");
                 if let Some(r) = rest.strip_prefix("fn ") {
-                    let name: String =
-                        r.chars().take_while(|c| c.is_alphanumeric() || *c == '_').collect();
+                    let name: String = r
+                        .chars()
+                        .take_while(|c| c.is_alphanumeric() || *c == '_')
+                        .collect();
                     out.push((path.clone(), name, doc_block(&lines, i)));
                 }
             }
@@ -1327,9 +1334,15 @@ fn public_fns() -> Vec<(String, String, String)> {
 }
 
 fn is_float_module(path: &str) -> bool {
-    ["flow.rs", "forces.rs", "heat.rs", "mass.rs", "convection.rs"]
-        .iter()
-        .any(|m| path.ends_with(m))
+    [
+        "flow.rs",
+        "forces.rs",
+        "heat.rs",
+        "mass.rs",
+        "convection.rs",
+    ]
+    .iter()
+    .any(|m| path.ends_with(m))
 }
 
 #[test]
@@ -1347,8 +1360,14 @@ fn d6_1_every_public_function_has_the_doc_sections() {
 fn d6_1_float_functions_document_errors() {
     for (path, name, doc) in public_fns() {
         if is_float_module(&path) {
-            assert!(doc.contains("# Errors"), "{path}: pub fn {name} lacks # Errors");
-            assert!(doc.contains("InvalidInput"), "{path}: pub fn {name} names no InvalidInput");
+            assert!(
+                doc.contains("# Errors"),
+                "{path}: pub fn {name} lacks # Errors"
+            );
+            assert!(
+                doc.contains("InvalidInput"),
+                "{path}: pub fn {name} names no InvalidInput"
+            );
         }
     }
 }
@@ -1367,7 +1386,10 @@ fn d6_2_float_functions_document_the_f32_rule() {
             let listed = report
                 .lines()
                 .any(|l| l.contains("D6.2 gaps") && l.contains(&format!("`{name}`")));
-            assert!(doc.contains("f32") || listed, "{path}: pub fn {name} not documented or listed");
+            assert!(
+                doc.contains("f32") || listed,
+                "{path}: pub fn {name} not documented or listed"
+            );
         }
     }
     assert!(n > 40, "only {n} float functions found");
@@ -1410,9 +1432,16 @@ fn d7_5_ignored_tests_have_a_concrete_reason() {
             if t.starts_with("#[ignore") {
                 ignored += 1;
                 let reason = t.split_once('=').map_or("", |x| x.1);
-                assert!(reason.trim().len() >= 10, "{path}:{}: ignore without a reason", i + 1);
+                assert!(
+                    reason.trim().len() >= 10,
+                    "{path}:{}: ignore without a reason",
+                    i + 1
+                );
             }
         }
     }
-    assert_eq!(ignored, 0, "ignored tests exist; update docs/sverif/report.md");
+    assert_eq!(
+        ignored, 0,
+        "ignored tests exist; update docs/sverif/report.md"
+    );
 }
