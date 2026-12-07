@@ -70,8 +70,13 @@ fn to_py_err(m: &Bound<'_, PyModule>, e: &Error) -> PyResult<PyErr> {
 #[pyo3(pass_module)]
 fn raise_sample(m: &Bound<'_, PyModule>, kind: u8) -> PyResult<()> {
     let e = match kind {
-        1 => Error::InvalidInput { name: "x", reason: "must be finite" },
-        2 => Error::NoValue { reason: "the result is not a finite value of the type" },
+        1 => Error::InvalidInput {
+            name: "x",
+            reason: "must be finite",
+        },
+        2 => Error::NoValue {
+            reason: "the result is not a finite value of the type",
+        },
         _ => return Err(PyValueError::new_err("kind must be 1 or 2")),
     };
     Err(to_py_err(m, &e)?)
