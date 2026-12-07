@@ -230,11 +230,12 @@ def test_every_function_covered() -> None:
     assert len(lines) == end
 
 
-EXTENSIONS = (
+EXTENSION_NAMES = (
     "archimedes galilei morton ohnesorge dean rossby ekman cauchy stokes_number hartmann "
     "jakob stefan graetz boiling damkohler thiele_modulus mass_stanton mass_biot "
     "pi_value prototype_value repeating_by_preference is_repeating_set"
-).split()
+)
+EXTENSIONS = EXTENSION_NAMES.split()
 
 
 def test_extension_rows_replayed_through_ctypes() -> None:
