@@ -81,4 +81,5 @@ export interface Functions {
   prototypeValue(group: readonly RationalInput[], model: readonly number[], prototype: readonly number[], unknown: number): number;
 }
 export type Dimensional = Readonly<{version: string; exports: WebAssembly.Exports; functionNames: readonly string[]; f64: Functions; f32: Functions}>;
-export declare function load(source: ArrayBuffer | ArrayBufferView | WebAssembly.Module): Promise<Dimensional>;
+/** With no argument, loads the dimensional.wasm file packaged next to dimensional.js. */
+export declare function load(source?: ArrayBuffer | ArrayBufferView | WebAssembly.Module): Promise<Dimensional>;
