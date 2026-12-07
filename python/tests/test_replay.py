@@ -2,6 +2,7 @@
 
 import os
 import struct
+import sys
 from collections.abc import Callable, Iterable
 from fractions import Fraction
 from functools import cache
@@ -17,6 +18,7 @@ LINE_FIELDS = 8
 BASE_COUNT = 7
 CAPACITY = 16
 MAX_REPORTED = 10
+KIND_MASK = 255
 
 Adapter = Callable[[Callable[..., object], list[float]], list[float]]
 
@@ -146,9 +148,14 @@ boiling schmidt sherwood lewis mass_peclet damkohler thiele_modulus mass_stanton
 TABLE: dict[str, Adapter] = {name: lambda f, a: [f(*a)] for name in SCALARS.split()} | {
     "rank": lambda f, a: [float(f(_dims(a)))],
     "product_dimension": lambda f, a: _list(f, _head(a)[0], _ints(_head(a)[1])),
-    # Rust capacity counts text bytes; the C ABI also reserves a trailing NUL byte.
+    # Rust capacity counts text bytes; the C ABI also reserves a trailing NUL byte; the pyo3
+    # module takes the Rust capacity.
     "format_dimension": lambda f, a: [
-        float(b) for b in f(tuple(int(x) for x in a[:BASE_COUNT]), int(a[BASE_COUNT]) + 1).encode()
+        float(b)
+        for b in f(
+            tuple(int(x) for x in a[:BASE_COUNT]),
+            int(a[BASE_COUNT]) + (vars(dim)["BACKEND"] != "pyo3"),
+        ).encode()
     ],
     "parse_dimension": lambda f, a: _list(f, bytes(int(x) for x in a).decode("utf-8")),
     "nullspace_basis": lambda f, a: [float(x) for row in f(_dims(a), CAPACITY) for x in row],
@@ -207,6 +214,9 @@ def compare(line: Line) -> str | None:
     except (ArithmeticError, TypeError, ValueError, IndexError) as error:
         return f"{line.case}: {line.function} raised {error!r}"
     want = (c_status(line), line.results if line.status == 0 else "-", line.field)
+    if vars(dim)["BACKEND"] == "pyo3":
+        # The pyo3 errors carry the error kind as the status; the argument is in the field.
+        got, want = (got[0] & KIND_MASK, *got[1:]), (want[0] & KIND_MASK, *want[1:])
     if got == want:
         return None
     return f"{line.case}: {line.function} ({line.precision}) want {want}, got {got}"
@@ -273,10 +283,22 @@ def test_comparison_rejects_changed_status_bits_and_field() -> None:
     error = next(line for line in lines if line.function == "pi_groups" and line.status == 513)
     assert c_status(error) == 769
     assert compare(error) is None
-    assert compare(error._replace(status=257)) is not None
+    assert compare(error._replace(status=error.status + 1)) is not None
+    if vars(dim)["BACKEND"] == "ctypes":
+        assert compare(error._replace(status=257)) is not None
     assert compare(error._replace(field="vars")) is not None
     success = next(line for line in lines if line.status == 0 and line.results != "-")
     assert compare(success) is None
     bits = success.results.split(",")
     bits[0] = f"{int(bits[0], 16) ^ 1:016x}"
     assert compare(success._replace(results=",".join(bits))) is not None
+
+
+def test_backend_is_pyo3_when_required() -> None:
+    """Given RICEMATH_DIMENSIONAL_BACKEND, the replay above ran through that backend."""
+    required = os.environ.get("RICEMATH_DIMENSIONAL_BACKEND")
+    if required is None:
+        pytest.skip("RICEMATH_DIMENSIONAL_BACKEND is not set")
+    assert required == vars(dim)["BACKEND"]
+    if required == "pyo3":
+        assert dim.reynolds is sys.modules["pyrmdimensional._native_pyo3"].reynolds
