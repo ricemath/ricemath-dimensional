@@ -40,6 +40,7 @@ def test_wheel_uses_the_pyo3_module() -> None:
 def test_ctypes_fallback(monkeypatch: pytest.MonkeyPatch) -> None:
     """Given no importable pyo3 module, then the ctypes layer gives every public name."""
     monkeypatch.setitem(sys.modules, "pyrmdimensional._native_pyo3", None)
+    monkeypatch.delattr(dim, "_native_pyo3", raising=False)
     try:
         importlib.reload(dim)
         assert dim.BACKEND == "ctypes"
