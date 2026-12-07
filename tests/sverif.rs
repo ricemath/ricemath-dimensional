@@ -1615,6 +1615,9 @@ fn d5_14_python_error_types_are_distinct() {
 
 // ---- Fix row R3-2: named witnesses for D6.3 to D6.7 and D7.2 (finding F4) ----
 
+/// The binding folders; each has a guide `docs/<name>.md`.
+const BINDINGS: &str = "capi wasm go python perl matlab excel excel-xll";
+
 /// True when the report line that starts `<stmt> gaps:` names `key` in backticks.
 fn gap_listed(stmt: &str, key: &str) -> bool {
     let line_start = format!("{stmt} gaps:");
@@ -1755,16 +1758,7 @@ fn d6_5_scope_docs_name_every_spec_and_binding() {
         );
     }
     assert!(specs >= 10, "only {specs} specs");
-    for b in [
-        "capi",
-        "wasm",
-        "go",
-        "python",
-        "perl",
-        "matlab",
-        "excel",
-        "excel-xll",
-    ] {
+    for b in BINDINGS.split(' ') {
         if root.join(b).is_dir() {
             let dir = format!("{b}/");
             let doc = format!("docs/{b}.md");
@@ -1782,25 +1776,12 @@ fn d6_6_examples_and_catalog_hold_no_conversion_factor_or_property_table() {
     let mut texts = vec![("src/catalog.rs".to_owned(), repo_text("src/catalog.rs"))];
     rust_files(&root.join("examples"), &mut texts);
     assert!(texts.len() >= 2, "no example file found");
-    let words = [
-        "conversion factor",
-        "feet",
-        " inch",
-        "pound",
-        " psi",
-        " btu",
-        "fahrenheit",
-        "property table",
-        "steam table",
-        "water at ",
-        "air at ",
-        "lbf",
-        "lbm",
-    ];
+    let words = "conversion factor|feet| inch|pound| psi| btu|fahrenheit|lbf|lbm|\
+                 property table|steam table|water at |air at ";
     for (path, t) in &texts {
         for (i, l) in t.lines().enumerate() {
             let low = l.to_lowercase();
-            for w in words {
+            for w in words.split('|') {
                 assert!(!low.contains(w), "{path}:{}: contains {w:?}", i + 1);
             }
         }
@@ -1830,18 +1811,10 @@ fn d6_7_error_order_and_f32_overflow_documented() {
         readme.contains("first invalid argument in signature order"),
         "README.md does not state the signature order"
     );
-    for doc in [
-        "docs/go.md",
-        "docs/perl.md",
-        "docs/excel.md",
-        "docs/c-api.md",
-        "docs/wasm.md",
-        "docs/python.md",
-        "docs/matlab.md",
-        "docs/excel-xll.md",
-    ] {
-        let states = repo_text(doc).to_lowercase().contains("signature order");
-        let listed = gap_listed("D6.7", doc);
+    for b in BINDINGS.replace("capi", "c-api").split(' ') {
+        let doc = format!("docs/{b}.md");
+        let states = repo_text(&doc).to_lowercase().contains("signature order");
+        let listed = gap_listed("D6.7", &doc);
         assert!(
             states || listed,
             "{doc} does not state the signature order and is not listed"
