@@ -4,13 +4,13 @@ Base commit 5691ea3, first check 2026-12-06; recheck 1 on base b499bf7, 2026-12-
 Fresh points: tests/sverif/generated/fresh_points.tsv, made by tools/sverif/fresh_points.py
 (mpmath 1.4.1 at 60 digits, upstream 1.3.1 as route X). Tests: tests/sverif.rs.
 
-Grade: **B** (recheck 1). Findings F1 and F2 are closed. Finding F3 stays open at grade B: some statements are still SKIPPED.
+Grade: **B** (recheck 2, base 12cd1c1). Findings F1 and F2 are closed. F3, F4 and F5 stay open at grade B.
 
 ## Statements
 
-Evidence key: T = `cargo test --offline --test sverif` (recheck 1: 39 passed, 0 ignored); S = stub search;
+Evidence key: T = `cargo test --offline --test sverif` (recheck 2: 51 passed, 0 ignored); S = stub search;
 L = `python3 -I tools/lint/check_fn_docs.py`; M = `python3 -I tools/check_fixtures.py`.
-SKIPPED statements are grouped in finding F3. Nothing is marked yes without evidence.
+SKIPPED statements are grouped in findings F3 to F5. Nothing is marked yes without evidence.
 
 | Id | Result | Evidence |
 |---|---|---|
@@ -30,7 +30,7 @@ SKIPPED statements are grouped in finding F3. Nothing is marked yes without evid
 | D1.14 | yes | T: `d1_12_to_d1_14_signatures` (fresh inputs made by a generator in the test) |
 | D1.15 | yes | S: `grep -rnE 'todo!\|unimplemented!\|panic!' src/` gives no match; every float function runs in T |
 | D1.16 | SKIPPED | Upstream documentation inventory not available (no network), as dod.md states |
-| D1.17 | SKIPPED | See F3 |
+| D1.17 | SKIPPED | See F5 (recheck 2: scope reading not machine-checked) |
 | D2.1 | yes | T: fresh points for reynolds, reynolds_kinematic, mach, froude, euler, route O (mpmath) and X agree within the route bound |
 | D2.2 | yes | T: fresh points, forces |
 | D2.3 | yes | T: fresh points, mass |
@@ -102,14 +102,14 @@ SKIPPED statements are grouped in finding F3. Nothing is marked yes without evid
 | D5.14 | yes | T: `d5_14_python_error_types_are_distinct` (five error types, field and reason kept) |
 | D5.15 | yes | capi/tests/replay.rs `replay_extensions_match_core_and_fixture_errors` runs in the gate; F1 and F2 closed |
 | D6.1 | yes | T: `d6_1_every_public_function_has_the_doc_sections` (`# Usage`, `# Examples`, `# See also` on every `pub fn` of src/) and `d6_1_float_functions_document_errors`; citation honesty not machine-checked |
-| D6.2 | PARTIAL | T: `d6_2_float_functions_document_the_f32_rule`; the gaps are listed on the D6.2 gaps line below |
-| D6.3 | SKIPPED | See F3 |
-| D6.4 | SKIPPED | See F3 |
-| D6.5 | SKIPPED | See F3 |
-| D6.6 | SKIPPED | See F3 |
-| D6.7 | SKIPPED | See F3 |
+| D6.2 | PARTIAL | T: `d6_2_float_functions_document_the_f32_rule`; the gaps are listed on the D6.2 gaps line below  F3 stays open (recheck 2) |
+| D6.3 | SKIPPED | See F4 (recheck 2: no named witness test yet) |
+| D6.4 | SKIPPED | See F4 (recheck 2: no named witness test yet) |
+| D6.5 | SKIPPED | See F4 (recheck 2: no named witness test yet) |
+| D6.6 | SKIPPED | See F4 (recheck 2: no named witness test yet) |
+| D6.7 | SKIPPED | See F4 (recheck 2: no named witness test yet) |
 | D7.1 | yes | M: `check_fixtures: 6 files match tests/fixtures/MANIFEST`; fresh points come from mpmath and upstream, never from the crate |
-| D7.2 | SKIPPED | See F3 |
+| D7.2 | SKIPPED | See F4 (recheck 2: no named witness test yet) |
 | D7.3 | yes | T: `d7_3_d7_4_perturbed_results_are_rejected` (a result one unit past the bound, a 0.1 percent error and a sign flip are rejected) |
 | D7.4 | yes | T: same test (wrong result and wrong argument name probes); limited to the probes in that test |
 | D7.5 | yes | T: `d7_5_ignored_tests_have_a_concrete_reason` scans src, tests, capi, wasm, examples: 0 ignored, and any future `#[ignore]` needs a reason of 10 characters or more. Go, Python and Node paths not scanned |
@@ -127,13 +127,11 @@ Docs check (D6.1 partial): L reports that all public functions have the required
   `cargo test --offline --test sverif` (39 passed, 0 ignored).
 - **F2 (closed, D5.15)**: capi/tests/replay.rs now replays tests/data (extension rows, f64 and f32);
   python/tests/test_replay.py runs in the pytest step of the gate. Both pass in the gate.
-- **F3 (grade B, statements without proof)**: the gate runs Go, Python, wasm example and Excel
-  steps and they pass, but no step in this recheck checked the following statements one by one, so they
-  stay SKIPPED: D1.16 (upstream documentation not available), D1.17, D5.4 to D5.6 (wasm export and error
-  ABI, needs a Node witness test), D5.9, D5.10, D5.12, D5.14 (Go and Python error and exact semantics,
-  needs named witnesses), D6.1 to D6.7 (documentation reading; only doctests ran: 78 passed, which
-  gives part of D6.3), D7.2 to D7.5 (count of executed rows, bound perturbation, wrong-result probes,
-  ignored inventory). No test is ignored; no statement failed.
+- **F3 (grade B, D6.2)**: 18 float functions still lack the f32 sentence in their rustdoc (the D6.2 gaps line).
+  Recheck 2: `cargo test --offline --test sverif` 51 passed, 0 ignored; the D6.2 test passes only because the gaps are listed. Fixing it changes src/, so it is a follow-up row.
+- **F4 (grade B, D6.3 to D6.7, D7.2)**: no named witness test. Recheck 2: `cargo test --offline --doc` gives 78 passed, which is part of D6.3 only; scope text (D6.4 to D6.6), the f32 error wording (D6.7) and the executed-row count by route (D7.2) are not read by a test. They stay SKIPPED.
+- **F5 (grade B, D1.16, D1.17)**: D1.16 needs the upstream documentation inventory (no network). D1.17 is a scope reading with no test. Both stay SKIPPED.
+- Closed in recheck 2 with evidence (51 passed, 0 ignored): D5.4 to D5.6, D5.9, D5.10, D5.12, D5.14 (fix row R2-1 witnesses), D7.3 to D7.5 (fix row R2-2).
 
 ## Tools missing
 
@@ -145,6 +143,6 @@ Docs check (D6.1 partial): L reports that all public functions have the required
 
 ## Gate
 
-`bash tools/gate.sh` exited 0 with the last line `GATE GREEN` (recheck 1, base b499bf7).
+`bash tools/gate.sh` exited 0 with the last line `GATE GREEN` (recheck 1, base b499bf7); recheck 2 ran `cargo test --offline --test sverif` and `--doc` only; the gate is run by the row.
 
-SVERIF: B 2026-12-06 b499bf7
+SVERIF: B 2026-12-06 12cd1c1
