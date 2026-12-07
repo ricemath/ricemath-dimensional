@@ -5,3 +5,4 @@ keep every D6.3/D6.4/D6.6/D7.2 witness, then run `cargo test --offline --test sv
 - 2026-12-07T06:03:06Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/sverif/report.md, docs/worker-notes/demand-e02e130a0b3c4ee8a764746b0e9d0dfd.md, tests/sverif.rs.
 - 2026-12-07T06:04:06Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/sverif/report.md, docs/worker-notes/demand-e02e130a0b3c4ee8a764746b0e9d0dfd.md, tests/sverif.rs.
 - 2026-12-07T06:05:07Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: docs/sverif/report.md, docs/worker-notes/demand-e02e130a0b3c4ee8a764746b0e9d0dfd.md, tests/sverif.rs.
+- sverif tests 57 passed; tools/gate.sh last line GATE GREEN. Done.
