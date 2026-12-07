@@ -153,7 +153,8 @@ TABLE: dict[str, Adapter] = {name: lambda f, a: [f(*a)] for name in SCALARS.spli
     "format_dimension": lambda f, a: [
         float(b)
         for b in f(
-            tuple(int(x) for x in a[:BASE_COUNT]), int(a[BASE_COUNT]) + (vars(dim)["BACKEND"] != "pyo3")
+            tuple(int(x) for x in a[:BASE_COUNT]),
+            int(a[BASE_COUNT]) + (vars(dim)["BACKEND"] != "pyo3"),
         ).encode()
     ],
     "parse_dimension": lambda f, a: _list(f, bytes(int(x) for x in a).decode("utf-8")),
