@@ -709,3 +709,382 @@ fn d3_21_similarity_argument_checks() {
     assert!(prototype_value(&g, &[1.0f64; 3], &[1.0; 2], 0).is_err());
     assert_eq!(invalid_field(prototype_value(&g, &[1.0f64; 3], &[0.0; 3], 0)), "prototype");
 }
+
+// D4: properties on fresh inputs. A small xorshift generator makes them; none is typed.
+
+struct Gen(u64);
+impl Gen {
+    fn next(&mut self) -> u64 {
+        self.0 ^= self.0 << 13;
+        self.0 ^= self.0 >> 7;
+        self.0 ^= self.0 << 17;
+        self.0
+    }
+    fn range(&mut self, lo: i64, hi: i64) -> i64 {
+        lo + (self.next() % ((hi - lo + 1) as u64)) as i64
+    }
+    fn pos(&mut self) -> f64 {
+        (self.range(1, 1000) as f64) / 8.0
+    }
+    fn dims(&mut self, n: usize, m: i64) -> Vec<Dimension> {
+        (0..n)
+            .map(|_| Dimension { exponents: core::array::from_fn(|_| self.range(-m, m) as i32) })
+            .collect()
+    }
+}
+
+fn rank_fraction(rows: &[Vec<Rational>]) -> usize {
+    let mut m = rows.to_vec();
+    let (mut r, cols) = (0, m.first().map_or(0, Vec::len));
+    for c in 0..cols {
+        let Some(p) = (r..m.len()).find(|i| !m[*i][c].is_zero()) else { continue };
+        m.swap(r, p);
+        for i in 0..m.len() {
+            if i != r && !m[i][c].is_zero() {
+                let f = m[i][c].checked_div(m[r][c]).expect("div");
+                for j in 0..cols {
+                    let t = m[r][j].checked_mul(f).expect("mul");
+                    m[i][j] = m[i][j].checked_sub(t).expect("sub");
+                }
+            }
+        }
+        r += 1;
+    }
+    r
+}
+
+fn matrix_of(v: &[Dimension]) -> Vec<Vec<Rational>> {
+    (0..7)
+        .map(|b| v.iter().map(|d| Rational::from_int(i64::from(d.exponents[b]))).collect())
+        .collect()
+}
+
+fn gcd(a: i64, b: i64) -> i64 {
+    if b == 0 { a.abs() } else { gcd(b, a % b) }
+}
+
+#[test]
+fn d4_1_rank_bounds_permutation_and_pivots() {
+    let mut g = Gen(0x9E37_79B9_7F4A_7C15);
+    for _ in 0..40 {
+        let n = g.range(1, 10) as usize;
+        let v = g.dims(n, 3);
+        let r = rank(&v).expect("rank");
+        assert!(r <= 7.min(n));
+        assert_eq!(r, rank_fraction(&matrix_of(&v)));
+        assert_eq!(Echelon::new(&v).expect("echelon").pivots().len(), r);
+        let mut w = v.clone();
+        for i in (1..n).rev() {
+            w.swap(i, g.range(0, i as i64) as usize);
+        }
+        assert_eq!(rank(&w), Ok(r));
+    }
+}
+
+#[test]
+fn d4_2_nullspace_vectors() {
+    let mut g = Gen(0xD1B5_4A32_D192_ED03);
+    for _ in 0..40 {
+        let n = g.range(1, 10) as usize;
+        let v = g.dims(n, 2);
+        let r = rank(&v).expect("rank");
+        let mut out = vec![[0_i64; MAX_VARIABLES]; n];
+        let k = nullspace_basis(&v, &mut out).expect("basis");
+        assert_eq!(k, n - r);
+        for row in &out[..k] {
+            assert!(row[n..].iter().all(|x| *x == 0));
+            let d = product_dimension(&v, &row[..n]).expect("product");
+            assert!(d.is_dimensionless());
+            assert_eq!(row[..n].iter().fold(0, |a, b| gcd(a, *b)), 1);
+        }
+        let rows: Vec<Vec<Rational>> = out[..k]
+            .iter()
+            .map(|r| r[..n].iter().map(|x| Rational::from_int(*x)).collect())
+            .collect();
+        assert_eq!(rank_fraction(&rows), k);
+    }
+}
+
+#[test]
+fn d4_3_pi_groups_are_dimensionless() {
+    let mut g = Gen(0x2545_F491_4F6C_DD1D);
+    for _ in 0..40 {
+        let n = g.range(1, 10) as usize;
+        let v = g.dims(n, 2);
+        let r = rank(&v).expect("rank");
+        let mut rep = vec![0usize; n];
+        let c = default_repeating(&v, &mut rep).expect("default");
+        assert_eq!(c, r);
+        assert_eq!(is_repeating_set(&v, &rep[..c]), Ok(true));
+        let mut out = vec![[Rational::ZERO; MAX_VARIABLES]; n];
+        let k = pi_groups(&v, &rep[..c], &mut out).expect("groups");
+        assert_eq!(k, n - r);
+        let free: Vec<usize> = (0..n).filter(|i| !rep[..c].contains(i)).collect();
+        for (row, f) in out[..k].iter().zip(free) {
+            assert_eq!(row[f], Rational::ONE);
+            for base in 0..7 {
+                let mut s = Rational::ZERO;
+                for (i, d) in v.iter().enumerate() {
+                    let e = Rational::from_int(i64::from(d.exponents[base]));
+                    s = s.checked_add(row[i].checked_mul(e).expect("mul")).expect("add");
+                }
+                assert!(s.is_zero());
+            }
+        }
+    }
+}
+
+#[test]
+fn d4_4_preference_results_are_repeating_sets() {
+    let mut g = Gen(0x1234_5678_9ABC_DEF1);
+    for _ in 0..40 {
+        let n = g.range(1, 9) as usize;
+        let v = g.dims(n, 2);
+        let mut id: Vec<usize> = (0..n).collect();
+        let mut a = vec![0usize; n];
+        let mut b = vec![0usize; n];
+        let ca = default_repeating(&v, &mut a).expect("default");
+        let cb = repeating_by_preference(&v, &id, &mut b).expect("identity");
+        assert_eq!((ca, &a[..ca]), (cb, &b[..cb]));
+        for i in (1..n).rev() {
+            id.swap(i, g.range(0, i as i64) as usize);
+        }
+        let c = repeating_by_preference(&v, &id, &mut b).expect("pref");
+        assert_eq!(is_repeating_set(&v, &b[..c]), Ok(true));
+        // Greedy: the first preferred variable with a nonzero dimension is kept.
+        if let Some(first) = id.iter().find(|i| v[**i] != Dimension::DIMENSIONLESS) {
+            assert!(b[..c].contains(first));
+        }
+        let mut out = vec![[Rational::ZERO; MAX_VARIABLES]; n];
+        assert_eq!(pi_groups(&v, &b[..c], &mut out), Ok(n - c));
+    }
+}
+
+#[test]
+fn d4_5_notation_round_trip() {
+    let mut g = Gen(0xCAFE_F00D_1234_5677);
+    let mut buf = [0u8; 256];
+    for _ in 0..60 {
+        let d = Dimension { exponents: core::array::from_fn(|_| (g.next() as u32) as i32) };
+        let text = format_dimension(d, &mut buf).expect("format").to_owned();
+        assert_eq!(parse_dimension(&text), Ok(d));
+        let spaced = text.replace(' ', "   ").replace('Θ', "Theta");
+        assert_eq!(parse_dimension(&spaced), Ok(d));
+    }
+}
+
+#[test]
+fn d4_6_catalog_properties() {
+    let c = catalog();
+    for (i, a) in c.iter().enumerate() {
+        for b in &c[i + 1..] {
+            assert_ne!(a.symbol, b.symbol);
+        }
+        let mut sum = Dimension::DIMENSIONLESS;
+        for f in a.factors {
+            sum = sum.product(f.dimension.power(f.exponent).expect("power")).expect("product");
+        }
+        assert!(sum.is_dimensionless(), "{}", a.symbol);
+        assert!(SIGNATURES.iter().any(|(n, _)| *n == a.function), "{} names {}", a.symbol, a.function);
+    }
+}
+
+/// 50 fresh positive points of 8 arguments.
+fn each_point(mut f: impl FnMut(&[f64])) {
+    let mut g = Gen(0x0F0F_1234_ABCD_9876);
+    for _ in 0..50 {
+        let a: Vec<f64> = (0..8).map(|_| g.pos()).collect();
+        f(&a);
+    }
+}
+
+fn close(a: f64, b: f64, k: f64) -> bool {
+    (a - b).abs() <= k * f64::EPSILON * a.abs().max(b.abs())
+}
+
+#[test]
+fn d4_7_monotonicity_on_fixed_sign_domain() {
+    each_point(|a| {
+        let lo = reynolds(a[0], a[1], a[2], a[3]).expect("lo");
+        assert!(reynolds(a[0], a[1] * 2.0, a[2], a[3]).expect("v") > lo);
+        assert!(reynolds(a[0], a[1], a[2], a[3] * 2.0).expect("mu") < lo);
+        assert!(mach(a[0], a[1] * 2.0).expect("c") < mach(a[0], a[1]).expect("m"));
+        let w = weber(a[0], a[1], a[2], a[3]).expect("w");
+        assert!(weber(a[0], a[1] * 2.0, a[2], a[3]).expect("w") > w);
+        let fr = froude(a[0], a[1], a[2]).expect("f");
+        assert!(froude(a[0] * 2.0, a[1], a[2]).expect("f") > fr);
+        assert!(froude(a[0], a[1] * 2.0, a[2]).expect("f") < fr);
+    });
+}
+
+#[test]
+fn d4_9_d4_10_d4_11_scaling_and_identities() {
+    each_point(|a| {
+        // D4.9
+        let b = bond(a[0], a[1], a[2], a[3]).expect("b");
+        assert!(b > 0.0 && bond(-a[0], a[1], a[2], a[3]).expect("neg") < 0.0);
+        assert!(close(bond(a[0], a[1], 2.0 * a[2], a[3]).expect("b2"), 4.0 * b, 4.0));
+        let w = weber(a[0], a[1], a[2], a[3]).expect("w");
+        assert!(close(weber(a[0], a[1], 2.0 * a[2], a[3]).expect("w2"), 2.0 * w, 4.0));
+        // D4.10: Sc = Le * nu / alpha and Pe_m = Re * Sc (nu is the kinematic viscosity).
+        let (nu, d, al) = (a[0], a[1], a[2]);
+        let sc = schmidt(nu, d).expect("sc");
+        assert!(close(sc, lewis(al, d).expect("le") * nu / al, 8.0));
+        let re = reynolds_kinematic(a[3], a[4], nu).expect("re");
+        assert!(close(mass_peclet(a[3], a[4], d).expect("pem"), re * sc, 16.0));
+        // D4.11: Nu and Bi agree; Pe = Re Pr with alpha = k / (rho cp); St = Nu / (Re Pr).
+        assert_eq!(nusselt(a[0], a[1], a[2]).map(f64::to_bits), biot(a[0], a[1], a[2]).map(f64::to_bits));
+        let (rho, cp, k, mu, v, l, h) = (a[3], a[4], a[5], a[6], a[0], a[1], a[2]);
+        let alpha = k / (rho * cp);
+        let pr = prandtl(cp, mu, k).expect("pr");
+        let rey = reynolds(rho, v, l, mu).expect("re");
+        assert!(close(peclet(v, l, alpha).expect("pe"), rey * pr, 32.0));
+        let st = stanton(h, rho, v, cp).expect("st");
+        let nu_n = nusselt(h, l, k).expect("nu");
+        assert!(close(st, nu_n / (rey * pr), 64.0));
+    });
+}
+
+#[test]
+fn d4_12_to_d4_16_scaling_and_identities() {
+    each_point(|a| {
+        // D4.12
+        let gr = grashof(a[0], a[1], a[2], a[3], a[4]).expect("gr");
+        let ra = rayleigh(a[0], a[1], a[2], a[3], a[4], a[5]).expect("ra");
+        assert!(close(ra, gr * (a[4] / a[5]), 16.0));
+        assert!(grashof(a[0], -a[1], a[2], a[3], a[4]).expect("g") < 0.0);
+        assert!(grashof(a[0], -a[1], -a[2], a[3], a[4]).expect("g") > 0.0);
+        assert!(rayleigh(a[0], a[1], -a[2], a[3], a[4], a[5]).expect("ra") < 0.0);
+        assert!(richardson(a[0], a[1], -a[2], a[3], a[4]).expect("ri") < 0.0);
+        // D4.13
+        let ar = archimedes(a[0], a[1], a[2], a[3], a[4]).expect("ar");
+        assert!(ar > 0.0 && archimedes(a[0], -a[1], a[2], a[3], a[4]).expect("ar") < 0.0);
+        let ga = galilei(a[0], a[1], a[2]).expect("g");
+        assert!(close(galilei(a[0], 4.0 * a[1], a[2]).expect("g4"), 64.0 * ga, 4.0));
+        assert!(morton(a[0], a[1], -a[2], a[3], a[4]).expect("mo") < 0.0);
+        // D4.14
+        let ek = ekman(a[0], a[1], a[2]).expect("ek");
+        assert!(close(ekman(a[0], a[1], 2.0 * a[2]).expect("ek2"), ek / 4.0, 4.0));
+        let h = hartmann(a[0], a[1], a[2], a[3]).expect("h");
+        assert!(close(hartmann(2.0 * a[0], a[1], a[2], a[3]).expect("h"), 2.0 * h, 4.0));
+        assert!(close(hartmann(a[0], 2.0 * a[1], a[2], a[3]).expect("h"), 2.0 * h, 4.0));
+        let (nu, v, l) = (a[4] * a[5], a[4], a[5]);
+        let ro = rossby(v, a[1], l).expect("ro");
+        assert!(close(ro, ekman(nu, a[1], l).expect("ek"), 8.0));
+        // D4.15
+        assert_eq!(jakob(a[0], a[1], a[2]).map(f64::to_bits), stefan(a[0], a[1], a[2]).map(f64::to_bits));
+        assert!(jakob(a[0], -a[1], a[2]).expect("j") < 0.0 && stefan(a[0], -a[1], a[2]).expect("s") < 0.0);
+        let gz = graetz(a[0], a[1], a[2], a[3]).expect("gz");
+        assert!(close(graetz(a[0], 2.0 * a[1], a[2], a[3]).expect("gz2"), 4.0 * gz, 4.0));
+        // D4.16
+        assert_eq!(mass_biot(a[0], a[1], a[2]).map(f64::to_bits), sherwood(a[0], a[1], a[2]).map(f64::to_bits));
+        let da = damkohler(a[0], a[1], a[2]).expect("da");
+        assert!(close(damkohler(a[0], 4.0 * a[1], a[2]).expect("da4"), 4.0 * da, 4.0));
+        let phi = thiele_modulus(a[0], a[1], a[2]).expect("phi");
+        assert!(close(thiele_modulus(2.0 * a[0], a[1], a[2]).expect("phi"), 2.0 * phi, 4.0));
+        assert!(close(thiele_modulus(a[0], 4.0 * a[1], a[2]).expect("phi"), 2.0 * phi, 4.0));
+    });
+}
+
+#[test]
+fn d4_17_similarity_conservation() {
+    let mut g = Gen(0xBEEF_0000_1111_2222);
+    for _ in 0..40 {
+        let n = g.range(1, 5) as usize;
+        let vals: Vec<f64> = (0..n).map(|_| 1.0 + g.pos()).collect();
+        let proto: Vec<f64> = (0..n).map(|_| 1.0 + g.pos()).collect();
+        assert_eq!(pi_value(&vec![Rational::ZERO; n], &vals), Ok(1.0));
+        for sign in [1, -1] {
+            let grp: Vec<Rational> = (0..n)
+                .map(|i| Rational::from_int(if i == 0 { sign } else { g.range(-2, 2) }))
+                .collect();
+            let x = prototype_value(&grp, &vals, &proto, 0).expect("prototype");
+            let mut p = proto.clone();
+            p[0] = x;
+            let want = pi_value(&grp, &vals).expect("model");
+            assert!(close(pi_value(&grp, &p).expect("prototype pi"), want, 64.0));
+            // Identity prototype: the unknown equals the model value.
+            let same = prototype_value(&grp, &vals, &vals, 0).expect("identity");
+            assert!(close(same, vals[0], 64.0));
+        }
+    }
+}
+
+#[test]
+fn d4_18_numerators_to_zero_approach_zero() {
+    let mut x = 1.0f64;
+    let mut last = f64::MAX;
+    for _ in 0..200 {
+        x *= 0.5;
+        let y = mach(x, 3.0).expect("mach");
+        assert!(y <= last);
+        last = y;
+        let w = weber(x, 1.0, 1.0, 1.0).expect("weber");
+        assert!((0.0..=x * 1.0000001).contains(&w));
+    }
+    assert!(last < 1e-50);
+    // Reciprocal scaling: a smaller denominator grows the value until it has no finite value.
+    let mut d = 1.0f64;
+    let mut prev = 0.0;
+    let mut overflowed = false;
+    for _ in 0..1100 {
+        d *= 0.5;
+        match mach(1.0, d) {
+            Ok(y) => {
+                assert!(y >= prev && !overflowed);
+                prev = y;
+            }
+            Err(Error::NoValue { .. }) => overflowed = true,
+            Err(e) => assert!(d == 0.0, "{e}"),
+        }
+    }
+    assert!(overflowed);
+}
+
+#[test]
+fn d1_1_d1_2_public_types_and_constants() {
+    let a = Dimension::new(1, 2, 3, 4, 5, 6, 7);
+    assert_eq!(a.exponents, [1, 2, 3, 4, 5, 6, 7]);
+    let mut g = Gen(77);
+    for _ in 0..30 {
+        let x = Dimension { exponents: core::array::from_fn(|_| g.range(-1000, 1000) as i32) };
+        let y = Dimension { exponents: core::array::from_fn(|_| g.range(-1000, 1000) as i32) };
+        let k = g.range(-5, 5) as i32;
+        let (s, q, w) = (x.product(y), x.quotient(y), x.power(k));
+        for i in 0..7 {
+            assert_eq!(s.expect("p").exponents[i], x.exponents[i] + y.exponents[i]);
+            assert_eq!(q.expect("q").exponents[i], x.exponents[i] - y.exponents[i]);
+            assert_eq!(w.expect("w").exponents[i], x.exponents[i] * k);
+        }
+    }
+    assert_eq!((BASE_COUNT, MAX_EXPONENT, MAX_VARIABLES), (7, 16, 16));
+    assert_eq!(BASE_SYMBOLS, ["M", "L", "T", "I", "Θ", "N", "J"]);
+    assert_eq!(Rational::new(2, 4), Rational::new(1, 2));
+    assert_eq!(Rational::new(-2, -4), Rational::new(1, 2));
+    assert_eq!(Rational::new(0, -5), Ok(Rational::ZERO));
+    fn takes<T: Float>() -> f64 {
+        T::ONE.to_f64() + T::TWO.to_f64()
+    }
+    assert_eq!((takes::<f32>(), takes::<f64>()), (3.0, 3.0));
+}
+
+#[test]
+fn d1_12_to_d1_14_signatures() {
+    let _n: fn(&[Dimension], &mut [[i64; MAX_VARIABLES]]) -> Result<usize, Error> = nullspace_basis;
+    let _d: fn(&[Dimension], &mut [usize]) -> Result<usize, Error> = default_repeating;
+    let _p: fn(&[Dimension], &[usize], &mut [[Rational; MAX_VARIABLES]]) -> Result<usize, Error> =
+        pi_groups;
+    let _f: for<'a> fn(Dimension, &'a mut [u8]) -> Result<&'a str, Error> = format_dimension;
+    let _q: fn(&str) -> Result<Dimension, Error> = parse_dimension;
+    let _c: fn() -> &'static [ricemath_dimensional::Number] = catalog;
+    let _s: fn(&str) -> Result<&'static ricemath_dimensional::Number, Error> = find;
+    let _r: fn(&[Dimension], &[usize], &mut [usize]) -> Result<usize, Error> =
+        repeating_by_preference;
+    let _i: fn(&[Dimension], &[usize]) -> Result<bool, Error> = is_repeating_set;
+    let _v32: fn(&[Rational], &[f32]) -> Result<f32, Error> = pi_value::<f32>;
+    let _v64: fn(&[Rational], &[f64]) -> Result<f64, Error> = pi_value::<f64>;
+    let _t32: fn(&[Rational], &[f32], &[f32], usize) -> Result<f32, Error> = prototype_value::<f32>;
+    let _t64: fn(&[Rational], &[f64], &[f64], usize) -> Result<f64, Error> = prototype_value::<f64>;
+    let f = ricemath_dimensional::Factor { name: "x", dimension: Dimension::LENGTH, exponent: 1 };
+    assert_eq!(f.exponent, 1);
+}
