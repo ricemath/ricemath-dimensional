@@ -7,15 +7,17 @@ the ctypes layer; its errors are raised again as the pyo3 class of the same name
 """
 
 import functools
+import importlib
 from collections.abc import Callable
 from types import ModuleType
 
 from . import _functions
+from ._errors import DimensionalError as _CtypesError
 from ._functions import __all__ as __all__
 
 _pyo3: ModuleType | None
 try:
-    from . import _native_pyo3 as _pyo3
+    _pyo3 = importlib.import_module(f"{__name__}._native_pyo3")
 except ImportError:
     _pyo3 = None
 
@@ -30,7 +32,7 @@ def _translated(function: Callable, native: ModuleType) -> Callable:
     def call(*args: object, **kwargs: object) -> object:
         try:
             return function(*args, **kwargs)
-        except _functions.DimensionalError as error:
+        except _CtypesError as error:
             raised = getattr(native, type(error).__name__)(str(error))
             for attribute in _ATTRIBUTES.split():
                 if hasattr(error, attribute):

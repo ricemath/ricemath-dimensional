@@ -10,7 +10,7 @@ from pathlib import Path
 import pyrmdimensional as dim
 import pytest
 import yaml
-from pyrmdimensional import _functions
+from pyrmdimensional import _errors, _functions
 
 ROOT = Path(__file__).resolve().parents[2]
 # The platforms of the cibuildwheel matrix of the base commit, as Rust targets.
@@ -29,6 +29,7 @@ def test_wheel_uses_the_pyo3_module() -> None:
         pytest.skip("not the installed wheel (RICEMATH_DIMENSIONAL_BACKEND is not pyo3)")
     native = sys.modules["pyrmdimensional._native_pyo3"]
     assert dim.BACKEND == "pyo3"
+    assert native.__file__ is not None
     assert Path(native.__file__).name.startswith("_native_pyo3.")
     assert dim.reynolds is native.reynolds
     assert dim.DimensionalError is native.DimensionalError
@@ -47,7 +48,7 @@ def test_ctypes_fallback(monkeypatch: pytest.MonkeyPatch) -> None:
         assert dim.__all__ == _functions.__all__
         missing = [n for n in _functions.__all__ if getattr(dim, n) is not getattr(_functions, n)]
         assert not missing, missing
-        with pytest.raises(_functions.InvalidInputError):
+        with pytest.raises(_errors.InvalidInputError):
             dim.reynolds(-1.0, 1.0, 1.0, 1.0)
     finally:
         monkeypatch.undo()
