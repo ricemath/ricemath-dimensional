@@ -1,20 +1,21 @@
-KEY_TAIL: SVERIF-FIX-R2-1-WASM-GO-PY-ERROR-WITNESS
-TITLE: Dimensional SVERIF fix R2-1: named witnesses for the wasm, Go and Python binding statements
+KEY_TAIL: SVERIF-FIX-R3-1-F32-DOC-SENTENCE
+TITLE: Dimensional SVERIF fix R3-1: add the f32 rule sentence to 18 float functions
 SIZE: m
 DEPENDS_ON: none
-TEXT: Finding F3 of docs/sverif/report.md (D5.4 to D5.6, D5.9, D5.10, D5.12, D5.14). No test is ignored for it; the statements are SKIPPED because no test names them. Files it may change: tests/sverif.rs, docs/sverif/report.md. Limits: tests only. Pass when: `cargo test --offline --test sverif` passes and tools/gate.sh exits 0 with last line GATE GREEN.
+TEXT: Finding F3 of docs/sverif/report.md (D6.2). No test is ignored for it; the D6.2 test passes only through the gaps line. Files it may change: the rustdoc of the 18 functions named on the D6.2 gaps line in src/, docs/sverif/report.md. Pass when: `cargo test --offline --test sverif` passes and tools/gate.sh exits 0 with last line GATE GREEN.
 CRITERIA:
-1. Given the wasm export list of wasm/src/lib.rs, when a test reads it, then it names each export of D5.4 and a malformed call is reported as BAD_CALL.
-2. Given the Go and Python error types, when a test runs the existing binding tests, then InvalidInput and NoValue stay distinct with field and reason.
+1. Given each function of the D6.2 gaps line, when its rustdoc is read, then it states the f32 calculation rule.
+2. Given the report, when the D6.2 gaps line is read, then it is empty or removed and D6.2 is yes.
 3. Given tools/gate.sh, when it runs, then it exits 0 and the last line is GATE GREEN.
 
-KEY_TAIL: SVERIF-FIX-R2-2-DOCS-AND-VALIDATION-AUDIT
-TITLE: Dimensional SVERIF fix R2-2: audit the documentation and validation statements
+KEY_TAIL: SVERIF-FIX-R3-2-DOCS-SCOPE-WITNESSES
+TITLE: Dimensional SVERIF fix R3-2: named witness tests for D6.3 to D6.7 and D7.2
 SIZE: m
 DEPENDS_ON: none
-TEXT: Finding F3 of docs/sverif/report.md (D6.1 to D6.7, D7.2 to D7.5). Files it may change: tests/sverif.rs, docs/sverif/report.md. Limits: tests only. Pass when: `cargo test --offline --test sverif` passes and tools/gate.sh exits 0 with last line GATE GREEN.
+TEXT: Finding F4 of docs/sverif/report.md (D6.3 to D6.7, D7.2). No test is ignored for it; the statements are SKIPPED because no test names them. Files it may change: tests/sverif.rs, docs/sverif/report.md. Limits: tests only. Pass when: `cargo test --offline --test sverif` passes and tools/gate.sh exits 0 with last line GATE GREEN.
 CRITERIA:
-1. Given each public item, when a test reads its rustdoc, then the sections of D6.1 and D6.2 exist or the item is listed in the report.
-2. Given a result perturbed beyond its bound, when the replay arithmetic runs, then it is rejected (D7.3, D7.4).
-3. Given every test marked ignore, when the inventory runs, then each has a concrete reason (D7.5).
-4. Given tools/gate.sh, when it runs, then it exits 0 and the last line is GATE GREEN.
+1. Given the public items of src/, when a test scans the rustdoc, then each has a compiled example (D6.3).
+2. Given the guides and rustdoc, when a test reads them, then integer dimension exponents and half-integer pi exponents are distinguished (D6.4).
+3. Given the examples and catalog text, when a test scans them, then no unit conversion factor or property table appears (D6.6).
+4. Given the fresh points and fixtures, when a test counts rows by route, function and type, then every O, X and P obligation has a nonzero count or a named unavailable-X case (D7.2).
+5. Given tools/gate.sh, when it runs, then it exits 0 and the last line is GATE GREEN.
