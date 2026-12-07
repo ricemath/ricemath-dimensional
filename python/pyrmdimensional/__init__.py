@@ -1,6 +1,57 @@
-"""Dimensionless numbers and exact dimension analysis through the native C library."""
+"""Dimensionless numbers and exact dimension analysis.
+
+The package uses the compiled pyo3 module `pyrmdimensional._native_pyo3` when it is present,
+else the ctypes layer over the C library. A name that the pyo3 module does not have comes from
+the ctypes layer; its errors are raised again as the pyo3 class of the same name, so one
+`except DimensionalError` catches the errors of both layers.
+"""
+
+import functools
+from collections.abc import Callable
+from types import ModuleType
 
 from . import _functions
 from ._functions import __all__ as __all__
 
-globals().update({name: getattr(_functions, name) for name in __all__})
+_native: ModuleType | None
+try:
+    from . import _native_pyo3 as _native
+except ImportError:
+    _native = None
+
+_ATTRIBUTES = "status kind kind_name name reason position expected found index"
+_ATTRIBUTES += " expected_value found_value"
+
+
+def _translated(function: Callable, native: ModuleType) -> Callable:
+    """Wrap a ctypes function so that its errors are raised as the pyo3 class of the same name."""
+
+    @functools.wraps(function)
+    def call(*args: object, **kwargs: object) -> object:
+        try:
+            return function(*args, **kwargs)
+        except _functions.DimensionalError as error:
+            raised = getattr(native, type(error).__name__)(str(error))
+            for attribute in _ATTRIBUTES.split():
+                if hasattr(error, attribute):
+                    setattr(raised, attribute, getattr(error, attribute))
+            raise raised from None
+
+    return call
+
+
+def _public(native: ModuleType | None) -> dict[str, object]:
+    """Give every public name: the pyo3 object if the module has it, else the ctypes object."""
+    names = {name: getattr(_functions, name) for name in __all__}
+    if native is None:
+        return names
+    for name, value in names.items():
+        if hasattr(native, name):
+            names[name] = getattr(native, name)
+        elif callable(value) and not isinstance(value, type):
+            names[name] = _translated(value, native)
+    return names
+
+
+BACKEND = "ctypes" if _native is None else "pyo3"
+globals().update(_public(_native))
