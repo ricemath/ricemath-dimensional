@@ -271,6 +271,7 @@ pub fn fourier<T: Float>(alpha: T, t: T, l: T) -> Result<T, Error> {
 /// Compare sensible heat with latent heat of vaporization. `cp` is specific heat,
 /// `dt` is wall minus saturation temperature, and `h_fg` is latent heat.
 /// `cp` and latent heat must be positive; `dt` may have either sign. All inputs must be finite.
+/// Choose `f64` if inputs or the result exceed finite `f32` range; the same rules apply to both types.
 /// # Errors
 /// [`Error::InvalidInput`]: first bad argument; [`Error::NoValue`]: result overflow.
 /// # Examples
@@ -292,6 +293,7 @@ pub fn jakob<T: Float>(cp: T, dt: T, h_fg: T) -> Result<T, Error> {
 /// Compare sensible heat with latent heat of melting. `cp` is specific heat,
 /// `dt` is the temperature difference, and `l_f` is latent heat of melting.
 /// `cp` and latent heat must be positive; `dt` may have either sign. All inputs must be finite.
+/// Choose `f64` if inputs or the result exceed finite `f32` range; the same rules apply to both types.
 /// # Errors
 /// [`Error::InvalidInput`]: first bad argument; [`Error::NoValue`]: result overflow.
 /// # Examples
@@ -313,6 +315,7 @@ pub fn stefan<T: Float>(cp: T, dt: T, l_f: T) -> Result<T, Error> {
 /// Measure thermal entrance development. `v` is speed, `d` is diameter,
 /// `x` is distance from the entrance, and `alpha` is thermal diffusivity.
 /// The first argument must be nonnegative; all others must be positive. All inputs must be finite.
+/// Choose `f64` if inputs or the result exceed finite `f32` range; the same rules apply to both types.
 /// # Errors
 /// [`Error::InvalidInput`]: first bad argument; [`Error::NoValue`]: result overflow.
 /// # Examples
@@ -334,6 +337,7 @@ pub fn graetz<T: Float>(v: T, d: T, x: T, alpha: T) -> Result<T, Error> {
 /// # Usage
 /// Compare heat flux `q` with `mass_flux` times latent heat of vaporization `h_fg`.
 /// The first argument must be nonnegative; all others must be positive. All inputs must be finite.
+/// Choose `f64` if inputs or the result exceed finite `f32` range; the same rules apply to both types.
 /// # Errors
 /// [`Error::InvalidInput`]: first bad argument; [`Error::NoValue`]: result overflow.
 /// # Examples
