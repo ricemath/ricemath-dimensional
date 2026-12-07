@@ -2,6 +2,7 @@
 
 import os
 import struct
+import sys
 from collections.abc import Callable, Iterable
 from fractions import Fraction
 from functools import cache
@@ -299,4 +300,4 @@ def test_backend_is_pyo3_when_required() -> None:
         pytest.skip("RICEMATH_DIMENSIONAL_BACKEND is not set")
     assert required == dim.BACKEND
     if required == "pyo3":
-        assert dim.reynolds is dim._native_pyo3.reynolds  # noqa: SLF001
+        assert dim.reynolds is sys.modules["pyrmdimensional._native_pyo3"].reynolds

@@ -1,0 +1,99 @@
+"""Given the maturin wheel, the package uses the pyo3 module, else the ctypes layer."""
+
+import os
+import subprocess
+import sys
+import tomllib
+import zipfile
+from pathlib import Path
+
+import pyrmdimensional as dim
+import pytest
+import yaml
+
+ROOT = Path(__file__).resolve().parents[2]
+PLATFORMS = {"x86_64", "aarch64", "x86_64-apple-darwin", "aarch64-apple-darwin", "AMD64"}
+FALLBACK = """
+import sys
+sys.modules["pyrmdimensional._native_pyo3"] = None
+import pyrmdimensional, pyrmdimensional._functions as layer
+assert pyrmdimensional.BACKEND == "ctypes", pyrmdimensional.BACKEND
+missing = [n for n in layer.__all__ if getattr(pyrmdimensional, n) is not getattr(layer, n)]
+assert not missing, missing
+print(len(layer.__all__))
+"""
+
+
+def test_wheel_uses_the_pyo3_module() -> None:
+    """Given the installed wheel, when the package is imported, then pyo3 is in use."""
+    if os.environ.get("RICEMATH_DIMENSIONAL_BACKEND") != "pyo3":
+        pytest.skip("not the installed wheel (RICEMATH_DIMENSIONAL_BACKEND is not pyo3)")
+    native = sys.modules["pyrmdimensional._native_pyo3"]
+    assert dim.BACKEND == "pyo3"
+    assert Path(native.__file__).name.startswith("_native_pyo3.")
+    assert dim.reynolds is native.reynolds
+    assert dim.DimensionalError is native.DimensionalError
+    with pytest.raises(dim.InvalidInputError) as raised:
+        dim.catalog_entry_missing = dim.find("no such number")
+    assert raised.value.kind_name
+
+
+def test_ctypes_fallback() -> None:
+    """Given no importable pyo3 module, then the ctypes layer gives every public name."""
+    environment = dict(os.environ, PYTHONPATH=str(Path(dim.__file__).parents[1]))
+    done = subprocess.run(
+        [sys.executable, "-c", FALLBACK],
+        env=environment,
+        capture_output=True,
+        text=True,
+        timeout=50,
+        check=False,
+    )
+    assert done.returncode == 0, done.stderr
+    assert int(done.stdout) == len(dim.__all__)
+
+
+def test_pyproject_uses_maturin() -> None:
+    """Given python/pyproject.toml, then maturin builds the pyo3 module with abi3."""
+    project = tomllib.loads((ROOT / "python/pyproject.toml").read_text(encoding="utf-8"))
+    assert project["build-system"]["build-backend"] == "maturin"
+    maturin = project["tool"]["maturin"]
+    assert maturin["bindings"] == "pyo3"
+    assert maturin["module-name"] == "pyrmdimensional._native_pyo3"
+    assert any(f.startswith("pyo3/abi3") for f in maturin["features"])
+    cargo = (ROOT / "python/pyo3/Cargo.toml").read_text(encoding="utf-8")
+    assert 'pyo3 = { version = "=0.30.1", features = ["abi3-py311"' in cargo
+
+
+def test_wheel_contents() -> None:
+    """Given the built wheel, then it holds the pyo3 module and the ctypes layer files."""
+    name = os.environ.get("RICEMATH_DIMENSIONAL_WHEEL")
+    if not name:
+        pytest.skip("RICEMATH_DIMENSIONAL_WHEEL is not set")
+    assert "-abi3-" in Path(name).name
+    files = zipfile.ZipFile(name).namelist()
+    assert any(f.startswith("pyrmdimensional/_native_pyo3.") for f in files)
+    layer = ("_functions.py", "_native.py", "_errors.py", "__init__.py", "_lib/libricemath")
+    for part in layer:
+        assert any(f.startswith("pyrmdimensional/" + part) for f in files), part
+
+
+def test_workflow_has_no_publish() -> None:
+    """Given wheels.yml, then maturin-action builds every platform with no publish or secret."""
+    text = (ROOT / ".github/workflows/wheels.yml").read_text(encoding="utf-8")
+    workflow = yaml.safe_load(text)
+    steps = [s for job in workflow["jobs"].values() for s in job["steps"]]
+    uses = [s.get("uses", "") for s in steps]
+    assert any(u.startswith("PyO3/maturin-action@") for u in uses)
+    assert not any("cibuildwheel" in u or "publish" in u for u in uses)
+    assert "secrets." not in text
+    assert "publish" not in text.replace("No publish step", "")
+    matrix = workflow["jobs"]["wheels"]["strategy"]["matrix"]["include"]
+    assert {row["target"] for row in matrix} == PLATFORMS - {"AMD64"} | {"x86_64-pc-windows-msvc"}
+
+
+def test_docs_updated() -> None:
+    """Given docs/python.md, then it names the compiled module and the call-overhead note."""
+    text = (ROOT / "docs/python.md").read_text(encoding="utf-8")
+    assert "pyrmdimensional._native_pyo3" in text
+    assert "## Call overhead: ctypes and pyo3" in text
