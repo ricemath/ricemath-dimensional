@@ -1,0 +1,35 @@
+[build-system]
+# setuptools 77 is the first release that reads the SPDX `license` text and `license-files`.
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pyrmdimensional"
+version = "0.1.0"
+description = "Dimensionless numbers and Buckingham pi groups through the ricemath-dimensional C library."
+license = "MIT OR Apache-2.0"
+license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
+requires-python = ">=3.10"
+readme = "README.md"
+dependencies = []
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "Operating System :: MacOS",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Rust",
+    "Topic :: Scientific/Engineering :: Physics",
+    "Typing :: Typed",
+]
+
+[project.urls]
+Repository = "https://github.com/ricemath/ricemath-dimensional-rust"
+
+[tool.setuptools]
+packages = ["pyrmdimensional"]
+
+[tool.setuptools.package-data]
+pyrmdimensional = ["_lib/*", "py.typed", "__init__.pyi"]
