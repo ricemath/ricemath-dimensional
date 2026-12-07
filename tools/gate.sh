@@ -379,6 +379,12 @@ mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-dimensional-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_DIMENSIONAL_LIB="$PWD/target/release/libricemath_dimensional_capi.so" RICEMATH_DIMENSIONAL_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 
+step "Python pyo3: build, rustfmt, clippy with the copied lint tables and tests (python/pyo3)"
+cargo fmt --manifest-path python/pyo3/Cargo.toml --check
+cargo build --offline --locked $J --manifest-path python/pyo3/Cargo.toml
+cargo clippy --offline --locked $J --manifest-path python/pyo3/Cargo.toml --all-targets -- -D warnings
+cargo test --offline --locked $J --manifest-path python/pyo3/Cargo.toml
+
 step "Python: wheel build, install and replay"
 python3 -c 'import setuptools, wheel' >/dev/null 2>&1 || fail "required Python modules setuptools and wheel are missing"
 {
