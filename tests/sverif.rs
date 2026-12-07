@@ -1612,3 +1612,339 @@ fn d5_14_python_error_types_are_distinct() {
     }
     assert!(repo_text("python/tests/test_part1.py").contains("def test_error_details"));
 }
+
+// ---- Fix row R3-2: named witnesses for D6.3 to D6.7 and D7.2 (finding F4) ----
+
+/// True when the report line that starts `<stmt> gaps:` names `key` in backticks.
+fn gap_listed(stmt: &str, key: &str) -> bool {
+    let line_start = format!("{stmt} gaps:");
+    let quoted = format!("`{key}`");
+    repo_text("docs/sverif/report.md")
+        .lines()
+        .any(|l| l.starts_with(&line_start) && l.contains(&quoted))
+}
+
+/// Every public item of `src/` that is not a function, as (path, name, doc block).
+fn public_items() -> Vec<(String, String, String)> {
+    let mut files = Vec::new();
+    rust_files(
+        &std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src"),
+        &mut files,
+    );
+    let mut out = Vec::new();
+    for (path, text) in &files {
+        let lines: Vec<&str> = text.lines().collect();
+        for (i, l) in lines.iter().enumerate() {
+            let Some(rest) = l.trim_start().strip_prefix("pub ") else {
+                continue;
+            };
+            if rest.starts_with("const fn") || rest.starts_with("fn ") {
+                continue;
+            }
+            for kw in ["struct ", "enum ", "trait ", "const ", "static ", "type "] {
+                if let Some(r) = rest.strip_prefix(kw) {
+                    let name: String = r
+                        .chars()
+                        .take_while(|c| c.is_alphanumeric() || *c == '_')
+                        .collect();
+                    out.push((path.clone(), name, doc_block(&lines, i)));
+                }
+            }
+        }
+    }
+    out
+}
+
+#[test]
+fn d6_3_public_items_have_compiled_examples() {
+    // Functions: a fenced example under `# Examples`; `cargo test --doc` (gate) compiles it.
+    let fns = public_fns();
+    assert!(fns.len() > 50, "found only {} public functions", fns.len());
+    for (path, name, doc) in &fns {
+        let after = doc.split("# Examples").nth(1).unwrap_or("");
+        assert!(after.contains("```"), "{path}: pub fn {name} has no example");
+    }
+    // Types and constants: an example, or a name on the report line "D6.3 gaps".
+    let items = public_items();
+    assert!(items.len() > 10, "found only {} public items", items.len());
+    for (path, name, doc) in &items {
+        let has = doc.contains("```");
+        let listed = gap_listed("D6.3", name);
+        assert!(has || listed, "{path}: pub item {name} has no example and is not listed");
+        // The gaps line names no item that has an example (keeps the list honest).
+        assert!(!(has && listed), "{name} has an example; remove it from the D6.3 gaps line");
+    }
+}
+
+#[test]
+fn d6_4_integer_dimension_and_half_integer_pi_exponents() {
+    let guide = repo_text("docs/guide/buckingham-pi-groups.md");
+    assert!(guide.contains("rational exponents"), "pi guide names no rational exponents");
+    assert!(
+        guide.contains("base dimension exponents are integers"),
+        "pi guide does not state integer base exponents"
+    );
+    let dim = repo_text("src/dimension.rs");
+    assert!(dim.contains("integer exponents"), "Dimension rustdoc names no integer exponents");
+    let fns = public_fns();
+    let pi_value = fns
+        .iter()
+        .find(|(p, n, _)| p.ends_with("pi.rs") && n == "pi_value")
+        .expect("pi_value");
+    assert!(
+        pi_value.2.contains("half-integer"),
+        "pi_value rustdoc names no half-integer domain"
+    );
+    // No guide claims rational base dimensions.
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("docs/guide");
+    let mut n = 0;
+    for g in std::fs::read_dir(dir).expect("docs/guide").flatten() {
+        let low = std::fs::read_to_string(g.path()).expect("guide").to_lowercase();
+        n += 1;
+        for bad in [
+            "rational base dimension",
+            "fractional base dimension",
+            "rational dimension exponent",
+        ] {
+            assert!(!low.contains(bad), "{}: claims {bad}", g.path().display());
+        }
+    }
+    assert!(n >= 2, "only {n} guides");
+}
+
+#[test]
+fn d6_5_scope_docs_name_every_spec_and_binding() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let scope = format!("{}\n{}", repo_text("README.md"), repo_text("PLAN.md"));
+    let mut specs = 0;
+    for e in std::fs::read_dir(root.join("spec")).expect("spec").flatten() {
+        let file = e.file_name().to_string_lossy().to_string();
+        let name = file.trim_end_matches(".yaml");
+        specs += 1;
+        assert!(
+            scope.contains(name) || gap_listed("D6.5", name),
+            "spec {name} not named in README.md or PLAN.md and not listed"
+        );
+    }
+    assert!(specs >= 10, "only {specs} specs");
+    for b in ["capi", "wasm", "go", "python", "perl", "matlab", "excel", "excel-xll"] {
+        if root.join(b).is_dir() {
+            let dir = format!("{b}/");
+            let doc = format!("docs/{b}.md");
+            assert!(
+                scope.contains(&dir) || scope.contains(&doc) || gap_listed("D6.5", b),
+                "binding {b} not named in README.md or PLAN.md and not listed"
+            );
+        }
+    }
+}
+
+#[test]
+fn d6_6_examples_and_catalog_hold_no_conversion_factor_or_property_table() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let mut texts = vec![("src/catalog.rs".to_owned(), repo_text("src/catalog.rs"))];
+    rust_files(&root.join("examples"), &mut texts);
+    assert!(texts.len() >= 2, "no example file found");
+    let words = [
+        "conversion factor",
+        "feet",
+        " inch",
+        "pound",
+        " psi",
+        " btu",
+        "fahrenheit",
+        "property table",
+        "steam table",
+        "water at ",
+        "air at ",
+        "lbf",
+        "lbm",
+    ];
+    for (path, t) in &texts {
+        for (i, l) in t.lines().enumerate() {
+            let low = l.to_lowercase();
+            for w in words {
+                assert!(!low.contains(w), "{path}:{}: contains {w:?}", i + 1);
+            }
+        }
+    }
+    // The catalog code (not its doc comments) holds no decimal number: exponents only.
+    for (i, l) in repo_text("src/catalog.rs").lines().enumerate() {
+        let t = l.trim_start();
+        if t.starts_with("//") {
+            continue;
+        }
+        let decimal = t
+            .as_bytes()
+            .windows(3)
+            .any(|w| w[0].is_ascii_digit() && w[1] == b'.' && w[2].is_ascii_digit());
+        assert!(!decimal, "src/catalog.rs:{}: decimal number in catalog code", i + 1);
+    }
+}
+
+#[test]
+fn d6_7_error_order_and_f32_overflow_documented() {
+    let readme = repo_text("README.md");
+    assert!(
+        readme.contains("first invalid argument in signature order"),
+        "README.md does not state the signature order"
+    );
+    for doc in [
+        "docs/go.md",
+        "docs/perl.md",
+        "docs/excel.md",
+        "docs/c-api.md",
+        "docs/wasm.md",
+        "docs/python.md",
+        "docs/matlab.md",
+        "docs/excel-xll.md",
+    ] {
+        let t = repo_text(doc).to_lowercase();
+        assert!(
+            t.contains("signature order") || gap_listed("D6.7", doc),
+            "{doc} does not state the signature order and is not listed"
+        );
+    }
+    // f32: an argument out of the f32 range is InvalidInput; a result overflow is NoValue.
+    let float_docs = format!(
+        "{readme}\n{}\n{}",
+        repo_text("src/error.rs"),
+        repo_text("src/float.rs")
+    );
+    let arg = float_docs
+        .lines()
+        .any(|l| l.contains("f32") && l.contains("InvalidInput"));
+    assert!(
+        arg || gap_listed("D6.7", "f32 argument overflow"),
+        "f32 argument rule not documented and not listed"
+    );
+    let res = float_docs
+        .lines()
+        .any(|l| l.contains("NoValue") && l.to_lowercase().contains("overflow"));
+    assert!(
+        res || gap_listed("D6.7", "result overflow"),
+        "result overflow rule not documented and not listed"
+    );
+}
+
+/// Rows of a tsv file as (function, x column value); `#` lines and the header are skipped.
+fn tsv_rows(path: &std::path::Path) -> Vec<(String, String)> {
+    let text = std::fs::read_to_string(path)
+        .unwrap_or_else(|e| panic!("{}: {e}", path.display()));
+    let mut x_col = None;
+    let mut out = Vec::new();
+    for l in text.lines().filter(|l| !l.starts_with('#')) {
+        let f: Vec<&str> = l.split('\t').collect();
+        if f[0] == "function" {
+            x_col = f.iter().position(|c| *c == "x");
+            continue;
+        }
+        let x = x_col.and_then(|c| f.get(c)).copied().unwrap_or("-");
+        out.push((f[0].to_owned(), x.to_owned()));
+    }
+    out
+}
+
+/// The `functions:` list and the validation routes (route -> (what, test)) of a spec.
+fn spec_routes(
+    text: &str,
+) -> (
+    Vec<String>,
+    std::collections::BTreeMap<String, (String, String)>,
+) {
+    let fns: Vec<String> = text
+        .lines()
+        .find_map(|l| l.strip_prefix("functions: "))
+        .expect("functions line")
+        .trim_matches(|c| c == '[' || c == ']' || c == ' ')
+        .split(',')
+        .map(|s| s.trim().to_owned())
+        .filter(|s| !s.is_empty())
+        .collect();
+    let mut routes = std::collections::BTreeMap::new();
+    let mut cur = String::new();
+    for l in text.lines() {
+        let t = l.trim().trim_start_matches("- ");
+        if let Some(r) = t.strip_prefix("route: ") {
+            cur = r.trim().to_owned();
+            routes.entry(cur.clone()).or_insert_with(Default::default);
+        } else if let Some(w) = t.strip_prefix("what: ") {
+            if let Some(e) = routes.get_mut(&cur) {
+                let e: &mut (String, String) = e;
+                e.0.push_str(w);
+            }
+        } else if let Some(f) = t.strip_prefix("test: ") {
+            if let Some(e) = routes.get_mut(&cur) {
+                let e: &mut (String, String) = e;
+                f.trim().clone_into(&mut e.1);
+            }
+        }
+    }
+    (fns, routes)
+}
+
+#[test]
+fn d7_2_every_spec_route_has_counted_rows() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    // (function, type) -> (rows, rows with an x value).
+    let mut counts: std::collections::BTreeMap<(String, &str), (usize, usize)> =
+        std::collections::BTreeMap::new();
+    let mut files: Vec<(std::path::PathBuf, &str)> = vec![
+        (root.join("tests/fixtures/values.tsv"), "f64"),
+        (root.join("tests/fixtures/values_f32.tsv"), "f32"),
+        (root.join("tests/fixtures/exact.tsv"), "exact"),
+        (root.join("tests/sverif/generated/fresh_points.tsv"), "f64"),
+    ];
+    for e in std::fs::read_dir(root.join("tests/data")).expect("tests/data").flatten() {
+        let p = e.path();
+        let ty = if p.to_string_lossy().ends_with("_f32.tsv") {
+            "f32"
+        } else {
+            "f64"
+        };
+        files.push((p, ty));
+    }
+    for (p, ty) in &files {
+        for (f, x) in tsv_rows(p) {
+            let c = counts.entry((f, ty)).or_default();
+            c.0 += 1;
+            if x != "-" {
+                c.1 += 1;
+            }
+        }
+    }
+    let mut checked = 0;
+    for e in std::fs::read_dir(root.join("spec")).expect("spec").flatten() {
+        let spec = e.file_name().to_string_lossy().to_string();
+        let (fns, routes) = spec_routes(&std::fs::read_to_string(e.path()).expect("spec"));
+        for r in ["O", "X", "P"] {
+            let (_, test) = routes.get(r).unwrap_or_else(|| panic!("{spec}: no route {r}"));
+            assert!(
+                repo_text(test).contains("#[test]"),
+                "{spec}: route {r} test {test} has no test"
+            );
+        }
+        let x_unavailable = routes["X"].0.contains("no independent");
+        let float_spec = fns.iter().any(|f| counts.contains_key(&(f.clone(), "f32")));
+        for f in &fns {
+            let (rows, xrows) = counts
+                .iter()
+                .filter(|((n, _), _)| n == f)
+                .fold((0, 0), |a, (_, c)| (a.0 + c.0, a.1 + c.1));
+            assert!(rows > 0, "{spec}: {f} has 0 route O rows");
+            if float_spec {
+                for ty in ["f64", "f32"] {
+                    let n = counts.get(&(f.clone(), ty)).map_or(0, |c| c.0);
+                    assert!(n > 0, "{spec}: {f} has 0 {ty} rows");
+                }
+            }
+            if x_unavailable {
+                assert_eq!(xrows, 0, "{spec}: {f} is a named unavailable-X case but has x rows");
+            } else {
+                assert!(xrows > 0, "{spec}: {f} has 0 route X rows and no unavailable-X note");
+            }
+            checked += 1;
+        }
+    }
+    assert!(checked > 60, "only {checked} functions counted");
+}
