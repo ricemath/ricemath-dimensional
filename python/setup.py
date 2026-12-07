@@ -5,7 +5,7 @@ import shutil
 import sys
 from pathlib import Path
 
-from setuptools import Distribution, setup
+from setuptools import setup
 from setuptools.command.bdist_wheel import bdist_wheel
 from setuptools.command.build_py import build_py
 
@@ -44,23 +44,19 @@ class BuildWithLibrary(build_py):
 class PlatformWheel(bdist_wheel):
     """Tag the wheel `py3-none-<platform>`: any Python 3, no ABI, one platform."""
 
+    def finalize_options(self) -> None:
+        """Mark the wheel as not pure: it holds the C library, so it is never `-any`."""
+        super().finalize_options()
+        self.root_is_pure = False
+
     def get_tag(self) -> tuple[str, str, str]:
         """Keep the platform tag and replace the interpreter and ABI tags."""
         _, _, platform = super().get_tag()
         return "py3", "none", platform
 
 
-class BinaryDistribution(Distribution):
-    """A distribution with a native library, so the wheel is never `-any`."""
-
-    def has_ext_modules(self) -> bool:
-        """Report a native part: the C library in `_lib/`."""
-        return True
-
-
 BUILD.mkdir(parents=True, exist_ok=True)
 setup(
-    distclass=BinaryDistribution,
     cmdclass={"build_py": BuildWithLibrary, "bdist_wheel": PlatformWheel},
     options={"build": {"build_base": str(BUILD)}, "egg_info": {"egg_base": str(BUILD)}},
 )
