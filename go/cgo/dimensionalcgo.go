@@ -30,7 +30,25 @@ package dimensionalcgo
  X(20, grashof, a[0], a[1], a[2], a[3], a[4]) \
  X(21, rayleigh, a[0], a[1], a[2], a[3], a[4], a[5]) \
  X(22, richardson, a[0], a[1], a[2], a[3], a[4]) \
- X(23, eckert, a[0], a[1], a[2])
+ X(23, eckert, a[0], a[1], a[2]) \
+ X(24, archimedes, a[0], a[1], a[2], a[3], a[4]) \
+ X(25, galilei, a[0], a[1], a[2]) \
+ X(26, morton, a[0], a[1], a[2], a[3], a[4]) \
+ X(27, ohnesorge, a[0], a[1], a[2], a[3]) \
+ X(28, dean, a[0], a[1], a[2], a[3], a[4]) \
+ X(29, rossby, a[0], a[1], a[2]) \
+ X(30, ekman, a[0], a[1], a[2]) \
+ X(31, cauchy, a[0], a[1], a[2]) \
+ X(32, stokes_number, a[0], a[1], a[2]) \
+ X(33, hartmann, a[0], a[1], a[2], a[3]) \
+ X(34, jakob, a[0], a[1], a[2]) \
+ X(35, stefan, a[0], a[1], a[2]) \
+ X(36, graetz, a[0], a[1], a[2], a[3]) \
+ X(37, boiling, a[0], a[1], a[2]) \
+ X(38, damkohler, a[0], a[1], a[2]) \
+ X(39, thiele_modulus, a[0], a[1], a[2]) \
+ X(40, mass_stanton, a[0], a[1]) \
+ X(41, mass_biot, a[0], a[1], a[2])
 #define CALL64(id, name, ...) case id: return rm_dimensional_##name(__VA_ARGS__, out, d);
 #define CALL32(id, name, ...) case id: return rm_dimensional_##name##_f32(__VA_ARGS__, out, d);
 static int32_t dispatch(int id, double *a, double *out, rm_dimensional_error_detail *d) {
@@ -244,6 +262,246 @@ func Eckert(v, cp, dt float64) (float64, error) { return call64(23, [6]float64{v
 
 // EckertF32 returns the Rust eckert result in float32; input rules and errors match dimensional.Eckert.
 func EckertF32(v, cp, dt float32) (float32, error) { return call32(23, [6]float32{v, cp, dt}) }
+
+// Archimedes returns the Rust archimedes result in float64; input rules and errors match dimensional.Archimedes.
+func Archimedes(rho, drho, g, l, mu float64) (float64, error) {
+	return call64(24, [6]float64{rho, drho, g, l, mu})
+}
+
+// ArchimedesF32 returns the Rust archimedes result in float32; input rules and errors match dimensional.Archimedes.
+func ArchimedesF32(rho, drho, g, l, mu float32) (float32, error) {
+	return call32(24, [6]float32{rho, drho, g, l, mu})
+}
+
+// Galilei returns the Rust galilei result in float64; input rules and errors match dimensional.Galilei.
+func Galilei(g, l, nu float64) (float64, error) {
+	return call64(25, [6]float64{g, l, nu})
+}
+
+// GalileiF32 returns the Rust galilei result in float32; input rules and errors match dimensional.Galilei.
+func GalileiF32(g, l, nu float32) (float32, error) {
+	return call32(25, [6]float32{g, l, nu})
+}
+
+// Morton returns the Rust morton result in float64; input rules and errors match dimensional.Morton.
+func Morton(g, mu, drho, rho, sigma float64) (float64, error) {
+	return call64(26, [6]float64{g, mu, drho, rho, sigma})
+}
+
+// MortonF32 returns the Rust morton result in float32; input rules and errors match dimensional.Morton.
+func MortonF32(g, mu, drho, rho, sigma float32) (float32, error) {
+	return call32(26, [6]float32{g, mu, drho, rho, sigma})
+}
+
+// Ohnesorge returns the Rust ohnesorge result in float64; input rules and errors match dimensional.Ohnesorge.
+func Ohnesorge(mu, rho, sigma, l float64) (float64, error) {
+	return call64(27, [6]float64{mu, rho, sigma, l})
+}
+
+// OhnesorgeF32 returns the Rust ohnesorge result in float32; input rules and errors match dimensional.Ohnesorge.
+func OhnesorgeF32(mu, rho, sigma, l float32) (float32, error) {
+	return call32(27, [6]float32{mu, rho, sigma, l})
+}
+
+// Dean returns the Rust dean result in float64; input rules and errors match dimensional.Dean.
+func Dean(rho, v, d, mu, dc float64) (float64, error) {
+	return call64(28, [6]float64{rho, v, d, mu, dc})
+}
+
+// DeanF32 returns the Rust dean result in float32; input rules and errors match dimensional.Dean.
+func DeanF32(rho, v, d, mu, dc float32) (float32, error) {
+	return call32(28, [6]float32{rho, v, d, mu, dc})
+}
+
+// Rossby returns the Rust rossby result in float64; input rules and errors match dimensional.Rossby.
+func Rossby(v, f, l float64) (float64, error) {
+	return call64(29, [6]float64{v, f, l})
+}
+
+// RossbyF32 returns the Rust rossby result in float32; input rules and errors match dimensional.Rossby.
+func RossbyF32(v, f, l float32) (float32, error) {
+	return call32(29, [6]float32{v, f, l})
+}
+
+// Ekman returns the Rust ekman result in float64; input rules and errors match dimensional.Ekman.
+func Ekman(nu, f, l float64) (float64, error) {
+	return call64(30, [6]float64{nu, f, l})
+}
+
+// EkmanF32 returns the Rust ekman result in float32; input rules and errors match dimensional.Ekman.
+func EkmanF32(nu, f, l float32) (float32, error) {
+	return call32(30, [6]float32{nu, f, l})
+}
+
+// Cauchy returns the Rust cauchy result in float64; input rules and errors match dimensional.Cauchy.
+func Cauchy(rho, v, kBulk float64) (float64, error) {
+	return call64(31, [6]float64{rho, v, kBulk})
+}
+
+// CauchyF32 returns the Rust cauchy result in float32; input rules and errors match dimensional.Cauchy.
+func CauchyF32(rho, v, kBulk float32) (float32, error) {
+	return call32(31, [6]float32{rho, v, kBulk})
+}
+
+// StokesNumber returns the Rust stokes_number result in float64; input rules and errors match dimensional.StokesNumber.
+func StokesNumber(tau, v, l float64) (float64, error) {
+	return call64(32, [6]float64{tau, v, l})
+}
+
+// StokesNumberF32 returns the Rust stokes_number result in float32; input rules and errors match dimensional.StokesNumber.
+func StokesNumberF32(tau, v, l float32) (float32, error) {
+	return call32(32, [6]float32{tau, v, l})
+}
+
+// Hartmann returns the Rust hartmann result in float64; input rules and errors match dimensional.Hartmann.
+func Hartmann(b, l, sigmaE, mu float64) (float64, error) {
+	return call64(33, [6]float64{b, l, sigmaE, mu})
+}
+
+// HartmannF32 returns the Rust hartmann result in float32; input rules and errors match dimensional.Hartmann.
+func HartmannF32(b, l, sigmaE, mu float32) (float32, error) {
+	return call32(33, [6]float32{b, l, sigmaE, mu})
+}
+
+// Jakob returns the Rust jakob result in float64; input rules and errors match dimensional.Jakob.
+func Jakob(cp, dt, hFg float64) (float64, error) {
+	return call64(34, [6]float64{cp, dt, hFg})
+}
+
+// JakobF32 returns the Rust jakob result in float32; input rules and errors match dimensional.Jakob.
+func JakobF32(cp, dt, hFg float32) (float32, error) {
+	return call32(34, [6]float32{cp, dt, hFg})
+}
+
+// Stefan returns the Rust stefan result in float64; input rules and errors match dimensional.Stefan.
+func Stefan(cp, dt, lf float64) (float64, error) {
+	return call64(35, [6]float64{cp, dt, lf})
+}
+
+// StefanF32 returns the Rust stefan result in float32; input rules and errors match dimensional.Stefan.
+func StefanF32(cp, dt, lf float32) (float32, error) {
+	return call32(35, [6]float32{cp, dt, lf})
+}
+
+// Graetz returns the Rust graetz result in float64; input rules and errors match dimensional.Graetz.
+func Graetz(v, d, x, alpha float64) (float64, error) {
+	return call64(36, [6]float64{v, d, x, alpha})
+}
+
+// GraetzF32 returns the Rust graetz result in float32; input rules and errors match dimensional.Graetz.
+func GraetzF32(v, d, x, alpha float32) (float32, error) {
+	return call32(36, [6]float32{v, d, x, alpha})
+}
+
+// Boiling returns the Rust boiling result in float64; input rules and errors match dimensional.Boiling.
+func Boiling(q, massFlux, hFg float64) (float64, error) {
+	return call64(37, [6]float64{q, massFlux, hFg})
+}
+
+// BoilingF32 returns the Rust boiling result in float32; input rules and errors match dimensional.Boiling.
+func BoilingF32(q, massFlux, hFg float32) (float32, error) {
+	return call32(37, [6]float32{q, massFlux, hFg})
+}
+
+// Damkohler returns the Rust damkohler result in float64; input rules and errors match dimensional.Damkohler.
+func Damkohler(k, l, v float64) (float64, error) {
+	return call64(38, [6]float64{k, l, v})
+}
+
+// DamkohlerF32 returns the Rust damkohler result in float32; input rules and errors match dimensional.Damkohler.
+func DamkohlerF32(k, l, v float32) (float32, error) {
+	return call32(38, [6]float32{k, l, v})
+}
+
+// ThieleModulus returns the Rust thiele_modulus result in float64; input rules and errors match dimensional.ThieleModulus.
+func ThieleModulus(l, k, d float64) (float64, error) {
+	return call64(39, [6]float64{l, k, d})
+}
+
+// ThieleModulusF32 returns the Rust thiele_modulus result in float32; input rules and errors match dimensional.ThieleModulus.
+func ThieleModulusF32(l, k, d float32) (float32, error) {
+	return call32(39, [6]float32{l, k, d})
+}
+
+// MassStanton returns the Rust mass_stanton result in float64; input rules and errors match dimensional.MassStanton.
+func MassStanton(hm, v float64) (float64, error) {
+	return call64(40, [6]float64{hm, v})
+}
+
+// MassStantonF32 returns the Rust mass_stanton result in float32; input rules and errors match dimensional.MassStanton.
+func MassStantonF32(hm, v float32) (float32, error) {
+	return call32(40, [6]float32{hm, v})
+}
+
+// MassBiot returns the Rust mass_biot result in float64; input rules and errors match dimensional.MassBiot.
+func MassBiot(hm, l, d float64) (float64, error) {
+	return call64(41, [6]float64{hm, l, d})
+}
+
+// MassBiotF32 returns the Rust mass_biot result in float32; input rules and errors match dimensional.MassBiot.
+func MassBiotF32(hm, l, d float32) (float32, error) {
+	return call32(41, [6]float32{hm, l, d})
+}
+
+// PiValue evaluates the Rust pi_value result in float64; input rules and errors match dimensional.PiValue.
+func PiValue(group []Rational, values []float64) (float64, error) {
+	g := crationals(group)
+	v := nonnull[C.double](len(values))
+	for i, x := range values {
+		v[i] = C.double(x)
+	}
+	var out C.double
+	var detail C.rm_dimensional_error_detail
+	code := C.rm_dimensional_pi_value(&g[0], C.size_t(len(group)), &v[0], C.size_t(len(values)), &out, &detail)
+	return float64(out), status(code, &detail)
+}
+
+// PiValueF32 evaluates the Rust pi_value result in float32; input rules and errors match dimensional.PiValue.
+func PiValueF32(group []Rational, values []float32) (float32, error) {
+	g := crationals(group)
+	v := nonnull[C.float](len(values))
+	for i, x := range values {
+		v[i] = C.float(x)
+	}
+	var out C.float
+	var detail C.rm_dimensional_error_detail
+	code := C.rm_dimensional_pi_value_f32(&g[0], C.size_t(len(group)), &v[0], C.size_t(len(values)), &out, &detail)
+	return float32(out), status(code, &detail)
+}
+
+// PrototypeValue solves the Rust prototype_value result in float64; input rules and errors match dimensional.PrototypeValue.
+func PrototypeValue(group []Rational, model, prototype []float64, unknown int) (float64, error) {
+	g := crationals(group)
+	m := nonnull[C.double](len(model))
+	for i, x := range model {
+		m[i] = C.double(x)
+	}
+	p := nonnull[C.double](len(prototype))
+	for i, x := range prototype {
+		p[i] = C.double(x)
+	}
+	var out C.double
+	var detail C.rm_dimensional_error_detail
+	code := C.rm_dimensional_prototype_value(&g[0], C.size_t(len(group)), &m[0], C.size_t(len(model)), &p[0], C.size_t(len(prototype)), C.size_t(unknown), &out, &detail)
+	return float64(out), status(code, &detail)
+}
+
+// PrototypeValueF32 solves the Rust prototype_value result in float32; input rules and errors match dimensional.PrototypeValue.
+func PrototypeValueF32(group []Rational, model, prototype []float32, unknown int) (float32, error) {
+	g := crationals(group)
+	m := nonnull[C.float](len(model))
+	for i, x := range model {
+		m[i] = C.float(x)
+	}
+	p := nonnull[C.float](len(prototype))
+	for i, x := range prototype {
+		p[i] = C.float(x)
+	}
+	var out C.float
+	var detail C.rm_dimensional_error_detail
+	code := C.rm_dimensional_prototype_value_f32(&g[0], C.size_t(len(group)), &m[0], C.size_t(len(model)), &p[0], C.size_t(len(prototype)), C.size_t(unknown), &out, &detail)
+	return float32(out), status(code, &detail)
+}
 
 // Dimension is the pure Go dimension type, shared by the C-backed functions.
 type Dimension = dimensional.Dimension
@@ -459,4 +717,50 @@ func Catalog() []Number {
 		out[i] = number(&v)
 	}
 	return out
+}
+
+func crationals(group []Rational) []C.rm_dimensional_rational {
+	out := nonnull[C.rm_dimensional_rational](len(group))
+	for i, r := range group {
+		out[i] = C.rm_dimensional_rational{num: C.int64_t(r.Numer()), den: C.int64_t(r.Denom())}
+	}
+	return out
+}
+
+func csizes(values []int) []C.size_t {
+	out := nonnull[C.size_t](len(values))
+	for i, v := range values {
+		out[i] = C.size_t(v)
+	}
+	return out
+}
+
+// RepeatingByPreference writes r independent indices in order, r=rank(vars); errors match dimensional.RepeatingByPreference.
+func RepeatingByPreference(vars []Dimension, order, out []int) (int, error) {
+	a := cvars(vars)
+	o := csizes(order)
+	indices := nonnull[C.size_t](len(out))
+	var count C.size_t
+	var detail C.rm_dimensional_error_detail
+	code := C.rm_dimensional_repeating_by_preference(&a[0], C.size_t(len(vars)), &o[0], C.size_t(len(order)), &indices[0], C.size_t(len(out)), &count, &detail)
+	if err := status(code, &detail); err != nil {
+		return 0, err
+	}
+	for i := range int(count) {
+		out[i] = int(indices[i])
+	}
+	return int(count), nil
+}
+
+// IsRepeatingSet tests whether repeating is a spanning independent set; errors match dimensional.IsRepeatingSet.
+func IsRepeatingSet(vars []Dimension, repeating []int) (bool, error) {
+	a := cvars(vars)
+	r := csizes(repeating)
+	var out C.size_t
+	var detail C.rm_dimensional_error_detail
+	code := C.rm_dimensional_is_repeating_set(&a[0], C.size_t(len(vars)), &r[0], C.size_t(len(repeating)), &out, &detail)
+	if err := status(code, &detail); err != nil {
+		return false, err
+	}
+	return out != 0, nil
 }
