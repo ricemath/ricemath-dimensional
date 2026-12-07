@@ -1,9 +1,26 @@
 {
   "name": "@ricemath/dimensional",
-  "private": true,
+  "version": "0.1.0",
+  "description": "Dimensional analysis and named dimensionless numbers: the ricemath-dimensional WebAssembly module with a JavaScript wrapper.",
   "type": "module",
   "main": "./dimensional.js",
   "types": "./dimensional.d.ts",
   "exports": { ".": { "types": "./dimensional.d.ts", "import": "./dimensional.js" } },
+  "files": [
+    "dimensional.js",
+    "dimensional.d.ts",
+    "dimensional.wasm",
+    "README.md",
+    "LICENSE-MIT",
+    "LICENSE-APACHE",
+    "NOTICE"
+  ],
+  "publishConfig": { "access": "public" },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ricemath/ricemath-dimensional-rust.git",
+    "directory": "wasm/js"
+  },
+  "engines": { "node": ">=22" },
   "license": "MIT OR Apache-2.0"
 }
