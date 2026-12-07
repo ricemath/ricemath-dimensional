@@ -8,3 +8,4 @@ replay via pyo3 in test_replay.py, gate wheel step builds with maturin offline, 
 - gate wheel step + docs written; measured pyo3 0.4us vs ctypes 12us reynolds; next run python tests + ruff
 - in-tree pytest green; next full gate run
 - 2026-12-07T22:28:45Z launcher: no commit for 60 s; 370 s elapsed. Files changed so far: .github/workflows/wheels.yml, docs/python.md, docs/worker-notes/demand-9336d7ce5e0d4ce1b3bcfd1e5b4b0653.md, python/.gitignore, python/pyproject.toml, python/pyrmdimensional/__init__.py, python/setup.py, python/tests/test_pyo3_wheel.py, python/tests/test_replay.py, tools/gate.sh.
+- 2026-12-07T22:29:48Z launcher: no commit for 60 s; 432 s elapsed. Files changed so far: .github/workflows/wheels.yml, docs/python.md, docs/worker-notes/demand-9336d7ce5e0d4ce1b3bcfd1e5b4b0653.md, python/.gitignore, python/pyproject.toml, python/pyrmdimensional/__init__.py, python/setup.py, python/tests/test_pyo3_wheel.py, python/tests/test_replay.py, tools/gate.sh.
