@@ -327,8 +327,7 @@ test("Given ci.yml, when it is read, then push and pull request run the pinned g
       "- uses: actions/setup-go@0a12ed9d6a96ab950c8f026ed9f722fe0da7ef32 # v5.0.2",
     ],
   );
-  for (const line of uses)
-    assert.match(line, /@[a-f0-9]{40} # \S+$/);
+  for (const line of uses) assert.match(line, /@[a-f0-9]{40} # \S+$/);
 });
 
 const packageStep = "crates.io package: file list and size";
@@ -411,9 +410,10 @@ test("Given release.yml, when it is read, then it publishes from a tag with trus
   const text = readFileSync(".github/workflows/release.yml", "utf8");
   assert.match(text, /^name: release$/m);
   assert.match(text, /^on:\n {2}push:\n {4}tags: \["v\*"\]\n\n/m);
+  assert.equal(text.match(/^on:/gm).length, 1);
   assert.doesNotMatch(
     text,
-    /pull_request|workflow_dispatch|schedule|branches:|^ {2}[a-z_]+:\n {4}tags/m,
+    /pull_request|workflow_dispatch|schedule|branches:/,
   );
   assert.match(text, /^permissions:\n {2}contents: read$/m);
   assert.doesNotMatch(text, /secrets\./);
