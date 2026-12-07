@@ -40,6 +40,24 @@ const FLOATS: &[Entry] = &[
     ("rayleigh",40,24,&[("g",0),("beta",1),("dt",2),("l",3),("nu",4),("alpha",5)]),
     ("richardson",36,19,&[("g",0),("beta",1),("dt",2),("l",3),("v",4)]),
     ("eckert",27,11,&[("v",0),("cp",1),("dt",2)]),
+    ("archimedes",0,0,&[("rho",0),("drho",1),("g",2),("l",3),("mu",4)]),
+    ("galilei",0,0,&[("g",0),("l",1),("nu",2)]),
+    ("morton",0,0,&[("g",0),("mu",1),("drho",2),("rho",3),("sigma",4)]),
+    ("ohnesorge",0,0,&[("mu",0),("rho",1),("sigma",2),("l",3)]),
+    ("dean",0,0,&[("rho",0),("v",1),("d",2),("mu",3),("dc",4)]),
+    ("rossby",0,0,&[("v",0),("f",1),("l",2)]),
+    ("ekman",0,0,&[("nu",0),("f",1),("l",2)]),
+    ("cauchy",0,0,&[("rho",0),("v",1),("k_bulk",2)]),
+    ("stokes_number",0,0,&[("tau",0),("v",1),("l",2)]),
+    ("hartmann",0,0,&[("b",0),("l",1),("sigma_e",2),("mu",3)]),
+    ("jakob",0,0,&[("cp",0),("dt",1),("h_fg",2)]),
+    ("stefan",0,0,&[("cp",0),("dt",1),("l_f",2)]),
+    ("graetz",0,0,&[("v",0),("d",1),("x",2),("alpha",3)]),
+    ("boiling",0,0,&[("q",0),("mass_flux",1),("h_fg",2)]),
+    ("damkohler",0,0,&[("k",0),("l",1),("v",2)]),
+    ("thiele_modulus",0,0,&[("l",0),("k",1),("d",2)]),
+    ("mass_stanton",0,0,&[("hm",0),("v",1)]),
+    ("mass_biot",0,0,&[("hm",0),("l",1),("d",2)]),
 ];
 #[rustfmt::skip]
 const EXACT: &[Entry] = &[
@@ -53,6 +71,10 @@ const EXACT: &[Entry] = &[
     ("catalog",23,0,&[("index",0)]),
     ("find",29,6,&[("symbol",0)]),
     ("echelon_form",0,0,&[("vars",0)]),
+    ("repeating_by_preference",0,0,&[("vars",0),("order",2),("out",4)]),
+    ("is_repeating_set",0,0,&[("vars",0),("repeating",2)]),
+    ("pi_value",0,0,&[("group",0),("values",2)]),
+    ("prototype_value",0,0,&[("group",0),("model",2),("prototype",4),("unknown",6)]),
 ];
 fn expected(e: &Error, f: &str) -> i32 {
     match e {
@@ -119,6 +141,29 @@ fn names(f: &str) -> Vec<&str> {
         "format_dimension" => vec!["d", "buf", "buf_len", "text_len"],
         "parse_dimension" => vec!["text", "text_len", "out"],
         "find" => vec!["symbol", "symbol_len", "out"],
+        "repeating_by_preference" => {
+            vec![
+                "vars",
+                "vars_len",
+                "order",
+                "order_len",
+                "out",
+                "out_len",
+                "out_count",
+            ]
+        }
+        "is_repeating_set" => vec!["vars", "vars_len", "repeating", "repeating_len", "out"],
+        "pi_value" => vec!["group", "group_len", "values", "values_len", "out"],
+        "prototype_value" => vec![
+            "group",
+            "group_len",
+            "model",
+            "model_len",
+            "prototype",
+            "prototype_len",
+            "unknown",
+            "out",
+        ],
         _ => entry.3.iter().map(|p| p.0).chain(["out"]).collect(),
     }
 }
@@ -193,7 +238,7 @@ fn float_row(f: &str, s: &str, small: bool) -> Decoded<Check> {
         };
     }
     type Runner = fn(&str, bool) -> Decoded<Check>;
-    let rows: [(&str, Runner);24] = [
+    let rows: [(&str, Runner);42] = [
     row!(flow::reynolds, rm_dimensional_reynolds, rm_dimensional_reynolds_f32, 4),
     row!(flow::reynolds_kinematic, rm_dimensional_reynolds_kinematic, rm_dimensional_reynolds_kinematic_f32, 3),
     row!(flow::mach, rm_dimensional_mach, rm_dimensional_mach_f32, 2),
@@ -218,6 +263,24 @@ fn float_row(f: &str, s: &str, small: bool) -> Decoded<Check> {
     row!(convection::rayleigh, rm_dimensional_rayleigh, rm_dimensional_rayleigh_f32, 6),
     row!(convection::richardson, rm_dimensional_richardson, rm_dimensional_richardson_f32, 5),
     row!(convection::eckert, rm_dimensional_eckert, rm_dimensional_eckert_f32, 3),
+    row!(forces::archimedes, rm_dimensional_archimedes, rm_dimensional_archimedes_f32, 5),
+    row!(forces::galilei, rm_dimensional_galilei, rm_dimensional_galilei_f32, 3),
+    row!(forces::morton, rm_dimensional_morton, rm_dimensional_morton_f32, 5),
+    row!(forces::ohnesorge, rm_dimensional_ohnesorge, rm_dimensional_ohnesorge_f32, 4),
+    row!(forces::dean, rm_dimensional_dean, rm_dimensional_dean_f32, 5),
+    row!(forces::rossby, rm_dimensional_rossby, rm_dimensional_rossby_f32, 3),
+    row!(forces::ekman, rm_dimensional_ekman, rm_dimensional_ekman_f32, 3),
+    row!(forces::cauchy, rm_dimensional_cauchy, rm_dimensional_cauchy_f32, 3),
+    row!(forces::stokes_number, rm_dimensional_stokes_number, rm_dimensional_stokes_number_f32, 3),
+    row!(forces::hartmann, rm_dimensional_hartmann, rm_dimensional_hartmann_f32, 4),
+    row!(heat::jakob, rm_dimensional_jakob, rm_dimensional_jakob_f32, 3),
+    row!(heat::stefan, rm_dimensional_stefan, rm_dimensional_stefan_f32, 3),
+    row!(heat::graetz, rm_dimensional_graetz, rm_dimensional_graetz_f32, 4),
+    row!(heat::boiling, rm_dimensional_boiling, rm_dimensional_boiling_f32, 3),
+    row!(mass::damkohler, rm_dimensional_damkohler, rm_dimensional_damkohler_f32, 3),
+    row!(mass::thiele_modulus, rm_dimensional_thiele_modulus, rm_dimensional_thiele_modulus_f32, 3),
+    row!(mass::mass_stanton, rm_dimensional_mass_stanton, rm_dimensional_mass_stanton_f32, 2),
+    row!(mass::mass_biot, rm_dimensional_mass_biot, rm_dimensional_mass_biot_f32, 3),
     ];
     let run = rows.iter().find(|r| r.0 == f).ok_or("unknown float function")?.1;
     run(s, small)
@@ -356,6 +419,159 @@ fn replay_file(file: &str, text: &str, entries: &[Entry], small: bool) -> Decode
     println!("{file}: {} rows, {} error rows; {} error rows checked with a struct",total.0,total.1,total.1);
     if total != want && failures.len() < 20 { failures.push(format!("{file}: total {total:?}, expected {want:?}")); }
     if failures.is_empty() { Ok(()) } else { Err(failures.join("\n")) }
+}
+#[rustfmt::skip]
+fn similarity_row(f: &str, s: &str, small: bool) -> Decoded<Check> {
+    macro_rules! run {
+        ($t:ty, $pi:ident, $proto:ident) => {{
+            let tokens: Vec<&str> = s.split(',').collect();
+            let n = size(tokens.first().ok_or("missing n")?.parse::<i64>().map_err(|_| "bad n")?)?;
+            let group = tokens.get(1..1 + n).ok_or("short group")?.iter()
+                .map(|t| t.parse::<i64>().map_err(|_| "bad numerator".to_string()).and_then(|v| Rational::new(v, 2).map_err(|e| format!("{e:?}"))))
+                .collect::<Decoded<Vec<_>>>()?;
+            let cg: Vec<_> = group.iter().map(rational_of).collect();
+            let rest = &tokens[1 + n..];
+            let floats = |t: &[&str]| -> Decoded<Vec<$t>> { if t.is_empty() { return Ok(Vec::new()); } Ok(numbers::<f64>(&t.join(","))?.into_iter().map(<$t>::from_f64).collect()) };
+            let marker = <$t>::from_f64(-777.25);
+            let mut out = marker;
+            if f == "pi_value" {
+                let values = if rest.is_empty() { Vec::new() } else { floats(rest)? };
+                let code = call(&mut out, &marker, |out, detail| {
+                    // SAFETY: group and values outlive the call; lengths match; out and detail are writable.
+                    unsafe { $pi(cg.as_ptr(), cg.len(), values.as_ptr(), values.len(), &raw mut *out, detail) }
+                });
+                checked(f, pi::pi_value(&group, &values).map(<$t>::to_bits), code, &out.to_bits(), &marker.to_bits())
+            } else {
+                let model = floats(rest.get(..n).ok_or("short model")?)?;
+                let prototype = floats(rest.get(n..2 * n).ok_or("short prototype")?)?;
+                let unknown = rest.get(2 * n).ok_or("missing unknown")?.parse::<usize>().map_err(|_| "bad unknown")?;
+                let code = call(&mut out, &marker, |out, detail| {
+                    // SAFETY: all slices outlive the call; lengths match; out and detail are writable.
+                    unsafe { $proto(cg.as_ptr(), cg.len(), model.as_ptr(), model.len(), prototype.as_ptr(), prototype.len(), unknown, &raw mut *out, detail) }
+                });
+                checked(f, pi::prototype_value(&group, &model, &prototype, unknown).map(<$t>::to_bits), code, &out.to_bits(), &marker.to_bits())
+            }
+        }};
+    }
+    Ok(if small {
+        run!(f32, rm_dimensional_pi_value_f32, rm_dimensional_prototype_value_f32)
+    } else {
+        run!(f64, rm_dimensional_pi_value, rm_dimensional_prototype_value)
+    })
+}
+#[rustfmt::skip]
+fn repeating_row(f: &str, s: &str) -> Decoded<Check> {
+    let a = numbers::<i64>(s)?;
+    let (vars, rest) = variables(&a)?;
+    let cv: Vec<_> = vars.iter().map(dimension_of).collect();
+    let (v, n) = (cv.as_ptr(), cv.len());
+    if f == "is_repeating_set" {
+        let indices = rest.get(1..).ok_or("missing count")?.iter().map(|i| size(*i)).collect::<Decoded<Vec<_>>>()?;
+        let mut out = 777;
+        let code = c!(out, 777; rm_dimensional_is_repeating_set(v, n, indices.as_ptr(), indices.len(), &raw mut *out));
+        return Ok(checked(f, pi::is_repeating_set(&vars, &indices).map(usize::from), code, &out, &777));
+    }
+    let len = size(*rest.last().ok_or("missing output length")?)?;
+    let order = rest[..rest.len() - 1].iter().map(|i| size(*i)).collect::<Decoded<Vec<_>>>()?;
+    let mut want = vec![777_usize; len];
+    let result = pi::repeating_by_preference(&vars, &order, &mut want);
+    let marker = (777_usize, vec![777_usize; len]);
+    let mut out = marker.clone();
+    let code = c!(out, marker; rm_dimensional_repeating_by_preference(v, n, order.as_ptr(), order.len(), out.1.as_mut_ptr(), len, &raw mut out.0));
+    Ok(checked(f, result.map(|k| (k, want)), code, &out, &marker))
+}
+#[rustfmt::skip]
+fn replay_data(file: &str, text: &str, small: bool, functions: &[&str]) -> Decoded<()> {
+    let mut lines = text.lines().filter(|l| !l.starts_with('#'));
+    let columns: Vec<_> = lines.next().ok_or("missing header")?.split('\t').collect();
+    let column = |name| columns.iter().position(|c| *c == name).ok_or_else(|| format!("missing column {name}"));
+    let (fi, ai, ei) = (column("function")?, column("args")?, column("error")?);
+    let mut counts = BTreeMap::<&str, (usize, usize)>::new();
+    let mut failures = Vec::new();
+    for line in lines {
+        let fields: Vec<_> = line.split('\t').collect();
+        if fields.len() != columns.len() { return Err(format!("{file}: malformed row {line:?}")); }
+        let (f, args, error) = (fields[fi], fields[ai], fields[ei]);
+        let result = match f {
+            "pi_value" | "prototype_value" => similarity_row(f, args, small),
+            "repeating_by_preference" | "is_repeating_set" => repeating_row(f, args),
+            _ => float_row(f, args, small),
+        };
+        let (label, equal) = result.map_err(|e| format!("{file} {f}({args}): {e}"))?;
+        let count = counts.entry(f).or_default();
+        count.0 += 1;
+        count.1 += usize::from(label != "-");
+        if (!equal || label != error) && failures.len() < 20 { failures.push(format!("{file} {f}({args}): C/result mismatch or error {label}, fixture {error}")); }
+    }
+    for f in functions {
+        let got = counts.get(f).copied().unwrap_or_default();
+        println!("{file} {f}: {} rows, {} error rows", got.0, got.1);
+        if got.0 == 0 { failures.push(format!("{file} {f}: no row replayed")); }
+    }
+    let unlisted: Vec<_> = counts.keys().filter(|k| !functions.contains(k)).collect();
+    if !unlisted.is_empty() { failures.push(format!("{file}: functions not listed {unlisted:?}")); }
+    if failures.is_empty() { Ok(()) } else { Err(failures.join("\n")) }
+}
+const FORCES2: &[&str] = &["archimedes", "galilei", "morton", "ohnesorge", "dean"];
+const FORCES3: &[&str] = &["rossby", "ekman", "cauchy", "stokes_number", "hartmann"];
+const HEAT2: &[&str] = &["jakob", "stefan", "graetz", "boiling"];
+const MASS2: &[&str] = &["damkohler", "thiele_modulus", "mass_stanton", "mass_biot"];
+const REPEATING: &[&str] = &["repeating_by_preference", "is_repeating_set"];
+const SIMILARITY: &[&str] = &["pi_value", "prototype_value"];
+#[rustfmt::skip]
+fn replay_extensions(mutate: impl Fn(&str, &str) -> String) -> Decoded<()> {
+    macro_rules! f { ($n:literal) => { mutate($n, include_str!(concat!("../../tests/data/", $n))) }; }
+    let results = [
+        replay_data("forces2.tsv", &f!("forces2.tsv"), false, FORCES2),
+        replay_data("forces2_f32.tsv", &f!("forces2_f32.tsv"), true, FORCES2),
+        replay_data("forces3.tsv", &f!("forces3.tsv"), false, FORCES3),
+        replay_data("forces3_f32.tsv", &f!("forces3_f32.tsv"), true, FORCES3),
+        replay_data("heat2.tsv", &f!("heat2.tsv"), false, HEAT2),
+        replay_data("heat2_f32.tsv", &f!("heat2_f32.tsv"), true, HEAT2),
+        replay_data("mass2.tsv", &f!("mass2.tsv"), false, MASS2),
+        replay_data("mass2_f32.tsv", &f!("mass2_f32.tsv"), true, MASS2),
+        replay_data("repeating.tsv", &f!("repeating.tsv"), false, REPEATING),
+        replay_data("similarity.tsv", &f!("similarity.tsv"), false, SIMILARITY),
+        replay_data("similarity_f32.tsv", &f!("similarity_f32.tsv"), true, SIMILARITY),
+    ];
+    let errors: Vec<_> = results.into_iter().filter_map(Result::err).collect();
+    let lines: Vec<_> = errors.iter().flat_map(|e| e.lines()).take(20).collect();
+    if lines.is_empty() { Ok(()) } else { Err(lines.join("\n")) }
+}
+/// Given tests/data/*.tsv, every extension row is replayed in f64 and f32 through C.
+#[test]
+fn replay_extensions_match_core_and_fixture_errors() -> Decoded<()> {
+    replay_extensions(|_, text| text.to_string())
+}
+/// Given a wrong result injected by a probe (a changed error column, a dropped function), the replay fails.
+#[test]
+fn replay_extensions_reject_injected_wrong_results() {
+    for file in [
+        "forces2.tsv",
+        "similarity.tsv",
+        "repeating.tsv",
+        "heat2_f32.tsv",
+    ] {
+        let wrong_error = replay_extensions(|name, text| {
+            if name == file {
+                text.replacen("\t-\t", "\tNoValue\t", 1)
+            } else {
+                text.to_string()
+            }
+        });
+        assert!(wrong_error.is_err(), "{file}: a wrong error column passed");
+        let dropped = replay_extensions(|name, text| {
+            if name == file {
+                text.lines()
+                    .filter(|l| !l.contains("\t-\t") || l.starts_with(['#', 'f']))
+                    .collect::<Vec<_>>()
+                    .join("\n")
+            } else {
+                text.to_string()
+            }
+        });
+        assert!(dropped.is_err(), "{file}: dropped rows passed");
+    }
 }
 #[test]
 #[rustfmt::skip]
