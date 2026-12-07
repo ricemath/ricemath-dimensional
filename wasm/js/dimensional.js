@@ -82,9 +82,15 @@ const PACKAGED_WASM = "dimensional.wasm";
  * @returns {Promise<ArrayBuffer | ArrayBufferView>} */
 async function packagedBytes() {
   const url = new URL(PACKAGED_WASM, import.meta.url);
-  if (typeof process !== "undefined" && process.versions && process.versions.node) {
-    const {readFile} = await import("node:fs/promises");
-    const {fileURLToPath} = await import("node:url");
+  const host = /** @type {{versions?: {node?: string}} | undefined} */ (Reflect.get(globalThis, "process"));
+  if (host && host.versions && host.versions.node) {
+    // Specifiers in variables: browsers and bundlers never resolve the Node modules.
+    const fsModule = "node:fs/promises";
+    const urlModule = "node:url";
+    /** @type {{readFile: (path: string) => Promise<Uint8Array>}} */
+    const {readFile} = await import(fsModule);
+    /** @type {{fileURLToPath: (url: URL) => string}} */
+    const {fileURLToPath} = await import(urlModule);
     return readFile(fileURLToPath(url));
   }
   const response = await fetch(url);
