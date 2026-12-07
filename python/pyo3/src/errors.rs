@@ -18,24 +18,59 @@ pub(crate) struct ClassSpec {
 
 /// The classes, in the order of their status numbers 0 to 5.
 pub(crate) const CLASSES: [ClassSpec; 6] = [
-    ClassSpec { name: "DimensionalError", bases: &["Exception"], status: 0 },
-    ClassSpec { name: "InvalidInputError", bases: &["DimensionalError", "ValueError"], status: 1 },
-    ClassSpec { name: "NoValueError", bases: &["DimensionalError", "ArithmeticError"], status: 2 },
-    ClassSpec { name: "NullPointerError", bases: &["DimensionalError"], status: 3 },
-    ClassSpec { name: "PanicError", bases: &["DimensionalError"], status: 4 },
-    ClassSpec { name: "UnknownError", bases: &["DimensionalError"], status: 5 },
+    ClassSpec {
+        name: "DimensionalError",
+        bases: &["Exception"],
+        status: 0,
+    },
+    ClassSpec {
+        name: "InvalidInputError",
+        bases: &["DimensionalError", "ValueError"],
+        status: 1,
+    },
+    ClassSpec {
+        name: "NoValueError",
+        bases: &["DimensionalError", "ArithmeticError"],
+        status: 2,
+    },
+    ClassSpec {
+        name: "NullPointerError",
+        bases: &["DimensionalError"],
+        status: 3,
+    },
+    ClassSpec {
+        name: "PanicError",
+        bases: &["DimensionalError"],
+        status: 4,
+    },
+    ClassSpec {
+        name: "UnknownError",
+        bases: &["DimensionalError"],
+        status: 5,
+    },
 ];
 
 /// The fields that every instance has.
 pub(crate) const FIELDS: [&str; 6] = ["status", "kind", "kind_name", "name", "reason", "position"];
 
 /// The fields that an instance has only when the C detail sets them.
-pub(crate) const OPTIONAL_FIELDS: [&str; 5] =
-    ["expected", "found", "index", "expected_value", "found_value"];
+pub(crate) const OPTIONAL_FIELDS: [&str; 5] = [
+    "expected",
+    "found",
+    "index",
+    "expected_value",
+    "found_value",
+];
 
 /// The kind names of the status numbers 0 to 5, as `rm_dimensional_error_kind_name` gives them.
-pub(crate) const KIND_NAMES: [&str; 6] =
-    ["ok", "invalid_input", "no_value", "null_pointer", "panic", "unknown_error"];
+pub(crate) const KIND_NAMES: [&str; 6] = [
+    "ok",
+    "invalid_input",
+    "no_value",
+    "null_pointer",
+    "panic",
+    "unknown_error",
+];
 
 /// What the mapping function raises for one core error.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -51,7 +86,10 @@ pub(crate) struct Raised {
 impl Raised {
     /// The kind name of the status of the class.
     pub(crate) fn kind_name(&self) -> &'static str {
-        KIND_NAMES.get(usize::from(self.class.status)).copied().unwrap_or("unknown")
+        KIND_NAMES
+            .get(usize::from(self.class.status))
+            .copied()
+            .unwrap_or("unknown")
     }
 
     /// The exception message, in the form of the ctypes layer: `kind_name: field: reason`.
@@ -69,5 +107,9 @@ pub(crate) fn raised(e: &Error) -> Raised {
         _ => (5, "", ""),
     };
     let class = CLASSES.get(status).copied().unwrap_or(CLASSES[5]);
-    Raised { class, field, reason }
+    Raised {
+        class,
+        field,
+        reason,
+    }
 }

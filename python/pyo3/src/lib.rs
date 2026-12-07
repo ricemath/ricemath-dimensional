@@ -34,9 +34,10 @@ fn add_classes(m: &Bound<'_, PyModule>) -> PyResult<()> {
         }
         let namespace = PyDict::new(py);
         namespace.set_item("__module__", MODULE)?;
-        let made = builtins
-            .getattr("type")?
-            .call1((spec.name, PyTuple::new(py, bases)?, namespace))?;
+        let made =
+            builtins
+                .getattr("type")?
+                .call1((spec.name, PyTuple::new(py, bases)?, namespace))?;
         m.add(spec.name, &made)?;
         all.set_item(spec.name, made)?;
         status.set_item(spec.name, spec.status)?;
