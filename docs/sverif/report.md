@@ -100,7 +100,7 @@ SKIPPED statements are grouped in finding F3. Nothing is marked yes without evid
 | D5.12 | SKIPPED | See F3 |
 | D5.13 | yes | python/tests/test_replay.py names the extension functions and pi_value; its data source is not verified (F2) |
 | D5.14 | SKIPPED | See F3 |
-| D5.15 | no | F2: capi/tests/replay.rs replays only tests/fixtures, not tests/data; F1 for cgo |
+| D5.15 | no | capi/tests/replay.rs now replays tests/data (extension rows, f64 and f32; test replay_extensions_match_core_and_fixture_errors); F1 for cgo remains |
 | D6.1 | SKIPPED | See F3 |
 | D6.2 | SKIPPED | See F3 |
 | D6.3 | SKIPPED | See F3 |

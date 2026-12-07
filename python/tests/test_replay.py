@@ -230,6 +230,31 @@ def test_every_function_covered() -> None:
     assert len(lines) == end
 
 
+EXTENSIONS = (
+    "archimedes galilei morton ohnesorge dean rossby ekman cauchy stokes_number hartmann "
+    "jakob stefan graetz boiling damkohler thiele_modulus mass_stanton mass_biot "
+    "pi_value prototype_value repeating_by_preference is_repeating_set"
+).split()
+
+
+def test_extension_rows_replayed_through_ctypes() -> None:
+    """Given tests/data rows in the results file, each extension function has f64 and f32 rows."""
+    lines, _, _ = read_results()
+    seen = {(line.function, line.precision) for line in lines}
+    missing = [
+        (name, precision)
+        for name in EXTENSIONS
+        for precision in ("f64", "f32")
+        if name not in ("repeating_by_preference", "is_repeating_set") or precision == "f64"
+        if (name, precision) not in seen
+    ]
+    assert not missing, f"extension rows missing from the replay: {missing}"
+    extension_lines = [line for line in lines if line.function in EXTENSIONS]
+    assert any(line.status != 0 for line in extension_lines)
+    differences = [d for d in map(compare, extension_lines) if d is not None]
+    assert not differences, "\n".join(differences[:MAX_REPORTED])
+
+
 def test_results_variable_required(monkeypatch: pytest.MonkeyPatch) -> None:
     """Given no results variable, reading fails with a message naming the variable."""
     monkeypatch.delenv(VARIABLE, raising=False)

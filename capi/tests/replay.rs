@@ -142,12 +142,26 @@ fn names(f: &str) -> Vec<&str> {
         "parse_dimension" => vec!["text", "text_len", "out"],
         "find" => vec!["symbol", "symbol_len", "out"],
         "repeating_by_preference" => {
-            vec!["vars", "vars_len", "order", "order_len", "out", "out_len", "out_count"]
+            vec![
+                "vars",
+                "vars_len",
+                "order",
+                "order_len",
+                "out",
+                "out_len",
+                "out_count",
+            ]
         }
         "is_repeating_set" => vec!["vars", "vars_len", "repeating", "repeating_len", "out"],
         "pi_value" => vec!["group", "group_len", "values", "values_len", "out"],
         "prototype_value" => vec![
-            "group", "group_len", "model", "model_len", "prototype", "prototype_len", "unknown",
+            "group",
+            "group_len",
+            "model",
+            "model_len",
+            "prototype",
+            "prototype_len",
+            "unknown",
             "out",
         ],
         _ => entry.3.iter().map(|p| p.0).chain(["out"]).collect(),
@@ -417,7 +431,7 @@ fn similarity_row(f: &str, s: &str, small: bool) -> Decoded<Check> {
                 .collect::<Decoded<Vec<_>>>()?;
             let cg: Vec<_> = group.iter().map(rational_of).collect();
             let rest = &tokens[1 + n..];
-            let floats = |t: &[&str]| -> Decoded<Vec<$t>> { Ok(numbers::<f64>(&t.join(","))?.into_iter().map(<$t>::from_f64).collect()) };
+            let floats = |t: &[&str]| -> Decoded<Vec<$t>> { if t.is_empty() { return Ok(Vec::new()); } Ok(numbers::<f64>(&t.join(","))?.into_iter().map(<$t>::from_f64).collect()) };
             let marker = <$t>::from_f64(-777.25);
             let mut out = marker;
             if f == "pi_value" {
@@ -532,13 +546,29 @@ fn replay_extensions_match_core_and_fixture_errors() -> Decoded<()> {
 /// Given a wrong result injected by a probe (a changed error column, a dropped function), the replay fails.
 #[test]
 fn replay_extensions_reject_injected_wrong_results() {
-    for file in ["forces2.tsv", "similarity.tsv", "repeating.tsv", "heat2_f32.tsv"] {
+    for file in [
+        "forces2.tsv",
+        "similarity.tsv",
+        "repeating.tsv",
+        "heat2_f32.tsv",
+    ] {
         let wrong_error = replay_extensions(|name, text| {
-            if name == file { text.replacen("\t-\t", "\tNoValue\t", 1) } else { text.to_string() }
+            if name == file {
+                text.replacen("\t-\t", "\tNoValue\t", 1)
+            } else {
+                text.to_string()
+            }
         });
         assert!(wrong_error.is_err(), "{file}: a wrong error column passed");
         let dropped = replay_extensions(|name, text| {
-            if name == file { text.lines().filter(|l| !l.contains("\t-\t") || l.starts_with(['#', 'f'])).collect::<Vec<_>>().join("\n") } else { text.to_string() }
+            if name == file {
+                text.lines()
+                    .filter(|l| !l.contains("\t-\t") || l.starts_with(['#', 'f']))
+                    .collect::<Vec<_>>()
+                    .join("\n")
+            } else {
+                text.to_string()
+            }
         });
         assert!(dropped.is_err(), "{file}: dropped rows passed");
     }
