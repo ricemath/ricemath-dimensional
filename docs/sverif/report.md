@@ -4,11 +4,11 @@ Base commit 5691ea3, first check 2026-12-06; recheck 1 on base b499bf7, 2026-12-
 Fresh points: tests/sverif/generated/fresh_points.tsv, made by tools/sverif/fresh_points.py
 (mpmath 1.4.1 at 60 digits, upstream 1.3.1 as route X). Tests: tests/sverif.rs.
 
-Grade: **B** (recheck 2, base 12cd1c1). Findings F1, F2 and F3 are closed. F4 and F5 stay open at grade B.
+Grade: **B** (recheck 3, base 07fdc60). Findings F1, F2 and F3 are closed. F4 stays open at grade B. F5 stays open at grade B for D1.16 only; D1.17 is closed in recheck 3.
 
 ## Statements
 
-Evidence key: T = `cargo test --offline --test sverif` (recheck 2: 51 passed, 0 ignored); S = stub search;
+Evidence key: T = `cargo test --offline --test sverif` (recheck 3: 58 passed, 0 ignored); S = stub search;
 L = `python3 -I tools/lint/check_fn_docs.py`; M = `python3 -I tools/check_fixtures.py`.
 SKIPPED statements are grouped in findings F4 and F5. Nothing is marked yes without evidence.
 
@@ -30,7 +30,7 @@ SKIPPED statements are grouped in findings F4 and F5. Nothing is marked yes with
 | D1.14 | yes | T: `d1_12_to_d1_14_signatures` (fresh inputs made by a generator in the test) |
 | D1.15 | yes | S: `grep -rnE 'todo!\|unimplemented!\|panic!' src/` gives no match; every float function runs in T |
 | D1.16 | SKIPPED | Upstream documentation inventory not available (no network), as dod.md states |
-| D1.17 | SKIPPED | See F5 (recheck 2: scope reading not machine-checked) |
+| D1.17 | yes | T: `d1_17_later_numbers_are_covered_and_cuts_have_no_public_function` (recheck 3): the eight named Later numbers (Archimedes to Stefan) are functions of current specs; no `pub fn` of src/ names a scope cut (convert, unit, property, correlation, nice); `MAX_VARIABLES` is 16; PLAN.md states integer `Dimension` exponents |
 | D2.1 | yes | T: fresh points for reynolds, reynolds_kinematic, mach, froude, euler, route O (mpmath) and X agree within the route bound |
 | D2.2 | yes | T: fresh points, forces |
 | D2.3 | yes | T: fresh points, mass |
@@ -134,7 +134,8 @@ Docs check (D6.1 partial): L reports that all public functions have the required
 - **F3 (closed, D6.2)**: fix row R3-1 added the f32 sentence to the rustdoc of the 18 listed functions
   (src/forces.rs, src/heat.rs, src/mass.rs) and removed the D6.2 gaps line; the D6.2 test now passes without it.
 - **F4 (grade B, D6.3, D6.5, D6.7)**: fix row R3-2 added named witness tests for D6.3 to D6.7 and D7.2 (see the statement rows). D6.4, D6.6 and D7.2 are yes. D6.3, D6.5 and D6.7 are PARTIAL: their tests pass only because the gaps lines list the missing examples and doc sentences, and a listed item that gets fixed makes the test fail until it is removed from the list. The fixes change src/ or docs outside this row, so they are follow-up rows.
-- **F5 (grade B, D1.16, D1.17)**: D1.16 needs the upstream documentation inventory (no network). D1.17 is a scope reading with no test. Both stay SKIPPED.
+- **F5 (grade B, D1.16; D1.17 closed)**: D1.16 needs the upstream documentation inventory (no network); recheck 3 tried again and it is still not available, so D1.16 stays SKIPPED. D1.17 is closed in recheck 3: the test `d1_17_later_numbers_are_covered_and_cuts_have_no_public_function` passes (58 passed, 0 ignored). Note: PLAN.md still lists the eight named numbers under Later although current specs cover them; that is a document discrepancy for a later row.
+- **F4 recheck 3**: the D6.3, D6.5 and D6.7 tests pass (58 passed, 0 ignored) and each still finds its gaps line needed: the test fails for a listed item that is fixed, so the lists are current. The fixes change src/, README.md, PLAN.md or docs/, outside this row. F4 stays open at grade B.
 - Closed in recheck 2 with evidence (51 passed, 0 ignored): D5.4 to D5.6, D5.9, D5.10, D5.12, D5.14 (fix row R2-1 witnesses), D7.3 to D7.5 (fix row R2-2).
 
 ## Tools missing
@@ -147,6 +148,7 @@ Docs check (D6.1 partial): L reports that all public functions have the required
 
 ## Gate
 
-`bash tools/gate.sh` exited 0 with the last line `GATE GREEN` (recheck 1, base b499bf7); recheck 2 ran `cargo test --offline --test sverif` and `--doc` only; the gate is run by the row.
+`bash tools/gate.sh` exited 0 with the last line `GATE GREEN` (recheck 1, base b499bf7); recheck 2 ran `cargo test --offline --test sverif` and `--doc` only. Recheck 3 (base 07fdc60): `bash tools/gate.sh` exited 0 with the last line `GATE GREEN` (XLL: 55 registrations, 0 failures).
 
 SVERIF: B 2026-12-06 12cd1c1
+SVERIF: B 2026-12-07 07fdc60
