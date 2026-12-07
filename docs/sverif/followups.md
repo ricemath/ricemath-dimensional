@@ -2,7 +2,7 @@ KEY_TAIL: SVERIF-FIX-R4-1-TYPE-CONSTANT-EXAMPLES
 TITLE: Dimensional SVERIF fix R4-1: compiled rustdoc examples for the public types and constants
 SIZE: m
 DEPENDS_ON: none
-TEXT: Finding F4 of docs/sverif/report.md (D6.3). No test is ignored for it; the test `d6_3_public_items_have_compiled_examples` passes only through the D6.3 gaps line, and it fails for each listed item that gets an example until the item is removed from that line. Files it may change: the rustdoc of the items on the D6.3 gaps line in src/lib.rs, src/dimension.rs, src/error.rs, src/float.rs, src/matrix.rs, src/rational.rs, src/pi.rs; docs/sverif/report.md. Pass when: `cargo test --offline --test sverif` passes and tools/gate.sh exits 0 with last line GATE GREEN.
+TEXT: Finding F4 of docs/sverif/report.md (D6.3). No test is ignored for it; the test `d6_3_public_items_have_compiled_examples` passes only through the D6.3 gaps line, and it fails for each listed item that gets an example until the item is removed from that line. Files it may change: the rustdoc of the items on the D6.3 gaps line in src/lib.rs, src/dimension.rs, src/error.rs, src/float.rs, src/matrix.rs, src/rational.rs, src/catalog.rs; docs/sverif/report.md. Pass when: `cargo test --offline --test sverif` passes and tools/gate.sh exits 0 with last line GATE GREEN.
 CRITERIA:
 1. Given each type and constant on the D6.3 gaps line, when its rustdoc is read, then it has a fenced example under `# Examples`.
 2. Given the new examples, when `cargo test --offline --doc` runs, then every example compiles and passes.
