@@ -349,8 +349,8 @@ fn with<T: Float>(n: usize, i: usize, x: T) -> Vec<T> {
 }
 
 fn name_of<T>(r: Result<T, Error>) -> Option<&'static str> {
-    match r {
-        Err(Error::InvalidInput { name, .. }) => Some(name),
+    match r.err() {
+        Some(Error::InvalidInput { name, .. }) => Some(name),
         _ => None,
     }
 }
@@ -426,7 +426,10 @@ fn d3_2_d3_5_d3_6_d3_7_zero_negative_and_extreme_f32() {
 fn d3_4_eckert_rejects_zero_dt_of_either_sign() {
     for z in [0.0, -0.0] {
         assert_eq!(name_of(eckert(2.0, 3.0, z)), Some("dt"));
-        assert_eq!(name_of(eckert(2.0f32, 3.0, z as f32)), Some("dt"));
+        assert_eq!(
+            name_of(eckert(2.0f32, 3.0, <f32 as Float>::from_f64(z))),
+            Some("dt")
+        );
     }
     let neg = eckert(2.0f64, 3.0, -4.0).expect("negative dt");
     let pos = eckert(2.0f64, 3.0, 4.0).expect("positive dt");
@@ -470,7 +473,7 @@ fn d3_10_variable_count_and_exponent_boundaries() {
     let unit = |k: usize| -> Vec<Dimension> {
         (0..k)
             .map(|i| Dimension {
-                exponents: [(i % 3) as i32 + 1, 0, 0, 0, 0, 0, 0],
+                exponents: [i32::try_from(i % 3).expect("small") + 1, 0, 0, 0, 0, 0, 0],
             })
             .collect()
     };
@@ -490,7 +493,7 @@ fn d3_10_variable_count_and_exponent_boundaries() {
     assert_eq!(invalid_field(default_repeating(&[], &mut rep)), "vars");
     let mut g = [[Rational::ZERO; MAX_VARIABLES]; 17];
     assert_eq!(invalid_field(pi_groups(&unit(17), &[0], &mut g)), "vars");
-    let max = i32::try_from(MAX_EXPONENT).expect("small");
+    let max = MAX_EXPONENT;
     let edge = dims(&[[max, 0, 0, 0, 0, 0, 0], [0, -max, 0, 0, 0, 0, 0]]);
     assert_eq!(rank(&edge), Ok(2));
     let over = dims(&[[max + 1, 0, 0, 0, 0, 0, 0], [0, 1, 0, 0, 0, 0, 0]]);
@@ -507,7 +510,7 @@ fn d3_11_rank_zero_to_seven() {
         let mut v = Vec::new();
         for i in 0..r {
             let mut e = [0; 7];
-            e[i] = 2 + i as i32;
+            e[i] = 2 + i32::try_from(i).expect("small");
             v.push(Dimension { exponents: e });
         }
         while v.len() < 16 {
@@ -795,15 +798,26 @@ impl Gen {
         self.0
     }
     fn range(&mut self, lo: i64, hi: i64) -> i64 {
-        lo + (self.next() % ((hi - lo + 1) as u64)) as i64
+        let span = u64::try_from(hi - lo + 1).expect("span");
+        lo + i64::try_from(self.next() % span).expect("fits")
+    }
+    fn idx(&mut self, lo: usize, hi: usize) -> usize {
+        let (a, b) = (
+            i64::try_from(lo).expect("lo"),
+            i64::try_from(hi).expect("hi"),
+        );
+        usize::try_from(self.range(a, b)).expect("index")
+    }
+    fn small(&mut self, m: i32) -> i32 {
+        i32::try_from(self.range(-i64::from(m), i64::from(m))).expect("small")
     }
     fn pos(&mut self) -> f64 {
-        (self.range(1, 1000) as f64) / 8.0
+        f64::from(u16::try_from(self.range(1, 1000)).expect("u16")) / 8.0
     }
-    fn dims(&mut self, n: usize, m: i64) -> Vec<Dimension> {
+    fn dims(&mut self, n: usize, m: i32) -> Vec<Dimension> {
         (0..n)
             .map(|_| Dimension {
-                exponents: core::array::from_fn(|_| self.range(-m, m) as i32),
+                exponents: core::array::from_fn(|_| self.small(m)),
             })
             .collect()
     }
@@ -849,7 +863,7 @@ fn gcd(a: i64, b: i64) -> i64 {
 fn d4_1_rank_bounds_permutation_and_pivots() {
     let mut g = Gen(0x9E37_79B9_7F4A_7C15);
     for _ in 0..40 {
-        let n = g.range(1, 10) as usize;
+        let n = g.idx(1, 10);
         let v = g.dims(n, 3);
         let r = rank(&v).expect("rank");
         assert!(r <= 7.min(n));
@@ -857,7 +871,7 @@ fn d4_1_rank_bounds_permutation_and_pivots() {
         assert_eq!(Echelon::new(&v).expect("echelon").pivots().len(), r);
         let mut w = v.clone();
         for i in (1..n).rev() {
-            w.swap(i, g.range(0, i as i64) as usize);
+            w.swap(i, g.idx(0, i));
         }
         assert_eq!(rank(&w), Ok(r));
     }
@@ -867,7 +881,7 @@ fn d4_1_rank_bounds_permutation_and_pivots() {
 fn d4_2_nullspace_vectors() {
     let mut g = Gen(0xD1B5_4A32_D192_ED03);
     for _ in 0..40 {
-        let n = g.range(1, 10) as usize;
+        let n = g.idx(1, 10);
         let v = g.dims(n, 2);
         let r = rank(&v).expect("rank");
         let mut out = vec![[0_i64; MAX_VARIABLES]; n];
@@ -891,7 +905,7 @@ fn d4_2_nullspace_vectors() {
 fn d4_3_pi_groups_are_dimensionless() {
     let mut g = Gen(0x2545_F491_4F6C_DD1D);
     for _ in 0..40 {
-        let n = g.range(1, 10) as usize;
+        let n = g.idx(1, 10);
         let v = g.dims(n, 2);
         let r = rank(&v).expect("rank");
         let mut rep = vec![0usize; n];
@@ -922,7 +936,7 @@ fn d4_3_pi_groups_are_dimensionless() {
 fn d4_4_preference_results_are_repeating_sets() {
     let mut g = Gen(0x1234_5678_9ABC_DEF1);
     for _ in 0..40 {
-        let n = g.range(1, 9) as usize;
+        let n = g.idx(1, 9);
         let v = g.dims(n, 2);
         let mut id: Vec<usize> = (0..n).collect();
         let mut a = vec![0usize; n];
@@ -931,7 +945,7 @@ fn d4_4_preference_results_are_repeating_sets() {
         let cb = repeating_by_preference(&v, &id, &mut b).expect("identity");
         assert_eq!((ca, &a[..ca]), (cb, &b[..cb]));
         for i in (1..n).rev() {
-            id.swap(i, g.range(0, i as i64) as usize);
+            id.swap(i, g.idx(0, i));
         }
         let c = repeating_by_preference(&v, &id, &mut b).expect("pref");
         assert_eq!(is_repeating_set(&v, &b[..c]), Ok(true));
@@ -950,7 +964,9 @@ fn d4_5_notation_round_trip() {
     let mut buf = [0u8; 256];
     for _ in 0..60 {
         let d = Dimension {
-            exponents: core::array::from_fn(|_| (g.next() as u32) as i32),
+            exponents: core::array::from_fn(|_| {
+                i32::from_ne_bytes(g.next().to_ne_bytes()[..4].try_into().expect("four bytes"))
+            }),
         };
         let text = format_dimension(d, &mut buf).expect("format").to_owned();
         assert_eq!(parse_dimension(&text), Ok(d));
@@ -1139,7 +1155,7 @@ fn d4_12_to_d4_16_scaling_and_identities() {
 fn d4_17_similarity_conservation() {
     let mut g = Gen(0xBEEF_0000_1111_2222);
     for _ in 0..40 {
-        let n = g.range(1, 5) as usize;
+        let n = g.idx(1, 5);
         let vals: Vec<f64> = (0..n).map(|_| 1.0 + g.pos()).collect();
         let proto: Vec<f64> = (0..n).map(|_| 1.0 + g.pos()).collect();
         assert_eq!(pi_value(&vec![Rational::ZERO; n], &vals), Ok(1.0));
@@ -1169,7 +1185,7 @@ fn d4_18_numerators_to_zero_approach_zero() {
         assert!(y <= last);
         last = y;
         let w = weber(x, 1.0, 1.0, 1.0).expect("weber");
-        assert!((0.0..=x * 1.0000001).contains(&w));
+        assert!((0.0..=x * 1.000_000_1).contains(&w));
     }
     assert!(last < 1e-50);
     // Reciprocal scaling: a smaller denominator grows the value until it has no finite value.
@@ -1190,6 +1206,10 @@ fn d4_18_numerators_to_zero_approach_zero() {
     assert!(overflowed);
 }
 
+fn takes<T: Float>() -> f64 {
+    T::ONE.to_f64() + T::TWO.to_f64()
+}
+
 #[test]
 fn d1_1_d1_2_public_types_and_constants() {
     let a = Dimension::new(1, 2, 3, 4, 5, 6, 7);
@@ -1197,12 +1217,12 @@ fn d1_1_d1_2_public_types_and_constants() {
     let mut g = Gen(77);
     for _ in 0..30 {
         let x = Dimension {
-            exponents: core::array::from_fn(|_| g.range(-1000, 1000) as i32),
+            exponents: core::array::from_fn(|_| g.small(1000)),
         };
         let y = Dimension {
-            exponents: core::array::from_fn(|_| g.range(-1000, 1000) as i32),
+            exponents: core::array::from_fn(|_| g.small(1000)),
         };
-        let k = g.range(-5, 5) as i32;
+        let k = g.small(5);
         let (s, q, w) = (x.product(y), x.quotient(y), x.power(k));
         for i in 0..7 {
             assert_eq!(s.expect("p").exponents[i], x.exponents[i] + y.exponents[i]);
@@ -1215,29 +1235,30 @@ fn d1_1_d1_2_public_types_and_constants() {
     assert_eq!(Rational::new(2, 4), Rational::new(1, 2));
     assert_eq!(Rational::new(-2, -4), Rational::new(1, 2));
     assert_eq!(Rational::new(0, -5), Ok(Rational::ZERO));
-    fn takes<T: Float>() -> f64 {
-        T::ONE.to_f64() + T::TWO.to_f64()
-    }
     assert_eq!((takes::<f32>(), takes::<f64>()), (3.0, 3.0));
 }
 
+fn is_fn<F>(_f: F) {}
+
 #[test]
 fn d1_12_to_d1_14_signatures() {
-    let _n: fn(&[Dimension], &mut [[i64; MAX_VARIABLES]]) -> Result<usize, Error> = nullspace_basis;
-    let _d: fn(&[Dimension], &mut [usize]) -> Result<usize, Error> = default_repeating;
-    let _p: fn(&[Dimension], &[usize], &mut [[Rational; MAX_VARIABLES]]) -> Result<usize, Error> =
-        pi_groups;
-    let _f: for<'a> fn(Dimension, &'a mut [u8]) -> Result<&'a str, Error> = format_dimension;
-    let _q: fn(&str) -> Result<Dimension, Error> = parse_dimension;
-    let _c: fn() -> &'static [ricemath_dimensional::Number] = catalog;
-    let _s: fn(&str) -> Result<&'static ricemath_dimensional::Number, Error> = find;
-    let _r: fn(&[Dimension], &[usize], &mut [usize]) -> Result<usize, Error> =
-        repeating_by_preference;
-    let _i: fn(&[Dimension], &[usize]) -> Result<bool, Error> = is_repeating_set;
-    let _v32: fn(&[Rational], &[f32]) -> Result<f32, Error> = pi_value::<f32>;
-    let _v64: fn(&[Rational], &[f64]) -> Result<f64, Error> = pi_value::<f64>;
-    let _t32: fn(&[Rational], &[f32], &[f32], usize) -> Result<f32, Error> = prototype_value::<f32>;
-    let _t64: fn(&[Rational], &[f64], &[f64], usize) -> Result<f64, Error> = prototype_value::<f64>;
+    is_fn::<fn(&[Dimension], &mut [[i64; MAX_VARIABLES]]) -> Result<usize, Error>>(nullspace_basis);
+    is_fn::<fn(&[Dimension], &mut [usize]) -> Result<usize, Error>>(default_repeating);
+    is_fn::<fn(&[Dimension], &[usize], &mut [[Rational; MAX_VARIABLES]]) -> Result<usize, Error>>(
+        pi_groups,
+    );
+    is_fn::<for<'a> fn(Dimension, &'a mut [u8]) -> Result<&'a str, Error>>(format_dimension);
+    is_fn::<fn(&str) -> Result<Dimension, Error>>(parse_dimension);
+    is_fn::<fn() -> &'static [ricemath_dimensional::Number]>(catalog);
+    is_fn::<fn(&str) -> Result<&'static ricemath_dimensional::Number, Error>>(find);
+    is_fn::<fn(&[Dimension], &[usize], &mut [usize]) -> Result<usize, Error>>(
+        repeating_by_preference,
+    );
+    is_fn::<fn(&[Dimension], &[usize]) -> Result<bool, Error>>(is_repeating_set);
+    is_fn::<fn(&[Rational], &[f32]) -> Result<f32, Error>>(pi_value::<f32>);
+    is_fn::<fn(&[Rational], &[f64]) -> Result<f64, Error>>(pi_value::<f64>);
+    is_fn::<fn(&[Rational], &[f32], &[f32], usize) -> Result<f32, Error>>(prototype_value::<f32>);
+    is_fn::<fn(&[Rational], &[f64], &[f64], usize) -> Result<f64, Error>>(prototype_value::<f64>);
     let f = ricemath_dimensional::Factor {
         name: "x",
         dimension: Dimension::LENGTH,
