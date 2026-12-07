@@ -10,7 +10,7 @@ Grade: **B** (recheck 2, base 12cd1c1). Findings F1, F2 and F3 are closed. F4 an
 
 Evidence key: T = `cargo test --offline --test sverif` (recheck 2: 51 passed, 0 ignored); S = stub search;
 L = `python3 -I tools/lint/check_fn_docs.py`; M = `python3 -I tools/check_fixtures.py`.
-SKIPPED statements are grouped in findings F3 to F5. Nothing is marked yes without evidence.
+SKIPPED statements are grouped in findings F4 and F5. Nothing is marked yes without evidence.
 
 | Id | Result | Evidence |
 |---|---|---|
