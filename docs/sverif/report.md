@@ -8,14 +8,14 @@ Grade: **C** (finding F1: one binding lacks functions). Findings F2 and F3 are g
 
 ## Statements
 
-Evidence key: T = `cargo test --offline --test sverif` (7 passed, 1 ignored); S = stub search;
+Evidence key: T = `cargo test --offline --test sverif` (38 passed, 1 ignored); S = stub search;
 L = `python3 -I tools/lint/check_fn_docs.py`; M = `python3 -I tools/check_fixtures.py`.
 SKIPPED statements are grouped in finding F3. Nothing is marked yes without evidence.
 
 | Id | Result | Evidence |
 |---|---|---|
-| D1.1 | SKIPPED | No dedicated exponent test beyond the existing exact tests; see F3 |
-| D1.2 | SKIPPED | No consumer assertion for constants/Float; see F3 |
+| D1.1 | yes | T: `d1_1_d1_2_public_types_and_constants` (fresh inputs made by a generator in the test) |
+| D1.2 | yes | T: `d1_1_d1_2_public_types_and_constants` (fresh inputs made by a generator in the test) |
 | D1.3 | yes | tests/sverif.rs `call` compiles `rank` and `product_dimension` and the fixture tests run them |
 | D1.4 | yes | T: fresh_points_f64 and fresh_points_f32 call every flow function in both types |
 | D1.5 | yes | T: same, forces functions |
@@ -25,9 +25,9 @@ SKIPPED statements are grouped in finding F3. Nothing is marked yes without evid
 | D1.9 | yes | T: same, forces2 functions |
 | D1.10 | yes | T: same, forces3 functions |
 | D1.11 | yes | T: same, heat2 and mass2 functions |
-| D1.12 | SKIPPED | No signature-pointer test for caller-output slices; see F3 |
-| D1.13 | SKIPPED | See F3 |
-| D1.14 | SKIPPED | See F3 |
+| D1.12 | yes | T: `d1_12_to_d1_14_signatures` (fresh inputs made by a generator in the test) |
+| D1.13 | yes | T: `d1_12_to_d1_14_signatures` (fresh inputs made by a generator in the test) |
+| D1.14 | yes | T: `d1_12_to_d1_14_signatures` (fresh inputs made by a generator in the test) |
 | D1.15 | yes | S: `grep -rnE 'todo!\|unimplemented!\|panic!' src/` gives no match; every float function runs in T |
 | D1.16 | SKIPPED | Upstream documentation inventory not available (no network), as dod.md states |
 | D1.17 | SKIPPED | See F3 |
@@ -46,46 +46,46 @@ SKIPPED statements are grouped in finding F3. Nothing is marked yes without evid
 | D2.13 | yes | Same as D2.11 |
 | D2.14 | yes | T: fresh points include pi_value and prototype_value |
 | D2.15 | yes | T: `exact_notation_and_rank_edges`; no route X provider exists for these formats |
-| D3.1 | SKIPPED | See F3 |
-| D3.2 | SKIPPED | See F3 |
+| D3.1 | yes | T: `d3_1_nonfinite_arguments_f64 and _f32` (fresh inputs made by a generator in the test) |
+| D3.2 | yes | T: `d3_2_d3_5_d3_6_d3_7_zero_negative_and_extreme_f64 and _f32` (fresh inputs made by a generator in the test) |
 | D3.3 | yes | T: `error_names_follow_signature_order` |
-| D3.4 | SKIPPED | See F3 |
-| D3.5 | SKIPPED | See F3 |
-| D3.6 | SKIPPED | See F3 |
-| D3.7 | SKIPPED | See F3 |
+| D3.4 | yes | T: `d3_4_eckert_rejects_zero_dt_of_either_sign` (fresh inputs made by a generator in the test) |
+| D3.5 | yes | T: `d3_2_d3_5_d3_6_d3_7_zero_negative_and_extreme_f64 and _f32` (fresh inputs made by a generator in the test) |
+| D3.6 | yes | T: `d3_2_d3_5_d3_6_d3_7_zero_negative_and_extreme_f64 and _f32` (fresh inputs made by a generator in the test) |
+| D3.7 | yes | T: `d3_2_d3_5_d3_6_d3_7_zero_negative_and_extreme_f64 and _f32` (fresh inputs made by a generator in the test) |
 | D3.8 | yes | T: `overflow_gives_no_value_and_zero_speed_gives_zero` |
-| D3.9 | SKIPPED | See F3 |
-| D3.10 | SKIPPED | See F3 |
-| D3.11 | SKIPPED | See F3 |
-| D3.12 | SKIPPED | See F3 |
-| D3.13 | SKIPPED | See F3 |
-| D3.14 | SKIPPED | See F3 |
-| D3.15 | SKIPPED | See F3 |
-| D3.16 | SKIPPED | See F3 |
-| D3.17 | SKIPPED | See F3 |
-| D3.18 | SKIPPED | See F3 |
-| D3.19 | SKIPPED | See F3 |
-| D3.20 | SKIPPED | See F3 |
-| D3.21 | SKIPPED | See F3 |
+| D3.9 | yes | T: `d3_9_f32_conversion_of_arguments_and_results` (fresh inputs made by a generator in the test) |
+| D3.10 | yes | T: `d3_10_variable_count_and_exponent_boundaries` (fresh inputs made by a generator in the test) |
+| D3.11 | yes | T: `d3_11_rank_zero_to_seven` (fresh inputs made by a generator in the test) |
+| D3.12 | yes | T: `d3_12_output_capacity` (fresh inputs made by a generator in the test) |
+| D3.13 | yes | T: `d3_13_pi_groups_repeating_set_checks` (fresh inputs made by a generator in the test) |
+| D3.14 | yes | T: `d3_14_preference_and_repeating_set` (fresh inputs made by a generator in the test) |
+| D3.15 | yes | T: `d3_15_pi_groups_with_half_exponents` (fresh inputs made by a generator in the test) |
+| D3.16 | yes | T: `d3_16_dimension_overflow_and_cancellation` (fresh inputs made by a generator in the test) |
+| D3.17 | yes | T: `d3_17_rational_checked_arithmetic` (fresh inputs made by a generator in the test) |
+| D3.18 | yes | T: `d3_18_format_buffer_lengths` (fresh inputs made by a generator in the test) |
+| D3.19 | yes | T: `d3_19_parse_grammar` (fresh inputs made by a generator in the test) |
+| D3.20 | yes | T: `d3_20_catalog_and_find` (fresh inputs made by a generator in the test) |
+| D3.21 | yes | T: `d3_21_similarity_argument_checks` (fresh inputs made by a generator in the test) |
 | D3.22 | yes | T: both variants reached (`error_names_follow_signature_order`, `overflow_gives_no_value_and_zero_speed_gives_zero`) |
-| D4.1 | SKIPPED | See F3 |
-| D4.2 | SKIPPED | See F3 |
-| D4.3 | SKIPPED | See F3 |
-| D4.4 | SKIPPED | See F3 |
-| D4.5 | SKIPPED | See F3 |
-| D4.6 | SKIPPED | See F3 |
-| D4.7 | SKIPPED | See F3 |
+| D4.1 | yes | T: `d4_1_rank_bounds_permutation_and_pivots` (fresh inputs made by a generator in the test) |
+| D4.2 | yes | T: `d4_2_nullspace_vectors` (fresh inputs made by a generator in the test) |
+| D4.3 | yes | T: `d4_3_pi_groups_are_dimensionless` (fresh inputs made by a generator in the test) |
+| D4.4 | yes | T: `d4_4_preference_results_are_repeating_sets` (fresh inputs made by a generator in the test) |
+| D4.5 | yes | T: `d4_5_notation_round_trip` (fresh inputs made by a generator in the test) |
+| D4.6 | yes | T: `d4_6_catalog_properties` (fresh inputs made by a generator in the test) |
+| D4.7 | yes | T: `d4_7_monotonicity_on_fixed_sign_domain` (fresh inputs made by a generator in the test) |
 | D4.8 | yes | T: `scale_properties` checks the scaling identities it names; the reynolds identity is covered by fresh points of both functions |
-| D4.9 | SKIPPED | See F3 |
-| D4.10 | SKIPPED | See F3 |
-| D4.11 | SKIPPED | See F3 |
-| D4.12 | SKIPPED | See F3 |
-| D4.13 | SKIPPED | See F3 |
-| D4.14 | SKIPPED | See F3 |
-| D4.15 | SKIPPED | See F3 |
-| D4.16 | SKIPPED | See F3 |
-| D4.17 | SKIPPED | See F3 |
-| D4.18 | SKIPPED | See F3 |
+| D4.9 | yes | T: `d4_9_d4_10_d4_11_scaling_and_identities` (fresh inputs made by a generator in the test) |
+| D4.10 | yes | T: `d4_9_d4_10_d4_11_scaling_and_identities` (fresh inputs made by a generator in the test) |
+| D4.11 | yes | T: `d4_9_d4_10_d4_11_scaling_and_identities` (fresh inputs made by a generator in the test) |
+| D4.12 | yes | T: `d4_12_to_d4_16_scaling_and_identities` (fresh inputs made by a generator in the test) |
+| D4.13 | yes | T: `d4_12_to_d4_16_scaling_and_identities` (fresh inputs made by a generator in the test) |
+| D4.14 | yes | T: `d4_12_to_d4_16_scaling_and_identities` (fresh inputs made by a generator in the test) |
+| D4.15 | yes | T: `d4_12_to_d4_16_scaling_and_identities` (fresh inputs made by a generator in the test) |
+| D4.16 | yes | T: `d4_12_to_d4_16_scaling_and_identities` (fresh inputs made by a generator in the test) |
+| D4.17 | yes | T: `d4_17_similarity_conservation` (fresh inputs made by a generator in the test) |
+| D4.18 | yes | T: `d4_18_numerators_to_zero_approach_zero` (fresh inputs made by a generator in the test) |
 | D5.1 | yes | capi/tests/replay.rs replays the three fixture files in f64 and f32; capi/tests/smoke.c links C calls |
 | D5.2 | yes | Same files; exact.tsv replayed |
 | D5.3 | yes | capi/tests/replay.rs uses independent C error positions; smoke.c checks codes |
@@ -137,11 +137,13 @@ Docs check (D6.1 partial): L reports that all public functions have the required
 - **F2 (grade B, D5.15)**: capi/tests/replay.rs replays only tests/fixtures/values.tsv,
   values_f32.tsv and exact.tsv. It reads no file of tests/data, so the extension functions are not
   replayed through C. The data source of python/tests/test_replay.py was not traced.
-- **F3 (grade B, all SKIPPED statements)**: the statements marked SKIPPED above have no proof
-  in this run: tests or tools for them were not written or not run (D1.1, D1.2, D1.12 to D1.14,
-  D1.17, D3.1, D3.2, D3.4 to D3.7, D3.9 to D3.21, D4.1 to D4.7, D4.9 to D4.18, D6.1 to D6.7,
-  D7.2 to D7.5, D7.7, D5.4 to D5.6, D5.9, D5.10, D5.12, D5.14) and D1.16 (upstream documentation
-  not available). They are not counted as passed.
+- **F3 (grade B, statements without proof)**: the tests of tests/sverif.rs now prove D1.1, D1.2,
+  D1.12 to D1.14, D3.1, D3.2, D3.4 to D3.7, D3.9 to D3.21, D4.1 to D4.7 and D4.9 to D4.18.
+  None of these statements failed, so no test is ignored for F3. Still SKIPPED, with no proof in
+  this row: D1.16 (upstream documentation not available), D1.17, D5.4 to D5.6, D5.9, D5.10,
+  D5.12, D5.14, D6.1 to D6.7, D7.2 to D7.5 and D7.7. They are not counted as passed. The D3.6
+  and D3.7 tests check input errors only (no input error for a positive finite extreme; the
+  argument name on rejection); they do not compare the values with the oracle.
 
 ## Tools missing
 
