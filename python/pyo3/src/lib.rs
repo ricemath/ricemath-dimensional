@@ -65,8 +65,8 @@ fn to_py_err(m: &Bound<'_, PyModule>, e: &Error) -> PyResult<PyErr> {
 
 /// Raises the exception of a sample core error of the status `kind` (1 invalid input, 2 no
 /// value), so a test sees the mapping from Python.
-#[pyfunction]
-fn _raise_sample(m: &Bound<'_, PyModule>, kind: u8, reason: &str) -> PyResult<()> {
+#[pyfunction(name = "_raise_sample")]
+fn raise_sample(m: &Bound<'_, PyModule>, kind: u8, reason: &str) -> PyResult<()> {
     let reason: &'static str = match reason {
         "finite" => "must be finite",
         _ => "the result is not a finite value of the type",
@@ -80,9 +80,9 @@ fn _raise_sample(m: &Bound<'_, PyModule>, kind: u8, reason: &str) -> PyResult<()
 }
 
 /// The module `pyrmdimensional._native_pyo3`.
-#[pymodule]
-fn _native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
+#[pymodule(name = "_native_pyo3")]
+fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
     add_classes(m)?;
-    m.add_function(wrap_pyfunction!(_raise_sample, m)?)?;
+    m.add_function(wrap_pyfunction!(raise_sample, m)?)?;
     Ok(())
 }
