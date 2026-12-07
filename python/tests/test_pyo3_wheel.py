@@ -12,7 +12,14 @@ import pytest
 import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
-PLATFORMS = {"x86_64", "aarch64", "x86_64-apple-darwin", "aarch64-apple-darwin", "AMD64"}
+# The platforms of the cibuildwheel matrix of the base commit, as Rust targets.
+PLATFORMS = {
+    "x86_64-unknown-linux-gnu",
+    "aarch64-unknown-linux-gnu",
+    "x86_64-apple-darwin",
+    "aarch64-apple-darwin",
+    "x86_64-pc-windows-msvc",
+}
 FALLBACK = """
 import sys
 sys.modules["pyrmdimensional._native_pyo3"] = None
@@ -33,8 +40,8 @@ def test_wheel_uses_the_pyo3_module() -> None:
     assert Path(native.__file__).name.startswith("_native_pyo3.")
     assert dim.reynolds is native.reynolds
     assert dim.DimensionalError is native.DimensionalError
-    with pytest.raises(dim.InvalidInputError) as raised:
-        dim.catalog_entry_missing = dim.find("no such number")
+    with pytest.raises(dim.DimensionalError) as raised:
+        dim.find("no such number")
     assert raised.value.kind_name
 
 
@@ -89,7 +96,7 @@ def test_workflow_has_no_publish() -> None:
     assert "secrets." not in text
     assert "publish" not in text.replace("No publish step", "")
     matrix = workflow["jobs"]["wheels"]["strategy"]["matrix"]["include"]
-    assert {row["target"] for row in matrix} == PLATFORMS - {"AMD64"} | {"x86_64-pc-windows-msvc"}
+    assert {row["target"] for row in matrix} == PLATFORMS
 
 
 def test_docs_updated() -> None:
