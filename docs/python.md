@@ -2,8 +2,30 @@
 
 ## Status
 
-The package `ricemath_dimensional` in `python/` is not published: there is no wheel and no upload to PyPI.
-It uses the standard library only. All example and test numbers are test numbers, not property data.
+The package `pyrmdimensional` in `python/` is built as platform wheels (`py3-none-<platform>`) that hold
+the C library in `pyrmdimensional/_lib/`. It uses the standard library only. All example and test
+numbers are test numbers, not property data.
+
+## Install
+
+```sh
+pip install pyrmdimensional
+```
+
+```python
+import pyrmdimensional
+```
+
+The workflow `.github/workflows/wheels.yml` builds the wheels for Linux x86_64 and aarch64 (manylinux and
+musllinux), macOS x86_64 and arm64 and Windows AMD64, runs the replay test against each wheel and keeps
+the wheels as a workflow artifact. It does not upload to PyPI. To build a wheel for this machine:
+
+```sh
+python3 -m pip wheel --no-deps --no-build-isolation -w target/wheels ./python
+```
+
+`python/setup.py` runs `cargo build --release --locked -p ricemath-dimensional-capi` and copies the
+library into the wheel. Set `CARGO_BUILD_TARGET` to build for another target triple.
 
 ## Why ctypes
 
@@ -20,9 +42,10 @@ cargo build --release -p ricemath-dimensional-capi
 PYTHONPATH=python python3 python/examples/example.py
 ```
 
-The package loads `target/release/libricemath_dimensional_capi.so` by default. Set
-`RICEMATH_DIMENSIONAL_LIB` to the path of another build of the library. If no library is found, the
-import raises `LibraryNotFoundError`.
+The package loads the library from `RICEMATH_DIMENSIONAL_LIB` when it is set, and from that path only.
+Else it tries `_lib/` next to `_native.py` (the installed wheel), then
+`target/release/libricemath_dimensional_capi.so` in the repository. If no library is found, the import
+raises `LibraryNotFoundError`, and its message names all three places.
 
 ## API
 
