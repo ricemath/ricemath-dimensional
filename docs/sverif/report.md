@@ -89,17 +89,17 @@ SKIPPED statements are grouped in finding F3. Nothing is marked yes without evid
 | D5.1 | yes | capi/tests/replay.rs replays the three fixture files in f64 and f32; capi/tests/smoke.c links C calls |
 | D5.2 | yes | Same files; exact.tsv replayed |
 | D5.3 | yes | capi/tests/replay.rs uses independent C error positions; smoke.c checks codes |
-| D5.4 | SKIPPED | wasm surface not run in this row (no Node harness run); see F3 |
-| D5.5 | SKIPPED | Same |
-| D5.6 | SKIPPED | Same |
+| D5.4 | yes | T: `d5_4_wasm_exports_every_abi_function` (export list and BAD_CALL in wasm/src/lib.rs) |
+| D5.5 | yes | T: `d5_5_wasm_js_surface_declares_members` (declared members; the wasm example step is in the gate) |
+| D5.6 | yes | T: `d5_6_wasm_error_keeps_status_code_input_reason` (status, code, input, reason, BAD_CALL) |
 | D5.7 | yes | go/*_test.go name the F and S functions (forces, heat, pi); not run here, read only |
 | D5.8 | yes | Read of go/pi_test.go and exact tests; not run here |
-| D5.9 | SKIPPED | See F3 |
-| D5.10 | SKIPPED | See F3 |
+| D5.9 | yes | T: `d5_9_go_exact_methods_are_declared` (methods declared; Go tests run in the gate) |
+| D5.10 | yes | T: `d5_10_go_errors_keep_variants_apart` (InvalidInputError and NoValueError distinct; Go TestErrors) |
 | D5.11 | yes | T: `cgo_binding_exports_every_function` no longer ignored and passes (recheck 1); gate Go step green |
-| D5.12 | SKIPPED | See F3 |
+| D5.12 | yes | T: `d5_12_go_cgo_maps_c_errors_to_core_errors` (aliases and both error mappings) |
 | D5.13 | yes | python/tests/test_replay.py names the extension functions; the pytest step of the gate passed in recheck 1 |
-| D5.14 | SKIPPED | See F3 |
+| D5.14 | yes | T: `d5_14_python_error_types_are_distinct` (five error types, field and reason kept) |
 | D5.15 | yes | capi/tests/replay.rs `replay_extensions_match_core_and_fixture_errors` runs in the gate; F1 and F2 closed |
 | D6.1 | SKIPPED | See F3 |
 | D6.2 | SKIPPED | See F3 |
