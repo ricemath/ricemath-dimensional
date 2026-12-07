@@ -298,7 +298,7 @@ use ricemath_dimensional::{
 };
 
 /// Every float function with the names of its arguments, in signature order.
-const SIGNATURES: [(&str, &[&str]); 41] = [
+const SIGNATURES: [(&str, &[&str]); 42] = [
     ("reynolds", &["rho", "v", "l", "mu"]),
     ("reynolds_kinematic", &["v", "l", "nu"]),
     ("mach", &["v", "c"]),
@@ -340,6 +340,7 @@ const SIGNATURES: [(&str, &[&str]); 41] = [
     ("grashof", &["g", "beta", "dt", "l", "nu"]),
     ("rayleigh", &["g", "beta", "dt", "l", "nu", "alpha"]),
     ("richardson", &["g", "beta", "dt", "l", "v"]),
+    ("eckert", &["v", "cp", "dt"]),
 ];
 
 /// The arguments with the position `i` replaced by `x`, all others 1.
