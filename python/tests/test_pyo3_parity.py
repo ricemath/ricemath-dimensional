@@ -64,7 +64,7 @@ def outcome(function: object, *args: object) -> tuple[str, object]:
     """Give the result bits, or the error class name, of one call."""
     try:
         value = function(*args)  # type: ignore[operator]
-    except Exception as error:  # noqa: BLE001
+    except (ValueError, TypeError, ArithmeticError, LookupError) as error:
         return "error", type(error).__name__
     if isinstance(value, float):
         return "float", struct.pack("<d", value)
@@ -83,9 +83,16 @@ def test_public_name_and_signature_parity(native: ModuleType) -> None:
         assert getattr(native, name).__name__ == getattr(dim, name).__name__
 
 
-SCALARS = [n for n in functions() if n not in REMAINING and inspect.signature(getattr(dim, n))
-           .parameters.keys() <= set(dim._functions.SCALARS[n.removesuffix("_f32")].split())
-           | {"lambda_"}] if hasattr(dim, "_functions") else []
+SCALARS = [
+    n
+    for n in functions()
+    if all(
+        p.annotation is float and p.name != "unknown"
+        for p in inspect.signature(getattr(dim, n)).parameters.values()
+    )
+    and n not in REMAINING
+    and inspect.signature(getattr(dim, n)).parameters
+]
 INPUTS = [1.5, 0.0, -2.0, float("nan"), float("inf"), 3e38, 1e-40]
 
 
