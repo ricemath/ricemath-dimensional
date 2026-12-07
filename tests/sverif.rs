@@ -1980,3 +1980,50 @@ fn d7_2_every_spec_route_has_counted_rows() {
     }
     assert!(checked >= 50, "only {checked} functions counted");
 }
+
+#[test]
+fn d1_17_later_numbers_are_covered_and_cuts_have_no_public_function() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let mut spec_fns: Vec<String> = Vec::new();
+    for e in std::fs::read_dir(root.join("spec"))
+        .expect("spec")
+        .flatten()
+    {
+        let (fns, _) = spec_routes(&std::fs::read_to_string(e.path()).expect("spec"));
+        spec_fns.extend(fns);
+    }
+    // The named Later numbers of PLAN.md are covered by a current spec.
+    for n in [
+        "archimedes",
+        "galilei",
+        "morton",
+        "dean",
+        "damkohler",
+        "graetz",
+        "jakob",
+        "stefan",
+    ] {
+        assert!(spec_fns.iter().any(|f| f == n), "{n} is in no spec");
+    }
+    // The scope cuts have no public function name in src/.
+    let mut pub_fns = 0;
+    for e in std::fs::read_dir(root.join("src")).expect("src").flatten() {
+        let text = std::fs::read_to_string(e.path()).unwrap_or_default();
+        for l in text.lines() {
+            if let Some(rest) = l.trim().strip_prefix("pub fn ") {
+                pub_fns += 1;
+                let name = rest.split(['(', '<']).next().unwrap_or("").to_lowercase();
+                for cut in ["convert", "unit", "property", "correlation", "nice"] {
+                    assert!(
+                        !name.contains(cut),
+                        "pub fn {name} names the scope cut {cut}"
+                    );
+                }
+            }
+        }
+    }
+    assert!(pub_fns >= 50, "only {pub_fns} public functions");
+    // At most 16 variables; base dimension exponents are integers.
+    assert_eq!(MAX_VARIABLES, 16, "variable limit");
+    assert!(repo_text("PLAN.md").contains("`Dimension` exponents are integers"));
+}
