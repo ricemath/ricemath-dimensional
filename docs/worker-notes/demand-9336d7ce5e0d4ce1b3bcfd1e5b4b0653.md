@@ -6,3 +6,4 @@ replay via pyo3 in test_replay.py, gate wheel step builds with maturin offline, 
 - replay via pyo3: kind-only status compare (pyo3 status has no position), format_dimension cap without NUL
 - committed tests + wheels.yml; next gate.sh wheel step and docs
 - gate wheel step + docs written; measured pyo3 0.4us vs ctypes 12us reynolds; next run python tests + ruff
+- in-tree pytest green; next full gate run
