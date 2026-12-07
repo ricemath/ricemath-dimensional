@@ -1,7 +1,7 @@
 //! The value functions of the source module `pi`, in f64 and f32. The slices `values`, `model`
 //! and `prototype` are read through the buffer protocol.
 
-use crate::convert::{floats32, floats64, group, index, raise};
+use crate::convert::{floats32, floats64, index, raise};
 use pyo3::prelude::*;
 use ricemath_dimensional::pi;
 
@@ -77,6 +77,5 @@ pub(crate) fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(pi_value_f32, m)?)?;
     m.add_function(wrap_pyfunction!(prototype_value, m)?)?;
     m.add_function(wrap_pyfunction!(prototype_value_f32, m)?)?;
-    let _ = group;
     Ok(())
 }

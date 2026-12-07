@@ -1,8 +1,19 @@
 //! The pyo3 module `pyrmdimensional._native_pyo3`: the exception classes of `pyrmdimensional`
-//! and the map from an error of `ricemath-dimensional` to one of them.
+//! the map from an error of `ricemath-dimensional` to one of them, and the public functions of
+//! the ctypes package, one Rust file for each source module of the core crate.
 #![forbid(unsafe_code)]
 
+mod convection;
+mod convert;
 mod errors;
+mod flow;
+mod forces;
+mod heat;
+mod mass;
+mod matrix;
+mod notation;
+mod pi;
+mod scalar;
 
 use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
@@ -87,5 +98,13 @@ fn raise_sample(m: &Bound<'_, PyModule>, kind: u8) -> PyResult<()> {
 fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
     add_classes(m)?;
     m.add_function(wrap_pyfunction!(raise_sample, m)?)?;
+    flow::register(m)?;
+    forces::register(m)?;
+    convection::register(m)?;
+    heat::register(m)?;
+    mass::register(m)?;
+    pi::register(m)?;
+    matrix::register(m)?;
+    notation::register(m)?;
     Ok(())
 }

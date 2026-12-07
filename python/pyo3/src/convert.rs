@@ -44,11 +44,6 @@ pub(crate) fn index(i: i64) -> usize {
     usize::try_from(i).unwrap_or(usize::MAX)
 }
 
-/// The indices of the slice `obj`.
-pub(crate) fn indices(obj: &Bound<'_, PyAny>) -> PyResult<Vec<usize>> {
-    Ok(integers(obj)?.into_iter().map(index).collect())
-}
-
 /// A capacity: the ctypes layer raises `ValueError` for a negative one.
 pub(crate) fn capacity(n: i64) -> PyResult<usize> {
     usize::try_from(n).map_err(|_| PyValueError::new_err("capacity must not be negative"))

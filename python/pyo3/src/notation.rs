@@ -2,6 +2,7 @@
 
 use crate::convert::{capacity, dimension, raise};
 use pyo3::prelude::*;
+use pyo3::types::PyTuple;
 use ricemath_dimensional::notation;
 
 /// `format_dimension` of `d` into a buffer of `buf` bytes; the GIL is released for the math.
@@ -24,11 +25,13 @@ pub(crate) fn format_dimension(
 /// `parse_dimension` of `text`; the GIL is released for the math.
 #[pyfunction]
 #[pyo3(pass_module)]
-pub(crate) fn parse_dimension(m: &Bound<'_, PyModule>, text: &str) -> PyResult<Vec<i32>> {
+pub(crate) fn parse_dimension<'py>(
+    m: &Bound<'py, PyModule>,
+    text: &str,
+) -> PyResult<Bound<'py, PyTuple>> {
     let result = m.py().detach(|| notation::parse_dimension(text));
-    result
-        .map(|d| d.exponents.to_vec())
-        .map_err(|e| raise(m, &e))
+    let d = result.map_err(|e| raise(m, &e))?;
+    PyTuple::new(m.py(), d.exponents)
 }
 
 /// Adds the functions of this source module to `m`.

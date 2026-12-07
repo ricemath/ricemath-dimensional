@@ -2,6 +2,7 @@
 
 use crate::convert::{dimensions, integers, raise};
 use pyo3::prelude::*;
+use pyo3::types::PyTuple;
 use ricemath_dimensional::matrix;
 
 /// `rank` of the variables `vars_`; the GIL is released for the math.
@@ -17,19 +18,18 @@ pub(crate) fn rank(m: &Bound<'_, PyModule>, vars_: &Bound<'_, PyAny>) -> PyResul
 /// sequence); the GIL is released for the math.
 #[pyfunction]
 #[pyo3(pass_module)]
-pub(crate) fn product_dimension(
-    m: &Bound<'_, PyModule>,
+pub(crate) fn product_dimension<'py>(
+    m: &Bound<'py, PyModule>,
     vars_: &Bound<'_, PyAny>,
     exponents: &Bound<'_, PyAny>,
-) -> PyResult<Vec<i32>> {
+) -> PyResult<Bound<'py, PyTuple>> {
     let vars = dimensions(vars_)?;
     let exponents = integers(exponents)?;
     let result = m
         .py()
         .detach(|| matrix::product_dimension(&vars, &exponents));
-    result
-        .map(|d| d.exponents.to_vec())
-        .map_err(|e| raise(m, &e))
+    let d = result.map_err(|e| raise(m, &e))?;
+    PyTuple::new(m.py(), d.exponents)
 }
 
 /// Adds the functions of this source module to `m`.
