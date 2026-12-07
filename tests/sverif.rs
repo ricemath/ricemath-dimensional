@@ -1265,3 +1265,154 @@ fn d1_12_to_d1_14_signatures() {
     };
     assert_eq!(f.exponent, 1);
 }
+
+// ---- F3 audit: D6.1, D6.2, D7.3, D7.4, D7.5 ----
+
+/// Reads every `.rs` file under `dir` (recursive) as (path, text).
+fn rust_files(dir: &std::path::Path, out: &mut Vec<(String, String)>) {
+    let Ok(entries) = std::fs::read_dir(dir) else {
+        return;
+    };
+    for e in entries.flatten() {
+        let p = e.path();
+        let name = p.file_name().and_then(|n| n.to_str()).unwrap_or("");
+        if p.is_dir() {
+            if name != "target" && name != ".git" {
+                rust_files(&p, out);
+            }
+        } else if name.ends_with(".rs") {
+            if let Ok(t) = std::fs::read_to_string(&p) {
+                out.push((p.display().to_string(), t));
+            }
+        }
+    }
+}
+
+/// The attached `///` block above line `i` (across attribute lines), joined.
+fn doc_block(lines: &[&str], i: usize) -> String {
+    let mut docs = Vec::new();
+    let mut j = i;
+    while j > 0 {
+        j -= 1;
+        let t = lines[j].trim();
+        if t.starts_with("///") {
+            docs.push(t);
+        } else if !t.starts_with("#[") {
+            break;
+        }
+    }
+    docs.join("\n")
+}
+
+/// Every `pub fn` of `src/` as (path, name, doc block).
+fn public_fns() -> Vec<(String, String, String)> {
+    let mut files = Vec::new();
+    rust_files(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src"), &mut files);
+    let mut out = Vec::new();
+    for (path, text) in &files {
+        let lines: Vec<&str> = text.lines().collect();
+        for (i, l) in lines.iter().enumerate() {
+            let t = l.trim_start();
+            if let Some(rest) = t.strip_prefix("pub ") {
+                let rest = rest.trim_start_matches("const ").trim_start_matches("unsafe ");
+                if let Some(r) = rest.strip_prefix("fn ") {
+                    let name: String =
+                        r.chars().take_while(|c| c.is_alphanumeric() || *c == '_').collect();
+                    out.push((path.clone(), name, doc_block(&lines, i)));
+                }
+            }
+        }
+    }
+    out
+}
+
+fn is_float_module(path: &str) -> bool {
+    ["flow.rs", "forces.rs", "heat.rs", "mass.rs", "convection.rs"]
+        .iter()
+        .any(|m| path.ends_with(m))
+}
+
+#[test]
+fn d6_1_every_public_function_has_the_doc_sections() {
+    let fns = public_fns();
+    assert!(fns.len() > 50, "found only {} public functions", fns.len());
+    for (path, name, doc) in &fns {
+        for s in ["# Usage", "# Examples", "# See also"] {
+            assert!(doc.contains(s), "{path}: pub fn {name} lacks {s}");
+        }
+    }
+}
+
+#[test]
+fn d6_1_float_functions_document_errors() {
+    for (path, name, doc) in public_fns() {
+        if is_float_module(&path) {
+            assert!(doc.contains("# Errors"), "{path}: pub fn {name} lacks # Errors");
+            assert!(doc.contains("InvalidInput"), "{path}: pub fn {name} names no InvalidInput");
+        }
+    }
+}
+
+#[test]
+fn d6_2_float_functions_document_the_f32_rule() {
+    let report = std::fs::read_to_string(
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("docs/sverif/report.md"),
+    )
+    .expect("report");
+    let mut n = 0;
+    for (path, name, doc) in public_fns() {
+        if is_float_module(&path) {
+            n += 1;
+            // A function without the f32 rule must be listed in the report line "D6.2 gaps".
+            let listed = report
+                .lines()
+                .any(|l| l.contains("D6.2 gaps") && l.contains(&format!("`{name}`")));
+            assert!(doc.contains("f32") || listed, "{path}: pub fn {name} not documented or listed");
+        }
+    }
+    assert!(n > 40, "only {n} float functions found");
+}
+
+#[test]
+fn d7_3_d7_4_perturbed_results_are_rejected() {
+    let a = [998.2_f64, 1.7, 0.043, 1.0e-3];
+    let v = reynolds(a[0], a[1], a[2], a[3]).expect("value");
+    let k = k_of::<f64>("reynolds");
+    assert!(close(v, v, k));
+    // One unit past the bound, and a gross error, are rejected by the replay arithmetic.
+    assert!(!close(v, v * (1.0 + (k + 2.0) * f64::EPSILON), k));
+    assert!(!close(v, v * 1.001, k));
+    assert!(!close(v, -v, k));
+    // A wrong-result probe: another function's value is not accepted for this one.
+    let w = weber(a[0], a[1], a[2], a[3]).expect("value");
+    assert!(!close(v, w, k));
+    // A wrong-error probe: the offending argument name must match.
+    let name = invalid_name(reynolds(f64::NAN, a[1], a[2], a[3]));
+    assert_eq!(name, "rho");
+    assert_ne!(name, "mu");
+}
+
+#[test]
+fn d7_5_ignored_tests_have_a_concrete_reason() {
+    let mut files = Vec::new();
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    for d in ["src", "tests", "capi", "wasm", "examples"] {
+        rust_files(&root.join(d), &mut files);
+    }
+    assert!(files.len() > 20);
+    let mut ignored = 0;
+    for (path, text) in &files {
+        if path.ends_with("tests/sverif.rs") {
+            continue;
+        }
+        for (i, l) in text.lines().enumerate() {
+            let t = l.trim_start();
+            if t.starts_with("#[ignore") {
+                ignored += 1;
+                let reason = t.split_once('=').map_or("", |x| x.1);
+                assert!(reason.trim().len() >= 10, "{path}:{}: ignore without a reason", i + 1);
+            }
+        }
+    }
+    assert_eq!(ignored, 0, "ignored tests exist; update docs/sverif/report.md");
+}
