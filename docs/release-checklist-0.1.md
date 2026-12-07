@@ -147,7 +147,7 @@ Open from this release row:
 Output line of the gate step:
 
 ```text
-GATE_LINE_PLACEHOLDER
+crates.io package: 66 files, archive 130799 bytes
 ```
 
 Extra paths (the tuple `EXTRA` of the gate step): none. The tests of the packed crate read only files under
