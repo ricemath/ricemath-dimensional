@@ -2,3 +2,4 @@
 Plan: switch python/pyproject.toml to maturin (pyo3 module pyrmdimensional._native_pyo3 + ctypes layer), __init__ prefers _native_pyo3 else ctypes,
 replay via pyo3 in test_replay.py, gate wheel step builds with maturin offline, wheels.yml uses maturin-action, docs/python.md note.
 - wrote pyproject (maturin) and __init__ (pyo3 first, ctypes fallback with error translation); now building wheel offline
+- 2026-12-07T22:25:06Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-9336d7ce5e0d4ce1b3bcfd1e5b4b0653.md, python/.gitignore, python/pyproject.toml, python/pyrmdimensional/__init__.py.
