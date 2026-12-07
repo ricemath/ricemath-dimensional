@@ -175,6 +175,7 @@ pub fn mass_peclet<T: Float>(v: T, l: T, d: T) -> Result<T, Error> {
 /// Compare a first-order reaction rate with advection: `k` is the rate constant (1/s),
 /// `l` the characteristic length (m), and `v` the speed (m/s) in coherent SI units.
 /// Finite inputs: `k >= 0`, `l > 0`, `v > 0`; zero `k` gives zero.
+/// Choose `f64` if inputs or the result exceed finite `f32` range; the same rules apply to both types.
 /// # Errors
 /// Invalid inputs give [`Error::InvalidInput`] in signature order; overflow gives [`Error::NoValue`].
 /// # Examples
@@ -197,6 +198,7 @@ pub fn damkohler<T: Float>(k: T, l: T, v: T) -> Result<T, Error> {
 /// rate constant `k` (1/s), effective diffusivity `d` (m²/s) in coherent SI units.
 /// All inputs must be finite, with `l >= 0`, `k >= 0`, `d > 0`; zero `l` or `k` gives zero.
 /// The characteristic length convention is supplied by the caller.
+/// Choose `f64` if inputs or the result exceed finite `f32` range; the same rules apply to both types.
 /// # Errors
 /// Invalid inputs give [`Error::InvalidInput`] in signature order; overflow gives [`Error::NoValue`].
 /// # Examples
@@ -218,6 +220,7 @@ pub fn thiele_modulus<T: Float>(l: T, k: T, d: T) -> Result<T, Error> {
 /// Compare boundary mass transfer with advection, including first-order reaction models.
 /// Transfer coefficient `hm` and speed `v` use coherent speed units (m/s in SI).
 /// Both inputs must be finite, with `hm >= 0`, `v > 0`; zero `hm` gives zero.
+/// Choose `f64` if inputs or the result exceed finite `f32` range; the same rules apply to both types.
 /// # Errors
 /// Invalid inputs give [`Error::InvalidInput`] in signature order; overflow gives [`Error::NoValue`].
 /// # Examples
@@ -239,6 +242,7 @@ pub fn mass_stanton<T: Float>(hm: T, v: T) -> Result<T, Error> {
 /// Use transfer coefficient `hm` (m/s), length `l` (m), and solid diffusivity `d` (m²/s)
 /// in coherent SI units. All inputs must be finite: `hm >= 0`, `l > 0`, `d > 0`.
 /// Zero `hm` gives zero; use the diffusivity in the solid for this convention.
+/// Choose `f64` if inputs or the result exceed finite `f32` range; the same rules apply to both types.
 /// # Errors
 /// Invalid inputs give [`Error::InvalidInput`] in signature order; overflow gives [`Error::NoValue`].
 /// # Examples

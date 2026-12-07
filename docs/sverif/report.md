@@ -4,13 +4,13 @@ Base commit 5691ea3, first check 2026-12-06; recheck 1 on base b499bf7, 2026-12-
 Fresh points: tests/sverif/generated/fresh_points.tsv, made by tools/sverif/fresh_points.py
 (mpmath 1.4.1 at 60 digits, upstream 1.3.1 as route X). Tests: tests/sverif.rs.
 
-Grade: **B** (recheck 2, base 12cd1c1). Findings F1 and F2 are closed. F3, F4 and F5 stay open at grade B.
+Grade: **B** (recheck 2, base 12cd1c1). Findings F1, F2 and F3 are closed. F4 and F5 stay open at grade B.
 
 ## Statements
 
 Evidence key: T = `cargo test --offline --test sverif` (recheck 2: 51 passed, 0 ignored); S = stub search;
 L = `python3 -I tools/lint/check_fn_docs.py`; M = `python3 -I tools/check_fixtures.py`.
-SKIPPED statements are grouped in findings F3 to F5. Nothing is marked yes without evidence.
+SKIPPED statements are grouped in findings F4 and F5. Nothing is marked yes without evidence.
 
 | Id | Result | Evidence |
 |---|---|---|
@@ -102,7 +102,7 @@ SKIPPED statements are grouped in findings F3 to F5. Nothing is marked yes witho
 | D5.14 | yes | T: `d5_14_python_error_types_are_distinct` (five error types, field and reason kept) |
 | D5.15 | yes | capi/tests/replay.rs `replay_extensions_match_core_and_fixture_errors` runs in the gate; F1 and F2 closed |
 | D6.1 | yes | T: `d6_1_every_public_function_has_the_doc_sections` (`# Usage`, `# Examples`, `# See also` on every `pub fn` of src/) and `d6_1_float_functions_document_errors`; citation honesty not machine-checked |
-| D6.2 | PARTIAL | T: `d6_2_float_functions_document_the_f32_rule`; the gaps are listed on the D6.2 gaps line below  F3 stays open (recheck 2) |
+| D6.2 | yes | T: `d6_2_float_functions_document_the_f32_rule` passes with no D6.2 gaps line: every float `pub fn` rustdoc mentions `f32` (fix row R3-1 closed F3) |
 | D6.3 | PARTIAL | T: `d6_3_public_items_have_compiled_examples`: every `pub fn` of src/ has a fenced example under `# Examples` (compiled by `cargo test --doc`); the types and constants on the D6.3 gaps line have no example. Binding examples not compiled here |
 | D6.4 | yes | T: `d6_4_integer_dimension_and_half_integer_pi_exponents` (integer base exponents in the pi guide and the `Dimension` rustdoc, half-integer domain in the `pi_value` rustdoc, no guide claims rational base dimensions) |
 | D6.5 | PARTIAL | T: `d6_5_scope_docs_name_every_spec_and_binding`: every binding folder is named in README.md or PLAN.md; the specs on the D6.5 gaps line have functions that neither file names (a doc discrepancy, not proof that the functions are outside scope) |
@@ -115,8 +115,6 @@ SKIPPED statements are grouped in findings F3 to F5. Nothing is marked yes witho
 | D7.5 | yes | T: `d7_5_ignored_tests_have_a_concrete_reason` scans src, tests, capi, wasm, examples: 0 ignored, and any future `#[ignore]` needs a reason of 10 characters or more. Go, Python and Node paths not scanned |
 | D7.6 | yes | T: `fresh_points_are_not_fixtures`; the first line of the tsv names the script, date, mpmath 1.4.1 and upstream 1.3.1 |
 | D7.7 | yes | `#![forbid(unsafe_code)]` in src/lib.rs:51; `cargo build --offline --release --no-default-features` finishes; gate exit 0, last line GATE GREEN (no_std allocation and libm-only dependency not inspected line by line) |
-
-D6.2 gaps: the rustdoc of these functions does not mention f32: `archimedes`, `galilei`, `morton`, `ohnesorge`, `dean`, `rossby`, `ekman`, `cauchy`, `stokes_number`, `hartmann`, `jakob`, `stefan`, `graetz`, `boiling`, `damkohler`, `thiele_modulus`, `mass_stanton`, `mass_biot`. Source files are outside this row; a later row adds the sentence.
 
 D6.3 gaps: these public types and constants have no example in their rustdoc: `Factor`, `Number`, `BASE_COUNT`, `BASE_SYMBOLS`, `Dimension`, `DIMENSIONLESS`, `MASS`, `LENGTH`, `TIME`, `CURRENT`, `TEMPERATURE`, `AMOUNT`, `LUMINOUS_INTENSITY`, `AREA`, `VOLUME`, `FREQUENCY`, `SPEED`, `ACCELERATION`, `FORCE`, `PRESSURE`, `ENERGY`, `POWER`, `DENSITY`, `DYNAMIC_VISCOSITY`, `DIFFUSIVITY`, `SURFACE_TENSION`, `SPECIFIC_HEAT`, `THERMAL_CONDUCTIVITY`, `HEAT_TRANSFER_COEFFICIENT`, `EXPANSION_COEFFICIENT`, `Error`, `Sealed`, `Float`, `VERSION`, `MAX_VARIABLES`, `MAX_EXPONENT`, `Echelon`, `Rational`, `ZERO`, `ONE`. Source files are outside this row; a later row adds the examples.
 
@@ -133,8 +131,8 @@ Docs check (D6.1 partial): L reports that all public functions have the required
   `cargo test --offline --test sverif` (39 passed, 0 ignored).
 - **F2 (closed, D5.15)**: capi/tests/replay.rs now replays tests/data (extension rows, f64 and f32);
   python/tests/test_replay.py runs in the pytest step of the gate. Both pass in the gate.
-- **F3 (grade B, D6.2)**: 18 float functions still lack the f32 sentence in their rustdoc (the D6.2 gaps line).
-  Recheck 2: `cargo test --offline --test sverif` 51 passed, 0 ignored; the D6.2 test passes only because the gaps are listed. Fixing it changes src/, so it is a follow-up row.
+- **F3 (closed, D6.2)**: fix row R3-1 added the f32 sentence to the rustdoc of the 18 listed functions
+  (src/forces.rs, src/heat.rs, src/mass.rs) and removed the D6.2 gaps line; the D6.2 test now passes without it.
 - **F4 (grade B, D6.3, D6.5, D6.7)**: fix row R3-2 added named witness tests for D6.3 to D6.7 and D7.2 (see the statement rows). D6.4, D6.6 and D7.2 are yes. D6.3, D6.5 and D6.7 are PARTIAL: their tests pass only because the gaps lines list the missing examples and doc sentences, and a listed item that gets fixed makes the test fail until it is removed from the list. The fixes change src/ or docs outside this row, so they are follow-up rows.
 - **F5 (grade B, D1.16, D1.17)**: D1.16 needs the upstream documentation inventory (no network). D1.17 is a scope reading with no test. Both stay SKIPPED.
 - Closed in recheck 2 with evidence (51 passed, 0 ignored): D5.4 to D5.6, D5.9, D5.10, D5.12, D5.14 (fix row R2-1 witnesses), D7.3 to D7.5 (fix row R2-2).
