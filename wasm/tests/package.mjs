@@ -3,7 +3,7 @@
 // Run: node --test wasm/tests/package.mjs (from any folder; needs cargo, npm and the wasm32 target).
 import assert from "node:assert/strict";
 import {execFileSync} from "node:child_process";
-import {existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from "node:fs";
+import {existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from "node:fs";
 import {tmpdir} from "node:os";
 import {join} from "node:path";
 import {after, before, test} from "node:test";
@@ -31,7 +31,7 @@ before(() => {
   const [info] = JSON.parse(run("npm", ["pack", "--json", "--pack-destination", work], packageDir));
   packed = info.files.map((/** @type {{path: string}} */ file) => file.path).sort();
   const consumer = join(work, "consumer");
-  run("mkdir", ["-p", consumer], work);
+  mkdirSync(consumer);
   writeFileSync(join(consumer, "package.json"), JSON.stringify({name: "consumer", private: true, type: "module"}));
   run("npm", ["install", "--offline", "--no-audit", "--no-fund", "--no-package-lock", join(work, info.filename)], consumer);
   installed = join(consumer, "node_modules/@ricemath/dimensional");
