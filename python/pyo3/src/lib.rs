@@ -64,17 +64,14 @@ fn to_py_err(m: &Bound<'_, PyModule>, e: &Error) -> PyResult<PyErr> {
     Ok(PyErr::from_value(value))
 }
 
-/// Raises the exception of a sample core error of the status `kind` (1 invalid input, 2 no
-/// value), so a test sees the mapping from Python.
+/// Raises the exception of a sample core error of the status `kind` (1 invalid input of the
+/// argument `x`, 2 no value), so a test sees the mapping from Python.
 #[pyfunction(name = "_raise_sample")]
-fn raise_sample(m: &Bound<'_, PyModule>, kind: u8, reason: &str) -> PyResult<()> {
-    let reason: &'static str = match reason {
-        "finite" => "must be finite",
-        _ => "the result is not a finite value of the type",
-    };
+#[pyo3(pass_module)]
+fn raise_sample(m: &Bound<'_, PyModule>, kind: u8) -> PyResult<()> {
     let e = match kind {
-        1 => Error::InvalidInput { name: "x", reason },
-        2 => Error::NoValue { reason },
+        1 => Error::InvalidInput { name: "x", reason: "must be finite" },
+        2 => Error::NoValue { reason: "the result is not a finite value of the type" },
         _ => return Err(PyValueError::new_err("kind must be 1 or 2")),
     };
     Err(to_py_err(m, &e)?)

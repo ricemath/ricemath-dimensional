@@ -44,6 +44,16 @@ fn bases_of(text: &str, name: &str) -> Vec<String> {
         .collect()
 }
 
+/// The text of a NUL-terminated C char array of the detail struct.
+fn text(chars: &[core::ffi::c_char]) -> String {
+    let bytes: Vec<u8> = chars
+        .iter()
+        .map(|c| u8::from_ne_bytes(c.to_ne_bytes()))
+        .take_while(|b| *b != 0)
+        .collect();
+    String::from_utf8(bytes).unwrap_or_else(|e| panic!("{e}"))
+}
+
 /// Sample core errors of each kind that the C layer maps to a class.
 fn samples() -> [Error; 3] {
     [
@@ -108,29 +118,37 @@ fn status_to_class_mapping() {
             .iter()
             .find(|c| i32::from(c.status) == status.min(5));
         assert_eq!(Some(&got.class), want, "{e:?}");
-        let fault = fault_of(&e, &["rho"]);
+        let detail = fault_of(&e, &["rho"]).detail();
+        let (field, reason) = (text(&detail.field), text(&detail.reason));
         assert_eq!(
             (got.field, got.reason),
-            (fault.field, fault.reason),
+            (field.as_str(), reason.as_str()),
             "{e:?}"
         );
         let kind = KIND_NAMES
             .get(usize::try_from(status).unwrap_or(5))
             .copied();
-        let want = format!("{}: {}: {}", kind.unwrap_or(""), fault.field, fault.reason);
+        let want = format!("{}: {}: {}", kind.unwrap_or(""), field, reason);
         assert_eq!(got.message(), want);
         assert_eq!(got.kind_name(), kind.unwrap_or(""));
     }
 }
 
-/// The built module, from the folder of this test binary (`target/<profile>/deps/..`).
+/// The built module: the first `lib_native_pyo3.so` in a folder above this test binary, or in
+/// its `debug` or `release` folder (the target folder layout differs between cargo versions).
 fn built_module() -> PathBuf {
     let exe = std::env::current_exe().unwrap_or_else(|e| panic!("{e}"));
-    let dir = exe
-        .parent()
-        .and_then(std::path::Path::parent)
-        .unwrap_or_else(|| panic!("no dir"));
-    dir.join("lib_native_pyo3.so")
+    let name = "lib_native_pyo3.so";
+    exe.ancestors()
+        .flat_map(|dir| {
+            [
+                dir.join(name),
+                dir.join("debug").join(name),
+                dir.join("release").join(name),
+            ]
+        })
+        .find(|path| path.exists())
+        .unwrap_or_else(|| panic!("{name} is built before the tests, above {}", exe.display()))
 }
 
 /// The Python check of the built module: classes, bases, fields, status numbers and the map.
@@ -148,7 +166,7 @@ for name, bases, status in want["classes"]:
 assert list(m.FIELDS) == want["fields"] and list(m.OPTIONAL_FIELDS) == want["optional"]
 for kind, cls, message in want["raised"]:
     try:
-        m._raise_sample(kind, "finite")
+        m._raise_sample(kind)
     except m.DimensionalError as e:
         assert type(e).__name__ == cls and str(e) == message, (kind, e)
         assert all(hasattr(e, f) for f in want["fields"]), e

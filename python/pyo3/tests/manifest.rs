@@ -86,7 +86,7 @@ fn lint_tables_equal_the_root() {
     let own = read(&package().join("Cargo.toml"));
     for kind in ["rust", "clippy"] {
         let want = table(&root, &format!("workspace.lints.{kind}"));
-        assert!(!want.is_empty());
+        assert_ne!(want.len(), 0);
         assert_eq!(table(&own, &format!("lints.{kind}")), want, "lints.{kind}");
     }
 }
