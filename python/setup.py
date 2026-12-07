@@ -21,9 +21,9 @@ class BuildWithLibrary(build_py):
     def run(self) -> None:
         """Build the Python files, then the C library, then copy the library."""
         super().run()
-        manifest = ["--manifest-path", str(ROOT / "Cargo.toml")]
-        cargo = [os.environ.get("CARGO", "cargo"), "build", "--release", "--locked", *manifest]
-        self.spawn([*cargo, "-p", "ricemath-dimensional-capi"])
+        cargo, toml = os.environ.get("CARGO", "cargo"), str(ROOT / "Cargo.toml")
+        crate = ["-p", "ricemath-dimensional-capi", "--manifest-path", toml]
+        self.spawn([cargo, "build", "--release", "--locked", *crate])
         release = ROOT / "target" / os.environ.get("CARGO_BUILD_TARGET", "") / "release"
         destination = Path(self.build_lib) / "pyrmdimensional" / "_lib"
         destination.mkdir(parents=True, exist_ok=True)
@@ -39,10 +39,10 @@ class PlatformWheel(bdist_wheel):
 
 
 # The wheel holds a native library, so the distribution reports extension modules: never `-any`.
-PlatformDistribution = type("PlatformDistribution", (Distribution,), {"has_ext_modules": lambda _self: True})
+Platform = type("Platform", (Distribution,), {"has_ext_modules": lambda _self: True})
 BUILD.mkdir(parents=True, exist_ok=True)
 setup(
-    distclass=PlatformDistribution,
+    distclass=Platform,
     cmdclass={"build_py": BuildWithLibrary, "bdist_wheel": PlatformWheel},
     options={"build": {"build_base": str(BUILD)}, "egg_info": {"egg_base": str(BUILD)}},
 )

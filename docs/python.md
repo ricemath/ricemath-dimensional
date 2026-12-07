@@ -16,17 +16,6 @@ pip install pyrmdimensional
 import pyrmdimensional
 ```
 
-The workflow `.github/workflows/wheels.yml` builds the wheels for Linux x86_64 and aarch64 (manylinux and
-musllinux), macOS x86_64 and arm64 and Windows AMD64, runs the replay test against each wheel and keeps
-the wheels as a workflow artifact. It does not upload to PyPI. To build a wheel for this machine:
-
-```sh
-python3 -m pip wheel --no-deps --no-build-isolation -w target/wheels ./python
-```
-
-`python/setup.py` runs `cargo build --release --locked -p ricemath-dimensional-capi` and copies the
-library into the wheel. Set `CARGO_BUILD_TARGET` to build for another target triple.
-
 ## Why ctypes
 
 The package calls the C library of [docs/c-api.md](c-api.md) through `ctypes`. The Python code holds no
