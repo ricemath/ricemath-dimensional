@@ -153,6 +153,7 @@ Docs check (D6.1 partial): L reports that all public functions have the required
 
 ## Gate
 
-`tools/gate.sh` is run last; its result is recorded in the commit message of the row.
+`bash tools/gate.sh` exited with the last line `GATE GREEN` (run without the run-local TMPDIR and
+cache variables, because the sandbox refused them).
 
 SVERIF: C 2026-12-06 5691ea3
