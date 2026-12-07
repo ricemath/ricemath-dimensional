@@ -1582,7 +1582,7 @@ fn d5_12_go_cgo_maps_c_errors_to_core_errors() {
 
 #[test]
 fn d5_14_python_error_types_are_distinct() {
-    let errs = repo_text("python/ricemath_dimensional/_errors.py");
+    let errs = repo_text("python/pyrmdimensional/_errors.py");
     for (name, base) in [
         ("InvalidInputError", "(DimensionalError, ValueError)"),
         ("NoValueError", "(DimensionalError, ArithmeticError)"),
@@ -1599,7 +1599,7 @@ fn d5_14_python_error_types_are_distinct() {
         errs.contains("self.name, self.reason = detail.field.decode(), detail.reason.decode()")
     );
     assert!(errs.contains("raise _CLASSES[min(code & 255, 5)](code, detail)"));
-    let init = repo_text("python/ricemath_dimensional/__init__.pyi");
+    let init = repo_text("python/pyrmdimensional/__init__.pyi");
     for n in [
         "InvalidInputError",
         "NoValueError",

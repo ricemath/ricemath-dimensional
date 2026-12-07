@@ -80,16 +80,24 @@ class LibraryNotFoundError(OSError):
 
 
 def load() -> ct.CDLL:
-    """Load the override, or the platform library under the repository root."""
+    """Load the override (only, when set), else the wheel `_lib/`, else the repo build."""
     suffix = {"darwin": ".dylib", "win32": ".dll"}.get(sys.platform, ".so")
     filename = f"{'' if sys.platform == 'win32' else 'lib'}ricemath_dimensional_capi{suffix}"
-    default = Path(__file__).resolve().parents[2] / "target/release" / filename
+    here = Path(__file__).resolve().parent
+    installed = here / "_lib" / filename
+    default = here.parents[1] / "target/release" / filename
     override = os.environ.get("RICEMATH_DIMENSIONAL_LIB")
-    try:
-        library = ct.CDLL(str(Path(override).resolve() if override else default))
-    except OSError as error:
-        message = f"RICEMATH_DIMENSIONAL_LIB={override!r}; repository default={default}"
-        raise LibraryNotFoundError(message) from error
+    candidates = [Path(override).resolve()] if override else [installed, default]
+    library, last_error = None, None
+    for candidate in candidates:
+        try:
+            library = ct.CDLL(str(candidate))
+            break
+        except OSError as error:
+            last_error = error
+    if library is None:
+        message = f"RICEMATH_DIMENSIONAL_LIB={override!r}; wheel={installed}; repo={default}"
+        raise LibraryNotFoundError(message) from last_error
     for name, (result, arguments) in PROTOTYPES.items():
         function = getattr(library, "rm_dimensional_" + name)
         function.restype, function.argtypes = result, arguments

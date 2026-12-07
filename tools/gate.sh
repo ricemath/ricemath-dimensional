@@ -379,6 +379,28 @@ mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-dimensional-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_DIMENSIONAL_LIB="$PWD/target/release/libricemath_dimensional_capi.so" RICEMATH_DIMENSIONAL_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 
+step "Python: wheel build, install and replay"
+python3 -c 'import setuptools, wheel' >/dev/null 2>&1 || fail "required Python modules setuptools and wheel are missing"
+{
+  rm -rf target/wheels target/wheel-venv target/wheel-run
+  python3 -m pip wheel --no-deps --no-build-isolation --no-index -w target/wheels ./python
+  shopt -s nullglob
+  WHEELS=(target/wheels/pyrmdimensional-0.1.0-py3-none-*.whl)
+  ALL_WHEELS=(target/wheels/*.whl)
+  shopt -u nullglob
+  [ "${#WHEELS[@]}" -eq 1 ] && [ "${#ALL_WHEELS[@]}" -eq 1 ] || fail "expected exactly one pyrmdimensional-0.1.0-py3-none-*.whl, found: ${ALL_WHEELS[*]}"
+  case "${WHEELS[0]}" in *-any.whl) fail "the wheel ${WHEELS[0]} is -any, not a platform wheel" ;; esac
+  python3 -I -m zipfile -l "${WHEELS[0]}" | grep -q 'pyrmdimensional/_lib/libricemath_dimensional_capi' || fail "the wheel ${WHEELS[0]} holds no pyrmdimensional/_lib/ C library"
+  python3 -m venv --system-site-packages target/wheel-venv
+  target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index "${WHEELS[0]}"
+  mkdir -p target/wheel-run
+  (
+    cd target/wheel-run
+    unset RICEMATH_DIMENSIONAL_LIB PYTHONPATH
+    PYTHONDONTWRITEBYTECODE=1 RICEMATH_DIMENSIONAL_RESULTS="$OLDPWD/target/python/fixture_results.tsv" ../wheel-venv/bin/python -m pytest -q -p no:cacheprovider --rootdir=. "$OLDPWD/python/tests/test_replay.py"
+  )
+}
+
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check
 step "MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)"
