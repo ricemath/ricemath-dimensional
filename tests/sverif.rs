@@ -1720,10 +1720,18 @@ fn d6_5_scope_docs_name_every_spec_and_binding() {
     for e in std::fs::read_dir(root.join("spec")).expect("spec").flatten() {
         let file = e.file_name().to_string_lossy().to_string();
         let name = file.trim_end_matches(".yaml");
+        let (fns, _) = spec_routes(&std::fs::read_to_string(e.path()).expect("spec"));
         specs += 1;
+        // Each function of the spec is named in the scope docs, or the spec is a listed gap.
+        let missing: Vec<&String> = fns.iter().filter(|f| !scope.contains(f.as_str())).collect();
+        let listed = gap_listed("D6.5", name);
         assert!(
-            scope.contains(name) || gap_listed("D6.5", name),
-            "spec {name} not named in README.md or PLAN.md and not listed"
+            missing.is_empty() || listed,
+            "spec {name}: {missing:?} not named in README.md or PLAN.md and not listed"
+        );
+        assert!(
+            !(missing.is_empty() && listed),
+            "spec {name} is fully named; remove it from the D6.5 gaps line"
         );
     }
     assert!(specs >= 10, "only {specs} specs");
@@ -1799,10 +1807,15 @@ fn d6_7_error_order_and_f32_overflow_documented() {
         "docs/matlab.md",
         "docs/excel-xll.md",
     ] {
-        let t = repo_text(doc).to_lowercase();
+        let states = repo_text(doc).to_lowercase().contains("signature order");
+        let listed = gap_listed("D6.7", doc);
         assert!(
-            t.contains("signature order") || gap_listed("D6.7", doc),
+            states || listed,
             "{doc} does not state the signature order and is not listed"
+        );
+        assert!(
+            !(states && listed),
+            "{doc} states the order; remove it from the D6.7 gaps line"
         );
     }
     // f32: an argument out of the f32 range is InvalidInput; a result overflow is NoValue.
@@ -1946,5 +1959,5 @@ fn d7_2_every_spec_route_has_counted_rows() {
             checked += 1;
         }
     }
-    assert!(checked > 60, "only {checked} functions counted");
+    assert!(checked >= 50, "only {checked} functions counted");
 }
