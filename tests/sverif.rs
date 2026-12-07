@@ -1661,8 +1661,11 @@ fn d6_3_public_items_have_compiled_examples() {
     let fns = public_fns();
     assert!(fns.len() > 50, "found only {} public functions", fns.len());
     for (path, name, doc) in &fns {
-        let after = doc.split("# Examples").nth(1).unwrap_or("");
-        assert!(after.contains("```"), "{path}: pub fn {name} has no example");
+        // `doc_block` joins the lines bottom-up, so only presence is checked.
+        assert!(
+            doc.contains("# Examples") && doc.matches("```").count() >= 2,
+            "{path}: pub fn {name} has no example"
+        );
     }
     // Types and constants: an example, or a name on the report line "D6.3 gaps".
     let items = public_items();
@@ -1670,22 +1673,34 @@ fn d6_3_public_items_have_compiled_examples() {
     for (path, name, doc) in &items {
         let has = doc.contains("```");
         let listed = gap_listed("D6.3", name);
-        assert!(has || listed, "{path}: pub item {name} has no example and is not listed");
+        assert!(
+            has || listed,
+            "{path}: pub item {name} has no example and is not listed"
+        );
         // The gaps line names no item that has an example (keeps the list honest).
-        assert!(!(has && listed), "{name} has an example; remove it from the D6.3 gaps line");
+        assert!(
+            !(has && listed),
+            "{name} has an example; remove it from the D6.3 gaps line"
+        );
     }
 }
 
 #[test]
 fn d6_4_integer_dimension_and_half_integer_pi_exponents() {
     let guide = repo_text("docs/guide/buckingham-pi-groups.md");
-    assert!(guide.contains("rational exponents"), "pi guide names no rational exponents");
+    assert!(
+        guide.contains("rational exponents"),
+        "pi guide names no rational exponents"
+    );
     assert!(
         guide.contains("base dimension exponents are integers"),
         "pi guide does not state integer base exponents"
     );
     let dim = repo_text("src/dimension.rs");
-    assert!(dim.contains("integer exponents"), "Dimension rustdoc names no integer exponents");
+    assert!(
+        dim.contains("integer exponents"),
+        "Dimension rustdoc names no integer exponents"
+    );
     let fns = public_fns();
     let pi_value = fns
         .iter()
@@ -1699,7 +1714,9 @@ fn d6_4_integer_dimension_and_half_integer_pi_exponents() {
     let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("docs/guide");
     let mut n = 0;
     for g in std::fs::read_dir(dir).expect("docs/guide").flatten() {
-        let low = std::fs::read_to_string(g.path()).expect("guide").to_lowercase();
+        let low = std::fs::read_to_string(g.path())
+            .expect("guide")
+            .to_lowercase();
         n += 1;
         for bad in [
             "rational base dimension",
@@ -1717,7 +1734,10 @@ fn d6_5_scope_docs_name_every_spec_and_binding() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     let scope = format!("{}\n{}", repo_text("README.md"), repo_text("PLAN.md"));
     let mut specs = 0;
-    for e in std::fs::read_dir(root.join("spec")).expect("spec").flatten() {
+    for e in std::fs::read_dir(root.join("spec"))
+        .expect("spec")
+        .flatten()
+    {
         let file = e.file_name().to_string_lossy().to_string();
         let name = file.trim_end_matches(".yaml");
         let (fns, _) = spec_routes(&std::fs::read_to_string(e.path()).expect("spec"));
@@ -1735,7 +1755,16 @@ fn d6_5_scope_docs_name_every_spec_and_binding() {
         );
     }
     assert!(specs >= 10, "only {specs} specs");
-    for b in ["capi", "wasm", "go", "python", "perl", "matlab", "excel", "excel-xll"] {
+    for b in [
+        "capi",
+        "wasm",
+        "go",
+        "python",
+        "perl",
+        "matlab",
+        "excel",
+        "excel-xll",
+    ] {
         if root.join(b).is_dir() {
             let dir = format!("{b}/");
             let doc = format!("docs/{b}.md");
@@ -1786,7 +1815,11 @@ fn d6_6_examples_and_catalog_hold_no_conversion_factor_or_property_table() {
             .as_bytes()
             .windows(3)
             .any(|w| w[0].is_ascii_digit() && w[1] == b'.' && w[2].is_ascii_digit());
-        assert!(!decimal, "src/catalog.rs:{}: decimal number in catalog code", i + 1);
+        assert!(
+            !decimal,
+            "src/catalog.rs:{}: decimal number in catalog code",
+            i + 1
+        );
     }
 }
 
@@ -1842,8 +1875,7 @@ fn d6_7_error_order_and_f32_overflow_documented() {
 
 /// Rows of a tsv file as (function, x column value); `#` lines and the header are skipped.
 fn tsv_rows(path: &std::path::Path) -> Vec<(String, String)> {
-    let text = std::fs::read_to_string(path)
-        .unwrap_or_else(|e| panic!("{}: {e}", path.display()));
+    let text = std::fs::read_to_string(path).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
     let mut x_col = None;
     let mut out = Vec::new();
     for l in text.lines().filter(|l| !l.starts_with('#')) {
@@ -1908,7 +1940,10 @@ fn d7_2_every_spec_route_has_counted_rows() {
         (root.join("tests/fixtures/exact.tsv"), "exact"),
         (root.join("tests/sverif/generated/fresh_points.tsv"), "f64"),
     ];
-    for e in std::fs::read_dir(root.join("tests/data")).expect("tests/data").flatten() {
+    for e in std::fs::read_dir(root.join("tests/data"))
+        .expect("tests/data")
+        .flatten()
+    {
         let p = e.path();
         let ty = if p.to_string_lossy().ends_with("_f32.tsv") {
             "f32"
@@ -1927,11 +1962,16 @@ fn d7_2_every_spec_route_has_counted_rows() {
         }
     }
     let mut checked = 0;
-    for e in std::fs::read_dir(root.join("spec")).expect("spec").flatten() {
+    for e in std::fs::read_dir(root.join("spec"))
+        .expect("spec")
+        .flatten()
+    {
         let spec = e.file_name().to_string_lossy().to_string();
         let (fns, routes) = spec_routes(&std::fs::read_to_string(e.path()).expect("spec"));
         for r in ["O", "X", "P"] {
-            let (_, test) = routes.get(r).unwrap_or_else(|| panic!("{spec}: no route {r}"));
+            let (_, test) = routes
+                .get(r)
+                .unwrap_or_else(|| panic!("{spec}: no route {r}"));
             assert!(
                 repo_text(test).contains("#[test]"),
                 "{spec}: route {r} test {test} has no test"
@@ -1952,9 +1992,15 @@ fn d7_2_every_spec_route_has_counted_rows() {
                 }
             }
             if x_unavailable {
-                assert_eq!(xrows, 0, "{spec}: {f} is a named unavailable-X case but has x rows");
+                assert_eq!(
+                    xrows, 0,
+                    "{spec}: {f} is a named unavailable-X case but has x rows"
+                );
             } else {
-                assert!(xrows > 0, "{spec}: {f} has 0 route X rows and no unavailable-X note");
+                assert!(
+                    xrows > 0,
+                    "{spec}: {f} has 0 route X rows and no unavailable-X note"
+                );
             }
             checked += 1;
         }
