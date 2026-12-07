@@ -20,3 +20,4 @@
 - 2026-12-07T15:03:43Z launcher: no commit for 60 s; 968 s elapsed. Files changed so far: docs/mutants/4-pi-notation.md, docs/worker-notes/demand-d8ef6c6778d24ac3959f00271cdf6aec.md, tests/mutants_4_pi_notation.rs.
 - 2026-12-07T15:04:43Z launcher: no commit for 60 s; 1028 s elapsed. Files changed so far: docs/mutants/4-pi-notation.md, docs/worker-notes/demand-d8ef6c6778d24ac3959f00271cdf6aec.md, tests/mutants_4_pi_notation.rs.
 - 2026-12-07T15:05:44Z launcher: no commit for 60 s; 1089 s elapsed. Files changed so far: docs/mutants/4-pi-notation.md, docs/worker-notes/demand-d8ef6c6778d24ac3959f00271cdf6aec.md, tests/mutants_4_pi_notation.rs.
+- gate: GATE GREEN (exit 0). Done; full unfiltered mutants scan not run (too long).
