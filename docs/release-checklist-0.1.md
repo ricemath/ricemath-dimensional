@@ -137,3 +137,57 @@ functions are written, and the tests replay the fixtures.
 Open from this release row:
 
 - The package file list above is not the output of Cargo (see the warning).
+  The section "crates.io package" below replaces it: the `include` list and the gate step.
+
+## crates.io package
+
+`Cargo.toml` has an `include` list: `src/`, `tests/`, `examples/` and the release files. The gate step
+`crates.io package: file list and size` checks the output of `cargo package --list --allow-dirty --offline`.
+
+Output line of the gate step:
+
+```text
+crates.io package: 66 files, archive 130799 bytes
+```
+
+Extra paths (the tuple `EXTRA` of the gate step): none. The tests of the packed crate read only files under
+`tests/` (`tests/fixtures/`, `tests/data/`, `tests/common/`).
+
+Left out of the package (`!` entries at the end of `include`; these test the repository, not the crate):
+
+- `tests/doc_examples.rs`: reads `docs/metadata.toml` and the pages of `docs/guide/`.
+- `tests/fn_docs.rs`: embeds `tools/gate.sh` and runs the Python tools of the repository.
+- `tests/lint_standard.rs`: embeds `tools/gate.sh` and `tools/lint/baseline.txt`, and runs the lint tools.
+- `tests/sverif.rs`: reads `go/`, `spec/`, `docs/sverif/` and `docs/guide/`.
+- `examples/validation_report.rs`: embeds `docs/validation-report.json`.
+
+The gate still builds and runs all of them in the repository.
+
+### Trusted publishing (owner steps, after the first publish by hand)
+
+1. crates.io: open the crate settings of `ricemath-dimensional`, section Trusted Publishing. Add a
+   GitHub publisher: repository `ricemath/ricemath-dimensional-rust`, workflow `release.yml`, environment
+   `crates-io`.
+2. GitHub: in the repository settings, add the environment `crates-io` with required reviewers.
+3. `.github/workflows/release.yml` runs on a pushed tag `v*`. It runs the gate, checks that the tag is
+   `v` plus the version of `Cargo.toml`, and runs `cargo publish --dry-run --locked`. Then the job
+   `publish-crate` gets a short-lived token from crates.io and runs `cargo publish --locked`. It
+   publishes nothing when the version is on crates.io already. No token is stored.
+
+### Proof of the packed crate (run once, not a gate step)
+
+`cargo package --allow-dirty --offline` passed. Last line:
+
+```text
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.27s
+```
+
+The folder `package/ricemath-dimensional-0.1.0/` of the cargo target folder was copied to a new temporary
+folder outside the repository. `cargo test --offline` passed there (all test files of the package, the
+unit tests and the doc tests). Last line:
+
+```text
+all doctests ran in 0.84s; merged doctests compilation took 0.74s
+```
+
+The temporary folder was removed.
