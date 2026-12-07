@@ -374,16 +374,17 @@ prove -I perl/lib -r perl/t
 step "Python: ruff check and ruff format --check (python/)"
 ruff check --config tools/lint/ruff.toml python && ruff format --config tools/lint/ruff.toml --check python
 
-step "Python: package tests under pytest (ctypes over the C library)"
-mkdir -p target/python
-cargo run --offline --locked $J --quiet -p ricemath-dimensional-wasm --example fixture_results > target/python/fixture_results.tsv
-PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_DIMENSIONAL_LIB="$PWD/target/release/libricemath_dimensional_capi.so" RICEMATH_DIMENSIONAL_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
-
 step "Python pyo3: build, rustfmt, clippy with the copied lint tables and tests (python/pyo3)"
 cargo fmt --manifest-path python/pyo3/Cargo.toml --check
 cargo build --offline --locked $J --manifest-path python/pyo3/Cargo.toml
 cargo clippy --offline --locked $J --manifest-path python/pyo3/Cargo.toml --all-targets -- -D warnings
 cargo test --offline --locked $J --manifest-path python/pyo3/Cargo.toml
+[ -f python/pyo3/target/debug/lib_native_pyo3.so ] || fail "the pyo3 build made no python/pyo3/target/debug/lib_native_pyo3.so"
+
+step "Python: package tests under pytest (ctypes over the C library; pyo3 parity)"
+mkdir -p target/python
+cargo run --offline --locked $J --quiet -p ricemath-dimensional-wasm --example fixture_results > target/python/fixture_results.tsv
+PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_DIMENSIONAL_LIB="$PWD/target/release/libricemath_dimensional_capi.so" RICEMATH_DIMENSIONAL_RESULTS="$PWD/target/python/fixture_results.tsv" RICEMATH_DIMENSIONAL_PYO3="$PWD/python/pyo3/target/debug/lib_native_pyo3.so" python3 -m pytest -q -p no:cacheprovider python/tests
 
 step "Python: wheel build, install and replay"
 python3 -c 'import setuptools, wheel' >/dev/null 2>&1 || fail "required Python modules setuptools and wheel are missing"
