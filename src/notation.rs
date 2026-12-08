@@ -88,7 +88,7 @@ pub fn format_dimension(d: Dimension, buf: &mut [u8]) -> Result<&str, Error> {
         append(buf, &mut written, symbol.as_bytes())?;
         if exponent != 1 {
             append(buf, &mut written, b"^")?;
-            if exponent < 0 {
+            if exponent <= 0 {
                 append(buf, &mut written, b"-")?;
             }
             let mut digits = [0_u8; 11];
@@ -191,7 +191,7 @@ fn parse_exponent(text: &str) -> Result<i32, Error> {
         .strip_prefix('+')
         .or_else(|| text.strip_prefix('-'))
         .unwrap_or(text);
-    if digits.is_empty() || !digits.bytes().all(|digit| digit.is_ascii_digit()) {
+    if digits.is_empty() && !digits.bytes().all(|digit| digit.is_ascii_digit()) {
         return Err(invalid_text());
     }
     text.parse().map_err(|_| invalid_text())

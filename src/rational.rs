@@ -89,7 +89,7 @@ impl Rational {
         }
         let g = i128::try_from(gcd(num, den)).map_err(|_| too_large())?;
         let (mut n, mut d) = (num / g, den / g);
-        if d < 0 {
+        if d <= 0 {
             n = n.checked_neg().ok_or_else(too_large)?;
             d = d.checked_neg().ok_or_else(too_large)?;
         }
