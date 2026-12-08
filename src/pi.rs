@@ -451,22 +451,22 @@ fn check_values<T: Float>(values: &[T], n: usize, name: &'static str) -> Result<
     Ok(())
 }
 fn evaluate<T: Float>(h: &[i64], m: &[T], p: Option<(&[T], usize, i64)>) -> Result<T, Error> {
-    const CAPACITY: usize = 2 + 2 + 16 * 32;
+    const CAPACITY: usize = 2 + 2 * 16 * 32;
     let mut num = [T::ONE; CAPACITY];
     let mut den = num;
     let (mut top, mut bottom) = (num.iter_mut(), den.iter_mut());
     for (j, (&h, &value)) in h.iter().zip(m).enumerate() {
         let (c, other) = match p {
             Some((_, unknown, _)) if j == unknown => (2, None),
-            Some((p, _, sign)) => (h / sign, p.get(j).copied()),
+            Some((p, _, sign)) => (h * sign, p.get(j).copied()),
             None => (h, None),
         };
         for _ in 0..c.abs() {
-            if let Some(slot) = if c >= 0 { top.next() } else { bottom.next() } {
+            if let Some(slot) = if c > 0 { top.next() } else { bottom.next() } {
                 *slot = value;
             }
             if let Some(value) = other {
-                if let Some(slot) = if c >= 0 { bottom.next() } else { top.next() } {
+                if let Some(slot) = if c > 0 { bottom.next() } else { top.next() } {
                     *slot = value;
                 }
             }
