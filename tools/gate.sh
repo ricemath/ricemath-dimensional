@@ -76,11 +76,11 @@ else {
   if (!/name:\s*pypi\b/.test(publish) || !/url:\s*https:\/\/pypi\.org\/p\/pyrmathdimensional\b/.test(publish)) fail("publish environment must be pypi with the pyrmathdimensional url");
   if (!/python3 .*pyproject\.toml/.test(publish)) fail("publish must check the version in python/pyproject.toml");
   if (!/pypa\/gh-action-pypi-publish@/.test(publish)) fail("publish must use pypa/gh-action-pypi-publish");
-  if (!/^\s*id-token:\s*write\b/m.test(publish)) fail("publish must have id-token: write");
+  if (!/^\s*id-token:\s*write\b/m.test(publish)) fail("publish needs id-token: write");
 }
 for (const block of jobs) {
   const name = block.split(':')[0];
-  if (name !== 'publish' && /id-token:\s*write/.test(block)) fail(`only publish may have id-token: write (found in ${name})`);
+  if (name !== 'publish' && /id-token:\s*write/.test(block)) fail(`only publish may hold id-token: write (found in ${name})`);
 }
 WHEELS_PUBLISH
 
