@@ -26,7 +26,7 @@ pkg('install', '-local', archive);
 pkg('load', 'ricemath-dimensional');
 ```
 
-`build_pkg(out_dir, mex_file)` returns the absolute path of `ricemath-dimensional-0.1.0.tar.gz`. Choose an output directory outside the checkout. The builder stages `matlab/src`, the generated `+ricemath` namespace, the supplied MEX,
+`build_pkg(out_dir, mex_file)` returns the absolute path of `ricemath-dimensional-0.1.1.tar.gz`. Choose an output directory outside the checkout. The builder stages `matlab/src`, the generated `+ricemath` namespace, the supplied MEX,
 DESCRIPTION, an INDEX from `tools/matlab/gen_mex.py --list`, and both licences under that directory. COPYING carries the MIT licence; LICENSE-MIT and LICENSE-APACHE preserve both licence choices. The staging folder is removed on return.
 Installation requires no compilation or network access. Use `pkg unload ricemath-dimensional` and `pkg uninstall
 -local ricemath-dimensional` to remove it. The package test uses a temporary prefix and package list and restores the session on cleanup.

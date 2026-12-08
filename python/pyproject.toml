@@ -4,7 +4,7 @@ build-backend = "maturin"
 
 [project]
 name = "pyrmathdimensional"
-version = "0.1.0"
+version = "0.1.1"
 description = "Calculate dimensionless numbers and Buckingham pi groups for engineering and science."
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]

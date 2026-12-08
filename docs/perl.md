@@ -2,7 +2,7 @@
 
 ## Status
 
-`Math::RiceMath::Dimensional` 0.1.0 in `perl/` is not on CPAN. All example and test numbers are test numbers, not property data. No unit conversions or correlations are supplied.
+`Math::RiceMath::Dimensional` 0.1.1 in `perl/` is not on CPAN. All example and test numbers are test numbers, not property data. No unit conversions or correlations are supplied.
 
 ## Why this route
 

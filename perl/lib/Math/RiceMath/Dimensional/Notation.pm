@@ -8,7 +8,7 @@ use Encode   qw(encode);
 use Math::BigInt;
 use Math::RiceMath::Dimensional::Dimension;
 use Math::RiceMath::Dimensional::Error;
-our $VERSION   = '0.1.0';
+our $VERSION   = '0.1.1';
 our @EXPORT_OK = qw(format_dimension parse_dimension);
 my $D       = 'Math::RiceMath::Dimensional::Dimension';
 my $E       = 'Math::RiceMath::Dimensional::Error';
