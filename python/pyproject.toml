@@ -3,13 +3,13 @@ requires = ["maturin>=1.9,<2"]
 build-backend = "maturin"
 
 [project]
-name = "pyrmdimensional"
+name = "pyrmathdimensional"
 version = "0.1.0"
 description = "Dimensionless numbers and Buckingham pi groups through the ricemath-dimensional C library."
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
 requires-python = ">=3.11"
-readme = { content-type = "text/markdown", text = "Python package of ricemath-dimensional: `pip install pyrmdimensional`, then `import pyrmdimensional`. The wheel holds the compiled pyo3 module `pyrmdimensional._native_pyo3` and uses it; the `ctypes` layer over the C library is the fallback." }
+readme = { content-type = "text/markdown", text = "Python package of ricemath-dimensional: `pip install pyrmathdimensional`, then `import pyrmathdimensional`. The wheel holds the compiled pyo3 module `pyrmathdimensional._native_pyo3` and uses it; the `ctypes` layer over the C library is the fallback." }
 dependencies = []
 classifiers = [
     "Operating System :: MacOS",
@@ -25,10 +25,10 @@ Repository = "https://github.com/ricemath/ricemath-dimensional-rust"
 
 [tool.maturin]
 bindings = "pyo3"
-module-name = "pyrmdimensional._native_pyo3"
+module-name = "pyrmathdimensional._native_pyo3"
 manifest-path = "pyo3/Cargo.toml"
 python-source = "."
-python-packages = ["pyrmdimensional"]
+python-packages = ["pyrmathdimensional"]
 features = ["pyo3/abi3-py311"]
-# The ctypes layer: the C library that tools/gate.sh and wheels.yml copy into pyrmdimensional/_lib/.
-include = [{ path = "pyrmdimensional/_lib/*", format = "wheel" }]
+# The ctypes layer: the C library that tools/gate.sh and wheels.yml copy into pyrmathdimensional/_lib/.
+include = [{ path = "pyrmathdimensional/_lib/*", format = "wheel" }]

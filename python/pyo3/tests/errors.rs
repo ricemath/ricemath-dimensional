@@ -1,4 +1,4 @@
-//! Parity of the exception classes with `python/pyrmdimensional/_errors.py` and the map from a
+//! Parity of the exception classes with `python/pyrmathdimensional/_errors.py` and the map from a
 //! core error to a class. The text of `_errors.py` is read as data.
 
 #[path = "../src/errors.rs"]
@@ -11,9 +11,9 @@ use errors::{CLASSES, FIELDS, KIND_NAMES, OPTIONAL_FIELDS, Raised, raised};
 use ricemath_dimensional::Error;
 use ricemath_dimensional_capi::{error_code, fault_of};
 
-/// The text of `python/pyrmdimensional/_errors.py`.
+/// The text of `python/pyrmathdimensional/_errors.py`.
 fn errors_py() -> String {
-    let path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../pyrmdimensional/_errors.py");
+    let path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../pyrmathdimensional/_errors.py");
     std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display()))
 }
 
@@ -165,7 +165,7 @@ fn built_module() -> PathBuf {
 /// The Python check of the built module: classes, bases, fields, status numbers and the map.
 const CHECK: &str = r#"
 import importlib.util, json, sys
-spec = importlib.util.spec_from_file_location("pyrmdimensional._native_pyo3", sys.argv[1])
+spec = importlib.util.spec_from_file_location("pyrmathdimensional._native_pyo3", sys.argv[1])
 m = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(m)
 want = json.loads(sys.argv[2])

@@ -2,25 +2,25 @@
 
 ## Status
 
-The package `pyrmdimensional` in `python/` is built with maturin as abi3 wheels (`cp311-abi3-<platform>`,
-Python 3.11 and later). The wheel uses the compiled pyo3 module `pyrmdimensional._native_pyo3`, and it
-also holds the ctypes layer with the C library in `pyrmdimensional/_lib/`. All example and test numbers
+The package `pyrmathdimensional` in `python/` is built with maturin as abi3 wheels (`cp311-abi3-<platform>`,
+Python 3.11 and later). The wheel uses the compiled pyo3 module `pyrmathdimensional._native_pyo3`, and it
+also holds the ctypes layer with the C library in `pyrmathdimensional/_lib/`. All example and test numbers
 are test numbers, not property data.
 
-`import pyrmdimensional` imports `pyrmdimensional._native_pyo3` when it is present, else it uses the
-ctypes layer. `pyrmdimensional.BACKEND` is `"pyo3"` or `"ctypes"`. A public name that the pyo3 module
+`import pyrmathdimensional` imports `pyrmathdimensional._native_pyo3` when it is present, else it uses the
+ctypes layer. `pyrmathdimensional.BACKEND` is `"pyo3"` or `"ctypes"`. A public name that the pyo3 module
 does not have yet comes from the ctypes layer, and its errors are raised again as the pyo3 class of the
-same name, so `except pyrmdimensional.DimensionalError` catches the errors of both layers. A pyo3 error
+same name, so `except pyrmathdimensional.DimensionalError` catches the errors of both layers. A pyo3 error
 has the error kind as `status`; the argument is in `name`.
 
 ## Install
 
 ```sh
-pip install pyrmdimensional
+pip install pyrmathdimensional
 ```
 
 ```python
-import pyrmdimensional
+import pyrmathdimensional
 ```
 
 ## Why ctypes

@@ -1,6 +1,6 @@
 """Dimensionless numbers and exact dimension analysis.
 
-The package uses the compiled pyo3 module `pyrmdimensional._native_pyo3` when it is present,
+The package uses the compiled pyo3 module `pyrmathdimensional._native_pyo3` when it is present,
 else the ctypes layer over the C library. A name that the pyo3 module does not have comes from
 the ctypes layer; its errors are raised again as the pyo3 class of the same name, so one
 `except DimensionalError` catches the errors of both layers.

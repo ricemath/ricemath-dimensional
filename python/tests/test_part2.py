@@ -6,10 +6,10 @@ import struct
 from fractions import Fraction
 from pathlib import Path
 
-import pyrmdimensional as dim
+import pyrmathdimensional as dim
 import pytest
-from pyrmdimensional import _functions as wrappers
-from pyrmdimensional import _native
+from pyrmathdimensional import _functions as wrappers
+from pyrmathdimensional import _native
 from test_part1 import test_rust_bits as replay_bits
 
 NAMES = """prandtl nusselt biot peclet stanton fourier jakob stefan graetz boiling

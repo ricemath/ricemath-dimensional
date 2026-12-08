@@ -1,4 +1,4 @@
-//! The pyo3 module `pyrmdimensional._native_pyo3`: the exception classes of `pyrmdimensional`
+//! The pyo3 module `pyrmathdimensional._native_pyo3`: the exception classes of `pyrmathdimensional`
 //! the map from an error of `ricemath-dimensional` to one of them, and the public functions of
 //! the ctypes package, one Rust file for each source module of the core crate.
 #![forbid(unsafe_code)]
@@ -21,7 +21,7 @@ use pyo3::types::{PyDict, PyTuple, PyType};
 use ricemath_dimensional::Error;
 
 /// The module name of the classes.
-const MODULE: &str = "pyrmdimensional._native_pyo3";
+const MODULE: &str = "pyrmathdimensional._native_pyo3";
 
 /// Gives the class named `name` of the module `m`.
 fn class<'py>(m: &Bound<'py, PyModule>, name: &str) -> PyResult<Bound<'py, PyType>> {
@@ -93,7 +93,7 @@ fn raise_sample(m: &Bound<'_, PyModule>, kind: u8) -> PyResult<()> {
     Err(to_py_err(m, &e)?)
 }
 
-/// The module `pyrmdimensional._native_pyo3`.
+/// The module `pyrmathdimensional._native_pyo3`.
 #[pymodule(name = "_native_pyo3")]
 fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
     add_classes(m)?;
