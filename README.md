@@ -1,31 +1,34 @@
 # ricemath-dimensional
 
-Rust dimensional analysis for engineers and scientists: compute Buckingham pi (π) groups by exact rational Gauss-Jordan elimination and named dimensionless numbers such as Reynolds, Prandtl and Nusselt.
+This Rust crate does dimensional analysis for engineers and scientists.
+It finds Buckingham pi (π) groups with exact rational Gauss-Jordan elimination.
+It also calculates named dimensionless numbers, for example Reynolds, Prandtl and Nusselt.
 
-## What you can compute
+- `no_std`: disable the default `std` feature.
+- No allocation: the crate uses caller buffers and fixed arrays.
+- No unsafe code.
+- All 24 numeric functions accept `f32` and `f64`.
+- Same result bits on every platform: all float math uses `libm`.
 
-Use the [guide index and question-to-function map](docs/guide/index.md) to choose a function.
+## Install
 
-- [Find Buckingham pi groups from repeating variables](docs/guide/buckingham-pi-groups.md).
-- [Compute dimension matrix rank and integer nullspace](docs/guide/dimension-matrix-rank-and-nullspace.md).
-- [Format and parse SI base dimensions](docs/guide/format-and-parse-dimensions.md).
-- [Compute Reynolds, Mach, Froude and fluid force numbers](docs/guide/reynolds-mach-and-flow-numbers.md).
-- [Compute heat transfer and convection numbers](docs/guide/heat-transfer-and-convection-numbers.md).
-- [Compute mass transfer dimensionless numbers](docs/guide/mass-transfer-dimensionless-numbers.md).
-- [Look up dimensionless number definitions and factors](docs/guide/lookup-dimensionless-number-definitions.md).
-
-## Install and compute a Reynolds number
-
-Release 0.1.0 is prepared for the owner's publication decision; it is not published on crates.io.
-After publication, add this dependency to your Cargo.toml:
-
-```toml
-[dependencies]
-ricemath-dimensional = "0.1.0"
+```sh
+cargo add ricemath-dimensional
 ```
 
-Until then, use a local checkout with `ricemath-dimensional = { path = "../ricemath-dimensional" }`.
-The quick start uses test numbers, not material property data. Its body runs in a test that returns `Result<(), ricemath_dimensional::Error>`:
+Or add this line to the `[dependencies]` section of your Cargo.toml:
+
+```toml
+ricemath-dimensional = "0.1"
+```
+
+For `no_std`, use `ricemath-dimensional = { version = "0.1", default-features = false }`.
+
+## Example
+
+This example calculates a Reynolds number.
+The numbers are test numbers, not material property data.
+The body runs in a test that returns `Result<(), ricemath_dimensional::Error>`:
 
 ```rust
 use ricemath_dimensional::{find, reynolds};
@@ -40,12 +43,25 @@ assert_eq!(find("Re")?.function, "reynolds");
 Ok(())
 ```
 
+## What you can calculate
+
+Use the [guide index and question-to-function map](docs/guide/index.md) to find a function.
+
+- [Find Buckingham pi groups from repeating variables](docs/guide/buckingham-pi-groups.md).
+- [Compute dimension matrix rank and integer nullspace](docs/guide/dimension-matrix-rank-and-nullspace.md).
+- [Format and parse SI base dimensions](docs/guide/format-and-parse-dimensions.md).
+- [Compute Reynolds, Mach, Froude and fluid force numbers](docs/guide/reynolds-mach-and-flow-numbers.md).
+- [Compute heat transfer and convection numbers](docs/guide/heat-transfer-and-convection-numbers.md).
+- [Compute mass transfer dimensionless numbers](docs/guide/mass-transfer-dimensionless-numbers.md).
+- [Look up dimensionless number definitions and factors](docs/guide/lookup-dimensionless-number-definitions.md).
+
 ## Find a function by quantity
 
-All 33 free functions re-exported by [the crate root](src/lib.rs) appear below.
-Numeric named-number results are dimensionless (unit 1). Use one coherent unit system;
-the table gives SI examples. The crate does not convert units or supply property data or correlations.
-`Dimension` stores integer exponents in the order M, L, T, I, Θ, N, J, not numerical values in kg, m or s.
+The table shows all 33 free functions of [the crate root](src/lib.rs).
+Numeric named-number results are dimensionless (unit 1).
+Use one coherent unit system. The table gives SI examples.
+The crate does not convert units. It does not supply property data or correlations.
+`Dimension` keeps integer exponents in the order M, L, T, I, Θ, N, J. It keeps no numerical values in kg, m or s.
 
 | Function | Returns (units) | Main inputs (SI units) | Note |
 |---|---|---|---|
@@ -87,55 +103,73 @@ the table gives SI examples. The crate does not convert units or supply property
 
 Every fallible function returns `Result<_, Error>`. `Error` is non-exhaustive:
 
-- `Error::InvalidInput { name, reason }` identifies the first invalid argument in signature order. NaN and infinity are invalid. Malformed dimension text, unknown catalog symbols, invalid repeating sets and short output buffers also return this error.
-- `Error::NoValue { reason }` reports a floating result that is not finite in the selected type, or an exact result outside its integer range. Parsing a sum of dimension exponents can return this error.
+- `Error::InvalidInput { name, reason }` identifies the first invalid argument in signature order. NaN and infinity are invalid. Malformed dimension text, unknown catalog symbols, invalid repeating sets and short output buffers also give this error.
+- `Error::NoValue { reason }` tells that a float result is not finite in the selected type, or that an exact result is outside its integer range. Parsing a sum of dimension exponents can give this error.
 
-Lengths, properties, gravity and denominator speeds must be positive. Numerator speeds,
-frequency, time and transfer coefficients may be zero. Pressure, density and temperature
-differences and expansion coefficients may have either sign; `eckert` requires nonzero `dt`.
+Lengths, properties, gravity and denominator speeds must be positive.
+Numerator speeds, frequency, time and transfer coefficients can be zero.
+Pressure, density and temperature differences and expansion coefficients can have either sign.
+`eckert` requires a nonzero `dt`.
 Each [specification](spec/) gives the exact rules in argument order.
-Matrix functions accept 1 to 16 variables with base exponents of magnitude at most 16.
-Output slices must fit the result. Repeating indices must be distinct, in range and independent,
-with their count equal to the rank.
+Matrix functions accept 1 to 16 variables. Each base exponent has a magnitude of at most 16.
+Output slices must have space for the result.
+Repeating indices must be distinct, in range and independent. Their count must equal the rank.
 
-All 24 numeric functions accept `f32` and `f64` through the sealed `Float` trait.
-Choose the type with a suffix such as `2.0_f32` or `2.0_f64`; a result may overflow one type but fit the other.
-Disable the default `std` feature for `no_std`:
-`ricemath-dimensional = { version = "0.1.0", default-features = false }` after publication.
-The crate allocates nothing and uses caller buffers and fixed arrays. Float math uses `libm`.
+## Choose the number type
+
+The 24 numeric functions accept `f32` and `f64` through the sealed `Float` trait.
+Choose the type with a suffix, for example `2.0_f32` or `2.0_f64`.
+A result can overflow one type and fit the other.
 
 ## Check accuracy and validation coverage
 
-The committed [validation report](docs/validation-report.json) records 660 rows per float type, including 311 error rows each, and 501 exact rows, including 194 error rows.
-Route O uses mpmath for floats and Python Fraction for exact results; route S checks them with logarithmic products or integer determinants.
-Route X has 315 f64, 329 f32 and 196 exact rows from fluids, numpy and scipy; text notation and catalog rows have no independent package check.
-Route P checks properties and identities in Rust tests; the report does not count those tests.
-The largest reported O error is 0.8936 for f64 and 1.022 for f32, in units of `eps * |oracle| + tiny`; these are measured fixture errors, not general relative-error guarantees. Exact results compare without rounding.
-Run `nice -n 10 tools/gate.sh` to replay validation and check examples, lints, docs and host `no_std` tests.
+The [validation report](docs/validation-report.json) records 660 rows for each float type, with 311 error rows each.
+It also records 501 exact rows, with 194 error rows.
+Route O uses mpmath for floats and Python Fraction for exact results.
+Route S checks them with logarithmic products or integer determinants.
+Route X has 315 f64, 329 f32 and 196 exact rows from fluids, numpy and scipy.
+Text notation and catalog rows have no independent package check.
+Route P checks properties and identities in Rust tests. The report does not count these tests.
+The largest reported O error is 0.8936 for f64 and 1.022 for f32, in units of `eps * |oracle| + tiny`.
+These are measured fixture errors, not general relative-error guarantees.
+Exact results compare without rounding.
+Run `nice -n 10 tools/gate.sh` to replay the validation and to check examples, lints, docs and host `no_std` tests.
 
-## C library
+## Other languages
 
-The C library `capi/` gives C callers the functions and results of the Rust crate.
-It uses `unsafe` only at the C boundary; the Rust crate has no unsafe code.
-It is not published; see [docs/c-api.md](docs/c-api.md).
+### Python
 
-A pure Go port of every function is in `go/` (package `dimensional`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
+The repository of this crate also contains a binding over the C library for Python (`python/`, package `pyrmdimensional`). Status: complete, not yet published. See [docs/python.md](docs/python.md).
 
-## JavaScript and WebAssembly
+### C
 
-The workspace member `wasm/` builds a WebAssembly module with a plain C ABI, and `wasm/js/` has a JavaScript wrapper for Node.
-It is not published; see [docs/wasm.md](docs/wasm.md).
+The repository of this crate also contains a C library (`capi/`) over the Rust crate. It uses `unsafe` only at the C boundary. Status: complete, not yet published. See [docs/c-api.md](docs/c-api.md).
 
-## Python
+### WebAssembly and JavaScript
 
-The package `python/pyrmdimensional` calls the C library through `ctypes`, with the standard library only.
-The PyPI package is `pyrmdimensional`, a platform wheel that holds the C library; see [docs/python.md](docs/python.md).
+The repository of this crate also contains a WebAssembly module with a JavaScript wrapper (`wasm/`) over the C ABI. Status: partial. See [docs/wasm.md](docs/wasm.md).
 
-- Pure-Perl port: [docs/perl.md](docs/perl.md).
-- MATLAB/Octave functions: [docs/matlab.md](docs/matlab.md).
-- [Excel add-in](docs/excel.md)
-- [Excel XLL](docs/excel-xll.md)
-## Trace definitions and citations
+### Go
+
+The repository of this crate also contains a complete port for Go (`go/`, package `dimensional`). Status: complete, not yet published. See [docs/go.md](docs/go.md).
+
+### Perl
+
+The repository of this crate also contains a complete port for Perl (`perl/`). Status: complete, not yet published. See [docs/perl.md](docs/perl.md).
+
+### Excel (Office add-in)
+
+The repository of this crate also contains an Office.js add-in for Excel (`excel/`) over the WebAssembly module. Status: complete, not yet published. See [docs/excel.md](docs/excel.md).
+
+### Excel (XLL add-in)
+
+The repository of this crate also contains a binding over the C library for Excel on 64-bit Windows desktop (`excel-xll/`). Status: complete, not yet published. See [docs/excel-xll.md](docs/excel-xll.md).
+
+### MATLAB and Octave
+
+The repository of this crate also contains a binding over the C library for MATLAB and Octave (`matlab/`). Status: complete, not yet published. See [docs/matlab.md](docs/matlab.md).
+
+## Citations and licence
 
 The [specifications](spec/) record these mathematical sources with `read: none` and `locator: missing`:
 
@@ -145,6 +179,6 @@ The [specifications](spec/) record these mathematical sources with `read: none` 
 - Definitions of named numbers from fluid mechanics, heat and mass transfer: Incropera and DeWitt, *Fundamentals of Heat and Mass Transfer*; Bird, Stewart and Lightfoot, *Transport Phenomena*. No source text was read.
 
 [Provenance](PROVENANCE.md) and [NOTICE](NOTICE) record the validation packages and their licences.
-No equation, page or standard number is asserted here beyond the repository's recorded citations.
+This page states no equation, page or standard number beyond the recorded citations.
 
 Licence: MIT OR Apache-2.0, as stated in [Cargo.toml](Cargo.toml); see [LICENSE-MIT](LICENSE-MIT) and [LICENSE-APACHE](LICENSE-APACHE).
