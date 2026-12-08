@@ -451,7 +451,7 @@ fn check_values<T: Float>(values: &[T], n: usize, name: &'static str) -> Result<
     Ok(())
 }
 fn evaluate<T: Float>(h: &[i64], m: &[T], p: Option<(&[T], usize, i64)>) -> Result<T, Error> {
-    const CAPACITY: usize = 2 * 2 * 16 * 32;
+    const CAPACITY: usize = 2 + 2 * 16 * 32;
     let mut num = [T::ONE; CAPACITY];
     let mut den = num;
     let (mut top, mut bottom) = (num.iter_mut(), den.iter_mut());
