@@ -249,6 +249,10 @@ then
   fail "crates.io package: file list and size"
 fi
 
+step "python/pyproject.toml version equals the root Cargo.toml version (standard-library check)"
+python3 -I tools/check_versions.py --self-test
+python3 -I tools/check_versions.py
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
@@ -444,10 +448,10 @@ command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing"
   find target/wheels -name '*.whl' -delete
   (cd python && maturin build --offline --locked --release --quiet -o ../target/wheels)
   shopt -s nullglob
-  WHEELS=(target/wheels/pyrmathdimensional-0.1.0-cp311-abi3-*.whl)
+  WHEELS=(target/wheels/pyrmathdimensional-0.1.1-cp311-abi3-*.whl)
   ALL_WHEELS=(target/wheels/*.whl)
   shopt -u nullglob
-  [ "${#WHEELS[@]}" -eq 1 ] && [ "${#ALL_WHEELS[@]}" -eq 1 ] || fail "expected exactly one pyrmathdimensional-0.1.0-cp311-abi3-*.whl, found: ${ALL_WHEELS[*]}"
+  [ "${#WHEELS[@]}" -eq 1 ] && [ "${#ALL_WHEELS[@]}" -eq 1 ] || fail "expected exactly one pyrmathdimensional-0.1.1-cp311-abi3-*.whl, found: ${ALL_WHEELS[*]}"
   python3 -I -m zipfile -l "${WHEELS[0]}" | grep -q 'pyrmathdimensional/_native_pyo3\.' || fail "the wheel ${WHEELS[0]} holds no pyo3 module"
   python3 -I -m zipfile -l "${WHEELS[0]}" | grep -q 'pyrmathdimensional/_lib/libricemath_dimensional_capi' || fail "the wheel ${WHEELS[0]} holds no pyrmathdimensional/_lib/ C library"
   python3 -m venv --clear --system-site-packages target/wheel-venv

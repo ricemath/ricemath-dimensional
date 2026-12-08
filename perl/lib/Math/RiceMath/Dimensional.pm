@@ -19,7 +19,7 @@ use Math::RiceMath::Dimensional::Matrix;
 use Math::RiceMath::Dimensional::Notation;
 use Math::RiceMath::Dimensional::Nullspace;
 use Math::RiceMath::Dimensional::Pi;
-our $VERSION   = '0.1.0';
+our $VERSION   = '0.1.1';
 our @EXPORT_OK = qw(
     Math::RiceMath::Dimensional::Pi
     Math::RiceMath::Dimensional::Nullspace

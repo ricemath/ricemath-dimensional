@@ -290,7 +290,7 @@ Run `node wasm/js/example.mjs target/wasm32-unknown-unknown/release/ricemath_dim
 
 <!-- expected output of wasm/js/example.mjs -->
 ```text
-version 0.1.0
+version 0.1.1
 reynolds(2, 3, 5, 2) = 15
 f32 mach(6, 2) = 3
 nusselt(10, 2, 4) = 5

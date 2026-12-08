@@ -66,7 +66,7 @@ await test("Given a manifest, when checked, then invalid namespace, resource, XM
     ['"DIMENSIONAL"', '"WRONG"'],
     ["excel/generated/functions.json", "missing.json"],
     ["</OfficeApp>", "</Broken>"],
-    ["0.1.0.0", "0.2.0.0"],
+    ["0.1.1.0", "0.2.0.0"],
     ["https://localhost:3000/", "https://example.invalid/"],
     ["f52f0321-bc2f-4aae-96c8-e916351c93b0", "invalid-guid"],
   ]) {

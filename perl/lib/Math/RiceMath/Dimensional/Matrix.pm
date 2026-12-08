@@ -7,7 +7,7 @@ use Math::BigInt;
 use Math::RiceMath::Dimensional::Dimension;
 use Math::RiceMath::Dimensional::Rational;
 use Math::RiceMath::Dimensional::Error;
-our $VERSION   = '0.1.0';
+our $VERSION   = '0.1.1';
 our @EXPORT_OK = qw(rank product_dimension);
 my $D = 'Math::RiceMath::Dimensional::Dimension';
 my $R = 'Math::RiceMath::Dimensional::Rational';
