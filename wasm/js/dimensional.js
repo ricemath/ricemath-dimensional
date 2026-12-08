@@ -97,14 +97,21 @@ async function packagedBytes() {
   if (!response.ok) throw bad(`cannot fetch ${PACKAGED_WASM}: HTTP ${response.status}`);
   return response.arrayBuffer();
 }
+/** The bytes to compile: a buffer as it is, a view as the same range of its buffer.
+ * @param {ArrayBuffer | ArrayBufferView} bytes */
+function moduleBytes(bytes) {
+  if (bytes instanceof ArrayBuffer) return bytes;
+  return new Uint8Array(/** @type {ArrayBuffer} */ (bytes.buffer), bytes.byteOffset, bytes.byteLength);
+}
 /** Load supplied bytes or a compiled module. With no argument, load the module packaged next to
  * this file. The module itself makes no imports or network requests.
  * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} [given]
  * @returns {Promise<{version: string, exports: WebAssembly.Exports, functionNames: readonly string[], f64: Functions, f32: Functions}>} */
 export async function load(given) {
   const source = given === undefined ? await packagedBytes() : given;
+  // WebAssembly.Module has no members in the types, so the checker needs the type of the other branch.
   const compiled = source instanceof WebAssembly.Module ? source : await WebAssembly.compile(
-    source instanceof ArrayBuffer ? source : new Uint8Array(/** @type {ArrayBuffer} */ (source.buffer), source.byteOffset, source.byteLength));
+    moduleBytes(/** @type {ArrayBuffer | ArrayBufferView} */ (source)));
   const instance = await WebAssembly.instantiate(compiled, {});
   const exports = instance.exports;
   const memory = /** @type {WebAssembly.Memory} */ (exports.memory);
