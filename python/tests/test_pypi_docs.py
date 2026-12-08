@@ -14,12 +14,11 @@ DOCS = {
     "Wheels": "docs/python-wheels.md",
     "Python notes": "docs/python-notes.md",
 }
+FENCE = re.compile(r"^```python\n(.*?)^```", re.MULTILINE | re.DOTALL)
 BLOCKS = [
     pytest.param(code, id=f"{path}-{number}")
     for path in (DOCS["Install"], DOCS["Python notes"])
-    for number, code in enumerate(
-        re.findall(r"^```python\n(.*?)^```", (ROOT / path).read_text("utf-8"), re.MULTILINE | re.DOTALL)
-    )
+    for number, code in enumerate(FENCE.findall((ROOT / path).read_text("utf-8")))
 ]
 
 
