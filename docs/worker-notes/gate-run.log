@@ -1624,3 +1624,40 @@ perl/t/13-catalog.t .... ok
 perl/t/14-flow.t ....... ok
 perl/t/15-heat.t ....... ok
 perl/t/16-matrix.t ..... ok
+perl/t/17-pi.t ......... ok
+perl/t/20-docs.t ....... ok
+perl/t/21-dist.t ....... ok
+All tests successful.
+Files=9, Tests=24, 44 wallclock secs ( 0.13 usr  0.01 sys + 43.88 cusr  0.43 csys = 44.45 CPU)
+Result: PASS
+
+== Python: package name prefix is pyrmath
+
+== Python: ruff check and ruff format --check (python/)
+All checks passed!
+13 files already formatted
+
+== Python pyo3: build, rustfmt, clippy with the copied lint tables and tests (python/pyo3)
+   Compiling target-lexicon v0.13.6
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling pyo3-build-config v0.30.1
+   Compiling libc v0.2.191
+   Compiling pyo3-macros-backend v0.30.1
+   Compiling pyo3-ffi v0.30.1
+   Compiling syn v3.0.10
+   Compiling heck v0.5.0
+   Compiling libm v0.2.16
+   Compiling pyo3 v0.30.1
+   Compiling once_cell v1.21.4
+   Compiling ricemath-dimensional v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-108711-ed95a7321239492e90cc9d61da36d064/demand-8191bbfb6efe4a98b1555e09f6d16127-20261208-112041/work)
+   Compiling pyo3-macros v0.30.1
+   Compiling pyrmathdimensional-pyo3 v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-108711-ed95a7321239492e90cc9d61da36d064/demand-8191bbfb6efe4a98b1555e09f6d16127-20261208-112041/work/python/pyo3)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 18.14s
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Checking libm v0.2.16
+    Checking libc v0.2.191
+    Checking ricemath-dimensional v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-108711-ed95a7321239492e90cc9d61da36d064/demand-8191bbfb6efe4a98b1555e09f6d16127-20261208-112041/work)
+    Checking once_cell v1.21.4
