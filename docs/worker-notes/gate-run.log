@@ -396,3 +396,37 @@ check_specs: 16 specs, 55 functions, 55 implemented, all consistent
 check_fn_docs: all public functions have the required rustdoc sections
 
 == cargo fmt --check
+
+== cargo clippy -D warnings
+   Compiling libm v0.2.16
+    Checking ricemath-dimensional v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-108711-ed95a7321239492e90cc9d61da36d064/demand-8191bbfb6efe4a98b1555e09f6d16127-20261208-112041/work)
+    Checking ricemath-dimensional-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-108711-ed95a7321239492e90cc9d61da36d064/demand-8191bbfb6efe4a98b1555e09f6d16127-20261208-112041/work/capi)
+    Checking ricemath-dimensional-wasm v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-108711-ed95a7321239492e90cc9d61da36d064/demand-8191bbfb6efe4a98b1555e09f6d16127-20261208-112041/work/wasm)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 6.52s
+
+== lint standard v1
+lint standard v1: ok, 2 baseline exceptions
+lint standard v1: ok, 2 baseline exceptions
+
+== C lint v1
+   Compiling libm v0.2.16
+   Compiling ricemath-dimensional v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-108711-ed95a7321239492e90cc9d61da36d064/demand-8191bbfb6efe4a98b1555e09f6d16127-20261208-112041/work)
+   Compiling ricemath-dimensional-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-108711-ed95a7321239492e90cc9d61da36d064/demand-8191bbfb6efe4a98b1555e09f6d16127-20261208-112041/work/capi)
+    Finished `release` profile [optimized] target(s) in 7.63s
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-108711-ed95a7321239492e90cc9d61da36d064/demand-8191bbfb6efe4a98b1555e09f6d16127-20261208-112041/work/capi/examples/example.c.
+1509 warnings generated.
+[2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-108711-ed95a7321239492e90cc9d61da36d064/demand-8191bbfb6efe4a98b1555e09f6d16127-20261208-112041/work/capi/tests/smoke.c.
+3197 warnings generated.
+
+== JavaScript lint v1
+
+== Python lint v1
+All checks passed!
+
+== shell lint v1
+
+== cargo test
+   Compiling libm v0.2.16
+   Compiling ricemath-dimensional v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-108711-ed95a7321239492e90cc9d61da36d064/demand-8191bbfb6efe4a98b1555e09f6d16127-20261208-112041/work)
+   Compiling ricemath-dimensional-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-108711-ed95a7321239492e90cc9d61da36d064/demand-8191bbfb6efe4a98b1555e09f6d16127-20261208-112041/work/capi)
+   Compiling ricemath-dimensional-wasm v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-108711-ed95a7321239492e90cc9d61da36d064/demand-8191bbfb6efe4a98b1555e09f6d16127-20261208-112041/work/wasm)
