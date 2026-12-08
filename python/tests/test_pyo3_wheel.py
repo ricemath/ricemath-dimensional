@@ -81,7 +81,10 @@ def test_wheel_contents() -> None:
 
 
 def test_workflow_publishes_only_on_py_tag() -> None:
-    """Given wheels.yml, then maturin-action builds every platform and only the publish job publishes, on a py-v tag, with no secret."""
+    """Given wheels.yml, then maturin-action builds every platform.
+
+    Only the publish job publishes, on a py-v tag, with no secret.
+    """
     text = (ROOT / ".github/workflows/wheels.yml").read_text(encoding="utf-8")
     workflow = yaml.safe_load(text)
     jobs = workflow["jobs"]
@@ -90,13 +93,20 @@ def test_workflow_publishes_only_on_py_tag() -> None:
     assert any(u.startswith("PyO3/maturin-action@") for u in uses)
     assert not any("cibuildwheel" in u for u in uses)
     assert "secrets." not in text
-    publishers = [n for n, job in jobs.items() if any(s.get("uses", "").startswith("pypa/gh-action-pypi-publish@") for s in job["steps"])]
+    publish_action = "pypa/gh-action-pypi-publish@"
+    publishers = [
+        n
+        for n, job in jobs.items()
+        if any(s.get("uses", "").startswith(publish_action) for s in job["steps"])
+    ]
     assert publishers == ["publish"]
     publish = jobs["publish"]
     assert publish["needs"] == "wheels"
     assert publish["if"] == "startsWith(github.ref, 'refs/tags/py-v')"
     assert publish["permissions"]["id-token"] == "write"
-    assert all("id-token" not in job.get("permissions", {}) for n, job in jobs.items() if n != "publish")
+    assert all(
+        "id-token" not in job.get("permissions", {}) for n, job in jobs.items() if n != "publish"
+    )
     on = workflow.get("on", workflow.get(True))
     assert on["push"]["tags"] == ["py-v*"]
     assert "workflow_dispatch" in on

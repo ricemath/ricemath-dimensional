@@ -7,7 +7,7 @@ func saturateExponent(e int64) int {
 }
 
 // scaled preserves a binary mantissa and exponent, rounding once per factor.
-func scaled[T Float](num, den []T) (T, int) {
+func scaled[T Float](num, den []T) (mantissa T, exponent int) {
 	m, e := T(1), 0
 	for _, x := range num {
 		fx, ex := frexp(x)
