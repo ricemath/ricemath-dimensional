@@ -7,10 +7,10 @@ import tomllib
 import zipfile
 from pathlib import Path
 
-import pyrmdimensional as dim
+import pyrmathdimensional as dim
 import pytest
 import yaml
-from pyrmdimensional import _errors, _functions
+from pyrmathdimensional import _errors, _functions
 
 ROOT = Path(__file__).resolve().parents[2]
 # The platforms of the cibuildwheel matrix of the base commit, as Rust targets.
@@ -27,7 +27,7 @@ def test_wheel_uses_the_pyo3_module() -> None:
     """Given the installed wheel, when the package is imported, then pyo3 is in use."""
     if os.environ.get("RICEMATH_DIMENSIONAL_BACKEND") != "pyo3":
         pytest.skip("not the installed wheel (RICEMATH_DIMENSIONAL_BACKEND is not pyo3)")
-    native = sys.modules["pyrmdimensional._native_pyo3"]
+    native = sys.modules["pyrmathdimensional._native_pyo3"]
     assert vars(dim)["BACKEND"] == "pyo3"
     assert native.__file__ is not None
     assert Path(native.__file__).name.startswith("_native_pyo3.")
@@ -40,7 +40,7 @@ def test_wheel_uses_the_pyo3_module() -> None:
 
 def test_ctypes_fallback(monkeypatch: pytest.MonkeyPatch) -> None:
     """Given no importable pyo3 module, then the ctypes layer gives every public name."""
-    monkeypatch.setitem(sys.modules, "pyrmdimensional._native_pyo3", None)
+    monkeypatch.setitem(sys.modules, "pyrmathdimensional._native_pyo3", None)
     monkeypatch.delattr(dim, "_native_pyo3", raising=False)
     try:
         importlib.reload(dim)
@@ -61,7 +61,7 @@ def test_pyproject_uses_maturin() -> None:
     assert project["build-system"]["build-backend"] == "maturin"
     maturin = project["tool"]["maturin"]
     assert maturin["bindings"] == "pyo3"
-    assert maturin["module-name"] == "pyrmdimensional._native_pyo3"
+    assert maturin["module-name"] == "pyrmathdimensional._native_pyo3"
     assert any(f.startswith("pyo3/abi3") for f in maturin["features"])
     cargo = (ROOT / "python/pyo3/Cargo.toml").read_text(encoding="utf-8")
     assert 'pyo3 = { version = "=0.30.1", features = ["abi3-py311"' in cargo
@@ -74,10 +74,10 @@ def test_wheel_contents() -> None:
         pytest.skip("RICEMATH_DIMENSIONAL_WHEEL is not set")
     assert "-abi3-" in Path(name).name
     files = zipfile.ZipFile(name).namelist()
-    assert any(f.startswith("pyrmdimensional/_native_pyo3.") for f in files)
+    assert any(f.startswith("pyrmathdimensional/_native_pyo3.") for f in files)
     layer = ("_functions.py", "_native.py", "_errors.py", "__init__.py", "_lib/libricemath")
     for part in layer:
-        assert any(f.startswith("pyrmdimensional/" + part) for f in files), part
+        assert any(f.startswith("pyrmathdimensional/" + part) for f in files), part
 
 
 def test_workflow_has_no_publish() -> None:
@@ -97,5 +97,5 @@ def test_workflow_has_no_publish() -> None:
 def test_docs_updated() -> None:
     """Given docs/python.md, then it names the compiled module and the call-overhead note."""
     text = (ROOT / "docs/python.md").read_text(encoding="utf-8")
-    assert "pyrmdimensional._native_pyo3" in text
+    assert "pyrmathdimensional._native_pyo3" in text
     assert "## Call overhead: ctypes and pyo3" in text

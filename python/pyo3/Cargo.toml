@@ -1,9 +1,9 @@
 [package]
-name = "pyrmdimensional-pyo3"
+name = "pyrmathdimensional-pyo3"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
-description = "The pyo3 module pyrmdimensional._native_pyo3: the exception classes of pyrmdimensional over ricemath-dimensional."
+description = "The pyo3 module pyrmathdimensional._native_pyo3: the exception classes of pyrmathdimensional over ricemath-dimensional."
 license = "MIT OR Apache-2.0"
 publish = false
 

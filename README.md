@@ -139,7 +139,10 @@ Run `nice -n 10 tools/gate.sh` to replay the validation and to check examples, l
 
 ### Python
 
-The repository of this crate also contains a binding over the C library for Python (`python/`, package `pyrmdimensional`). Status: complete, not yet published. See [docs/python.md](docs/python.md).
+The repository of this crate also contains a binding over the C library for Python (`python/`, package `pyrmathdimensional`). Status: complete, not yet published. See [docs/python.md](docs/python.md).
+
+The package `python/pyrmathdimensional` calls the C library through `ctypes`, with the standard library only.
+The PyPI package is `pyrmathdimensional`, a platform wheel that holds the C library; see [docs/python.md](docs/python.md).
 
 ### C
 

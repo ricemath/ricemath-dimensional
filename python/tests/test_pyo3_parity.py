@@ -11,7 +11,7 @@ from fractions import Fraction
 from pathlib import Path
 from types import ModuleType
 
-import pyrmdimensional as dim
+import pyrmathdimensional as dim
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -30,12 +30,12 @@ REMAINING = {
 
 
 def load() -> ModuleType:
-    """Load the built cdylib as pyrmdimensional._native_pyo3."""
+    """Load the built cdylib as pyrmathdimensional._native_pyo3."""
     default = ROOT / "python/pyo3/target/debug/lib_native_pyo3.so"
     path = Path(os.environ.get("RICEMATH_DIMENSIONAL_PYO3", default))
     if not path.exists():
         pytest.skip(f"the pyo3 module is not built: {path}")
-    spec = importlib.util.spec_from_file_location("pyrmdimensional._native_pyo3", path)
+    spec = importlib.util.spec_from_file_location("pyrmathdimensional._native_pyo3", path)
     assert spec is not None
     assert spec.loader is not None
     module = importlib.util.module_from_spec(spec)
@@ -192,7 +192,7 @@ def test_gil_release_and_no_unsafe() -> None:
 
 def test_stubs_match(native: ModuleType) -> None:
     """Given the stubs, then each pyo3 name has a stub with the same parameters and defaults."""
-    stub = ast.parse((ROOT / "python/pyrmdimensional/__init__.pyi").read_text())
+    stub = ast.parse((ROOT / "python/pyrmathdimensional/__init__.pyi").read_text())
     stubs = {n.name: n for n in stub.body if isinstance(n, ast.FunctionDef)}
     for name in (n for n in functions() if n not in REMAINING):
         args = stubs[name].args

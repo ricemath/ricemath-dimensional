@@ -2,7 +2,7 @@
 
 import sys
 
-import pyrmdimensional as dim
+import pyrmathdimensional as dim
 
 
 def line(text: str) -> None:
