@@ -39,9 +39,17 @@ fn main_headings_are_in_order() {
     let example = heading_position("## Example").expect("## Example");
     let citations = heading_position("## Citations and licence").expect("## Citations and licence");
     assert!(install < example, "## Install must come before ## Example");
-    assert!(example < citations, "## Example must come before ## Citations and licence");
-    let command = README.find("cargo add ricemath-dimensional").expect("cargo add line");
-    assert!(install < command && command < example, "cargo add must be under ## Install");
+    assert!(
+        example < citations,
+        "## Example must come before ## Citations and licence"
+    );
+    let command = README
+        .find("cargo add ricemath-dimensional")
+        .expect("cargo add line");
+    assert!(
+        install < command && command < example,
+        "cargo add must be under ## Install"
+    );
 }
 
 #[test]
@@ -67,7 +75,10 @@ fn other_languages_come_after_the_example() {
     // Given the README, when it has ## Other languages, then that section comes after ## Example.
     if let Some(languages) = heading_position("## Other languages") {
         let example = heading_position("## Example").expect("## Example");
-        assert!(example < languages, "## Other languages must come after ## Example");
+        assert!(
+            example < languages,
+            "## Other languages must come after ## Example"
+        );
     }
 }
 
@@ -90,15 +101,21 @@ fn each_language_has_a_header_a_status_and_a_link() {
         ("### MATLAB and Octave", "docs/matlab.md"),
     ] {
         let marker = format!("\n{header}\n");
-        let at = section.find(&marker).unwrap_or_else(|| panic!("missing {header}"));
+        let at = section
+            .find(&marker)
+            .unwrap_or_else(|| panic!("missing {header}"));
         assert!(previous <= at, "{header} is out of order");
         previous = at;
         let body = section.get(at + marker.len()..).unwrap_or_default();
         let body = body.split("\n### ").next().unwrap_or_default();
         assert!(
-            body.contains("Status: complete, not yet published.") || body.contains("Status: partial."),
+            body.contains("Status: complete, not yet published.")
+                || body.contains("Status: partial."),
             "{header} has no status"
         );
-        assert!(body.contains(&format!("]({document})")), "{header} has no link to {document}");
+        assert!(
+            body.contains(&format!("]({document})")),
+            "{header} has no link to {document}"
+        );
     }
 }
