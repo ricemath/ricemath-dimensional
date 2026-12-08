@@ -6,7 +6,7 @@ use warnings;
 use Exporter qw(import);
 use Math::RiceMath::Dimensional::Flow;
 
-our $VERSION   = '0.1.0';
+our $VERSION   = '0.1.1';
 our @EXPORT_OK = qw(prandtl nusselt biot peclet stanton fourier jakob stefan graetz boiling);
 
 # Each number calls the shared scaled evaluator of Flow with the Rust factor order.

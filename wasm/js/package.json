@@ -1,6 +1,6 @@
 {
   "name": "@ricemath/dimensional",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Dimensional analysis and named dimensionless numbers: the ricemath-dimensional WebAssembly module with a JavaScript wrapper.",
   "type": "module",
   "main": "./dimensional.js",
