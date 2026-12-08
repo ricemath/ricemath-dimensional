@@ -128,8 +128,8 @@ It is not published; see [docs/wasm.md](docs/wasm.md).
 
 ## Python
 
-The package `python/pyrmdimensional` calls the C library through `ctypes`, with the standard library only.
-The PyPI package is `pyrmdimensional`, a platform wheel that holds the C library; see [docs/python.md](docs/python.md).
+The package `python/pyrmathdimensional` calls the C library through `ctypes`, with the standard library only.
+The PyPI package is `pyrmathdimensional`, a platform wheel that holds the C library; see [docs/python.md](docs/python.md).
 
 - Pure-Perl port: [docs/perl.md](docs/perl.md).
 - MATLAB/Octave functions: [docs/matlab.md](docs/matlab.md).

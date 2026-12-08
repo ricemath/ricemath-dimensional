@@ -371,6 +371,13 @@ done
 step "Perl: tests under prove"
 prove -I perl/lib -r perl/t
 
+step "Python: package name prefix is pyrmath"
+a='py''rm'
+b='PY''RM'
+if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg'; then
+  fail "old Python name prefix: rename to pyrmath"
+fi
+
 step "Python: ruff check and ruff format --check (python/)"
 ruff check --config tools/lint/ruff.toml python && ruff format --config tools/lint/ruff.toml --check python
 
@@ -389,24 +396,24 @@ PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_DIMENSIONAL_LIB="$PWD/targe
 step "Python: maturin wheel build (pyo3 module and ctypes layer), install and replay through pyo3"
 command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing"
 {
-  mkdir -p python/pyrmdimensional/_lib target/wheels target/wheel-run
-  cp target/release/libricemath_dimensional_capi.so python/pyrmdimensional/_lib/
+  mkdir -p python/pyrmathdimensional/_lib target/wheels target/wheel-run
+  cp target/release/libricemath_dimensional_capi.so python/pyrmathdimensional/_lib/
   find target/wheels -name '*.whl' -delete
   (cd python && maturin build --offline --locked --release --quiet -o ../target/wheels)
   shopt -s nullglob
-  WHEELS=(target/wheels/pyrmdimensional-0.1.0-cp311-abi3-*.whl)
+  WHEELS=(target/wheels/pyrmathdimensional-0.1.0-cp311-abi3-*.whl)
   ALL_WHEELS=(target/wheels/*.whl)
   shopt -u nullglob
-  [ "${#WHEELS[@]}" -eq 1 ] && [ "${#ALL_WHEELS[@]}" -eq 1 ] || fail "expected exactly one pyrmdimensional-0.1.0-cp311-abi3-*.whl, found: ${ALL_WHEELS[*]}"
-  python3 -I -m zipfile -l "${WHEELS[0]}" | grep -q 'pyrmdimensional/_native_pyo3\.' || fail "the wheel ${WHEELS[0]} holds no pyo3 module"
-  python3 -I -m zipfile -l "${WHEELS[0]}" | grep -q 'pyrmdimensional/_lib/libricemath_dimensional_capi' || fail "the wheel ${WHEELS[0]} holds no pyrmdimensional/_lib/ C library"
+  [ "${#WHEELS[@]}" -eq 1 ] && [ "${#ALL_WHEELS[@]}" -eq 1 ] || fail "expected exactly one pyrmathdimensional-0.1.0-cp311-abi3-*.whl, found: ${ALL_WHEELS[*]}"
+  python3 -I -m zipfile -l "${WHEELS[0]}" | grep -q 'pyrmathdimensional/_native_pyo3\.' || fail "the wheel ${WHEELS[0]} holds no pyo3 module"
+  python3 -I -m zipfile -l "${WHEELS[0]}" | grep -q 'pyrmathdimensional/_lib/libricemath_dimensional_capi' || fail "the wheel ${WHEELS[0]} holds no pyrmathdimensional/_lib/ C library"
   python3 -m venv --clear --system-site-packages target/wheel-venv
   target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index "${WHEELS[0]}"
   WHEEL="$PWD/${WHEELS[0]}"
   (
     cd target/wheel-run
     unset RICEMATH_DIMENSIONAL_LIB PYTHONPATH
-    [ "$("$OLDPWD/target/wheel-venv/bin/python" -c 'import pyrmdimensional; print(pyrmdimensional.BACKEND)')" = pyo3 ] || fail "the installed wheel does not use pyrmdimensional._native_pyo3"
+    [ "$("$OLDPWD/target/wheel-venv/bin/python" -c 'import pyrmathdimensional; print(pyrmathdimensional.BACKEND)')" = pyo3 ] || fail "the installed wheel does not use pyrmathdimensional._native_pyo3"
     PYTHONDONTWRITEBYTECODE=1 RICEMATH_DIMENSIONAL_BACKEND=pyo3 RICEMATH_DIMENSIONAL_WHEEL="$WHEEL" RICEMATH_DIMENSIONAL_RESULTS="$OLDPWD/target/python/fixture_results.tsv" "$OLDPWD/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider --rootdir=. "$OLDPWD/python/tests/test_replay.py" "$OLDPWD/python/tests/test_pyo3_wheel.py"
   )
 }

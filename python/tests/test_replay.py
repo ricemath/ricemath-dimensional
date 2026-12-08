@@ -10,7 +10,7 @@ from itertools import starmap
 from pathlib import Path
 from typing import NamedTuple
 
-import pyrmdimensional as dim
+import pyrmathdimensional as dim
 import pytest
 
 VARIABLE = "RICEMATH_DIMENSIONAL_RESULTS"
@@ -301,4 +301,4 @@ def test_backend_is_pyo3_when_required() -> None:
         pytest.skip("RICEMATH_DIMENSIONAL_BACKEND is not set")
     assert required == vars(dim)["BACKEND"]
     if required == "pyo3":
-        assert dim.reynolds is sys.modules["pyrmdimensional._native_pyo3"].reynolds
+        assert dim.reynolds is sys.modules["pyrmathdimensional._native_pyo3"].reynolds

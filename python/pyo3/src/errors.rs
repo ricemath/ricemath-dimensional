@@ -1,7 +1,7 @@
-//! The exception classes of `pyrmdimensional` and the map from a core error to one of them.
+//! The exception classes of `pyrmathdimensional` and the map from a core error to one of them.
 //!
 //! The table below has the names, bases, fields and status numbers of
-//! `python/pyrmdimensional/_errors.py`. This module does not use pyo3, so the tests include it.
+//! `python/pyrmathdimensional/_errors.py`. This module does not use pyo3, so the tests include it.
 
 use ricemath_dimensional::Error;
 
