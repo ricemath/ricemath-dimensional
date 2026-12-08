@@ -1661,3 +1661,54 @@ All checks passed!
     Checking libc v0.2.191
     Checking ricemath-dimensional v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-108711-ed95a7321239492e90cc9d61da36d064/demand-8191bbfb6efe4a98b1555e09f6d16127-20261208-112041/work)
     Checking once_cell v1.21.4
+    Checking pyo3-ffi v0.30.1
+    Checking ricemath-dimensional-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-108711-ed95a7321239492e90cc9d61da36d064/demand-8191bbfb6efe4a98b1555e09f6d16127-20261208-112041/work/capi)
+    Checking pyo3 v0.30.1
+    Checking pyrmathdimensional-pyo3 v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-108711-ed95a7321239492e90cc9d61da36d064/demand-8191bbfb6efe4a98b1555e09f6d16127-20261208-112041/work/python/pyo3)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 6.30s
+   Compiling ricemath-dimensional-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-108711-ed95a7321239492e90cc9d61da36d064/demand-8191bbfb6efe4a98b1555e09f6d16127-20261208-112041/work/capi)
+   Compiling pyrmathdimensional-pyo3 v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-108711-ed95a7321239492e90cc9d61da36d064/demand-8191bbfb6efe4a98b1555e09f6d16127-20261208-112041/work/python/pyo3)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.34s
+     Running tests/errors.rs (python/pyo3/target/debug/build/pyrmathdimensional-pyo3/2ab9ce26e888b2ae/out/errors-2ab9ce26e888b2ae)
+
+running 4 tests
+test status_to_class_mapping ... ok
+test class_parity ... ok
+test kind_names_equal_the_c_library ... ok
+test built_module_classes_and_map ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+     Running tests/manifest.rs (python/pyo3/target/debug/build/pyrmathdimensional-pyo3/bdfb446706e181d7/out/manifest-bdfb446706e181d7)
+
+running 4 tests
+test lint_tables_equal_the_root ... ok
+test package_manifest ... ok
+test root_workspace_excludes_the_package_only ... ok
+test no_unsafe ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+== Python: package tests under pytest (ctypes over the C library; pyo3 parity)
+........................................................................ [ 42%]
+........................................................................ [ 84%]
+..............s..sF......s.                                              [100%]
+=================================== FAILURES ===================================
+_________________________ test_workflow_has_no_publish _________________________
+
+    def test_workflow_has_no_publish() -> None:
+        """Given wheels.yml, then maturin-action builds every platform with no publish or secret."""
+        text = (ROOT / ".github/workflows/wheels.yml").read_text(encoding="utf-8")
+        workflow = yaml.safe_load(text)
+        steps = [s for job in workflow["jobs"].values() for s in job["steps"]]
+        uses = [s.get("uses", "") for s in steps]
+        assert any(u.startswith("PyO3/maturin-action@") for u in uses)
+>       assert not any("cibuildwheel" in u or "publish" in u for u in uses)
+E       assert not True
+E        +  where True = any(<generator object test_workflow_has_no_publish.<locals>.<genexpr> at 0x744c8e96e0c0>)
+
+python/tests/test_pyo3_wheel.py:90: AssertionError
+=========================== short test summary info ============================
+FAILED python/tests/test_pyo3_wheel.py::test_workflow_has_no_publish - assert...
+1 failed, 167 passed, 3 skipped in 2.57s
