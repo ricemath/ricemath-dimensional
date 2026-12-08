@@ -76,10 +76,33 @@ function flatten(value) {
   if (Array.isArray(value) || ArrayBuffer.isView(value)) return Array.from(/** @type {ArrayLike<any>} */ (value)).flatMap(flatten);
   throw bad("unsupported argument");
 }
-/** Load supplied bytes or a compiled module. No imports or network requests are made.
- * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} source
+/** File name of the module that the npm package ships next to this file. */
+const PACKAGED_WASM = "dimensional.wasm";
+/** Read the packaged module: from the file system in Node, with fetch elsewhere.
+ * @returns {Promise<ArrayBuffer | ArrayBufferView>} */
+async function packagedBytes() {
+  const url = new URL(PACKAGED_WASM, import.meta.url);
+  const host = /** @type {{versions?: {node?: string}} | undefined} */ (Reflect.get(globalThis, "process"));
+  if (host && host.versions && host.versions.node) {
+    // Specifiers in variables: browsers and bundlers never resolve the Node modules.
+    const fsModule = "node:fs/promises";
+    const urlModule = "node:url";
+    /** @type {{readFile: (path: string) => Promise<Uint8Array>}} */
+    const {readFile} = await import(fsModule);
+    /** @type {{fileURLToPath: (url: URL) => string}} */
+    const {fileURLToPath} = await import(urlModule);
+    return readFile(fileURLToPath(url));
+  }
+  const response = await fetch(url);
+  if (!response.ok) throw bad(`cannot fetch ${PACKAGED_WASM}: HTTP ${response.status}`);
+  return response.arrayBuffer();
+}
+/** Load supplied bytes or a compiled module. With no argument, load the module packaged next to
+ * this file. The module itself makes no imports or network requests.
+ * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} [given]
  * @returns {Promise<{version: string, exports: WebAssembly.Exports, functionNames: readonly string[], f64: Functions, f32: Functions}>} */
-export async function load(source) {
+export async function load(given) {
+  const source = given === undefined ? await packagedBytes() : given;
   const compiled = source instanceof WebAssembly.Module ? source : await WebAssembly.compile(
     source instanceof ArrayBuffer ? source : new Uint8Array(/** @type {ArrayBuffer} */ (source.buffer), source.byteOffset, source.byteLength));
   const instance = await WebAssembly.instantiate(compiled, {});

@@ -2,7 +2,7 @@
 
 from concurrent.futures import ThreadPoolExecutor
 
-import ricemath_dimensional as dim
+import pyrmdimensional as dim
 from test_replay import TABLE, Line, bits_text, read_results
 
 WORKERS = 8

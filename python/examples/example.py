@@ -2,7 +2,7 @@
 
 import sys
 
-import ricemath_dimensional as dim
+import pyrmdimensional as dim
 
 
 def line(text: str) -> None:

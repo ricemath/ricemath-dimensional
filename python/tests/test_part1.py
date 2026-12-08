@@ -8,16 +8,16 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pyrmdimensional as dim
 import pytest
-import ricemath_dimensional as dim
-from ricemath_dimensional import _native
+from pyrmdimensional import _native
 
 ROOT = Path(__file__).resolve().parents[2]
 
 
 def test_public_contract(tmp_path: Path) -> None:
     """Given the package, its stubs and version match the public runtime API."""
-    stub = ast.parse((ROOT / "python/ricemath_dimensional/__init__.pyi").read_text())
+    stub = ast.parse((ROOT / "python/pyrmdimensional/__init__.pyi").read_text())
     declared = {node.name for node in stub.body if isinstance(node, ast.FunctionDef)}
     declared.update(n.asname or n.name for n in ast.walk(stub) if isinstance(n, ast.alias))
     declared.update(ast.unparse(n.target) for n in stub.body if isinstance(n, ast.AnnAssign))
@@ -38,7 +38,7 @@ def test_public_contract(tmp_path: Path) -> None:
 
     missing = str(tmp_path / "missing-library")
     result = subprocess.run(
-        [sys.executable, "-c", "import ricemath_dimensional"],
+        [sys.executable, "-c", "import pyrmdimensional"],
         env=os.environ | {"RICEMATH_DIMENSIONAL_LIB": missing},
         capture_output=True,
         text=True,

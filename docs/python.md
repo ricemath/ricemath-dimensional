@@ -2,14 +2,41 @@
 
 ## Status
 
-The package `ricemath_dimensional` in `python/` is not published: there is no wheel and no upload to PyPI.
-It uses the standard library only. All example and test numbers are test numbers, not property data.
+The package `pyrmdimensional` in `python/` is built with maturin as abi3 wheels (`cp311-abi3-<platform>`,
+Python 3.11 and later). The wheel uses the compiled pyo3 module `pyrmdimensional._native_pyo3`, and it
+also holds the ctypes layer with the C library in `pyrmdimensional/_lib/`. All example and test numbers
+are test numbers, not property data.
+
+`import pyrmdimensional` imports `pyrmdimensional._native_pyo3` when it is present, else it uses the
+ctypes layer. `pyrmdimensional.BACKEND` is `"pyo3"` or `"ctypes"`. A public name that the pyo3 module
+does not have yet comes from the ctypes layer, and its errors are raised again as the pyo3 class of the
+same name, so `except pyrmdimensional.DimensionalError` catches the errors of both layers. A pyo3 error
+has the error kind as `status`; the argument is in `name`.
+
+## Install
+
+```sh
+pip install pyrmdimensional
+```
+
+```python
+import pyrmdimensional
+```
 
 ## Why ctypes
 
-The package calls the C library of [docs/c-api.md](c-api.md) through `ctypes`. The Python code holds no
-formula: each public function checks its arguments, calls one C function and turns the status into an
-exception. There is no compiler step and no dependency.
+The ctypes layer calls the C library of [docs/c-api.md](c-api.md) through `ctypes`. The Python code holds
+no formula: each public function checks its arguments, calls one C function and turns the status into an
+exception. It needs no compiler step and no dependency, so it stays as the fallback. The pyo3 module calls
+the Rust crate directly and is the module in use in the wheel.
+
+## Call overhead: ctypes and pyo3
+
+A call through ctypes converts each argument and builds the C detail structure in Python; a pyo3 call
+does this in compiled code. Measured with `timeit` (best of 5) on one Intel Xeon E5-2650 v4, Python 3.14,
+release build: `reynolds` takes about 0.4 us through pyo3 and about 12 us through ctypes; `pi_value`
+with three values takes about 8 us through pyo3 and about 46 us through ctypes. The numbers are the
+call overhead of one machine, not a performance promise.
 
 ## Setup
 
@@ -20,9 +47,10 @@ cargo build --release -p ricemath-dimensional-capi
 PYTHONPATH=python python3 python/examples/example.py
 ```
 
-The package loads `target/release/libricemath_dimensional_capi.so` by default. Set
-`RICEMATH_DIMENSIONAL_LIB` to the path of another build of the library. If no library is found, the
-import raises `LibraryNotFoundError`.
+The package loads the library from `RICEMATH_DIMENSIONAL_LIB` when it is set, and from that path only.
+Else it tries `_lib/` next to `_native.py` (the installed wheel), then
+`target/release/libricemath_dimensional_capi.so` in the repository. If no library is found, the import
+raises `LibraryNotFoundError`, and its message names all three places.
 
 ## API
 

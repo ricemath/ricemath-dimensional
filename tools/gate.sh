@@ -143,6 +143,69 @@ then
   fail "release files: CITATION.cff and .zenodo.json"
 fi
 
+step "crates.io package: file list and size"
+if ! python3 -I - <<'CRATE_PACKAGE'
+import os
+import subprocess
+import sys
+import tarfile
+import tempfile
+
+# Extra paths of the Cargo.toml include list outside src/, tests/ and examples/.
+EXTRA = ()
+ALLOWED = (
+    "Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json",
+    "README.md", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md",
+    "CHANGELOG.md", "CITATION.cff",
+)
+PREFIXES = ("src/", "tests/", "examples/")
+REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
+LIMIT = 5000000
+
+
+def allowed(path):
+    if path in ALLOWED or path.startswith(PREFIXES) or path in EXTRA:
+        return True
+    return any(path.startswith(extra.rstrip("/") + "/") for extra in EXTRA)
+
+
+try:
+    listing = subprocess.run(
+        ["cargo", "package", "--list", "--allow-dirty", "--offline"],
+        capture_output=True, text=True, check=False,
+    )
+except OSError as error:
+    print(f"cargo package --list did not run: {error}", file=sys.stderr)
+    sys.exit(1)
+if listing.returncode != 0:
+    print(listing.stderr, file=sys.stderr)
+    print(f"cargo package --list failed with exit code {listing.returncode}", file=sys.stderr)
+    sys.exit(1)
+paths = [line.strip() for line in listing.stdout.splitlines() if line.strip()]
+errors = [f"path not allowed in the crates.io package: {path}" for path in paths if not allowed(path)]
+errors += [f"required path missing from the crates.io package: {path}" for path in REQUIRED if path not in paths]
+if errors:
+    print("\n".join(errors), file=sys.stderr)
+    sys.exit(1)
+handle, archive = tempfile.mkstemp(suffix=".tar.gz")
+os.close(handle)
+try:
+    with tarfile.open(archive, "w:gz") as tar:
+        for path in paths:
+            if os.path.isfile(path):
+                tar.add(path)
+    size = os.path.getsize(archive)
+finally:
+    os.unlink(archive)
+if size > LIMIT:
+    print(f"crates.io package archive is {size} bytes, more than {LIMIT}", file=sys.stderr)
+    sys.exit(1)
+print(f"crates.io package: {len(paths)} files, archive {size} bytes")
+CRATE_PACKAGE
+then
+  fail "crates.io package: file list and size"
+fi
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
@@ -311,10 +374,42 @@ prove -I perl/lib -r perl/t
 step "Python: ruff check and ruff format --check (python/)"
 ruff check --config tools/lint/ruff.toml python && ruff format --config tools/lint/ruff.toml --check python
 
-step "Python: package tests under pytest (ctypes over the C library)"
+step "Python pyo3: build, rustfmt, clippy with the copied lint tables and tests (python/pyo3)"
+cargo fmt --manifest-path python/pyo3/Cargo.toml --check
+cargo build --offline --locked $J --manifest-path python/pyo3/Cargo.toml
+cargo clippy --offline --locked $J --manifest-path python/pyo3/Cargo.toml --all-targets -- -D warnings
+cargo test --offline --locked $J --manifest-path python/pyo3/Cargo.toml
+[ -f python/pyo3/target/debug/lib_native_pyo3.so ] || fail "the pyo3 build made no python/pyo3/target/debug/lib_native_pyo3.so"
+
+step "Python: package tests under pytest (ctypes over the C library; pyo3 parity)"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-dimensional-wasm --example fixture_results > target/python/fixture_results.tsv
-PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_DIMENSIONAL_LIB="$PWD/target/release/libricemath_dimensional_capi.so" RICEMATH_DIMENSIONAL_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
+PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_DIMENSIONAL_LIB="$PWD/target/release/libricemath_dimensional_capi.so" RICEMATH_DIMENSIONAL_RESULTS="$PWD/target/python/fixture_results.tsv" RICEMATH_DIMENSIONAL_PYO3="$PWD/python/pyo3/target/debug/lib_native_pyo3.so" python3 -m pytest -q -p no:cacheprovider python/tests
+
+step "Python: maturin wheel build (pyo3 module and ctypes layer), install and replay through pyo3"
+command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing"
+{
+  mkdir -p python/pyrmdimensional/_lib target/wheels target/wheel-run
+  cp target/release/libricemath_dimensional_capi.so python/pyrmdimensional/_lib/
+  find target/wheels -name '*.whl' -delete
+  (cd python && maturin build --offline --locked --release --quiet -o ../target/wheels)
+  shopt -s nullglob
+  WHEELS=(target/wheels/pyrmdimensional-0.1.0-cp311-abi3-*.whl)
+  ALL_WHEELS=(target/wheels/*.whl)
+  shopt -u nullglob
+  [ "${#WHEELS[@]}" -eq 1 ] && [ "${#ALL_WHEELS[@]}" -eq 1 ] || fail "expected exactly one pyrmdimensional-0.1.0-cp311-abi3-*.whl, found: ${ALL_WHEELS[*]}"
+  python3 -I -m zipfile -l "${WHEELS[0]}" | grep -q 'pyrmdimensional/_native_pyo3\.' || fail "the wheel ${WHEELS[0]} holds no pyo3 module"
+  python3 -I -m zipfile -l "${WHEELS[0]}" | grep -q 'pyrmdimensional/_lib/libricemath_dimensional_capi' || fail "the wheel ${WHEELS[0]} holds no pyrmdimensional/_lib/ C library"
+  python3 -m venv --clear --system-site-packages target/wheel-venv
+  target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index "${WHEELS[0]}"
+  WHEEL="$PWD/${WHEELS[0]}"
+  (
+    cd target/wheel-run
+    unset RICEMATH_DIMENSIONAL_LIB PYTHONPATH
+    [ "$("$OLDPWD/target/wheel-venv/bin/python" -c 'import pyrmdimensional; print(pyrmdimensional.BACKEND)')" = pyo3 ] || fail "the installed wheel does not use pyrmdimensional._native_pyo3"
+    PYTHONDONTWRITEBYTECODE=1 RICEMATH_DIMENSIONAL_BACKEND=pyo3 RICEMATH_DIMENSIONAL_WHEEL="$WHEEL" RICEMATH_DIMENSIONAL_RESULTS="$OLDPWD/target/python/fixture_results.tsv" "$OLDPWD/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider --rootdir=. "$OLDPWD/python/tests/test_replay.py" "$OLDPWD/python/tests/test_pyo3_wheel.py"
+  )
+}
 
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check
