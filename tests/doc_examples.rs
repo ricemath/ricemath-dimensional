@@ -74,12 +74,14 @@ fn readme_indexes_every_root_function() {
     let mut remaining = readme;
     for heading in [
         "# ricemath-dimensional",
-        "## What you can compute",
-        "## Install and compute a Reynolds number",
+        "## Install",
+        "## Example",
+        "## What you can calculate",
         "## Find a function by quantity",
         "## Handle errors and choose inputs",
         "## Check accuracy and validation coverage",
-        "## Trace definitions and citations",
+        "## Other languages",
+        "## Citations and licence",
     ] {
         assert!(
             remaining.contains(heading),
