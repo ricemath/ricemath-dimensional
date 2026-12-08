@@ -1536,3 +1536,24 @@ all doctests ran in 0.67s; merged doctests compilation took 0.65s
 == Go: gofumpt -l and goimports -l print nothing
 
 == Go: staticcheck and golangci-lint
+0 issues.
+
+== Go: tests with the race detector, benchmarks once
+ok  	github.com/ricemath/ricemath-dimensional-rust/go	2.140s
+ok  	github.com/ricemath/ricemath-dimensional-rust/go/cgo	1.079s
+?   	github.com/ricemath/ricemath-dimensional-rust/go/internal/fixture	[no test files]
+PASS
+ok  	github.com/ricemath/ricemath-dimensional-rust/go	0.005s
+goos: linux
+goarch: amd64
+pkg: github.com/ricemath/ricemath-dimensional-rust/go/cgo
+cpu: Intel(R) Xeon(R) CPU E5-2699 v4 @ 2.20GHz
+BenchmarkDefaultRepeatingGo-88     	       1	     91923 ns/op
+BenchmarkDefaultRepeatingCgo-88    	       1	     32721 ns/op
+BenchmarkCatalogGo-88              	       1	       525.0 ns/op
+BenchmarkCatalogCgo-88             	       1	    180033 ns/op
+PASS
+ok  	github.com/ricemath/ricemath-dimensional-rust/go/cgo	0.014s
+?   	github.com/ricemath/ricemath-dimensional-rust/go/internal/fixture	[no test files]
+
+== Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
