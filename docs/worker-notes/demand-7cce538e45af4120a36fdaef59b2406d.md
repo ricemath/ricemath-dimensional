@@ -1,0 +1,5 @@
+# Worker notes: DIMEN-PYPI-MACOS-RUNNERS-THAT-EXIST
+
+- Plan: replace macos-13 -> macos-15-intel and macos-14 -> macos-15 in wheels.yml and other tracked files that name them.
+- Add a gate check that fails when a workflow file names macos-13 or macos-14.
+- Run tools/gate.sh and confirm GATE GREEN.
