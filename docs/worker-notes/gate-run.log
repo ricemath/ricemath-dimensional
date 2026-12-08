@@ -1557,3 +1557,69 @@ ok  	github.com/ricemath/ricemath-dimensional-rust/go/cgo	0.014s
 ?   	github.com/ricemath/ricemath-dimensional-rust/go/internal/fixture	[no test files]
 
 == Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
+
+== Perl: perl -c and podchecker (perl/)
+perl/examples/example.pl syntax OK
+perl/lib/Math/RiceMath/Dimensional/Catalog.pm syntax OK
+perl/lib/Math/RiceMath/Dimensional/Convection.pm syntax OK
+perl/lib/Math/RiceMath/Dimensional/Dimension.pm syntax OK
+perl/lib/Math/RiceMath/Dimensional/Error.pm syntax OK
+perl/lib/Math/RiceMath/Dimensional/Flow.pm syntax OK
+perl/lib/Math/RiceMath/Dimensional/Forces.pm syntax OK
+perl/lib/Math/RiceMath/Dimensional/Heat.pm syntax OK
+perl/lib/Math/RiceMath/Dimensional/Mass.pm syntax OK
+perl/lib/Math/RiceMath/Dimensional/Matrix.pm syntax OK
+perl/lib/Math/RiceMath/Dimensional/Notation.pm syntax OK
+perl/lib/Math/RiceMath/Dimensional/Nullspace.pm syntax OK
+perl/lib/Math/RiceMath/Dimensional/Pi.pm syntax OK
+perl/lib/Math/RiceMath/Dimensional.pm syntax OK
+perl/lib/Math/RiceMath/Dimensional/Rational.pm syntax OK
+perl/Makefile.PL syntax OK
+perl/t/00-dist.t syntax OK
+perl/t/12-dimension.t syntax OK
+perl/t/13-catalog.t syntax OK
+perl/t/14-flow.t syntax OK
+perl/t/15-heat.t syntax OK
+perl/t/16-matrix.t syntax OK
+perl/t/17-pi.t syntax OK
+perl/t/20-docs.t syntax OK
+perl/t/21-dist.t syntax OK
+perl/t/lib/Fixture.pm syntax OK
+
+== Perl: perlcritic severity 3 with perl/.perlcriticrc
+perl/examples/example.pl source OK
+perl/lib/Math/RiceMath/Dimensional/Catalog.pm source OK
+perl/lib/Math/RiceMath/Dimensional/Convection.pm source OK
+perl/lib/Math/RiceMath/Dimensional/Dimension.pm source OK
+perl/lib/Math/RiceMath/Dimensional/Error.pm source OK
+perl/lib/Math/RiceMath/Dimensional/Flow.pm source OK
+perl/lib/Math/RiceMath/Dimensional/Forces.pm source OK
+perl/lib/Math/RiceMath/Dimensional/Heat.pm source OK
+perl/lib/Math/RiceMath/Dimensional/Mass.pm source OK
+perl/lib/Math/RiceMath/Dimensional/Matrix.pm source OK
+perl/lib/Math/RiceMath/Dimensional/Notation.pm source OK
+perl/lib/Math/RiceMath/Dimensional/Nullspace.pm source OK
+perl/lib/Math/RiceMath/Dimensional/Pi.pm source OK
+perl/lib/Math/RiceMath/Dimensional.pm source OK
+perl/lib/Math/RiceMath/Dimensional/Rational.pm source OK
+perl/Makefile.PL source OK
+perl/t/00-dist.t source OK
+perl/t/12-dimension.t source OK
+perl/t/13-catalog.t source OK
+perl/t/14-flow.t source OK
+perl/t/15-heat.t source OK
+perl/t/16-matrix.t source OK
+perl/t/17-pi.t source OK
+perl/t/20-docs.t source OK
+perl/t/21-dist.t source OK
+perl/t/lib/Fixture.pm source OK
+
+== Perl: perltidy -st shows no change
+
+== Perl: tests under prove
+perl/t/00-dist.t ....... ok
+perl/t/12-dimension.t .. ok
+# replayed 330 fixture rows
+perl/t/13-catalog.t .... ok
+perl/t/14-flow.t ....... ok
+perl/t/15-heat.t ....... ok
