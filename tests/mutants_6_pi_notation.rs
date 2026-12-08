@@ -20,9 +20,18 @@ fn format(d: Dimension) -> Result<String, Error> {
 #[test]
 fn format_writes_a_minus_sign_only_for_negative_exponents() {
     // Exponent 0 is skipped, 1 has no `^`, -1 has `^-1`.
-    assert_eq!(format(Dimension::new(0, 1, -1, 0, 0, 0, 0)).as_deref(), Ok("L T^-1"));
-    assert_eq!(format(Dimension::new(-1, 0, 0, 0, 0, 0, 1)).as_deref(), Ok("M^-1 J"));
-    assert_eq!(format(Dimension::new(2, 0, 0, 0, 0, 0, -2)).as_deref(), Ok("M^2 J^-2"));
+    assert_eq!(
+        format(Dimension::new(0, 1, -1, 0, 0, 0, 0)).as_deref(),
+        Ok("L T^-1")
+    );
+    assert_eq!(
+        format(Dimension::new(-1, 0, 0, 0, 0, 0, 1)).as_deref(),
+        Ok("M^-1 J")
+    );
+    assert_eq!(
+        format(Dimension::new(2, 0, 0, 0, 0, 0, -2)).as_deref(),
+        Ok("M^2 J^-2")
+    );
     // The text reads back to the same dimension.
     let d = Dimension::new(-1, 1, 0, -3, 0, 0, 0);
     let text = format(d).unwrap();
@@ -31,15 +40,23 @@ fn format_writes_a_minus_sign_only_for_negative_exponents() {
 
 #[test]
 fn parse_refuses_exponent_text_outside_the_grammar() {
-    for text in ["L^", "L^+", "L^-", "L^+-1", "L^-+1", "L^--1", "L^1.5", "L^x", "L^ 1", "L^1e2"] {
+    for text in [
+        "L^", "L^+", "L^-", "L^+-1", "L^-+1", "L^--1", "L^1.5", "L^x", "L^ 1", "L^1e2",
+    ] {
         assert!(parse_dimension(text).is_err(), "{text:?} must be refused");
     }
 }
 
 #[test]
 fn parse_accepts_a_signed_exponent() {
-    assert_eq!(parse_dimension("L^+2"), Ok(Dimension::new(0, 2, 0, 0, 0, 0, 0)));
-    assert_eq!(parse_dimension("L^-2"), Ok(Dimension::new(0, -2, 0, 0, 0, 0, 0)));
+    assert_eq!(
+        parse_dimension("L^+2"),
+        Ok(Dimension::new(0, 2, 0, 0, 0, 0, 0))
+    );
+    assert_eq!(
+        parse_dimension("L^-2"),
+        Ok(Dimension::new(0, -2, 0, 0, 0, 0, 0))
+    );
     assert_eq!(parse_dimension("L^0"), Ok(Dimension::DIMENSIONLESS));
 }
 
