@@ -1514,3 +1514,25 @@ all doctests ran in 0.67s; merged doctests compilation took 0.65s
 == C library: no_std static library for thumbv7em-none-eabihf
    Compiling libm v0.2.16
    Compiling ricemath-dimensional v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-108711-ed95a7321239492e90cc9d61da36d064/demand-8191bbfb6efe4a98b1555e09f6d16127-20261208-112041/work)
+   Compiling ricemath-dimensional-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-108711-ed95a7321239492e90cc9d61da36d064/demand-8191bbfb6efe4a98b1555e09f6d16127-20261208-112041/work/capi)
+    Finished `release` profile [optimized] target(s) in 8.55s
+
+== C library: header names equal the exported symbols
+
+== C library: C99 smoke test
+312 checks
+
+== C library: example of docs/c-api.md, static and shared library, output as in the document
+
+== WebAssembly: example of docs/wasm.md, output as in the document
+   Compiling libm v0.2.16
+   Compiling ricemath-dimensional v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-108711-ed95a7321239492e90cc9d61da36d064/demand-8191bbfb6efe4a98b1555e09f6d16127-20261208-112041/work)
+   Compiling ricemath-dimensional-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-108711-ed95a7321239492e90cc9d61da36d064/demand-8191bbfb6efe4a98b1555e09f6d16127-20261208-112041/work/capi)
+   Compiling ricemath-dimensional-wasm v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-108711-ed95a7321239492e90cc9d61da36d064/demand-8191bbfb6efe4a98b1555e09f6d16127-20261208-112041/work/wasm)
+    Finished `release` profile [optimized] target(s) in 9.22s
+
+== Go: build, vet, standard library only (go/)
+
+== Go: gofumpt -l and goimports -l print nothing
+
+== Go: staticcheck and golangci-lint
