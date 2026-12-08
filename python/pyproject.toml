@@ -5,11 +5,11 @@ build-backend = "maturin"
 [project]
 name = "pyrmathdimensional"
 version = "0.1.0"
-description = "Dimensionless numbers and Buckingham pi groups through the ricemath-dimensional C library."
+description = "Calculate dimensionless numbers and Buckingham pi groups for engineering and science."
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
 requires-python = ">=3.11"
-readme = { content-type = "text/markdown", text = "Python package of ricemath-dimensional: `pip install pyrmathdimensional`, then `import pyrmathdimensional`. The wheel holds the compiled pyo3 module `pyrmathdimensional._native_pyo3` and uses it; the `ctypes` layer over the C library is the fallback." }
+readme = "README.md"
 dependencies = []
 classifiers = [
     "Operating System :: MacOS",
@@ -21,7 +21,10 @@ classifiers = [
 ]
 
 [project.urls]
+Homepage = "https://github.com/ricemath/ricemath-dimensional"
+Documentation = "https://github.com/ricemath/ricemath-dimensional/blob/main/docs/python.md"
 Repository = "https://github.com/ricemath/ricemath-dimensional-rust"
+Issues = "https://github.com/ricemath/ricemath-dimensional/issues"
 
 [tool.maturin]
 bindings = "pyo3"

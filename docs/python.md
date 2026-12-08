@@ -1,5 +1,36 @@
 # Python package
 
+## Install
+
+```sh
+pip install pyrmathdimensional
+```
+
+```python
+import pyrmathdimensional
+```
+
+The package needs Python 3.11 or later. A wheel has no runtime dependency.
+Wheels are built for Linux x86_64 and aarch64 (manylinux 2.28), macOS x86_64 and arm64 (11.0 or later),
+and Windows AMD64.
+
+### Build from source
+
+You need Rust, maturin and a copy of the repository.
+Run these commands in the repository root on Linux:
+
+```sh
+cargo build --release --locked -p ricemath-dimensional-capi
+mkdir -p python/pyrmathdimensional/_lib
+cp target/release/libricemath_dimensional_capi.so python/pyrmathdimensional/_lib/
+cd python
+maturin build --release --locked --out ../wheelhouse
+pip install ../wheelhouse/*.whl
+```
+
+On macOS, copy `libricemath_dimensional_capi.dylib` instead.
+On Windows, copy `ricemath_dimensional_capi.dll` instead.
+
 ## Status
 
 The package `pyrmathdimensional` in `python/` is built with maturin as abi3 wheels (`cp311-abi3-<platform>`,
@@ -12,16 +43,6 @@ ctypes layer. `pyrmathdimensional.BACKEND` is `"pyo3"` or `"ctypes"`. A public n
 does not have yet comes from the ctypes layer, and its errors are raised again as the pyo3 class of the
 same name, so `except pyrmathdimensional.DimensionalError` catches the errors of both layers. A pyo3 error
 has the error kind as `status`; the argument is in `name`.
-
-## Install
-
-```sh
-pip install pyrmathdimensional
-```
-
-```python
-import pyrmathdimensional
-```
 
 ## Why ctypes
 
