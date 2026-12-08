@@ -139,16 +139,16 @@ Run `nice -n 10 tools/gate.sh` to replay the validation and to check examples, l
 
 ### Python
 
-The repository of this crate also contains a binding over the C library for Python (`python/`, package `pyrmdimensional`). Status: complete, not yet published. See [docs/python.md](docs/python.md).
+The repository of this crate also contains a binding over the C library for Python (`python/`, package `pyrmathdimensional`). Status: complete, not yet published. See [docs/python.md](docs/python.md).
+
+The package `python/pyrmathdimensional` calls the C library through `ctypes`, with the standard library only.
+The PyPI package is `pyrmathdimensional`, a platform wheel that holds the C library; see [docs/python.md](docs/python.md).
 
 ### C
 
 The repository of this crate also contains a C library (`capi/`) over the Rust crate. It uses `unsafe` only at the C boundary. Status: complete, not yet published. See [docs/c-api.md](docs/c-api.md).
 
 ### WebAssembly and JavaScript
-
-The package `python/pyrmathdimensional` calls the C library through `ctypes`, with the standard library only.
-The PyPI package is `pyrmathdimensional`, a platform wheel that holds the C library; see [docs/python.md](docs/python.md).
 
 The repository of this crate also contains a WebAssembly module with a JavaScript wrapper (`wasm/`) over the C ABI. Status: partial. See [docs/wasm.md](docs/wasm.md).
 
