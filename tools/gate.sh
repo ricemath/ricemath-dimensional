@@ -186,6 +186,22 @@ then
   fail "release files: CITATION.cff and .zenodo.json"
 fi
 
+step "Python package version equals the crate version"
+if ! python3 -I - <<'PYTHON_VERSION'
+import sys
+import tomllib
+from pathlib import Path
+
+crate = tomllib.loads(Path("Cargo.toml").read_text(encoding="utf-8"))["package"]["version"]
+python = tomllib.loads(Path("python/pyproject.toml").read_text(encoding="utf-8"))["project"]["version"]
+if python != crate:
+    print(f"python/pyproject.toml version {python} differs from Cargo.toml version {crate}", file=sys.stderr)
+    sys.exit(1)
+PYTHON_VERSION
+then
+  fail "Python package version equals the crate version"
+fi
+
 step "crates.io package: file list and size"
 if ! python3 -I - <<'CRATE_PACKAGE'
 import os
@@ -444,10 +460,10 @@ command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing"
   find target/wheels -name '*.whl' -delete
   (cd python && maturin build --offline --locked --release --quiet -o ../target/wheels)
   shopt -s nullglob
-  WHEELS=(target/wheels/pyrmathdimensional-0.1.0-cp311-abi3-*.whl)
+  WHEELS=(target/wheels/pyrmathdimensional-0.1.1-cp311-abi3-*.whl)
   ALL_WHEELS=(target/wheels/*.whl)
   shopt -u nullglob
-  [ "${#WHEELS[@]}" -eq 1 ] && [ "${#ALL_WHEELS[@]}" -eq 1 ] || fail "expected exactly one pyrmathdimensional-0.1.0-cp311-abi3-*.whl, found: ${ALL_WHEELS[*]}"
+  [ "${#WHEELS[@]}" -eq 1 ] && [ "${#ALL_WHEELS[@]}" -eq 1 ] || fail "expected exactly one pyrmathdimensional-0.1.1-cp311-abi3-*.whl, found: ${ALL_WHEELS[*]}"
   python3 -I -m zipfile -l "${WHEELS[0]}" | grep -q 'pyrmathdimensional/_native_pyo3\.' || fail "the wheel ${WHEELS[0]} holds no pyo3 module"
   python3 -I -m zipfile -l "${WHEELS[0]}" | grep -q 'pyrmathdimensional/_lib/libricemath_dimensional_capi' || fail "the wheel ${WHEELS[0]} holds no pyrmathdimensional/_lib/ C library"
   python3 -m venv --clear --system-site-packages target/wheel-venv

@@ -6,7 +6,7 @@ use warnings;
 use utf8;
 use Math::RiceMath::Dimensional::Error;
 
-our $VERSION = '0.1.0';
+our $VERSION = '0.1.1';
 
 sub BASE_COUNT() { return 7 }
 sub BASE_SYMBOLS { return qw(M L T I Θ N J) }
