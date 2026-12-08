@@ -59,6 +59,24 @@ if (existsSync(directory)) {
 }
 WORKFLOW_PINS
 
+step "workflow files name no retired macOS runner (macos-13, macos-14)"
+node --input-type=module <<'RETIRED_RUNNERS'
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+const directory = '.github/workflows';
+const retired = /\bmacos-1[34]\b/;
+if (existsSync(directory)) {
+  for (const file of readdirSync(directory).filter((name) => name.endsWith('.yml'))) {
+    const path = `${directory}/${file}`;
+    for (const [index, line] of readFileSync(path, 'utf8').split('\n').entries()) {
+      if (retired.test(line)) {
+        console.error(`gate: ERROR: ${path}:${index + 1}: retired macOS runner macos-13 or macos-14 (use macos-15-intel or macos-15)`);
+        process.exitCode = 1;
+      }
+    }
+  }
+}
+RETIRED_RUNNERS
+
 step "wheels workflow publishes on py-v tags with trusted publishing"
 node --input-type=module <<'WHEELS_PUBLISH'
 import { readFileSync } from 'node:fs';

@@ -28,11 +28,11 @@ jobs:
             target: aarch64-unknown-linux-gnu
             library: libricemath_dimensional_capi.so
           - name: macOS x86_64
-            os: macos-14
+            os: macos-15-intel
             target: x86_64-apple-darwin
             library: libricemath_dimensional_capi.dylib
           - name: macOS arm64
-            os: macos-14
+            os: macos-15
             target: aarch64-apple-darwin
             library: libricemath_dimensional_capi.dylib
           - name: Windows AMD64
