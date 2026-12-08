@@ -78,19 +78,20 @@ It does not supply property data or correlations.
 
 ## Errors and number types
 
-All package errors for a calculation are subclasses of `DimensionalError`:
+Calculation errors are subclasses of `DimensionalError`:
 
 - `InvalidInputError` is also a `ValueError`. NaN and infinity are invalid inputs.
 - `NoValueError` is also an `ArithmeticError`. The result does not fit the number type.
 - `NullPointerError`, `PanicError` and `UnknownError` report the other error kinds of the library.
 
 Each exception has the fields `status`, `kind`, `kind_name`, `name`, `reason` and `position`.
+`position` can be `None`. The argument name is in `name`.
 `ErrorKind` is an `IntEnum` of the kinds.
 `LibraryNotFoundError` tells that the package found no native library.
 
 Numeric arguments accept real numbers, for example `int`, `float`, `Fraction` and `Decimal`.
 A numeric result is a `float`. The `_f32` functions calculate in single precision.
-Text is not a number: the call raises an exception.
+Text is not a number: a numeric function raises `TypeError`.
 `pi_groups` gives rows of `fractions.Fraction`.
 Matrix functions accept 1 to 16 variables.
 Each base exponent has a magnitude of at most 16.
