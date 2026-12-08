@@ -18,7 +18,7 @@ BLOCKS = [
     pytest.param(code, id=f"{path}-{number}")
     for path in (DOCS["Install"], DOCS["Python notes"])
     for number, code in enumerate(
-        re.findall(r"^```python\n(.*?)^```", (ROOT / path).read_text("utf-8"), re.M | re.S)
+        re.findall(r"^```python\n(.*?)^```", (ROOT / path).read_text("utf-8"), re.MULTILINE | re.DOTALL)
     )
 ]
 
@@ -29,11 +29,9 @@ def test_document_has_a_title_and_good_links(path: str) -> None:
     document = ROOT / path
     text = document.read_text(encoding="utf-8")
     assert text.startswith("# ")
-    for link in re.findall(r"\]\(([^)]*)\)", text):
-        if not link.startswith(("https://", "#")):
-            assert (document.parent / link.split("#")[0]).is_file(), link
-    for word in ("factory-progress", "dev-0", "owner", "path/to/"):
-        assert word not in text
+    for link in re.findall(r"\]\((?!https://|#)([^)#]*)", text):
+        assert (document.parent / link).is_file(), link
+    assert not re.search("factory-progress|dev-0|owner|path/to/", text)
 
 
 def test_project_urls_and_readme_link_the_documents() -> None:
@@ -48,8 +46,8 @@ def test_project_urls_and_readme_link_the_documents() -> None:
 
 def test_documents_have_python_blocks() -> None:
     """Given the two documents with examples, then the block search finds them."""
-    for path in (DOCS["Install"], DOCS["Python notes"]):
-        assert any(str(block.id).startswith(path) for block in BLOCKS), path
+    found = {str(block.id).rsplit("-", 1)[0] for block in BLOCKS}
+    assert found == {DOCS["Install"], DOCS["Python notes"]}
 
 
 @pytest.mark.parametrize("code", BLOCKS)
