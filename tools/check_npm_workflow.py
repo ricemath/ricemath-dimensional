@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import re
 import sys
+from pathlib import Path
 
 TAG_CONDITION = "github.ref_type == 'tag'"
 PUBLISH_RE = re.compile(r"\bnpm publish\b")
@@ -84,8 +85,8 @@ def _version_check_errors(lines: list[str]) -> list[Finding]:
     )
     if has_check:
         return []
-    return [(0, "rule 4: the tag/version check is missing "
-                "(npm-v + wasm/js/package.json version)")]
+    message = "rule 4: the tag/version check is missing (npm-v + wasm/js/package.json version)"
+    return [(0, message)]
 
 
 def _pin_errors(lines: list[str]) -> list[Finding]:
@@ -94,8 +95,8 @@ def _pin_errors(lines: list[str]) -> list[Finding]:
     for index, line in enumerate(lines):
         match = USES_RE.match(line)
         if match and not SHA_RE.search(match.group(1)):
-            errors.append((index + 1, "rule 5: action is not pinned by a full 40-character "
-                                      "commit sha"))
+            message = "rule 5: action is not pinned by a full 40-character commit sha"
+            errors.append((index + 1, message))
     return errors
 
 
@@ -121,12 +122,14 @@ def _publish_errors(lines: list[str]) -> list[Finding]:
                 for line_in_step in lines[start:end]
             )
             if not job_gated and not step_gated:
-                errors.append((index + 1, "rule 1: npm publish without --dry-run can run on "
-                                          "workflow_dispatch (job or step needs "
-                                          "if: github.ref_type == 'tag')"))
+                message = (
+                    "rule 1: npm publish without --dry-run can run on workflow_dispatch "
+                    "(job or step needs if: github.ref_type == 'tag')"
+                )
+                errors.append((index + 1, message))
             if not job_has_env:
-                errors.append((index + 1, f"rule 2: the publish job '{name}' has no "
-                                          "environment: npm"))
+                message = f"rule 2: the publish job '{name}' has no environment: npm"
+                errors.append((index + 1, message))
     return errors
 
 
@@ -208,7 +211,8 @@ CASES = [
 def _variant(old: str, new: str) -> str:
     """Return GOOD with one replacement; fail loudly if the fixture text moved."""
     if old not in GOOD:
-        raise AssertionError(f"self-test fixture text not found: {old!r}")
+        message = f"self-test fixture text not found: {old!r}"
+        raise AssertionError(message)
     return GOOD.replace(old, new)
 
 
@@ -238,8 +242,7 @@ def main(argv: list[str]) -> int:
         print("usage: check_npm_workflow.py FILE | --self-test", file=sys.stderr)
         return 2
     path = argv[1]
-    with open(path, encoding="utf-8") as handle:
-        text = handle.read()
+    text = Path(path).read_text(encoding="utf-8")
     errors = check_text(text)
     for line, message in errors:
         location = f"{path}:{line}" if line else path
