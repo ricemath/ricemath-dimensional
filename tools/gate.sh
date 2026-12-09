@@ -253,6 +253,10 @@ step "python/pyproject.toml version equals the root Cargo.toml version (standard
 python3 -I tools/check_versions.py --self-test
 python3 -I tools/check_versions.py
 
+step "workflow action pins are full commit shas, and not the missing pypi commit (standard-library check)"
+python3 -I tools/check_action_pins.py --self-test
+python3 -I tools/check_action_pins.py
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
