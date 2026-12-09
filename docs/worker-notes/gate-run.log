@@ -1747,3 +1747,35 @@ warning: called from
     test at line 685 column 11
     run_tests at line 7 column 10
 
+MATLAB replay: 2240 rows, 65 functions, 0 differences
+
+== Excel: functions.json matches the JSDoc
+
+== Excel: tsc --strict --noEmit
+
+== Excel: eslint (typescript-eslint strict) and prettier --check
+Checking formatting...
+All matched files use Prettier code style!
+
+== Excel: manifest check
+
+== Excel: custom functions under Node over the wasm module
+TAP version 13
+# Subtest: Given JSDoc, when generated and checked, then 55 typed functions match
+ok 1 - Given JSDoc, when generated and checked, then 55 typed functions match
+  ---
+  duration_ms: 252.630129
+  type: 'test'
+  ...
+# Subtest: Given missing documentation, when generated, then the function is named
+ok 2 - Given missing documentation, when generated, then the function is named
+  ---
+  duration_ms: 142.537067
+  type: 'test'
+  ...
+# Subtest: Given a manifest, when checked, then invalid namespace, resource, XML and version fail
+ok 3 - Given a manifest, when checked, then invalid namespace, resource, XML and version fail
+  ---
+  duration_ms: 608.930807
+  type: 'test'
+  ...
