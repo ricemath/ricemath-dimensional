@@ -16,9 +16,12 @@
     "NOTICE"
   ],
   "publishConfig": { "access": "public" },
+  "homepage": "https://github.com/ricemath/ricemath-dimensional/blob/HEAD/docs/wasm.md",
+  "bugs": {"url": "https://github.com/ricemath/ricemath-dimensional/issues"},
+  "keywords": ["dimensional-analysis", "buckingham-pi", "dimensionless", "units", "no-std", "webassembly", "wasm"],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ricemath/ricemath-dimensional-rust.git",
+    "url": "git+https://github.com/ricemath/ricemath-dimensional.git",
     "directory": "wasm/js"
   },
   "engines": { "node": ">=22" },
