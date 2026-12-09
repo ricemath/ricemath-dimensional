@@ -1016,3 +1016,157 @@ test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 
 == cargo test --no-default-features (no_std mode on the host)
    Compiling ricemath-dimensional v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117155-b58be02700454c59bbb07abd480e75c1/demand-846744f00f6345fe907bf3e27cd78409-20261208-215808/work)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 30.61s
+     Running unittests src/lib.rs (target/debug/build/ricemath-dimensional/b1ee4542ae3802dd/out/ricemath_dimensional-b1ee4542ae3802dd)
+
+running 19 tests
+test dimension::tests::checked_exponents ... ok
+test flow::tests::exact_values_and_signs ... ok
+test flow::tests::input_rules_in_signature_order ... ok
+test matrix::tests::echelon_of_the_pendulum ... ok
+test matrix::tests::input_rule ... ok
+test matrix::tests::products ... ok
+test nullspace::tests::gcd_and_lcm_use_checked_arithmetic ... ok
+test nullspace::tests::lcm_with_zero_returns_before_the_gcd ... ok
+test rational::tests::arithmetic ... ok
+test rational::tests::fused_step ... ok
+test rational::tests::reduced_form ... ok
+test scaled::tests::exact_cases ... ok
+test scaled::tests::no_intermediate_overflow ... ok
+test tests::version_is_set ... ok
+test dimension::tests::derived_dimensions ... ok
+test error::tests::checks ... ok
+test error::tests::value_checks ... ok
+test float::tests::conversions_constants_and_flags ... ok
+test float::tests::libm_functions_are_used ... ok
+
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/catalog.rs (target/debug/build/ricemath-dimensional/3f95131655b9ca10/out/catalog-3f95131655b9ca10)
+
+running 6 tests
+test factor_names_are_distinct ... ok
+test entries_are_dimensionless ... ok
+test lookup_is_exact ... ok
+test symbols_are_unique ... ok
+test find_replays ... ok
+test catalog_replays ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/convection.rs (target/debug/build/ricemath-dimensional/46c734129352d8f8/out/convection-46c734129352d8f8)
+
+running 3 tests
+test convection_properties_f32 ... ok
+test convection_properties_f64 ... ok
+test all_rows_replay ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/doc_examples.rs (target/debug/build/ricemath-dimensional/150c9123473d76fa/out/doc_examples-150c9123473d76fa)
+
+running 13 tests
+test buckingham_pi_groups_block_1 ... ok
+test dimension_matrix_rank_and_nullspace_block_1 ... ok
+test format_and_parse_dimensions_block_1 ... ok
+test readme_examples_match_executable_tests ... ok
+test heat_transfer_and_convection_numbers_block_1 ... ok
+test all_readme_guides_match_executable_tests ... ok
+test readme_block_1 ... ok
+test guide_index_covers_readme_tasks_and_local_links_resolve ... ok
+test lookup_dimensionless_number_definitions_block_1 ... ok
+test mass_transfer_dimensionless_numbers_block_1 ... ok
+test reynolds_mach_and_flow_numbers_block_1 ... ok
+test metadata_meets_search_limits ... ok
+test readme_indexes_every_root_function ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/fixtures.rs (target/debug/build/ricemath-dimensional/64359cbc58940bf1/out/fixtures-64359cbc58940bf1)
+
+running 4 tests
+test the_files_hold_the_plan ... ok
+test the_hard_cases_have_rows ... ok
+test value_rows_have_a_bound_and_error_rows_have_none ... ok
+test the_oracle_replays ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/flow.rs (target/debug/build/ricemath-dimensional/6a18e81b79d62b05/out/flow-6a18e81b79d62b05)
+
+running 7 tests
+test flow_properties ... ok
+test powers_of_two_are_exact ... ok
+test reynolds_replays ... ok
+test mach_replays ... ok
+test euler_replays ... ok
+test reynolds_kinematic_replays ... ok
+test froude_replays ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/fn_docs.rs (target/debug/build/ricemath-dimensional/8c789545d3b58b40/out/fn_docs-8c789545d3b58b40)
+
+running 5 tests
+test given_valid_docs_when_checked_then_attributes_and_non_result_returns_pass ... ok
+test given_crate_when_checker_runs_then_all_public_functions_pass ... ok
+test given_result_return_when_checked_then_errors_section_is_required ... ok
+test given_non_items_and_unattached_docs_when_checked_then_only_public_items_count ... ok
+test given_missing_sections_when_checked_then_names_and_lines_are_reported ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s
+
+     Running tests/forces.rs (target/debug/build/ricemath-dimensional/af67eebaa01b93cd/out/forces-af67eebaa01b93cd)
+
+running 7 tests
+test properties_f32 ... ok
+test properties_f64 ... ok
+test capillary_replays ... ok
+test strouhal_replays ... ok
+test bond_replays ... ok
+test weber_replays ... ok
+test knudsen_replays ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/forces2.rs (target/debug/build/ricemath-dimensional/f8ef71795cbdb49c/out/forces2-f8ef71795cbdb49c)
+
+running 2 tests
+test generated_f32_routes ... ok
+test generated_f64_routes ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/forces3.rs (target/debug/build/ricemath-dimensional/ed532b90ab2228ec/out/forces3-ed532b90ab2228ec)
+
+running 2 tests
+test generated_f64_routes ... ok
+test generated_f32_routes ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/heat.rs (target/debug/build/ricemath-dimensional/ca7a5c05a10f7515/out/heat-ca7a5c05a10f7515)
+
+running 3 tests
+test heat_properties_f64 ... ok
+test heat_properties_f32 ... ok
+test all_rows_replay ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/heat2.rs (target/debug/build/ricemath-dimensional/ece03ce7e0136708/out/heat2-ece03ce7e0136708)
+
+running 2 tests
+test properties_f64 ... ok
+test properties_f32 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/lint_standard.rs (target/debug/build/ricemath-dimensional/c9147a52027f9c9d/out/lint_standard-c9147a52027f9c9d)
+
+running 7 tests
+test given_fixture_random_scope_when_sampled_then_sequences_and_caller_state_are_preserved ... ok
+test given_suppression_markers_when_counted_then_baseline_must_match_per_file ... ok
+test given_validation_report_when_counted_then_no_lint_exceptions_remain ... ok
+test given_ruff_process_when_completed_then_diagnostics_and_failures_are_preserved ... ok
+test given_attribute_data_when_counted_then_only_real_lints_are_checked ... ok
