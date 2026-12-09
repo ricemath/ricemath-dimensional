@@ -1670,3 +1670,48 @@ All checks passed!
    Compiling ricemath-dimensional v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117155-b58be02700454c59bbb07abd480e75c1/demand-846744f00f6345fe907bf3e27cd78409-20261208-215808/work)
    Compiling pyo3-macros v0.30.1
    Compiling pyrmathdimensional-pyo3 v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117155-b58be02700454c59bbb07abd480e75c1/demand-846744f00f6345fe907bf3e27cd78409-20261208-215808/work/python/pyo3)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 29.08s
+    Checking libc v0.2.191
+    Checking libm v0.2.16
+    Checking ricemath-dimensional v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117155-b58be02700454c59bbb07abd480e75c1/demand-846744f00f6345fe907bf3e27cd78409-20261208-215808/work)
+    Checking pyo3-ffi v0.30.1
+    Checking once_cell v1.21.4
+    Checking ricemath-dimensional-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117155-b58be02700454c59bbb07abd480e75c1/demand-846744f00f6345fe907bf3e27cd78409-20261208-215808/work/capi)
+    Checking pyo3 v0.30.1
+    Checking pyrmathdimensional-pyo3 v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117155-b58be02700454c59bbb07abd480e75c1/demand-846744f00f6345fe907bf3e27cd78409-20261208-215808/work/python/pyo3)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 10.05s
+   Compiling ricemath-dimensional-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117155-b58be02700454c59bbb07abd480e75c1/demand-846744f00f6345fe907bf3e27cd78409-20261208-215808/work/capi)
+   Compiling pyrmathdimensional-pyo3 v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117155-b58be02700454c59bbb07abd480e75c1/demand-846744f00f6345fe907bf3e27cd78409-20261208-215808/work/python/pyo3)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.07s
+     Running tests/errors.rs (python/pyo3/target/debug/build/pyrmathdimensional-pyo3/fe844e88baaca4c2/out/errors-fe844e88baaca4c2)
+
+running 4 tests
+test class_parity ... ok
+test kind_names_equal_the_c_library ... ok
+test status_to_class_mapping ... ok
+test built_module_classes_and_map ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s
+
+     Running tests/manifest.rs (python/pyo3/target/debug/build/pyrmathdimensional-pyo3/1f552ce8a9b50f73/out/manifest-1f552ce8a9b50f73)
+
+running 4 tests
+test lint_tables_equal_the_root ... ok
+test package_manifest ... ok
+test root_workspace_excludes_the_package_only ... ok
+test no_unsafe ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+== Python: package tests under pytest (ctypes over the C library; pyo3 parity)
+........................................................................ [ 37%]
+........................................................................ [ 74%]
+..............s..s.............................s.                        [100%]
+190 passed, 3 skipped in 4.26s
+
+== Python: maturin wheel build (pyo3 module and ctypes layer), install and replay through pyo3
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.14 at /usr/bin/python3
+🔗 Found pyo3 bindings with abi3-py3.11 support
+📡 Using build options features, bindings from pyproject.toml
