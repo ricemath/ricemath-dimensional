@@ -150,7 +150,7 @@ The repository of this crate also contains a C library (`capi/`) over the Rust c
 
 ### WebAssembly and JavaScript
 
-The repository of this crate also contains a WebAssembly module with a JavaScript wrapper (`wasm/`) over the C ABI. Install it with `npm install @ricemath/dimensional`. See [docs/wasm.md](docs/wasm.md).
+The repository of this crate also contains a WebAssembly module with a JavaScript wrapper (`wasm/`) over the C ABI. Status: partial. Install it from npm with `npm install @ricemath/dimensional`. See [docs/wasm.md](docs/wasm.md).
 
 ### Go
 
