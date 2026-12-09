@@ -1170,3 +1170,381 @@ test given_suppression_markers_when_counted_then_baseline_must_match_per_file ..
 test given_validation_report_when_counted_then_no_lint_exceptions_remain ... ok
 test given_ruff_process_when_completed_then_diagnostics_and_failures_are_preserved ... ok
 test given_attribute_data_when_counted_then_only_real_lints_are_checked ... ok
+test given_suppressions_when_checked_then_reasons_and_each_lint_are_required ... ok
+test given_repository_when_checked_then_configs_baselines_and_mutations_pass ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.53s
+
+     Running tests/mass.rs (target/debug/build/ricemath-dimensional/9d8c91b38158d64a/out/mass-9d8c91b38158d64a)
+
+running 6 tests
+test input_rules_in_signature_order ... ok
+test mass_identities ... ok
+test mass_peclet_replays ... ok
+test lewis_replays ... ok
+test sherwood_replays ... ok
+test schmidt_replays ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/mass2.rs (target/debug/build/ricemath-dimensional/26b93c068cdb9f38/out/mass2-26b93c068cdb9f38)
+
+running 2 tests
+test generated_f64_routes ... ok
+test generated_f32_routes ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/matrix.rs (target/debug/build/ricemath-dimensional/0d4c5cca50df11de/out/matrix-0d4c5cca50df11de)
+
+running 4 tests
+test named_groups_are_dimensionless ... ok
+test rank_properties ... ok
+test rank_replays ... ok
+test product_dimension_replays ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/mutants_1_notation_rational.rs (target/debug/build/ricemath-dimensional/9d118ff60b0e75ee/out/mutants_1_notation_rational-9d118ff60b0e75ee)
+
+running 4 tests
+test subtraction_checks_the_reduced_integer_boundary ... ok
+test format_and_parse_negative_and_signed_exponents ... ok
+test reduced_results_have_positive_denominators ... ok
+test subtraction_with_unequal_denominators_is_exact ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_2_pi_notation.rs (target/debug/build/ricemath-dimensional/2eae08a97448d6d7/out/mutants_2_pi_notation-2eae08a97448d6d7)
+
+running 13 tests
+test allowed_exponent_boundaries_have_exact_values ... ok
+test exponents_outside_bounds_report_group_before_values ... ok
+test rational_regressions::format_and_parse_negative_and_signed_exponents ... ok
+test group_regressions::length_has_half_exponent_on_area ... ok
+test rational_regressions::reduced_results_have_positive_denominators ... ok
+test rational_regressions::subtraction_checks_the_reduced_integer_boundary ... ok
+test similarity_regressions::validation_order_and_rational_limits ... ok
+test rational_regressions::subtraction_with_unequal_denominators_is_exact ... ok
+test similarity_regressions::generated_routes_and_properties ... ok
+test group_regressions::default_repeating_replays ... ok
+test group_regressions::groups_are_dimensionless ... ok
+test group_regressions::default_repeating_is_accepted ... ok
+test group_regressions::pi_groups_replays ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+     Running tests/mutants_3_pi_notation.rs (target/debug/build/ricemath-dimensional/f3bcf4588d37d8cf/out/mutants_3_pi_notation-f3bcf4588d37d8cf)
+
+running 6 tests
+test exponent_syntax_and_integer_parser_agree_at_boundaries ... ok
+test reduced_denominators_are_nonzero_including_zero_numerators ... ok
+test zero_powers_ignore_extreme_values_in_both_float_types ... ok
+test maximum_group_uses_every_factor_in_both_directions ... ok
+test zero_exponents_are_omitted_from_notation ... ok
+test prototype_keeps_all_factors_for_either_unknown_sign ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests/mutants_4_pi_notation.rs (target/debug/build/ricemath-dimensional/79845b3c8229f668/out/mutants_4_pi_notation-79845b3c8229f668)
+
+running 4 tests
+test prototype_with_half_integer_known_exponents_and_either_unknown_sign ... ok
+test negative_denominators_move_their_sign_to_the_numerator ... ok
+test half_integer_exponents_give_exact_square_roots ... ok
+test unit_exponents_of_either_sign_in_notation ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_5_pi_notation.rs (target/debug/build/ricemath-dimensional/51dec8ff9f9cf9c3/out/mutants_5_pi_notation-51dec8ff9f9cf9c3)
+
+running 4 tests
+test pi_value_fills_512_denominator_slots ... ok
+test prototype_value_with_fifteen_known_exponents_of_magnitude_16 ... ok
+test equal_numerator_and_denominator_reduce_to_one ... ok
+test pi_value_fills_512_numerator_slots ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/mutants_6_pi_notation.rs (target/debug/build/ricemath-dimensional/89dc4fa15ae6a5c5/out/mutants_6_pi_notation-89dc4fa15ae6a5c5)
+
+running 6 tests
+test parse_refuses_exponent_text_outside_the_grammar ... ok
+test reduce_moves_the_sign_to_the_numerator ... ok
+test prototype_value_with_a_zero_exponent_and_both_signs_of_the_unknown ... ok
+test pi_value_ignores_a_variable_with_exponent_zero ... ok
+test format_writes_a_minus_sign_only_for_negative_exponents ... ok
+test parse_accepts_a_signed_exponent ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/notation.rs (target/debug/build/ricemath-dimensional/06f1d7db5defce36/out/notation-06f1d7db5defce36)
+
+running 5 tests
+test invalid_grammar_and_checked_sums ... ok
+test round_trip_and_buffer_boundaries ... ok
+test separators_and_temperature_aliases ... ok
+test replay_format_dimension ... ok
+test replay_parse_dimension ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/nullspace.rs (target/debug/build/ricemath-dimensional/a019f2dc5310f526/out/nullspace-a019f2dc5310f526)
+
+running 3 tests
+test pipe_flow_has_four_groups_and_leaves_the_tail ... ok
+test nullspace_basis_replays ... ok
+test groups_are_dimensionless_and_primitive ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/pi.rs (target/debug/build/ricemath-dimensional/2be98c282b443415/out/pi-2be98c282b443415)
+
+running 5 tests
+test length_has_half_exponent_on_area ... ok
+test default_repeating_replays ... ok
+test default_repeating_is_accepted ... ok
+test pi_groups_replays ... ok
+test groups_are_dimensionless ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+
+     Running tests/readme_for_users.rs (target/debug/build/ricemath-dimensional/e71e81b8bafc57c4/out/readme_for_users-e71e81b8bafc57c4)
+
+running 6 tests
+test first_line_is_the_crate_name ... ok
+test each_language_has_a_header_a_status_and_a_link ... ok
+test introduction_comes_before_the_first_section ... ok
+test main_headings_are_in_order ... ok
+test other_languages_come_after_the_example ... ok
+test no_text_about_the_development_work ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/repeating.rs (target/debug/build/ricemath-dimensional/76659c4654ff17c7/out/repeating-76659c4654ff17c7)
+
+running 2 tests
+test identity_matches_existing_fixtures ... ok
+test repeating_replays_and_properties ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/replay_guard.rs (target/debug/build/ricemath-dimensional/d7efd60a41b954ee/out/replay_guard-d7efd60a41b954ee)
+
+running 10 tests
+test replay_rejects_a_missing_input_check - should panic ... ok
+test replay_rejects_a_wrong_error_name - should panic ... ok
+test replay_rejects_an_f32_value_off_by_a_small_factor - should panic ... ok
+test replay_rejects_a_value_off_by_a_small_factor - should panic ... ok
+test replay_rejects_a_float_result_for_an_exact_function - should panic ... ok
+test replay_rejects_the_plain_product_in_f32 - should panic ... ok
+test replay_rejects_a_wrong_exact_value - should panic ... ok
+test helper_accepts_the_f32_oracle ... ok
+test helper_accepts_the_exact_oracle ... ok
+test helper_accepts_the_f64_oracle ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+
+     Running tests/similarity.rs (target/debug/build/ricemath-dimensional/55bc626aabd67c92/out/similarity-55bc626aabd67c92)
+
+running 2 tests
+test validation_order_and_rational_limits ... ok
+test generated_routes_and_properties ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/sverif.rs (target/debug/build/ricemath-dimensional/0808bf14f617ea08/out/sverif-0808bf14f617ea08)
+
+running 58 tests
+test d3_10_variable_count_and_exponent_boundaries ... ok
+test d1_1_d1_2_public_types_and_constants ... ok
+test d3_11_rank_zero_to_seven ... ok
+test d3_16_dimension_overflow_and_cancellation ... ok
+test d3_14_preference_and_repeating_set ... ok
+test d3_17_rational_checked_arithmetic ... ok
+test d1_12_to_d1_14_signatures ... ok
+test d3_18_format_buffer_lengths ... ok
+test d3_19_parse_grammar ... ok
+test d3_15_pi_groups_with_half_exponents ... ok
+test d3_1_nonfinite_arguments_f64 ... ok
+test d3_21_similarity_argument_checks ... ok
+test d3_20_catalog_and_find ... ok
+test d3_1_nonfinite_arguments_f32 ... ok
+test d3_4_eckert_rejects_zero_dt_of_either_sign ... ok
+test d3_2_d3_5_d3_6_d3_7_zero_negative_and_extreme_f32 ... ok
+test d3_9_f32_conversion_of_arguments_and_results ... ok
+test d4_12_to_d4_16_scaling_and_identities ... ok
+test d3_2_d3_5_d3_6_d3_7_zero_negative_and_extreme_f64 ... ok
+test d4_18_numerators_to_zero_approach_zero ... ok
+test cgo_binding_exports_every_function ... ok
+test d3_12_output_capacity ... ok
+test d3_13_pi_groups_repeating_set_checks ... ok
+test d4_6_catalog_properties ... ok
+test d4_7_monotonicity_on_fixed_sign_domain ... ok
+test d4_9_d4_10_d4_11_scaling_and_identities ... ok
+test d4_5_notation_round_trip ... ok
+test d5_10_go_errors_keep_variants_apart ... ok
+test d5_14_python_error_types_are_distinct ... ok
+test d5_12_go_cgo_maps_c_errors_to_core_errors ... ok
+test d5_5_wasm_js_surface_declares_members ... ok
+test d5_6_wasm_error_keeps_status_code_input_reason ... ok
+test d5_9_go_exact_methods_are_declared ... ok
+test d5_4_wasm_exports_every_abi_function ... ok
+test d1_17_later_numbers_are_covered_and_cuts_have_no_public_function ... ok
+test d6_1_every_public_function_has_the_doc_sections ... ok
+test d6_1_float_functions_document_errors ... ok
+test d4_2_nullspace_vectors ... ok
+test d6_2_float_functions_document_the_f32_rule ... ok
+test d6_6_examples_and_catalog_hold_no_conversion_factor_or_property_table ... ok
+test d6_5_scope_docs_name_every_spec_and_binding ... ok
+test d6_7_error_order_and_f32_overflow_documented ... ok
+test d7_3_d7_4_perturbed_results_are_rejected ... ok
+test d6_3_public_items_have_compiled_examples ... ok
+test error_names_follow_signature_order ... ok
+test d6_4_integer_dimension_and_half_integer_pi_exponents ... ok
+test exact_notation_and_rank_edges ... ok
+test d4_17_similarity_conservation ... ok
+test d7_2_every_spec_route_has_counted_rows ... ok
+test overflow_gives_no_value_and_zero_speed_gives_zero ... ok
+test scale_properties ... ok
+test d4_3_pi_groups_are_dimensionless ... ok
+test d4_4_preference_results_are_repeating_sets ... ok
+test fresh_points_are_not_fixtures ... ok
+test d7_5_ignored_tests_have_a_concrete_reason ... ok
+test d4_1_rank_bounds_permutation_and_pivots ... ok
+test fresh_points_f64 ... ok
+test fresh_points_f32 ... ok
+
+test result: ok. 58 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.84s
+
+     Running tests/wasm_js_types.rs (target/debug/build/ricemath-dimensional/432dbd91d3455037/out/wasm_js_types-432dbd91d3455037)
+
+running 1 test
+test wrapper_script_has_no_type_finding ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.90s
+
+   Doc-tests ricemath_dimensional
+
+running 78 tests
+test src/convection.rs - convection::grashof (line 69) ... ok
+test src/dimension.rs - dimension::Dimension::new (line 85) ... ok
+test src/convection.rs - convection::eckert (line 172) ... ok
+test src/catalog.rs - catalog::catalog (line 173) ... ok
+test src/catalog.rs - catalog::find (line 198) ... ok
+test src/convection.rs - convection::richardson (line 138) ... ok
+test src/convection.rs - convection::rayleigh (line 103) ... ok
+test src/dimension.rs - dimension::Dimension::is_dimensionless (line 107) ... ok
+test src/flow.rs - flow::froude (line 136) ... ok
+test src/flow.rs - flow::reynolds (line 41) ... ok
+test src/dimension.rs - dimension::Dimension::power (line 194) ... ok
+test src/flow.rs - flow::euler (line 168) ... ok
+test src/flow.rs - flow::mach (line 105) ... ok
+test src/dimension.rs - dimension::Dimension::quotient (line 170) ... ok
+test src/dimension.rs - dimension::Dimension::product (line 146) ... ok
+test src/forces.rs - forces::archimedes (line 238) ... ok
+test src/forces.rs - forces::cauchy (line 378) ... ok
+test src/forces.rs - forces::dean (line 319) ... ok
+test src/forces.rs - forces::galilei (line 259) ... ok
+test src/forces.rs - forces::knudsen (line 107) ... ok
+test src/flow.rs - flow::reynolds_kinematic (line 74) ... ok
+test src/forces.rs - forces::hartmann (line 416) ... ok
+test src/forces.rs - forces::bond (line 212) ... ok
+test src/forces.rs - forces::morton (line 278) ... ok
+test src/forces.rs - forces::weber (line 141) ... ok
+test src/forces.rs - forces::capillary (line 177) ... ok
+test src/forces.rs - forces::rossby (line 340) ... ok
+test src/heat.rs - heat::biot (line 146) ... ok
+test src/forces.rs - forces::stokes_number (line 397) ... ok
+test src/heat.rs - heat::fourier (line 252) ... ok
+test src/forces.rs - forces::ekman (line 359) ... ok
+test src/heat.rs - heat::boiling (line 344) ... ok
+test src/heat.rs - heat::nusselt (line 111) ... ok
+test src/heat.rs - heat::peclet (line 181) ... ok
+test src/forces.rs - forces::ohnesorge (line 299) ... ok
+test src/forces.rs - forces::strouhal (line 72) ... ok
+test src/heat.rs - heat::graetz (line 322) ... ok
+test src/heat.rs - heat::jakob (line 278) ... ok
+test src/heat.rs - heat::stanton (line 216) ... ok
+test src/heat.rs - heat::prandtl (line 76) ... ok
+test src/mass.rs - mass::damkohler (line 182) ... ok
+test src/heat.rs - heat::stefan (line 300) ... ok
+test src/mass.rs - mass::mass_biot (line 249) ... ok
+test src/lib.rs - (line 32) ... ok
+test src/mass.rs - mass::schmidt (line 51) ... ok
+test src/lib.rs - (line 16) ... ok
+test src/mass.rs - mass::mass_stanton (line 227) ... ok
+test src/mass.rs - mass::mass_peclet (line 156) ... ok
+test src/matrix.rs - matrix::Echelon::entry (line 232) ... ok
+test src/matrix.rs - matrix::Echelon::rank (line 159) ... ok
+test src/matrix.rs - matrix::Echelon::pivots (line 203) ... ok
+test src/matrix.rs - matrix::Echelon::variables (line 178) ... ok
+test src/matrix.rs - matrix::Echelon::new (line 84) ... ok
+test src/mass.rs - mass::sherwood (line 86) ... ok
+test src/matrix.rs - matrix::rank (line 272) ... ok
+test src/notation.rs - notation::format_dimension (line 69) ... ok
+test src/notation.rs - notation::parse_dimension (line 148) ... ok
+test src/pi.rs - pi::default_repeating (line 75) ... ok
+test src/mass.rs - mass::thiele_modulus (line 205) ... ok
+test src/pi.rs - pi::is_repeating_set (line 163) ... ok
+test src/matrix.rs - matrix::product_dimension (line 314) ... ok
+test src/mass.rs - mass::lewis (line 121) ... ok
+test src/pi.rs - pi::pi_groups (line 231) ... ok
+test src/pi.rs - pi::pi_value (line 387) ... ok
+test src/pi.rs - pi::repeating_by_preference (line 114) ... ok
+test src/rational.rs - rational::Rational::checked_add (line 190) ... ok
+test src/nullspace.rs - nullspace::nullspace_basis (line 75) ... ok
+test src/rational.rs - rational::Rational::checked_sub (line 220) ... ok
+test src/rational.rs - rational::Rational::is_integer (line 163) ... ok
+test src/rational.rs - rational::Rational::from_int (line 43) ... ok
+test src/pi.rs - pi::prototype_value (line 407) ... ok
+test src/rational.rs - rational::Rational::checked_div (line 281) ... ok
+test src/rational.rs - rational::Rational::new (line 70) ... ok
+test src/rational.rs - rational::Rational::checked_mul (line 250) ... ok
+test src/rational.rs - rational::Rational::is_zero (line 144) ... ok
+test src/rational.rs - rational::Rational::checked_neg (line 311) ... ok
+test src/rational.rs - rational::Rational::numer (line 108) ... ok
+test src/rational.rs - rational::Rational::denom (line 126) ... ok
+
+test result: ok. 78 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+all doctests ran in 0.90s; merged doctests compilation took 0.81s
+
+== cargo doc, warnings are errors
+    Checking ricemath-dimensional v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117155-b58be02700454c59bbb07abd480e75c1/demand-846744f00f6345fe907bf3e27cd78409-20261208-215808/work)
+ Documenting ricemath-dimensional v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117155-b58be02700454c59bbb07abd480e75c1/demand-846744f00f6345fe907bf3e27cd78409-20261208-215808/work)
+    Checking ricemath-dimensional-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117155-b58be02700454c59bbb07abd480e75c1/demand-846744f00f6345fe907bf3e27cd78409-20261208-215808/work/capi)
+ Documenting ricemath-dimensional-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117155-b58be02700454c59bbb07abd480e75c1/demand-846744f00f6345fe907bf3e27cd78409-20261208-215808/work/capi)
+ Documenting ricemath-dimensional-wasm v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117155-b58be02700454c59bbb07abd480e75c1/demand-846744f00f6345fe907bf3e27cd78409-20261208-215808/work/wasm)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.89s
+   Generated /home/kevin/.cache/skybuild-keeper-runs/run-117155-b58be02700454c59bbb07abd480e75c1/demand-846744f00f6345fe907bf3e27cd78409-20261208-215808/work/target/doc/ricemath_dimensional/index.html and 2 other files
+
+== no_std build for a microcontroller target (thumbv7em-none-eabihf)
+   Compiling libm v0.2.16
+   Compiling ricemath-dimensional v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117155-b58be02700454c59bbb07abd480e75c1/demand-846744f00f6345fe907bf3e27cd78409-20261208-215808/work)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.84s
+
+== C library: header is generated
+
+== C library: release build
+    Finished `release` profile [optimized] target(s) in 0.02s
+
+== C library: header is valid C99 and C++11
+
+== C library: no_std static library for thumbv7em-none-eabihf
+   Compiling libm v0.2.16
+   Compiling ricemath-dimensional v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117155-b58be02700454c59bbb07abd480e75c1/demand-846744f00f6345fe907bf3e27cd78409-20261208-215808/work)
+   Compiling ricemath-dimensional-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117155-b58be02700454c59bbb07abd480e75c1/demand-846744f00f6345fe907bf3e27cd78409-20261208-215808/work/capi)
+    Finished `release` profile [optimized] target(s) in 11.94s
+
+== C library: header names equal the exported symbols
+
+== C library: C99 smoke test
+312 checks
+
+== C library: example of docs/c-api.md, static and shared library, output as in the document
+
+== WebAssembly: example of docs/wasm.md, output as in the document
+    Finished `release` profile [optimized] target(s) in 0.05s
+
+== Go: build, vet, standard library only (go/)
