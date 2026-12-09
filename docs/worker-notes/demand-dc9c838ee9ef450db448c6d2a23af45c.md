@@ -1,2 +1,0 @@
-- Plan: add ':!docs/planning/' pathspec to the prefix git grep line in tools/gate.sh; verify step with git grep.
-- Edited gate line; base-tree grep exits 1 (no hits), step passes. Committing.
