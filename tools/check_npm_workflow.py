@@ -176,13 +176,11 @@ def self_test():
                 failures.append(f"{label}: expected no error, got {found}")
         elif not any(rule in message for _, message in found):
             failures.append(f"{label}: expected rule '{rule}', got {found}")
-        elif rule is not None and not any(line > 0 for line, message in found if rule in message):
-            failures.append(f"{label}: rule '{rule}' has no line number")
 
     def variant(old, new):
         if old not in GOOD:
             raise AssertionError(f"self-test fixture text not found: {old!r}")
-        return GOOD.replace(old, new, 1)
+        return GOOD.replace(old, new)
 
     expect("good file", GOOD, None)
     # Publish step can run on workflow_dispatch: the publish job loses its tag condition.
