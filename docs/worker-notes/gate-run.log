@@ -1640,3 +1640,33 @@ perl/t/13-catalog.t .... ok
 perl/t/14-flow.t ....... ok
 perl/t/15-heat.t ....... ok
 perl/t/16-matrix.t ..... ok
+perl/t/17-pi.t ......... ok
+perl/t/20-docs.t ....... ok
+perl/t/21-dist.t ....... ok
+All tests successful.
+Files=9, Tests=24, 84 wallclock secs ( 0.20 usr  0.02 sys + 81.64 cusr  0.70 csys = 82.56 CPU)
+Result: PASS
+
+== Python: package name prefix is pyrmath
+
+== Python: ruff check and ruff format --check (python/)
+All checks passed!
+16 files already formatted
+
+== Python pyo3: build, rustfmt, clippy with the copied lint tables and tests (python/pyo3)
+   Compiling target-lexicon v0.13.6
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling pyo3-build-config v0.30.1
+   Compiling libc v0.2.191
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3-macros-backend v0.30.1
+   Compiling syn v3.0.10
+   Compiling heck v0.5.0
+   Compiling libm v0.2.16
+   Compiling pyo3 v0.30.1
+   Compiling once_cell v1.21.4
+   Compiling ricemath-dimensional v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117155-b58be02700454c59bbb07abd480e75c1/demand-846744f00f6345fe907bf3e27cd78409-20261208-215808/work)
+   Compiling pyo3-macros v0.30.1
+   Compiling pyrmathdimensional-pyo3 v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117155-b58be02700454c59bbb07abd480e75c1/demand-846744f00f6345fe907bf3e27cd78409-20261208-215808/work/python/pyo3)
