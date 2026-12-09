@@ -355,6 +355,7 @@ awk '/^<!-- expected output of wasm\/js\/example.mjs -->$/ { marker=1; next } ma
 test -s target/wasm-example/example.expected
 node wasm/js/example.mjs target/wasm32-unknown-unknown/release/ricemath_dimensional_wasm.wasm > target/wasm-example/example.actual
 diff -u target/wasm-example/example.expected target/wasm-example/example.actual
+node --test wasm/tests/readme.mjs
 
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=
 export STATICCHECK_CACHE="$PWD/target/staticcheck"

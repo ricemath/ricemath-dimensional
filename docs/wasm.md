@@ -1,7 +1,7 @@
 # WebAssembly module and JavaScript wrapper
 
 The workspace member `wasm/` builds a WebAssembly module with a plain C ABI: no wasm-bindgen and no
-import. It uses the code and the detail struct of the C library `capi/`. The module is not published.
+import. It uses the code and the detail struct of the C library `capi/`. The package `@ricemath/dimensional` is on npm.
 
 ## Status
 
@@ -12,6 +12,11 @@ import. It uses the code and the detail struct of the C library `capi/`. The mod
 | 3 | The JavaScript wrapper | done |
 | 4 | The gate step with the types check and the fixture replay | done |
 | 5 | The document and the example | done |
+
+## Install from npm
+
+Run `npm install @ricemath/dimensional`. Use Node 22 or later. The package is an ES module only.
+The npm page is https://www.npmjs.com/package/@ricemath/dimensional.
 
 ## Build
 
@@ -31,7 +36,7 @@ Read the `.wasm` file, pass the bytes to `load` from `wasm/js/dimensional.js`, t
 - `f32` members round each argument to f32 and widen the result to f64.
 - A list has at most 16777216 values; an integer wider than 53 bits is not an input.
 - A panic is a `WebAssembly.RuntimeError`.
-- The package `wasm/js/package.json` is private; it is not published.
+- The package `wasm/js/package.json` is `@ricemath/dimensional` on npm.
 
 ## Module ABI
 
