@@ -1945,3 +1945,18 @@ XLL cross build: 15 seconds
 74278 warnings generated.
 [2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-117155-b58be02700454c59bbb07abd480e75c1/demand-846744f00f6345fe907bf3e27cd78409-20261208-215808/work/excel-xll/tests/harness.c.
 156585 warnings generated.
+XLL lint: 33 seconds
+
+== XLL: UDF harness under wine
+wine: created the configuration directory '/home/kevin/.cache/skybuild-keeper-runs/run-117155-b58be02700454c59bbb07abd480e75c1/demand-846744f00f6345fe907bf3e27cd78409-20261208-215808/work/target/xll/wine'
+error: socket path "/home/kevin/.cache/skybuild-keeper-runs/run-117155-b58be02700454c59bbb07abd480e75c1/demand-846744f00f6345fe907bf3e27cd78409-20261208-215808/work/target/xll/runtime/wayland-0" plus null terminator exceeds 108 bytes
+error: socket path "/home/kevin/.cache/skybuild-keeper-runs/run-117155-b58be02700454c59bbb07abd480e75c1/demand-846744f00f6345fe907bf3e27cd78409-20261208-215808/work/target/xll/runtime/wayland-0" plus null terminator exceeds 108 bytes
+=DIMENSIONAL.REYNOLDS(2,3,4,2) | 12.0000000000
+=DIMENSIONAL.NUSSELT(10,2,4) | 5.00000000000
+=DIMENSIONAL.SCHMIDT(2,3) | 0.666666666667
+=DIMENSIONAL.REYNOLDS(2,3,4,0) | #NUM!
+XLL replay: 2240 lines, 1394 f64 checked, 0 unregistered, 0 differences
+XLL: 55 registrations, all UDFs, 0 failures
+XLL wine harness: 25 seconds
+
+GATE GREEN
