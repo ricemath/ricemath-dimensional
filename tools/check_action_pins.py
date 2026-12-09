@@ -1,8 +1,9 @@
 """Check the action pins of the GitHub workflow files.
 
-Two rules: no workflow may pin pypa/gh-action-pypi-publish to the commit aef6c9b6 (it does not
-exist in that repository), and every `uses: owner/repo@<ref>` line must pin a 40-character
-lowercase hex commit. Standard library only, no network.
+Two rules: no workflow may pin pypa/gh-action-pypi-publish to the commit aef6c9b6
+(it does not exist in that repository), and every `uses: owner/repo@<ref>` line must pin a 40-character
+lowercase hex commit.
+Standard library only, no network.
 Run with --self-test to check that the bad pin, a short sha and a correct file are judged right.
 """
 
@@ -27,7 +28,9 @@ def check_text(name: str, text: str) -> list[str]:
             continue
         ref = found.group(1).rsplit("@", 1)[1]
         if not FULL_SHA.match(ref):
-            errors.append(f"{name}:{number}: action ref {ref!r} is not a 40-character lowercase sha")
+            errors.append(
+                f"{name}:{number}: action ref {ref!r} is not a 40-character lowercase sha"
+            )
     return errors
 
 
@@ -38,7 +41,8 @@ def self_test() -> list[str]:
     short = "      - uses: actions/checkout@3d3c42e5\n"
     good = (
         "      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1\n"
-        "        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3\n"
+        "        uses: pypa/gh-action-pypi-publish"
+        "@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3\n"
     )
     if not check_text("bad.yml", bad):
         failures.append("the old pypi pin was not rejected")
