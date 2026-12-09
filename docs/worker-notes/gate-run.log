@@ -1779,3 +1779,166 @@ ok 3 - Given a manifest, when checked, then invalid namespace, resource, XML and
   duration_ms: 608.930807
   type: 'test'
   ...
+# Subtest: Given metadata, when registering, then the map contains every id exactly once
+ok 4 - Given metadata, when registering, then the map contains every id exactly once
+  ---
+  duration_ms: 93.040777
+  type: 'test'
+  ...
+# Subtest: Given a build, when emitted, then manifest URLs and wrapper imports resolve
+ok 5 - Given a build, when emitted, then manifest URLs and wrapper imports resolve
+  ---
+  duration_ms: 3521.002181
+  type: 'test'
+  ...
+# Subtest: Given no engine, when accessed, then initialization is required
+ok 6 - Given no engine, when accessed, then initialization is required
+  ---
+  duration_ms: 1.726445
+  type: 'test'
+  ...
+# Subtest: Given wasm, when dispatched, then all four functions equal f64 bit for bit
+ok 7 - Given wasm, when dispatched, then all four functions equal f64 bit for bit
+  ---
+  duration_ms: 4.240262
+  type: 'test'
+  ...
+# Subtest: Given invalid input, when called, then NUM names the first input
+ok 8 - Given invalid input, when called, then NUM names the first input
+  ---
+  duration_ms: 1.370911
+  type: 'test'
+  ...
+# Subtest: Given dimensional errors, when mapped, then factory receives code and detail
+ok 9 - Given dimensional errors, when mapped, then factory receives code and detail
+  ---
+  duration_ms: 1.160007
+  type: 'test'
+  ...
+# Subtest: Given lint exceptions, when checked, then missing rules or reasons name file and line
+ok 10 - Given lint exceptions, when checked, then missing rules or reasons name file and line
+  ---
+  duration_ms: 646.277665
+  type: 'test'
+  ...
+# Subtest: Given no @types/node, when Excel checks run, then the gate fails without skipping
+ok 11 - Given no @types/node, when Excel checks run, then the gate fails without skipping
+  ---
+  duration_ms: 6.410671
+  type: 'test'
+  ...
+# Subtest: Given no eslint, when Excel checks run, then the gate fails without skipping
+ok 12 - Given no eslint, when Excel checks run, then the gate fails without skipping
+  ---
+  duration_ms: 9.888534
+  type: 'test'
+  ...
+# Subtest: Given no prettier, when Excel checks run, then the gate fails without skipping
+ok 13 - Given no prettier, when Excel checks run, then the gate fails without skipping
+  ---
+  duration_ms: 6.550307
+  type: 'test'
+  ...
+# Subtest: Given no typescript-eslint, when Excel checks run, then the gate fails without skipping
+ok 14 - Given no typescript-eslint, when Excel checks run, then the gate fails without skipping
+  ---
+  duration_ms: 7.899289
+  type: 'test'
+  ...
+# Subtest: Given the Excel document, when read, then owner steps and all required sections exist
+ok 15 - Given the Excel document, when read, then owner steps and all required sections exist
+  ---
+  duration_ms: 2.621161
+  type: 'test'
+  ...
+# Subtest: Given functions.json, when reading the document, then every Excel id is listed
+ok 16 - Given functions.json, when reading the document, then every Excel id is listed
+  ---
+  duration_ms: 1.826425
+  type: 'test'
+  ...
+# Subtest: Given the example source, when reading the ts block, then they are equal
+ok 17 - Given the example source, when reading the ts block, then they are equal
+  ---
+  duration_ms: 1.145072
+  type: 'test'
+  ...
+# Subtest: Given wasm, when running the example, then output equals the documented table
+ok 18 - Given wasm, when running the example, then output equals the documented table
+  ---
+  duration_ms: 216.419071
+  type: 'test'
+  ...
+# Subtest: Given a changed output line, when compared, then failure names that line
+ok 19 - Given a changed output line, when compared, then failure names that line
+  ---
+  duration_ms: 4.563308
+  type: 'test'
+  ...
+# Subtest: Given two valid inputs per float function, when called, then wrapper bits match
+ok 20 - Given two valid inputs per float function, when called, then wrapper bits match
+  ---
+  duration_ms: 10.376764
+  type: 'test'
+  ...
+# Subtest: Given exact functions and two valid inputs, when called, then wrapper results match
+ok 21 - Given exact functions and two valid inputs, when called, then wrapper results match
+  ---
+  duration_ms: 13.254455
+  type: 'test'
+  ...
+# Subtest: Given one invalid input per module, when called, then Excel errors match
+ok 22 - Given one invalid input per module, when called, then Excel errors match
+  ---
+  duration_ms: 2.390017
+  type: 'test'
+  ...
+# Subtest: Given an assigned wrapper member without a custom function, when inventoried, then it fails and names the member
+ok 23 - Given an assigned wrapper member without a custom function, when inventoried, then it fails and names the member
+  ---
+  duration_ms: 41.056534
+  type: 'test'
+  ...
+# Subtest: Given no results path, when replay runs, then it fails without skipping
+ok 24 - Given no results path, when replay runs, then it fails without skipping
+  ---
+  duration_ms: 331.719958
+  type: 'test'
+  ...
+# Subtest: Given bit fields, when decoded, then none, signed zero and nonfinite values survive
+ok 25 - Given bit fields, when decoded, then none, signed zero and nonfinite values survive
+  ---
+  duration_ms: 0.662123
+  type: 'test'
+  ...
+# Subtest: Given native results, when Excel functions replay fixtures, then bits and errors match
+ok 26 - Given native results, when Excel functions replay fixtures, then bits and errors match
+  ---
+  duration_ms: 457.333751
+  type: 'test'
+  ...
+# Replayed 1394 f64 R lines
+1..26
+# tests 26
+# suites 0
+# pass 26
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5078.035806
+
+== Excel: add-in build
+
+== XLL: capi static library (windows-gnu)
+   Compiling libm v0.2.16
+   Compiling ricemath-dimensional v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117155-b58be02700454c59bbb07abd480e75c1/demand-846744f00f6345fe907bf3e27cd78409-20261208-215808/work)
+   Compiling ricemath-dimensional-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117155-b58be02700454c59bbb07abd480e75c1/demand-846744f00f6345fe907bf3e27cd78409-20261208-215808/work/capi)
+    Finished `release` profile [optimized] target(s) in 10.07s
+XLL static library: 10 seconds
+
+== XLL: cross build with -Werror
+XLL cross build: 15 seconds
+
+== XLL: clang-tidy and cppcheck
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-117155-b58be02700454c59bbb07abd480e75c1/demand-846744f00f6345fe907bf3e27cd78409-20261208-215808/work/excel-xll/src/xll.c.
