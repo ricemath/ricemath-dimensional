@@ -1,8 +1,8 @@
 """Check the action pins of the GitHub workflow files.
 
 Two rules: no workflow may pin pypa/gh-action-pypi-publish to the commit aef6c9b6
-(it does not exist in that repository), and every `uses: owner/repo@<ref>` line must pin a 40-character
-lowercase hex commit.
+(it does not exist in that repository), and every `uses: owner/repo@<ref>` line must pin a
+40-character lowercase hex commit.
 Standard library only, no network.
 Run with --self-test to check that the bad pin, a short sha and a correct file are judged right.
 """
