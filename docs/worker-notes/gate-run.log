@@ -1631,3 +1631,12 @@ perl/t/21-dist.t source OK
 perl/t/lib/Fixture.pm source OK
 
 == Perl: perltidy -st shows no change
+
+== Perl: tests under prove
+perl/t/00-dist.t ....... ok
+perl/t/12-dimension.t .. ok
+# replayed 330 fixture rows
+perl/t/13-catalog.t .... ok
+perl/t/14-flow.t ....... ok
+perl/t/15-heat.t ....... ok
+perl/t/16-matrix.t ..... ok
