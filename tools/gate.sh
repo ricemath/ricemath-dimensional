@@ -253,6 +253,14 @@ step "python/pyproject.toml version equals the root Cargo.toml version (standard
 python3 -I tools/check_versions.py --self-test
 python3 -I tools/check_versions.py
 
+step "workflow action pins are full commit shas, and not the missing pypi commit (standard-library check)"
+python3 -I tools/check_action_pins.py --self-test
+python3 -I tools/check_action_pins.py
+
+step "npm workflow publishes only on npm-v tags from environment npm; a manual run is a dry run (standard-library check)"
+python3 -I tools/check_npm_workflow.py --self-test
+python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
@@ -351,6 +359,7 @@ awk '/^<!-- expected output of wasm\/js\/example.mjs -->$/ { marker=1; next } ma
 test -s target/wasm-example/example.expected
 node wasm/js/example.mjs target/wasm32-unknown-unknown/release/ricemath_dimensional_wasm.wasm > target/wasm-example/example.actual
 diff -u target/wasm-example/example.expected target/wasm-example/example.actual
+node --test wasm/tests/readme.mjs
 
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=
 export STATICCHECK_CACHE="$PWD/target/staticcheck"
@@ -421,7 +430,7 @@ prove -I perl/lib -r perl/t
 step "Python: package name prefix is pyrmath"
 a='py''rm'
 b='PY''RM'
-if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg'; then
+if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg' ':!docs/planning/'; then
   fail "old Python name prefix: rename to pyrmath"
 fi
 

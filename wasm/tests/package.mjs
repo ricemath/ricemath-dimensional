@@ -18,6 +18,8 @@ const env = {...process.env, npm_config_cache: join(work, "cache"), npm_config_u
 let packed = [];
 /** @type {string} */
 let installed = "";
+/** Folder with the extracted tarball; its files live under "package/". @type {string} */
+let unpacked = "";
 
 /** @param {string} command @param {string[]} args @param {string} cwd */
 const run = (command, args, cwd) => execFileSync(command, args, {cwd, env, encoding: "utf8", stdio: ["ignore", "pipe", "inherit"]});
@@ -30,6 +32,9 @@ before(() => {
   run("bash", [join(root, "wasm/build-npm.sh")], root);
   const [info] = JSON.parse(run("npm", ["pack", "--json", "--pack-destination", work], packageDir));
   packed = info.files.map((/** @type {{path: string}} */ file) => file.path).sort();
+  unpacked = join(work, "unpacked");
+  mkdirSync(unpacked);
+  run("tar", ["-xzf", join(work, info.filename), "-C", unpacked], work);
   const consumer = join(work, "consumer");
   mkdirSync(consumer);
   writeFileSync(join(consumer, "package.json"), JSON.stringify({name: "consumer", private: true, type: "module"}));
@@ -67,6 +72,44 @@ test("Given wasm/build-npm.sh ran, then the module and licence files are in wasm
   for (const file of copied) assert.ok(existsSync(join(root, file)), file);
   assert.equal(run("git", ["check-ignore", ...copied], root).trim().split("\n").length, copied.length);
   assert.equal(run("git", ["ls-files", "--", ...copied], root).trim(), "");
+});
+
+/** The root Cargo.toml text, read once for the metadata checks. */
+const rootCargo = readFileSync(join(root, "Cargo.toml"), "utf8");
+
+test("Given the root Cargo.toml, then repository is the renamed GitHub repository", () => {
+  const repository = /^repository\s*=\s*"([^"]+)"/m.exec(rootCargo);
+  assert.ok(repository, "no repository in the root Cargo.toml");
+  assert.equal(repository[1], "https://github.com/ricemath/ricemath-dimensional", "Cargo.toml repository");
+});
+
+test("Given wasm/js/package.json, then repository.url and directory name the renamed repository", () => {
+  const repository = /^repository\s*=\s*"([^"]+)"/m.exec(rootCargo);
+  assert.ok(repository, "no repository in the root Cargo.toml");
+  assert.equal(manifest.repository?.url, `git+${repository[1]}.git`, "repository.url");
+  assert.equal(manifest.repository?.directory, "wasm/js", "repository.directory");
+});
+
+test("Given wasm/js/package.json, then homepage and bugs.url start with the repository, and keywords are set", () => {
+  const repository = /^repository\s*=\s*"([^"]+)"/m.exec(rootCargo);
+  assert.ok(repository, "no repository in the root Cargo.toml");
+  assert.ok(typeof manifest.homepage === "string" && manifest.homepage.startsWith(repository[1]), "homepage");
+  assert.ok(typeof manifest.bugs?.url === "string" && manifest.bugs.url.startsWith(repository[1]), "bugs.url");
+  assert.ok(Array.isArray(manifest.keywords) && manifest.keywords.length > 0, "keywords");
+  for (const word of ["webassembly", "wasm"]) assert.ok(manifest.keywords.includes(word), `keywords must include ${word}`);
+});
+
+test("Given wasm/js/package.json and the root Cargo.toml, then version matches the crate version", () => {
+  const version = /^\[package\][^[]*?^version\s*=\s*"([^"]+)"/m.exec(rootCargo);
+  assert.ok(version, "no version in the root Cargo.toml");
+  assert.equal(manifest.version, version[1], "version");
+});
+
+test("Given the packed tarball, then no file contains ricemath-dimensional-rust", () => {
+  for (const file of packed) {
+    const text = readFileSync(join(unpacked, "package", file), "latin1");
+    assert.ok(!text.includes("ricemath-dimensional-rust"), `${file} names ricemath-dimensional-rust`);
+  }
 });
 
 test("Given npm pack, then the tarball holds the .wasm file and nothing outside the files list", () => {
