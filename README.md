@@ -154,7 +154,7 @@ The repository of this crate also contains a WebAssembly module with a JavaScrip
 
 ### Go
 
-The repository of this crate also contains a complete port for Go (`go/`, package `dimensional`). Install: `go get ricemath.com/dimensional@latest`. Documentation: https://pkg.go.dev/ricemath.com/dimensional. See also [docs/go.md](docs/go.md).
+The repository of this crate also contains a complete port for Go (`go/`, package `dimensional`). Status: complete, not yet published. Install: `go get ricemath.com/dimensional@latest`. Documentation: https://pkg.go.dev/ricemath.com/dimensional. See also [docs/go.md](docs/go.md).
 
 ### Perl
 
