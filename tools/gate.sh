@@ -365,7 +365,8 @@ node wasm/js/example.mjs target/wasm32-unknown-unknown/release/ricemath_dimensio
 diff -u target/wasm-example/example.expected target/wasm-example/example.actual
 node --test wasm/tests/readme.mjs
 
-export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=
+export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath
+export RICEMATH_REPO_TESTS=1
 export STATICCHECK_CACHE="$PWD/target/staticcheck"
 export GOLANGCI_LINT_CACHE="$PWD/target/golangci-lint"
 
@@ -373,6 +374,10 @@ step "Go: build, vet, standard library only (go/)"
 test ! -e go/go.sum
 ! grep -q '^require' go/go.mod
 (cd go && go build ./... && go vet ./...)
+(cd go && go vet -tags ricemath_capi ./...)
+for f in go/testdata/fixtures/*; do
+  cmp -s "$f" "tests/fixtures/${f##*/}" || fail "$f differs from tests/fixtures/${f##*/}"
+done
 
 step "Go: gofumpt -l and goimports -l print nothing"
 for tool in gofumpt goimports; do
@@ -381,11 +386,11 @@ for tool in gofumpt goimports; do
 done
 
 step "Go: staticcheck and golangci-lint"
-(cd go && staticcheck ./...)
-(cd go && golangci-lint run --allow-parallel-runners ./...)
+(cd go && staticcheck -tags ricemath_capi ./...)
+(cd go && golangci-lint run --allow-parallel-runners --build-tags ricemath_capi ./...)
 
 step "Go: tests with the race detector, benchmarks once"
-(cd go && CGO_ENABLED=1 go test -race -count=1 ./... && CGO_ENABLED=1 go test -run '^$' -bench . -benchtime 1x ./...)
+(cd go && CGO_ENABLED=1 go test -tags ricemath_capi -race -count=1 ./... && CGO_ENABLED=1 go test -tags ricemath_capi -run '^$' -bench . -benchtime 1x ./...)
 
 step "Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x"
 for pair in linux/arm64 darwin/arm64 windows/amd64 js/wasm linux/s390x; do
@@ -393,6 +398,12 @@ for pair in linux/arm64 darwin/arm64 windows/amd64 js/wasm linux/s390x; do
   (cd go && CGO_ENABLED=0 GOOS="$os" GOARCH="$arch" go build ./...)
 done
 (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
+
+step "Go: the module alone (a copy of go/ outside the repository)"
+tmp=$(mktemp -d)
+git archive --format=tar HEAD go | tar -xf - -C "$tmp"
+(cd "$tmp/go" && unset RICEMATH_REPO_TESTS && export CGO_ENABLED=0 && test "$(go list -m)" = ricemath.com/dimensional && go build ./... && go vet ./... && go test -count=1 ./... && go mod tidy -diff)
+rm -rf "$tmp"
 
 step "Perl: perl -c and podchecker (perl/)"
 mapfile -t PERL_FILES < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)
