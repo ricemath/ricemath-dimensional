@@ -18,17 +18,13 @@
 
 ## Use
 
-The module path is `ricemath.com/dimensional`. Use Go 1.24 or newer. There are no third-party module dependencies. The module is not published; clone the repository and point your application's `go.mod` at its `go/` directory, for example:
+The module path is `ricemath.com/dimensional`. Use Go 1.24 or newer. There are no third-party module dependencies. Install it from the module proxy:
 
-```go.mod
-module example.com/calculator
-
-go 1.24
-
-require ricemath.com/dimensional v0.0.0
-
-replace ricemath.com/dimensional => ../ricemath-dimensional-rust/go
+```sh
+go get ricemath.com/dimensional@latest
 ```
+
+See [go/README.md](../go/README.md) and [go/INSTALL.md](../go/INSTALL.md).
 
 Import `"ricemath.com/dimensional"` as `dimensional`; the examples also import `"errors"` and `"fmt"`.
 
