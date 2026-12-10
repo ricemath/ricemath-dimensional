@@ -102,11 +102,22 @@ func checkDocumentOutput(t *testing.T, guide, expected string) {
 
 func readGoFile(t *testing.T, name string) string {
 	t.Helper()
-	data, err := os.ReadFile(name)
+	data, err := fs.ReadFile(os.DirFS("."), name)
 	if err != nil {
 		t.Fatal(err)
 	}
 	return string(data)
+}
+
+func withoutMain(text string) string {
+	var kept []string
+	for _, line := range strings.Split(text, "\n") {
+		if strings.HasPrefix(line, "func main") {
+			continue
+		}
+		kept = append(kept, strings.TrimPrefix(line, "\t"))
+	}
+	return strings.Join(kept, "\n")
 }
 
 func TestReadmeHasSectionsInOrder(t *testing.T) {
@@ -162,14 +173,7 @@ func TestReadmeHoldsTheFirstExample(t *testing.T) {
 	if len(blocks) != 1 {
 		t.Fatalf("README.md: got %d go blocks, want 1", len(blocks))
 	}
-	var kept []string
-	for _, line := range strings.Split(blocks[0].text, "\n") {
-		if strings.HasPrefix(line, "func main") {
-			continue
-		}
-		kept = append(kept, strings.TrimPrefix(line, "\t"))
-	}
-	if !strings.Contains(strings.Join(kept, "\n"), want) {
+	if !strings.Contains(withoutMain(blocks[0].text), want) {
 		t.Errorf("README.md: go block does not hold the first marked example:\n%s", want)
 	}
 	texts := documentBlocks(text, "text")
@@ -226,7 +230,7 @@ func TestNoReplaceLineInGoFiles(t *testing.T) {
 			}
 			return nil
 		}
-		data, err := os.ReadFile(path)
+		data, err := fs.ReadFile(os.DirFS("."), path)
 		if err != nil {
 			return err
 		}
