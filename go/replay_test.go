@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-dimensional-rust/go/internal/fixture"
+	"ricemath.com/dimensional/internal/fixture"
 )
 
 type report struct {
@@ -37,7 +37,7 @@ func require(ok bool) {
 }
 
 func readRows(file, columns string) [][]string {
-	table := must(fixture.Read("../tests/fixtures/" + file))
+	table := must(fixture.Read("testdata/fixtures/" + file))
 	require(strings.Join(table.Columns, "\t") == columns)
 	return table.Rows
 }

@@ -1,4 +1,4 @@
-//go:build cgo
+//go:build cgo && ricemath_capi
 
 package dimensionalcgo
 
@@ -12,8 +12,8 @@ import (
 	"sync"
 	"testing"
 
-	d "github.com/ricemath/ricemath-dimensional-rust/go"
-	"github.com/ricemath/ricemath-dimensional-rust/go/internal/fixture"
+	d "ricemath.com/dimensional"
+	"ricemath.com/dimensional/internal/fixture"
 )
 
 type pair struct{ go64, c64, go32, c32 any }
@@ -94,7 +94,7 @@ func TestFixtureAgreement(t *testing.T) {
 		if narrow {
 			file, eps, tiny = "values_f32.tsv", 0x1p-23, 0x1p-126
 		}
-		table, err := fixture.Read("../../tests/fixtures/" + file)
+		table, err := fixture.Read("../testdata/fixtures/" + file)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -176,7 +176,7 @@ func TestConcurrentCalls(t *testing.T) {
 
 func benchmarkVariables(b *testing.B) (vars []Dimension, out []int) {
 	b.Helper()
-	table, err := fixture.Read("../../tests/fixtures/exact.tsv")
+	table, err := fixture.Read("../testdata/fixtures/exact.tsv")
 	if err != nil {
 		b.Fatal(err)
 	}
