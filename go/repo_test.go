@@ -86,3 +86,14 @@ func repoRows(t *testing.T, rel, columns string) [][]string {
 	require(strings.Join(table.Columns, "\t") == columns)
 	return table.Rows
 }
+
+// TestRepoLayout checks that the source folder of the Rust crate is in the clone.
+func TestRepoLayout(t *testing.T) {
+	entries, err := fs.ReadDir(repoDir(t, "src"), ".")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(entries) == 0 {
+		t.Fatal("src: no entries")
+	}
+}
