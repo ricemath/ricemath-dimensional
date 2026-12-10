@@ -3,14 +3,10 @@ package dimensional
 import (
 	"errors"
 	"math"
-	"os"
-	"path/filepath"
 	"reflect"
 	"regexp"
 	"strings"
 	"testing"
-
-	"github.com/ricemath/ricemath-dimensional-rust/go/internal/fixture"
 )
 
 func piRows(n int) [][]Rational {
@@ -52,7 +48,7 @@ func TestDefaultRepeatingPiGroupsRepeatingByPreferenceIsRepeatingSetReplays(t *t
 		rep := replay[float64](t, name, func(_ []float64, s string) (any, error) { return piExact(name, s) })
 		t.Logf("%s: %+v", name, rep)
 	}
-	table := must(fixture.Read("../tests/data/repeating.tsv"))
+	table := repoTable(t, "tests/data/repeating.tsv")
 	failIf(t, len(table.Rows) != 47, len(table.Rows))
 	for _, row := range table.Rows {
 		got, err := piExact(row[0], row[1])
@@ -66,7 +62,7 @@ func TestDefaultRepeatingPiGroupsRepeatingByPreferenceIsRepeatingSetReplays(t *t
 }
 
 func piSimilarity[T Float](t *testing.T, file string) {
-	table := must(fixture.Read("../tests/data/" + file))
+	table := repoTable(t, "tests/data/"+file)
 	rep := report{rows: len(table.Rows)}
 	counts := map[string]int{}
 	for _, row := range table.Rows {
@@ -157,7 +153,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	names := map[string]bool{}
 	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z_]+)`)
 	for _, module := range []string{"catalog", "convection", "flow", "forces", "heat", "mass", "matrix", "notation", "nullspace", "pi"} {
-		data := string(must(os.ReadFile(filepath.Clean("../src/" + module + ".rs"))))
+		data := string(repoFile(t, "src/"+module+".rs"))
 		data, _, _ = strings.Cut(data, "#[cfg(test)]")
 		for _, match := range pattern.FindAllStringSubmatch(data, -1) {
 			names[match[1]] = true

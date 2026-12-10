@@ -4,7 +4,7 @@ import (
 	"errors"
 	"fmt"
 
-	dimensional "github.com/ricemath/ricemath-dimensional-rust/go"
+	dimensional "ricemath.com/dimensional"
 )
 
 func ExampleCatalog() {

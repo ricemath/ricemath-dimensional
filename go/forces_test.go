@@ -5,7 +5,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/ricemath/ricemath-dimensional-rust/go/internal/fixture"
+	"ricemath.com/dimensional/internal/fixture"
 )
 
 func supplementalReplays[T Float](t *testing.T) {
@@ -22,12 +22,12 @@ func supplementalReplays[T Float](t *testing.T) {
 		{"hartmann", Hartmann[T], [3]int{}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			file := fmt.Sprintf("../data/forces%d", 2+i/5)
+			file := fmt.Sprintf("tests/data/forces%d", 2+i/5)
 			if is32[T]() {
 				file += "_f32"
 			}
 			file += ".tsv"
-			selected := selectRows(readRows(file, "function\targs\terror\to\tscale\tk\tx\tmono\tgroup"), tc.name)
+			selected := selectRows(repoRows(t, file, "function\targs\terror\to\tscale\tk\tx\tmono\tgroup"), tc.name)
 			rep, last := report{rows: len(selected)}, map[string][2]float64{}
 			for _, r := range selected {
 				a := mapped(must(fixture.Floats(r[1], ",")), func(v float64) T { return T(v) })

@@ -10,14 +10,11 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-dimensional-rust/go/internal/fixture"
+	"ricemath.com/dimensional/internal/fixture"
 )
 
 func TestVersion(t *testing.T) {
-	data, err := os.ReadFile("../Cargo.toml")
-	if err != nil {
-		t.Fatal(err)
-	}
+	data := repoFile(t, "Cargo.toml")
 	for line := range strings.SplitSeq(string(data), "\n") {
 		if strings.HasPrefix(line, "version = ") {
 			if strings.TrimPrefix(line, "version = ") != fmt.Sprintf("%q", Version) {
@@ -34,7 +31,7 @@ func TestModule(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if string(data) != "module github.com/ricemath/ricemath-dimensional-rust/go\n\ngo 1.24\n" {
+	if string(data) != "module ricemath.com/dimensional\n\ngo 1.24\n" {
 		t.Fatalf("unexpected module declaration: %s", data)
 	}
 	if _, err := os.Stat("go.sum"); !errors.Is(err, os.ErrNotExist) {
@@ -77,7 +74,7 @@ func TestFixtures(t *testing.T) {
 		{"values_f32.tsv", "function\targs\terror\to\tscale\tk\tx\tmono\tgroup", 660},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			table, err := fixture.Read("../tests/fixtures/" + tc.name)
+			table, err := fixture.Read("testdata/fixtures/" + tc.name)
 			if err != nil {
 				t.Fatal(err)
 			}

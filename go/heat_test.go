@@ -5,7 +5,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/ricemath/ricemath-dimensional-rust/go/internal/fixture"
+	"ricemath.com/dimensional/internal/fixture"
 )
 
 // generatedReplay replays the named functions over a generated file of tests/data and returns per-function counts.
@@ -15,7 +15,7 @@ func generatedReplay[T Float](t *testing.T, file string, fns map[string]any) map
 	last := map[string][2]float64{}
 	for name, f := range fns {
 		rep := report{}
-		for _, r := range selectRows(readRows("../data/"+file, "function\targs\terror\to\tscale\tk\tx\tmono\tgroup"), name) {
+		for _, r := range selectRows(repoRows(t, "tests/data/"+file, "function\targs\terror\to\tscale\tk\tx\tmono\tgroup"), name) {
 			rep.rows++
 			a := mapped(must(fixture.Floats(r[1], ",")), func(v float64) T { return T(v) })
 			got, e := shape[T](f)(a, "")
