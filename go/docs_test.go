@@ -5,7 +5,10 @@ import (
 	"go/doc"
 	"go/parser"
 	"go/token"
+	"io/fs"
 	"os"
+	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 )
@@ -94,6 +97,148 @@ func checkDocumentOutput(t *testing.T, guide, expected string) {
 		if i >= len(want) || i >= len(got) || want[i] != got[i] {
 			t.Fatalf("docs/go.md line %d: output differs; got %q, want %q", strings.Count(before, "\n")+blocks[0].line+i+1, blocks[0].text, expected)
 		}
+	}
+}
+
+func readGoFile(t *testing.T, name string) string {
+	t.Helper()
+	data, err := os.ReadFile(name)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return string(data)
+}
+
+func TestReadmeHasSectionsInOrder(t *testing.T) {
+	text := readGoFile(t, "README.md")
+	position := 0
+	for _, heading := range []string{
+		"# dimensional\n", "## Install\n", "## Example\n", "## Functions\n", "## Errors\n",
+		"## Accuracy\n", "## Versions\n", "## Documentation\n", "## Licence\n",
+	} {
+		index := strings.Index(text[position:], heading)
+		if index < 0 {
+			t.Fatalf("README.md: heading %q missing or out of order", strings.TrimSpace(heading))
+		}
+		position += index + len(heading)
+	}
+	if !strings.Contains(text, "[![Go Reference](https://pkg.go.dev/badge/ricemath.com/dimensional.svg)](https://pkg.go.dev/ricemath.com/dimensional)") {
+		t.Fatal("README.md: missing Go Reference badge")
+	}
+}
+
+func TestReadmeHoldsTheFirstExample(t *testing.T) {
+	data := must(os.ReadFile("example_test.go"))
+	fset := token.NewFileSet()
+	file := must(parser.ParseFile(fset, "example_test.go", data, parser.ParseComments))
+	outputs := make(map[string]string)
+	for _, example := range doc.Examples(file) {
+		outputs["Example"+example.Name] = example.Output
+	}
+	var want, output string
+	for _, declaration := range file.Decls {
+		function, ok := declaration.(*ast.FuncDecl)
+		if !ok || want != "" {
+			continue
+		}
+		body := string(data[fset.Position(function.Pos()).Offset:fset.Position(function.End()).Offset])
+		_, code, found := strings.Cut(body, "// docs:start\n")
+		if !found {
+			continue
+		}
+		code, _, _ = strings.Cut(code, "// docs:end")
+		lines := strings.Split(strings.TrimSpace(code), "\n")
+		for i := range lines {
+			lines[i] = strings.TrimPrefix(lines[i], "\t")
+		}
+		want = strings.Join(lines, "\n") + "\n"
+		output = outputs[function.Name.Name]
+	}
+	if want == "" {
+		t.Fatal("example_test.go: no marked example")
+	}
+	text := readGoFile(t, "README.md")
+	blocks := documentBlocks(text, "go")
+	if len(blocks) != 1 {
+		t.Fatalf("README.md: got %d go blocks, want 1", len(blocks))
+	}
+	var kept []string
+	for _, line := range strings.Split(blocks[0].text, "\n") {
+		if strings.HasPrefix(line, "func main") {
+			continue
+		}
+		kept = append(kept, strings.TrimPrefix(line, "\t"))
+	}
+	if !strings.Contains(strings.Join(kept, "\n"), want) {
+		t.Errorf("README.md: go block does not hold the first marked example:\n%s", want)
+	}
+	texts := documentBlocks(text, "text")
+	if len(texts) != 1 {
+		t.Fatalf("README.md: got %d text blocks, want 1", len(texts))
+	}
+	gotLines, wantLines := strings.Split(texts[0].text, "\n"), strings.Split(output, "\n")
+	for i := 0; i < max(len(gotLines), len(wantLines)); i++ {
+		if i >= len(gotLines) || i >= len(wantLines) || gotLines[i] != wantLines[i] {
+			t.Fatalf("README.md line %d: output differs; got %q, want %q", texts[0].line+i, texts[0].text, output)
+		}
+	}
+}
+
+func TestMarkdownLinks(t *testing.T) {
+	link := regexp.MustCompile(`\]\(([^)]+)\)`)
+	for _, name := range []string{"README.md", "INSTALL.md", "CONTRIBUTING.md"} {
+		for _, match := range link.FindAllStringSubmatch(readGoFile(t, name), -1) {
+			target := match[1]
+			if strings.HasPrefix(target, "https://") {
+				continue
+			}
+			if strings.Contains(target, "://") || strings.HasPrefix(target, "/") || strings.HasPrefix(target, "..") {
+				t.Errorf("%s: link %q is not relative to go/ or https", name, target)
+				continue
+			}
+			if _, err := os.Stat(target); err != nil {
+				t.Errorf("%s: link %q: %v", name, target, err)
+			}
+		}
+	}
+}
+
+func TestChangelogTopVersion(t *testing.T) {
+	text := readGoFile(t, "CHANGELOG.md")
+	found := regexp.MustCompile(`(?m)^## \[([^\]]+)\]`).FindStringSubmatch(text)
+	if found == nil || found[1] != Version {
+		t.Fatalf("CHANGELOG.md: top version %v, want %s", found, Version)
+	}
+	if !strings.Contains(text, "go/v<version>") {
+		t.Error("CHANGELOG.md: missing tag form go/v<version>")
+	}
+}
+
+func TestNoReplaceLineInGoFiles(t *testing.T) {
+	bad := []string{"github.com/ricemath/ricemath-dimensional" + "-rust/go", "replace ricemath.com" + "/dimensional"}
+	err := filepath.WalkDir(".", func(path string, entry fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		if entry.IsDir() {
+			if entry.Name() == "testdata" {
+				return filepath.SkipDir
+			}
+			return nil
+		}
+		data, err := os.ReadFile(path)
+		if err != nil {
+			return err
+		}
+		for _, text := range bad {
+			if strings.Contains(string(data), text) {
+				t.Errorf("%s: names %q", path, text)
+			}
+		}
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
 	}
 }
 
