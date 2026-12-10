@@ -261,6 +261,10 @@ step "npm workflow publishes only on npm-v tags from environment npm; a manual r
 python3 -I tools/check_npm_workflow.py --self-test
 python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
 
+step "wheels workflow: before-script-linux changes the folder only inside a subshell (standard-library check)"
+python3 -I tools/check_wheels_linux_cd.py --self-test
+python3 -I tools/check_wheels_linux_cd.py
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
