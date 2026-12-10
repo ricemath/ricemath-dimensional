@@ -33,7 +33,7 @@ func documentBlocks(text, language string) []documentBlock {
 }
 
 func TestDocsGoHoldsTheExample(t *testing.T) {
-	guide := string(must(os.ReadFile("../docs/go.md")))
+	guide := string(repoFile(t, "docs/go.md"))
 	data := must(os.ReadFile("example_test.go"))
 	fset := token.NewFileSet()
 	file := must(parser.ParseFile(fset, "example_test.go", data, parser.ParseComments))
@@ -98,7 +98,7 @@ func checkDocumentOutput(t *testing.T, guide, expected string) {
 }
 
 func TestDocsGoNamesEveryFunction(t *testing.T) {
-	guide := string(must(os.ReadFile("../docs/go.md")))
+	guide := string(repoFile(t, "docs/go.md"))
 	file := must(parser.ParseFile(token.NewFileSet(), "pi_test.go", nil, 0))
 	count := 0
 	for _, declaration := range file.Decls {

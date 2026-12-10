@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-dimensional-rust/go/internal/fixture"
+	"ricemath.com/dimensional/internal/fixture"
 )
 
 func TestDimensionDerivedDimensions(t *testing.T) {
@@ -70,7 +70,7 @@ func fixtureInts(t *testing.T, text string) []int64 {
 }
 
 func TestDimensionRationalReplay(t *testing.T) {
-	table, err := fixture.Read("../tests/fixtures/exact.tsv")
+	table, err := fixture.Read("testdata/fixtures/exact.tsv")
 	failIf(t, err != nil, err)
 	count := 0
 	for _, row := range table.Rows {

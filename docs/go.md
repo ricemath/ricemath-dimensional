@@ -18,19 +18,19 @@
 
 ## Use
 
-The module path is `github.com/ricemath/ricemath-dimensional-rust/go`. Use Go 1.24 or newer. There are no third-party module dependencies. The module is not published; clone the repository and point your application's `go.mod` at its `go/` directory, for example:
+The module path is `ricemath.com/dimensional`. Use Go 1.24 or newer. There are no third-party module dependencies. The module is not published; clone the repository and point your application's `go.mod` at its `go/` directory, for example:
 
 ```go.mod
 module example.com/calculator
 
 go 1.24
 
-require github.com/ricemath/ricemath-dimensional-rust/go v0.0.0
+require ricemath.com/dimensional v0.0.0
 
-replace github.com/ricemath/ricemath-dimensional-rust/go => ../ricemath-dimensional-rust/go
+replace ricemath.com/dimensional => ../ricemath-dimensional-rust/go
 ```
 
-Import `"github.com/ricemath/ricemath-dimensional-rust/go"` as `dimensional`; the examples also import `"errors"` and `"fmt"`.
+Import `"ricemath.com/dimensional"` as `dimensional`; the examples also import `"errors"` and `"fmt"`.
 
 Calls use the package name, for example `dimensional.Reynolds(998.2, 1.5, 0.05, 0.001002)`. Fallible functions return `(value, error)`; check the error before using the value.
 
@@ -163,7 +163,7 @@ reason: the result is not a finite value of the type
 
 ## cgo package
 
-The optional import path is `github.com/ricemath/ricemath-dimensional-rust/go/cgo`, with package name `dimensionalcgo`. Build the Rust static library from the repository root first:
+The optional import path is `ricemath.com/dimensional/cgo`, with package name `dimensionalcgo`. Build the Rust static library from the repository root first:
 
 ```sh
 cargo build --release -p ricemath-dimensional-capi

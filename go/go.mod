@@ -1,3 +1,3 @@
-module github.com/ricemath/ricemath-dimensional-rust/go
+module ricemath.com/dimensional
 
 go 1.24

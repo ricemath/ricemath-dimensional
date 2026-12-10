@@ -1,4 +1,4 @@
-//go:build cgo
+//go:build cgo && ricemath_capi
 
 package dimensionalcgo
 
@@ -63,7 +63,7 @@ import "C"
 import (
 	"fmt"
 
-	dimensional "github.com/ricemath/ricemath-dimensional-rust/go"
+	dimensional "ricemath.com/dimensional"
 )
 
 func status(code C.int32_t, detail *C.rm_dimensional_error_detail) error {
