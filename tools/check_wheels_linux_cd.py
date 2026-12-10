@@ -80,7 +80,7 @@ jobs:
             cd .. &&
             cargo build --locked -p capi --target ${{ matrix.target }} &&
             mkdir -p python/pyrmathdimensional/_lib &&
-            cp target/${{ matrix.target }}/release/${{ matrix.library }} python/pyrmathdimensional/_lib/
+            cp target/${{ matrix.target }}/release/${{ matrix.library }} python/_lib/
 """
 
 BAD_AFTER_SUBSHELL = """\
@@ -97,7 +97,7 @@ GOOD = """\
             cd .. &&
             cargo build --locked -p capi --target ${{ matrix.target }} &&
             mkdir -p python/pyrmathdimensional/_lib &&
-            cp target/${{ matrix.target }}/release/${{ matrix.library }} python/pyrmathdimensional/_lib/
+            cp target/${{ matrix.target }}/release/${{ matrix.library }} python/_lib/
             )
         args: --release --locked --out ../wheelhouse
 """
