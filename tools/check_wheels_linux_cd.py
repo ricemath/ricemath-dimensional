@@ -33,7 +33,9 @@ def blocks(text: str) -> list[tuple[int, list[str]]]:
         indent = len(match.group(1))
         start = index + 1
         end = start
-        while end < len(lines) and (lines[end].strip() == "" or len(lines[end]) - len(lines[end].lstrip()) > indent):
+        while end < len(lines) and (
+            lines[end].strip() == "" or len(lines[end]) - len(lines[end].lstrip()) > indent
+        ):
             end += 1
         found.append((index + 1, lines[start:end]))
         index = end
@@ -60,11 +62,11 @@ def check_text(name: str, text: str) -> list[str]:
     """Return one error per cd outside a subshell; each names the file and the line number."""
     errors = []
     for key_line, value in blocks(text):
-        for number in cd_outside_subshell(value):
-            errors.append(
-                f"{name}:{key_line + number}: before-script-linux changes the folder with cd "
-                "outside a subshell; wrap the commands in ( ... )"
-            )
+        errors.extend(
+            f"{name}:{key_line + number}: before-script-linux changes the folder with cd "
+            "outside a subshell; wrap the commands in ( ... )"
+            for number in cd_outside_subshell(value)
+        )
     return errors
 
 
@@ -76,7 +78,7 @@ jobs:
         with:
           before-script-linux: |
             cd .. &&
-            cargo build --release --locked -p ricemath-dimensional-capi --target ${{ matrix.target }} &&
+            cargo build --locked -p capi --target ${{ matrix.target }} &&
             mkdir -p python/pyrmathdimensional/_lib &&
             cp target/${{ matrix.target }}/release/${{ matrix.library }} python/pyrmathdimensional/_lib/
 """
@@ -93,7 +95,7 @@ GOOD = """\
           before-script-linux: |
             (
             cd .. &&
-            cargo build --release --locked -p ricemath-dimensional-capi --target ${{ matrix.target }} &&
+            cargo build --locked -p capi --target ${{ matrix.target }} &&
             mkdir -p python/pyrmathdimensional/_lib &&
             cp target/${{ matrix.target }}/release/${{ matrix.library }} python/pyrmathdimensional/_lib/
             )
@@ -109,6 +111,7 @@ NO_CD = """\
 
 
 def self_test() -> list[str]:
+    """Run the built-in cases; return one message per case that gives the wrong answer."""
     problems = []
     if not check_text("bad.yml", BAD):
         problems.append("the bare cd in before-script-linux was not reported")
@@ -122,6 +125,7 @@ def self_test() -> list[str]:
 
 
 def main(argv: list[str]) -> int:
+    """Run the self-test, or check the given workflow files (default: all of .github/workflows)."""
     if argv[1:2] == ["--self-test"]:
         problems = self_test()
         for problem in problems:
