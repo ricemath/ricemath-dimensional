@@ -36,18 +36,8 @@ FOOTER = (
     "(https://github.com/ricemath/ricemath-dimensional/blob/main/LICENSE-APACHE), "
     "at your option.\n\n<!-- user-page -->"
 )
-BANNED = [
-    "factory-progress",
-    "dev-0",
-    "PLAN.md",
-    "mutants",
-    "lint standard",
-    "fixture",
-    "route O",
-    "route X",
-    "not yet published",
-    "names no overlap",
-]
+BANNED = ("factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture",
+          "route O", "route X", "not yet published", "names no overlap")
 FIELDS = ("In plain words", "Inputs", "Result", "It fails when", "Method")
 
 
@@ -78,17 +68,14 @@ def public_names() -> tuple[set[str], set[str]]:
     """Read explicit public functions, methods and the crate-root re-exports."""
     root = (ROOT / "src/lib.rs").read_text(encoding="utf-8")
     exports = {
-        normalize(n.strip())
-        for b in re.findall(r"^pub use .*?\{(.*?)\};", root, re.MULTILINE)
+        normalize(n.strip()) for b in re.findall(r"^pub use .*?\{(.*?)\};", root, re.MULTILINE)
         for n in b.split(",")
         if n.strip()[:1].islower()
     }
     names = set()
     for path in (ROOT / "src").glob("*.rs"):
         if path.stem not in {"float", "dimension", "rational", "matrix"} and not re.search(
-            rf"^pub mod {path.stem};",
-            root,
-            re.MULTILINE,
+            rf"^pub mod {path.stem};", root, re.MULTILINE,
         ):
             continue
         code = re.sub(r"//[^\n]*", "", path.read_text(encoding="utf-8").split("#[cfg(test)]")[0])
@@ -123,11 +110,7 @@ def check_page(path: str, text: str, reference: dict[str, str], required: set[st
     documented = sections(main[0])
     omitted = {
         normalize(n.strip(" `"))
-        for row in re.findall(
-            r"^Not in this language: (.+)$",
-            main[0],
-            re.MULTILINE,
-        )
+        for row in re.findall(r"^Not in this language: (.+)$", main[0], re.MULTILINE)
         for n in row.split(",")
     }
     if not shared:
@@ -205,12 +188,8 @@ def main() -> int:
     for path in paths:
         if path.exists():
             errors.extend(
-                check_page(
-                    str(path.relative_to(ROOT)),
-                    path.read_text(encoding="utf-8"),
-                    reference,
-                    required,
-                )
+                check_page(str(path.relative_to(ROOT)), path.read_text(encoding="utf-8"),
+                           reference, required)
             )
     for error in errors:
         print(error, file=sys.stderr)
