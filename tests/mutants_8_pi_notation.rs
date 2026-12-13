@@ -7,8 +7,8 @@
 //! The reference value comes from exact mathematics: `x^256` for 16 factors
 //! of `x^16`.
 
-use ricemath_dimensional::pi::pi_value;
 use ricemath_dimensional::Rational;
+use ricemath_dimensional::pi::pi_value;
 
 #[test]
 fn largest_group_uses_every_factor() {
