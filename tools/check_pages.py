@@ -8,8 +8,11 @@ ROOT = Path(__file__).resolve().parents[1]
 LANGUAGES = "**Languages:** " + " | ".join(
     f"[{label}](https://github.com/ricemath/ricemath-dimensional/blob/main/{path})"
     for label, path in (
-        ("Rust", "README.md"), ("Go", "go/README.md"), ("Python", "python/README.md"),
-        ("JavaScript and TypeScript", "wasm/js/README.md"), ("C", "docs/c-api.md"),
+        ("Rust", "README.md"),
+        ("Go", "go/README.md"),
+        ("Python", "python/README.md"),
+        ("JavaScript and TypeScript", "wasm/js/README.md"),
+        ("C", "docs/c-api.md"),
         ("R (under construction)", "docs/pages/under-construction.md#r"),
         ("Perl", "docs/perl.md"),
         ("Java (under construction)", "docs/pages/under-construction.md#java"),
@@ -24,14 +27,27 @@ LANGUAGES = "**Languages:** " + " | ".join(
         ("Visual Basic (under construction)", "docs/pages/under-construction.md#vb"),
     )
 )
-FOOTER = """---
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-dimensional/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-dimensional/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->"""
-BANNED = ("factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture",
-          "route O", "route X", "not yet published", "names no overlap")
+FOOTER = (
+    "---\n**[justanyone.com](https://justanyone.com)** is the home page of "
+    "Kevin J. Rice, who makes this library.\n\n"
+    "Copyright (c) 2026 Kevin J. Rice. Licensed under the "
+    "[MIT licence](https://github.com/ricemath/ricemath-dimensional/blob/main/LICENSE-MIT) "
+    "or the [Apache Licence 2.0]"
+    "(https://github.com/ricemath/ricemath-dimensional/blob/main/LICENSE-APACHE), "
+    "at your option.\n\n<!-- user-page -->"
+)
+BANNED = [
+    "factory-progress",
+    "dev-0",
+    "PLAN.md",
+    "mutants",
+    "lint standard",
+    "fixture",
+    "route O",
+    "route X",
+    "not yet published",
+    "names no overlap",
+]
 FIELDS = ("In plain words", "Inputs", "Result", "It fails when", "Method")
 
 
@@ -42,9 +58,9 @@ def normalize(name: str) -> str:
 
 def sections(text: str) -> dict[str, list[str]]:
     """Collect level-three function headings, excluding fenced code."""
-    text = re.sub(r"^```.*?^```[^\n]*", "", text, flags=re.M | re.S)
+    text = re.sub(r"^```.*?^```[^\n]*", "", text, flags=re.MULTILINE | re.DOTALL)
     result: dict[str, list[str]] = {}
-    for block in re.split(r"(?=^#{1,3} )", text, flags=re.M):
+    for block in re.split(r"(?=^#{1,3} )", text, flags=re.MULTILINE):
         if block.startswith("### "):
             title, _, body = block.partition("\n")
             name = title[4:].strip(" `").split("(")[0]
@@ -61,12 +77,18 @@ def words(body: str) -> str:
 def public_names() -> tuple[set[str], set[str]]:
     """Read explicit public functions, methods and the crate-root re-exports."""
     root = (ROOT / "src/lib.rs").read_text(encoding="utf-8")
-    exports = {normalize(n.strip()) for b in re.findall(r"^pub use .*?\{(.*?)\};", root, re.M)
-               for n in b.split(",") if n.strip()[:1].islower()}
+    exports = {
+        normalize(n.strip())
+        for b in re.findall(r"^pub use .*?\{(.*?)\};", root, re.MULTILINE)
+        for n in b.split(",")
+        if n.strip()[:1].islower()
+    }
     names = set()
     for path in (ROOT / "src").glob("*.rs"):
         if path.stem not in {"float", "dimension", "rational", "matrix"} and not re.search(
-            rf"^pub mod {path.stem};", root, re.M,
+            rf"^pub mod {path.stem};",
+            root,
+            re.MULTILINE,
         ):
             continue
         code = re.sub(r"//[^\n]*", "", path.read_text(encoding="utf-8").split("#[cfg(test)]")[0])
@@ -76,9 +98,9 @@ def public_names() -> tuple[set[str], set[str]]:
                 owner = next(g for g in match.groups() if g)
             if line == "}":
                 owner = ""
-            if match := re.match(r"(\s*)(?:pub (?:const )?|(?=fn \w+))fn (\w+)", line):
-                if "pub " in line or owner == "Float":
-                    names.add(normalize(f"{owner}::{match[2]}" if owner else match[2]))
+            match = re.match(r"\s*(?:pub (?:const )?|(?=fn \w+))fn (\w+)", line)
+            if match and ("pub " in line or owner == "Float"):
+                names.add(normalize(f"{owner}::{match[1]}" if owner else match[1]))
     return names, exports
 
 
@@ -95,30 +117,45 @@ def check_page(path: str, text: str, reference: dict[str, str], required: set[st
     if not shared and "## Release notes" not in text.splitlines():
         errors.append("missing Release notes")
     main = text.split("\n## Technical notes\n", 1)
-    if len(main) > 1 and re.search(r"^## ", main[1], re.M):
+    if len(main) > 1 and re.search(r"^## ", main[1], re.MULTILINE):
         errors.append("Technical notes must be the last section")
     errors.extend(f"banned text: {term}" for term in BANNED if term.lower() in main[0].lower())
     documented = sections(main[0])
-    omitted = {normalize(n.strip(" `")) for row in re.findall(
-        r"^Not in this language: (.+)$", main[0], re.M,
-    ) for n in row.split(",")}
+    omitted = {
+        normalize(n.strip(" `"))
+        for row in re.findall(
+            r"^Not in this language: (.+)$",
+            main[0],
+            re.MULTILINE,
+        )
+        for n in row.split(",")
+    }
     if not shared:
-        errors.extend(f"missing function: {name}" for name in sorted(required - documented.keys() - omitted))
-    for name in documented.keys() & reference.keys():
-        if len(documented[name]) != 1 or words(documented[name][0]) != reference[name]:
-            errors.append(f"changed In plain words: {name}")
+        errors.extend(
+            f"missing function: {name}" for name in sorted(required - documented.keys() - omitted)
+        )
+    errors.extend(
+        f"changed In plain words: {name}"
+        for name in documented.keys() & reference.keys()
+        if len(documented[name]) != 1 or words(documented[name][0]) != reference[name]
+    )
     return [f"{path}: {error}" for error in errors]
 
 
 def self_test() -> None:
     """Given changed pages, when checked, then name each fault and accept valid aliases."""
-    reference = {"reynoldskinematic": "Compares flow effects.", "mach": "Compares speed with sound."}
+    reference = {
+        "reynoldskinematic": "Compares flow effects.",
+        "mach": "Compares speed with sound.",
+    }
     body = "### ReynoldsKinematic\n**In plain words:** Compares flow effects.\n\n"
     page = f"{LANGUAGES}\n## Release notes\n{body}Not in this language: mach\n{FOOTER}\n"
     assert not check_page("go/README.md", page, reference, set(reference))
     for old, new, fault in (
-        (body, "", "missing function"), ("Compares flow effects.", "Changed.", "changed In plain words"),
-        (FOOTER, "<!-- user-page -->", "missing footer"), (LANGUAGES, "", "missing Languages"),
+        (body, "", "missing function"),
+        ("Compares flow effects.", "Changed.", "changed In plain words"),
+        (FOOTER, "<!-- user-page -->", "missing footer"),
+        (LANGUAGES, "", "missing Languages"),
         ("## Release notes", "", "missing Release notes"),
         ("Not in this language: mach", "", "missing function: mach"),
     ):
@@ -126,8 +163,12 @@ def self_test() -> None:
         assert any(e.startswith("test.md:") and fault in e for e in errors), (fault, errors)
     for term in BANNED:
         assert check_page("test.md", page + term, reference, set(reference))
-        assert not check_page("test.md", page + "\n## Technical notes\n" + term, reference, set(reference))
-    assert check_page("test.md", page + "\n## Technical notes\nfixture\n## Later\n", reference, set(reference))
+        assert not check_page(
+            "test.md", page + "\n## Technical notes\n" + term, reference, set(reference)
+        )
+    assert check_page(
+        "test.md", page + "\n## Technical notes\nfixture\n## Later\n", reference, set(reference)
+    )
     assert not check_page("test.md", "unmarked", reference, set(reference))
     assert normalize("NewRafterLength") == normalize("rafter_length")
     assert not words("**In plain words:**\n\n**Inputs:** none")
@@ -143,20 +184,34 @@ def main() -> int:
     text = canonical.read_text(encoding="utf-8") if canonical.exists() else ""
     found = sections(text)
     names, required = public_names()
-    errors = [f"docs/pages/functions.md: missing function: {name}" for name in sorted(names - found.keys())]
+    errors = [
+        f"docs/pages/functions.md: missing function: {name}"
+        for name in sorted(names - found.keys())
+    ]
     for name, bodies in found.items():
-        for field in FIELDS:
-            if len(bodies) != 1 or not re.search(rf"\*\*{field}:\*\*\s*\S", bodies[0]):
-                errors.append(f"docs/pages/functions.md: {name}: missing or duplicate {field}")
+        errors.extend(
+            f"docs/pages/functions.md: {name}: missing or duplicate {field}"
+            for field in FIELDS
+            if len(bodies) != 1 or not re.search(rf"\*\*{field}:\*\*\s*\S", bodies[0])
+        )
         if not words(bodies[0]):
             errors.append(f"docs/pages/functions.md: {name}: missing In plain words paragraph")
     reference = {name: words(bodies[0]) for name, bodies in found.items()}
-    paths = [ROOT / p for p in ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md")]
+    paths = [
+        ROOT / p for p in ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md")
+    ]
     paths.extend((ROOT / "docs").glob("*.md"))
     paths.extend((ROOT / "docs/pages").glob("*.md"))
     for path in paths:
         if path.exists():
-            errors.extend(check_page(str(path.relative_to(ROOT)), path.read_text(encoding="utf-8"), reference, required))
+            errors.extend(
+                check_page(
+                    str(path.relative_to(ROOT)),
+                    path.read_text(encoding="utf-8"),
+                    reference,
+                    required,
+                )
+            )
     for error in errors:
         print(error, file=sys.stderr)
     return int(bool(errors))
