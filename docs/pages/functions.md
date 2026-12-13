@@ -765,3 +765,618 @@ A very small float result can round to zero.
 
 **Method:** Uses a scaled product of factors divided by a scaled product of factors.
 
+## Dimensions
+
+### Dimension::new
+
+**In plain words:** Records which kinds of measurement a quantity contains. Use it to describe a quantity before you combine it with others.
+
+**Inputs:**
+
+- `m`, `l`, `t`, `i`, `theta`, `n`, `j` (unit 1): powers of mass, length, time, current, temperature, amount of substance and luminous intensity; each accepts every `i32` value.
+
+**Result:** A dimension with these seven powers.
+
+**It fails when:** Never.
+
+**Method:** Stores the seven integer exponents in order.
+
+### Dimension::is_dimensionless
+
+**In plain words:** Checks whether all measurement kinds cancel. Use it to check the dimension of a ratio or product.
+
+**Inputs:**
+
+- `self` (unit 1): any dimension, with every `i32` exponent allowed.
+
+**Result:** True if every exponent is zero; false otherwise.
+
+**It fails when:** Never.
+
+**Method:** Tests each exponent for zero.
+
+### Dimension::product
+
+**In plain words:** Finds the kind of measurement you get when you multiply two quantities. Use it to check the units of a calculation.
+
+**Inputs:**
+
+- `self`, `other` (unit 1): dimensions; each exponent accepts every `i32` value.
+
+**Result:** The resulting dimension.
+
+**It fails when:** An output exponent is outside the `i32` range.
+
+**Method:** It adds corresponding exponents with checked integer arithmetic.
+
+### Dimension::quotient
+
+**In plain words:** Finds the kind of measurement you get when you divide two quantities. Use it to check the units of a calculation.
+
+**Inputs:**
+
+- `self`, `other` (unit 1): dimensions; each exponent accepts every `i32` value.
+
+**Result:** The resulting dimension.
+
+**It fails when:** An output exponent is outside the `i32` range.
+
+**Method:** It subtracts corresponding exponents with checked integer arithmetic.
+
+### Dimension::power
+
+**In plain words:** Finds the kind of measurement you get when you raise a quantity to a whole-number power. Use it for squares, cubes or inverse quantities.
+
+**Inputs:**
+
+- `self` (unit 1): any dimension.
+- `k` (unit 1): the power; every `i32` value is allowed.
+
+**Result:** The resulting dimension.
+
+**It fails when:** An output exponent is outside the `i32` range.
+
+**Method:** Multiplies each exponent by the given integer with checked arithmetic.
+
+## Exact fractions
+
+### Rational::from_int
+
+**In plain words:** Stores a whole number as an exact fraction. Use it when a later calculation needs fractions.
+
+**Inputs:**
+
+- `n` (unit 1): every `i64` value.
+
+**Result:** The fraction with numerator `n` and denominator 1.
+
+**It fails when:** Never.
+
+**Method:** Stores the integer over one.
+
+### Rational::new
+
+**In plain words:** Makes an exact fraction from two whole numbers. Use it when rounding would lose information.
+
+**Inputs:**
+
+- `num` (unit 1): numerator; every `i64` value.
+- `den` (unit 1): denominator; every nonzero `i64` value.
+
+**Result:** A reduced fraction with a positive denominator.
+
+**It fails when:** The denominator is zero, or a reduced numerator or positive denominator does not fit in `i64`.
+
+**Method:** Divides by the greatest common divisor and makes the denominator positive.
+
+### Rational::numer
+
+**In plain words:** Reads the top number of an exact fraction. Use it to inspect or print the fraction.
+
+**Inputs:**
+
+- `self` (unit 1): any `Rational` value; its numerator is `i64` and its positive denominator is `i64`.
+
+**Result:** The signed numerator (`i64`, unit 1).
+
+**It fails when:** Never.
+
+**Method:** Reads or tests the stored reduced numerator or denominator.
+
+### Rational::denom
+
+**In plain words:** Reads the bottom number of an exact fraction. Use it to inspect or print the fraction.
+
+**Inputs:**
+
+- `self` (unit 1): any `Rational` value; its numerator is `i64` and its positive denominator is `i64`.
+
+**Result:** The positive denominator (`i64`, unit 1).
+
+**It fails when:** Never.
+
+**Method:** Reads or tests the stored reduced numerator or denominator.
+
+### Rational::is_zero
+
+**In plain words:** Checks whether an exact fraction is zero. Use it before division or when testing a result.
+
+**Inputs:**
+
+- `self` (unit 1): any `Rational` value; its numerator is `i64` and its positive denominator is `i64`.
+
+**Result:** True if the numerator is zero; false otherwise.
+
+**It fails when:** Never.
+
+**Method:** Reads or tests the stored reduced numerator or denominator.
+
+### Rational::is_integer
+
+**In plain words:** Checks whether an exact fraction is a whole number. Use it before treating a fraction as an integer.
+
+**Inputs:**
+
+- `self` (unit 1): any `Rational` value; its numerator is `i64` and its positive denominator is `i64`.
+
+**Result:** True if the denominator is one; false otherwise.
+
+**It fails when:** Never.
+
+**Method:** Reads or tests the stored reduced numerator or denominator.
+
+### Rational::checked_add
+
+**In plain words:** Lets you add exact fractions without rounding. Use it when you need to detect a result that is too large.
+
+**Inputs:**
+
+- `self` (unit 1): any `Rational` value; its numerator is `i64` and its positive denominator is `i64`.
+- `other` (unit 1): any `Rational` value.
+
+**Result:** The exact reduced fraction (unit 1).
+
+**It fails when:** the reduced result does not fit in `i64`.
+
+**Method:** Computes in wider integers, reduces the fraction and checks its stored range.
+
+### Rational::checked_sub
+
+**In plain words:** Lets you subtract exact fractions without rounding. Use it when you need to detect a result that is too large.
+
+**Inputs:**
+
+- `self` (unit 1): any `Rational` value; its numerator is `i64` and its positive denominator is `i64`.
+- `other` (unit 1): any `Rational` value.
+
+**Result:** The exact reduced fraction (unit 1).
+
+**It fails when:** the reduced result does not fit in `i64`.
+
+**Method:** Computes in wider integers, reduces the fraction and checks its stored range.
+
+### Rational::checked_mul
+
+**In plain words:** Lets you multiply exact fractions without rounding. Use it when you need to detect a result that is too large.
+
+**Inputs:**
+
+- `self` (unit 1): any `Rational` value; its numerator is `i64` and its positive denominator is `i64`.
+- `other` (unit 1): any `Rational` value.
+
+**Result:** The exact reduced fraction (unit 1).
+
+**It fails when:** the reduced result does not fit in `i64`.
+
+**Method:** Computes in wider integers, reduces the fraction and checks its stored range.
+
+### Rational::checked_div
+
+**In plain words:** Lets you divide exact fractions without rounding. Use it when you need to detect a result that is too large.
+
+**Inputs:**
+
+- `self` (unit 1): any `Rational` value; its numerator is `i64` and its positive denominator is `i64`.
+- `other` (unit 1): any `Rational` value; must be nonzero.
+
+**Result:** The exact reduced fraction (unit 1).
+
+**It fails when:** The divisor is zero, or the reduced result does not fit in `i64`.
+
+**Method:** Computes in wider integers, reduces the fraction and checks its stored range.
+
+### Rational::checked_neg
+
+**In plain words:** Reverses the sign of an exact fraction. Use it when changing the direction of a signed result.
+
+**Inputs:**
+
+- `self` (unit 1): any `Rational` value; its numerator is `i64` and its positive denominator is `i64`.
+
+**Result:** The fraction with the opposite sign (unit 1).
+
+**It fails when:** The numerator is `i64::MIN`.
+
+**Method:** Negates the numerator in wider integer arithmetic and reduces the result.
+
+## Matrices and groups
+
+### Echelon::new
+
+**In plain words:** Builds a reduced table of measurement kinds. Use it to inspect which measurements add independent information.
+
+**Inputs:**
+
+- `vars` (unit 1): 1 to 16 dimensions; each base exponent is from -16 to 16.
+
+**Result:** An exact reduced matrix with seven rows. 
+
+**It fails when:** The variable list breaks its listed limits.
+
+**Method:** Uses exact rational row reduction.
+
+### rank
+
+**In plain words:** Counts the independent measurement kinds in a list. Use it to find how many combinations can have their units cancel.
+
+**Inputs:**
+
+- `vars` (unit 1): 1 to 16 dimensions; each base exponent is from -16 to 16.
+
+**Result:** The rank (unit 1), from 0 to 7; the group count is the variable count minus rank.
+
+**It fails when:** The variable list breaks its listed limits.
+
+**Method:** Uses exact rational row reduction.
+
+### Echelon::rank
+
+**In plain words:** Counts the independent columns in a reduced table. Use it after you have built the table.
+
+**Inputs:**
+
+- `self` (unit 1): any matrix made by `Echelon::new`.
+
+**Result:** The rank (unit 1), from 0 to 7.
+
+**It fails when:** Never.
+
+**Method:** Reads the stored matrix metadata.
+
+### Echelon::variables
+
+**In plain words:** Counts all input measurements in a reduced table. Use it to know how many columns you can read.
+
+**Inputs:**
+
+- `self` (unit 1): any matrix made by `Echelon::new`.
+
+**Result:** The column count (unit 1), from 1 to 16.
+
+**It fails when:** Never.
+
+**Method:** Reads the stored matrix metadata.
+
+### Echelon::pivots
+
+**In plain words:** Shows which input measurements supply independent information. Use their positions to choose repeating variables.
+
+**Inputs:**
+
+- `self` (unit 1): any matrix made by `Echelon::new`.
+
+**Result:** A borrowed list of rank column indices (unit 1), in increasing order.
+
+**It fails when:** Never.
+
+**Method:** Reads the stored matrix metadata.
+
+### Echelon::entry
+
+**In plain words:** Reads one exact value from a reduced table. Use it to inspect a relationship between measurements.
+
+**Inputs:**
+
+- `self` (unit 1): any reduced matrix.
+- `row`, `column` (unit 1): any `usize` indices; active rows are 0 to 6 and active columns are 0 to the variable count minus 1.
+
+**Result:** The exact fraction at that position (unit 1); zero outside the stored table of 7 rows and 16 columns.
+
+**It fails when:** Never.
+
+**Method:** Reads the stored entry with bounds checks.
+
+### product_dimension
+
+**In plain words:** Finds which units remain in a product of powered quantities. Use it to check whether a proposed combination has no units.
+
+**Inputs:**
+
+- `vars` (unit 1): 1 to 16 dimensions; each base exponent is from -16 to 16.
+- `exponents` (unit 1): one `i64` power for each variable; every `i64` value is allowed.
+
+**Result:** The dimension of the product.
+
+**It fails when:** The variables are invalid, the list lengths differ, or a resulting exponent is outside `i32`.
+
+**Method:** Sums the weighted dimension exponents in wider integer arithmetic.
+
+### nullspace_basis
+
+**In plain words:** Finds independent ways to combine measurements so their units cancel. Use it when you need whole-number powers.
+
+**Inputs:**
+
+- `vars` (unit 1): 1 to 16 dimensions; each base exponent is from -16 to 16.
+- `out` (unit 1): output rows of 16 `i64` entries; at least variable count minus rank rows.
+
+**Result:** The number of rows written; each row holds integer powers, with unused entries zero and later rows unchanged.
+
+**It fails when:** The variables are invalid, output space is short, or an exact result exceeds its integer range.
+
+**Method:** Reduces the matrix and makes each free-column vector a primitive integer vector.
+
+### default_repeating
+
+**In plain words:** Chooses measurements that can cancel the units of the others. Use it when you have no preferred choice.
+
+**Inputs:**
+
+- `vars` (unit 1): 1 to 16 dimensions; each base exponent is from -16 to 16.
+- `out` (unit 1): an index buffer with at least rank entries.
+
+**Result:** The count written; the first independent variable indices, in input order; later entries are unchanged.
+
+**It fails when:** The variables are invalid or output space is short.
+
+**Method:** Uses exact rational row reduction.
+
+### repeating_by_preference
+
+**In plain words:** Chooses measurements that can cancel the units of the others in your preferred order. Use it when some measurements are easier to control.
+
+**Inputs:**
+
+- `vars` (unit 1): 1 to 16 dimensions; each base exponent is from -16 to 16.
+- `order` (unit 1): every variable index exactly once, in preference order.
+- `out` (unit 1): an index buffer with at least rank entries.
+
+**Result:** The count written; independent variable indices in preference order, with later entries unchanged.
+
+**It fails when:** The variables are invalid, order is not a permutation, or output space is short.
+
+**Method:** Uses exact rational row reduction.
+
+### is_repeating_set
+
+**In plain words:** Checks whether your chosen measurements can cancel all the other units. Use it before you build groups with a chosen set.
+
+**Inputs:**
+
+- `vars` (unit 1): 1 to 16 dimensions; each base exponent is from -16 to 16.
+- `repeating` (unit 1): distinct indices, each less than the variable count.
+
+**Result:** True for an independent set of rank variables; false for dependent sets or a wrong count.
+
+**It fails when:** The variables are invalid or an index is repeated or outside the variable list.
+
+**Method:** Uses exact rational row reduction.
+
+### pi_groups
+
+**In plain words:** Builds combinations of measurements whose units cancel. Use it when you want each remaining measurement to have its own comparison group.
+
+**Inputs:**
+
+- `vars` (unit 1): 1 to 16 dimensions; each base exponent is from -16 to 16.
+- `repeating` (unit 1): rank distinct valid variable indices; their dimensions must be independent.
+- `out` (unit 1): rows of 16 rational powers; at least variable count minus rank rows.
+
+**Result:** The number of groups written; one row per nonrepeating variable in input order, with its power 1; unused entries are zero and later rows unchanged.
+
+**It fails when:** The variables or repeating set are invalid, output space is short, or exact arithmetic exceeds its range.
+
+**Method:** Uses exact rational row reduction.
+
+### pi_value
+
+**In plain words:** Calculates the value of a combination whose units cancel. Use it after you have chosen the powers of the measurements.
+
+**Inputs:**
+
+- `group` (unit 1): 1 to 16 rational powers; reduced denominators 1 or 2, with powers from -16 to 16.
+- `values` (coherent units matching the group): one finite, positive value for each power.
+
+**Result:** The group value (unit 1 for powers that cancel the input dimensions).
+
+**It fails when:** The powers break their rules, values have the wrong count or are not finite and positive, or the result overflows.
+
+**Method:** Uses scaled products and a square root for half-integer powers.
+
+### prototype_value
+
+**In plain words:** Finds a measurement for a full-size system that keeps the same comparison number as a model. Use it to match one group between the two systems.
+
+**Inputs:**
+
+- `group` (unit 1): 1 to 16 rational powers; reduced denominators 1 or 2, with powers from -16 to 16.
+- `model` (coherent units): one finite, positive measurement per power.
+- `prototype` (same coherent units): one finite, positive measurement per power, including a positive placeholder at the unknown position.
+- `unknown` (unit 1): a valid group index whose power is 1 or -1.
+
+**Result:** The unknown prototype measurement, in the same unit as that model entry.
+
+**It fails when:** The group, model, prototype or unknown breaks its listed rules, or the result overflows.
+
+**Method:** Solves the equal group values with scaled products and a square root.
+
+## Dimension text and definitions
+
+### format_dimension
+
+**In plain words:** Writes the kind of measurement as short text. Use it to display a dimension without storing a measured value.
+
+**Inputs:**
+
+- `d` (unit 1): any dimension with `i32` exponents.
+- `buf` (bytes): a writable buffer large enough for the complete UTF-8 text.
+
+**Result:** Text borrowed from the buffer, such as `M L^-1 T^-2`; `1` means no units.
+
+**It fails when:** The buffer is too short.
+
+**Method:** Writes nonzero powers in base-quantity order.
+
+### parse_dimension
+
+**In plain words:** Reads a kind of measurement from short text. Use it when a user or file supplies a dimension.
+
+**Inputs:**
+
+- `text` (no physical units): `1` alone, or symbols `M L T I Θ N J` with optional signed decimal `i32` powers after `^`; `Theta` also means `Θ`; separators are spaces, `*` or `·`.
+
+**Result:** The parsed dimension; repeated symbols have their powers added.
+
+**It fails when:** The text breaks the grammar, an individual power does not fit in `i32`, or a sum of powers overflows `i32`.
+
+**Method:** Splits symbols and powers, then adds matching exponents with checked arithmetic.
+
+### catalog
+
+**In plain words:** Lists the named comparison numbers that have stored definitions. Use it to browse the meanings of symbols and inputs.
+
+**Inputs:**
+
+- None.
+
+**Result:** A borrowed list of 23 named definitions, including factor dimensions and powers; Reynolds has two calculation forms.
+
+**It fails when:** Never.
+
+**Method:** Returns a fixed table of definitions.
+
+### find
+
+**In plain words:** Looks up the meaning of a named comparison number. Use it when you know its exact symbol.
+
+**Inputs:**
+
+- `symbol` (text, no physical units): an exact catalog symbol such as `Re`; case and spaces matter.
+
+**Result:** A borrowed definition with its name, calculation function and factors.
+
+**It fails when:** The symbol is not in the catalog.
+
+**Method:** Searches the fixed table for an exact symbol match.
+
+## Float operations
+
+These methods belong to `Float`, the shared interface for `f32` and `f64`.
+They return values directly, including infinity or NaN where stated.
+They do not return `Error`.
+
+### Float::from_f64
+
+**In plain words:** Changes a number to the float type you chose. Use it in code that supports both float types.
+
+**Inputs:**
+
+- `v` (same units as output): any `f64` value, including infinity and NaN.
+
+**Result:** The nearest representable value; narrowing can round, overflow to infinity or underflow to zero.
+
+**It fails when:** It never returns an error; the result follows float arithmetic.
+
+**Method:** Uses the native conversion with round-to-nearest, ties-to-even.
+
+### Float::to_f64
+
+**In plain words:** Reads a float as a wider number. Use it when you need an exact conversion to `f64`.
+
+**Inputs:**
+
+- `self` (same units as output): any supported float.
+
+**Result:** The value as `f64`; finite values convert exactly.
+
+**It fails when:** It never returns an error; the result follows float arithmetic.
+
+**Method:** Converts to the wider type or returns the original `f64`.
+
+### Float::abs
+
+**In plain words:** Removes the sign from a number. Use it when only the size matters.
+
+**Inputs:**
+
+- `self` (same units as output): any supported float.
+
+**Result:** The absolute value; negative zero becomes positive zero and NaN remains NaN.
+
+**It fails when:** It never returns an error; the result follows float arithmetic.
+
+**Method:** Clears the sign bit.
+
+### Float::sqrt
+
+**In plain words:** Finds a number whose square matches the input. Use it when a calculation needs a square root.
+
+**Inputs:**
+
+- `self` (squared output units): any supported float; negative finite inputs give NaN.
+
+**Result:** The square root, including NaN for negative inputs other than negative zero.
+
+**It fails when:** It never returns an error; the result follows float arithmetic.
+
+**Method:** Calls the square-root function in `libm`.
+
+### Float::frexp
+
+**In plain words:** Separates a number into a small fraction and a power of two. Use it to calculate with very large or small numbers.
+
+**Inputs:**
+
+- `self` (same units as the fraction): any supported float.
+
+**Result:** A fraction and integer exponent with value = fraction × 2^exponent; finite nonzero fractions have absolute value from 0.5 inclusive to 1 exclusive; zero gives (0, 0).
+
+**It fails when:** It never returns an error; the result follows float arithmetic.
+
+**Method:** Calls the exact binary split in `libm`.
+
+### Float::ldexp
+
+**In plain words:** Changes the size of a number by a power of two. Use it to restore a value after a scaled calculation.
+
+**Inputs:**
+
+- `self` (same units as output): any supported float.
+- `e` (unit 1): every `i32` exponent.
+
+**Result:** The value multiplied by 2^e; overflow can give infinity and tiny results can round.
+
+**It fails when:** It never returns an error; the result follows float arithmetic.
+
+**Method:** Calls binary scaling in `libm`.
+
+### Float::is_finite
+
+**In plain words:** Checks whether a float is an ordinary bounded number. Use it before a calculation that cannot accept infinity or an undefined value.
+
+**Inputs:**
+
+- `self` (any units): any supported float.
+
+**Result:** False for infinity or NaN; true otherwise.
+
+**It fails when:** It never returns an error; the result follows float arithmetic.
+
+**Method:** Tests the float classification.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-dimensional/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-dimensional/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
