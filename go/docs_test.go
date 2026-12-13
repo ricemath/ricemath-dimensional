@@ -125,7 +125,7 @@ func TestReadmeHasSectionsInOrder(t *testing.T) {
 	position := 0
 	for _, heading := range []string{
 		"# dimensional\n", "## Install\n", "## Example\n", "## Functions\n", "## Errors\n",
-		"## Accuracy\n", "## Versions\n", "## Documentation\n", "## Licence\n",
+		"## Accuracy\n", "## Versions\n", "## Documentation\n", "## License\n",
 	} {
 		index := strings.Index(text[position:], heading)
 		if index < 0 {
@@ -210,7 +210,7 @@ func TestMarkdownLinks(t *testing.T) {
 func TestChangelogTopVersion(t *testing.T) {
 	text := readGoFile(t, "CHANGELOG.md")
 	found := regexp.MustCompile(`(?m)^## \[([^\]]+)\]`).FindStringSubmatch(text)
-	if found == nil || found[1] != Version {
+	if len(found) < 2 || found[1] != Version {
 		t.Fatalf("CHANGELOG.md: top version %v, want %s", found, Version)
 	}
 	if !strings.Contains(text, "go/v<version>") {
