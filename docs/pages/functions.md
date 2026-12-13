@@ -56,6 +56,11 @@ Engineers, scientists and students can use it in their own programs.
 - **Electrical conductivity:** a measure of how easily electric current flows.
 - **Particle relaxation time:** the time scale on which a particle adjusts its speed to the flow.
 - **First-order reaction:** a reaction whose rate is proportional to the amount present.
+- **Whole-number storage:** `i32` holds -2147483648 to 2147483647, and `i64` holds -9223372036854775808 to 9223372036854775807.
+- **Position storage:** `usize` holds nonnegative positions up to the largest address-sized integer on the target.
+- **Primitive integer vector:** a list of whole-number powers with no common divisor greater than one.
+- **Heat flux:** heat flow per unit surface area.
+- **Vaporization:** a change from liquid to gas; condensation is the reverse change.
 - **UTF-8:** the byte encoding used here for text, including the temperature symbol Θ.
 
 Use one coherent set of units for all measured inputs.
@@ -934,7 +939,7 @@ A very small float result can round to zero.
 - `self` (unit 1): any `Rational` value; its numerator is `i64` and its positive denominator is `i64`.
 - `other` (unit 1): any `Rational` value.
 
-**Result:** The exact reduced fraction (unit 1).
+**Result:** The exact sum of `self` and `other` (unit 1).
 
 **It fails when:** the reduced result does not fit in `i64`.
 
@@ -949,7 +954,7 @@ A very small float result can round to zero.
 - `self` (unit 1): any `Rational` value; its numerator is `i64` and its positive denominator is `i64`.
 - `other` (unit 1): any `Rational` value.
 
-**Result:** The exact reduced fraction (unit 1).
+**Result:** The exact difference, `self` minus `other` (unit 1).
 
 **It fails when:** the reduced result does not fit in `i64`.
 
@@ -964,7 +969,7 @@ A very small float result can round to zero.
 - `self` (unit 1): any `Rational` value; its numerator is `i64` and its positive denominator is `i64`.
 - `other` (unit 1): any `Rational` value.
 
-**Result:** The exact reduced fraction (unit 1).
+**Result:** The exact product of `self` and `other` (unit 1).
 
 **It fails when:** the reduced result does not fit in `i64`.
 
@@ -979,7 +984,7 @@ A very small float result can round to zero.
 - `self` (unit 1): any `Rational` value; its numerator is `i64` and its positive denominator is `i64`.
 - `other` (unit 1): any `Rational` value; must be nonzero.
 
-**Result:** The exact reduced fraction (unit 1).
+**Result:** The exact quotient, `self` divided by `other` (unit 1).
 
 **It fails when:** The divisor is zero, or the reduced result does not fit in `i64`.
 

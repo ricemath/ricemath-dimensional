@@ -68,8 +68,8 @@ def public_names() -> tuple[set[str], set[str]]:
     """Read explicit public functions, methods and the crate-root re-exports."""
     root = (ROOT / "src/lib.rs").read_text(encoding="utf-8")
     exports = {
-        normalize(n.strip()) for b in re.findall(r"^pub use .*?\{(.*?)\};", root, re.MULTILINE)
-        for n in b.split(",")
+        normalize(n.strip()) for b in re.findall(r"^pub use \w+::(.*?);", root, re.MULTILINE)
+        for n in b.strip("{}").split(",")
         if n.strip()[:1].islower()
     }
     names = set()
@@ -127,16 +127,16 @@ def check_page(path: str, text: str, reference: dict[str, str], required: set[st
 
 def self_test() -> None:
     """Given changed pages, when checked, then name each fault and accept valid aliases."""
-    reference = {
-        "reynoldskinematic": "Compares flow effects.",
-        "mach": "Compares speed with sound.",
-    }
+    reference = {"reynoldskinematic": "Compares flow effects.", "mach": "Sound comparison."}
     body = "### ReynoldsKinematic\n**In plain words:** Compares flow effects.\n\n"
     page = f"{LANGUAGES}\n## Release notes\n{body}Not in this language: mach\n{FOOTER}\n"
     assert not check_page("go/README.md", page, reference, set(reference))
+    assert not check_page("go/README.md", page.replace("ReynoldsKinematic", "NewReynoldsKinematic"),
+                          reference, set(reference))
     for old, new, fault in (
         (body, "", "missing function"),
         ("Compares flow effects.", "Changed.", "changed In plain words"),
+        ("**In plain words:** Compares flow effects.", "", "changed In plain words"),
         (FOOTER, "<!-- user-page -->", "missing footer"),
         (LANGUAGES, "", "missing Languages"),
         ("## Release notes", "", "missing Release notes"),
@@ -154,6 +154,7 @@ def self_test() -> None:
     )
     assert not check_page("test.md", "unmarked", reference, set(reference))
     assert normalize("NewRafterLength") == normalize("rafter_length")
+    assert "nullspacebasis" in public_names()[1]
     assert not words("**In plain words:**\n\n**Inputs:** none")
     print("check_pages self-test: all cases passed")
 
@@ -183,8 +184,7 @@ def main() -> int:
     paths = [
         ROOT / p for p in ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md")
     ]
-    paths.extend((ROOT / "docs").glob("*.md"))
-    paths.extend((ROOT / "docs/pages").glob("*.md"))
+    paths.extend(p for d in ("docs", "docs/pages") for p in (ROOT / d).glob("*.md"))
     for path in paths:
         if path.exists():
             errors.extend(
