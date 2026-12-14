@@ -82,12 +82,17 @@ subtest 'Given the CPAN workflow, when inspected in the checkout, then triggers 
     like( $text, qr/tags:\s*\["v\*",\s*"perl-v\*"\]/x, 'both release tag patterns trigger' );
     like( $text, qr/^\s*workflow_dispatch:\s*$/mx, 'manual trigger is available' );
     like( $text, qr/^\s*environment:\s*cpan\s*$/mx, 'publish uses the cpan environment' );
-    like( $text,
-        qr/if:\s*github[.]event_name\s*==\s*'push'.*startsWith\(github[.]ref,\s*'refs\/tags\/v'\).*startsWith\(github[.]ref,\s*'refs\/tags\/perl-v'\)/s,
-        'publish is gated to pushed version tags'
-    );
-    like( $text, qr/fastapi[.]metacpan[.]org\/v1\/release\/Math-RiceMath-Dimensional-\$\{dist\}/x,
-        'existing MetaCPAN releases are checked' );
+    my $push_gate = qr{
+        if:\s*github[.]event_name\s*==\s*'push'
+        .*startsWith\(github[.]ref,\s*'refs/tags/v'\)
+        .*startsWith\(github[.]ref,\s*'refs/tags/perl-v'\)
+    }msx;
+    like( $text, $push_gate, 'publish is gated to pushed version tags' );
+    my $metacpan_check = qr{
+        fastapi[.]metacpan[.]org/v1/release/
+        Math-RiceMath-Dimensional-\$\{dist\}
+    }x;
+    like( $text, $metacpan_check, 'existing MetaCPAN releases are checked' );
     like( $text, qr/already_exists.*cpan-upload|cpan-upload.*already_exists/s,
         'duplicate releases skip upload' );
 };
