@@ -1965,3 +1965,21 @@ ok 5 - Given a line that names ricemath-dimensional-rust, then the check finds i
 0 issues.
 
 == Go: tests with the race detector, benchmarks once
+ok  	ricemath.com/dimensional	6.865s
+ok  	ricemath.com/dimensional/cgo	1.192s
+?   	ricemath.com/dimensional/internal/fixture	[no test files]
+PASS
+ok  	ricemath.com/dimensional	0.017s
+goos: linux
+goarch: amd64
+pkg: ricemath.com/dimensional/cgo
+cpu: Intel(R) Xeon(R) CPU E5-2699 v4 @ 2.20GHz
+BenchmarkDefaultRepeatingGo-88     	       1	    176338 ns/op
+BenchmarkDefaultRepeatingCgo-88    	       1	     49327 ns/op
+BenchmarkCatalogGo-88              	       1	       702.0 ns/op
+BenchmarkCatalogCgo-88             	       1	    120839 ns/op
+PASS
+ok  	ricemath.com/dimensional/cgo	0.098s
+?   	ricemath.com/dimensional/internal/fixture	[no test files]
+
+== Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
