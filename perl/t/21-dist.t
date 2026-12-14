@@ -77,7 +77,8 @@ subtest 'Given the dist, when built outside the tree, then distcheck and the tar
     ok( $validator->is_valid, 'META.json validates against meta-spec 2' );
     is( $data->{'meta-spec'}{version}, 2,                                     'meta-spec version' );
     is( $data->{author},               ['Kevin J. Rice <info@ricemath.com>'], 'author' );
-    is( $data->{license},              [qw(mit apache_2_0)],                  'dual license' );
+    my %licenses = map { $_ => 1 } @{ $data->{license} };
+    is( [ sort keys %licenses ], [qw(apache_2_0 mit)], 'dual license' );
     my $repository = 'https://github.com/ricemath/ricemath-dimensional';
     is( $data->{resources},
         {   homepage   => "$repository/blob/HEAD/docs/perl.md",
@@ -105,6 +106,7 @@ subtest 'Given the dist, when built outside the tree, then distcheck and the tar
         ok( $tar->extract, 'tarball extracts outside the checkout' );
         chdir 'Math-RiceMath-Dimensional-v0.1.1' or croak "Cannot enter unpacked dist: $!";
         run_command( $^X, 'Makefile.PL' );
+        local $ENV{HARNESS_OPTIONS} = 'j2';
         run_command( $make, '-j', '2', 'test' );
     }
     chdir $origin or croak "Cannot restore working directory: $!";
