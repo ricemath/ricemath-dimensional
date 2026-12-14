@@ -653,7 +653,13 @@ fn readme_examples_match_executable_tests() {
             .map(|line| line.strip_prefix("    ").unwrap_or(line))
             .collect::<Vec<_>>()
             .join("\n");
-        assert_eq!(body.trim_end(), normalized, "block {}", index + 1);
+        // A block that cannot fail has a test copy without the final `Ok(())`.
+        let expected = if source.contains(&wrapped) {
+            body.trim_end()
+        } else {
+            body.trim_end().trim_end_matches("Ok(())").trim_end()
+        };
+        assert_eq!(expected, normalized, "block {}", index + 1);
     }
     assert_eq!(bodies.len(), README_BLOCKS.len());
 }
