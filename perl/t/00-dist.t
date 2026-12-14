@@ -34,9 +34,8 @@ subtest 'Given the dist, when inventoried, then MANIFEST lists exactly its files
                 return if !-f $File::Find::name;
                 my $name = $File::Find::name;
                 $name =~ s{\A\Q$Bin/../\E}{}x;
-                return
-                    if $name
-                    =~ m{\A(?:META[.](?:yml|json)|MYMETA[.](?:yml|json)|Makefile|pm_to_blib)\z}x;
+                return if $name =~ m{\A(?:META|MYMETA)[.](?:yml|json)\z}x;
+                return if $name eq 'Makefile' || $name eq 'pm_to_blib';
                 return if $name =~ m{\Ablib/}x;
                 push @actual, $name;
             },
