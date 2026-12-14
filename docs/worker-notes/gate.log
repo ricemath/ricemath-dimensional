@@ -1717,3 +1717,61 @@ perl/t/13-catalog.t .... ok
 perl/t/14-flow.t ....... ok
 perl/t/15-heat.t ....... ok
 perl/t/16-matrix.t ..... ok
+perl/t/17-pi.t ......... ok
+perl/t/20-docs.t ....... ok
+perl/t/21-dist.t ....... ok
+All tests successful.
+Files=9, Tests=24, 71 wallclock secs ( 0.24 usr  0.03 sys + 69.40 cusr  0.68 csys = 70.35 CPU)
+Result: PASS
+
+== Python: package name prefix is pyrmath
+
+== Python: ruff check and ruff format --check (python/)
+All checks passed!
+16 files already formatted
+
+== Python pyo3: build, rustfmt, clippy with the copied lint tables and tests (python/pyo3)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.04s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.21s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.15s
+     Running tests/errors.rs (python/pyo3/target/debug/build/pyrmathdimensional-pyo3/bf01a184c72e002e/out/errors-bf01a184c72e002e)
+
+running 4 tests
+test status_to_class_mapping ... ok
+test class_parity ... ok
+test kind_names_equal_the_c_library ... ok
+test built_module_classes_and_map ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.29s
+
+     Running tests/manifest.rs (python/pyo3/target/debug/build/pyrmathdimensional-pyo3/97f82ccb95b6e1f9/out/manifest-97f82ccb95b6e1f9)
+
+running 4 tests
+test lint_tables_equal_the_root ... ok
+test package_manifest ... ok
+test root_workspace_excludes_the_package_only ... ok
+test no_unsafe ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+== Python: package tests under pytest (ctypes over the C library; pyo3 parity)
+........................................................................ [ 37%]
+........................................................................ [ 74%]
+..............s..s.....F........................s.                       [100%]
+=================================== FAILURES ===================================
+_______________ test_project_urls_and_readme_link_the_documents ________________
+
+    def test_project_urls_and_readme_link_the_documents() -> None:
+        """Given the package metadata and README, then both link the three documents."""
+        project = tomllib.loads((ROOT / "python/pyproject.toml").read_text("utf-8"))["project"]
+        readme = (ROOT / "python/README.md").read_text(encoding="utf-8")
+        for key, path in DOCS.items():
+            assert project["urls"][key] == BASE + path
+>           assert f"({BASE + path})" in readme
+E           AssertionError: assert '(https://github.com/ricemath/ricemath-dimensional/blob/main/docs/python-install.md)' in '# pyrmathdimensional\n\n**Languages:** [Rust](https://github.com/ricemath/ricemath-dimensional/blob/main/README.md) |...0](https://github.com/ricemath/ricemath-dimensional/blob/main/LICENSE-APACHE), at your option.\n\n<!-- user-page -->\n'
+
+python/tests/test_pypi_docs.py:42: AssertionError
+=========================== short test summary info ============================
+FAILED python/tests/test_pypi_docs.py::test_project_urls_and_readme_link_the_documents
+1 failed, 190 passed, 3 skipped in 4.17s
