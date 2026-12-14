@@ -2031,3 +2031,43 @@ perl/t/16-matrix.t ..... ok
 perl/t/17-pi.t ......... ok
 perl/t/20-docs.t ....... ok
 # replayed 330 fixture rows
+perl/t/21-dist.t ....... ok
+All tests successful.
+Files=9, Tests=26, 109 wallclock secs ( 0.17 usr  0.01 sys + 119.22 cusr  1.42 csys = 120.82 CPU)
+Result: PASS
+
+== Python: package name prefix is pyrmath
+
+== Python: ruff check and ruff format --check (python/)
+E501 Line too long (125 > 100)
+  --> python/tests/test_pypi_docs.py:37:101
+   |
+36 | def test_project_urls_and_readme_link_the_documents() -> None:
+37 |     """Given the package metadata and README, then the sidebar names the documents and the page links the Python document."""
+   |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^
+38 |     project = tomllib.loads((ROOT / "python/pyproject.toml").read_text("utf-8"))["project"]
+39 |     readme = (ROOT / "python/README.md").read_text(encoding="utf-8")
+   |
+
+Found 1 error.
+
+== Python pyo3: build, rustfmt, clippy with the copied lint tables and tests (python/pyo3)
+   Compiling target-lexicon v0.13.6
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling pyo3-build-config v0.30.1
+   Compiling libc v0.2.191
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3-macros-backend v0.30.1
+   Compiling syn v3.0.10
+   Compiling heck v0.5.0
+   Compiling libm v0.2.16
+   Compiling pyo3 v0.30.1
+   Compiling once_cell v1.21.4
+   Compiling ricemath-dimensional v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-126295-22c4a39af36b47a19998334d076a3753/demand-a87062973fab44d5bd67610a9f5265b2-20261214-135125/work)
+   Compiling pyo3-macros v0.30.1
+   Compiling pyrmathdimensional-pyo3 v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-126295-22c4a39af36b47a19998334d076a3753/demand-a87062973fab44d5bd67610a9f5265b2-20261214-135125/work/python/pyo3)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 21.78s
+    Checking libm v0.2.16
+    Checking libc v0.2.191
