@@ -1,0 +1,3 @@
+# Worker notes: demand-7e90ba9189854baab99c1e3e11f4eecd
+
+- 2026-12-14T18:33:12Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: .github/workflows/c-release.yml, capi/tests/c_release_workflow.rs, docs/c-api.md.
