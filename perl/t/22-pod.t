@@ -19,7 +19,6 @@ sub read_text {
     close $in or croak "Cannot close $path: $!";
     return $text;
 }
-
 my $lib      = "$Bin/../lib";
 my $pod      = read_text("$lib/Math/RiceMath/Dimensional.pm");
 my @sections = (
@@ -89,10 +88,6 @@ is( $output, "Re: 12\nPr: 1.5\n", 'documented calculation results' );
 # Given Changes, when read, then it includes the current version.
 my $version = $Math::RiceMath::Dimensional::VERSION;
 $version =~ s/\Av//x;
-like(
-    read_text("$Bin/../Changes"),
-    qr/(?<![\d.])v?\Q$version\E(?![\d.])/x,
-    'current version in Changes'
-);
+like( read_text("$Bin/../Changes"), qr/(?<![\d.])v?\Q$version\E(?![\d.])/x, 'Changes version' );
 done_testing;
 1;
