@@ -159,7 +159,8 @@ Calculate dimensionless numbers for heat transfer. See L<Math::RiceMath::Dimensi
 Calculate dimensionless numbers for substance transfer and reaction. See L<Math::RiceMath::Dimensional::Mass>.
 
 =head2 reynolds
- Compares the tendency of a flow to keep moving with its resistance to flow. Call C<Math::RiceMath::Dimensional::Flow::reynolds($rho, $v, $l, $mu)>. Inputs: C<rho> P; C<v> N; C<l>
+
+Compares the tendency of a flow to keep moving with its resistance to flow. Call C<Math::RiceMath::Dimensional::Flow::reynolds($rho, $v, $l, $mu)>. Inputs: C<rho> P; C<v> N; C<l>
 P; C<mu> P. Returns a number. Throws C<InvalidInput> for a domain error or C<NoValue> for a nonfinite result. Example: C<< print reynolds(2.0, 3.0, 4.0, 2.0), "\n"; >>.
 
 =head2 reynolds_kinematic
