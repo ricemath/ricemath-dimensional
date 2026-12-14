@@ -172,7 +172,9 @@ Notes for ranges:
 ### `catalog`
 
 - **In plain words:** Lists the named comparison numbers that have stored definitions. Use it to browse the meanings of symbols and inputs.
+
 - **Call:** `=DIMENSIONAL.CATALOG(index)`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -180,7 +182,9 @@ Notes for ranges:
 | `index` | number | unit 1 | the position of a named number in the list | from 0 to one less than the list length |
 
 - **Result:** number, unit 1: how many named numbers the list holds.
+
 - **Errors:** Never. The cell shows `#NUM!` for a bad value or a result out of range, and `#VALUE!` for a malformed range. Correct the argument that the hover message names.
+
 - **Example:**
 
 <!-- checked cell example -->
@@ -197,7 +201,9 @@ Notes for ranges:
 ### `find`
 
 - **In plain words:** Looks up the meaning of a named comparison number. Use it when you know its exact symbol.
+
 - **Call:** `=DIMENSIONAL.FIND(symbol)`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -205,7 +211,9 @@ Notes for ranges:
 | `symbol` | text | no unit | the exact symbol of a named number, for example `Re` | upper and lower case and spaces matter |
 
 - **Result:** number, unit 1: the zero-based index of the named number in the list.
+
 - **Errors:** The symbol is not in the catalog. The cell shows `#NUM!` for a bad value or a result out of range, and `#VALUE!` for a malformed range. Correct the argument that the hover message names.
+
 - **Example:**
 
 <!-- checked cell example -->
@@ -222,7 +230,9 @@ Notes for ranges:
 ### `grashof`
 
 - **In plain words:** Compares motion caused by a temperature-related density change with resistance to flow. Use it for fluid motion caused by heating.
+
 - **Call:** `=DIMENSIONAL.GRASHOF(g, beta, dt, l, nu)`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -234,7 +244,9 @@ Notes for ranges:
 | `nu` | number (cell or value) | m²/s | kinematic viscosity | finite, greater than 0 |
 
 - **Result:** number, the grashof value (unit 1).
+
 - **Errors:** An input breaks its listed rule, or the result overflows the chosen float type. The cell shows `#NUM!` for a bad value or a result out of range, and `#VALUE!` for a malformed range. Correct the argument that the hover message names.
+
 - **Example:**
 
 <!-- checked cell example -->
@@ -251,7 +263,9 @@ Notes for ranges:
 ### `rayleigh`
 
 - **In plain words:** Compares motion caused by heating with the spreading of both heat and motion. Use it to compare natural circulation.
+
 - **Call:** `=DIMENSIONAL.RAYLEIGH(g, beta, dt, l, nu, alpha)`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -264,7 +278,9 @@ Notes for ranges:
 | `alpha` | number (cell or value) | m²/s | thermal diffusivity | finite, greater than 0 |
 
 - **Result:** number, the rayleigh value (unit 1).
+
 - **Errors:** An input breaks its listed rule, or the result overflows the chosen float type. The cell shows `#NUM!` for a bad value or a result out of range, and `#VALUE!` for a malformed range. Correct the argument that the hover message names.
+
 - **Example:**
 
 <!-- checked cell example -->
@@ -281,7 +297,9 @@ Notes for ranges:
 ### `richardson`
 
 - **In plain words:** Compares motion caused by heating with motion supplied by a flow. Use it when both effects can move the fluid.
+
 - **Call:** `=DIMENSIONAL.RICHARDSON(g, beta, dt, l, v)`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -293,7 +311,9 @@ Notes for ranges:
 | `v` | number (cell or value) | m/s | flow speed | finite, greater than 0 |
 
 - **Result:** number, the richardson value (unit 1).
+
 - **Errors:** An input breaks its listed rule, or the result overflows the chosen float type. The cell shows `#NUM!` for a bad value or a result out of range, and `#VALUE!` for a malformed range. Correct the argument that the hover message names.
+
 - **Example:**
 
 <!-- checked cell example -->
@@ -310,7 +330,9 @@ Notes for ranges:
 ### `eckert`
 
 - **In plain words:** Compares energy of flow motion with heat from a temperature difference. Use it to judge the role of flow energy in heating.
+
 - **Call:** `=DIMENSIONAL.ECKERT(v, cp, dt)`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -320,7 +342,9 @@ Notes for ranges:
 | `dt` | number (cell or value) | K | signed temperature difference | finite, any sign, but not 0 |
 
 - **Result:** number, the eckert value (unit 1).
+
 - **Errors:** An input breaks its listed rule, or the result overflows the chosen float type. The cell shows `#NUM!` for a bad value or a result out of range, and `#VALUE!` for a malformed range. Correct the argument that the hover message names.
+
 - **Example:**
 
 <!-- checked cell example -->
@@ -337,7 +361,9 @@ Notes for ranges:
 ### `reynolds`
 
 - **In plain words:** Compares the tendency of a flow to keep moving with its resistance to flow. Use it to compare flows when you know dynamic viscosity.
+
 - **Call:** `=DIMENSIONAL.REYNOLDS(rho, v, l, mu)`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -348,7 +374,9 @@ Notes for ranges:
 | `mu` | number (cell or value) | Pa s | dynamic viscosity | finite, greater than 0 |
 
 - **Result:** number, the reynolds value (unit 1).
+
 - **Errors:** An input breaks its listed rule, or the result overflows the chosen float type. The cell shows `#NUM!` for a bad value or a result out of range, and `#VALUE!` for a malformed range. Correct the argument that the hover message names.
+
 - **Example:**
 
 <!-- checked cell example -->
@@ -365,7 +393,9 @@ Notes for ranges:
 ### `reynolds_kinematic`
 
 - **In plain words:** Compares the tendency of a flow to keep moving with its resistance to flow. Use it when you know kinematic viscosity.
+
 - **Call:** `=DIMENSIONAL.REYNOLDS_KINEMATIC(v, l, nu)`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -375,7 +405,9 @@ Notes for ranges:
 | `nu` | number (cell or value) | m²/s | kinematic viscosity | finite, greater than 0 |
 
 - **Result:** number, the reynolds kinematic value (unit 1).
+
 - **Errors:** An input breaks its listed rule, or the result overflows the chosen float type. The cell shows `#NUM!` for a bad value or a result out of range, and `#VALUE!` for a malformed range. Correct the argument that the hover message names.
+
 - **Example:**
 
 <!-- checked cell example -->
@@ -392,7 +424,9 @@ Notes for ranges:
 ### `mach`
 
 - **In plain words:** Compares the speed of a flow with the speed of sound. Use it to check how fast the flow is relative to sound.
+
 - **Call:** `=DIMENSIONAL.MACH(v, c)`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -401,7 +435,9 @@ Notes for ranges:
 | `c` | number (cell or value) | m/s | speed of sound | finite, greater than 0 |
 
 - **Result:** number, the mach value (unit 1).
+
 - **Errors:** An input breaks its listed rule, or the result overflows the chosen float type. The cell shows `#NUM!` for a bad value or a result out of range, and `#VALUE!` for a malformed range. Correct the argument that the hover message names.
+
 - **Example:**
 
 <!-- checked cell example -->
@@ -418,7 +454,9 @@ Notes for ranges:
 ### `froude`
 
 - **In plain words:** Compares flow motion with the effect of gravity. Use it to compare flows with a free surface.
+
 - **Call:** `=DIMENSIONAL.FROUDE(v, g, l)`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -428,7 +466,9 @@ Notes for ranges:
 | `l` | number (cell or value) | m | characteristic length | finite, greater than 0 |
 
 - **Result:** number, the froude value (unit 1).
+
 - **Errors:** An input breaks its listed rule, or the result overflows the chosen float type. The cell shows `#NUM!` for a bad value or a result out of range, and `#VALUE!` for a malformed range. Correct the argument that the hover message names.
+
 - **Example:**
 
 <!-- checked cell example -->
@@ -445,7 +485,9 @@ Notes for ranges:
 ### `euler`
 
 - **In plain words:** Compares a pressure difference with the effect of flow motion. Use it to compare pressure changes in flows of different sizes.
+
 - **Call:** `=DIMENSIONAL.EULER(dp, rho, v)`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -455,7 +497,9 @@ Notes for ranges:
 | `v` | number (cell or value) | m/s | flow speed | finite, greater than 0 |
 
 - **Result:** number, the euler value (unit 1).
+
 - **Errors:** An input breaks its listed rule, or the result overflows the chosen float type. The cell shows `#NUM!` for a bad value or a result out of range, and `#VALUE!` for a malformed range. Correct the argument that the hover message names.
+
 - **Example:**
 
 <!-- checked cell example -->
@@ -472,7 +516,9 @@ Notes for ranges:
 ### `strouhal`
 
 - **In plain words:** Compares the rate of a repeated motion with the time for flow to pass a length. Use it to compare pulsing flows or repeated shedding behind an object.
+
 - **Call:** `=DIMENSIONAL.STROUHAL(f, l, v)`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -482,7 +528,9 @@ Notes for ranges:
 | `v` | number (cell or value) | m/s | flow speed | finite, greater than 0 |
 
 - **Result:** number, the strouhal value (unit 1).
+
 - **Errors:** An input breaks its listed rule, or the result overflows the chosen float type. The cell shows `#NUM!` for a bad value or a result out of range, and `#VALUE!` for a malformed range. Correct the argument that the hover message names.
+
 - **Example:**
 
 <!-- checked cell example -->
@@ -499,7 +547,9 @@ Notes for ranges:
 ### `knudsen`
 
 - **In plain words:** Compares the distance a molecule travels between collisions with the size of a passage. Use it to judge whether individual molecular motion matters.
+
 - **Call:** `=DIMENSIONAL.KNUDSEN(lambda, l)`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -508,7 +558,9 @@ Notes for ranges:
 | `l` | number (cell or value) | m | characteristic length | finite, greater than 0 |
 
 - **Result:** number, the knudsen value (unit 1).
+
 - **Errors:** An input breaks its listed rule, or the result overflows the chosen float type. The cell shows `#NUM!` for a bad value or a result out of range, and `#VALUE!` for a malformed range. Correct the argument that the hover message names.
+
 - **Example:**
 
 <!-- checked cell example -->
@@ -525,7 +577,9 @@ Notes for ranges:
 ### `weber`
 
 - **In plain words:** Compares flow motion with the force that holds a liquid surface together. Use it to compare drops, bubbles or sprays.
+
 - **Call:** `=DIMENSIONAL.WEBER(rho, v, l, sigma)`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -536,7 +590,9 @@ Notes for ranges:
 | `sigma` | number (cell or value) | N/m | surface tension | finite, greater than 0 |
 
 - **Result:** number, the weber value (unit 1).
+
 - **Errors:** An input breaks its listed rule, or the result overflows the chosen float type. The cell shows `#NUM!` for a bad value or a result out of range, and `#VALUE!` for a malformed range. Correct the argument that the hover message names.
+
 - **Example:**
 
 <!-- checked cell example -->
@@ -553,7 +609,9 @@ Notes for ranges:
 ### `capillary`
 
 - **In plain words:** Compares resistance to flow with the force that holds a liquid surface together. Use it when a moving fluid has a free surface.
+
 - **Call:** `=DIMENSIONAL.CAPILLARY(mu, v, sigma)`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -563,7 +621,9 @@ Notes for ranges:
 | `sigma` | number (cell or value) | N/m | surface tension | finite, greater than 0 |
 
 - **Result:** number, the capillary value (unit 1).
+
 - **Errors:** An input breaks its listed rule, or the result overflows the chosen float type. The cell shows `#NUM!` for a bad value or a result out of range, and `#VALUE!` for a malformed range. Correct the argument that the hover message names.
+
 - **Example:**
 
 <!-- checked cell example -->
@@ -580,7 +640,9 @@ Notes for ranges:
 ### `bond`
 
 - **In plain words:** Compares the effect of gravity with the force that holds a liquid surface together. Use it to compare the shapes of drops or bubbles.
+
 - **Call:** `=DIMENSIONAL.BOND(drho, g, l, sigma)`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -591,7 +653,9 @@ Notes for ranges:
 | `sigma` | number (cell or value) | N/m | surface tension | finite, greater than 0 |
 
 - **Result:** number, the bond value (unit 1).
+
 - **Errors:** An input breaks its listed rule, or the result overflows the chosen float type. The cell shows `#NUM!` for a bad value or a result out of range, and `#VALUE!` for a malformed range. Correct the argument that the hover message names.
+
 - **Example:**
 
 <!-- checked cell example -->
@@ -608,7 +672,9 @@ Notes for ranges:
 ### `archimedes`
 
 - **In plain words:** Compares the force from a density difference with resistance to flow. Use it to compare particles or bubbles moving under gravity.
+
 - **Call:** `=DIMENSIONAL.ARCHIMEDES(rho, drho, g, l, mu)`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -620,7 +686,9 @@ Notes for ranges:
 | `mu` | number (cell or value) | Pa s | dynamic viscosity | finite, greater than 0 |
 
 - **Result:** number, the archimedes value (unit 1).
+
 - **Errors:** An input breaks its listed rule, or the result overflows the chosen float type. The cell shows `#NUM!` for a bad value or a result out of range, and `#VALUE!` for a malformed range. Correct the argument that the hover message names.
+
 - **Example:**
 
 <!-- checked cell example -->
@@ -637,7 +705,9 @@ Notes for ranges:
 ### `galilei`
 
 - **In plain words:** Compares the effect of gravity with resistance to flow. Use it when you know a length and kinematic viscosity.
+
 - **Call:** `=DIMENSIONAL.GALILEI(g, l, nu)`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -647,7 +717,9 @@ Notes for ranges:
 | `nu` | number (cell or value) | m²/s | kinematic viscosity | finite, greater than 0 |
 
 - **Result:** number, the galilei value (unit 1).
+
 - **Errors:** An input breaks its listed rule, or the result overflows the chosen float type. The cell shows `#NUM!` for a bad value or a result out of range, and `#VALUE!` for a malformed range. Correct the argument that the hover message names.
+
 - **Example:**
 
 <!-- checked cell example -->
@@ -664,7 +736,9 @@ Notes for ranges:
 ### `morton`
 
 - **In plain words:** Combines the effects of gravity, resistance to flow and liquid surface forces. Use it to compare the conditions around drops or bubbles.
+
 - **Call:** `=DIMENSIONAL.MORTON(g, mu, drho, rho, sigma)`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -676,7 +750,9 @@ Notes for ranges:
 | `sigma` | number (cell or value) | N/m | surface tension | finite, greater than 0 |
 
 - **Result:** number, the morton value (unit 1).
+
 - **Errors:** An input breaks its listed rule, or the result overflows the chosen float type. The cell shows `#NUM!` for a bad value or a result out of range, and `#VALUE!` for a malformed range. Correct the argument that the hover message names.
+
 - **Example:**
 
 <!-- checked cell example -->
@@ -693,7 +769,9 @@ Notes for ranges:
 ### `ohnesorge`
 
 - **In plain words:** Compares resistance to flow with motion and liquid surface forces. Use it to compare the breakup of drops or jets.
+
 - **Call:** `=DIMENSIONAL.OHNESORGE(mu, rho, sigma, l)`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -704,7 +782,9 @@ Notes for ranges:
 | `l` | number (cell or value) | m | characteristic length | finite, greater than 0 |
 
 - **Result:** number, the ohnesorge value (unit 1).
+
 - **Errors:** An input breaks its listed rule, or the result overflows the chosen float type. The cell shows `#NUM!` for a bad value or a result out of range, and `#VALUE!` for a malformed range. Correct the argument that the hover message names.
+
 - **Example:**
 
 <!-- checked cell example -->
@@ -721,7 +801,9 @@ Notes for ranges:
 ### `dean`
 
 - **In plain words:** Measures the effect of a bend on flow in a curved pipe. Use it when you know both the pipe diameter and the coil diameter.
+
 - **Call:** `=DIMENSIONAL.DEAN(rho, v, d, mu, dc)`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -733,7 +815,9 @@ Notes for ranges:
 | `dc` | number (cell or value) | m | coil diameter | finite, greater than 0 |
 
 - **Result:** number, the dean value (unit 1).
+
 - **Errors:** An input breaks its listed rule, or the result overflows the chosen float type. The cell shows `#NUM!` for a bad value or a result out of range, and `#VALUE!` for a malformed range. Correct the argument that the hover message names.
+
 - **Example:**
 
 <!-- checked cell example -->
@@ -750,7 +834,9 @@ Notes for ranges:
 ### `rossby`
 
 - **In plain words:** Compares flow motion with the turning effect of rotation. Use it to compare flows in rotating systems.
+
 - **Call:** `=DIMENSIONAL.ROSSBY(v, f, l)`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -760,7 +846,9 @@ Notes for ranges:
 | `l` | number (cell or value) | m | characteristic length | finite, greater than 0 |
 
 - **Result:** number, the rossby value (unit 1).
+
 - **Errors:** An input breaks its listed rule, or the result overflows the chosen float type. The cell shows `#NUM!` for a bad value or a result out of range, and `#VALUE!` for a malformed range. Correct the argument that the hover message names.
+
 - **Example:**
 
 <!-- checked cell example -->
@@ -777,7 +865,9 @@ Notes for ranges:
 ### `ekman`
 
 - **In plain words:** Compares resistance to flow with the turning effect of rotation. Use it when rotation and viscosity both affect the flow.
+
 - **Call:** `=DIMENSIONAL.EKMAN(nu, f, l)`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -787,7 +877,9 @@ Notes for ranges:
 | `l` | number (cell or value) | m | characteristic length | finite, greater than 0 |
 
 - **Result:** number, the ekman value (unit 1).
+
 - **Errors:** An input breaks its listed rule, or the result overflows the chosen float type. The cell shows `#NUM!` for a bad value or a result out of range, and `#VALUE!` for a malformed range. Correct the argument that the hover message names.
+
 - **Example:**
 
 <!-- checked cell example -->
@@ -804,7 +896,9 @@ Notes for ranges:
 ### `cauchy`
 
 - **In plain words:** Compares flow motion with resistance to compression. Use it when a pressure change can compress the material.
+
 - **Call:** `=DIMENSIONAL.CAUCHY(rho, v, k_bulk)`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -814,7 +908,9 @@ Notes for ranges:
 | `k_bulk` | number (cell or value) | Pa | bulk modulus | finite, greater than 0 |
 
 - **Result:** number, the cauchy value (unit 1).
+
 - **Errors:** An input breaks its listed rule, or the result overflows the chosen float type. The cell shows `#NUM!` for a bad value or a result out of range, and `#VALUE!` for a malformed range. Correct the argument that the hover message names.
+
 - **Example:**
 
 <!-- checked cell example -->
@@ -831,7 +927,9 @@ Notes for ranges:
 ### `stokes_number`
 
 - **In plain words:** Compares the time a particle needs to adjust its speed with the time for flow to pass an object. Use it to compare how closely particles follow a flow.
+
 - **Call:** `=DIMENSIONAL.STOKES_NUMBER(tau, v, l)`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -841,7 +939,9 @@ Notes for ranges:
 | `l` | number (cell or value) | m | characteristic length | finite, greater than 0 |
 
 - **Result:** number, the stokes number value (unit 1).
+
 - **Errors:** An input breaks its listed rule, or the result overflows the chosen float type. The cell shows `#NUM!` for a bad value or a result out of range, and `#VALUE!` for a malformed range. Correct the argument that the hover message names.
+
 - **Example:**
 
 <!-- checked cell example -->
@@ -858,7 +958,9 @@ Notes for ranges:
 ### `hartmann`
 
 - **In plain words:** Compares magnetic effects with resistance to flow. Use it for an electrically conducting fluid in a magnetic field.
+
 - **Call:** `=DIMENSIONAL.HARTMANN(b, l, sigma_e, mu)`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -869,7 +971,9 @@ Notes for ranges:
 | `mu` | number (cell or value) | Pa s | dynamic viscosity | finite, greater than 0 |
 
 - **Result:** number, the hartmann value (unit 1).
+
 - **Errors:** An input breaks its listed rule, or the result overflows the chosen float type. The cell shows `#NUM!` for a bad value or a result out of range, and `#VALUE!` for a malformed range. Correct the argument that the hover message names.
+
 - **Example:**
 
 <!-- checked cell example -->
@@ -886,7 +990,9 @@ Notes for ranges:
 ### `prandtl`
 
 - **In plain words:** Compares how fast motion spreads with how fast heat spreads. Use it to compare heat transfer in different fluids.
+
 - **Call:** `=DIMENSIONAL.PRANDTL(cp, mu, k)`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -896,7 +1002,9 @@ Notes for ranges:
 | `k` | number (cell or value) | W/(m K) | thermal conductivity | finite, greater than 0 |
 
 - **Result:** number, the prandtl value (unit 1).
+
 - **Errors:** An input breaks its listed rule, or the result overflows the chosen float type. The cell shows `#NUM!` for a bad value or a result out of range, and `#VALUE!` for a malformed range. Correct the argument that the hover message names.
+
 - **Example:**
 
 <!-- checked cell example -->
@@ -913,7 +1021,9 @@ Notes for ranges:
 ### `nusselt`
 
 - **In plain words:** Compares heat transfer at a surface with conduction through the fluid. Use it to compare cooling or heating by fluid motion.
+
 - **Call:** `=DIMENSIONAL.NUSSELT(h, l, k)`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -923,7 +1033,9 @@ Notes for ranges:
 | `k` | number (cell or value) | W/(m K) | thermal conductivity of the fluid | finite, greater than 0 |
 
 - **Result:** number, the nusselt value (unit 1).
+
 - **Errors:** An input breaks its listed rule, or the result overflows the chosen float type. The cell shows `#NUM!` for a bad value or a result out of range, and `#VALUE!` for a malformed range. Correct the argument that the hover message names.
+
 - **Example:**
 
 <!-- checked cell example -->
@@ -940,7 +1052,9 @@ Notes for ranges:
 ### `biot`
 
 - **In plain words:** Compares heat transfer at a surface with conduction inside a solid. Use it to judge how strongly the temperature can vary inside the solid.
+
 - **Call:** `=DIMENSIONAL.BIOT(h, l, k)`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -950,7 +1064,9 @@ Notes for ranges:
 | `k` | number (cell or value) | W/(m K) | thermal conductivity of the solid | finite, greater than 0 |
 
 - **Result:** number, the biot value (unit 1).
+
 - **Errors:** An input breaks its listed rule, or the result overflows the chosen float type. The cell shows `#NUM!` for a bad value or a result out of range, and `#VALUE!` for a malformed range. Correct the argument that the hover message names.
+
 - **Example:**
 
 <!-- checked cell example -->
@@ -967,7 +1083,9 @@ Notes for ranges:
 ### `peclet`
 
 - **In plain words:** Compares heat carried by moving fluid with heat spreading by diffusion. Use it to compare heat transport along a flow.
+
 - **Call:** `=DIMENSIONAL.PECLET(v, l, alpha)`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -977,7 +1095,9 @@ Notes for ranges:
 | `alpha` | number (cell or value) | m²/s | thermal diffusivity | finite, greater than 0 |
 
 - **Result:** number, the peclet value (unit 1).
+
 - **Errors:** An input breaks its listed rule, or the result overflows the chosen float type. The cell shows `#NUM!` for a bad value or a result out of range, and `#VALUE!` for a malformed range. Correct the argument that the hover message names.
+
 - **Example:**
 
 <!-- checked cell example -->
@@ -994,7 +1114,9 @@ Notes for ranges:
 ### `stanton`
 
 - **In plain words:** Compares heat transfer at a surface with the heat carried by a flow. Use it to compare heating or cooling at different flow speeds.
+
 - **Call:** `=DIMENSIONAL.STANTON(h, rho, v, cp)`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1005,7 +1127,9 @@ Notes for ranges:
 | `cp` | number (cell or value) | J/(kg K) | specific heat capacity | finite, greater than 0 |
 
 - **Result:** number, the stanton value (unit 1).
+
 - **Errors:** An input breaks its listed rule, or the result overflows the chosen float type. The cell shows `#NUM!` for a bad value or a result out of range, and `#VALUE!` for a malformed range. Correct the argument that the hover message names.
+
 - **Example:**
 
 <!-- checked cell example -->
@@ -1022,7 +1146,9 @@ Notes for ranges:
 ### `fourier`
 
 - **In plain words:** Compares elapsed time with the time for heat to spread across a length. Use it to compare heating or cooling at different times.
+
 - **Call:** `=DIMENSIONAL.FOURIER(alpha, t, l)`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1032,7 +1158,9 @@ Notes for ranges:
 | `l` | number (cell or value) | m | characteristic length | finite, greater than 0 |
 
 - **Result:** number, the fourier value (unit 1).
+
 - **Errors:** An input breaks its listed rule, or the result overflows the chosen float type. The cell shows `#NUM!` for a bad value or a result out of range, and `#VALUE!` for a malformed range. Correct the argument that the hover message names.
+
 - **Example:**
 
 <!-- checked cell example -->
@@ -1049,7 +1177,9 @@ Notes for ranges:
 ### `jakob`
 
 - **In plain words:** Compares heat from a temperature change with heat needed for vaporization. Use it for boiling or condensation calculations.
+
 - **Call:** `=DIMENSIONAL.JAKOB(cp, dt, h_fg)`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1059,7 +1189,9 @@ Notes for ranges:
 | `h_fg` | number (cell or value) | J/kg | latent heat of vaporization | finite, greater than 0 |
 
 - **Result:** number, the jakob value (unit 1).
+
 - **Errors:** An input breaks its listed rule, or the result overflows the chosen float type. The cell shows `#NUM!` for a bad value or a result out of range, and `#VALUE!` for a malformed range. Correct the argument that the hover message names.
+
 - **Example:**
 
 <!-- checked cell example -->
@@ -1076,7 +1208,9 @@ Notes for ranges:
 ### `stefan`
 
 - **In plain words:** Compares heat from a temperature change with heat needed for melting. Use it for melting or freezing calculations.
+
 - **Call:** `=DIMENSIONAL.STEFAN(cp, dt, l_f)`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1086,7 +1220,9 @@ Notes for ranges:
 | `l_f` | number (cell or value) | J/kg | latent heat of melting | finite, greater than 0 |
 
 - **Result:** number, the stefan value (unit 1).
+
 - **Errors:** An input breaks its listed rule, or the result overflows the chosen float type. The cell shows `#NUM!` for a bad value or a result out of range, and `#VALUE!` for a malformed range. Correct the argument that the hover message names.
+
 - **Example:**
 
 <!-- checked cell example -->
@@ -1103,7 +1239,9 @@ Notes for ranges:
 ### `graetz`
 
 - **In plain words:** Compares heat carried along a passage with heat spreading across it. Use it when the distance from the entrance matters.
+
 - **Call:** `=DIMENSIONAL.GRAETZ(v, d, x, alpha)`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1114,7 +1252,9 @@ Notes for ranges:
 | `alpha` | number (cell or value) | m²/s | thermal diffusivity | finite, greater than 0 |
 
 - **Result:** number, the graetz value (unit 1).
+
 - **Errors:** An input breaks its listed rule, or the result overflows the chosen float type. The cell shows `#NUM!` for a bad value or a result out of range, and `#VALUE!` for a malformed range. Correct the argument that the hover message names.
+
 - **Example:**
 
 <!-- checked cell example -->
@@ -1131,7 +1271,9 @@ Notes for ranges:
 ### `boiling`
 
 - **In plain words:** Compares heat supplied at a surface with heat needed to vaporize the flowing mass. Use it to compare boiling conditions.
+
 - **Call:** `=DIMENSIONAL.BOILING(q, mass_flux, h_fg)`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1141,7 +1283,9 @@ Notes for ranges:
 | `h_fg` | number (cell or value) | J/kg | latent heat of vaporization | finite, greater than 0 |
 
 - **Result:** number, the boiling value (unit 1).
+
 - **Errors:** An input breaks its listed rule, or the result overflows the chosen float type. The cell shows `#NUM!` for a bad value or a result out of range, and `#VALUE!` for a malformed range. Correct the argument that the hover message names.
+
 - **Example:**
 
 <!-- checked cell example -->
@@ -1158,7 +1302,9 @@ Notes for ranges:
 ### `schmidt`
 
 - **In plain words:** Compares how fast motion spreads with how fast a substance spreads. Use it to compare mixing processes.
+
 - **Call:** `=DIMENSIONAL.SCHMIDT(nu, d)`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1167,7 +1313,9 @@ Notes for ranges:
 | `d` | number (cell or value) | m²/s | mass diffusivity | finite, greater than 0 |
 
 - **Result:** number, the schmidt value (unit 1).
+
 - **Errors:** An input breaks its listed rule, or the result overflows the chosen float type. The cell shows `#NUM!` for a bad value or a result out of range, and `#VALUE!` for a malformed range. Correct the argument that the hover message names.
+
 - **Example:**
 
 <!-- checked cell example -->
@@ -1184,7 +1332,9 @@ Notes for ranges:
 ### `sherwood`
 
 - **In plain words:** Compares substance transfer at a boundary with spreading by diffusion. Use it to compare transfer between a surface and a fluid.
+
 - **Call:** `=DIMENSIONAL.SHERWOOD(hm, l, d)`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1194,7 +1344,9 @@ Notes for ranges:
 | `d` | number (cell or value) | m²/s | mass diffusivity | finite, greater than 0 |
 
 - **Result:** number, the sherwood value (unit 1).
+
 - **Errors:** An input breaks its listed rule, or the result overflows the chosen float type. The cell shows `#NUM!` for a bad value or a result out of range, and `#VALUE!` for a malformed range. Correct the argument that the hover message names.
+
 - **Example:**
 
 <!-- checked cell example -->
@@ -1211,7 +1363,9 @@ Notes for ranges:
 ### `lewis`
 
 - **In plain words:** Compares how fast heat spreads with how fast a substance spreads. Use it when heat and mixing occur together.
+
 - **Call:** `=DIMENSIONAL.LEWIS(alpha, d)`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1220,7 +1374,9 @@ Notes for ranges:
 | `d` | number (cell or value) | m²/s | mass diffusivity | finite, greater than 0 |
 
 - **Result:** number, the lewis value (unit 1).
+
 - **Errors:** An input breaks its listed rule, or the result overflows the chosen float type. The cell shows `#NUM!` for a bad value or a result out of range, and `#VALUE!` for a malformed range. Correct the argument that the hover message names.
+
 - **Example:**
 
 <!-- checked cell example -->
@@ -1237,7 +1393,9 @@ Notes for ranges:
 ### `mass_peclet`
 
 - **In plain words:** Compares transport by moving fluid with spreading of a substance by diffusion. Use it to compare mixing along a flow.
+
 - **Call:** `=DIMENSIONAL.MASS_PECLET(v, l, d)`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1247,7 +1405,9 @@ Notes for ranges:
 | `d` | number (cell or value) | m²/s | mass diffusivity | finite, greater than 0 |
 
 - **Result:** number, the mass peclet value (unit 1).
+
 - **Errors:** An input breaks its listed rule, or the result overflows the chosen float type. The cell shows `#NUM!` for a bad value or a result out of range, and `#VALUE!` for a malformed range. Correct the argument that the hover message names.
+
 - **Example:**
 
 <!-- checked cell example -->
@@ -1264,7 +1424,9 @@ Notes for ranges:
 ### `damkohler`
 
 - **In plain words:** Compares the rate of a first-order reaction with transport by moving fluid. Use it to judge whether reaction or travel time has the larger effect.
+
 - **Call:** `=DIMENSIONAL.DAMKOHLER(k, l, v)`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1274,7 +1436,9 @@ Notes for ranges:
 | `v` | number (cell or value) | m/s | flow speed | finite, greater than 0 |
 
 - **Result:** number, the damkohler value (unit 1).
+
 - **Errors:** An input breaks its listed rule, or the result overflows the chosen float type. The cell shows `#NUM!` for a bad value or a result out of range, and `#VALUE!` for a malformed range. Correct the argument that the hover message names.
+
 - **Example:**
 
 <!-- checked cell example -->
@@ -1291,7 +1455,9 @@ Notes for ranges:
 ### `thiele_modulus`
 
 - **In plain words:** Compares a first-order reaction with spreading inside a material. Use it to judge whether a substance can reach the interior before it reacts.
+
 - **Call:** `=DIMENSIONAL.THIELE_MODULUS(l, k, d)`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1301,7 +1467,9 @@ Notes for ranges:
 | `d` | number (cell or value) | m²/s | effective diffusivity inside the material | finite, greater than 0 |
 
 - **Result:** number, the thiele modulus value (unit 1).
+
 - **Errors:** An input breaks its listed rule, or the result overflows the chosen float type. The cell shows `#NUM!` for a bad value or a result out of range, and `#VALUE!` for a malformed range. Correct the argument that the hover message names.
+
 - **Example:**
 
 <!-- checked cell example -->
@@ -1318,7 +1486,9 @@ Notes for ranges:
 ### `mass_stanton`
 
 - **In plain words:** Compares substance transfer at a boundary with transport by moving fluid. Use it when you know the transfer coefficient and flow speed.
+
 - **Call:** `=DIMENSIONAL.MASS_STANTON(hm, v)`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1327,7 +1497,9 @@ Notes for ranges:
 | `v` | number (cell or value) | m/s | flow speed | finite, greater than 0 |
 
 - **Result:** number, the mass stanton value (unit 1).
+
 - **Errors:** An input breaks its listed rule, or the result overflows the chosen float type. The cell shows `#NUM!` for a bad value or a result out of range, and `#VALUE!` for a malformed range. Correct the argument that the hover message names.
+
 - **Example:**
 
 <!-- checked cell example -->
@@ -1344,7 +1516,9 @@ Notes for ranges:
 ### `mass_biot`
 
 - **In plain words:** Compares substance transfer at a boundary with spreading inside a solid. Use it to compare the resistance at the surface with the resistance inside.
+
 - **Call:** `=DIMENSIONAL.MASS_BIOT(hm, l, d)`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1354,7 +1528,9 @@ Notes for ranges:
 | `d` | number (cell or value) | m²/s | diffusivity inside the solid | finite, greater than 0 |
 
 - **Result:** number, the mass biot value (unit 1).
+
 - **Errors:** An input breaks its listed rule, or the result overflows the chosen float type. The cell shows `#NUM!` for a bad value or a result out of range, and `#VALUE!` for a malformed range. Correct the argument that the hover message names.
+
 - **Example:**
 
 <!-- checked cell example -->
@@ -1371,7 +1547,9 @@ Notes for ranges:
 ### `rank`
 
 - **In plain words:** Counts the independent measurement kinds in a list. Use it to find how many combinations can have their units cancel.
+
 - **Call:** `=DIMENSIONAL.RANK(vars)`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1379,7 +1557,9 @@ Notes for ranges:
 | `vars` | range, 1 to 16 rows by 7 columns | unit 1 | one row of seven exponents for each variable, in the order M, L, T, I, Theta, N, J | 1 to 16 variables; each exponent from -16 to 16 |
 
 - **Result:** number, unit 1: the rank, from 0 to 7.
+
 - **Errors:** The variable list breaks its listed limits. The cell shows `#NUM!` for a bad value or a result out of range, and `#VALUE!` for a malformed range. Correct the argument that the hover message names.
+
 - **Example:**
 
 <!-- checked cell example -->
@@ -1396,7 +1576,9 @@ Notes for ranges:
 ### `product_dimension`
 
 - **In plain words:** Finds which units remain in a product of powered quantities. Use it to check whether a proposed combination has no units.
+
 - **Call:** `=DIMENSIONAL.PRODUCT_DIMENSION(vars, exponents)`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1405,7 +1587,9 @@ Notes for ranges:
 | `exponents` | range, one column | unit 1 | one integer power for each variable | as many powers as variables; whole numbers |
 
 - **Result:** 1 row by 7 columns of whole numbers: the exponents of the product.
+
 - **Errors:** The variables are invalid, the list lengths differ, or a resulting exponent is outside `i32`. The cell shows `#NUM!` for a bad value or a result out of range, and `#VALUE!` for a malformed range. Correct the argument that the hover message names.
+
 - **Example:**
 
 <!-- checked cell example -->
@@ -1422,7 +1606,9 @@ Notes for ranges:
 ### `format_dimension`
 
 - **In plain words:** Writes the kind of measurement as short text. Use it to display a dimension without storing a measured value.
+
 - **Call:** `=DIMENSIONAL.FORMAT_DIMENSION(d, capacity)`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1431,7 +1617,9 @@ Notes for ranges:
 | `capacity` | number | unit 1 | size of the text buffer, with the end mark | optional; the text must fit |
 
 - **Result:** text: the dimension text.
+
 - **Errors:** The buffer is too short. The cell shows `#NUM!` for a bad value or a result out of range, and `#VALUE!` for a malformed range. Correct the argument that the hover message names.
+
 - **Example:**
 
 <!-- checked cell example -->
@@ -1448,7 +1636,9 @@ M L^-1 T^-2
 ### `parse_dimension`
 
 - **In plain words:** Reads a kind of measurement from short text. Use it when a user or file supplies a dimension.
+
 - **Call:** `=DIMENSIONAL.PARSE_DIMENSION(text)`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1456,7 +1646,9 @@ M L^-1 T^-2
 | `text` | text | no unit | dimension text with the symbols M, L, T, I, Theta (or the temperature symbol), N and J and signed powers | must follow the dimension text grammar |
 
 - **Result:** 1 row by 7 columns of whole numbers: the exponents.
+
 - **Errors:** The text breaks the grammar, an individual power does not fit in `i32`, or a sum of powers overflows `i32`. The cell shows `#NUM!` for a bad value or a result out of range, and `#VALUE!` for a malformed range. Correct the argument that the hover message names.
+
 - **Example:**
 
 <!-- checked cell example -->
@@ -1473,7 +1665,9 @@ M L^-1 T^-2
 ### `nullspace_basis`
 
 - **In plain words:** Finds independent ways to combine measurements so their units cancel. Use it when you need whole-number powers.
+
 - **Call:** `=DIMENSIONAL.NULLSPACE_BASIS(vars)`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1481,7 +1675,9 @@ M L^-1 T^-2
 | `vars` | range, 1 to 16 rows by 7 columns | unit 1 | one row of seven exponents for each variable, in the order M, L, T, I, Theta, N, J | 1 to 16 variables; each exponent from -16 to 16 |
 
 - **Result:** whole numbers, spilled: one row for each basis vector, one column for each variable.
+
 - **Errors:** The variables are invalid, output space is short, or an exact result exceeds its integer range. The cell shows `#NUM!` for a bad value or a result out of range, and `#VALUE!` for a malformed range. Correct the argument that the hover message names.
+
 - **Example:**
 
 <!-- checked cell example -->
@@ -1498,7 +1694,9 @@ M L^-1 T^-2
 ### `default_repeating`
 
 - **In plain words:** Chooses measurements that can cancel the units of the others. Use it when you have no preferred choice.
+
 - **Call:** `=DIMENSIONAL.DEFAULT_REPEATING(vars)`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1506,7 +1704,9 @@ M L^-1 T^-2
 | `vars` | range, 1 to 16 rows by 7 columns | unit 1 | one row of seven exponents for each variable, in the order M, L, T, I, Theta, N, J | 1 to 16 variables; each exponent from -16 to 16 |
 
 - **Result:** whole numbers, spilled: one row for each chosen variable index.
+
 - **Errors:** The variables are invalid or output space is short. The cell shows `#NUM!` for a bad value or a result out of range, and `#VALUE!` for a malformed range. Correct the argument that the hover message names.
+
 - **Example:**
 
 <!-- checked cell example -->
@@ -1523,7 +1723,9 @@ M L^-1 T^-2
 ### `repeating_by_preference`
 
 - **In plain words:** Chooses measurements that can cancel the units of the others in your preferred order. Use it when some measurements are easier to control.
+
 - **Call:** `=DIMENSIONAL.REPEATING_BY_PREFERENCE(vars, order)`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1532,7 +1734,9 @@ M L^-1 T^-2
 | `order` | range, one column | unit 1 | the order of preference for the variables | each variable index once |
 
 - **Result:** whole numbers, spilled: one row for each chosen variable index.
+
 - **Errors:** The variables are invalid, order is not a permutation, or output space is short. The cell shows `#NUM!` for a bad value or a result out of range, and `#VALUE!` for a malformed range. Correct the argument that the hover message names.
+
 - **Example:**
 
 <!-- checked cell example -->
@@ -1549,7 +1753,9 @@ M L^-1 T^-2
 ### `is_repeating_set`
 
 - **In plain words:** Checks whether your chosen measurements can cancel all the other units. Use it before you build groups with a chosen set.
+
 - **Call:** `=DIMENSIONAL.IS_REPEATING_SET(vars, repeating)`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1558,7 +1764,9 @@ M L^-1 T^-2
 | `repeating` | range, one column | unit 1 | the chosen repeating variables | zero-based; each index is below the variable count |
 
 - **Result:** boolean: TRUE when the set is a repeating set.
+
 - **Errors:** The variables are invalid or an index is repeated or outside the variable list. The cell shows `#NUM!` for a bad value or a result out of range, and `#VALUE!` for a malformed range. Correct the argument that the hover message names.
+
 - **Example:**
 
 <!-- checked cell example -->
@@ -1575,7 +1783,9 @@ TRUE
 ### `pi_groups`
 
 - **In plain words:** Builds combinations of measurements whose units cancel. Use it when you want each remaining measurement to have its own comparison group.
+
 - **Call:** `=DIMENSIONAL.PI_GROUPS(vars, repeating)`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1584,7 +1794,9 @@ TRUE
 | `repeating` | range, one column | unit 1 | the chosen repeating variables; as many as the rank | zero-based; each index is below the variable count |
 
 - **Result:** whole numbers, spilled: one row for each group; each variable gives a numerator and a denominator, in that order.
+
 - **Errors:** The variables or repeating set are invalid, output space is short, or exact arithmetic exceeds its range. The cell shows `#NUM!` for a bad value or a result out of range, and `#VALUE!` for a malformed range. Correct the argument that the hover message names.
+
 - **Example:**
 
 <!-- checked cell example -->
@@ -1601,7 +1813,9 @@ TRUE
 ### `pi_value`
 
 - **In plain words:** Calculates the value of a combination whose units cancel. Use it after you have chosen the powers of the measurements.
+
 - **Call:** `=DIMENSIONAL.PI_VALUE(group, values)`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1610,7 +1824,9 @@ TRUE
 | `values` | range, one column | coherent units that match the group | one value for each power | finite and greater than 0 |
 
 - **Result:** number, unit 1: the group value.
+
 - **Errors:** The powers break their rules, values have the wrong count or are not finite and positive, or the result overflows. The cell shows `#NUM!` for a bad value or a result out of range, and `#VALUE!` for a malformed range. Correct the argument that the hover message names.
+
 - **Example:**
 
 <!-- checked cell example -->
@@ -1627,7 +1843,9 @@ TRUE
 ### `prototype_value`
 
 - **In plain words:** Finds a measurement for a full-size system that keeps the same comparison number as a model. Use it to match one group between the two systems.
+
 - **Call:** `=DIMENSIONAL.PROTOTYPE_VALUE(group, model, prototype, unknown)`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1638,7 +1856,9 @@ TRUE
 | `unknown` | number | unit 1 | the index of the power that has the unknown value | the power there is 1 or -1 |
 
 - **Result:** number, in the unit of the unknown value.
+
 - **Errors:** The group, model, prototype or unknown breaks its listed rules, or the result overflows. The cell shows `#NUM!` for a bad value or a result out of range, and `#VALUE!` for a malformed range. Correct the argument that the hover message names.
+
 - **Example:**
 
 <!-- checked cell example -->

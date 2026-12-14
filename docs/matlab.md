@@ -195,7 +195,9 @@ Each function has its own section below. The index links to each section.
 ### `reynolds`
 
 - **In plain words:** Compares the tendency of a flow to keep moving with its resistance to flow. Use it to compare flows when you know dynamic viscosity.
+
 - **Call:** `out = ricemath.dimensional.reynolds(rho, v, l, mu)` or `[out, err] = ...`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -206,7 +208,9 @@ Each function has its own section below. The index links to each section.
 | `mu` | double or single array | Pa s | dynamic viscosity | finite, greater than 0 |
 
 - **Result:** `double` or `single` array, as the inputs. The reynolds value (unit 1).
+
 - **Errors:** An input breaks its listed rule, or the result overflows the chosen float type. The call throws `ricemath:dimensional:invalid_input` or `ricemath:dimensional:no_value`; with two outputs the struct `err` holds the kind. Correct the input that `err.field` names.
+
 - **Example:**
 
 <!-- checked example -->
@@ -223,7 +227,9 @@ fprintf('%.12g\n', ricemath.dimensional.reynolds(2, 3, 4, 5));
 ### `reynolds_kinematic`
 
 - **In plain words:** Compares the tendency of a flow to keep moving with its resistance to flow. Use it when you know kinematic viscosity.
+
 - **Call:** `out = ricemath.dimensional.reynolds_kinematic(v, l, nu)` or `[out, err] = ...`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -233,7 +239,9 @@ fprintf('%.12g\n', ricemath.dimensional.reynolds(2, 3, 4, 5));
 | `nu` | double or single array | m²/s | kinematic viscosity | finite, greater than 0 |
 
 - **Result:** `double` or `single` array, as the inputs. The reynolds kinematic value (unit 1).
+
 - **Errors:** An input breaks its listed rule, or the result overflows the chosen float type. The call throws `ricemath:dimensional:invalid_input` or `ricemath:dimensional:no_value`; with two outputs the struct `err` holds the kind. Correct the input that `err.field` names.
+
 - **Example:**
 
 <!-- checked example -->
@@ -250,7 +258,9 @@ fprintf('%.12g\n', ricemath.dimensional.reynolds_kinematic(2, 3, 4));
 ### `mach`
 
 - **In plain words:** Compares the speed of a flow with the speed of sound. Use it to check how fast the flow is relative to sound.
+
 - **Call:** `out = ricemath.dimensional.mach(v, c)` or `[out, err] = ...`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -259,7 +269,9 @@ fprintf('%.12g\n', ricemath.dimensional.reynolds_kinematic(2, 3, 4));
 | `c` | double or single array | m/s | speed of sound | finite, greater than 0 |
 
 - **Result:** `double` or `single` array, as the inputs. The mach value (unit 1).
+
 - **Errors:** An input breaks its listed rule, or the result overflows the chosen float type. The call throws `ricemath:dimensional:invalid_input` or `ricemath:dimensional:no_value`; with two outputs the struct `err` holds the kind. Correct the input that `err.field` names.
+
 - **Example:**
 
 <!-- checked example -->
@@ -276,7 +288,9 @@ fprintf('%.12g\n', ricemath.dimensional.mach(2, 3));
 ### `froude`
 
 - **In plain words:** Compares flow motion with the effect of gravity. Use it to compare flows with a free surface.
+
 - **Call:** `out = ricemath.dimensional.froude(v, g, l)` or `[out, err] = ...`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -286,7 +300,9 @@ fprintf('%.12g\n', ricemath.dimensional.mach(2, 3));
 | `l` | double or single array | m | characteristic length | finite, greater than 0 |
 
 - **Result:** `double` or `single` array, as the inputs. The froude value (unit 1).
+
 - **Errors:** An input breaks its listed rule, or the result overflows the chosen float type. The call throws `ricemath:dimensional:invalid_input` or `ricemath:dimensional:no_value`; with two outputs the struct `err` holds the kind. Correct the input that `err.field` names.
+
 - **Example:**
 
 <!-- checked example -->
@@ -303,7 +319,9 @@ fprintf('%.12g\n', ricemath.dimensional.froude(2, 3, 4));
 ### `euler`
 
 - **In plain words:** Compares a pressure difference with the effect of flow motion. Use it to compare pressure changes in flows of different sizes.
+
 - **Call:** `out = ricemath.dimensional.euler(dp, rho, v)` or `[out, err] = ...`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -313,7 +331,9 @@ fprintf('%.12g\n', ricemath.dimensional.froude(2, 3, 4));
 | `v` | double or single array | m/s | flow speed | finite, greater than 0 |
 
 - **Result:** `double` or `single` array, as the inputs. The euler value (unit 1).
+
 - **Errors:** An input breaks its listed rule, or the result overflows the chosen float type. The call throws `ricemath:dimensional:invalid_input` or `ricemath:dimensional:no_value`; with two outputs the struct `err` holds the kind. Correct the input that `err.field` names.
+
 - **Example:**
 
 <!-- checked example -->
@@ -330,7 +350,9 @@ fprintf('%.12g\n', ricemath.dimensional.euler(2, 3, 4));
 ### `strouhal`
 
 - **In plain words:** Compares the rate of a repeated motion with the time for flow to pass a length. Use it to compare pulsing flows or repeated shedding behind an object.
+
 - **Call:** `out = ricemath.dimensional.strouhal(f, l, v)` or `[out, err] = ...`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -340,7 +362,9 @@ fprintf('%.12g\n', ricemath.dimensional.euler(2, 3, 4));
 | `v` | double or single array | m/s | flow speed | finite, greater than 0 |
 
 - **Result:** `double` or `single` array, as the inputs. The strouhal value (unit 1).
+
 - **Errors:** An input breaks its listed rule, or the result overflows the chosen float type. The call throws `ricemath:dimensional:invalid_input` or `ricemath:dimensional:no_value`; with two outputs the struct `err` holds the kind. Correct the input that `err.field` names.
+
 - **Example:**
 
 <!-- checked example -->
@@ -357,7 +381,9 @@ fprintf('%.12g\n', ricemath.dimensional.strouhal(2, 3, 4));
 ### `knudsen`
 
 - **In plain words:** Compares the distance a molecule travels between collisions with the size of a passage. Use it to judge whether individual molecular motion matters.
+
 - **Call:** `out = ricemath.dimensional.knudsen(lambda, l)` or `[out, err] = ...`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -366,7 +392,9 @@ fprintf('%.12g\n', ricemath.dimensional.strouhal(2, 3, 4));
 | `l` | double or single array | m | characteristic length | finite, greater than 0 |
 
 - **Result:** `double` or `single` array, as the inputs. The knudsen value (unit 1).
+
 - **Errors:** An input breaks its listed rule, or the result overflows the chosen float type. The call throws `ricemath:dimensional:invalid_input` or `ricemath:dimensional:no_value`; with two outputs the struct `err` holds the kind. Correct the input that `err.field` names.
+
 - **Example:**
 
 <!-- checked example -->
@@ -383,7 +411,9 @@ fprintf('%.12g\n', ricemath.dimensional.knudsen(2, 3));
 ### `weber`
 
 - **In plain words:** Compares flow motion with the force that holds a liquid surface together. Use it to compare drops, bubbles or sprays.
+
 - **Call:** `out = ricemath.dimensional.weber(rho, v, l, sigma)` or `[out, err] = ...`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -394,7 +424,9 @@ fprintf('%.12g\n', ricemath.dimensional.knudsen(2, 3));
 | `sigma` | double or single array | N/m | surface tension | finite, greater than 0 |
 
 - **Result:** `double` or `single` array, as the inputs. The weber value (unit 1).
+
 - **Errors:** An input breaks its listed rule, or the result overflows the chosen float type. The call throws `ricemath:dimensional:invalid_input` or `ricemath:dimensional:no_value`; with two outputs the struct `err` holds the kind. Correct the input that `err.field` names.
+
 - **Example:**
 
 <!-- checked example -->
@@ -411,7 +443,9 @@ fprintf('%.12g\n', ricemath.dimensional.weber(2, 3, 4, 5));
 ### `capillary`
 
 - **In plain words:** Compares resistance to flow with the force that holds a liquid surface together. Use it when a moving fluid has a free surface.
+
 - **Call:** `out = ricemath.dimensional.capillary(mu, v, sigma)` or `[out, err] = ...`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -421,7 +455,9 @@ fprintf('%.12g\n', ricemath.dimensional.weber(2, 3, 4, 5));
 | `sigma` | double or single array | N/m | surface tension | finite, greater than 0 |
 
 - **Result:** `double` or `single` array, as the inputs. The capillary value (unit 1).
+
 - **Errors:** An input breaks its listed rule, or the result overflows the chosen float type. The call throws `ricemath:dimensional:invalid_input` or `ricemath:dimensional:no_value`; with two outputs the struct `err` holds the kind. Correct the input that `err.field` names.
+
 - **Example:**
 
 <!-- checked example -->
@@ -438,7 +474,9 @@ fprintf('%.12g\n', ricemath.dimensional.capillary(2, 3, 4));
 ### `bond`
 
 - **In plain words:** Compares the effect of gravity with the force that holds a liquid surface together. Use it to compare the shapes of drops or bubbles.
+
 - **Call:** `out = ricemath.dimensional.bond(drho, g, l, sigma)` or `[out, err] = ...`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -449,7 +487,9 @@ fprintf('%.12g\n', ricemath.dimensional.capillary(2, 3, 4));
 | `sigma` | double or single array | N/m | surface tension | finite, greater than 0 |
 
 - **Result:** `double` or `single` array, as the inputs. The bond value (unit 1).
+
 - **Errors:** An input breaks its listed rule, or the result overflows the chosen float type. The call throws `ricemath:dimensional:invalid_input` or `ricemath:dimensional:no_value`; with two outputs the struct `err` holds the kind. Correct the input that `err.field` names.
+
 - **Example:**
 
 <!-- checked example -->
@@ -466,7 +506,9 @@ fprintf('%.12g\n', ricemath.dimensional.bond(2, 3, 4, 5));
 ### `prandtl`
 
 - **In plain words:** Compares how fast motion spreads with how fast heat spreads. Use it to compare heat transfer in different fluids.
+
 - **Call:** `out = ricemath.dimensional.prandtl(cp, mu, k)` or `[out, err] = ...`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -476,7 +518,9 @@ fprintf('%.12g\n', ricemath.dimensional.bond(2, 3, 4, 5));
 | `k` | double or single array | W/(m K) | thermal conductivity | finite, greater than 0 |
 
 - **Result:** `double` or `single` array, as the inputs. The prandtl value (unit 1).
+
 - **Errors:** An input breaks its listed rule, or the result overflows the chosen float type. The call throws `ricemath:dimensional:invalid_input` or `ricemath:dimensional:no_value`; with two outputs the struct `err` holds the kind. Correct the input that `err.field` names.
+
 - **Example:**
 
 <!-- checked example -->
@@ -493,7 +537,9 @@ fprintf('%.12g\n', ricemath.dimensional.prandtl(2, 3, 4));
 ### `nusselt`
 
 - **In plain words:** Compares heat transfer at a surface with conduction through the fluid. Use it to compare cooling or heating by fluid motion.
+
 - **Call:** `out = ricemath.dimensional.nusselt(h, l, k)` or `[out, err] = ...`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -503,7 +549,9 @@ fprintf('%.12g\n', ricemath.dimensional.prandtl(2, 3, 4));
 | `k` | double or single array | W/(m K) | thermal conductivity of the fluid | finite, greater than 0 |
 
 - **Result:** `double` or `single` array, as the inputs. The nusselt value (unit 1).
+
 - **Errors:** An input breaks its listed rule, or the result overflows the chosen float type. The call throws `ricemath:dimensional:invalid_input` or `ricemath:dimensional:no_value`; with two outputs the struct `err` holds the kind. Correct the input that `err.field` names.
+
 - **Example:**
 
 <!-- checked example -->
@@ -520,7 +568,9 @@ fprintf('%.12g\n', ricemath.dimensional.nusselt(2, 3, 4));
 ### `biot`
 
 - **In plain words:** Compares heat transfer at a surface with conduction inside a solid. Use it to judge how strongly the temperature can vary inside the solid.
+
 - **Call:** `out = ricemath.dimensional.biot(h, l, k)` or `[out, err] = ...`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -530,7 +580,9 @@ fprintf('%.12g\n', ricemath.dimensional.nusselt(2, 3, 4));
 | `k` | double or single array | W/(m K) | thermal conductivity of the solid | finite, greater than 0 |
 
 - **Result:** `double` or `single` array, as the inputs. The biot value (unit 1).
+
 - **Errors:** An input breaks its listed rule, or the result overflows the chosen float type. The call throws `ricemath:dimensional:invalid_input` or `ricemath:dimensional:no_value`; with two outputs the struct `err` holds the kind. Correct the input that `err.field` names.
+
 - **Example:**
 
 <!-- checked example -->
@@ -547,7 +599,9 @@ fprintf('%.12g\n', ricemath.dimensional.biot(2, 3, 4));
 ### `peclet`
 
 - **In plain words:** Compares heat carried by moving fluid with heat spreading by diffusion. Use it to compare heat transport along a flow.
+
 - **Call:** `out = ricemath.dimensional.peclet(v, l, alpha)` or `[out, err] = ...`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -557,7 +611,9 @@ fprintf('%.12g\n', ricemath.dimensional.biot(2, 3, 4));
 | `alpha` | double or single array | m²/s | thermal diffusivity | finite, greater than 0 |
 
 - **Result:** `double` or `single` array, as the inputs. The peclet value (unit 1).
+
 - **Errors:** An input breaks its listed rule, or the result overflows the chosen float type. The call throws `ricemath:dimensional:invalid_input` or `ricemath:dimensional:no_value`; with two outputs the struct `err` holds the kind. Correct the input that `err.field` names.
+
 - **Example:**
 
 <!-- checked example -->
@@ -574,7 +630,9 @@ fprintf('%.12g\n', ricemath.dimensional.peclet(2, 3, 4));
 ### `stanton`
 
 - **In plain words:** Compares heat transfer at a surface with the heat carried by a flow. Use it to compare heating or cooling at different flow speeds.
+
 - **Call:** `out = ricemath.dimensional.stanton(h, rho, v, cp)` or `[out, err] = ...`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -585,7 +643,9 @@ fprintf('%.12g\n', ricemath.dimensional.peclet(2, 3, 4));
 | `cp` | double or single array | J/(kg K) | specific heat capacity | finite, greater than 0 |
 
 - **Result:** `double` or `single` array, as the inputs. The stanton value (unit 1).
+
 - **Errors:** An input breaks its listed rule, or the result overflows the chosen float type. The call throws `ricemath:dimensional:invalid_input` or `ricemath:dimensional:no_value`; with two outputs the struct `err` holds the kind. Correct the input that `err.field` names.
+
 - **Example:**
 
 <!-- checked example -->
@@ -602,7 +662,9 @@ fprintf('%.12g\n', ricemath.dimensional.stanton(2, 3, 4, 5));
 ### `fourier`
 
 - **In plain words:** Compares elapsed time with the time for heat to spread across a length. Use it to compare heating or cooling at different times.
+
 - **Call:** `out = ricemath.dimensional.fourier(alpha, t, l)` or `[out, err] = ...`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -612,7 +674,9 @@ fprintf('%.12g\n', ricemath.dimensional.stanton(2, 3, 4, 5));
 | `l` | double or single array | m | characteristic length | finite, greater than 0 |
 
 - **Result:** `double` or `single` array, as the inputs. The fourier value (unit 1).
+
 - **Errors:** An input breaks its listed rule, or the result overflows the chosen float type. The call throws `ricemath:dimensional:invalid_input` or `ricemath:dimensional:no_value`; with two outputs the struct `err` holds the kind. Correct the input that `err.field` names.
+
 - **Example:**
 
 <!-- checked example -->
@@ -629,7 +693,9 @@ fprintf('%.12g\n', ricemath.dimensional.fourier(2, 3, 4));
 ### `schmidt`
 
 - **In plain words:** Compares how fast motion spreads with how fast a substance spreads. Use it to compare mixing processes.
+
 - **Call:** `out = ricemath.dimensional.schmidt(nu, d)` or `[out, err] = ...`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -638,7 +704,9 @@ fprintf('%.12g\n', ricemath.dimensional.fourier(2, 3, 4));
 | `d` | double or single array | m²/s | mass diffusivity | finite, greater than 0 |
 
 - **Result:** `double` or `single` array, as the inputs. The schmidt value (unit 1).
+
 - **Errors:** An input breaks its listed rule, or the result overflows the chosen float type. The call throws `ricemath:dimensional:invalid_input` or `ricemath:dimensional:no_value`; with two outputs the struct `err` holds the kind. Correct the input that `err.field` names.
+
 - **Example:**
 
 <!-- checked example -->
@@ -655,7 +723,9 @@ fprintf('%.12g\n', ricemath.dimensional.schmidt(2, 3));
 ### `sherwood`
 
 - **In plain words:** Compares substance transfer at a boundary with spreading by diffusion. Use it to compare transfer between a surface and a fluid.
+
 - **Call:** `out = ricemath.dimensional.sherwood(hm, l, d)` or `[out, err] = ...`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -665,7 +735,9 @@ fprintf('%.12g\n', ricemath.dimensional.schmidt(2, 3));
 | `d` | double or single array | m²/s | mass diffusivity | finite, greater than 0 |
 
 - **Result:** `double` or `single` array, as the inputs. The sherwood value (unit 1).
+
 - **Errors:** An input breaks its listed rule, or the result overflows the chosen float type. The call throws `ricemath:dimensional:invalid_input` or `ricemath:dimensional:no_value`; with two outputs the struct `err` holds the kind. Correct the input that `err.field` names.
+
 - **Example:**
 
 <!-- checked example -->
@@ -682,7 +754,9 @@ fprintf('%.12g\n', ricemath.dimensional.sherwood(2, 3, 4));
 ### `lewis`
 
 - **In plain words:** Compares how fast heat spreads with how fast a substance spreads. Use it when heat and mixing occur together.
+
 - **Call:** `out = ricemath.dimensional.lewis(alpha, d)` or `[out, err] = ...`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -691,7 +765,9 @@ fprintf('%.12g\n', ricemath.dimensional.sherwood(2, 3, 4));
 | `d` | double or single array | m²/s | mass diffusivity | finite, greater than 0 |
 
 - **Result:** `double` or `single` array, as the inputs. The lewis value (unit 1).
+
 - **Errors:** An input breaks its listed rule, or the result overflows the chosen float type. The call throws `ricemath:dimensional:invalid_input` or `ricemath:dimensional:no_value`; with two outputs the struct `err` holds the kind. Correct the input that `err.field` names.
+
 - **Example:**
 
 <!-- checked example -->
@@ -708,7 +784,9 @@ fprintf('%.12g\n', ricemath.dimensional.lewis(2, 3));
 ### `mass_peclet`
 
 - **In plain words:** Compares transport by moving fluid with spreading of a substance by diffusion. Use it to compare mixing along a flow.
+
 - **Call:** `out = ricemath.dimensional.mass_peclet(v, l, d)` or `[out, err] = ...`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -718,7 +796,9 @@ fprintf('%.12g\n', ricemath.dimensional.lewis(2, 3));
 | `d` | double or single array | m²/s | mass diffusivity | finite, greater than 0 |
 
 - **Result:** `double` or `single` array, as the inputs. The mass peclet value (unit 1).
+
 - **Errors:** An input breaks its listed rule, or the result overflows the chosen float type. The call throws `ricemath:dimensional:invalid_input` or `ricemath:dimensional:no_value`; with two outputs the struct `err` holds the kind. Correct the input that `err.field` names.
+
 - **Example:**
 
 <!-- checked example -->
@@ -735,7 +815,9 @@ fprintf('%.12g\n', ricemath.dimensional.mass_peclet(2, 3, 4));
 ### `grashof`
 
 - **In plain words:** Compares motion caused by a temperature-related density change with resistance to flow. Use it for fluid motion caused by heating.
+
 - **Call:** `out = ricemath.dimensional.grashof(g, beta, dt, l, nu)` or `[out, err] = ...`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -747,7 +829,9 @@ fprintf('%.12g\n', ricemath.dimensional.mass_peclet(2, 3, 4));
 | `nu` | double or single array | m²/s | kinematic viscosity | finite, greater than 0 |
 
 - **Result:** `double` or `single` array, as the inputs. The grashof value (unit 1).
+
 - **Errors:** An input breaks its listed rule, or the result overflows the chosen float type. The call throws `ricemath:dimensional:invalid_input` or `ricemath:dimensional:no_value`; with two outputs the struct `err` holds the kind. Correct the input that `err.field` names.
+
 - **Example:**
 
 <!-- checked example -->
@@ -764,7 +848,9 @@ fprintf('%.12g\n', ricemath.dimensional.grashof(2, 3, 4, 5, 6));
 ### `rayleigh`
 
 - **In plain words:** Compares motion caused by heating with the spreading of both heat and motion. Use it to compare natural circulation.
+
 - **Call:** `out = ricemath.dimensional.rayleigh(g, beta, dt, l, nu, alpha)` or `[out, err] = ...`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -777,7 +863,9 @@ fprintf('%.12g\n', ricemath.dimensional.grashof(2, 3, 4, 5, 6));
 | `alpha` | double or single array | m²/s | thermal diffusivity | finite, greater than 0 |
 
 - **Result:** `double` or `single` array, as the inputs. The rayleigh value (unit 1).
+
 - **Errors:** An input breaks its listed rule, or the result overflows the chosen float type. The call throws `ricemath:dimensional:invalid_input` or `ricemath:dimensional:no_value`; with two outputs the struct `err` holds the kind. Correct the input that `err.field` names.
+
 - **Example:**
 
 <!-- checked example -->
@@ -794,7 +882,9 @@ fprintf('%.12g\n', ricemath.dimensional.rayleigh(2, 3, 4, 5, 6, 7));
 ### `richardson`
 
 - **In plain words:** Compares motion caused by heating with motion supplied by a flow. Use it when both effects can move the fluid.
+
 - **Call:** `out = ricemath.dimensional.richardson(g, beta, dt, l, v)` or `[out, err] = ...`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -806,7 +896,9 @@ fprintf('%.12g\n', ricemath.dimensional.rayleigh(2, 3, 4, 5, 6, 7));
 | `v` | double or single array | m/s | flow speed | finite, greater than 0 |
 
 - **Result:** `double` or `single` array, as the inputs. The richardson value (unit 1).
+
 - **Errors:** An input breaks its listed rule, or the result overflows the chosen float type. The call throws `ricemath:dimensional:invalid_input` or `ricemath:dimensional:no_value`; with two outputs the struct `err` holds the kind. Correct the input that `err.field` names.
+
 - **Example:**
 
 <!-- checked example -->
@@ -823,7 +915,9 @@ fprintf('%.12g\n', ricemath.dimensional.richardson(2, 3, 4, 5, 6));
 ### `eckert`
 
 - **In plain words:** Compares energy of flow motion with heat from a temperature difference. Use it to judge the role of flow energy in heating.
+
 - **Call:** `out = ricemath.dimensional.eckert(v, cp, dt)` or `[out, err] = ...`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -833,7 +927,9 @@ fprintf('%.12g\n', ricemath.dimensional.richardson(2, 3, 4, 5, 6));
 | `dt` | double or single array | K | signed temperature difference | finite, any sign, but not 0 |
 
 - **Result:** `double` or `single` array, as the inputs. The eckert value (unit 1).
+
 - **Errors:** An input breaks its listed rule, or the result overflows the chosen float type. The call throws `ricemath:dimensional:invalid_input` or `ricemath:dimensional:no_value`; with two outputs the struct `err` holds the kind. Correct the input that `err.field` names.
+
 - **Example:**
 
 <!-- checked example -->
@@ -850,7 +946,9 @@ fprintf('%.12g\n', ricemath.dimensional.eckert(2, 3, 4));
 ### `echelon_form`
 
 - **In plain words:** Builds a reduced table of measurement kinds. Use it to inspect which measurements add independent information.
+
 - **Call:** `out = ricemath.dimensional.echelon_form(vars)` or `[out, err] = ...`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -858,7 +956,9 @@ fprintf('%.12g\n', ricemath.dimensional.eckert(2, 3, 4));
 | `vars` | struct row or column vector (each a dimension struct) | unit 1 | one row of seven exponents for each variable, in the order M, L, T, I, Theta, N, J | 1 to 16 variables; each exponent from -16 to 16 |
 
 - **Result:** echelon struct: `entries` (7-by-1 cells, each a 16-by-1 rational struct), `pivots` (7-by-1 `int32`), `rank` and `variables` (`int32`). Only the first `rank` pivots are used.
+
 - **Errors:** The variable list breaks its listed limits. The call throws `ricemath:dimensional:invalid_input` or `ricemath:dimensional:no_value`; with two outputs the struct `err` holds the kind. Correct the input that `err.field` names.
+
 - **Example:**
 
 <!-- checked example -->
@@ -878,7 +978,9 @@ fprintf('%d %d\n', e.rank, e.variables);
 ### `rank`
 
 - **In plain words:** Counts the independent measurement kinds in a list. Use it to find how many combinations can have their units cancel.
+
 - **Call:** `out = ricemath.dimensional.rank(vars)` or `[out, err] = ...`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -886,7 +988,9 @@ fprintf('%d %d\n', e.rank, e.variables);
 | `vars` | struct row or column vector (each a dimension struct) | unit 1 | one row of seven exponents for each variable, in the order M, L, T, I, Theta, N, J | 1 to 16 variables; each exponent from -16 to 16 |
 
 - **Result:** `uint64` scalar, unit 1: the rank, from 0 to 7.
+
 - **Errors:** The variable list breaks its listed limits. The call throws `ricemath:dimensional:invalid_input` or `ricemath:dimensional:no_value`; with two outputs the struct `err` holds the kind. Correct the input that `err.field` names.
+
 - **Example:**
 
 <!-- checked example -->
@@ -905,7 +1009,9 @@ fprintf('%d\n', ricemath.dimensional.rank(vars));
 ### `product_dimension`
 
 - **In plain words:** Finds which units remain in a product of powered quantities. Use it to check whether a proposed combination has no units.
+
 - **Call:** `out = ricemath.dimensional.product_dimension(vars, exponents)` or `[out, err] = ...`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -914,7 +1020,9 @@ fprintf('%d\n', ricemath.dimensional.rank(vars));
 | `exponents` | `int64` vector | unit 1 | one integer power for each variable | as many powers as variables; whole numbers |
 
 - **Result:** dimension struct: field `exponents`, a 1-by-7 `int32` row.
+
 - **Errors:** The variables are invalid, the list lengths differ, or a resulting exponent is outside `i32`. The call throws `ricemath:dimensional:invalid_input` or `ricemath:dimensional:no_value`; with two outputs the struct `err` holds the kind. Correct the input that `err.field` names.
+
 - **Example:**
 
 <!-- checked example -->
@@ -934,7 +1042,9 @@ disp(mat2str(double(d.exponents)));
 ### `nullspace_basis`
 
 - **In plain words:** Finds independent ways to combine measurements so their units cancel. Use it when you need whole-number powers.
+
 - **Call:** `out = ricemath.dimensional.nullspace_basis(vars)` or `[out, err] = ...`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -942,7 +1052,9 @@ disp(mat2str(double(d.exponents)));
 | `vars` | struct row or column vector (each a dimension struct) | unit 1 | one row of seven exponents for each variable, in the order M, L, T, I, Theta, N, J | 1 to 16 variables; each exponent from -16 to 16 |
 
 - **Result:** `int64` column, unit 1: 16 entries for each basis vector. Use `reshape(out, 16, [])`; only the first `numel(vars)` rows of each column are exponents.
+
 - **Errors:** The variables are invalid, output space is short, or an exact result exceeds its integer range. The call throws `ricemath:dimensional:invalid_input` or `ricemath:dimensional:no_value`; with two outputs the struct `err` holds the kind. Correct the input that `err.field` names.
+
 - **Example:**
 
 <!-- checked example -->
@@ -964,7 +1076,9 @@ end
 ### `default_repeating`
 
 - **In plain words:** Chooses measurements that can cancel the units of the others. Use it when you have no preferred choice.
+
 - **Call:** `out = ricemath.dimensional.default_repeating(vars)` or `[out, err] = ...`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -972,7 +1086,9 @@ end
 | `vars` | struct row or column vector (each a dimension struct) | unit 1 | one row of seven exponents for each variable, in the order M, L, T, I, Theta, N, J | 1 to 16 variables; each exponent from -16 to 16 |
 
 - **Result:** `uint64` column, unit 1: the indices of the chosen variables.
+
 - **Errors:** The variables are invalid or output space is short. The call throws `ricemath:dimensional:invalid_input` or `ricemath:dimensional:no_value`; with two outputs the struct `err` holds the kind. Correct the input that `err.field` names.
+
 - **Example:**
 
 <!-- checked example -->
@@ -991,7 +1107,9 @@ disp(mat2str(double(ricemath.dimensional.default_repeating(vars)).'));
 ### `pi_groups`
 
 - **In plain words:** Builds combinations of measurements whose units cancel. Use it when you want each remaining measurement to have its own comparison group.
+
 - **Call:** `out = ricemath.dimensional.pi_groups(vars, repeating)` or `[out, err] = ...`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1000,7 +1118,9 @@ disp(mat2str(double(ricemath.dimensional.default_repeating(vars)).'));
 | `repeating` | `uint64` vector | unit 1 | the chosen repeating variables; as many as the rank | zero-based; each index is below the variable count |
 
 - **Result:** rational struct column, unit 1: 16 entries for each group; each has `num` and `den` (`int64`). Only the first `numel(vars)` entries of each group are powers.
+
 - **Errors:** The variables or repeating set are invalid, output space is short, or exact arithmetic exceeds its range. The call throws `ricemath:dimensional:invalid_input` or `ricemath:dimensional:no_value`; with two outputs the struct `err` holds the kind. Correct the input that `err.field` names.
+
 - **Example:**
 
 <!-- checked example -->
@@ -1023,7 +1143,9 @@ end
 ### `dimension_product`
 
 - **In plain words:** Finds the kind of measurement you get when you multiply two quantities. Use it to check the units of a calculation.
+
 - **Call:** `out = ricemath.dimensional.dimension_product(a, b)` or `[out, err] = ...`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1032,7 +1154,9 @@ end
 | `b` | dimension struct or rational struct (as the function needs) | unit 1 | the second dimension | seven exponents |
 
 - **Result:** dimension struct: field `exponents`, a 1-by-7 `int32` row.
+
 - **Errors:** An output exponent is outside the `i32` range. The call throws `ricemath:dimensional:invalid_input` or `ricemath:dimensional:no_value`; with two outputs the struct `err` holds the kind. Correct the input that `err.field` names.
+
 - **Example:**
 
 <!-- checked example -->
@@ -1052,7 +1176,9 @@ disp(mat2str(double(d.exponents)));
 ### `dimension_quotient`
 
 - **In plain words:** Finds the kind of measurement you get when you divide two quantities. Use it to check the units of a calculation.
+
 - **Call:** `out = ricemath.dimensional.dimension_quotient(a, b)` or `[out, err] = ...`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1061,7 +1187,9 @@ disp(mat2str(double(d.exponents)));
 | `b` | dimension struct or rational struct (as the function needs) | unit 1 | the dimension below the line | seven exponents |
 
 - **Result:** dimension struct: field `exponents`, a 1-by-7 `int32` row.
+
 - **Errors:** An output exponent is outside the `i32` range. The call throws `ricemath:dimensional:invalid_input` or `ricemath:dimensional:no_value`; with two outputs the struct `err` holds the kind. Correct the input that `err.field` names.
+
 - **Example:**
 
 <!-- checked example -->
@@ -1081,7 +1209,9 @@ disp(mat2str(double(d.exponents)));
 ### `dimension_power`
 
 - **In plain words:** Finds the kind of measurement you get when you raise a quantity to a whole-number power. Use it for squares, cubes or inverse quantities.
+
 - **Call:** `out = ricemath.dimensional.dimension_power(a, k)` or `[out, err] = ...`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1090,7 +1220,9 @@ disp(mat2str(double(d.exponents)));
 | `k` | `int32` scalar | unit 1 | the integer power | a whole number |
 
 - **Result:** dimension struct: field `exponents`, a 1-by-7 `int32` row.
+
 - **Errors:** An output exponent is outside the `i32` range. The call throws `ricemath:dimensional:invalid_input` or `ricemath:dimensional:no_value`; with two outputs the struct `err` holds the kind. Correct the input that `err.field` names.
+
 - **Example:**
 
 <!-- checked example -->
@@ -1110,7 +1242,9 @@ disp(mat2str(double(d.exponents)));
 ### `rational_new`
 
 - **In plain words:** Makes an exact fraction from two whole numbers. Use it when rounding would lose information.
+
 - **Call:** `out = ricemath.dimensional.rational_new(num, den)` or `[out, err] = ...`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1119,7 +1253,9 @@ disp(mat2str(double(d.exponents)));
 | `den` | `int64` scalar | unit 1 | the denominator | whole number, not 0 |
 
 - **Result:** rational struct: scalar `int64` fields `num` and `den`.
+
 - **Errors:** The denominator is zero, or a reduced numerator or positive denominator does not fit in `i64`. The call throws `ricemath:dimensional:invalid_input` or `ricemath:dimensional:no_value`; with two outputs the struct `err` holds the kind. Correct the input that `err.field` names.
+
 - **Example:**
 
 <!-- checked example -->
@@ -1137,7 +1273,9 @@ fprintf('%d/%d\n', q.num, q.den);
 ### `rational_checked_add`
 
 - **In plain words:** Lets you add exact fractions without rounding. Use it when you need to detect a result that is too large.
+
 - **Call:** `out = ricemath.dimensional.rational_checked_add(a, b)` or `[out, err] = ...`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1146,7 +1284,9 @@ fprintf('%d/%d\n', q.num, q.den);
 | `b` | dimension struct or rational struct (as the function needs) | unit 1 | the second fraction | any rational; for division, not 0 |
 
 - **Result:** rational struct: scalar `int64` fields `num` and `den`.
+
 - **Errors:** the reduced result does not fit in `i64`. The call throws `ricemath:dimensional:invalid_input` or `ricemath:dimensional:no_value`; with two outputs the struct `err` holds the kind. Correct the input that `err.field` names.
+
 - **Example:**
 
 <!-- checked example -->
@@ -1166,7 +1306,9 @@ fprintf('%d/%d\n', q.num, q.den);
 ### `rational_checked_sub`
 
 - **In plain words:** Lets you subtract exact fractions without rounding. Use it when you need to detect a result that is too large.
+
 - **Call:** `out = ricemath.dimensional.rational_checked_sub(a, b)` or `[out, err] = ...`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1175,7 +1317,9 @@ fprintf('%d/%d\n', q.num, q.den);
 | `b` | dimension struct or rational struct (as the function needs) | unit 1 | the second fraction | any rational; for division, not 0 |
 
 - **Result:** rational struct: scalar `int64` fields `num` and `den`.
+
 - **Errors:** the reduced result does not fit in `i64`. The call throws `ricemath:dimensional:invalid_input` or `ricemath:dimensional:no_value`; with two outputs the struct `err` holds the kind. Correct the input that `err.field` names.
+
 - **Example:**
 
 <!-- checked example -->
@@ -1195,7 +1339,9 @@ fprintf('%d/%d\n', q.num, q.den);
 ### `rational_checked_mul`
 
 - **In plain words:** Lets you multiply exact fractions without rounding. Use it when you need to detect a result that is too large.
+
 - **Call:** `out = ricemath.dimensional.rational_checked_mul(a, b)` or `[out, err] = ...`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1204,7 +1350,9 @@ fprintf('%d/%d\n', q.num, q.den);
 | `b` | dimension struct or rational struct (as the function needs) | unit 1 | the second fraction | any rational; for division, not 0 |
 
 - **Result:** rational struct: scalar `int64` fields `num` and `den`.
+
 - **Errors:** the reduced result does not fit in `i64`. The call throws `ricemath:dimensional:invalid_input` or `ricemath:dimensional:no_value`; with two outputs the struct `err` holds the kind. Correct the input that `err.field` names.
+
 - **Example:**
 
 <!-- checked example -->
@@ -1224,7 +1372,9 @@ fprintf('%d/%d\n', q.num, q.den);
 ### `rational_checked_div`
 
 - **In plain words:** Lets you divide exact fractions without rounding. Use it when you need to detect a result that is too large.
+
 - **Call:** `out = ricemath.dimensional.rational_checked_div(a, b)` or `[out, err] = ...`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1233,7 +1383,9 @@ fprintf('%d/%d\n', q.num, q.den);
 | `b` | dimension struct or rational struct (as the function needs) | unit 1 | the second fraction | any rational; for division, not 0 |
 
 - **Result:** rational struct: scalar `int64` fields `num` and `den`.
+
 - **Errors:** The divisor is zero, or the reduced result does not fit in `i64`. The call throws `ricemath:dimensional:invalid_input` or `ricemath:dimensional:no_value`; with two outputs the struct `err` holds the kind. Correct the input that `err.field` names.
+
 - **Example:**
 
 <!-- checked example -->
@@ -1253,7 +1405,9 @@ fprintf('%d/%d\n', q.num, q.den);
 ### `rational_checked_neg`
 
 - **In plain words:** Reverses the sign of an exact fraction. Use it when changing the direction of a signed result.
+
 - **Call:** `out = ricemath.dimensional.rational_checked_neg(a)` or `[out, err] = ...`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1261,7 +1415,9 @@ fprintf('%d/%d\n', q.num, q.den);
 | `a` | dimension struct or rational struct (as the function needs) | unit 1 | the fraction | any rational |
 
 - **Result:** rational struct: scalar `int64` fields `num` and `den`.
+
 - **Errors:** The numerator is `i64::MIN`. The call throws `ricemath:dimensional:invalid_input` or `ricemath:dimensional:no_value`; with two outputs the struct `err` holds the kind. Correct the input that `err.field` names.
+
 - **Example:**
 
 <!-- checked example -->
@@ -1281,7 +1437,9 @@ fprintf('%d/%d\n', q.num, q.den);
 ### `format_dimension`
 
 - **In plain words:** Writes the kind of measurement as short text. Use it to display a dimension without storing a measured value.
+
 - **Call:** `out = ricemath.dimensional.format_dimension(d, capacity)` or `[out, err] = ...`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1290,7 +1448,9 @@ fprintf('%d/%d\n', q.num, q.den);
 | `capacity` | `uint64` scalar | unit 1 | size of the text buffer, with the end mark | optional; the text must fit |
 
 - **Result:** character column: the dimension text.
+
 - **Errors:** The buffer is too short. The call throws `ricemath:dimensional:invalid_input` or `ricemath:dimensional:no_value`; with two outputs the struct `err` holds the kind. Correct the input that `err.field` names.
+
 - **Example:**
 
 <!-- checked example -->
@@ -1308,7 +1468,9 @@ M L^-1 T^-2
 ### `parse_dimension`
 
 - **In plain words:** Reads a kind of measurement from short text. Use it when a user or file supplies a dimension.
+
 - **Call:** `out = ricemath.dimensional.parse_dimension(text)` or `[out, err] = ...`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1316,7 +1478,9 @@ M L^-1 T^-2
 | `text` | character vector | no unit | dimension text with the symbols M, L, T, I, Theta (or the temperature symbol), N and J and signed powers | must follow the dimension text grammar |
 
 - **Result:** dimension struct: field `exponents`, a 1-by-7 `int32` row.
+
 - **Errors:** The text breaks the grammar, an individual power does not fit in `i32`, or a sum of powers overflows `i32`. The call throws `ricemath:dimensional:invalid_input` or `ricemath:dimensional:no_value`; with two outputs the struct `err` holds the kind. Correct the input that `err.field` names.
+
 - **Example:**
 
 <!-- checked example -->
@@ -1334,7 +1498,9 @@ disp(mat2str(double(d.exponents)));
 ### `find`
 
 - **In plain words:** Looks up the meaning of a named comparison number. Use it when you know its exact symbol.
+
 - **Call:** `out = ricemath.dimensional.find(symbol)` or `[out, err] = ...`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1342,7 +1508,9 @@ disp(mat2str(double(d.exponents)));
 | `symbol` | character vector | no unit | the exact symbol of a named number, for example `Re` | upper and lower case and spaces matter |
 
 - **Result:** number struct: `symbol`, `name`, `function`, `definition` (character rows), `denominator`, `factor_count` (`int32`) and `factors` (1-by-6 cells). Each factor has `dimension`, `exponent` (`int32`) and `name`; only `factor_count` cells are used.
+
 - **Errors:** The symbol is not in the catalog. The call throws `ricemath:dimensional:invalid_input` or `ricemath:dimensional:no_value`; with two outputs the struct `err` holds the kind. Correct the input that `err.field` names.
+
 - **Example:**
 
 <!-- checked example -->
@@ -1360,7 +1528,9 @@ Re
 ### `catalog`
 
 - **In plain words:** Lists the named comparison numbers that have stored definitions. Use it to browse the meanings of symbols and inputs.
+
 - **Call:** `out = ricemath.dimensional.catalog(index)` or `[out, err] = ...`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1368,7 +1538,9 @@ Re
 | `index` | `uint64` scalar | unit 1 | the position of a named number in the list | from 0 to one less than the list length |
 
 - **Result:** number struct, with the same fields as the result of `find`.
+
 - **Errors:** Never. The call throws `ricemath:dimensional:invalid_input` or `ricemath:dimensional:no_value`; with two outputs the struct `err` holds the kind. Correct the input that `err.field` names.
+
 - **Example:**
 
 <!-- checked example -->
@@ -1386,7 +1558,9 @@ Re
 ### `archimedes`
 
 - **In plain words:** Compares the force from a density difference with resistance to flow. Use it to compare particles or bubbles moving under gravity.
+
 - **Call:** `out = ricemath.dimensional.archimedes(rho, drho, g, l, mu)` or `[out, err] = ...`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1398,7 +1572,9 @@ Re
 | `mu` | double or single array | Pa s | dynamic viscosity | finite, greater than 0 |
 
 - **Result:** `double` or `single` array, as the inputs. The archimedes value (unit 1).
+
 - **Errors:** An input breaks its listed rule, or the result overflows the chosen float type. The call throws `ricemath:dimensional:invalid_input` or `ricemath:dimensional:no_value`; with two outputs the struct `err` holds the kind. Correct the input that `err.field` names.
+
 - **Example:**
 
 <!-- checked example -->
@@ -1415,7 +1591,9 @@ fprintf('%.12g\n', ricemath.dimensional.archimedes(2, 3, 4, 5, 6));
 ### `galilei`
 
 - **In plain words:** Compares the effect of gravity with resistance to flow. Use it when you know a length and kinematic viscosity.
+
 - **Call:** `out = ricemath.dimensional.galilei(g, l, nu)` or `[out, err] = ...`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1425,7 +1603,9 @@ fprintf('%.12g\n', ricemath.dimensional.archimedes(2, 3, 4, 5, 6));
 | `nu` | double or single array | m²/s | kinematic viscosity | finite, greater than 0 |
 
 - **Result:** `double` or `single` array, as the inputs. The galilei value (unit 1).
+
 - **Errors:** An input breaks its listed rule, or the result overflows the chosen float type. The call throws `ricemath:dimensional:invalid_input` or `ricemath:dimensional:no_value`; with two outputs the struct `err` holds the kind. Correct the input that `err.field` names.
+
 - **Example:**
 
 <!-- checked example -->
@@ -1442,7 +1622,9 @@ fprintf('%.12g\n', ricemath.dimensional.galilei(2, 3, 4));
 ### `morton`
 
 - **In plain words:** Combines the effects of gravity, resistance to flow and liquid surface forces. Use it to compare the conditions around drops or bubbles.
+
 - **Call:** `out = ricemath.dimensional.morton(g, mu, drho, rho, sigma)` or `[out, err] = ...`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1454,7 +1636,9 @@ fprintf('%.12g\n', ricemath.dimensional.galilei(2, 3, 4));
 | `sigma` | double or single array | N/m | surface tension | finite, greater than 0 |
 
 - **Result:** `double` or `single` array, as the inputs. The morton value (unit 1).
+
 - **Errors:** An input breaks its listed rule, or the result overflows the chosen float type. The call throws `ricemath:dimensional:invalid_input` or `ricemath:dimensional:no_value`; with two outputs the struct `err` holds the kind. Correct the input that `err.field` names.
+
 - **Example:**
 
 <!-- checked example -->
@@ -1471,7 +1655,9 @@ fprintf('%.12g\n', ricemath.dimensional.morton(2, 3, 4, 5, 6));
 ### `ohnesorge`
 
 - **In plain words:** Compares resistance to flow with motion and liquid surface forces. Use it to compare the breakup of drops or jets.
+
 - **Call:** `out = ricemath.dimensional.ohnesorge(mu, rho, sigma, l)` or `[out, err] = ...`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1482,7 +1668,9 @@ fprintf('%.12g\n', ricemath.dimensional.morton(2, 3, 4, 5, 6));
 | `l` | double or single array | m | characteristic length | finite, greater than 0 |
 
 - **Result:** `double` or `single` array, as the inputs. The ohnesorge value (unit 1).
+
 - **Errors:** An input breaks its listed rule, or the result overflows the chosen float type. The call throws `ricemath:dimensional:invalid_input` or `ricemath:dimensional:no_value`; with two outputs the struct `err` holds the kind. Correct the input that `err.field` names.
+
 - **Example:**
 
 <!-- checked example -->
@@ -1499,7 +1687,9 @@ fprintf('%.12g\n', ricemath.dimensional.ohnesorge(2, 3, 4, 5));
 ### `dean`
 
 - **In plain words:** Measures the effect of a bend on flow in a curved pipe. Use it when you know both the pipe diameter and the coil diameter.
+
 - **Call:** `out = ricemath.dimensional.dean(rho, v, d, mu, dc)` or `[out, err] = ...`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1511,7 +1701,9 @@ fprintf('%.12g\n', ricemath.dimensional.ohnesorge(2, 3, 4, 5));
 | `dc` | double or single array | m | coil diameter | finite, greater than 0 |
 
 - **Result:** `double` or `single` array, as the inputs. The dean value (unit 1).
+
 - **Errors:** An input breaks its listed rule, or the result overflows the chosen float type. The call throws `ricemath:dimensional:invalid_input` or `ricemath:dimensional:no_value`; with two outputs the struct `err` holds the kind. Correct the input that `err.field` names.
+
 - **Example:**
 
 <!-- checked example -->
@@ -1528,7 +1720,9 @@ fprintf('%.12g\n', ricemath.dimensional.dean(2, 3, 4, 5, 6));
 ### `rossby`
 
 - **In plain words:** Compares flow motion with the turning effect of rotation. Use it to compare flows in rotating systems.
+
 - **Call:** `out = ricemath.dimensional.rossby(v, f, l)` or `[out, err] = ...`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1538,7 +1732,9 @@ fprintf('%.12g\n', ricemath.dimensional.dean(2, 3, 4, 5, 6));
 | `l` | double or single array | m | characteristic length | finite, greater than 0 |
 
 - **Result:** `double` or `single` array, as the inputs. The rossby value (unit 1).
+
 - **Errors:** An input breaks its listed rule, or the result overflows the chosen float type. The call throws `ricemath:dimensional:invalid_input` or `ricemath:dimensional:no_value`; with two outputs the struct `err` holds the kind. Correct the input that `err.field` names.
+
 - **Example:**
 
 <!-- checked example -->
@@ -1555,7 +1751,9 @@ fprintf('%.12g\n', ricemath.dimensional.rossby(2, 3, 4));
 ### `ekman`
 
 - **In plain words:** Compares resistance to flow with the turning effect of rotation. Use it when rotation and viscosity both affect the flow.
+
 - **Call:** `out = ricemath.dimensional.ekman(nu, f, l)` or `[out, err] = ...`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1565,7 +1763,9 @@ fprintf('%.12g\n', ricemath.dimensional.rossby(2, 3, 4));
 | `l` | double or single array | m | characteristic length | finite, greater than 0 |
 
 - **Result:** `double` or `single` array, as the inputs. The ekman value (unit 1).
+
 - **Errors:** An input breaks its listed rule, or the result overflows the chosen float type. The call throws `ricemath:dimensional:invalid_input` or `ricemath:dimensional:no_value`; with two outputs the struct `err` holds the kind. Correct the input that `err.field` names.
+
 - **Example:**
 
 <!-- checked example -->
@@ -1582,7 +1782,9 @@ fprintf('%.12g\n', ricemath.dimensional.ekman(2, 3, 4));
 ### `cauchy`
 
 - **In plain words:** Compares flow motion with resistance to compression. Use it when a pressure change can compress the material.
+
 - **Call:** `out = ricemath.dimensional.cauchy(rho, v, k_bulk)` or `[out, err] = ...`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1592,7 +1794,9 @@ fprintf('%.12g\n', ricemath.dimensional.ekman(2, 3, 4));
 | `k_bulk` | double or single array | Pa | bulk modulus | finite, greater than 0 |
 
 - **Result:** `double` or `single` array, as the inputs. The cauchy value (unit 1).
+
 - **Errors:** An input breaks its listed rule, or the result overflows the chosen float type. The call throws `ricemath:dimensional:invalid_input` or `ricemath:dimensional:no_value`; with two outputs the struct `err` holds the kind. Correct the input that `err.field` names.
+
 - **Example:**
 
 <!-- checked example -->
@@ -1609,7 +1813,9 @@ fprintf('%.12g\n', ricemath.dimensional.cauchy(2, 3, 4));
 ### `stokes_number`
 
 - **In plain words:** Compares the time a particle needs to adjust its speed with the time for flow to pass an object. Use it to compare how closely particles follow a flow.
+
 - **Call:** `out = ricemath.dimensional.stokes_number(tau, v, l)` or `[out, err] = ...`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1619,7 +1825,9 @@ fprintf('%.12g\n', ricemath.dimensional.cauchy(2, 3, 4));
 | `l` | double or single array | m | characteristic length | finite, greater than 0 |
 
 - **Result:** `double` or `single` array, as the inputs. The stokes number value (unit 1).
+
 - **Errors:** An input breaks its listed rule, or the result overflows the chosen float type. The call throws `ricemath:dimensional:invalid_input` or `ricemath:dimensional:no_value`; with two outputs the struct `err` holds the kind. Correct the input that `err.field` names.
+
 - **Example:**
 
 <!-- checked example -->
@@ -1636,7 +1844,9 @@ fprintf('%.12g\n', ricemath.dimensional.stokes_number(2, 3, 4));
 ### `hartmann`
 
 - **In plain words:** Compares magnetic effects with resistance to flow. Use it for an electrically conducting fluid in a magnetic field.
+
 - **Call:** `out = ricemath.dimensional.hartmann(b, l, sigma_e, mu)` or `[out, err] = ...`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1647,7 +1857,9 @@ fprintf('%.12g\n', ricemath.dimensional.stokes_number(2, 3, 4));
 | `mu` | double or single array | Pa s | dynamic viscosity | finite, greater than 0 |
 
 - **Result:** `double` or `single` array, as the inputs. The hartmann value (unit 1).
+
 - **Errors:** An input breaks its listed rule, or the result overflows the chosen float type. The call throws `ricemath:dimensional:invalid_input` or `ricemath:dimensional:no_value`; with two outputs the struct `err` holds the kind. Correct the input that `err.field` names.
+
 - **Example:**
 
 <!-- checked example -->
@@ -1664,7 +1876,9 @@ fprintf('%.12g\n', ricemath.dimensional.hartmann(2, 3, 4, 5));
 ### `jakob`
 
 - **In plain words:** Compares heat from a temperature change with heat needed for vaporization. Use it for boiling or condensation calculations.
+
 - **Call:** `out = ricemath.dimensional.jakob(cp, dt, h_fg)` or `[out, err] = ...`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1674,7 +1888,9 @@ fprintf('%.12g\n', ricemath.dimensional.hartmann(2, 3, 4, 5));
 | `h_fg` | double or single array | J/kg | latent heat of vaporization | finite, greater than 0 |
 
 - **Result:** `double` or `single` array, as the inputs. The jakob value (unit 1).
+
 - **Errors:** An input breaks its listed rule, or the result overflows the chosen float type. The call throws `ricemath:dimensional:invalid_input` or `ricemath:dimensional:no_value`; with two outputs the struct `err` holds the kind. Correct the input that `err.field` names.
+
 - **Example:**
 
 <!-- checked example -->
@@ -1691,7 +1907,9 @@ fprintf('%.12g\n', ricemath.dimensional.jakob(2, 3, 4));
 ### `stefan`
 
 - **In plain words:** Compares heat from a temperature change with heat needed for melting. Use it for melting or freezing calculations.
+
 - **Call:** `out = ricemath.dimensional.stefan(cp, dt, l_f)` or `[out, err] = ...`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1701,7 +1919,9 @@ fprintf('%.12g\n', ricemath.dimensional.jakob(2, 3, 4));
 | `l_f` | double or single array | J/kg | latent heat of melting | finite, greater than 0 |
 
 - **Result:** `double` or `single` array, as the inputs. The stefan value (unit 1).
+
 - **Errors:** An input breaks its listed rule, or the result overflows the chosen float type. The call throws `ricemath:dimensional:invalid_input` or `ricemath:dimensional:no_value`; with two outputs the struct `err` holds the kind. Correct the input that `err.field` names.
+
 - **Example:**
 
 <!-- checked example -->
@@ -1718,7 +1938,9 @@ fprintf('%.12g\n', ricemath.dimensional.stefan(2, 3, 4));
 ### `graetz`
 
 - **In plain words:** Compares heat carried along a passage with heat spreading across it. Use it when the distance from the entrance matters.
+
 - **Call:** `out = ricemath.dimensional.graetz(v, d, x, alpha)` or `[out, err] = ...`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1729,7 +1951,9 @@ fprintf('%.12g\n', ricemath.dimensional.stefan(2, 3, 4));
 | `alpha` | double or single array | m²/s | thermal diffusivity | finite, greater than 0 |
 
 - **Result:** `double` or `single` array, as the inputs. The graetz value (unit 1).
+
 - **Errors:** An input breaks its listed rule, or the result overflows the chosen float type. The call throws `ricemath:dimensional:invalid_input` or `ricemath:dimensional:no_value`; with two outputs the struct `err` holds the kind. Correct the input that `err.field` names.
+
 - **Example:**
 
 <!-- checked example -->
@@ -1746,7 +1970,9 @@ fprintf('%.12g\n', ricemath.dimensional.graetz(2, 3, 4, 5));
 ### `boiling`
 
 - **In plain words:** Compares heat supplied at a surface with heat needed to vaporize the flowing mass. Use it to compare boiling conditions.
+
 - **Call:** `out = ricemath.dimensional.boiling(q, mass_flux, h_fg)` or `[out, err] = ...`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1756,7 +1982,9 @@ fprintf('%.12g\n', ricemath.dimensional.graetz(2, 3, 4, 5));
 | `h_fg` | double or single array | J/kg | latent heat of vaporization | finite, greater than 0 |
 
 - **Result:** `double` or `single` array, as the inputs. The boiling value (unit 1).
+
 - **Errors:** An input breaks its listed rule, or the result overflows the chosen float type. The call throws `ricemath:dimensional:invalid_input` or `ricemath:dimensional:no_value`; with two outputs the struct `err` holds the kind. Correct the input that `err.field` names.
+
 - **Example:**
 
 <!-- checked example -->
@@ -1773,7 +2001,9 @@ fprintf('%.12g\n', ricemath.dimensional.boiling(2, 3, 4));
 ### `damkohler`
 
 - **In plain words:** Compares the rate of a first-order reaction with transport by moving fluid. Use it to judge whether reaction or travel time has the larger effect.
+
 - **Call:** `out = ricemath.dimensional.damkohler(k, l, v)` or `[out, err] = ...`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1783,7 +2013,9 @@ fprintf('%.12g\n', ricemath.dimensional.boiling(2, 3, 4));
 | `v` | double or single array | m/s | flow speed | finite, greater than 0 |
 
 - **Result:** `double` or `single` array, as the inputs. The damkohler value (unit 1).
+
 - **Errors:** An input breaks its listed rule, or the result overflows the chosen float type. The call throws `ricemath:dimensional:invalid_input` or `ricemath:dimensional:no_value`; with two outputs the struct `err` holds the kind. Correct the input that `err.field` names.
+
 - **Example:**
 
 <!-- checked example -->
@@ -1800,7 +2032,9 @@ fprintf('%.12g\n', ricemath.dimensional.damkohler(2, 3, 4));
 ### `thiele_modulus`
 
 - **In plain words:** Compares a first-order reaction with spreading inside a material. Use it to judge whether a substance can reach the interior before it reacts.
+
 - **Call:** `out = ricemath.dimensional.thiele_modulus(l, k, d)` or `[out, err] = ...`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1810,7 +2044,9 @@ fprintf('%.12g\n', ricemath.dimensional.damkohler(2, 3, 4));
 | `d` | double or single array | m²/s | effective diffusivity inside the material | finite, greater than 0 |
 
 - **Result:** `double` or `single` array, as the inputs. The thiele modulus value (unit 1).
+
 - **Errors:** An input breaks its listed rule, or the result overflows the chosen float type. The call throws `ricemath:dimensional:invalid_input` or `ricemath:dimensional:no_value`; with two outputs the struct `err` holds the kind. Correct the input that `err.field` names.
+
 - **Example:**
 
 <!-- checked example -->
@@ -1827,7 +2063,9 @@ fprintf('%.12g\n', ricemath.dimensional.thiele_modulus(2, 3, 4));
 ### `mass_stanton`
 
 - **In plain words:** Compares substance transfer at a boundary with transport by moving fluid. Use it when you know the transfer coefficient and flow speed.
+
 - **Call:** `out = ricemath.dimensional.mass_stanton(hm, v)` or `[out, err] = ...`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1836,7 +2074,9 @@ fprintf('%.12g\n', ricemath.dimensional.thiele_modulus(2, 3, 4));
 | `v` | double or single array | m/s | flow speed | finite, greater than 0 |
 
 - **Result:** `double` or `single` array, as the inputs. The mass stanton value (unit 1).
+
 - **Errors:** An input breaks its listed rule, or the result overflows the chosen float type. The call throws `ricemath:dimensional:invalid_input` or `ricemath:dimensional:no_value`; with two outputs the struct `err` holds the kind. Correct the input that `err.field` names.
+
 - **Example:**
 
 <!-- checked example -->
@@ -1853,7 +2093,9 @@ fprintf('%.12g\n', ricemath.dimensional.mass_stanton(2, 3));
 ### `mass_biot`
 
 - **In plain words:** Compares substance transfer at a boundary with spreading inside a solid. Use it to compare the resistance at the surface with the resistance inside.
+
 - **Call:** `out = ricemath.dimensional.mass_biot(hm, l, d)` or `[out, err] = ...`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1863,7 +2105,9 @@ fprintf('%.12g\n', ricemath.dimensional.mass_stanton(2, 3));
 | `d` | double or single array | m²/s | diffusivity inside the solid | finite, greater than 0 |
 
 - **Result:** `double` or `single` array, as the inputs. The mass biot value (unit 1).
+
 - **Errors:** An input breaks its listed rule, or the result overflows the chosen float type. The call throws `ricemath:dimensional:invalid_input` or `ricemath:dimensional:no_value`; with two outputs the struct `err` holds the kind. Correct the input that `err.field` names.
+
 - **Example:**
 
 <!-- checked example -->
@@ -1880,7 +2124,9 @@ fprintf('%.12g\n', ricemath.dimensional.mass_biot(2, 3, 4));
 ### `repeating_by_preference`
 
 - **In plain words:** Chooses measurements that can cancel the units of the others in your preferred order. Use it when some measurements are easier to control.
+
 - **Call:** `out = ricemath.dimensional.repeating_by_preference(vars, order)` or `[out, err] = ...`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1889,7 +2135,9 @@ fprintf('%.12g\n', ricemath.dimensional.mass_biot(2, 3, 4));
 | `order` | `uint64` vector | unit 1 | the order of preference for the variables | each variable index once |
 
 - **Result:** `uint64` column, unit 1: the indices of the chosen variables.
+
 - **Errors:** The variables are invalid, order is not a permutation, or output space is short. The call throws `ricemath:dimensional:invalid_input` or `ricemath:dimensional:no_value`; with two outputs the struct `err` holds the kind. Correct the input that `err.field` names.
+
 - **Example:**
 
 <!-- checked example -->
@@ -1908,7 +2156,9 @@ disp(mat2str(double(ricemath.dimensional.repeating_by_preference(vars, uint64([0
 ### `is_repeating_set`
 
 - **In plain words:** Checks whether your chosen measurements can cancel all the other units. Use it before you build groups with a chosen set.
+
 - **Call:** `out = ricemath.dimensional.is_repeating_set(vars, repeating)` or `[out, err] = ...`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1917,7 +2167,9 @@ disp(mat2str(double(ricemath.dimensional.repeating_by_preference(vars, uint64([0
 | `repeating` | `uint64` vector | unit 1 | the chosen repeating variables | zero-based; each index is below the variable count |
 
 - **Result:** `uint64` scalar: 1 when the set is a repeating set, 0 when not.
+
 - **Errors:** The variables are invalid or an index is repeated or outside the variable list. The call throws `ricemath:dimensional:invalid_input` or `ricemath:dimensional:no_value`; with two outputs the struct `err` holds the kind. Correct the input that `err.field` names.
+
 - **Example:**
 
 <!-- checked example -->
@@ -1936,7 +2188,9 @@ fprintf('%d\n', ricemath.dimensional.is_repeating_set(vars, uint64([0 1 2])));
 ### `pi_value`
 
 - **In plain words:** Calculates the value of a combination whose units cancel. Use it after you have chosen the powers of the measurements.
+
 - **Call:** `out = ricemath.dimensional.pi_value(group, values)` or `[out, err] = ...`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1945,7 +2199,9 @@ fprintf('%d\n', ricemath.dimensional.is_repeating_set(vars, uint64([0 1 2])));
 | `values` | double or single vector | coherent units that match the group | one value for each power | finite and greater than 0 |
 
 - **Result:** double or single array, unit 1: the group value.
+
 - **Errors:** The powers break their rules, values have the wrong count or are not finite and positive, or the result overflows. The call throws `ricemath:dimensional:invalid_input` or `ricemath:dimensional:no_value`; with two outputs the struct `err` holds the kind. Correct the input that `err.field` names.
+
 - **Example:**
 
 <!-- checked example -->
@@ -1964,7 +2220,9 @@ fprintf('%.12g\n', ricemath.dimensional.pi_value(group, [2 3 4 5]));
 ### `prototype_value`
 
 - **In plain words:** Finds a measurement for a full-size system that keeps the same comparison number as a model. Use it to match one group between the two systems.
+
 - **Call:** `out = ricemath.dimensional.prototype_value(group, model, prototype, unknown)` or `[out, err] = ...`
+
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1975,7 +2233,9 @@ fprintf('%.12g\n', ricemath.dimensional.pi_value(group, [2 3 4 5]));
 | `unknown` | `uint64` scalar | unit 1 | the index of the power that has the unknown value | the power there is 1 or -1 |
 
 - **Result:** double or single array, in the unit of the unknown value: the value for the prototype.
+
 - **Errors:** The group, model, prototype or unknown breaks its listed rules, or the result overflows. The call throws `ricemath:dimensional:invalid_input` or `ricemath:dimensional:no_value`; with two outputs the struct `err` holds the kind. Correct the input that `err.field` names.
+
 - **Example:**
 
 <!-- checked example -->
@@ -1994,12 +2254,16 @@ fprintf('%.12g\n', ricemath.dimensional.prototype_value(group, [2 3 4 5], [2 3 6
 ### `version`
 
 - **In plain words:** Gives the version text of the library. Use it to check which library your program calls.
+
 - **Call:** `out = ricemath.dimensional.version()`
+
 - **Inputs:**
   None.
 
 - **Result:** character row: the version text.
+
 - **Errors:** Never. The call throws `ricemath:dimensional:invalid_input` or `ricemath:dimensional:no_value`; with two outputs the struct `err` holds the kind. Correct the input that `err.field` names.
+
 - **Example:**
 
 <!-- checked example -->

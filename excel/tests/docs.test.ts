@@ -3,6 +3,9 @@ import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
+import { load } from "../../wasm/js/dimensional.js";
+import { setEngine } from "../src/engine.ts";
+import { evaluateCell } from "./cell_eval.ts";
 
 const documentUrl = new URL("../../docs/excel.md", import.meta.url);
 const marker = "<!-- expected output of excel/examples/example.ts -->";
@@ -26,19 +29,23 @@ function equalLines(actual: string, expected: string): void {
 await test("Given the Excel document, when read, then owner steps and all required sections exist", (): void => {
   const document = readFileSync(documentUrl, "utf8");
   for (const section of [
-    "Status",
+    "Install",
+    "Quick start",
     "Functions",
     "Errors",
-    "How it works",
-    "Build and sideload",
-    "Lint and tests",
-    "Example",
+    "Number types",
+    "Accuracy",
+    "Release notes",
+    "Help",
+    "Technical notes",
   ]) {
     assert.ok(document.includes(`## ${section}\n`), section);
   }
+  for (const part of ["How it works", "Lint and tests", "Steps for the Office add-in"])
+    assert.ok(document.includes(`### ${part}\n`), part);
   assert.match(document, /owner steps/i);
   assert.ok(!document.includes("TODO"));
-  assert.match(document, /nothing is published/i);
+  assert.match(document, /<!-- user-page -->/);
 });
 
 await test("Given functions.json, when reading the document, then every Excel id is listed", (): void => {
@@ -84,4 +91,23 @@ await test("Given a changed output line, when compared, then failure names that 
   assert.throws((): void => {
     equalLines(expected, block(edited, "text", marker));
   }, /Example output line 2/);
+});
+
+await test("Given each checked cell example, when replayed through the wrapper code, then the output equals the page", async (): Promise<void> => {
+  const wasm = process.env.RICEMATH_DIMENSIONAL_WASM;
+  assert.ok(wasm, "RICEMATH_DIMENSIONAL_WASM must name the wasm module");
+  setEngine(await load(readFileSync(wasm)));
+  const document = readFileSync(documentUrl, "utf8");
+  const pattern = /<!-- checked cell example -->\n```excel\n(.*)\n```\n\n```text\n([\s\S]*?)\n```/g;
+  let count = 0;
+  for (const [, formula = "", expected = ""] of document.matchAll(pattern)) {
+    assert.equal(evaluateCell(formula).text, expected, formula);
+    count++;
+  }
+  const ids = (
+    JSON.parse(readFileSync(new URL("../generated/functions.json", import.meta.url), "utf8")) as {
+      functions: { id: string }[];
+    }
+  ).functions.length;
+  assert.equal(count, ids, "one checked example for each function");
 });
