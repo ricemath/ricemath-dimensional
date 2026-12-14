@@ -104,22 +104,11 @@ Math::RiceMath::Dimensional::Catalog - The 23 named dimensionless numbers
 
 =head1 SYNOPSIS
 
-    use Math::RiceMath::Dimensional::Catalog qw(catalog find);
-    my $re = find('Re');    # a Number with symbol, name, function, definition, denominator, factors
+ use Math::RiceMath::Dimensional::Catalog qw(catalog find); my $re = find('Re');    # a Number with symbol, name, function, definition, denominator, factors
 
 =head1 DESCRIPTION
 
-C<Number> and C<Factor> are hash based classes with the field names of the Rust structs.
-Each C<Factor> has C<name>, C<dimension> and C<exponent>.
-
-=head2 catalog()
-
-The list of all numbers, in the order of the Rust table.
-
-=head2 find( $symbol )
-
-The number with this symbol. It throws C<Math::RiceMath::Dimensional::Error::InvalidInput>
-(name C<symbol>) for an unknown symbol.
+See L<Math::RiceMath::Dimensional/Math::RiceMath::Dimensional::Catalog> for call forms, inputs, results, errors and examples.
 
 =head1 AUTHOR
 

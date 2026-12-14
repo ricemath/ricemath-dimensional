@@ -147,59 +147,18 @@ sub prototype_value {
 }
 1;
 __END__
+
 =head1 NAME
 
 Math::RiceMath::Dimensional::Pi - Exact Buckingham groups and similarity scaling
 
-=head1 FUNCTIONS
-
-All list arguments are array references. Matrix rules require 1 to 16 variables,
-each dimension exponent within +/-16. Invalid inputs throw C<Error::InvalidInput>;
-unrepresentable results throw C<Error::NoValue>.
-
-=over 4
-
-=item default_repeating(vars, out)
-
-Writes pivot indices and returns rank. C<out> must have rank slots; its tail is unchanged.
-
-=item repeating_by_preference(vars, order, out)
-
-Selects independent columns in permutation C<order>, writes their original indices
-and returns rank. C<out> must have rank slots; its tail is unchanged.
-
-=item is_repeating_set(vars, repeating)
-
-Returns whether distinct in-range indices span the matrix independently.
-
-=item pi_groups(vars, repeating, out)
-
-Requires a repeating set of rank independent columns. Writes one 16-entry Rational
-row per nonrepeating variable in ascending order and returns their count. The free
-entry is one, padding is zero, and tail rows are unchanged. C<out> needs n-rank slots.
-
-=item pi_value(group, values)
-
-Evaluates the scaled product of positive finite values. C<group> contains 1 to 16
-Rationals, integers or half-integers within +/-16. Values must have matching length.
-
-=item prototype_value(group, model, prototype, unknown)
-
-Preserves the model group by solving for prototype index C<unknown> with exponent
-1 or -1. Checks group, model, prototype, then unknown; the positive finite prototype
-placeholder is checked but unused. Uses the same scaled factor order as Rust.
-
-=back
-
 =head1 SYNOPSIS
 
- use Math::RiceMath::Dimensional::Pi qw(pi_value);
- use Math::RiceMath::Dimensional::Rational;
- print pi_value([Math::RiceMath::Dimensional::Rational->one], [2]);
+ use Math::RiceMath::Dimensional::Pi qw(pi_value); use Math::RiceMath::Dimensional::Rational; print pi_value([Math::RiceMath::Dimensional::Rational->one], [2]);
 
 =head1 DESCRIPTION
 
-Build exact pi groups and evaluate similarity calculations.
+See L<Math::RiceMath::Dimensional/Math::RiceMath::Dimensional::Pi> for call forms, inputs, results, errors and examples.
 
 =head1 AUTHOR
 

@@ -109,13 +109,11 @@ Math::RiceMath::Dimensional::Rational - Reduced exact rationals; C<NoValue> outs
 
 =head1 SYNOPSIS
 
- use Math::RiceMath::Dimensional::Rational;
- my $r = Math::RiceMath::Dimensional::Rational->new(1, 2);
- print $r->to_string;
+ use Math::RiceMath::Dimensional::Rational; my $r = Math::RiceMath::Dimensional::Rational->new(1, 2); print $r->to_string;
 
 =head1 DESCRIPTION
 
-Stores reduced exact fractions with positive denominators and i64 parts. Arithmetic uses core Math::BigInt.
+See L<Math::RiceMath::Dimensional/Math::RiceMath::Dimensional::Rational> for call forms, inputs, results, errors and examples.
 
 =head1 AUTHOR
 

@@ -95,24 +95,18 @@ sub entry {
 }
 1;
 __END__
+
 =head1 NAME
 
 Math::RiceMath::Dimensional::Matrix - Exact rank, product dimensions and reduced echelon forms
 
-C<rank(vars)> counts independent columns; C<product_dimension(vars, exponents)>
-returns a Dimension (C<NoValue> outside i32). Both require 1 to 16 variables,
-exponents at most 16 in magnitude (C<InvalidInput>). C<Matrix::Echelon-E<gt>new(vars)>
-provides C<rank>, C<variables>, C<pivots>, C<entry(row, column)> (zero outside).
-
 =head1 SYNOPSIS
 
- use Math::RiceMath::Dimensional::Matrix qw(rank);
- use Math::RiceMath::Dimensional::Dimension;
- print rank([Math::RiceMath::Dimensional::Dimension->named('LENGTH')]);
+ use Math::RiceMath::Dimensional::Matrix qw(rank); use Math::RiceMath::Dimensional::Dimension; print rank([Math::RiceMath::Dimensional::Dimension->named('LENGTH')]);
 
 =head1 DESCRIPTION
 
-Calculate exact rank, product dimensions and reduced echelon forms.
+See L<Math::RiceMath::Dimensional/Math::RiceMath::Dimensional::Matrix> for call forms, inputs, results, errors and examples.
 
 =head1 AUTHOR
 

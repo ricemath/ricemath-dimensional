@@ -82,20 +82,17 @@ sub equals { my ( $s, $o ) = @_; return "@{ $s->{exponents} }" eq "@{ $o->{expon
 
 __END__
 
-=encoding utf8
-
 =head1 NAME
 
 Math::RiceMath::Dimensional::Dimension - Seven 32-bit exponents; C<NoValue> on overflow
 
 =head1 SYNOPSIS
 
- use Math::RiceMath::Dimensional::Dimension;
- my $d = Math::RiceMath::Dimensional::Dimension->named('LENGTH');
+ use Math::RiceMath::Dimensional::Dimension; my $d = Math::RiceMath::Dimensional::Dimension->named('LENGTH');
 
 =head1 DESCRIPTION
 
-Stores seven integer base powers. Arithmetic checks i32 result limits.
+See L<Math::RiceMath::Dimensional/Math::RiceMath::Dimensional::Dimension> for call forms, inputs, results, errors and examples.
 
 =head1 AUTHOR
 

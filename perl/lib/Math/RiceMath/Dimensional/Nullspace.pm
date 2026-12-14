@@ -50,24 +50,18 @@ sub nullspace_basis {
 }
 1;
 __END__
+
 =head1 NAME
 
 Math::RiceMath::Dimensional::Nullspace - Primitive integer dimensionless groups
 
-C<nullspace_basis(vars, out)> writes primitive 16-entry vectors and returns their count.
-Free columns ascend, free entries are positive, padding is zero, and tail rows stay unchanged. Matrix rules apply; short C<out> throws C<InvalidInput>; i64 overflow throws C<NoValue>.
-
 =head1 SYNOPSIS
 
- use Math::RiceMath::Dimensional::Nullspace qw(nullspace_basis);
- use Math::RiceMath::Dimensional::Dimension;
- my @out = (0) x 16;
- my $n = nullspace_basis(
-     [Math::RiceMath::Dimensional::Dimension->named('DIMENSIONLESS')], \@out);
+ use Math::RiceMath::Dimensional::Nullspace qw(nullspace_basis); use Math::RiceMath::Dimensional::Dimension; my @out = (0) x 16; my $n = nullspace_basis( [Math::RiceMath::Dimensional::Dimension->named('DIMENSIONLESS')], \@out);
 
 =head1 DESCRIPTION
 
-Build primitive integer vectors whose dimensions cancel.
+See L<Math::RiceMath::Dimensional/Math::RiceMath::Dimensional::Nullspace> for call forms, inputs, results, errors and examples.
 
 =head1 AUTHOR
 

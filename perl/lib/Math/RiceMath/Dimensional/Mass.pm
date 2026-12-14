@@ -33,36 +33,13 @@ __END__
 
 Math::RiceMath::Dimensional::Mass - Dimensionless mass transfer numbers
 
-=head1 DESCRIPTION
-
-Coherent units; Rust factor order. P: finite positive; N: finite nonnegative.
-Throws C<Error::InvalidInput> for the first invalid argument in signature order,
-or C<Error::NoValue> for a nonfinite result.
-
-=over 4
-
-=item schmidt( $nu, $d ): C<(nu) / (d)>. Input rules in order: C<PP>.
-
-=item sherwood( $hm, $l, $d ): C<(hm l) / (d)>. Input rules in order: C<NPP>.
-
-=item lewis( $alpha, $d ): C<(alpha) / (d)>. Input rules in order: C<PP>.
-
-=item mass_peclet( $v, $l, $d ): C<(v l) / (d)>. Input rules in order: C<NPP>.
-
-=item damkohler( $k, $l, $v ): C<(k l) / (v)>. Input rules in order: C<NPP>.
-
-=item thiele_modulus( $l, $k, $d ): C<sqrt((l l k) / (d))>. Input rules in order: C<NNP>.
-
-=item mass_stanton( $hm, $v ): C<(hm) / (v)>. Input rules in order: C<NP>.
-
-=item mass_biot( $hm, $l, $d ): C<(hm l) / (d)>. Input rules in order: C<NPP>.
-
-=back
-
 =head1 SYNOPSIS
 
- use Math::RiceMath::Dimensional::Mass qw(schmidt);
- print schmidt(2, 4);
+ use Math::RiceMath::Dimensional::Mass qw(schmidt); print schmidt(2, 4);
+
+=head1 DESCRIPTION
+
+See L<Math::RiceMath::Dimensional/Math::RiceMath::Dimensional::Mass> for call forms, inputs, results, errors and examples.
 
 =head1 AUTHOR
 
