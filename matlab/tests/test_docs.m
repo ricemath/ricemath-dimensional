@@ -20,6 +20,7 @@ function test_docs(document)
                sprintf('Example output line %d differs: expected <%s>, got <%s>', ...
                        line, expected_lines{line}, actual_lines{line}));
     end
+    check_examples(document);
     [status, names] = system('python3 -I tools/matlab/gen_mex.py --list');
     assert(status, 0);
     for name = strsplit(strtrim(names))
@@ -37,3 +38,17 @@ end
 %! document = fileread('docs/matlab.md');
 %! document = strrep(document, 'Re: 12', 'Re: changed');
 %! fail('test_docs(document)', 'Example output line 1 differs');
+
+function check_examples(document)
+    % CHECK_EXAMPLES Run each checked example block and compare its output with the next text block.
+    pattern = ['<!-- checked example -->\n```matlab\n' ...
+               '([\s\S]*?)\n```\n\n```text\n([\s\S]*?)\n```'];
+    pairs = regexp(document, pattern, 'tokens');
+    assert(numel(pairs) > 60, 'Too few checked examples');
+    for index = 1:numel(pairs)
+        actual = strtrim(evalc(pairs{index}{1}));
+        assert(strcmp(actual, pairs{index}{2}), ...
+               sprintf('Checked example %d differs: expected <%s>, got <%s>', ...
+                       index, pairs{index}{2}, actual));
+    end
+end
