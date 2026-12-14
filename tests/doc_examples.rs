@@ -541,65 +541,70 @@ fn readme_block_58() -> Result<(), ricemath_dimensional::Error> {
     Ok(())
 }
 
-const README_BLOCKS: [fn() -> Result<(), ricemath_dimensional::Error>; 58] = [
-    readme_block_1,
+/// Stops the test when an example gives an error.
+fn must_pass(result: Result<(), ricemath_dimensional::Error>) {
+    result.unwrap_or_else(|error| panic!("example failed: {error}"));
+}
+
+const README_BLOCKS: [fn(); 58] = [
+    || must_pass(readme_block_1()),
     readme_block_2,
-    readme_block_3,
-    readme_block_4,
-    readme_block_5,
-    readme_block_6,
-    readme_block_7,
-    readme_block_8,
-    readme_block_9,
-    readme_block_10,
-    readme_block_11,
-    readme_block_12,
-    readme_block_13,
-    readme_block_14,
-    readme_block_15,
-    readme_block_16,
-    readme_block_17,
-    readme_block_18,
-    readme_block_19,
-    readme_block_20,
-    readme_block_21,
-    readme_block_22,
-    readme_block_23,
-    readme_block_24,
-    readme_block_25,
-    readme_block_26,
-    readme_block_27,
-    readme_block_28,
-    readme_block_29,
-    readme_block_30,
-    readme_block_31,
-    readme_block_32,
-    readme_block_33,
-    readme_block_34,
-    readme_block_35,
-    readme_block_36,
-    readme_block_37,
-    readme_block_38,
-    readme_block_39,
-    readme_block_40,
-    readme_block_41,
-    readme_block_42,
-    readme_block_43,
-    readme_block_44,
-    readme_block_45,
-    readme_block_46,
-    readme_block_47,
-    readme_block_48,
-    readme_block_49,
-    readme_block_50,
-    readme_block_51,
-    readme_block_52,
-    readme_block_53,
-    readme_block_54,
-    readme_block_55,
-    readme_block_56,
+    || must_pass(readme_block_3()),
+    || must_pass(readme_block_4()),
+    || must_pass(readme_block_5()),
+    || must_pass(readme_block_6()),
+    || must_pass(readme_block_7()),
+    || must_pass(readme_block_8()),
+    || must_pass(readme_block_9()),
+    || must_pass(readme_block_10()),
+    || must_pass(readme_block_11()),
+    || must_pass(readme_block_12()),
+    || must_pass(readme_block_13()),
+    || must_pass(readme_block_14()),
+    || must_pass(readme_block_15()),
+    || must_pass(readme_block_16()),
+    || must_pass(readme_block_17()),
+    || must_pass(readme_block_18()),
+    || must_pass(readme_block_19()),
+    || must_pass(readme_block_20()),
+    || must_pass(readme_block_21()),
+    || must_pass(readme_block_22()),
+    || must_pass(readme_block_23()),
+    || must_pass(readme_block_24()),
+    || must_pass(readme_block_25()),
+    || must_pass(readme_block_26()),
+    || must_pass(readme_block_27()),
+    || must_pass(readme_block_28()),
+    || must_pass(readme_block_29()),
+    || must_pass(readme_block_30()),
+    || must_pass(readme_block_31()),
+    || must_pass(readme_block_32()),
+    || must_pass(readme_block_33()),
+    || must_pass(readme_block_34()),
+    || must_pass(readme_block_35()),
+    || must_pass(readme_block_36()),
+    || must_pass(readme_block_37()),
+    || must_pass(readme_block_38()),
+    || must_pass(readme_block_39()),
+    || must_pass(readme_block_40()),
+    || must_pass(readme_block_41()),
+    || must_pass(readme_block_42()),
+    || must_pass(readme_block_43()),
+    || must_pass(readme_block_44()),
+    || must_pass(readme_block_45()),
+    || must_pass(readme_block_46()),
+    || must_pass(readme_block_47()),
+    || must_pass(readme_block_48()),
+    || must_pass(readme_block_49()),
+    || must_pass(readme_block_50()),
+    || must_pass(readme_block_51()),
+    || must_pass(readme_block_52()),
+    || must_pass(readme_block_53()),
+    || must_pass(readme_block_54()),
+    || must_pass(readme_block_55()),
+    || must_pass(readme_block_56()),
     readme_block_57,
-    readme_block_58,
+    || must_pass(readme_block_58()),
 ];
 
 /// Gives the body of each README Rust block, as the test copy of that block holds it.
@@ -632,11 +637,16 @@ fn readme_examples_match_executable_tests() {
     let source = include_str!("doc_examples.rs");
     let bodies = readme_example_bodies();
     for (index, body) in bodies.iter().enumerate() {
-        let signature = format!(
+        let wrapped = format!(
             "fn readme_block_{}() -> Result<(), ricemath_dimensional::Error> {{\n",
             index + 1
         );
-        let test = source.split(&signature).nth(1).unwrap_or_default();
+        let plain = format!("fn readme_block_{}() {{\n", index + 1);
+        let test = source
+            .split(&wrapped)
+            .nth(1)
+            .or_else(|| source.split(&plain).nth(1))
+            .unwrap_or_default();
         let test_body = test.split("\n}").next().unwrap_or_default();
         let normalized = test_body
             .lines()
@@ -660,7 +670,7 @@ fn readme_examples_print_the_block_after_them() {
             .and_then(|(_, rest)| rest.split("```").next())
             .unwrap_or_else(|| panic!("block {} has no text block after it", index + 1));
         OUT.with(|out| out.borrow_mut().clear());
-        block().unwrap_or_else(|error| panic!("block {} failed: {error}", index + 1));
+        block();
         let printed = OUT.with(|out| out.borrow().clone());
         assert_eq!(printed, expected, "block {}", index + 1);
     }
