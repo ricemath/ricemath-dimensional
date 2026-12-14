@@ -2338,3 +2338,13 @@ ok 27 - Given native results, when Excel functions replay fixtures, then bits an
    Compiling libm v0.2.16
    Compiling ricemath-dimensional v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-126295-22c4a39af36b47a19998334d076a3753/demand-a87062973fab44d5bd67610a9f5265b2-20261214-135125/work)
    Compiling ricemath-dimensional-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-126295-22c4a39af36b47a19998334d076a3753/demand-a87062973fab44d5bd67610a9f5265b2-20261214-135125/work/capi)
+    Finished `release` profile [optimized] target(s) in 8.06s
+XLL static library: 8 seconds
+
+== XLL: cross build with -Werror
+XLL cross build: 14 seconds
+
+== XLL: clang-tidy and cppcheck
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-126295-22c4a39af36b47a19998334d076a3753/demand-a87062973fab44d5bd67610a9f5265b2-20261214-135125/work/excel-xll/src/xll.c.
+74278 warnings generated.
+[2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-126295-22c4a39af36b47a19998334d076a3753/demand-a87062973fab44d5bd67610a9f5265b2-20261214-135125/work/excel-xll/tests/harness.c.
