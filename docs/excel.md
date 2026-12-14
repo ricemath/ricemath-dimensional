@@ -1876,7 +1876,7 @@ TRUE
 
 | Engine error | Excel cell | Cause and what to correct |
 | --- | --- | --- |
-| `invalid_input` | `#NUM!` | An argument is not allowed: not finite, or outside its limits. Correct the first bad argument in call order. |
+| `invalid_input` | `#NUM!` | An argument is not allowed: not finite, or outside its limits. The function reports the first invalid argument in signature order (the input order shown in the call). Correct that argument first. |
 | `no_value` | `#NUM!` | The arguments are valid, but the result is out of the number range. Use smaller or larger values. |
 | Other errors, including `bad_call` | `#VALUE!` | The call is malformed, for example a dimension row that does not have seven exponents. Correct the range. |
 
