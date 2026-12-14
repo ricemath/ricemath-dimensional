@@ -198,6 +198,8 @@ procedure Test_Runner is
         (T,
          Test_Both_Floats'Unrestricted_Access,
          "Float and Long_Float instances");
+      Register_Routine
+        (T, Test_Text_Bounds'Unrestricted_Access, "Error text boundaries");
    end Register_Tests;
 
    Case_Instance : aliased Case_Type;
