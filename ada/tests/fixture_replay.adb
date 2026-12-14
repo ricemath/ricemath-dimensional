@@ -82,6 +82,8 @@ package body Fixture_Replay is
       Bound : constant Long_Float := K * Unit;
       X     : constant Float_Field := Parse_Float (Field (Row, Col_X));
       Group : constant String := Field (Row, Col_Group);
+      Where : constant String :=
+        Field (Row, Col_Function) & "(" & Field (Row, Col_Args) & ")";
    begin
       if not Route_O (Y, O, Bound) then
          Fail (R, "route O: " & Where);
@@ -129,7 +131,8 @@ package body Fixture_Replay is
                if Want /= "-" then
                   R.Error_Rows := R.Error_Rows + 1;
                   if not Error_Matches (Want, Got) then
-                     Fail (R, "expected " & Want & ": " & Field (Row, Col_Args));
+                     Fail
+                       (R, "expected " & Want & ": " & Field (Row, Col_Args));
                   end if;
                elsif Got.Kind /= Value then
                   Fail (R, "unexpected error: " & Field (Row, Col_Args));
