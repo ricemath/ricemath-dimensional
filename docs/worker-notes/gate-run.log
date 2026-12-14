@@ -631,3 +631,5 @@ All checks passed!
 == cargo test
    Compiling libm v0.2.16
    Compiling ricemath-dimensional v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-126295-22c4a39af36b47a19998334d076a3753/demand-a87062973fab44d5bd67610a9f5265b2-20261214-135125/work)
+   Compiling ricemath-dimensional-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-126295-22c4a39af36b47a19998334d076a3753/demand-a87062973fab44d5bd67610a9f5265b2-20261214-135125/work/capi)
+   Compiling ricemath-dimensional-wasm v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-126295-22c4a39af36b47a19998334d076a3753/demand-a87062973fab44d5bd67610a9f5265b2-20261214-135125/work/wasm)
