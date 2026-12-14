@@ -36,6 +36,7 @@ is
          when Invalid_Input =>
             Name   : Text;
             Reason : Text;
+
          when No_Value =>
             Why : Text;
       end case;
