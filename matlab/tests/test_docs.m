@@ -41,7 +41,9 @@ end
 
 function check_examples(document)
     % CHECK_EXAMPLES Run each checked example block and compare its output with the next text block.
-    pairs = regexp(document, '<!-- checked example -->\n```matlab\n([\s\S]*?)\n```\n\n```text\n([\s\S]*?)\n```', 'tokens');
+    pattern = ['<!-- checked example -->\n```matlab\n' ...
+               '([\s\S]*?)\n```\n\n```text\n([\s\S]*?)\n```'];
+    pairs = regexp(document, pattern, 'tokens');
     assert(numel(pairs) > 60, 'Too few checked examples');
     for index = 1:numel(pairs)
         actual = strtrim(evalc(pairs{index}{1}));
