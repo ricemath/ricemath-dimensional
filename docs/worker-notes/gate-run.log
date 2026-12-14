@@ -1889,3 +1889,88 @@ all doctests ran in 1.46s; merged doctests compilation took 1.22s
     Finished `release` profile [optimized] target(s) in 0.06s
 TAP version 13
 #     Finished `release` profile [optimized] target(s) in 0.03s
+# Subtest: Given the built package, when each example runs, then it prints the result shown after it
+ok 1 - Given the built package, when each example runs, then it prints the result shown after it
+  ---
+  duration_ms: 10378.028003
+  type: 'test'
+  ...
+# Subtest: Given wasm/js/README.md, then the sections are in order
+ok 2 - Given wasm/js/README.md, then the sections are in order
+  ---
+  duration_ms: 5.665483
+  type: 'test'
+  ...
+# Subtest: Given wasm/js/README.md, then every link starts with https://
+ok 3 - Given wasm/js/README.md, then every link starts with https://
+  ---
+  duration_ms: 2.092386
+  type: 'test'
+  ...
+# Subtest: Given wasm/js/README.md, then no line names ricemath-dimensional-rust
+ok 4 - Given wasm/js/README.md, then no line names ricemath-dimensional-rust
+  ---
+  duration_ms: 2.188187
+  type: 'test'
+  ...
+# Subtest: Given a line that names ricemath-dimensional-rust, then the check finds it and names the line
+ok 5 - Given a line that names ricemath-dimensional-rust, then the check finds it and names the line
+  ---
+  duration_ms: 0.558663
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 10571.436836
+
+== Go: build, vet, standard library only (go/)
+
+== Go: gofumpt -l and goimports -l print nothing
+
+== Go: staticcheck and golangci-lint
+0 issues.
+
+== Go: tests with the race detector, benchmarks once
+ok  	ricemath.com/dimensional	5.552s
+ok  	ricemath.com/dimensional/cgo	1.191s
+?   	ricemath.com/dimensional/internal/fixture	[no test files]
+PASS
+ok  	ricemath.com/dimensional	0.023s
+goos: linux
+goarch: amd64
+pkg: ricemath.com/dimensional/cgo
+cpu: Intel(R) Xeon(R) CPU E5-2699 v4 @ 2.20GHz
+BenchmarkDefaultRepeatingGo-88     	       1	    154435 ns/op
+BenchmarkDefaultRepeatingCgo-88    	       1	     46919 ns/op
+BenchmarkCatalogGo-88              	       1	       641.0 ns/op
+BenchmarkCatalogCgo-88             	       1	    105505 ns/op
+PASS
+ok  	ricemath.com/dimensional/cgo	0.066s
+?   	ricemath.com/dimensional/internal/fixture	[no test files]
+
+== Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
+
+== Go: the module alone (a copy of go/ outside the repository)
+ok  	ricemath.com/dimensional	2.356s
+?   	ricemath.com/dimensional/cgo	[no test files]
+?   	ricemath.com/dimensional/internal/fixture	[no test files]
+
+== Perl: perl -c and podchecker (perl/)
+perl/examples/example.pl syntax OK
+perl/lib/Math/RiceMath/Dimensional/Catalog.pm syntax OK
+perl/lib/Math/RiceMath/Dimensional/Convection.pm syntax OK
+perl/lib/Math/RiceMath/Dimensional/Dimension.pm syntax OK
+perl/lib/Math/RiceMath/Dimensional/Error.pm syntax OK
+perl/lib/Math/RiceMath/Dimensional/Flow.pm syntax OK
+perl/lib/Math/RiceMath/Dimensional/Forces.pm syntax OK
+perl/lib/Math/RiceMath/Dimensional/Heat.pm syntax OK
+perl/lib/Math/RiceMath/Dimensional/Mass.pm syntax OK
+perl/lib/Math/RiceMath/Dimensional/Matrix.pm syntax OK
+perl/lib/Math/RiceMath/Dimensional/Notation.pm syntax OK
+perl/lib/Math/RiceMath/Dimensional/Nullspace.pm syntax OK
