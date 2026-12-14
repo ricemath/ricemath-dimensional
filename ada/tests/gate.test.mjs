@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { chmodSync, mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdirSync, mkdtempSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
@@ -12,6 +12,7 @@ function runGate({ missing = [], fail = "", noAunit = false } = {}) {
   const root = mkdtempSync(join(tmpdir(), "dimensional-ada-gate-"));
   const bin = join(root, "bin");
   mkdirSync(bin);
+  symlinkSync("/usr/bin/mkdir", join(bin, "mkdir"));
   mkdirSync(join(root, "ada/tests"), { recursive: true });
   mkdirSync(join(root, "target/ada/tests"), { recursive: true });
   const bodies = {

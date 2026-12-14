@@ -18,6 +18,7 @@ else skip gprbuild; fi
 step "Ada: gnatformat --check"
 if "$build_ready" && command -v gnatformat >/dev/null 2>&1; then
   (cd ada && gnatformat --check -P ricemath_dimensional.gpr)
+  gnatformat --no-project --check ada/tests/test_runner.adb
 else skip gnatformat; fi
 
 step "Ada: gnatcheck"
@@ -33,9 +34,13 @@ else skip gnatprove; fi
 step "Ada: AUnit tests for Float and Long_Float"
 if ! "$build_ready"; then
   skip gprbuild
-elif ! command -v gprls >/dev/null 2>&1 || ! gprls -P aunit >/dev/null 2>&1; then
-  skip aunit
 else
+  mkdir -p "$RICEMATH_ADA_OBJ/tests"
+  if ! command -v gprls >/dev/null 2>&1 ||
+     ! gprls -s -U -P ada/tests/ricemath_dimensional_tests.gpr >/dev/null 2>&1; then
+    skip aunit
+    exit 0
+  fi
   (cd ada/tests && gprbuild -P ricemath_dimensional_tests.gpr -p -q -j2)
   (cd ada && "$RICEMATH_ADA_OBJ/tests/test_runner")
 fi
