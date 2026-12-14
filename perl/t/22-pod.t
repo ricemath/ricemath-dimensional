@@ -32,9 +32,7 @@ my @sections = (
 my @modules;
 find(
     {   no_chdir => 1,
-        wanted   => sub {
-            push @modules, $File::Find::name if -f $File::Find::name && /[.]pm\z/x;
-        }
+        wanted   => sub { push @modules, $_ if /[.]pm\z/x && -f $_ }
     },
     $lib
 );
@@ -45,8 +43,8 @@ for my $file ( sort @modules ) {
     my $checker = Pod::Checker->new( -warnings => 2 );
     $checker->parse_from_file( $file, $out );
     close $out or croak "Cannot close POD diagnostics: $!";
-    is( $checker->num_errors,   0, "$file POD errors" )   or diag $diagnostics;
-    is( $checker->num_warnings, 0, "$file POD warnings" ) or diag $diagnostics;
+    is( [ $checker->num_errors, $checker->num_warnings ], [ 0, 0 ], "$file POD" )
+        or diag $diagnostics;
     my $text = read_text($file);
 
     for my $section (qw(NAME SYNOPSIS DESCRIPTION AUTHOR)) {
