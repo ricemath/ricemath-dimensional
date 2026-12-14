@@ -61,6 +61,10 @@ rows).
 8. Unit tests inside `src/` also run in the no_std mode: they use the `Float` trait or `libm`, not the
    float methods of `std`. Test files in `tests/` may use `std`.
 9. This repository has no Python tests. Prove each criterion of a row with Rust tests.
+10. An Ada row edits only `ada/` (sources in `ada/src/`, AUnit tests in `ada/tests/`). It does not edit
+    `tools/gate.sh`, which holds every Ada step. A lint exception is a `pragma Warnings (Off, "text",
+    Reason => "why")` around the smallest region, closed by `pragma Warnings (On, "text")`. A unit with
+    float arithmetic uses `SPARK_Mode => Off` with a one-line reason. Builds go to `target/ada`.
 
 ## 4. Citation rule
 

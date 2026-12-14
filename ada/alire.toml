@@ -1,0 +1,5 @@
+name = "ricemath_dimensional"
+version = "0.1.1"
+description = "Dimensional analysis: dimensions, named dimensionless numbers and rational matrices"
+licenses = "MIT OR Apache-2.0"
+project-files = ["ricemath_dimensional.gpr"]
