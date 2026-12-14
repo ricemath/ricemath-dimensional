@@ -47,7 +47,6 @@ sub new {
 1;
 
 __END__
-
 =head1 NAME
 
 Math::RiceMath::Dimensional::Error - Typed errors (C<InvalidInput>, C<NoValue>) with the Rust C<Display> text

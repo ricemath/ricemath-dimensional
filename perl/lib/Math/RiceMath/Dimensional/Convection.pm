@@ -82,7 +82,6 @@ sub eckert {
 1;
 
 __END__
-
 =head1 NAME
 
 Math::RiceMath::Dimensional::Convection - Grashof, Rayleigh, Richardson and Eckert numbers

@@ -1,8 +1,0 @@
-Perltidy version is 20260826
-
-perl/t/22-pod.t: Begin Error Output Stream
-
-There is no previous '{' to match a '}' on line 76
-76: };
-    ^
-102: To save a full .LOG file rerun with -g

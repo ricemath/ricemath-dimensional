@@ -58,7 +58,7 @@ Version v0.1.1.
  use Math::RiceMath::Dimensional::Flow qw(reynolds);
  use Math::RiceMath::Dimensional::Heat qw(prandtl);
 
- # Test numbers only. These are not material property data.
+ # Test numbers only.
  printf "Re: %.6g\n", reynolds(2, 3, 4, 2);
  printf "Pr: %.6g\n", prandtl(2, 3, 4);
 
@@ -76,9 +76,7 @@ Nothing is exported by default. Use C<use Math::RiceMath::Dimensional::Flow qw(r
 
 =head1 FUNCTIONS
 
-All array arguments are array references. Indices start at zero. The examples below use imports from the module named in the call form. C<InvalidInput> and C<NoValue> mean the full error classes in L</ERRORS>. Each float function returns a Perl number. It throws C<InvalidInput> for an invalid domain or C<NoValue> for a nonfinite result. Their results are dimensionless. Zero numerator factors give zero. Float inputs must be finite. Input rule P means greater than zero. N means zero or greater. F permits any sign. Each rule also requires a finite Perl number.
-
-For matrix examples, use this shared setup:
+All array arguments are array references. Indices start at zero. The examples below use imports from the module named in the call form. C<InvalidInput> and C<NoValue> mean the full error classes in L</ERRORS>. Each float function returns a Perl number. It throws C<InvalidInput> for an invalid domain or C<NoValue> for a nonfinite result. Their results are dimensionless. Zero numerator factors give zero. Float inputs must be finite. Input rule P means greater than zero. N means zero or greater. F permits any sign. Each rule also requires a finite Perl number. Matrix examples use this setup:
 
  my $D = 'Math::RiceMath::Dimensional::Dimension';
  my @vars = map { $D->named($_) } qw(LENGTH TIME SPEED);

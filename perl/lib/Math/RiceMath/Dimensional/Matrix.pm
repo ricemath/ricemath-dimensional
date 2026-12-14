@@ -95,7 +95,6 @@ sub entry {
 }
 1;
 __END__
-
 =head1 NAME
 
 Math::RiceMath::Dimensional::Matrix - Exact rank, product dimensions and reduced echelon forms

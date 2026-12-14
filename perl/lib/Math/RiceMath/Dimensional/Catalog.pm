@@ -97,7 +97,6 @@ sub find {
 1;
 
 __END__
-
 =head1 NAME
 
 Math::RiceMath::Dimensional::Catalog - The 23 named dimensionless numbers

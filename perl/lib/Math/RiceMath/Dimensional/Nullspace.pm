@@ -50,7 +50,6 @@ sub nullspace_basis {
 }
 1;
 __END__
-
 =head1 NAME
 
 Math::RiceMath::Dimensional::Nullspace - Primitive integer dimensionless groups

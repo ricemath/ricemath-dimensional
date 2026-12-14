@@ -147,7 +147,6 @@ sub prototype_value {
 }
 1;
 __END__
-
 =head1 NAME
 
 Math::RiceMath::Dimensional::Pi - Exact Buckingham groups and similarity scaling

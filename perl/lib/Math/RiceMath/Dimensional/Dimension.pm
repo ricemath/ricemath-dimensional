@@ -81,7 +81,6 @@ sub equals { my ( $s, $o ) = @_; return "@{ $s->{exponents} }" eq "@{ $o->{expon
 1;
 
 __END__
-
 =head1 NAME
 
 Math::RiceMath::Dimensional::Dimension - Seven 32-bit exponents; C<NoValue> on overflow

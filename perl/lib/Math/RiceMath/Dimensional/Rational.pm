@@ -102,7 +102,6 @@ sub to_string {
 1;
 
 __END__
-
 =head1 NAME
 
 Math::RiceMath::Dimensional::Rational - Reduced exact rationals; C<NoValue> outside 64 bits, C<InvalidInput> for a zero divisor

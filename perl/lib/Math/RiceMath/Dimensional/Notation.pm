@@ -63,7 +63,6 @@ sub parse_dimension {
 }
 1;
 __END__
-
 =head1 NAME
 
 Math::RiceMath::Dimensional::Notation - Dimension text in base order

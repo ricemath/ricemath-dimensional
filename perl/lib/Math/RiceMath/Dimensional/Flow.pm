@@ -58,7 +58,6 @@ sub euler  { my @v = @_; return evaluate( 'FPP', 'dp rho v', \@v, [ [0], [ 1, 2,
 1;
 
 __END__
-
 =head1 NAME
 
 Math::RiceMath::Dimensional::Flow - Dimensionless flow numbers
