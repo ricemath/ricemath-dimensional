@@ -175,6 +175,7 @@ The table is the index of the functions. Each name links to its section.
 ### `reynolds`
 
 - **In plain words:** Compares the tendency of a flow to keep moving with its resistance to flow. Use it to compare flows when you know dynamic viscosity.
+
 - **Call:**
 
 ```rust,ignore
@@ -216,6 +217,7 @@ Ok(())
 ### `reynolds_kinematic`
 
 - **In plain words:** Compares the tendency of a flow to keep moving with its resistance to flow. Use it when you know kinematic viscosity.
+
 - **Call:**
 
 ```rust,ignore
@@ -256,6 +258,7 @@ Ok(())
 ### `mach`
 
 - **In plain words:** Compares the speed of a flow with the speed of sound. Use it to check how fast the flow is relative to sound.
+
 - **Call:**
 
 ```rust,ignore
@@ -295,6 +298,7 @@ Ok(())
 ### `froude`
 
 - **In plain words:** Compares flow motion with the effect of gravity. Use it to compare flows with a free surface.
+
 - **Call:**
 
 ```rust,ignore
@@ -335,6 +339,7 @@ Ok(())
 ### `euler`
 
 - **In plain words:** Compares a pressure difference with the effect of flow motion. Use it to compare pressure changes in flows of different sizes.
+
 - **Call:**
 
 ```rust,ignore
@@ -375,6 +380,7 @@ Ok(())
 ### `strouhal`
 
 - **In plain words:** Compares the rate of a repeated motion with the time for flow to pass a length. Use it to compare pulsing flows or repeated shedding behind an object.
+
 - **Call:**
 
 ```rust,ignore
@@ -415,6 +421,7 @@ Ok(())
 ### `knudsen`
 
 - **In plain words:** Compares the distance a molecule travels between collisions with the size of a passage. Use it to judge whether individual molecular motion matters.
+
 - **Call:**
 
 ```rust,ignore
@@ -454,6 +461,7 @@ Ok(())
 ### `weber`
 
 - **In plain words:** Compares flow motion with the force that holds a liquid surface together. Use it to compare drops, bubbles or sprays.
+
 - **Call:**
 
 ```rust,ignore
@@ -495,6 +503,7 @@ Ok(())
 ### `capillary`
 
 - **In plain words:** Compares resistance to flow with the force that holds a liquid surface together. Use it when a moving fluid has a free surface.
+
 - **Call:**
 
 ```rust,ignore
@@ -535,6 +544,7 @@ Ok(())
 ### `bond`
 
 - **In plain words:** Compares the effect of gravity with the force that holds a liquid surface together. Use it to compare the shapes of drops or bubbles.
+
 - **Call:**
 
 ```rust,ignore
@@ -576,6 +586,7 @@ Ok(())
 ### `archimedes`
 
 - **In plain words:** Compares the force from a density difference with resistance to flow. Use it to compare particles or bubbles moving under gravity.
+
 - **Call:**
 
 ```rust,ignore
@@ -618,6 +629,7 @@ Ok(())
 ### `galilei`
 
 - **In plain words:** Compares the effect of gravity with resistance to flow. Use it when you know a length and kinematic viscosity.
+
 - **Call:**
 
 ```rust,ignore
@@ -658,6 +670,7 @@ Ok(())
 ### `morton`
 
 - **In plain words:** Combines the effects of gravity, resistance to flow and liquid surface forces. Use it to compare the conditions around drops or bubbles.
+
 - **Call:**
 
 ```rust,ignore
@@ -700,6 +713,7 @@ Ok(())
 ### `ohnesorge`
 
 - **In plain words:** Compares resistance to flow with motion and liquid surface forces. Use it to compare the breakup of drops or jets.
+
 - **Call:**
 
 ```rust,ignore
@@ -741,6 +755,7 @@ Ok(())
 ### `dean`
 
 - **In plain words:** Measures the effect of a bend on flow in a curved pipe. Use it when you know both the pipe diameter and the coil diameter.
+
 - **Call:**
 
 ```rust,ignore
@@ -783,6 +798,7 @@ Ok(())
 ### `rossby`
 
 - **In plain words:** Compares flow motion with the turning effect of rotation. Use it to compare flows in rotating systems.
+
 - **Call:**
 
 ```rust,ignore
@@ -823,6 +839,7 @@ Ok(())
 ### `ekman`
 
 - **In plain words:** Compares resistance to flow with the turning effect of rotation. Use it when rotation and viscosity both affect the flow.
+
 - **Call:**
 
 ```rust,ignore
@@ -863,6 +880,7 @@ Ok(())
 ### `cauchy`
 
 - **In plain words:** Compares flow motion with resistance to compression. Use it when a pressure change can compress the material.
+
 - **Call:**
 
 ```rust,ignore
@@ -903,6 +921,7 @@ Ok(())
 ### `stokes_number`
 
 - **In plain words:** Compares the time a particle needs to adjust its speed with the time for flow to pass an object. Use it to compare how closely particles follow a flow.
+
 - **Call:**
 
 ```rust,ignore
@@ -943,6 +962,7 @@ Ok(())
 ### `hartmann`
 
 - **In plain words:** Compares magnetic effects with resistance to flow. Use it for an electrically conducting fluid in a magnetic field.
+
 - **Call:**
 
 ```rust,ignore
@@ -984,6 +1004,7 @@ Ok(())
 ### `schmidt`
 
 - **In plain words:** Compares how fast motion spreads with how fast a substance spreads. Use it to compare mixing processes.
+
 - **Call:**
 
 ```rust,ignore
@@ -1023,6 +1044,7 @@ Ok(())
 ### `sherwood`
 
 - **In plain words:** Compares substance transfer at a boundary with spreading by diffusion. Use it to compare transfer between a surface and a fluid.
+
 - **Call:**
 
 ```rust,ignore
@@ -1063,6 +1085,7 @@ Ok(())
 ### `lewis`
 
 - **In plain words:** Compares how fast heat spreads with how fast a substance spreads. Use it when heat and mixing occur together.
+
 - **Call:**
 
 ```rust,ignore
@@ -1102,6 +1125,7 @@ Ok(())
 ### `mass_peclet`
 
 - **In plain words:** Compares transport by moving fluid with spreading of a substance by diffusion. Use it to compare mixing along a flow.
+
 - **Call:**
 
 ```rust,ignore
@@ -1142,6 +1166,7 @@ Ok(())
 ### `damkohler`
 
 - **In plain words:** Compares the rate of a first-order reaction with transport by moving fluid. Use it to judge whether reaction or travel time has the larger effect.
+
 - **Call:**
 
 ```rust,ignore
@@ -1182,6 +1207,7 @@ Ok(())
 ### `thiele_modulus`
 
 - **In plain words:** Compares a first-order reaction with spreading inside a material. Use it to judge whether a substance can reach the interior before it reacts.
+
 - **Call:**
 
 ```rust,ignore
@@ -1222,6 +1248,7 @@ Ok(())
 ### `mass_stanton`
 
 - **In plain words:** Compares substance transfer at a boundary with transport by moving fluid. Use it when you know the transfer coefficient and flow speed.
+
 - **Call:**
 
 ```rust,ignore
@@ -1261,6 +1288,7 @@ Ok(())
 ### `mass_biot`
 
 - **In plain words:** Compares substance transfer at a boundary with spreading inside a solid. Use it to compare the resistance at the surface with the resistance inside.
+
 - **Call:**
 
 ```rust,ignore
@@ -1301,6 +1329,7 @@ Ok(())
 ### `prandtl`
 
 - **In plain words:** Compares how fast motion spreads with how fast heat spreads. Use it to compare heat transfer in different fluids.
+
 - **Call:**
 
 ```rust,ignore
@@ -1339,6 +1368,7 @@ Ok(())
 ### `nusselt`
 
 - **In plain words:** Compares heat transfer at a surface with conduction through the fluid. Use it to compare cooling or heating by fluid motion.
+
 - **Call:**
 
 ```rust,ignore
@@ -1377,6 +1407,7 @@ Ok(())
 ### `biot`
 
 - **In plain words:** Compares heat transfer at a surface with conduction inside a solid. Use it to judge how strongly the temperature can vary inside the solid.
+
 - **Call:**
 
 ```rust,ignore
@@ -1415,6 +1446,7 @@ Ok(())
 ### `peclet`
 
 - **In plain words:** Compares heat carried by moving fluid with heat spreading by diffusion. Use it to compare heat transport along a flow.
+
 - **Call:**
 
 ```rust,ignore
@@ -1455,6 +1487,7 @@ Ok(())
 ### `stanton`
 
 - **In plain words:** Compares heat transfer at a surface with the heat carried by a flow. Use it to compare heating or cooling at different flow speeds.
+
 - **Call:**
 
 ```rust,ignore
@@ -1494,6 +1527,7 @@ Ok(())
 ### `fourier`
 
 - **In plain words:** Compares elapsed time with the time for heat to spread across a length. Use it to compare heating or cooling at different times.
+
 - **Call:**
 
 ```rust,ignore
@@ -1534,6 +1568,7 @@ Ok(())
 ### `jakob`
 
 - **In plain words:** Compares heat from a temperature change with heat needed for vaporization. Use it for boiling or condensation calculations.
+
 - **Call:**
 
 ```rust,ignore
@@ -1573,6 +1608,7 @@ Ok(())
 ### `stefan`
 
 - **In plain words:** Compares heat from a temperature change with heat needed for melting. Use it for melting or freezing calculations.
+
 - **Call:**
 
 ```rust,ignore
@@ -1612,6 +1648,7 @@ Ok(())
 ### `graetz`
 
 - **In plain words:** Compares heat carried along a passage with heat spreading across it. Use it when the distance from the entrance matters.
+
 - **Call:**
 
 ```rust,ignore
@@ -1653,6 +1690,7 @@ Ok(())
 ### `boiling`
 
 - **In plain words:** Compares heat supplied at a surface with heat needed to vaporize the flowing mass. Use it to compare boiling conditions.
+
 - **Call:**
 
 ```rust,ignore
@@ -1692,6 +1730,7 @@ Ok(())
 ### `grashof`
 
 - **In plain words:** Compares motion caused by a temperature-related density change with resistance to flow. Use it for fluid motion caused by heating.
+
 - **Call:**
 
 ```rust,ignore
@@ -1734,6 +1773,7 @@ Ok(())
 ### `rayleigh`
 
 - **In plain words:** Compares motion caused by heating with the spreading of both heat and motion. Use it to compare natural circulation.
+
 - **Call:**
 
 ```rust,ignore
@@ -1777,6 +1817,7 @@ Ok(())
 ### `richardson`
 
 - **In plain words:** Compares motion caused by heating with motion supplied by a flow. Use it when both effects can move the fluid.
+
 - **Call:**
 
 ```rust,ignore
@@ -1819,6 +1860,7 @@ Ok(())
 ### `eckert`
 
 - **In plain words:** Compares energy of flow motion with heat from a temperature difference. Use it to judge the role of flow energy in heating.
+
 - **Call:**
 
 ```rust,ignore
@@ -1858,6 +1900,7 @@ Ok(())
 ### `rank`
 
 - **In plain words:** Counts the independent measurement kinds in a list. Use it to find how many combinations can have their units cancel.
+
 - **Call:**
 
 ```rust,ignore
@@ -1908,6 +1951,7 @@ rank = 1
 ### `product_dimension`
 
 - **In plain words:** Finds which units remain in a product of powered quantities. Use it to check whether a proposed combination has no units.
+
 - **Call:**
 
 ```rust,ignore
@@ -1948,6 +1992,7 @@ Ok(())
 ### `nullspace_basis`
 
 - **In plain words:** Finds independent ways to combine measurements so their units cancel. Use it when you need whole-number powers.
+
 - **Call:**
 
 ```rust,ignore
@@ -1989,6 +2034,7 @@ groups: 1; powers: [-1, -1, -1, 1]
 ### `default_repeating`
 
 - **In plain words:** Chooses measurements that can cancel the units of the others. Use it when you have no preferred choice.
+
 - **Call:**
 
 ```rust,ignore
@@ -2029,6 +2075,7 @@ Ok(())
 ### `repeating_by_preference`
 
 - **In plain words:** Chooses measurements that can cancel the units of the others in your preferred order. Use it when some measurements are easier to control.
+
 - **Call:**
 
 ```rust,ignore
@@ -2070,6 +2117,7 @@ Ok(())
 ### `is_repeating_set`
 
 - **In plain words:** Checks whether your chosen measurements can cancel all the other units. Use it before you build groups with a chosen set.
+
 - **Call:**
 
 ```rust,ignore
@@ -2110,6 +2158,7 @@ true
 ### `pi_groups`
 
 - **In plain words:** Builds combinations of measurements whose units cancel. Use it when you want each remaining measurement to have its own comparison group.
+
 - **Call:**
 
 ```rust,ignore
@@ -2162,6 +2211,7 @@ power -2/1
 ### `pi_value`
 
 - **In plain words:** Calculates the value of a combination whose units cancel. Use it after you have chosen the powers of the measurements.
+
 - **Call:**
 
 ```rust,ignore
@@ -2202,6 +2252,7 @@ Ok(())
 ### `prototype_value`
 
 - **In plain words:** Finds a measurement for a full-size system that keeps the same comparison number as a model. Use it to match one group between the two systems.
+
 - **Call:**
 
 ```rust,ignore
@@ -2246,6 +2297,7 @@ Ok(())
 ### `format_dimension`
 
 - **In plain words:** Writes the kind of measurement as short text. Use it to display a dimension without storing a measured value.
+
 - **Call:**
 
 ```rust,ignore
@@ -2285,6 +2337,7 @@ M L^-1 T^-2
 ### `parse_dimension`
 
 - **In plain words:** Reads a kind of measurement from short text. Use it when a user or file supplies a dimension.
+
 - **Call:**
 
 ```rust,ignore
@@ -2323,6 +2376,7 @@ Ok(())
 ### `catalog`
 
 - **In plain words:** Lists the named comparison numbers that have stored definitions. Use it to browse the meanings of symbols and inputs.
+
 - **Call:**
 
 ```rust,ignore
@@ -2371,6 +2425,7 @@ Ok(())
 ### `find`
 
 - **In plain words:** Looks up the meaning of a named comparison number. Use it when you know its exact symbol.
+
 - **Call:**
 
 ```rust,ignore

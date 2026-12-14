@@ -397,7 +397,12 @@ fn readme_block_46() -> Result<(), ricemath_dimensional::Error> {
 #[test]
 fn readme_block_47() -> Result<(), ricemath_dimensional::Error> {
     use ricemath_dimensional::{Dimension, product_dimension};
-    let vars = [Dimension::DENSITY, Dimension::SPEED, Dimension::LENGTH, Dimension::DYNAMIC_VISCOSITY];
+    let vars = [
+        Dimension::DENSITY,
+        Dimension::SPEED,
+        Dimension::LENGTH,
+        Dimension::DYNAMIC_VISCOSITY,
+    ];
     let d = product_dimension(&vars, &[1, 1, 1, -1])?;
     println!("{:?}", d.exponents);
     Ok(())
@@ -406,7 +411,12 @@ fn readme_block_47() -> Result<(), ricemath_dimensional::Error> {
 #[test]
 fn readme_block_48() -> Result<(), ricemath_dimensional::Error> {
     use ricemath_dimensional::{Dimension, MAX_VARIABLES, nullspace_basis};
-    let vars = [Dimension::DENSITY, Dimension::SPEED, Dimension::LENGTH, Dimension::DYNAMIC_VISCOSITY];
+    let vars = [
+        Dimension::DENSITY,
+        Dimension::SPEED,
+        Dimension::LENGTH,
+        Dimension::DYNAMIC_VISCOSITY,
+    ];
     let mut basis = [[0_i64; MAX_VARIABLES]; MAX_VARIABLES];
     let count = nullspace_basis(&vars, &mut basis)?;
     println!("groups: {count}; powers: {:?}", &basis[0][..vars.len()]);
@@ -416,7 +426,12 @@ fn readme_block_48() -> Result<(), ricemath_dimensional::Error> {
 #[test]
 fn readme_block_49() -> Result<(), ricemath_dimensional::Error> {
     use ricemath_dimensional::{Dimension, MAX_VARIABLES, default_repeating};
-    let vars = [Dimension::DENSITY, Dimension::SPEED, Dimension::LENGTH, Dimension::DYNAMIC_VISCOSITY];
+    let vars = [
+        Dimension::DENSITY,
+        Dimension::SPEED,
+        Dimension::LENGTH,
+        Dimension::DYNAMIC_VISCOSITY,
+    ];
     let mut out = [0_usize; MAX_VARIABLES];
     let count = default_repeating(&vars, &mut out)?;
     println!("{:?}", &out[..count]);
@@ -426,7 +441,12 @@ fn readme_block_49() -> Result<(), ricemath_dimensional::Error> {
 #[test]
 fn readme_block_50() -> Result<(), ricemath_dimensional::Error> {
     use ricemath_dimensional::{Dimension, MAX_VARIABLES, pi::repeating_by_preference};
-    let vars = [Dimension::DENSITY, Dimension::SPEED, Dimension::LENGTH, Dimension::DYNAMIC_VISCOSITY];
+    let vars = [
+        Dimension::DENSITY,
+        Dimension::SPEED,
+        Dimension::LENGTH,
+        Dimension::DYNAMIC_VISCOSITY,
+    ];
     let mut out = [0_usize; MAX_VARIABLES];
     let count = repeating_by_preference(&vars, &[3, 2, 1, 0], &mut out)?;
     println!("{:?}", &out[..count]);
@@ -436,7 +456,12 @@ fn readme_block_50() -> Result<(), ricemath_dimensional::Error> {
 #[test]
 fn readme_block_51() -> Result<(), ricemath_dimensional::Error> {
     use ricemath_dimensional::{Dimension, pi::is_repeating_set};
-    let vars = [Dimension::DENSITY, Dimension::SPEED, Dimension::LENGTH, Dimension::DYNAMIC_VISCOSITY];
+    let vars = [
+        Dimension::DENSITY,
+        Dimension::SPEED,
+        Dimension::LENGTH,
+        Dimension::DYNAMIC_VISCOSITY,
+    ];
     let good = is_repeating_set(&vars, &[0, 1, 2])?;
     println!("{good}");
     Ok(())
@@ -458,7 +483,12 @@ fn readme_block_52() -> Result<(), ricemath_dimensional::Error> {
 #[test]
 fn readme_block_53() -> Result<(), ricemath_dimensional::Error> {
     use ricemath_dimensional::{Rational, pi::pi_value};
-    let group = [Rational::ONE, Rational::ONE, Rational::ONE, Rational::from_int(-1)];
+    let group = [
+        Rational::ONE,
+        Rational::ONE,
+        Rational::ONE,
+        Rational::from_int(-1),
+    ];
     let value = pi_value(&group, &[2.0_f64, 3.0, 4.0, 2.0])?;
     println!("{value}");
     Ok(())
@@ -467,7 +497,12 @@ fn readme_block_53() -> Result<(), ricemath_dimensional::Error> {
 #[test]
 fn readme_block_54() -> Result<(), ricemath_dimensional::Error> {
     use ricemath_dimensional::{Rational, pi::prototype_value};
-    let group = [Rational::ONE, Rational::ONE, Rational::ONE, Rational::from_int(-1)];
+    let group = [
+        Rational::ONE,
+        Rational::ONE,
+        Rational::ONE,
+        Rational::from_int(-1),
+    ];
     let model = [2.0_f64, 3.0, 4.0, 2.0];
     let prototype = [2.0_f64, 1.0, 8.0, 2.0];
     let speed = prototype_value(&group, &model, &prototype, 1)?;
@@ -872,7 +907,10 @@ fn guide_index_covers_readme_tasks_and_local_links_resolve() {
         .lines()
         .filter(|line| line.starts_with("- [") && line.contains("docs/guide/"))
     {
-        let link = line.split("/blob/main/docs/guide/").nth(1).unwrap_or_default();
+        let link = line
+            .split("/blob/main/docs/guide/")
+            .nth(1)
+            .unwrap_or_default();
         let page = link.split(')').next().unwrap_or_default();
         assert!(index.contains(page), "index missing {page}");
     }
@@ -960,4 +998,3 @@ fn lookup_dimensionless_number_definitions_block_1() -> Result<(), ricemath_dime
     ));
     Ok(())
 }
-
