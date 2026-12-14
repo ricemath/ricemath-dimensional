@@ -2463,7 +2463,7 @@ Not in this language: Float::to_f64, Float::abs, Float::sqrt, Float::frexp, Floa
 
 A function that can fail throws an error object. Catch it with `eval`. Save `$@` at once. Check `ref($error)`, then use `->isa`. Both variants inherit from `Math::RiceMath::Dimensional::Error`. Each variant gives its message when you print it.
 
-- `Math::RiceMath::Dimensional::Error::InvalidInput`: the first invalid argument in call order. `kind` is `InvalidInput`. `name` names the argument. `reason` tells why it is not valid. A zero divisor of a fraction uses the name `divisor`.
+- `Math::RiceMath::Dimensional::Error::InvalidInput`: the first invalid argument in signature order (call order). `kind` is `InvalidInput`. `name` names the argument. `reason` tells why it is not valid. A zero divisor of a fraction uses the name `divisor`.
 - `Math::RiceMath::Dimensional::Error::NoValue`: `kind` is `NoValue`. `reason` tells that a result is not finite or that an integer overflowed. `name` is undefined.
 
 The second quick start program shows how to catch an error.
