@@ -1,30 +1,602 @@
 //! Executable README examples and checks that keep the public function index complete.
 
+use std::cell::RefCell;
+
+thread_local! {
+    static OUT: RefCell<String> = const { RefCell::new(String::new()) };
+}
+
+// Captures the printed output of a README example, so that a test can compare it.
+macro_rules! println {
+    ($($arg:tt)*) => {{
+        let text = format!($($arg)*);
+        OUT.with(|out| {
+            let mut out = out.borrow_mut();
+            out.push_str(&text);
+            out.push('\n');
+        });
+    }};
+}
+
 #[test]
 fn readme_block_1() -> Result<(), ricemath_dimensional::Error> {
-    use ricemath_dimensional::{find, reynolds};
-    // Test numbers in SI units; these are not material property data.
-    let density = 2.0_f64; // kg/m^3
+    use ricemath_dimensional::reynolds;
+    let density = 2.0_f64; // test number, kg/m^3
     let speed = 3.0; // m/s
     let length = 4.0; // m
     let viscosity = 2.0; // Pa s
     let re = reynolds(density, speed, length, viscosity)?;
-    assert!((re - 12.0).abs() < 1e-12);
-    assert_eq!(find("Re")?.function, "reynolds");
+    println!("Reynolds number: {re}");
     Ok(())
+}
+
+#[test]
+fn readme_block_2() -> Result<(), ricemath_dimensional::Error> {
+    use ricemath_dimensional::reynolds;
+    // The density is negative, so the function gives an error.
+    match reynolds(-2.0_f64, 3.0, 4.0, 2.0) {
+        Ok(re) => println!("Reynolds number: {re}"),
+        Err(error) => println!("Error: {error}"),
+    }
+    Ok(())
+}
+
+#[test]
+fn readme_block_3() -> Result<(), ricemath_dimensional::Error> {
+    use ricemath_dimensional::find;
+    let number = find("Re")?;
+    println!("{} is computed by {}", number.name, number.function);
+    Ok(())
+}
+
+#[test]
+fn readme_block_4() -> Result<(), ricemath_dimensional::Error> {
+    use ricemath_dimensional::reynolds;
+    let value = reynolds(2.0_f64, 3.0, 4.0, 5.0)?;
+    println!("{value}");
+    Ok(())
+}
+
+#[test]
+fn readme_block_5() -> Result<(), ricemath_dimensional::Error> {
+    use ricemath_dimensional::reynolds_kinematic;
+    let value = reynolds_kinematic(2.0_f64, 3.0, 4.0)?;
+    println!("{value}");
+    Ok(())
+}
+
+#[test]
+fn readme_block_6() -> Result<(), ricemath_dimensional::Error> {
+    use ricemath_dimensional::mach;
+    let value = mach(2.0_f64, 3.0)?;
+    println!("{value}");
+    Ok(())
+}
+
+#[test]
+fn readme_block_7() -> Result<(), ricemath_dimensional::Error> {
+    use ricemath_dimensional::froude;
+    let value = froude(2.0_f64, 3.0, 4.0)?;
+    println!("{value}");
+    Ok(())
+}
+
+#[test]
+fn readme_block_8() -> Result<(), ricemath_dimensional::Error> {
+    use ricemath_dimensional::euler;
+    let value = euler(2.0_f64, 3.0, 4.0)?;
+    println!("{value}");
+    Ok(())
+}
+
+#[test]
+fn readme_block_9() -> Result<(), ricemath_dimensional::Error> {
+    use ricemath_dimensional::strouhal;
+    let value = strouhal(2.0_f64, 3.0, 4.0)?;
+    println!("{value}");
+    Ok(())
+}
+
+#[test]
+fn readme_block_10() -> Result<(), ricemath_dimensional::Error> {
+    use ricemath_dimensional::knudsen;
+    let value = knudsen(2.0_f64, 3.0)?;
+    println!("{value}");
+    Ok(())
+}
+
+#[test]
+fn readme_block_11() -> Result<(), ricemath_dimensional::Error> {
+    use ricemath_dimensional::weber;
+    let value = weber(2.0_f64, 3.0, 4.0, 5.0)?;
+    println!("{value}");
+    Ok(())
+}
+
+#[test]
+fn readme_block_12() -> Result<(), ricemath_dimensional::Error> {
+    use ricemath_dimensional::capillary;
+    let value = capillary(2.0_f64, 3.0, 4.0)?;
+    println!("{value}");
+    Ok(())
+}
+
+#[test]
+fn readme_block_13() -> Result<(), ricemath_dimensional::Error> {
+    use ricemath_dimensional::bond;
+    let value = bond(2.0_f64, 3.0, 4.0, 5.0)?;
+    println!("{value}");
+    Ok(())
+}
+
+#[test]
+fn readme_block_14() -> Result<(), ricemath_dimensional::Error> {
+    use ricemath_dimensional::forces::archimedes;
+    let value = archimedes(2.0_f64, 3.0, 4.0, 5.0, 6.0)?;
+    println!("{value}");
+    Ok(())
+}
+
+#[test]
+fn readme_block_15() -> Result<(), ricemath_dimensional::Error> {
+    use ricemath_dimensional::forces::galilei;
+    let value = galilei(2.0_f64, 3.0, 4.0)?;
+    println!("{value}");
+    Ok(())
+}
+
+#[test]
+fn readme_block_16() -> Result<(), ricemath_dimensional::Error> {
+    use ricemath_dimensional::forces::morton;
+    let value = morton(2.0_f64, 3.0, 4.0, 5.0, 6.0)?;
+    println!("{value}");
+    Ok(())
+}
+
+#[test]
+fn readme_block_17() -> Result<(), ricemath_dimensional::Error> {
+    use ricemath_dimensional::forces::ohnesorge;
+    let value = ohnesorge(2.0_f64, 3.0, 4.0, 5.0)?;
+    println!("{value}");
+    Ok(())
+}
+
+#[test]
+fn readme_block_18() -> Result<(), ricemath_dimensional::Error> {
+    use ricemath_dimensional::forces::dean;
+    let value = dean(2.0_f64, 3.0, 4.0, 5.0, 6.0)?;
+    println!("{value}");
+    Ok(())
+}
+
+#[test]
+fn readme_block_19() -> Result<(), ricemath_dimensional::Error> {
+    use ricemath_dimensional::forces::rossby;
+    let value = rossby(2.0_f64, 3.0, 4.0)?;
+    println!("{value}");
+    Ok(())
+}
+
+#[test]
+fn readme_block_20() -> Result<(), ricemath_dimensional::Error> {
+    use ricemath_dimensional::forces::ekman;
+    let value = ekman(2.0_f64, 3.0, 4.0)?;
+    println!("{value}");
+    Ok(())
+}
+
+#[test]
+fn readme_block_21() -> Result<(), ricemath_dimensional::Error> {
+    use ricemath_dimensional::forces::cauchy;
+    let value = cauchy(2.0_f64, 3.0, 4.0)?;
+    println!("{value}");
+    Ok(())
+}
+
+#[test]
+fn readme_block_22() -> Result<(), ricemath_dimensional::Error> {
+    use ricemath_dimensional::forces::stokes_number;
+    let value = stokes_number(2.0_f64, 3.0, 4.0)?;
+    println!("{value}");
+    Ok(())
+}
+
+#[test]
+fn readme_block_23() -> Result<(), ricemath_dimensional::Error> {
+    use ricemath_dimensional::forces::hartmann;
+    let value = hartmann(2.0_f64, 3.0, 4.0, 5.0)?;
+    println!("{value}");
+    Ok(())
+}
+
+#[test]
+fn readme_block_24() -> Result<(), ricemath_dimensional::Error> {
+    use ricemath_dimensional::schmidt;
+    let value = schmidt(2.0_f64, 3.0)?;
+    println!("{value}");
+    Ok(())
+}
+
+#[test]
+fn readme_block_25() -> Result<(), ricemath_dimensional::Error> {
+    use ricemath_dimensional::sherwood;
+    let value = sherwood(2.0_f64, 3.0, 4.0)?;
+    println!("{value}");
+    Ok(())
+}
+
+#[test]
+fn readme_block_26() -> Result<(), ricemath_dimensional::Error> {
+    use ricemath_dimensional::lewis;
+    let value = lewis(2.0_f64, 3.0)?;
+    println!("{value}");
+    Ok(())
+}
+
+#[test]
+fn readme_block_27() -> Result<(), ricemath_dimensional::Error> {
+    use ricemath_dimensional::mass_peclet;
+    let value = mass_peclet(2.0_f64, 3.0, 4.0)?;
+    println!("{value}");
+    Ok(())
+}
+
+#[test]
+fn readme_block_28() -> Result<(), ricemath_dimensional::Error> {
+    use ricemath_dimensional::mass::damkohler;
+    let value = damkohler(2.0_f64, 3.0, 4.0)?;
+    println!("{value}");
+    Ok(())
+}
+
+#[test]
+fn readme_block_29() -> Result<(), ricemath_dimensional::Error> {
+    use ricemath_dimensional::mass::thiele_modulus;
+    let value = thiele_modulus(2.0_f64, 3.0, 4.0)?;
+    println!("{value}");
+    Ok(())
+}
+
+#[test]
+fn readme_block_30() -> Result<(), ricemath_dimensional::Error> {
+    use ricemath_dimensional::mass::mass_stanton;
+    let value = mass_stanton(2.0_f64, 3.0)?;
+    println!("{value}");
+    Ok(())
+}
+
+#[test]
+fn readme_block_31() -> Result<(), ricemath_dimensional::Error> {
+    use ricemath_dimensional::mass::mass_biot;
+    let value = mass_biot(2.0_f64, 3.0, 4.0)?;
+    println!("{value}");
+    Ok(())
+}
+
+#[test]
+fn readme_block_32() -> Result<(), ricemath_dimensional::Error> {
+    use ricemath_dimensional::prandtl;
+    let value = prandtl(2.0_f64, 3.0, 4.0)?;
+    println!("{value}");
+    Ok(())
+}
+
+#[test]
+fn readme_block_33() -> Result<(), ricemath_dimensional::Error> {
+    use ricemath_dimensional::nusselt;
+    let value = nusselt(2.0_f64, 3.0, 4.0)?;
+    println!("{value}");
+    Ok(())
+}
+
+#[test]
+fn readme_block_34() -> Result<(), ricemath_dimensional::Error> {
+    use ricemath_dimensional::biot;
+    let value = biot(2.0_f64, 3.0, 4.0)?;
+    println!("{value}");
+    Ok(())
+}
+
+#[test]
+fn readme_block_35() -> Result<(), ricemath_dimensional::Error> {
+    use ricemath_dimensional::peclet;
+    let value = peclet(2.0_f64, 3.0, 4.0)?;
+    println!("{value}");
+    Ok(())
+}
+
+#[test]
+fn readme_block_36() -> Result<(), ricemath_dimensional::Error> {
+    use ricemath_dimensional::stanton;
+    let value = stanton(2.0_f64, 3.0, 4.0, 5.0)?;
+    println!("{value}");
+    Ok(())
+}
+
+#[test]
+fn readme_block_37() -> Result<(), ricemath_dimensional::Error> {
+    use ricemath_dimensional::fourier;
+    let value = fourier(2.0_f64, 3.0, 4.0)?;
+    println!("{value}");
+    Ok(())
+}
+
+#[test]
+fn readme_block_38() -> Result<(), ricemath_dimensional::Error> {
+    use ricemath_dimensional::heat::jakob;
+    let value = jakob(2.0_f64, 3.0, 4.0)?;
+    println!("{value}");
+    Ok(())
+}
+
+#[test]
+fn readme_block_39() -> Result<(), ricemath_dimensional::Error> {
+    use ricemath_dimensional::heat::stefan;
+    let value = stefan(2.0_f64, 3.0, 4.0)?;
+    println!("{value}");
+    Ok(())
+}
+
+#[test]
+fn readme_block_40() -> Result<(), ricemath_dimensional::Error> {
+    use ricemath_dimensional::heat::graetz;
+    let value = graetz(2.0_f64, 3.0, 4.0, 5.0)?;
+    println!("{value}");
+    Ok(())
+}
+
+#[test]
+fn readme_block_41() -> Result<(), ricemath_dimensional::Error> {
+    use ricemath_dimensional::heat::boiling;
+    let value = boiling(2.0_f64, 3.0, 4.0)?;
+    println!("{value}");
+    Ok(())
+}
+
+#[test]
+fn readme_block_42() -> Result<(), ricemath_dimensional::Error> {
+    use ricemath_dimensional::grashof;
+    let value = grashof(2.0_f64, 3.0, 4.0, 5.0, 6.0)?;
+    println!("{value}");
+    Ok(())
+}
+
+#[test]
+fn readme_block_43() -> Result<(), ricemath_dimensional::Error> {
+    use ricemath_dimensional::rayleigh;
+    let value = rayleigh(2.0_f64, 3.0, 4.0, 5.0, 6.0, 7.0)?;
+    println!("{value}");
+    Ok(())
+}
+
+#[test]
+fn readme_block_44() -> Result<(), ricemath_dimensional::Error> {
+    use ricemath_dimensional::richardson;
+    let value = richardson(2.0_f64, 3.0, 4.0, 5.0, 6.0)?;
+    println!("{value}");
+    Ok(())
+}
+
+#[test]
+fn readme_block_45() -> Result<(), ricemath_dimensional::Error> {
+    use ricemath_dimensional::eckert;
+    let value = eckert(2.0_f64, 3.0, 4.0)?;
+    println!("{value}");
+    Ok(())
+}
+
+#[test]
+fn readme_block_46() -> Result<(), ricemath_dimensional::Error> {
+    use ricemath_dimensional::{Dimension, rank};
+    let vars = [Dimension::AREA, Dimension::LENGTH];
+    let r = rank(&vars)?;
+    println!("rank = {r}");
+    Ok(())
+}
+
+#[test]
+fn readme_block_47() -> Result<(), ricemath_dimensional::Error> {
+    use ricemath_dimensional::{Dimension, product_dimension};
+    let vars = [Dimension::DENSITY, Dimension::SPEED, Dimension::LENGTH, Dimension::DYNAMIC_VISCOSITY];
+    let d = product_dimension(&vars, &[1, 1, 1, -1])?;
+    println!("{:?}", d.exponents);
+    Ok(())
+}
+
+#[test]
+fn readme_block_48() -> Result<(), ricemath_dimensional::Error> {
+    use ricemath_dimensional::{Dimension, MAX_VARIABLES, nullspace_basis};
+    let vars = [Dimension::DENSITY, Dimension::SPEED, Dimension::LENGTH, Dimension::DYNAMIC_VISCOSITY];
+    let mut basis = [[0_i64; MAX_VARIABLES]; MAX_VARIABLES];
+    let count = nullspace_basis(&vars, &mut basis)?;
+    println!("groups: {count}; powers: {:?}", &basis[0][..vars.len()]);
+    Ok(())
+}
+
+#[test]
+fn readme_block_49() -> Result<(), ricemath_dimensional::Error> {
+    use ricemath_dimensional::{Dimension, MAX_VARIABLES, default_repeating};
+    let vars = [Dimension::DENSITY, Dimension::SPEED, Dimension::LENGTH, Dimension::DYNAMIC_VISCOSITY];
+    let mut out = [0_usize; MAX_VARIABLES];
+    let count = default_repeating(&vars, &mut out)?;
+    println!("{:?}", &out[..count]);
+    Ok(())
+}
+
+#[test]
+fn readme_block_50() -> Result<(), ricemath_dimensional::Error> {
+    use ricemath_dimensional::{Dimension, MAX_VARIABLES, pi::repeating_by_preference};
+    let vars = [Dimension::DENSITY, Dimension::SPEED, Dimension::LENGTH, Dimension::DYNAMIC_VISCOSITY];
+    let mut out = [0_usize; MAX_VARIABLES];
+    let count = repeating_by_preference(&vars, &[3, 2, 1, 0], &mut out)?;
+    println!("{:?}", &out[..count]);
+    Ok(())
+}
+
+#[test]
+fn readme_block_51() -> Result<(), ricemath_dimensional::Error> {
+    use ricemath_dimensional::{Dimension, pi::is_repeating_set};
+    let vars = [Dimension::DENSITY, Dimension::SPEED, Dimension::LENGTH, Dimension::DYNAMIC_VISCOSITY];
+    let good = is_repeating_set(&vars, &[0, 1, 2])?;
+    println!("{good}");
+    Ok(())
+}
+
+#[test]
+fn readme_block_52() -> Result<(), ricemath_dimensional::Error> {
+    use ricemath_dimensional::{Dimension, MAX_VARIABLES, Rational, pi_groups};
+    let vars = [Dimension::AREA, Dimension::LENGTH];
+    let mut groups = [[Rational::ZERO; MAX_VARIABLES]; MAX_VARIABLES];
+    let count = pi_groups(&vars, &[1], &mut groups)?;
+    println!("groups: {count}");
+    println!("{:?}", &groups[0][..vars.len()]);
+    Ok(())
+}
+
+#[test]
+fn readme_block_53() -> Result<(), ricemath_dimensional::Error> {
+    use ricemath_dimensional::{Rational, pi::pi_value};
+    let group = [Rational::ONE, Rational::ONE, Rational::ONE, Rational::from_int(-1)];
+    let value = pi_value(&group, &[2.0_f64, 3.0, 4.0, 2.0])?;
+    println!("{value}");
+    Ok(())
+}
+
+#[test]
+fn readme_block_54() -> Result<(), ricemath_dimensional::Error> {
+    use ricemath_dimensional::{Rational, pi::prototype_value};
+    let group = [Rational::ONE, Rational::ONE, Rational::ONE, Rational::from_int(-1)];
+    let model = [2.0_f64, 3.0, 4.0, 2.0];
+    let prototype = [2.0_f64, 1.0, 8.0, 2.0];
+    let speed = prototype_value(&group, &model, &prototype, 1)?;
+    println!("{speed}");
+    Ok(())
+}
+
+#[test]
+fn readme_block_55() -> Result<(), ricemath_dimensional::Error> {
+    use ricemath_dimensional::{Dimension, format_dimension};
+    let mut buffer = [0_u8; 64];
+    let text = format_dimension(Dimension::PRESSURE, &mut buffer)?;
+    println!("{text}");
+    Ok(())
+}
+
+#[test]
+fn readme_block_56() -> Result<(), ricemath_dimensional::Error> {
+    use ricemath_dimensional::parse_dimension;
+    let d = parse_dimension("M L^-1 T^-2")?;
+    println!("{:?}", d.exponents);
+    Ok(())
+}
+
+#[test]
+fn readme_block_57() -> Result<(), ricemath_dimensional::Error> {
+    use ricemath_dimensional::catalog;
+    let all = catalog();
+    println!("{} entries; the first is {}", all.len(), all[0].name);
+    Ok(())
+}
+
+#[test]
+fn readme_block_58() -> Result<(), ricemath_dimensional::Error> {
+    use ricemath_dimensional::find;
+    let number = find("Re")?;
+    println!("{} is computed by {}", number.name, number.function);
+    Ok(())
+}
+
+const README_BLOCKS: [fn() -> Result<(), ricemath_dimensional::Error>; 58] = [
+    readme_block_1,
+    readme_block_2,
+    readme_block_3,
+    readme_block_4,
+    readme_block_5,
+    readme_block_6,
+    readme_block_7,
+    readme_block_8,
+    readme_block_9,
+    readme_block_10,
+    readme_block_11,
+    readme_block_12,
+    readme_block_13,
+    readme_block_14,
+    readme_block_15,
+    readme_block_16,
+    readme_block_17,
+    readme_block_18,
+    readme_block_19,
+    readme_block_20,
+    readme_block_21,
+    readme_block_22,
+    readme_block_23,
+    readme_block_24,
+    readme_block_25,
+    readme_block_26,
+    readme_block_27,
+    readme_block_28,
+    readme_block_29,
+    readme_block_30,
+    readme_block_31,
+    readme_block_32,
+    readme_block_33,
+    readme_block_34,
+    readme_block_35,
+    readme_block_36,
+    readme_block_37,
+    readme_block_38,
+    readme_block_39,
+    readme_block_40,
+    readme_block_41,
+    readme_block_42,
+    readme_block_43,
+    readme_block_44,
+    readme_block_45,
+    readme_block_46,
+    readme_block_47,
+    readme_block_48,
+    readme_block_49,
+    readme_block_50,
+    readme_block_51,
+    readme_block_52,
+    readme_block_53,
+    readme_block_54,
+    readme_block_55,
+    readme_block_56,
+    readme_block_57,
+    readme_block_58,
+];
+
+/// Gives the body of each README Rust block, as the test copy of that block holds it.
+fn readme_example_bodies() -> Vec<String> {
+    let main = "fn main() -> Result<(), ricemath_dimensional::Error> {\n";
+    include_str!("../README.md")
+        .split("```rust\n")
+        .skip(1)
+        .map(|section| {
+            let body = section.split("\n```").next().unwrap_or_default();
+            match body.split_once(main) {
+                Some((uses, rest)) => {
+                    let inner = rest.trim_end().trim_end_matches('}').trim_end_matches('\n');
+                    let inner = inner
+                        .lines()
+                        .map(|line| line.strip_prefix("    ").unwrap_or(line))
+                        .collect::<Vec<_>>()
+                        .join("\n");
+                    format!("{}\n{inner}", uses.trim())
+                }
+                None => body.to_string(),
+            }
+        })
+        .collect()
 }
 
 #[test]
 fn readme_examples_match_executable_tests() {
     // Given a README Rust block, its body must equal the body of its executable test.
     let source = include_str!("doc_examples.rs");
-    let mut count = 0;
-    for (index, section) in include_str!("../README.md")
-        .split("```rust\n")
-        .skip(1)
-        .enumerate()
-    {
-        let body = section.split("```").next().unwrap_or_default();
+    let bodies = readme_example_bodies();
+    for (index, body) in bodies.iter().enumerate() {
         let signature = format!(
             "fn readme_block_{}() -> Result<(), ricemath_dimensional::Error> {{\n",
             index + 1
@@ -36,10 +608,27 @@ fn readme_examples_match_executable_tests() {
             .map(|line| line.strip_prefix("    ").unwrap_or(line))
             .collect::<Vec<_>>()
             .join("\n");
-        assert_eq!(body.trim_end(), normalized);
-        count += 1;
+        assert_eq!(body.trim_end(), normalized, "block {}", index + 1);
     }
-    assert_eq!(count, 1);
+    assert_eq!(bodies.len(), README_BLOCKS.len());
+}
+
+#[test]
+fn readme_examples_print_the_block_after_them() {
+    // Given each README Rust block, when it runs, then its printed output equals the text block after it.
+    let readme = include_str!("../README.md");
+    let sections: Vec<&str> = readme.split("```rust\n").skip(1).collect();
+    assert_eq!(sections.len(), README_BLOCKS.len());
+    for (index, (section, block)) in sections.iter().zip(README_BLOCKS).enumerate() {
+        let after = section.split_once("\n```\n\n```text\n");
+        let expected = after
+            .and_then(|(_, rest)| rest.split("```").next())
+            .unwrap_or_else(|| panic!("block {} has no text block after it", index + 1));
+        OUT.with(|out| out.borrow_mut().clear());
+        block().unwrap_or_else(|error| panic!("block {} failed: {error}", index + 1));
+        let printed = OUT.with(|out| out.borrow().clone());
+        assert_eq!(printed, expected, "block {}", index + 1);
+    }
 }
 
 #[test]
@@ -361,4 +950,16 @@ fn lookup_dimensionless_number_definitions_block_1() -> Result<(), ricemath_dime
         Err(Error::InvalidInput { name: "symbol", .. })
     ));
     Ok(())
+}
+
+#[test]
+fn zz_dump() {
+    let mut all = String::new();
+    for (index, block) in README_BLOCKS.iter().enumerate() {
+        OUT.with(|out| out.borrow_mut().clear());
+        let result = block();
+        let printed = OUT.with(|out| out.borrow().clone());
+        all.push_str(&format!("=== {}\n{}{}", index + 1, printed, if result.is_err() { "FAILED\n" } else { "" }));
+    }
+    std::fs::write("/tmp/rmgen/dump.txt", all).unwrap();
 }
