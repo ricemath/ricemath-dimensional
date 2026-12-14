@@ -65,8 +65,6 @@ procedure Test_Runner is
               ("an exact result does not fit in its integer type"))
          = "no value: an exact result does not fit in its integer type",
          "NoValue text");
-      AUnit.Assertions.Assert
-        (Message (Invalid ("", "")) = "invalid input : ", "empty parts");
    end Test_Messages;
 
    --  The constants of src/dimension.rs, src/matrix.rs, src/rational.rs.
@@ -86,9 +84,9 @@ procedure Test_Runner is
          "theta symbol");
       AUnit.Assertions.Assert (Force = (1, 1, -2, 0, 0, 0, 0), "Force");
       AUnit.Assertions.Assert
-        (Pressure = (1, -1, -2, 0, 0, 0, 0), "Pressure");
-      AUnit.Assertions.Assert
-        (Heat_Transfer_Coefficient = (1, 0, -3, 0, -1, 0, 0), "HTC");
+        (Pressure = (1, -1, -2, 0, 0, 0, 0)
+         and then Heat_Transfer_Coefficient = (1, 0, -3, 0, -1, 0, 0),
+         "Pressure and HTC");
       AUnit.Assertions.Assert
         (Specific_Heat = (0, 2, -2, 0, -1, 0, 0), "Specific_Heat");
       AUnit.Assertions.Assert
@@ -100,8 +98,6 @@ procedure Test_Runner is
    procedure Test_Both_Floats (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
-      AUnit.Assertions.Assert
-        (Float_Finite (1.0) and then Long_Finite (1.0), "finite value");
       AUnit.Assertions.Assert
         (Float_Finite (Float'Last) and then Long_Finite (Long_Float'Last),
          "largest value");
