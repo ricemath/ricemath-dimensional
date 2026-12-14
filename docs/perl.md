@@ -8,7 +8,10 @@ This module is pure Perl. It defines no unit conversions and no material propert
 
 ## Install
 
-The module is not on CPAN. Use it from a checkout of the repository:
+Install the module from CPAN with `cpanm Math::RiceMath::Dimensional`. See the
+[MetaCPAN module page](https://metacpan.org/pod/Math::RiceMath::Dimensional).
+
+To use the current source checkout instead, run:
 
 ```sh
 git clone https://github.com/ricemath/ricemath-dimensional.git

@@ -71,6 +71,29 @@ subtest 'Given bundled fixtures, when in the checkout, then their bytes match th
     }
 };
 
+subtest 'Given the CPAN workflow, then its triggers and upload guard are safe' => sub {
+    skip_all 'repository checkout required' if !-f "$Bin/../../Cargo.toml";
+    my $workflow_path = "$Bin/../../.github/workflows/cpan.yml";
+    ok( -f $workflow_path, 'CPAN workflow exists' );
+    open my $workflow, '<', $workflow_path or croak "Cannot open $workflow_path: $!";
+    local $/ = undef;
+    my $text = <$workflow>;
+    close $workflow or croak "Cannot close $workflow_path: $!";
+    like( $text, qr/tags:\s*\["v\*",\s*"perl-v\*"\]/x, 'both release tag patterns trigger' );
+    like( $text, qr/^\s*workflow_dispatch:\s*$/mx,     'manual trigger is available' );
+    like( $text, qr/^\s*environment:\s*cpan\s*$/mx,    'publish uses the cpan environment' );
+    my $push_only = qr{ github[.]event_name\s*==\s*'push' }x;
+    my $tag_v     = qr{ startsWith\(github[.]ref,\s*'refs/tags/v'\) }x;
+    my $tag_perl  = qr{ startsWith\(github[.]ref,\s*'refs/tags/perl-v'\) }x;
+    like( $text, $push_only, 'publish checks for a push event' );
+    like( $text, $tag_v,     'publish accepts v tags' );
+    like( $text, $tag_perl,  'publish accepts perl-v tags' );
+    my $metacpan = qr{ fastapi[.]metacpan[.]org/v1/release/ }x;
+    like( $text, $metacpan, 'existing MetaCPAN releases are checked' );
+    my $skip = qr{ already_exists=true }x;
+    like( $text, $skip, 'duplicate releases skip upload' );
+};
+
 done_testing;
 
 1;

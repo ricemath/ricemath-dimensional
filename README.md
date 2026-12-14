@@ -37,6 +37,7 @@ ricemath-dimensional = "0.1"
 - **`no_std`:** Use `ricemath-dimensional = { version = "0.1", default-features = false }`.
 - **Import:** The crate name in code has an underscore: `use ricemath_dimensional::{find, reynolds};`.
 - **Other languages:** This repository also holds an Excel XLL add-in. It is in no package registry. Build it from a checkout as [docs/excel-xll.md](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/excel-xll.md) gives.
+- **Perl:** Install with `cpanm Math::RiceMath::Dimensional`. See [docs/perl.md](docs/perl.md).
 
 ## Quick start
 
