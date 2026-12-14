@@ -51,7 +51,7 @@ func runGoSource(t *testing.T, dir, source string) string {
 	}
 	command := exec.Command("go", "run", ".")
 	command.Dir = dir
-	command.Env = append(os.Environ(), "GOPROXY=off")
+	command.Env = append(os.Environ(), "GOPROXY=off", "GOWORK="+filepath.Join(dir, "go.work"))
 	output, err := command.CombinedOutput()
 	if err != nil {
 		t.Fatalf("go run failed: %v\n%s\n%s", err, source, output)
