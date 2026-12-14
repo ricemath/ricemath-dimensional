@@ -8,6 +8,9 @@ use FindBin qw($Bin);
 use lib "$Bin/../lib";
 use Math::RiceMath::Dimensional;
 
+plan( skip_all => 'repository checkout required' )
+    if !-f "$Bin/../../docs/perl.md" || !-f 'perl/Makefile.PL';
+
 sub read_text {
     my ($path) = @_;
     open my $in, '<:encoding(UTF-8)', $path or croak "Cannot open $path: $!";

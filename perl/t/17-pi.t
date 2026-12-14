@@ -3,6 +3,7 @@ use 5.020;
 use strict;
 use warnings;
 use Test2::V0;
+use File::Spec;
 use FindBin qw($Bin);
 use POSIX   qw(isfinite);
 use lib "$Bin/../lib", "$Bin/lib";
@@ -106,7 +107,7 @@ sub float_value {
 }
 subtest 'Given fixture rows, when all six functions run, then Rust values and errors match' => sub {
     my %counts;
-    for my $file ( glob("$Bin/../../tests/fixtures/*.tsv"), glob("$Bin/../../tests/data/*.tsv") ) {
+    for my $file ( glob( File::Spec->catfile( $Bin, 'fixtures', "*.tsv" ) ) ) {
         my $f32 = $file =~ m{_f32\.tsv\z}x;
         for my $row ( grep { $wanted{ $_->{function} } } @{ read_fixture($file) } ) {
             $counts{ $row->{function} }++;
