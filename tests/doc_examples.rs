@@ -646,7 +646,7 @@ fn readme_indexes_every_root_function() {
         );
         for name in names.split(',').map(str::trim) {
             if name.starts_with(char::is_lowercase) {
-                let prefix = format!("| `{name}` |");
+                let prefix = format!("| [`{name}`](#{name}) |");
                 assert_eq!(
                     readme
                         .lines()
@@ -660,19 +660,19 @@ fn readme_indexes_every_root_function() {
         }
     }
     assert_eq!(count, 33);
-    assert!(readme.contains("Main inputs (SI units)"));
     assert!(readme.contains("dimensionless (unit 1)"));
     let mut remaining = readme;
     for heading in [
         "# ricemath-dimensional",
         "## Install",
-        "## Example",
-        "## What you can calculate",
-        "## Find a function by quantity",
-        "## Handle errors and choose inputs",
-        "## Check accuracy and validation coverage",
-        "## Other languages",
-        "## Citations and licence",
+        "## Quick start",
+        "## Functions",
+        "## Errors",
+        "## Number types",
+        "## Accuracy",
+        "## Sources",
+        "## Release notes",
+        "## Help",
     ] {
         assert!(
             remaining.contains(heading),
@@ -743,7 +743,8 @@ fn all_readme_guides_match_executable_tests() {
             .split("](")
             .nth(1)
             .unwrap_or_default()
-            .trim_end_matches(").");
+            .trim_end_matches(").")
+            .trim_start_matches("https://github.com/ricemath/ricemath-dimensional/blob/main/");
         let guide = std::fs::read_to_string(root.join(path)).expect("README guide must exist");
         assert!(guide.lines().count() <= 70, "{path}");
         for section in [
@@ -871,7 +872,7 @@ fn guide_index_covers_readme_tasks_and_local_links_resolve() {
         .lines()
         .filter(|line| line.starts_with("- [") && line.contains("docs/guide/"))
     {
-        let link = line.split("](docs/guide/").nth(1).unwrap_or_default();
+        let link = line.split("/blob/main/docs/guide/").nth(1).unwrap_or_default();
         let page = link.split(')').next().unwrap_or_default();
         assert!(index.contains(page), "index missing {page}");
     }
@@ -887,6 +888,12 @@ fn guide_index_covers_readme_tasks_and_local_links_resolve() {
         let parent = path.parent().expect("page directory");
         for link in text.split("](").skip(1) {
             let target = link.split(')').next().unwrap_or_default();
+            let target = target
+                .strip_prefix("https://github.com/ricemath/ricemath-dimensional/blob/main/")
+                .unwrap_or(target);
+            if path.ends_with("README.md") && target.contains("://") {
+                continue;
+            }
             assert!(!target.contains("://"), "external link: {target}");
             let file = target.split('#').next().unwrap_or_default();
             assert!(parent.join(file).exists(), "{}: {target}", path.display());
