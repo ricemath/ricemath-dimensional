@@ -2007,3 +2007,10 @@ XLL cross build: 14 seconds
 [1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-123507-5d2c15392daa4200959f3425ef52feaf/demand-0d528380f0184a02a9976fb49726f235-20261213-182622/work/excel-xll/src/xll.c.
 74278 warnings generated.
 [2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-123507-5d2c15392daa4200959f3425ef52feaf/demand-0d528380f0184a02a9976fb49726f235-20261213-182622/work/excel-xll/tests/harness.c.
+156585 warnings generated.
+XLL lint: 28 seconds
+
+== XLL: UDF harness under wine
+wine: created the configuration directory '/home/kevin/.cache/skybuild-keeper-runs/run-123507-5d2c15392daa4200959f3425ef52feaf/demand-0d528380f0184a02a9976fb49726f235-20261213-182622/work/target/xll/wine'
+error: socket path "/home/kevin/.cache/skybuild-keeper-runs/run-123507-5d2c15392daa4200959f3425ef52feaf/demand-0d528380f0184a02a9976fb49726f235-20261213-182622/work/target/xll/runtime/wayland-0" plus null terminator exceeds 108 bytes
+error: socket path "/home/kevin/.cache/skybuild-keeper-runs/run-123507-5d2c15392daa4200959f3425ef52feaf/demand-0d528380f0184a02a9976fb49726f235-20261213-182622/work/target/xll/runtime/wayland-0" plus null terminator exceeds 108 bytes
