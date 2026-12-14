@@ -29,7 +29,9 @@ func readmeExamples(t *testing.T) []exampleBlock {
 			continue
 		}
 		start := i + 1
-		for i++; i < len(lines) && lines[i] != "```"; i++ {
+		i++
+		for i < len(lines) && lines[i] != "```" {
+			i++
 		}
 		fences = append(fences, fence{strings.TrimPrefix(lines[start-1], "```"), strings.Join(lines[start:i], "\n") + "\n", start + 1})
 	}
