@@ -9,8 +9,9 @@ use Carp          qw(croak);
 use File::Find    qw(find);
 use File::Compare qw(compare);
 use File::Spec;
-use FindBin qw($Bin);
-use version ();
+use ExtUtils::Manifest qw(maniread);
+use FindBin            qw($Bin);
+use version            ();
 
 use lib "$Bin/../lib";
 use Math::RiceMath::Dimensional ();
@@ -22,10 +23,7 @@ subtest 'Given the dist, when loaded, then the module is available' => sub {
 };
 
 subtest 'Given the dist, when inventoried, then MANIFEST lists exactly its files' => sub {
-    open my $manifest, '<', "$Bin/../MANIFEST" or croak "Cannot open MANIFEST: $!";
-    my @listed = <$manifest>;
-    close $manifest or croak "Cannot close MANIFEST: $!";
-    chomp @listed;
+    my @listed = keys %{ maniread("$Bin/../MANIFEST") };
     @listed = grep { !m{\A(?:META[.](?:yml|json)|MYMETA[.](?:yml|json))\z}x } @listed;
     my @actual;
     find(
