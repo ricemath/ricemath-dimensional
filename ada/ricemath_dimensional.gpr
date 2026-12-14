@@ -1,7 +1,7 @@
 project Ricemath_Dimensional is
 
    --  The gate sets this variable so that a build leaves the tree clean.
-   Build_Root : String := external ("RICEMATH_ADA_OBJ", "obj");
+   Build_Root := external ("RICEMATH_ADA_OBJ", "obj");
 
    for Languages use ("Ada");
    for Source_Dirs use ("src");

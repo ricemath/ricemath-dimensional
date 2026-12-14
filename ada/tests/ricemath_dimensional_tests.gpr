@@ -3,7 +3,7 @@ with "../ricemath_dimensional";
 
 project Ricemath_Dimensional_Tests is
 
-   Build_Root : String := external ("RICEMATH_ADA_OBJ", "obj");
+   Build_Root := external ("RICEMATH_ADA_OBJ", "obj");
 
    for Languages use ("Ada");
    for Source_Dirs use (".");
