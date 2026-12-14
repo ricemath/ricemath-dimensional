@@ -139,6 +139,35 @@ func TestReadmeHasSectionsInOrder(t *testing.T) {
 }
 
 func TestReadmeHoldsTheFirstExample(t *testing.T) {
+	want, output := firstMarkedExample(t)
+	text := readGoFile(t, "README.md")
+	blocks := documentBlocks(text, "go")
+	if len(blocks) == 0 {
+		t.Fatal("README.md: no go block")
+	}
+	program := blocks[0].text
+	for _, block := range blocks {
+		if strings.Contains(block.text, "package main") {
+			program = block.text
+			break
+		}
+	}
+	if !strings.Contains(withoutMain(program), want) {
+		t.Errorf("README.md: go block does not hold the first marked example:\n%s", want)
+	}
+	texts := documentBlocks(text, "text")
+	if len(texts) == 0 {
+		t.Fatal("README.md: no text block")
+	}
+	gotLines, wantLines := strings.Split(texts[0].text, "\n"), strings.Split(output, "\n")
+	for i := 0; i < max(len(gotLines), len(wantLines)); i++ {
+		if i >= len(gotLines) || i >= len(wantLines) || gotLines[i] != wantLines[i] {
+			t.Fatalf("README.md line %d: output differs; got %q, want %q", texts[0].line+i, texts[0].text, output)
+		}
+	}
+}
+
+func firstMarkedExample(t *testing.T) (string, string) {
 	data := must(os.ReadFile("example_test.go"))
 	fset := token.NewFileSet()
 	file := must(parser.ParseFile(fset, "example_test.go", data, parser.ParseComments))
@@ -168,31 +197,7 @@ func TestReadmeHoldsTheFirstExample(t *testing.T) {
 	if want == "" {
 		t.Fatal("example_test.go: no marked example")
 	}
-	text := readGoFile(t, "README.md")
-	blocks := documentBlocks(text, "go")
-	if len(blocks) == 0 {
-		t.Fatal("README.md: no go block")
-	}
-	program := blocks[0].text
-	for _, block := range blocks {
-		if strings.Contains(block.text, "package main") {
-			program = block.text
-			break
-		}
-	}
-	if !strings.Contains(withoutMain(program), want) {
-		t.Errorf("README.md: go block does not hold the first marked example:\n%s", want)
-	}
-	texts := documentBlocks(text, "text")
-	if len(texts) == 0 {
-		t.Fatal("README.md: no text block")
-	}
-	gotLines, wantLines := strings.Split(texts[0].text, "\n"), strings.Split(output, "\n")
-	for i := 0; i < max(len(gotLines), len(wantLines)); i++ {
-		if i >= len(gotLines) || i >= len(wantLines) || gotLines[i] != wantLines[i] {
-			t.Fatalf("README.md line %d: output differs; got %q, want %q", texts[0].line+i, texts[0].text, output)
-		}
-	}
+	return want, output
 }
 
 func TestMarkdownLinks(t *testing.T) {
