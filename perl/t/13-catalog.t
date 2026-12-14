@@ -6,6 +6,7 @@ use warnings;
 use utf8;
 
 use Test2::V0;
+use File::Spec;
 use Carp    qw(croak);
 use FindBin qw($Bin);
 use POSIX   qw(isfinite);
@@ -18,7 +19,7 @@ use Math::RiceMath::Dimensional::Convection;
 
 my $E        = 'Math::RiceMath::Dimensional::Error';
 my $C        = 'Math::RiceMath::Dimensional::Convection';
-my $dir      = "$Bin/../../tests/fixtures";
+my $dir      = File::Spec->catdir( $Bin, 'fixtures' );
 my %fn       = map { $_ => $C->can($_) } qw(grashof rayleigh richardson eckert);
 my $replayed = 0;
 
@@ -55,7 +56,7 @@ sub replay_floats {
     my ( $file, $epsilon, $tiny ) = @_;
     my @failure;
     my $count = 0;
-    for my $row ( grep { $fn{ $_->{function} } } @{ read_rows("$dir/$file") } ) {
+    for my $row ( grep { $fn{ $_->{function} } } @{ read_rows(File::Spec->catfile( $dir, $file )) } ) {
         $replayed++;
         $count++;
         my @arg = map { 0 + $_ } split /,/x, $row->{args};
@@ -105,7 +106,7 @@ subtest 'Given the exact rows, when replayed, then catalog and find equal the Ru
     my @failure;
     my @number = catalog();
     for my $row ( grep { $_->{function} =~ m{\A(?:catalog|find)\z}x }
-        @{ read_rows("$dir/exact.tsv") } )
+        @{ read_rows(File::Spec->catfile( $dir, 'exact.tsv' )) } )
     {
         $replayed++;
         my ( $text, $got );

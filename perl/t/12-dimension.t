@@ -6,6 +6,7 @@ use warnings;
 use utf8;
 
 use Test2::V0;
+use File::Spec;
 use FindBin qw($Bin);
 
 use lib "$Bin/../lib", "$Bin/lib";
@@ -22,7 +23,7 @@ sub dim { my ($name) = @_; return $D->named($name) }
 subtest 'Given the fixture files, when read, then the row counts match' => sub {
     my %want = ( 'exact.tsv' => 501, 'values.tsv' => 660, 'values_f32.tsv' => 660 );
     for my $file ( sort keys %want ) {
-        my $rows = read_fixture("$Bin/../../tests/fixtures/$file");
+        my $rows = read_fixture(File::Spec->catfile( $Bin, 'fixtures', \"$file\" ));
         is( scalar @{$rows}, $want{$file}, "$file has $want{$file} rows" );
     }
 };
