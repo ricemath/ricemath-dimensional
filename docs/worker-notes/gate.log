@@ -1716,3 +1716,4 @@ perl/t/12-dimension.t .. ok
 perl/t/13-catalog.t .... ok
 perl/t/14-flow.t ....... ok
 perl/t/15-heat.t ....... ok
+perl/t/16-matrix.t ..... ok
