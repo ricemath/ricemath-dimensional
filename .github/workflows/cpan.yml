@@ -56,7 +56,8 @@ jobs:
           dist="${archive[0]#Math-RiceMath-Dimensional-}"
           dist="${dist%.tar.gz}"
           test "$tag" = "$dist"
-          if curl --fail --silent --show-error "https://fastapi.metacpan.org/v1/release/Math-RiceMath-Dimensional-${dist}" >/dev/null; then
+          status="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' "https://fastapi.metacpan.org/v1/release/Math-RiceMath-Dimensional-${dist}")"
+          if [ "$status" = 200 ]; then
             echo "already_exists=true" >> "$GITHUB_OUTPUT"
           else
             echo "already_exists=false" >> "$GITHUB_OUTPUT"
