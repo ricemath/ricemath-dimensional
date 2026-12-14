@@ -443,7 +443,8 @@ for f in "${PERL_FILES[@]}"; do
   perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" -
 done
 
-step "Perl: tests under prove"
+step "Perl: tests and standalone CPAN tarball smoke check under prove"
+# t/21-dist.t copies perl/, builds and checks the dist, then tests a fresh unpack outside the repo.
 prove -I perl/lib -r perl/t
 
 step "Python: package name prefix is pyrmath"

@@ -17,7 +17,7 @@ WriteMakefile(
         'meta-spec' => { version => 2 },
         license     => [qw(mit apache_2_0)],
         resources   => {
-            homepage => 'https://github.com/ricemath/ricemath-dimensional/blob/HEAD/docs/perl.md',
+            homepage   => 'https://github.com/ricemath/ricemath-dimensional/blob/HEAD/docs/perl.md',
             repository => {
                 type => 'git',
                 url  => 'https://github.com/ricemath/ricemath-dimensional.git',
