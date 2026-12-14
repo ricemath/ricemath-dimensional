@@ -10,21 +10,14 @@ is
       return Result;
    end To_Text;
 
-   function Image (T : Text) return String is
-   begin
-      return T.Data (1 .. T.Length);
-   end Image;
+   function Image (T : Text) return String is (T.Data (1 .. T.Length));
 
    function Invalid (Name : String; Reason : String) return Error is
-   begin
-      return (Kind => Invalid_Input,
-              Name => To_Text (Name), Reason => To_Text (Reason));
-   end Invalid;
+     (Kind => Invalid_Input,
+      Name => To_Text (Name), Reason => To_Text (Reason));
 
    function No_Value_Error (Reason : String) return Error is
-   begin
-      return (Kind => No_Value, Why => To_Text (Reason));
-   end No_Value_Error;
+     (Kind => No_Value, Why => To_Text (Reason));
 
    function Message (E : Error) return String is
    begin

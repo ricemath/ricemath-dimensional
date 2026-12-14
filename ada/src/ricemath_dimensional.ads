@@ -68,8 +68,7 @@ is
    Length                    : constant Dimension := (L => 1, others => 0);
    Time                      : constant Dimension := (T => 1, others => 0);
    Current                   : constant Dimension := (I => 1, others => 0);
-   Temperature               : constant Dimension :=
-     (Theta => 1, others => 0);
+   Temperature               : constant Dimension := (Theta => 1, others => 0);
    Amount                    : constant Dimension := (N => 1, others => 0);
    Luminous_Intensity        : constant Dimension := (J => 1, others => 0);
    Area                      : constant Dimension := (L => 2, others => 0);
