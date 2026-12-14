@@ -2,9 +2,9 @@
 
 use std::fs;
 
-fn read(path: &str) -> String {
+fn read(path: &str) -> Result<String, String> {
     let full = format!("{}/../{path}", env!("CARGO_MANIFEST_DIR"));
-    fs::read_to_string(&full).unwrap_or_else(|e| panic!("cannot read {full}: {e}"))
+    fs::read_to_string(&full).map_err(|e| format!("cannot read {full}: {e}"))
 }
 
 fn check_workflow(text: &str) -> Result<(), String> {
@@ -26,7 +26,13 @@ fn check_workflow(text: &str) -> Result<(), String> {
     }
     for line in text.lines().filter(|l| l.contains("uses:")) {
         let spec = line.split("uses:").nth(1).unwrap_or("").trim();
-        let sha = spec.split('@').nth(1).unwrap_or("").split_whitespace().next().unwrap_or("");
+        let sha = spec
+            .split('@')
+            .nth(1)
+            .unwrap_or("")
+            .split_whitespace()
+            .next()
+            .unwrap_or("");
         if sha.len() != 40 || !sha.chars().all(|c| c.is_ascii_hexdigit()) {
             return Err(format!("unpinned action: {line}"));
         }
@@ -43,28 +49,34 @@ fn check_workflow(text: &str) -> Result<(), String> {
 }
 
 #[test]
-fn workflow_passes() {
-    check_workflow(&read(".github/workflows/c-release.yml")).unwrap();
+fn workflow_passes() -> Result<(), String> {
+    check_workflow(&read(".github/workflows/c-release.yml")?)
 }
 
 #[test]
-fn workflow_fails_without_push_gate() {
-    let bad = read(".github/workflows/c-release.yml").replace("github.event_name == 'push'", "true");
+fn workflow_fails_without_push_gate() -> Result<(), String> {
+    let bad =
+        read(".github/workflows/c-release.yml")?.replace("github.event_name == 'push'", "true");
     assert!(check_workflow(&bad).is_err());
+    Ok(())
 }
 
 #[test]
-fn workflow_fails_with_unpinned_action() {
-    let bad = read(".github/workflows/c-release.yml")
-        .replace("actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1", "actions/checkout@v4");
+fn workflow_fails_with_unpinned_action() -> Result<(), String> {
+    let bad = read(".github/workflows/c-release.yml")?.replace(
+        "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "actions/checkout@v4",
+    );
     assert!(check_workflow(&bad).is_err());
+    Ok(())
 }
 
 #[test]
-fn docs_have_prebuilt_section() {
-    let docs = read("docs/c-api.md");
+fn docs_have_prebuilt_section() -> Result<(), String> {
+    let docs = read("docs/c-api.md")?;
     assert!(docs.contains("## Prebuilt archives"));
     assert!(docs.contains("https://github.com/ricemath/ricemath-dimensional/releases"));
     assert!(docs.contains("ricemath-dimensional-capi-<version>-<target>"));
     assert!(docs.contains("sha256sum -c SHA256SUMS.txt"));
+    Ok(())
 }
