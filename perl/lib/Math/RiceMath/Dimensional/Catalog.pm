@@ -121,4 +121,12 @@ The list of all numbers, in the order of the Rust table.
 The number with this symbol. It throws C<Math::RiceMath::Dimensional::Error::InvalidInput>
 (name C<symbol>) for an unknown symbol.
 
+=head1 AUTHOR
+
+Kevin J. Rice E<lt>info@ricemath.comE<gt>
+
+=head1 LICENSE
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under MIT OR Apache-2.0.
+
 =cut

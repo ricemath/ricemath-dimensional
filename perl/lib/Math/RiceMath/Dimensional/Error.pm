@@ -52,4 +52,25 @@ __END__
 
 Math::RiceMath::Dimensional::Error - Typed errors (C<InvalidInput>, C<NoValue>) with the Rust C<Display> text
 
+=head1 SYNOPSIS
+
+ use Math::RiceMath::Dimensional::Error;
+ my $error = Math::RiceMath::Dimensional::Error::InvalidInput->new(
+     name => 'mu', reason => 'must be finite and greater than 0');
+ print $error->message;
+
+=head1 DESCRIPTION
+
+Catch typed errors. The methods are described in L<Math::RiceMath::Dimensional/ERRORS>.
+
+See L<Math::RiceMath::Dimensional> for call forms, limits, errors and examples.
+
+=head1 AUTHOR
+
+Kevin J. Rice E<lt>info@ricemath.comE<gt>
+
+=head1 LICENSE
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under MIT OR Apache-2.0.
+
 =cut

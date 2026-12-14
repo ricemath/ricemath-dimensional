@@ -44,5 +44,4 @@ t/fixtures/similarity.tsv
 t/fixtures/similarity_f32.tsv
 t/fixtures/values.tsv
 t/fixtures/values_f32.tsv
-
 t/22-pod.t

@@ -113,4 +113,12 @@ C<g beta dt l / v^2>.
 
 C<v^2 / (cp dt)>; C<dt> must not be 0.
 
+=head1 AUTHOR
+
+Kevin J. Rice E<lt>info@ricemath.comE<gt>
+
+=head1 LICENSE
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under MIT OR Apache-2.0.
+
 =cut

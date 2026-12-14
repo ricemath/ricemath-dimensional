@@ -59,4 +59,17 @@ or C<Error::NoValue> for a nonfinite result.
 
 =back
 
+=head1 SYNOPSIS
+
+ use Math::RiceMath::Dimensional::Mass qw(schmidt);
+ print schmidt(2, 4);
+
+=head1 AUTHOR
+
+Kevin J. Rice E<lt>info@ricemath.comE<gt>
+
+=head1 LICENSE
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under MIT OR Apache-2.0.
+
 =cut

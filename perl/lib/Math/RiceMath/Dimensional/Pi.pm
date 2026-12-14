@@ -191,4 +191,24 @@ placeholder is checked but unused. Uses the same scaled factor order as Rust.
 
 =back
 
+=head1 SYNOPSIS
+
+ use Math::RiceMath::Dimensional::Pi qw(pi_value);
+ use Math::RiceMath::Dimensional::Rational;
+ print pi_value([Math::RiceMath::Dimensional::Rational->one], [2]);
+
+=head1 DESCRIPTION
+
+Build exact pi groups and evaluate similarity calculations.
+
+See L<Math::RiceMath::Dimensional> for call forms, limits, errors and examples.
+
+=head1 AUTHOR
+
+Kevin J. Rice E<lt>info@ricemath.comE<gt>
+
+=head1 LICENSE
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under MIT OR Apache-2.0.
+
 =cut
