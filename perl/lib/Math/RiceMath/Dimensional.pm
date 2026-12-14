@@ -62,27 +62,17 @@ Version v0.1.1.
  printf "Re: %.6g\n", reynolds(2, 3, 4, 2);
  printf "Pr: %.6g\n", prandtl(2, 3, 4);
 
-This prints C<Re: 12> and C<Pr: 1.5> on separate lines.
-
 =head1 DESCRIPTION
 
-This library calculates named dimensionless numbers. It also finds exact matrix ranks, integer nullspace vectors and Buckingham pi groups. It can read and write dimension text and match a model measurement to a prototype measurement. It is pure Perl. It has no runtime dependency outside the Perl core.
-
-Use one coherent unit system, such as SI. The library supplies no unit conversion factors, material properties or correlations.
+This library calculates named dimensionless numbers. It also finds exact matrix ranks, integer nullspace vectors and Buckingham pi groups. It can read and write dimension text and match a model measurement to a prototype measurement. It is pure Perl. It has no runtime dependency outside the Perl core. Use one coherent unit system, such as SI. The library supplies no unit conversion factors, material properties or correlations.
 
 =head1 INSTALLATION
 
-Use Perl 5.20 or later. Install from CPAN with:
-
- cpanm Math::RiceMath::Dimensional
+Use Perl 5.20 or later. Install with C<cpanm Math::RiceMath::Dimensional>.
 
 =head1 EXPORTS
 
-Nothing is exported by default. Import functions from their own submodules:
-
- use Math::RiceMath::Dimensional::Flow qw(reynolds mach);
-
-Each function module lists its optional imports in C<@EXPORT_OK>. The root C<@EXPORT_OK> lists the submodule names documented below. It does not provide function aliases. Load the root with an empty import list, as the SYNOPSIS shows. Use class methods for Dimension and Rational objects.
+Nothing is exported by default. Use C<use Math::RiceMath::Dimensional::Flow qw(reynolds mach);> for optional function imports. Each function module lists its optional imports in C<@EXPORT_OK>. The root C<@EXPORT_OK> lists the submodule names documented below. It does not provide function aliases. Load the root with an empty import list, as the SYNOPSIS shows. Use class methods for Dimension and Rational objects.
 
 =head1 FUNCTIONS
 
@@ -370,28 +360,11 @@ Looks up the meaning of a named comparison number. Call C<Math::RiceMath::Dimens
 
 =head1 ERRORS
 
-Fallible functions throw objects. Catch them with C<eval>. Save C<$@> at once. Check C<ref($error)> before C<< $error->isa(...) >>. Both variants inherit from L<Math::RiceMath::Dimensional::Error>. String conversion gives the message.
-
-C<Math::RiceMath::Dimensional::Error::InvalidInput> reports the first invalid argument in call order. C<kind> returns C<InvalidInput>. C<name> names the argument. C<reason> explains its rule. A zero rational divisor uses C<divisor>.
-
-C<Math::RiceMath::Dimensional::Error::NoValue> reports a nonfinite result or an integer overflow. C<kind> returns C<NoValue>. C<reason> explains the failure. C<name> is undefined.
-
-Both classes provide C<message>, C<kind>, C<name> and C<reason> accessors. Their fields have the same names. C<new(%fields)> constructs an error object. C<throw(%fields)> throws it. The variants set their own kind and message.
-
- my $ok = eval { reynolds(2, 3, 4, 0); 1 };
- my $error = $@;
- if (!$ok && ref($error) &&
-     $error->isa('Math::RiceMath::Dimensional::Error::InvalidInput')) {
-     print $error->name, ": ", $error->reason, "\n";
- }
+Fallible functions throw objects. Catch them with C<eval>. Save C<$@> at once. Check C<ref($error)> before C<< $error->isa(...) >>. Both variants inherit from L<Math::RiceMath::Dimensional::Error>. String conversion gives the message. C<Math::RiceMath::Dimensional::Error::InvalidInput> reports the first invalid argument in call order. C<kind> returns C<InvalidInput>. C<name> names the argument. C<reason> explains its rule. A zero rational divisor uses C<divisor>. C<Math::RiceMath::Dimensional::Error::NoValue> reports a nonfinite result or an integer overflow. C<kind> returns C<NoValue>. C<reason> explains the failure. C<name> is undefined. Both classes provide C<message>, C<kind>, C<name> and C<reason> accessors. Their fields have the same names. C<new(%fields)> constructs an error object. C<throw(%fields)> throws it. The variants set their own kind and message.
 
 =head1 NUMBER TYPES AND ACCURACY
 
-Numeric functions use Perl numbers, with double precision and no separate single-precision API. Use coherent units. Dimension objects store seven integer powers, not measured quantities. Rational objects store exact reduced fractions with positive denominators and i64 parts. Their arithmetic uses core C<Math::BigInt>. Reduced echelon forms and matrix calculations use exact fractions. Use integer inputs for integer APIs. Dimension arithmetic checks i32 result limits.
-
-C<to_string> returns an integer string or C<p/q>. Dimension text uses base order. C<format_dimension> returns text and writes UTF-8 byte integers into its buffer. C<parse_dimension> accepts a Perl string.
-
-Tests compare numeric results with independent reference values at each row's allowed error. Exact fraction and dimension results must be equal. The Rust validation report is not a Perl accuracy bound. No same-bit result across Perl platforms is promised. Scaled products avoid intermediate overflow and underflow. A result that is not finite throws C<NoValue>.
+Numeric functions use Perl numbers, with double precision and no separate single-precision API. Use coherent units. Dimension objects store seven integer powers, not measured quantities. Rational objects store exact reduced fractions with positive denominators and i64 parts. Their arithmetic uses core C<Math::BigInt>. Reduced echelon forms and matrix calculations use exact fractions. Use integer inputs for integer APIs. Dimension arithmetic checks i32 result limits. C<to_string> returns an integer string or C<p/q>. Dimension text uses base order. C<format_dimension> returns text and writes UTF-8 byte integers into its buffer. C<parse_dimension> accepts a Perl string. Tests compare numeric results with independent reference values at each row's allowed error. Exact fraction and dimension results must be equal. The Rust validation report is not a Perl accuracy bound. No same-bit result across Perl platforms is promised. Scaled products avoid intermediate overflow and underflow. A result that is not finite throws C<NoValue>.
 
 =head1 SEE ALSO
 

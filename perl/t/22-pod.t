@@ -5,7 +5,6 @@ use warnings;
 use Test2::V0;
 use Carp       qw(croak);
 use File::Find qw(find);
-use File::Spec;
 use File::Temp qw(tempfile);
 use FindBin    qw($Bin);
 use Pod::Checker;
@@ -21,7 +20,7 @@ sub read_text {
     return $text;
 }
 
-my $lib      = File::Spec->rel2abs("$Bin/../lib");
+my $lib      = "$Bin/../lib";
 my $pod      = read_text("$lib/Math/RiceMath/Dimensional.pm");
 my @sections = (
     'NAME',                      'VERSION',  'SYNOPSIS',  'DESCRIPTION',
@@ -30,7 +29,7 @@ my @sections = (
     'COPYRIGHT AND LICENSE'
 );
 
-subtest 'Given modules, when POD is checked, then every module has no errors or warnings' => sub {
+# Given modules, when POD is checked, then every module has no errors or warnings.
     my @modules;
     find(
         {   no_chdir => 1,
@@ -57,20 +56,15 @@ subtest 'Given modules, when POD is checked, then every module has no errors or 
         like( $text, qr/^=head1[ ](?:COPYRIGHT[ ]AND[ ])?LICENSE\s*$/mx,
             "$file has license terms" );
     }
-};
 
-subtest 'Given the API, when POD is read, then ordered sections and exports have documentation' =>
-    sub {
+# Given the API, when POD is read, then ordered sections and exports have documentation.
     my @actual = $pod =~ /^=head1[ ]([^\n]+)/gmx;
     is( \@actual, \@sections, 'all thirteen standard sections appear in order' );
     like( $pod, qr{https://justanyone[.]com}x, 'author home page is included' );
     my %entries = $pod =~ /^=head2[ ]([^\n]+)\n(.*?)(?=^=head[12]|^=cut|\z)/gmsx;
     for my $module (@Math::RiceMath::Dimensional::EXPORT_OK) {
         like( $entries{$module} // q{}, qr/\S/x, "$module has documentation" );
-        my $exports = $module->can('import') ? $module->can('import') : undef;
-        next if !$exports;
-
-        # The root inventory names modules; their inventories name the public functions.
+        next if !$module->can('import');
         my $names = do {
             no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Read each loaded module's export inventory.
             [ @{ $module . '::EXPORT_OK' } ];
@@ -81,7 +75,7 @@ subtest 'Given the API, when POD is read, then ordered sections and exports have
     }
     };
 
-subtest 'Given SYNOPSIS, when executed, then it prints calculation results' => sub {
+# Given SYNOPSIS, when executed, then it prints calculation results.
     my ($synopsis) = $pod =~ /^=head1[ ]SYNOPSIS\n(.*?)(?=^=head1)/msx;
     my @lines      = ( $synopsis // q{} ) =~ /^[ ]([^\n]*)(?:\n|\z)/gmx;
     my $code       = join "\n", @lines;
@@ -95,18 +89,14 @@ subtest 'Given SYNOPSIS, when executed, then it prints calculation results' => s
     ok( close($run), 'synopsis exits zero' );
     like( $output // q{}, qr/\S/x, 'synopsis prints output' );
     is( $output, "Re: 12\nPr: 1.5\n", 'documented calculation results' );
-};
 
-subtest 'Given Changes, when read, then it includes the current version' => sub {
-    my $changes = "$Bin/../Changes";
-    ok( -f $changes, 'Changes exists in the distribution' );
+# Given Changes, when read, then it includes the current version.
     my $version = $Math::RiceMath::Dimensional::VERSION;
     $version =~ s/\Av//x;
     like(
-        read_text($changes),
+        read_text("$Bin/../Changes"),
         qr/(?<![\d.])v?\Q$version\E(?![\d.])/x,
         'Changes mentions the current version'
     );
-};
 done_testing;
 1;
