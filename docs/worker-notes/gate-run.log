@@ -1776,3 +1776,184 @@ test wrapper_script_has_no_type_finding ... ok
 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.69s
 
    Doc-tests ricemath_dimensional
+
+running 78 tests
+test src/catalog.rs - catalog::catalog (line 173) ... ok
+test src/convection.rs - convection::grashof (line 69) ... ok
+test src/dimension.rs - dimension::Dimension::power (line 194) ... ok
+test src/dimension.rs - dimension::Dimension::product (line 146) ... ok
+test src/dimension.rs - dimension::Dimension::new (line 85) ... ok
+test src/convection.rs - convection::eckert (line 172) ... ok
+test src/convection.rs - convection::rayleigh (line 103) ... ok
+test src/catalog.rs - catalog::find (line 198) ... ok
+test src/flow.rs - flow::euler (line 168) ... ok
+test src/flow.rs - flow::reynolds (line 41) ... ok
+test src/flow.rs - flow::mach (line 105) ... ok
+test src/dimension.rs - dimension::Dimension::is_dimensionless (line 107) ... ok
+test src/convection.rs - convection::richardson (line 138) ... ok
+test src/dimension.rs - dimension::Dimension::quotient (line 170) ... ok
+test src/flow.rs - flow::reynolds_kinematic (line 74) ... ok
+test src/forces.rs - forces::archimedes (line 238) ... ok
+test src/forces.rs - forces::capillary (line 177) ... ok
+test src/forces.rs - forces::cauchy (line 378) ... ok
+test src/forces.rs - forces::dean (line 319) ... ok
+test src/forces.rs - forces::ekman (line 359) ... ok
+test src/forces.rs - forces::bond (line 212) ... ok
+test src/flow.rs - flow::froude (line 136) ... ok
+test src/forces.rs - forces::knudsen (line 107) ... ok
+test src/forces.rs - forces::hartmann (line 416) ... ok
+test src/forces.rs - forces::morton (line 278) ... ok
+test src/forces.rs - forces::galilei (line 259) ... ok
+test src/forces.rs - forces::rossby (line 340) ... ok
+test src/forces.rs - forces::ohnesorge (line 299) ... ok
+test src/forces.rs - forces::stokes_number (line 397) ... ok
+test src/forces.rs - forces::weber (line 141) ... ok
+test src/heat.rs - heat::fourier (line 252) ... ok
+test src/heat.rs - heat::boiling (line 344) ... ok
+test src/heat.rs - heat::biot (line 146) ... ok
+test src/heat.rs - heat::graetz (line 322) ... ok
+test src/heat.rs - heat::peclet (line 181) ... ok
+test src/heat.rs - heat::jakob (line 278) ... ok
+test src/forces.rs - forces::strouhal (line 72) ... ok
+test src/heat.rs - heat::stanton (line 216) ... ok
+test src/heat.rs - heat::prandtl (line 76) ... ok
+test src/heat.rs - heat::nusselt (line 111) ... ok
+test src/heat.rs - heat::stefan (line 300) ... ok
+test src/lib.rs - (line 16) ... ok
+test src/mass.rs - mass::mass_peclet (line 156) ... ok
+test src/mass.rs - mass::lewis (line 121) ... ok
+test src/mass.rs - mass::schmidt (line 51) ... ok
+test src/mass.rs - mass::mass_biot (line 249) ... ok
+test src/lib.rs - (line 32) ... ok
+test src/mass.rs - mass::damkohler (line 182) ... ok
+test src/mass.rs - mass::mass_stanton (line 227) ... ok
+test src/mass.rs - mass::sherwood (line 86) ... ok
+test src/matrix.rs - matrix::Echelon::new (line 84) ... ok
+test src/matrix.rs - matrix::Echelon::rank (line 159) ... ok
+test src/matrix.rs - matrix::Echelon::pivots (line 203) ... ok
+test src/mass.rs - mass::thiele_modulus (line 205) ... ok
+test src/matrix.rs - matrix::Echelon::entry (line 232) ... ok
+test src/matrix.rs - matrix::Echelon::variables (line 178) ... ok
+test src/pi.rs - pi::default_repeating (line 75) ... ok
+test src/matrix.rs - matrix::rank (line 272) ... ok
+test src/nullspace.rs - nullspace::nullspace_basis (line 75) ... ok
+test src/matrix.rs - matrix::product_dimension (line 314) ... ok
+test src/notation.rs - notation::parse_dimension (line 148) ... ok
+test src/notation.rs - notation::format_dimension (line 69) ... ok
+test src/pi.rs - pi::pi_groups (line 231) ... ok
+test src/pi.rs - pi::pi_value (line 387) ... ok
+test src/rational.rs - rational::Rational::checked_add (line 190) ... ok
+test src/rational.rs - rational::Rational::checked_div (line 281) ... ok
+test src/rational.rs - rational::Rational::checked_mul (line 250) ... ok
+test src/pi.rs - pi::is_repeating_set (line 163) ... ok
+test src/rational.rs - rational::Rational::checked_neg (line 311) ... ok
+test src/rational.rs - rational::Rational::from_int (line 43) ... ok
+test src/rational.rs - rational::Rational::checked_sub (line 220) ... ok
+test src/rational.rs - rational::Rational::is_integer (line 163) ... ok
+test src/rational.rs - rational::Rational::is_zero (line 144) ... ok
+test src/rational.rs - rational::Rational::numer (line 108) ... ok
+test src/rational.rs - rational::Rational::new (line 70) ... ok
+test src/rational.rs - rational::Rational::denom (line 126) ... ok
+test src/pi.rs - pi::prototype_value (line 407) ... ok
+test src/pi.rs - pi::repeating_by_preference (line 114) ... ok
+
+test result: ok. 78 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+all doctests ran in 1.24s; merged doctests compilation took 1.16s
+
+== cargo doc, warnings are errors
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.30s
+   Generated /home/kevin/.cache/skybuild-keeper-runs/run-126295-22c4a39af36b47a19998334d076a3753/demand-a87062973fab44d5bd67610a9f5265b2-20261214-135125/work/target/doc/ricemath_dimensional/index.html and 2 other files
+
+== no_std build for a microcontroller target (thumbv7em-none-eabihf)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.17s
+
+== C library: header is generated
+
+== C library: release build
+    Finished `release` profile [optimized] target(s) in 0.02s
+
+== C library: header is valid C99 and C++11
+
+== C library: no_std static library for thumbv7em-none-eabihf
+    Finished `release` profile [optimized] target(s) in 0.26s
+
+== C library: header names equal the exported symbols
+
+== C library: C99 smoke test
+312 checks
+
+== C library: example of docs/c-api.md, static and shared library, output as in the document
+
+== WebAssembly: example of docs/wasm.md, output as in the document
+    Finished `release` profile [optimized] target(s) in 0.09s
+TAP version 13
+#     Finished `release` profile [optimized] target(s) in 0.03s
+# Subtest: Given the built package, when each example runs, then it prints the result shown after it
+ok 1 - Given the built package, when each example runs, then it prints the result shown after it
+  ---
+  duration_ms: 6700.159171
+  type: 'test'
+  ...
+# Subtest: Given wasm/js/README.md, then the sections are in order
+ok 2 - Given wasm/js/README.md, then the sections are in order
+  ---
+  duration_ms: 2.779065
+  type: 'test'
+  ...
+# Subtest: Given wasm/js/README.md, then every link starts with https://
+ok 3 - Given wasm/js/README.md, then every link starts with https://
+  ---
+  duration_ms: 1.987708
+  type: 'test'
+  ...
+# Subtest: Given wasm/js/README.md, then no line names ricemath-dimensional-rust
+ok 4 - Given wasm/js/README.md, then no line names ricemath-dimensional-rust
+  ---
+  duration_ms: 2.214182
+  type: 'test'
+  ...
+# Subtest: Given a line that names ricemath-dimensional-rust, then the check finds it and names the line
+ok 5 - Given a line that names ricemath-dimensional-rust, then the check finds it and names the line
+  ---
+  duration_ms: 0.542251
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6883.108691
+
+== Go: build, vet, standard library only (go/)
+
+== Go: gofumpt -l and goimports -l print nothing
+
+== Go: staticcheck and golangci-lint
+0 issues.
+
+== Go: tests with the race detector, benchmarks once
+ok  	ricemath.com/dimensional	4.714s
+ok  	ricemath.com/dimensional/cgo	1.146s
+?   	ricemath.com/dimensional/internal/fixture	[no test files]
+PASS
+ok  	ricemath.com/dimensional	0.069s
+goos: linux
+goarch: amd64
+pkg: ricemath.com/dimensional/cgo
+cpu: Intel(R) Xeon(R) CPU E5-2699 v4 @ 2.20GHz
+BenchmarkDefaultRepeatingGo-88     	       1	    157029 ns/op
+BenchmarkDefaultRepeatingCgo-88    	       1	     54723 ns/op
+BenchmarkCatalogGo-88              	       1	       657.0 ns/op
+BenchmarkCatalogCgo-88             	       1	    139410 ns/op
+PASS
+ok  	ricemath.com/dimensional/cgo	0.056s
+?   	ricemath.com/dimensional/internal/fixture	[no test files]
+
+== Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
+
+== Go: the module alone (a copy of go/ outside the repository)
