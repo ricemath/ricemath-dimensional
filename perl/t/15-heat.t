@@ -88,13 +88,13 @@ subtest 'Given fixture rows, when replayed, then values and errors match Rust' =
     my $count = 0;
     for my $f32 ( 0, 1 ) {
         my $suffix = $f32 ? '_f32' : q{};
-        $count += replay( File::Spec->catfile( $Bin, 'fixtures', \"values$suffix.tsv\" ), $f32, 251 );
-        $count += replay( File::Spec->catfile( $Bin, 'fixtures', \"heat2$suffix.tsv\" ),      $f32, 37 );
-        $count += replay( File::Spec->catfile( $Bin, 'fixtures', \"mass2$suffix.tsv\" ),      $f32, 39 );
+        $count += replay( File::Spec->catfile( $Bin, 'fixtures', "values$suffix.tsv" ), $f32, 251 );
+        $count += replay( File::Spec->catfile( $Bin, 'fixtures', "heat2$suffix.tsv" ),  $f32, 37 );
+        $count += replay( File::Spec->catfile( $Bin, 'fixtures', "mass2$suffix.tsv" ),  $f32, 39 );
     }
     is( $count, 654, 'all 654 heat and mass fixture rows replayed' );
     my @exact = grep { exists $fn{ $_->{function} } }
-        @{ read_rows(File::Spec->catfile( $Bin, 'fixtures', \"exact.tsv\" )) };
+        @{ read_rows( File::Spec->catfile( $Bin, 'fixtures', "exact.tsv" ) ) };
     is( \@exact, [], 'no exact rows for these floating functions' );
 };
 subtest 'Given Rust edge inputs, when called, then each function matches' => sub {

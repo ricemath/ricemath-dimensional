@@ -71,7 +71,7 @@ subtest 'Given the dist, when built outside the tree, then distcheck and the tar
     run_command( $^X,   'Makefile.PL' );
     run_command( $make, '-j', '2', 'distcheck' );
     run_command( $make, '-j', '2', 'dist' );
-    my $metadata  = CPAN::Meta->load_file('META.json');
+    my $metadata  = CPAN::Meta->load_file('Math-RiceMath-Dimensional-v0.1.1/META.json');
     my $data      = $metadata->as_struct;
     my $validator = CPAN::Meta::Validator->new($data);
     ok( $validator->is_valid, 'META.json validates against meta-spec 2' );

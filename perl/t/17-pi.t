@@ -107,7 +107,7 @@ sub float_value {
 }
 subtest 'Given fixture rows, when all six functions run, then Rust values and errors match' => sub {
     my %counts;
-    for my $file ( glob(File::Spec->catfile( $Bin, 'fixtures', \"*.tsv\" )), glob(File::Spec->catfile( $Bin, 'fixtures', \"*.tsv\" )) ) {
+    for my $file ( glob( File::Spec->catfile( $Bin, 'fixtures', "*.tsv" ) ) ) {
         my $f32 = $file =~ m{_f32\.tsv\z}x;
         for my $row ( grep { $wanted{ $_->{function} } } @{ read_fixture($file) } ) {
             $counts{ $row->{function} }++;

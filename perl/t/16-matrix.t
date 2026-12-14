@@ -63,7 +63,7 @@ sub error_matches {
 }
 subtest 'Given exact fixtures, when replayed, then values and error classes match Rust' => sub {
     my %counts;
-    for my $file ( File::Spec->catfile( $Bin, 'fixtures', \"exact.tsv\" ), glob File::Spec->catfile( $Bin, 'fixtures', \"*.tsv\" ) ) {
+    for my $file ( glob File::Spec->catfile( $Bin, 'fixtures', "*.tsv" ) ) {
         for my $row ( grep { $wanted{ $_->{function} } } @{ read_fixture($file) } ) {
             $counts{ $row->{function} }++;
             my $value;
@@ -83,7 +83,7 @@ subtest 'Given exact fixtures, when replayed, then values and error classes matc
     is( [ @counts{ sort keys %wanted } ], [ 30, 64, 37, 89, 26 ], 'all 246 exact rows replayed' );
     for my $suffix ( q{}, '_f32' ) {
         my @rows = grep { $wanted{ $_->{function} } }
-            @{ read_fixture(File::Spec->catfile( $Bin, 'fixtures', \"values$suffix.tsv\" )) };
+            @{ read_fixture( File::Spec->catfile( $Bin, 'fixtures', "values$suffix.tsv" ) ) };
         is( \@rows, [], 'these exact functions have no float rows' );
     }
 };
