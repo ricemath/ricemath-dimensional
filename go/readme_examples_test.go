@@ -66,7 +66,11 @@ func TestReadmeExamplesRun(t *testing.T) {
 		t.Fatal(err)
 	}
 	dir := t.TempDir()
-	module := "module ex\n\ngo 1.24\n\nrequire ricemath.com/dimensional v0.0.0\n\nreplace ricemath.com/dimensional => " + absolute + "\n"
+	module := "module ex\n\ngo 1.24\n\nrequire ricemath.com/dimensional v0.0.0\n"
+	work := "go 1.24\n\nuse (\n\t.\n\t" + absolute + "\n)\n"
+	if err := os.WriteFile(filepath.Join(dir, "go.work"), []byte(work), 0o600); err != nil {
+		t.Fatal(err)
+	}
 	if err := os.WriteFile(filepath.Join(dir, "go.mod"), []byte(module), 0o600); err != nil {
 		t.Fatal(err)
 	}

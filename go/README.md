@@ -18,10 +18,11 @@ cd ricemath-dimensional/go
 go test ./...
 ```
 
-To use the package in your own module, point your module at the checkout:
+To use the package in your own module, add the checkout to a Go workspace:
 
 ```sh
-go mod edit -require ricemath.com/dimensional@v0.0.0 -replace ricemath.com/dimensional=/path/to/ricemath-dimensional/go
+go mod edit -require ricemath.com/dimensional@v0.0.0
+go work init . /path/to/ricemath-dimensional/go
 ```
 
 - Use Go 1.24 or later.

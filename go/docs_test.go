@@ -173,7 +173,14 @@ func TestReadmeHoldsTheFirstExample(t *testing.T) {
 	if len(blocks) == 0 {
 		t.Fatal("README.md: no go block")
 	}
-	if !strings.Contains(withoutMain(blocks[0].text), want) {
+	program := blocks[0].text
+	for _, block := range blocks {
+		if strings.Contains(block.text, "package main") {
+			program = block.text
+			break
+		}
+	}
+	if !strings.Contains(withoutMain(program), want) {
 		t.Errorf("README.md: go block does not hold the first marked example:\n%s", want)
 	}
 	texts := documentBlocks(text, "text")
@@ -189,11 +196,11 @@ func TestReadmeHoldsTheFirstExample(t *testing.T) {
 }
 
 func TestMarkdownLinks(t *testing.T) {
-	link := regexp.MustCompile(`\]\(([^)]+)\)`)
+	link := regexp.MustCompile(`\]\(([^)\s]+)\)`)
 	for _, name := range []string{"README.md", "INSTALL.md", "CONTRIBUTING.md"} {
 		for _, match := range link.FindAllStringSubmatch(readGoFile(t, name), -1) {
 			target := match[1]
-			if strings.HasPrefix(target, "https://") {
+			if strings.HasPrefix(target, "https://") || strings.HasPrefix(target, "#") {
 				continue
 			}
 			if strings.Contains(target, "://") || strings.HasPrefix(target, "/") || strings.HasPrefix(target, "..") {
