@@ -51,7 +51,8 @@ package body Fixture_Reader is
          null;
       elsif not Header then
          if Line = "" then
-            Message := To_Unbounded_String ("fixture " & Name & ": empty header");
+            Message :=
+              To_Unbounded_String ("fixture " & Name & ": empty header");
          else
             Result.Columns := Split (Line);
             Header := True;

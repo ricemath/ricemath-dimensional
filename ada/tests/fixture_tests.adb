@@ -1,4 +1,5 @@
 with Ada.Characters.Latin_1;
+with Ada.Containers;
 with Ada.Strings.Unbounded;
 with Ada.Text_IO;
 with Interfaces;
@@ -11,7 +12,7 @@ package body Fixture_Tests is
 
    use AUnit.Assertions;
    use Fixture_Reader;
-   use type Ada.Strings.Unbounded.Unbounded_String;
+   use type Ada.Containers.Count_Type;
 
    Tab : constant Character := Ada.Characters.Latin_1.HT;
    LF  : constant Character := Ada.Characters.Latin_1.LF;
@@ -50,18 +51,21 @@ package body Fixture_Tests is
 
    procedure Test_Row_Counts (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      Names   : constant array (1 .. 3) of access constant String :=
-        [new String'("exact.tsv"),
-         new String'("values.tsv"),
-         new String'("values_f32.tsv")];
-      Columns : constant array (1 .. 3) of access constant String :=
-        [new String'("function" & Tab & "args" & Tab & "error" & Tab & "value" & Tab & "x"),
-         new String'("function" & Tab & "args" & Tab & "error" & Tab & "o" & Tab & "scale" & Tab & "k" & Tab & "x" & Tab & "mono" & Tab & "group"),
-         new String'("function" & Tab & "args" & Tab & "error" & Tab & "o" & Tab & "scale" & Tab & "k" & Tab & "x" & Tab & "mono" & Tab & "group")];
+      Float_Head : constant String :=
+        "function" & Tab & "args" & Tab & "error" & Tab & "o" & Tab
+        & "scale" & Tab & "k" & Tab & "x" & Tab & "mono" & Tab & "group";
+      Exact_Head : constant String :=
+        "function" & Tab & "args" & Tab & "error" & Tab & "value" & Tab
+        & "x";
    begin
-      for I in Names'Range loop
+      for I in 1 .. 3 loop
          declare
-            Path   : constant String := "../tests/fixtures/" & Names (I).all;
+            Name   : constant String :=
+              (case I is
+                 when 1 => "exact.tsv",
+                 when 2 => "values.tsv",
+                 when others => "values_f32.tsv");
+            Path   : constant String := "../tests/fixtures/" & Name;
             Result : constant Parse_Result := Read (Path);
             Head   : Ada.Strings.Unbounded.Unbounded_String;
          begin
@@ -72,8 +76,10 @@ package body Fixture_Tests is
                end if;
                Ada.Strings.Unbounded.Append (Head, C);
             end loop;
-            Assert (Ada.Strings.Unbounded.To_String (Head) = Columns (I).all,
-                    Path & ": column line");
+            Assert
+              (Ada.Strings.Unbounded.To_String (Head)
+               = (if I = 1 then Exact_Head else Float_Head),
+               Path & ": column line");
             Assert (Natural (Result.Data.Rows.Length) = Count_Rows (Path),
                     Path & ": row count");
             Assert (Result.Data.Rows.Length > 0, Path & ": no rows");

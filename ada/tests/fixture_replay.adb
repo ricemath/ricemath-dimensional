@@ -26,7 +26,8 @@ package body Fixture_Replay is
    function Field (Row : Field_Vectors.Vector; Col : Positive) return String
    is (To_String (Row (Col)));
 
-   function Number (Row : Field_Vectors.Vector; Col : Positive) return Long_Float
+   function Number
+     (Row : Field_Vectors.Vector; Col : Positive) return Long_Float
    is (Parse_Float (Field (Row, Col)).Value);
 
    function Arguments (Text : String) return Float_Array is
@@ -63,7 +64,8 @@ package body Fixture_Replay is
    end Fail;
 
    function Error_Matches (Want : String; Got : Outcome) return Boolean
-   is (if Want'Length > 13 and then Want (Want'First .. Want'First + 12) = "InvalidInput:"
+   is (if Want'Length > 13
+         and then Want (Want'First .. Want'First + 12) = "InvalidInput:"
        then Got.Kind = Invalid_Input
          and then To_String (Got.Name) = Want (Want'First + 13 .. Want'Last)
        else Got.Kind = No_Value);
@@ -82,12 +84,12 @@ package body Fixture_Replay is
       Group : constant String := Field (Row, Col_Group);
    begin
       if not Route_O (Y, O, Bound) then
-         Fail (R, "route O: " & Field (Row, Col_Function) & "(" & Field (Row, Col_Args) & ")");
+         Fail (R, "route O: " & Where);
       end if;
       if X.Kind = Present then
          R.X_Rows := R.X_Rows + 1;
          if not Route_X (Y, X.Value, O, Bound) then
-            Fail (R, "route X: " & Field (Row, Col_Function) & "(" & Field (Row, Col_Args) & ")");
+            Fail (R, "route X: " & Where);
          end if;
       end if;
       if Field (Row, Col_Mono) = "up" then
