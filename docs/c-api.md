@@ -2607,6 +2607,28 @@ The library was compared with independent calculations. For float results, the c
 
 The largest error found is 0.8936 for `f64` and 1.022 for `f32`. The unit of this error is `eps * |correct result| + tiny`, where `eps` is the smallest step of the float type. These are measured errors for the rows that were compared, not a promise for all inputs. Exact results are compared without rounding.
 
+## Prebuilt archives
+
+Prebuilt archives are on the release page: https://github.com/ricemath/ricemath-dimensional/releases
+
+Each archive is named `ricemath-dimensional-capi-<version>-<target>.tar.gz`. On Windows, the archive is a `.zip` file.
+
+These targets are supported:
+
+- `x86_64-unknown-linux-gnu`
+- `aarch64-unknown-linux-gnu`
+- `x86_64-apple-darwin`
+- `aarch64-apple-darwin`
+- `x86_64-pc-windows-msvc`
+
+Each archive has the header, the shared and static libraries, and the license files.
+
+Download `SHA256SUMS.txt` with the archives. Then verify them with this command:
+
+```sh
+sha256sum -c SHA256SUMS.txt
+```
+
 ## Release notes
 
 Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-dimensional/blob/main/CHANGELOG.md).
