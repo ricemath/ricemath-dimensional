@@ -1,0 +1,130 @@
+with Ada.Text_IO;
+with AUnit.Assertions;
+with AUnit.Test_Cases;
+with Ricemath_Dimensional;
+
+package body Base_Tests is
+
+   use Ricemath_Dimensional;
+
+   function Float_Finite is new Is_Finite (Float);
+   function Long_Finite is new Is_Finite (Long_Float);
+
+   type Case_Type is new AUnit.Test_Cases.Test_Case with null record;
+
+   overriding
+   function Name (T : Case_Type) return AUnit.Message_String;
+   overriding
+   procedure Register_Tests (T : in out Case_Type);
+
+   overriding
+   function Name (T : Case_Type) return AUnit.Message_String is
+      pragma Unreferenced (T);
+   begin
+      return AUnit.Format ("Ricemath_Dimensional base");
+   end Name;
+
+   --  The version in the crate equals the version of Cargo.toml (the tests
+   --  run in the folder ada/).
+   procedure Test_Version (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      File  : Ada.Text_IO.File_Type;
+      Found : Boolean := False;
+   begin
+      Ada.Text_IO.Open (File, Ada.Text_IO.In_File, "../Cargo.toml");
+      while not Found and then not Ada.Text_IO.End_Of_File (File) loop
+         declare
+            Line : constant String := Ada.Text_IO.Get_Line (File);
+         begin
+            if Line'Length > 10 and then Line (1 .. 10) = "version = " then
+               Found := True;
+               AUnit.Assertions.Assert
+                 ("""" & Version & """" = Line (11 .. Line'Last),
+                  "Version differs from Cargo.toml");
+            end if;
+         end;
+      end loop;
+      Ada.Text_IO.Close (File);
+      AUnit.Assertions.Assert (Found, "no version line in Cargo.toml");
+   end Test_Version;
+
+   --  The texts of src/error.rs, Display of each variant.
+   procedure Test_Messages (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+   begin
+      AUnit.Assertions.Assert
+        (Message (Invalid ("rho", "must be finite and greater than 0"))
+         = "invalid input rho: must be finite and greater than 0",
+         "InvalidInput text");
+      AUnit.Assertions.Assert
+        (Message
+           (No_Value_Error
+              ("an exact result does not fit in its integer type"))
+         = "no value: an exact result does not fit in its integer type",
+         "NoValue text");
+      AUnit.Assertions.Assert
+        (Message (Invalid ("", "")) = "invalid input : ", "empty parts");
+   end Test_Messages;
+
+   --  The constants of src/dimension.rs, src/matrix.rs, src/rational.rs.
+   pragma
+     Warnings
+       (Off,
+        "condition is always True",
+        Reason => "the test compares constants on purpose");
+   procedure Test_Constants (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+   begin
+      AUnit.Assertions.Assert (Base_Count = 7, "Base_Count");
+      AUnit.Assertions.Assert
+        (Max_Variables = 16 and then Max_Exponent = 16, "matrix limits");
+      AUnit.Assertions.Assert
+        (Base_Symbols (5) = [1 => Wide_Wide_Character'Val (16#398#)],
+         "theta symbol");
+      AUnit.Assertions.Assert (Force = (1, 1, -2, 0, 0, 0, 0), "Force");
+      AUnit.Assertions.Assert
+        (Pressure = (1, -1, -2, 0, 0, 0, 0), "Pressure");
+      AUnit.Assertions.Assert
+        (Heat_Transfer_Coefficient = (1, 0, -3, 0, -1, 0, 0), "HTC");
+      AUnit.Assertions.Assert
+        (Specific_Heat = (0, 2, -2, 0, -1, 0, 0), "Specific_Heat");
+      AUnit.Assertions.Assert
+        (Rational_Zero = (0, 1) and then Rational_One = (1, 1), "Rational");
+   end Test_Constants;
+   pragma Warnings (On, "condition is always True");
+
+   --  The same checks hold for both float types.
+   procedure Test_Both_Floats (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+   begin
+      AUnit.Assertions.Assert
+        (Float_Finite (1.0) and then Long_Finite (1.0), "finite value");
+      AUnit.Assertions.Assert
+        (Float_Finite (Float'Last) and then Long_Finite (Long_Float'Last),
+         "largest value");
+   end Test_Both_Floats;
+
+   overriding
+   procedure Register_Tests (T : in out Case_Type) is
+   begin
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Version'Access, "Version equals Cargo.toml");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Messages'Access, "Error texts equal the Rust text");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Constants'Access, "Constants equal the Rust values");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Both_Floats'Access, "Float and Long_Float instances");
+   end Register_Tests;
+
+   Case_Instance : aliased Case_Type;
+
+   function Suite return AUnit.Test_Suites.Access_Test_Suite is
+      Result : constant AUnit.Test_Suites.Access_Test_Suite :=
+        new AUnit.Test_Suites.Test_Suite;
+   begin
+      Result.Add_Test (Case_Instance'Access);
+      return Result;
+   end Suite;
+
+end Base_Tests;
