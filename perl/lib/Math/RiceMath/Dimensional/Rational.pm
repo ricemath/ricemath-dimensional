@@ -117,8 +117,6 @@ Math::RiceMath::Dimensional::Rational - Reduced exact rationals; C<NoValue> outs
 
 Stores reduced exact fractions with positive denominators and i64 parts. Arithmetic uses core Math::BigInt.
 
-See L<Math::RiceMath::Dimensional> for call forms, limits, errors and examples.
-
 =head1 AUTHOR
 
 Kevin J. Rice E<lt>info@ricemath.comE<gt>

@@ -84,8 +84,6 @@ throws C<InvalidInput> named C<text>; overflowing repeated sums throw C<NoValue>
 
 Read and write dimension text.
 
-See L<Math::RiceMath::Dimensional> for call forms, limits, errors and examples.
-
 =head1 AUTHOR
 
 Kevin J. Rice E<lt>info@ricemath.comE<gt>

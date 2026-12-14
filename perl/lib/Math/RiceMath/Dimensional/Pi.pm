@@ -201,8 +201,6 @@ placeholder is checked but unused. Uses the same scaled factor order as Rust.
 
 Build exact pi groups and evaluate similarity calculations.
 
-See L<Math::RiceMath::Dimensional> for call forms, limits, errors and examples.
-
 =head1 AUTHOR
 
 Kevin J. Rice E<lt>info@ricemath.comE<gt>

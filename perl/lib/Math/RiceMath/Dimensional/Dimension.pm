@@ -97,8 +97,6 @@ Math::RiceMath::Dimensional::Dimension - Seven 32-bit exponents; C<NoValue> on o
 
 Stores seven integer base powers. Arithmetic checks i32 result limits.
 
-See L<Math::RiceMath::Dimensional> for call forms, limits, errors and examples.
-
 =head1 AUTHOR
 
 Kevin J. Rice E<lt>info@ricemath.comE<gt>

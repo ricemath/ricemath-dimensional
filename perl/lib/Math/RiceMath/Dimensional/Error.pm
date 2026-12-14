@@ -63,8 +63,6 @@ Math::RiceMath::Dimensional::Error - Typed errors (C<InvalidInput>, C<NoValue>) 
 
 Catch typed errors. The methods are described in L<Math::RiceMath::Dimensional/ERRORS>.
 
-See L<Math::RiceMath::Dimensional> for call forms, limits, errors and examples.
-
 =head1 AUTHOR
 
 Kevin J. Rice E<lt>info@ricemath.comE<gt>

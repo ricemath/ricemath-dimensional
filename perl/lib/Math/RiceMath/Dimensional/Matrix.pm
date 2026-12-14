@@ -114,8 +114,6 @@ provides C<rank>, C<variables>, C<pivots>, C<entry(row, column)> (zero outside).
 
 Calculate exact rank, product dimensions and reduced echelon forms.
 
-See L<Math::RiceMath::Dimensional> for call forms, limits, errors and examples.
-
 =head1 AUTHOR
 
 Kevin J. Rice E<lt>info@ricemath.comE<gt>

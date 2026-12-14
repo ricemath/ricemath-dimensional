@@ -69,8 +69,6 @@ Free columns ascend, free entries are positive, padding is zero, and tail rows s
 
 Build primitive integer vectors whose dimensions cancel.
 
-See L<Math::RiceMath::Dimensional> for call forms, limits, errors and examples.
-
 =head1 AUTHOR
 
 Kevin J. Rice E<lt>info@ricemath.comE<gt>
