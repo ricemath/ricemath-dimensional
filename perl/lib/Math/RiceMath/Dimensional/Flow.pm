@@ -58,29 +58,24 @@ sub euler  { my @v = @_; return evaluate( 'FPP', 'dp rho v', \@v, [ [0], [ 1, 2,
 1;
 
 __END__
-
 =head1 NAME
 
 Math::RiceMath::Dimensional::Flow - Dimensionless flow numbers
 
+=head1 SYNOPSIS
+
+ use Math::RiceMath::Dimensional::Flow qw(reynolds); print reynolds(2, 3, 4, 2);
+
 =head1 DESCRIPTION
 
-Coherent units; Rust factor order. P: finite positive; N: finite nonnegative; F: finite.
-Throws C<Error::InvalidInput> for the first invalid argument in signature order,
-or C<Error::NoValue> for a nonfinite result.
+Calculate dimensionless numbers for fluid motion. See L<Math::RiceMath::Dimensional/Math::RiceMath::Dimensional::Flow> for call forms, inputs, results, errors and examples.
 
-=over 4
+=head1 AUTHOR
 
-=item reynolds( $rho, $v, $l, $mu ): C<(rho v l) / (mu)>. Input rules in order: C<PNPP>.
+Kevin J. Rice E<lt>info@ricemath.comE<gt>
 
-=item reynolds_kinematic( $v, $l, $nu ): C<(v l) / (nu)>. Input rules in order: C<NPP>.
+=head1 LICENSE
 
-=item mach( $v, $c ): C<(v) / (c)>. Input rules in order: C<NP>.
-
-=item froude( $v, $g, $l ): C<sqrt((v v) / (g l))>. Input rules in order: C<NPP>.
-
-=item euler( $dp, $rho, $v ): C<(dp) / (rho v v)>. Input rules in order: C<FPP>.
-
-=back
+Copyright (c) 2026 Kevin J. Rice. Licensed under MIT OR Apache-2.0.
 
 =cut
