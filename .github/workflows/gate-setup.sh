@@ -7,7 +7,13 @@ cd "$(dirname "$0")/../.."
 sudo apt-get update
 sudo apt-get install -y binutils build-essential clang-tidy cppcheck \
   gcc-mingw-w64-x86-64 octave-dev libperl-critic-perl libtest2-suite-perl \
-  octave perltidy wine wine64
+  octave cpanminus wine wine64
+
+# One fixed Perl::Tidy, in the folder that tools/gate.sh puts on its path.
+# The ci.yml gate step names the same version.
+PERL_TIDY_VERSION="${PERL_TIDY_VERSION:-20250105}"
+cpanm --notest --local-lib "$HOME/perl5" \
+  "SHANCOCK/Perl-Tidy-${PERL_TIDY_VERSION}.tar.gz"
 
 rustup target add thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu
 

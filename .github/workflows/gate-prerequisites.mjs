@@ -454,3 +454,37 @@ test("Given release.yml, when it is read, then it publishes from a tag with trus
     ),
   );
 });
+
+const setupSource = readFileSync(resolve(".github/workflows/gate-setup.sh"), "utf8");
+const ciSource = readFileSync(resolve(".github/workflows/ci.yml"), "utf8");
+// Where a gate tool comes from: a package, a pip or npm or go install, or the toolchain.
+const toolSetup = {
+  "c++": "build-essential", cargo: "rustup", cc: "build-essential",
+  "clang-tidy": "clang-tidy", cppcheck: "cppcheck", "g++": "build-essential",
+  gcc: "build-essential", go: "setup-go", gofumpt: "gofumpt",
+  goimports: "goimports", "golangci-lint": "golangci-lint",
+  mh_lint: "miss_hit", mh_metric: "miss_hit", mh_style: "miss_hit",
+  mkoctfile: "octave-dev", nm: "binutils", node: "setup-node", octave: "octave",
+  perl: "libtest2-suite-perl", perlcritic: "libperl-critic-perl",
+  perltidy: "Perl-Tidy", podchecker: "libtest2-suite-perl", prove: "libtest2-suite-perl",
+  python3: "pytest", ruff: "ruff", rustup: "rustup", staticcheck: "staticcheck",
+  tsc: "typescript", wine: "wine", "x86_64-w64-mingw32-gcc": "gcc-mingw-w64-x86-64",
+};
+const ciAndSetup = setupSource + ciSource;
+for (const tool of tools) {
+  test(`Given the setup, when ${tool} is looked up, then the setup installs it`, () => {
+    assert.ok(toolSetup[tool], `no setup entry listed for tool ${tool}`);
+    assert.ok(
+      ciAndSetup.includes(toolSetup[tool]),
+      `setup does not install ${tool} (${toolSetup[tool]})`,
+    );
+  });
+}
+test("Given the setup, when Perl::Tidy is read, then one fixed version is used in setup and gate step", () => {
+  assert.doesNotMatch(setupSource, /apt-get[^]*\bperltidy\b/);
+  assert.match(setupSource, /Perl-Tidy-\$\{PERL_TIDY_VERSION\}/);
+  const pins = ciSource.match(/PERL_TIDY_VERSION: '(\d{8})'/g) ?? [];
+  assert.equal(pins.length, 2);
+  assert.equal(new Set(pins).size, 1);
+  assert.match(setupSource, /PERL_TIDY_VERSION:-\d{8}/);
+});
