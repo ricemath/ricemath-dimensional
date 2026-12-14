@@ -71,6 +71,27 @@ subtest 'Given bundled fixtures, when in the checkout, then their bytes match th
     }
 };
 
+subtest 'Given the CPAN workflow, when inspected in the checkout, then triggers and upload guard are safe' => sub {
+    skip_all 'repository checkout required' if !-f "$Bin/../../Cargo.toml";
+    my $workflow_path = "$Bin/../../.github/workflows/cpan.yml";
+    ok( -f $workflow_path, 'CPAN workflow exists' );
+    open my $workflow, '<', $workflow_path or croak "Cannot open $workflow_path: $!";
+    local $/ = undef;
+    my $text = <$workflow>;
+    close $workflow or croak "Cannot close $workflow_path: $!";
+    like( $text, qr/tags:\s*\["v\*",\s*"perl-v\*"\]/x, 'both release tag patterns trigger' );
+    like( $text, qr/^\s*workflow_dispatch:\s*$/mx, 'manual trigger is available' );
+    like( $text, qr/^\s*environment:\s*cpan\s*$/mx, 'publish uses the cpan environment' );
+    like( $text,
+        qr/if:\s*github[.]event_name\s*==\s*'push'.*startsWith\(github[.]ref,\s*'refs\/tags\/v'\).*startsWith\(github[.]ref,\s*'refs\/tags\/perl-v'\)/s,
+        'publish is gated to pushed version tags'
+    );
+    like( $text, qr/fastapi[.]metacpan[.]org\/v1\/release\/Math-RiceMath-Dimensional-\$\{dist\}/x,
+        'existing MetaCPAN releases are checked' );
+    like( $text, qr/already_exists.*cpan-upload|cpan-upload.*already_exists/s,
+        'duplicate releases skip upload' );
+};
+
 done_testing;
 
 1;
