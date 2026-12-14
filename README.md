@@ -56,7 +56,7 @@ fn main() -> Result<(), ricemath_dimensional::Error> {
 ```
 
 ```text
-RESULT
+Reynolds number: 12
 ```
 
 This program shows an error. A negative density is not valid:
@@ -75,7 +75,7 @@ fn main() -> Result<(), ricemath_dimensional::Error> {
 ```
 
 ```text
-RESULT
+Error: invalid input rho: must be finite and greater than 0
 ```
 
 This program looks up a named number by its symbol:
@@ -91,7 +91,7 @@ fn main() -> Result<(), ricemath_dimensional::Error> {
 ```
 
 ```text
-RESULT
+Reynolds number is computed by reynolds
 ```
 
 ## Functions
@@ -207,7 +207,7 @@ Ok(())
 ```
 
 ```text
-RESULT
+4.8
 ```
 
 - **Method:** Uses a scaled product of factors divided by a scaled product of factors.
@@ -247,7 +247,7 @@ Ok(())
 ```
 
 ```text
-RESULT
+1.5
 ```
 
 - **Method:** Uses a scaled product of factors divided by a scaled product of factors.
@@ -286,7 +286,7 @@ Ok(())
 ```
 
 ```text
-RESULT
+0.6666666666666666
 ```
 
 - **Method:** Uses a scaled product of factors divided by a scaled product of factors.
@@ -326,7 +326,7 @@ Ok(())
 ```
 
 ```text
-RESULT
+0.5773502691896257
 ```
 
 - **Method:** Uses scaled products and a square root.
@@ -366,7 +366,7 @@ Ok(())
 ```
 
 ```text
-RESULT
+0.041666666666666664
 ```
 
 - **Method:** Uses a scaled product of factors divided by a scaled product of factors.
@@ -406,7 +406,7 @@ Ok(())
 ```
 
 ```text
-RESULT
+1.5
 ```
 
 - **Method:** Uses a scaled product of factors divided by a scaled product of factors.
@@ -445,7 +445,7 @@ Ok(())
 ```
 
 ```text
-RESULT
+0.6666666666666666
 ```
 
 - **Method:** Uses a scaled product of factors divided by a scaled product of factors.
@@ -486,7 +486,7 @@ Ok(())
 ```
 
 ```text
-RESULT
+14.4
 ```
 
 - **Method:** Uses a scaled product of factors divided by a scaled product of factors.
@@ -526,7 +526,7 @@ Ok(())
 ```
 
 ```text
-RESULT
+1.5
 ```
 
 - **Method:** Uses a scaled product of factors divided by a scaled product of factors.
@@ -567,7 +567,7 @@ Ok(())
 ```
 
 ```text
-RESULT
+19.2
 ```
 
 - **Method:** Uses a scaled product of factors divided by a scaled product of factors.
@@ -609,7 +609,7 @@ Ok(())
 ```
 
 ```text
-RESULT
+83.33333333333333
 ```
 
 - **Method:** Uses a scaled product of factors divided by a scaled product of factors.
@@ -649,7 +649,7 @@ Ok(())
 ```
 
 ```text
-RESULT
+3.375
 ```
 
 - **Method:** Uses a scaled product of factors divided by a scaled product of factors.
@@ -691,7 +691,7 @@ Ok(())
 ```
 
 ```text
-RESULT
+0.11999999999999998
 ```
 
 - **Method:** Uses a scaled product of factors divided by a scaled product of factors.
@@ -732,7 +732,7 @@ Ok(())
 ```
 
 ```text
-RESULT
+0.2581988897471611
 ```
 
 - **Method:** Uses scaled products and a square root.
@@ -774,7 +774,7 @@ Ok(())
 ```
 
 ```text
-RESULT
+3.919183588453085
 ```
 
 - **Method:** Uses scaled products and a square root.
@@ -814,7 +814,7 @@ Ok(())
 ```
 
 ```text
-RESULT
+0.16666666666666666
 ```
 
 - **Method:** Uses a scaled product of factors divided by a scaled product of factors.
@@ -854,7 +854,7 @@ Ok(())
 ```
 
 ```text
-RESULT
+0.041666666666666664
 ```
 
 - **Method:** Uses a scaled product of factors divided by a scaled product of factors.
@@ -894,7 +894,7 @@ Ok(())
 ```
 
 ```text
-RESULT
+4.5
 ```
 
 - **Method:** Uses a scaled product of factors divided by a scaled product of factors.
@@ -934,7 +934,7 @@ Ok(())
 ```
 
 ```text
-RESULT
+1.5
 ```
 
 - **Method:** Uses a scaled product of factors divided by a scaled product of factors.
@@ -975,7 +975,7 @@ Ok(())
 ```
 
 ```text
-RESULT
+5.366563145999495
 ```
 
 - **Method:** Uses scaled products and a square root.
@@ -1014,7 +1014,7 @@ Ok(())
 ```
 
 ```text
-RESULT
+0.6666666666666666
 ```
 
 - **Method:** Uses a scaled product of factors divided by a scaled product of factors.
@@ -1054,7 +1054,7 @@ Ok(())
 ```
 
 ```text
-RESULT
+1.5
 ```
 
 - **Method:** Uses a scaled product of factors divided by a scaled product of factors.
@@ -1093,7 +1093,7 @@ Ok(())
 ```
 
 ```text
-RESULT
+0.6666666666666666
 ```
 
 - **Method:** Uses a scaled product of factors divided by a scaled product of factors.
@@ -1133,7 +1133,7 @@ Ok(())
 ```
 
 ```text
-RESULT
+1.5
 ```
 
 - **Method:** Uses a scaled product of factors divided by a scaled product of factors.
@@ -1173,7 +1173,7 @@ Ok(())
 ```
 
 ```text
-RESULT
+1.5
 ```
 
 - **Method:** Uses a scaled product of factors divided by a scaled product of factors.
@@ -1213,7 +1213,7 @@ Ok(())
 ```
 
 ```text
-RESULT
+1.7320508075688772
 ```
 
 - **Method:** Uses scaled products and a square root.
@@ -1252,7 +1252,7 @@ Ok(())
 ```
 
 ```text
-RESULT
+0.6666666666666666
 ```
 
 - **Method:** Uses a scaled product of factors divided by a scaled product of factors.
@@ -1292,7 +1292,7 @@ Ok(())
 ```
 
 ```text
-RESULT
+1.5
 ```
 
 - **Method:** Uses a scaled product of factors divided by a scaled product of factors.
@@ -1330,7 +1330,7 @@ Ok(())
 ```
 
 ```text
-RESULT
+1.5
 ```
 
 - **Method:** Uses a scaled product of factors divided by a scaled product of factors.
@@ -1368,7 +1368,7 @@ Ok(())
 ```
 
 ```text
-RESULT
+1.5
 ```
 
 - **Method:** Uses a scaled product of factors divided by a scaled product of factors.
@@ -1406,7 +1406,7 @@ Ok(())
 ```
 
 ```text
-RESULT
+1.5
 ```
 
 - **Method:** Uses a scaled product of factors divided by a scaled product of factors.
@@ -1446,7 +1446,7 @@ Ok(())
 ```
 
 ```text
-RESULT
+1.5
 ```
 
 - **Method:** Uses a scaled product of factors divided by a scaled product of factors.
@@ -1485,7 +1485,7 @@ Ok(())
 ```
 
 ```text
-RESULT
+0.03333333333333333
 ```
 
 - **Method:** Uses a scaled product of factors divided by a scaled product of factors.
@@ -1525,7 +1525,7 @@ Ok(())
 ```
 
 ```text
-RESULT
+0.375
 ```
 
 - **Method:** Uses a scaled product of factors divided by a scaled product of factors.
@@ -1564,7 +1564,7 @@ Ok(())
 ```
 
 ```text
-RESULT
+1.5
 ```
 
 - **Method:** Uses a scaled product of factors divided by a scaled product of factors.
@@ -1603,7 +1603,7 @@ Ok(())
 ```
 
 ```text
-RESULT
+1.5
 ```
 
 - **Method:** Uses a scaled product of factors divided by a scaled product of factors.
@@ -1644,7 +1644,7 @@ Ok(())
 ```
 
 ```text
-RESULT
+0.9
 ```
 
 - **Method:** Uses a scaled product of factors divided by a scaled product of factors.
@@ -1683,7 +1683,7 @@ Ok(())
 ```
 
 ```text
-RESULT
+0.16666666666666666
 ```
 
 - **Method:** Uses a scaled product of factors divided by a scaled product of factors.
@@ -1725,7 +1725,7 @@ Ok(())
 ```
 
 ```text
-RESULT
+83.33333333333333
 ```
 
 - **Method:** Uses a scaled product of factors divided by a scaled product of factors.
@@ -1768,7 +1768,7 @@ Ok(())
 ```
 
 ```text
-RESULT
+71.42857142857143
 ```
 
 - **Method:** Uses a scaled product of factors divided by a scaled product of factors.
@@ -1810,7 +1810,7 @@ Ok(())
 ```
 
 ```text
-RESULT
+3.3333333333333335
 ```
 
 - **Method:** Uses a scaled product of factors divided by a scaled product of factors.
@@ -1849,7 +1849,7 @@ Ok(())
 ```
 
 ```text
-RESULT
+0.3333333333333333
 ```
 
 - **Method:** Uses a scaled product of factors divided by a scaled product of factors.
@@ -1899,7 +1899,7 @@ Ok(())
 ```
 
 ```text
-RESULT
+rank = 1
 ```
 
 - **Method:** Uses exact rational row reduction.
@@ -1939,7 +1939,7 @@ Ok(())
 ```
 
 ```text
-RESULT
+[0, 0, 0, 0, 0, 0, 0]
 ```
 
 - **Method:** Sums the weighted dimension exponents in wider integer arithmetic.
@@ -1980,7 +1980,7 @@ Ok(())
 ```
 
 ```text
-RESULT
+groups: 1; powers: [-1, -1, -1, 1]
 ```
 
 - **Method:** Reduces the matrix and makes each free-column vector a primitive integer vector.
@@ -2020,7 +2020,7 @@ Ok(())
 ```
 
 ```text
-RESULT
+[0, 1, 2]
 ```
 
 - **Method:** Uses exact rational row reduction.
@@ -2061,7 +2061,7 @@ Ok(())
 ```
 
 ```text
-RESULT
+[3, 2, 1]
 ```
 
 - **Method:** Uses exact rational row reduction.
@@ -2101,7 +2101,7 @@ Ok(())
 ```
 
 ```text
-RESULT
+true
 ```
 
 - **Method:** Uses exact rational row reduction.
@@ -2144,12 +2144,16 @@ let vars = [Dimension::AREA, Dimension::LENGTH];
 let mut groups = [[Rational::ZERO; MAX_VARIABLES]; MAX_VARIABLES];
 let count = pi_groups(&vars, &[1], &mut groups)?;
 println!("groups: {count}");
-println!("{:?}", &groups[0][..vars.len()]);
+for power in &groups[0][..vars.len()] {
+    println!("power {}/{}", power.numer(), power.denom());
+}
 Ok(())
 ```
 
 ```text
-RESULT
+groups: 1
+power 1/1
+power -2/1
 ```
 
 - **Method:** Uses exact rational row reduction.
@@ -2189,7 +2193,7 @@ Ok(())
 ```
 
 ```text
-RESULT
+12
 ```
 
 - **Method:** Uses scaled products and a square root for half-integer powers.
@@ -2233,7 +2237,7 @@ Ok(())
 ```
 
 ```text
-RESULT
+1.5
 ```
 
 - **Method:** Solves the equal group values with scaled products and a square root.
@@ -2272,7 +2276,7 @@ Ok(())
 ```
 
 ```text
-RESULT
+M L^-1 T^-2
 ```
 
 - **Method:** Writes nonzero powers in base-quantity order.
@@ -2310,7 +2314,7 @@ Ok(())
 ```
 
 ```text
-RESULT
+[1, -1, -2, 0, 0, 0, 0]
 ```
 
 - **Method:** Splits symbols and powers, then adds matching exponents with checked arithmetic.
@@ -2358,7 +2362,7 @@ Ok(())
 ```
 
 ```text
-RESULT
+23 entries; the first is Reynolds number
 ```
 
 - **Method:** Returns a fixed table of definitions.
@@ -2395,7 +2399,7 @@ Ok(())
 ```
 
 ```text
-RESULT
+Reynolds number is computed by reynolds
 ```
 
 - **Method:** Searches the fixed table for an exact symbol match.

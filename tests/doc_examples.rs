@@ -449,7 +449,9 @@ fn readme_block_52() -> Result<(), ricemath_dimensional::Error> {
     let mut groups = [[Rational::ZERO; MAX_VARIABLES]; MAX_VARIABLES];
     let count = pi_groups(&vars, &[1], &mut groups)?;
     println!("groups: {count}");
-    println!("{:?}", &groups[0][..vars.len()]);
+    for power in &groups[0][..vars.len()] {
+        println!("power {}/{}", power.numer(), power.denom());
+    }
     Ok(())
 }
 
@@ -952,14 +954,3 @@ fn lookup_dimensionless_number_definitions_block_1() -> Result<(), ricemath_dime
     Ok(())
 }
 
-#[test]
-fn zz_dump() {
-    let mut all = String::new();
-    for (index, block) in README_BLOCKS.iter().enumerate() {
-        OUT.with(|out| out.borrow_mut().clear());
-        let result = block();
-        let printed = OUT.with(|out| out.borrow().clone());
-        all.push_str(&format!("=== {}\n{}{}", index + 1, printed, if result.is_err() { "FAILED\n" } else { "" }));
-    }
-    std::fs::write("/tmp/rmgen/dump.txt", all).unwrap();
-}
