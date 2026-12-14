@@ -1958,3 +1958,7 @@ ok 5 - Given a line that names ricemath-dimensional-rust, then the check finds i
 # duration_ms 10318.795025
 
 == Go: build, vet, standard library only (go/)
+
+== Go: gofumpt -l and goimports -l print nothing
+
+== Go: staticcheck and golangci-lint
