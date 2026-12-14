@@ -5,7 +5,7 @@ build-backend = "maturin"
 [project]
 name = "pyrmathdimensional"
 version = "0.1.1"
-description = "Calculate dimensionless numbers and Buckingham pi groups for engineering and science."
+description = "Calculate dimensionless numbers, such as the Reynolds number, and compare tests of different sizes."
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
 requires-python = ">=3.11"
