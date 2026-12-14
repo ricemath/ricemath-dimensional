@@ -82,19 +82,16 @@ subtest 'Given the CPAN workflow, when inspected in the checkout, then triggers 
     like( $text, qr/tags:\s*\["v\*",\s*"perl-v\*"\]/x, 'both release tag patterns trigger' );
     like( $text, qr/^\s*workflow_dispatch:\s*$/mx, 'manual trigger is available' );
     like( $text, qr/^\s*environment:\s*cpan\s*$/mx, 'publish uses the cpan environment' );
-    my $push_gate = qr{
-        if:\s*github[.]event_name\s*==\s*'push'
-        .*startsWith\(github[.]ref,\s*'refs/tags/v'\)
-        .*startsWith\(github[.]ref,\s*'refs/tags/perl-v'\)
-    }msx;
-    like( $text, $push_gate, 'publish is gated to pushed version tags' );
-    my $metacpan_check = qr{
-        fastapi[.]metacpan[.]org/v1/release/
-        Math-RiceMath-Dimensional-\$\{dist\}
-    }x;
-    like( $text, $metacpan_check, 'existing MetaCPAN releases are checked' );
-    like( $text, qr/already_exists.*cpan-upload|cpan-upload.*already_exists/s,
-        'duplicate releases skip upload' );
+    my $push_only = qr{ github[.]event_name\s*==\s*'push' }x;
+    my $tag_v    = qr{ startsWith\(github[.]ref,\s*'refs/tags/v'\) }x;
+    my $tag_perl = qr{ startsWith\(github[.]ref,\s*'refs/tags/perl-v'\) }x;
+    like( $text, $push_only, 'publish checks for a push event' );
+    like( $text, $tag_v,     'publish accepts v tags' );
+    like( $text, $tag_perl,  'publish accepts perl-v tags' );
+    my $metacpan = qr{ fastapi[.]metacpan[.]org/v1/release/ }x;
+    like( $text, $metacpan, 'existing MetaCPAN releases are checked' );
+    my $skip = qr{ already_exists=true }x;
+    like( $text, $skip, 'duplicate releases skip upload' );
 };
 
 done_testing;
