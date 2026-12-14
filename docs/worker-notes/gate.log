@@ -1717,3 +1717,62 @@ perl/t/13-catalog.t .... ok
 perl/t/14-flow.t ....... ok
 perl/t/15-heat.t ....... ok
 perl/t/16-matrix.t ..... ok
+perl/t/17-pi.t ......... ok
+perl/t/20-docs.t ....... ok
+perl/t/21-dist.t ....... ok
+All tests successful.
+Files=9, Tests=24, 69 wallclock secs ( 0.18 usr  0.02 sys + 68.61 cusr  0.61 csys = 69.42 CPU)
+Result: PASS
+
+== Python: package name prefix is pyrmath
+
+== Python: ruff check and ruff format --check (python/)
+E501 Line too long (125 > 100)
+  --> python/tests/test_pypi_docs.py:37:101
+   |
+36 | def test_project_urls_and_readme_link_the_documents() -> None:
+37 |     """Given the package metadata and README, then the sidebar names the documents and the page links the Python document."""
+   |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^
+38 |     project = tomllib.loads((ROOT / "python/pyproject.toml").read_text("utf-8"))["project"]
+39 |     readme = (ROOT / "python/README.md").read_text(encoding="utf-8")
+   |
+
+Found 1 error.
+
+== Python pyo3: build, rustfmt, clippy with the copied lint tables and tests (python/pyo3)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.04s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.11s
+    Blocking waiting for file lock on package cache
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.14s
+     Running tests/errors.rs (python/pyo3/target/debug/build/pyrmathdimensional-pyo3/bf01a184c72e002e/out/errors-bf01a184c72e002e)
+
+running 4 tests
+test status_to_class_mapping ... ok
+test kind_names_equal_the_c_library ... ok
+test class_parity ... ok
+test built_module_classes_and_map ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+
+     Running tests/manifest.rs (python/pyo3/target/debug/build/pyrmathdimensional-pyo3/97f82ccb95b6e1f9/out/manifest-97f82ccb95b6e1f9)
+
+running 4 tests
+test package_manifest ... ok
+test lint_tables_equal_the_root ... ok
+test root_workspace_excludes_the_package_only ... ok
+test no_unsafe ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+== Python: package tests under pytest (ctypes over the C library; pyo3 parity)
+........................................................................ [ 37%]
+........................................................................ [ 74%]
+..............s..s..............................s.                       [100%]
+191 passed, 3 skipped in 3.89s
+
+== Python: maturin wheel build (pyo3 module and ctypes layer), install and replay through pyo3
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.14 at /usr/bin/python3
+🔗 Found pyo3 bindings with abi3-py3.11 support
+📡 Using build options features, bindings from pyproject.toml
