@@ -69,6 +69,24 @@ procedure Test_Runner is
          "NoValue text");
    end Test_Messages;
 
+   --  Error fields retain empty text and the maximum supported length.
+   procedure Test_Text_Bounds (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      Full   : constant String (1 .. Max_Text) := [others => 'x'];
+      Offset : constant String (10 .. 12) := "rho";
+   begin
+      AUnit.Assertions.Assert
+        (Message (Invalid ("", "")) = "invalid input : ", "empty invalid");
+      AUnit.Assertions.Assert
+        (Message (No_Value_Error ("")) = "no value: ", "empty no value");
+      AUnit.Assertions.Assert
+        (Message (Invalid (Offset, Full)) = "invalid input rho: " & Full,
+         "maximum reason and offset name");
+      AUnit.Assertions.Assert
+        (Message (No_Value_Error (Full)) = "no value: " & Full,
+         "maximum no value reason");
+   end Test_Text_Bounds;
+
    --  The constants of src/dimension.rs, src/matrix.rs, src/rational.rs.
    pragma
      Warnings
