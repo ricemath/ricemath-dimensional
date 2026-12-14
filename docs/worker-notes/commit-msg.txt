@@ -1,0 +1,3 @@
+Ada: fold gnatcheck rules into the project file to meet the file budget
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
