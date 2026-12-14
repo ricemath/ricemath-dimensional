@@ -124,8 +124,8 @@ func TestReadmeHasSectionsInOrder(t *testing.T) {
 	text := readGoFile(t, "README.md")
 	position := 0
 	for _, heading := range []string{
-		"# dimensional\n", "## Install\n", "## Example\n", "## Functions\n", "## Errors\n",
-		"## Accuracy\n", "## Versions\n", "## Documentation\n", "## License\n",
+		"# dimensional, for Go\n", "## Install\n", "## Quick start\n", "## Functions\n", "## Errors\n",
+		"## Number types\n", "## Accuracy\n", "## Release notes\n", "## Help\n", "## Technical notes\n",
 	} {
 		index := strings.Index(text[position:], heading)
 		if index < 0 {
@@ -139,6 +139,35 @@ func TestReadmeHasSectionsInOrder(t *testing.T) {
 }
 
 func TestReadmeHoldsTheFirstExample(t *testing.T) {
+	want, output := firstMarkedExample(t)
+	text := readGoFile(t, "README.md")
+	blocks := documentBlocks(text, "go")
+	if len(blocks) == 0 {
+		t.Fatal("README.md: no go block")
+	}
+	program := blocks[0].text
+	for _, block := range blocks {
+		if strings.Contains(block.text, "package main") {
+			program = block.text
+			break
+		}
+	}
+	if !strings.Contains(withoutMain(program), want) {
+		t.Errorf("README.md: go block does not hold the first marked example:\n%s", want)
+	}
+	texts := documentBlocks(text, "text")
+	if len(texts) == 0 {
+		t.Fatal("README.md: no text block")
+	}
+	gotLines, wantLines := strings.Split(texts[0].text, "\n"), strings.Split(output, "\n")
+	for i := 0; i < max(len(gotLines), len(wantLines)); i++ {
+		if i >= len(gotLines) || i >= len(wantLines) || gotLines[i] != wantLines[i] {
+			t.Fatalf("README.md line %d: output differs; got %q, want %q", texts[0].line+i, texts[0].text, output)
+		}
+	}
+}
+
+func firstMarkedExample(t *testing.T) (string, string) {
 	data := must(os.ReadFile("example_test.go"))
 	fset := token.NewFileSet()
 	file := must(parser.ParseFile(fset, "example_test.go", data, parser.ParseComments))
@@ -168,32 +197,15 @@ func TestReadmeHoldsTheFirstExample(t *testing.T) {
 	if want == "" {
 		t.Fatal("example_test.go: no marked example")
 	}
-	text := readGoFile(t, "README.md")
-	blocks := documentBlocks(text, "go")
-	if len(blocks) != 1 {
-		t.Fatalf("README.md: got %d go blocks, want 1", len(blocks))
-	}
-	if !strings.Contains(withoutMain(blocks[0].text), want) {
-		t.Errorf("README.md: go block does not hold the first marked example:\n%s", want)
-	}
-	texts := documentBlocks(text, "text")
-	if len(texts) != 1 {
-		t.Fatalf("README.md: got %d text blocks, want 1", len(texts))
-	}
-	gotLines, wantLines := strings.Split(texts[0].text, "\n"), strings.Split(output, "\n")
-	for i := 0; i < max(len(gotLines), len(wantLines)); i++ {
-		if i >= len(gotLines) || i >= len(wantLines) || gotLines[i] != wantLines[i] {
-			t.Fatalf("README.md line %d: output differs; got %q, want %q", texts[0].line+i, texts[0].text, output)
-		}
-	}
+	return want, output
 }
 
 func TestMarkdownLinks(t *testing.T) {
-	link := regexp.MustCompile(`\]\(([^)]+)\)`)
+	link := regexp.MustCompile(`\]\(([^)\s]+)\)`)
 	for _, name := range []string{"README.md", "INSTALL.md", "CONTRIBUTING.md"} {
 		for _, match := range link.FindAllStringSubmatch(readGoFile(t, name), -1) {
 			target := match[1]
-			if strings.HasPrefix(target, "https://") {
+			if strings.HasPrefix(target, "https://") || strings.HasPrefix(target, "#") {
 				continue
 			}
 			if strings.Contains(target, "://") || strings.HasPrefix(target, "/") || strings.HasPrefix(target, "..") {

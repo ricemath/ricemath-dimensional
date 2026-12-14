@@ -32,7 +32,7 @@ subtest 'Given the example, when run, then every output line equals the document
     for my $at ( 0 .. $#expected ) {
         is( $actual[$at], $expected[$at], 'example output line ' . ( $at + 1 ) );
     }
-    my ($script) = $doc =~ m{```perl\n(.*?)``` }msx;
+    my ($script) = $doc =~ m{```perl\n(package[ ]main;.*?)``` }msx;
     is( $script, read_text("$Bin/../examples/example.pl"),
         'Perl block equals the complete script' );
 };
