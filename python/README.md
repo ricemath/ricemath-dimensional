@@ -1826,7 +1826,7 @@ Output:
 | `group` | `Sequence[Fraction | int]` | none | one power for each value | 1 to 16 powers; denominators 1 or 2; each from -16 to 16 |
 | `values` | `Sequence[float]` | the units the group expects | one measured value for each power | finite, greater than 0 |
 
-- **Result:** `float`: the value of the group (unit 1 when the powers cancel the units).
+- **Result:** `float`: the value of the group (unit 1 when the powers cancel the units). `pi_value_f32` calculates in single precision.
 - **Errors:**
   - `InvalidInputError` (also `ValueError`): The powers break their limits, `values` has another length than `group`, or a value is not finite and positive. Correct it: Fix the powers and the values.
   - `NoValueError` (also `ArithmeticError`): The result does not fit the number type. Correct it: Use smaller or larger values, or a different unit system.
@@ -1838,12 +1838,14 @@ import pyrmathdimensional as dim
 from fractions import Fraction
 
 print(dim.pi_value([1, Fraction(1, 2), -1], [8.0, 2.0, 4.0]))
+print(dim.pi_value_f32([1, Fraction(1, 2), -1], [8.0, 2.0, 4.0]))
 ```
 
 Output:
 
 ```text
 2.8284271247461903
+2.8284270763397217
 ```
 
 - **Method:** Multiplies the values raised to their powers, with a square root for half powers.
@@ -1862,7 +1864,7 @@ Output:
 | `prototype` | `Sequence[float]` | same units as `model` | the measurements of the full-size system, with any positive placeholder at the unknown position | finite, greater than 0 |
 | `unknown` | `int` | none | position of the unknown measurement (counting from 0) | a valid position whose power is 1 or -1 |
 
-- **Result:** `float`: the unknown measurement of the full-size system, in the unit of that model entry.
+- **Result:** `float`: the unknown measurement of the full-size system, in the unit of that model entry. `prototype_value_f32` calculates in single precision.
 - **Errors:**
   - `InvalidInputError` (also `ValueError`): The group, model, prototype or `unknown` break their limits. Correct it: Fix the argument that `error.name` names.
   - `NoValueError` (also `ArithmeticError`): The result does not fit the number type. Correct it: Use smaller or larger values, or a different unit system.
@@ -1872,11 +1874,13 @@ Output:
 import pyrmathdimensional as dim
 
 print(dim.prototype_value([1, -1], [1.0, 2.0], [3.0, 1.0], 0))
+print(dim.prototype_value_f32([1, -1], [1.0, 2.0], [3.0, 1.0], 0))
 ```
 
 Output:
 
 ```text
+0.5
 0.5
 ```
 

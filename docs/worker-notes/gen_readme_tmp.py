@@ -92,17 +92,17 @@ special = {
     "pi_value": dict(
         inputs=[("group",) + GP + ("one power for each value", "1 to 16 powers; denominators 1 or 2; each from -16 to 16"),
                 ("values", "`Sequence[float]`", "the units the group expects", "one measured value for each power", "finite, greater than 0")],
-        result="`float`: the value of the group (unit 1 when the powers cancel the units).",
+        result="`float`: the value of the group (unit 1 when the powers cancel the units). `pi_value_f32` calculates in single precision.",
         errors=[inv("The powers break their limits, `values` has another length than `group`, or a value is not finite and positive.", "Fix the powers and the values."), NOV],
-        code="from fractions import Fraction\n\nprint(dim.pi_value([1, Fraction(1, 2), -1], [8.0, 2.0, 4.0]))"),
+        code="from fractions import Fraction\n\nprint(dim.pi_value([1, Fraction(1, 2), -1], [8.0, 2.0, 4.0]))\nprint(dim.pi_value_f32([1, Fraction(1, 2), -1], [8.0, 2.0, 4.0]))"),
     "prototype_value": dict(
         inputs=[("group",) + GP + ("one power for each measurement", "1 to 16 powers; denominators 1 or 2; each from -16 to 16"),
                 ("model", "`Sequence[float]`", "one coherent unit system", "the measurements of the model", "finite, greater than 0"),
                 ("prototype", "`Sequence[float]`", "same units as `model`", "the measurements of the full-size system, with any positive placeholder at the unknown position", "finite, greater than 0"),
                 ("unknown", "`int`", "none", "position of the unknown measurement (counting from 0)", "a valid position whose power is 1 or -1")],
-        result="`float`: the unknown measurement of the full-size system, in the unit of that model entry.",
+        result="`float`: the unknown measurement of the full-size system, in the unit of that model entry. `prototype_value_f32` calculates in single precision.",
         errors=[inv("The group, model, prototype or `unknown` break their limits.", "Fix the argument that `error.name` names."), NOV],
-        code="print(dim.prototype_value([1, -1], [1.0, 2.0], [3.0, 1.0], 0))"),
+        code="print(dim.prototype_value([1, -1], [1.0, 2.0], [3.0, 1.0], 0))\nprint(dim.prototype_value_f32([1, -1], [1.0, 2.0], [3.0, 1.0], 0))"),
     "format_dimension": dict(
         inputs=[("d", "`Sequence[int]`", "exponents of M, L, T, I, Θ, N, J", "the dimension to write", "7 integers"),
                 ("buf", "`int`", "bytes", "the room for the text", "large enough for the complete text")],
