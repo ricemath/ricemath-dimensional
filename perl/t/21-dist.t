@@ -70,7 +70,7 @@ subtest 'Given the dist, when built outside the tree, then distcheck and the tar
     is( [ filecheck() ], [], 'all distribution files are in MANIFEST' );
     run_command( $^X,   'Makefile.PL' );
     run_command( $make, '-j', '2', 'distcheck' );
-    run_command( $make, '-j', '2', 'dist' );
+    run_command( $make, '-j', '2', 'distmeta' );
     my $metadata  = CPAN::Meta->load_file('Math-RiceMath-Dimensional-v0.1.1/META.json');
     my $data      = $metadata->as_struct;
     my $validator = CPAN::Meta::Validator->new($data);
@@ -86,6 +86,7 @@ subtest 'Given the dist, when built outside the tree, then distcheck and the tar
         },
         'public resources'
     );
+    run_command( $make, '-j', '2', 'dist' );
     my @archives = glob '*.tar.gz';
     is( \@archives, ['Math-RiceMath-Dimensional-v0.1.1.tar.gz'], 'strict-version tarball' );
 
