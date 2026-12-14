@@ -61,49 +61,24 @@ sub hartmann {
 1;
 
 __END__
-
 =head1 NAME
 
 Math::RiceMath::Dimensional::Forces - Dimensionless forces numbers
 
+=head1 SYNOPSIS
+
+ use Math::RiceMath::Dimensional::Forces qw(weber); print weber(2, 3, 4, 2);
+
 =head1 DESCRIPTION
 
-Coherent units; Rust factor order. P: finite positive; N: finite nonnegative; F: finite.
-Throws C<Error::InvalidInput> for the first invalid argument in signature order,
-or C<Error::NoValue> for a nonfinite result.
+Calculate dimensionless numbers for forces and motion. See L<Math::RiceMath::Dimensional/Math::RiceMath::Dimensional::Forces> for call forms, inputs, results, errors and examples.
 
-=over 4
+=head1 AUTHOR
 
-=item strouhal( $f, $l, $v ): C<(f l) / (v)>. Input rules in order: C<NPP>.
+Kevin J. Rice E<lt>info@ricemath.comE<gt>
 
-=item knudsen( $lambda, $l ): C<(lambda) / (l)>. Input rules in order: C<PP>.
+=head1 LICENSE
 
-=item weber( $rho, $v, $l, $sigma ): C<(rho v v l) / (sigma)>. Input rules in order: C<PNPP>.
-
-=item capillary( $mu, $v, $sigma ): C<(mu v) / (sigma)>. Input rules in order: C<PNP>.
-
-=item bond( $drho, $g, $l, $sigma ): C<(drho g l l) / (sigma)>. Input rules in order: C<FPPP>.
-
-=item archimedes( $rho, $drho, $g, $l, $mu ): C<(rho drho g l l l) / (mu mu)>. Input rules in order: C<PFPPP>.
-
-=item galilei( $g, $l, $nu ): C<(g l l l) / (nu nu)>. Input rules in order: C<PPP>.
-
-=item morton( $g, $mu, $drho, $rho, $sigma ): C<(g mu mu mu mu drho) / (rho rho sigma sigma sigma)>. Input rules in order: C<PNFPP>.
-
-=item ohnesorge( $mu, $rho, $sigma, $l ): C<sqrt((mu mu) / (rho sigma l))>. Input rules in order: C<NPPP>.
-
-=item dean( $rho, $v, $d, $mu, $dc ): C<sqrt((rho rho v v d d d) / (mu mu dc))>. Input rules in order: C<PNPPP>.
-
-=item rossby( $v, $f, $l ): C<(v) / (f l)>. Input rules in order: C<NPP>.
-
-=item ekman( $nu, $f, $l ): C<(nu) / (f l l)>. Input rules in order: C<NPP>.
-
-=item cauchy( $rho, $v, $k_bulk ): C<(rho v v) / (k_bulk)>. Input rules in order: C<PNP>.
-
-=item stokes_number( $tau, $v, $l ): C<(tau v) / (l)>. Input rules in order: C<NNP>.
-
-=item hartmann( $b, $l, $sigma_e, $mu ): C<sqrt((b b l l sigma_e) / (mu))>. Input rules in order: C<NPNP>.
-
-=back
+Copyright (c) 2026 Kevin J. Rice. Licensed under MIT OR Apache-2.0.
 
 =cut

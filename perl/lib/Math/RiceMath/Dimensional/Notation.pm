@@ -63,16 +63,24 @@ sub parse_dimension {
 }
 1;
 __END__
-=encoding utf8
-
 =head1 NAME
 
 Math::RiceMath::Dimensional::Notation - Dimension text in base order
 
-C<format_dimension(d, buf)> writes UTF-8 byte integers into the caller's array
-and returns text; C<InvalidInput> names C<buf> when capacity is insufficient.
-C<parse_dimension(text)> accepts symbols M L T I Θ N J (or Theta), signed i32
-powers and separators space, * and ·. C<1> alone is dimensionless. Invalid grammar
-throws C<InvalidInput> named C<text>; overflowing repeated sums throw C<NoValue>.
+=head1 SYNOPSIS
+
+ use Math::RiceMath::Dimensional::Notation qw(parse_dimension); my $d = parse_dimension('M L^-1 T^-2');
+
+=head1 DESCRIPTION
+
+Read and write dimension text. See L<Math::RiceMath::Dimensional/Math::RiceMath::Dimensional::Notation> for call forms, inputs, results, errors and examples.
+
+=head1 AUTHOR
+
+Kevin J. Rice E<lt>info@ricemath.comE<gt>
+
+=head1 LICENSE
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under MIT OR Apache-2.0.
 
 =cut
