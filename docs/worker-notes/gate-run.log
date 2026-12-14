@@ -1913,3 +1913,48 @@ all doctests ran in 1.50s; merged doctests compilation took 1.21s
    Compiling libm v0.2.16
    Compiling ricemath-dimensional v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-126295-22c4a39af36b47a19998334d076a3753/demand-a87062973fab44d5bd67610a9f5265b2-20261214-135125/work)
    Compiling ricemath-dimensional-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-126295-22c4a39af36b47a19998334d076a3753/demand-a87062973fab44d5bd67610a9f5265b2-20261214-135125/work/capi)
+   Compiling ricemath-dimensional-wasm v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-126295-22c4a39af36b47a19998334d076a3753/demand-a87062973fab44d5bd67610a9f5265b2-20261214-135125/work/wasm)
+    Finished `release` profile [optimized] target(s) in 14.73s
+TAP version 13
+#     Finished `release` profile [optimized] target(s) in 0.04s
+# Subtest: Given the built package, when each example runs, then it prints the result shown after it
+ok 1 - Given the built package, when each example runs, then it prints the result shown after it
+  ---
+  duration_ms: 10110.079673
+  type: 'test'
+  ...
+# Subtest: Given wasm/js/README.md, then the sections are in order
+ok 2 - Given wasm/js/README.md, then the sections are in order
+  ---
+  duration_ms: 2.455885
+  type: 'test'
+  ...
+# Subtest: Given wasm/js/README.md, then every link starts with https://
+ok 3 - Given wasm/js/README.md, then every link starts with https://
+  ---
+  duration_ms: 1.869349
+  type: 'test'
+  ...
+# Subtest: Given wasm/js/README.md, then no line names ricemath-dimensional-rust
+ok 4 - Given wasm/js/README.md, then no line names ricemath-dimensional-rust
+  ---
+  duration_ms: 1.901625
+  type: 'test'
+  ...
+# Subtest: Given a line that names ricemath-dimensional-rust, then the check finds it and names the line
+ok 5 - Given a line that names ricemath-dimensional-rust, then the check finds it and names the line
+  ---
+  duration_ms: 0.506559
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 10318.795025
+
+== Go: build, vet, standard library only (go/)
