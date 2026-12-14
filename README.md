@@ -2261,7 +2261,12 @@ pub fn pi_value<T: Float>(group: &[Rational], values: &[T]) -> Result<T, Error>
 
 ```rust
 use ricemath_dimensional::{Rational, pi::pi_value};
-let group = [Rational::ONE, Rational::ONE, Rational::ONE, Rational::from_int(-1)];
+let group = [
+    Rational::ONE,
+    Rational::ONE,
+    Rational::ONE,
+    Rational::from_int(-1),
+];
 let value = pi_value(&group, &[2.0_f64, 3.0, 4.0, 2.0])?;
 println!("{value}");
 Ok(())
@@ -2304,7 +2309,12 @@ pub fn prototype_value<T: Float>(group: &[Rational], model: &[T], prototype: &[T
 
 ```rust
 use ricemath_dimensional::{Rational, pi::prototype_value};
-let group = [Rational::ONE, Rational::ONE, Rational::ONE, Rational::from_int(-1)];
+let group = [
+    Rational::ONE,
+    Rational::ONE,
+    Rational::ONE,
+    Rational::from_int(-1),
+];
 let model = [2.0_f64, 3.0, 4.0, 2.0];
 let prototype = [2.0_f64, 1.0, 8.0, 2.0];
 let speed = prototype_value(&group, &model, &prototype, 1)?;
