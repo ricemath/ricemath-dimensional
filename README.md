@@ -1976,7 +1976,12 @@ pub fn product_dimension(vars: &[Dimension], exponents: &[i64]) -> Result<Dimens
 
 ```rust
 use ricemath_dimensional::{Dimension, product_dimension};
-let vars = [Dimension::DENSITY, Dimension::SPEED, Dimension::LENGTH, Dimension::DYNAMIC_VISCOSITY];
+let vars = [
+    Dimension::DENSITY,
+    Dimension::SPEED,
+    Dimension::LENGTH,
+    Dimension::DYNAMIC_VISCOSITY,
+];
 let d = product_dimension(&vars, &[1, 1, 1, -1])?;
 println!("{:?}", d.exponents);
 Ok(())
@@ -2017,7 +2022,12 @@ pub fn nullspace_basis(vars: &[Dimension], out: &mut [[i64; MAX_VARIABLES]]) -> 
 
 ```rust
 use ricemath_dimensional::{Dimension, MAX_VARIABLES, nullspace_basis};
-let vars = [Dimension::DENSITY, Dimension::SPEED, Dimension::LENGTH, Dimension::DYNAMIC_VISCOSITY];
+let vars = [
+    Dimension::DENSITY,
+    Dimension::SPEED,
+    Dimension::LENGTH,
+    Dimension::DYNAMIC_VISCOSITY,
+];
 let mut basis = [[0_i64; MAX_VARIABLES]; MAX_VARIABLES];
 let count = nullspace_basis(&vars, &mut basis)?;
 println!("groups: {count}; powers: {:?}", &basis[0][..vars.len()]);
@@ -2058,7 +2068,12 @@ pub fn default_repeating(vars: &[Dimension], out: &mut [usize]) -> Result<usize,
 
 ```rust
 use ricemath_dimensional::{Dimension, MAX_VARIABLES, default_repeating};
-let vars = [Dimension::DENSITY, Dimension::SPEED, Dimension::LENGTH, Dimension::DYNAMIC_VISCOSITY];
+let vars = [
+    Dimension::DENSITY,
+    Dimension::SPEED,
+    Dimension::LENGTH,
+    Dimension::DYNAMIC_VISCOSITY,
+];
 let mut out = [0_usize; MAX_VARIABLES];
 let count = default_repeating(&vars, &mut out)?;
 println!("{:?}", &out[..count]);
@@ -2100,7 +2115,12 @@ pub fn repeating_by_preference(vars: &[Dimension], order: &[usize], out: &mut [u
 
 ```rust
 use ricemath_dimensional::{Dimension, MAX_VARIABLES, pi::repeating_by_preference};
-let vars = [Dimension::DENSITY, Dimension::SPEED, Dimension::LENGTH, Dimension::DYNAMIC_VISCOSITY];
+let vars = [
+    Dimension::DENSITY,
+    Dimension::SPEED,
+    Dimension::LENGTH,
+    Dimension::DYNAMIC_VISCOSITY,
+];
 let mut out = [0_usize; MAX_VARIABLES];
 let count = repeating_by_preference(&vars, &[3, 2, 1, 0], &mut out)?;
 println!("{:?}", &out[..count]);
@@ -2142,7 +2162,12 @@ pub fn is_repeating_set(vars: &[Dimension], repeating: &[usize]) -> Result<bool,
 
 ```rust
 use ricemath_dimensional::{Dimension, pi::is_repeating_set};
-let vars = [Dimension::DENSITY, Dimension::SPEED, Dimension::LENGTH, Dimension::DYNAMIC_VISCOSITY];
+let vars = [
+    Dimension::DENSITY,
+    Dimension::SPEED,
+    Dimension::LENGTH,
+    Dimension::DYNAMIC_VISCOSITY,
+];
 let good = is_repeating_set(&vars, &[0, 1, 2])?;
 println!("{good}");
 Ok(())
