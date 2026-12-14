@@ -2145,3 +2145,196 @@ warning: called from
     test at line 685 column 11
     run_tests at line 7 column 10
 
+MATLAB replay: 2240 rows, 65 functions, 0 differences
+
+== Excel: functions.json matches the JSDoc
+
+== Excel: tsc --strict --noEmit
+
+== Excel: eslint (typescript-eslint strict) and prettier --check
+Checking formatting...
+All matched files use Prettier code style!
+
+== Excel: manifest check
+
+== Excel: custom functions under Node over the wasm module
+TAP version 13
+# Subtest: Given JSDoc, when generated and checked, then 55 typed functions match
+ok 1 - Given JSDoc, when generated and checked, then 55 typed functions match
+  ---
+  duration_ms: 217.372534
+  type: 'test'
+  ...
+# Subtest: Given missing documentation, when generated, then the function is named
+ok 2 - Given missing documentation, when generated, then the function is named
+  ---
+  duration_ms: 123.7641
+  type: 'test'
+  ...
+# Subtest: Given a manifest, when checked, then invalid namespace, resource, XML and version fail
+ok 3 - Given a manifest, when checked, then invalid namespace, resource, XML and version fail
+  ---
+  duration_ms: 670.613737
+  type: 'test'
+  ...
+# Subtest: Given metadata, when registering, then the map contains every id exactly once
+ok 4 - Given metadata, when registering, then the map contains every id exactly once
+  ---
+  duration_ms: 90.016184
+  type: 'test'
+  ...
+# Subtest: Given a build, when emitted, then manifest URLs and wrapper imports resolve
+ok 5 - Given a build, when emitted, then manifest URLs and wrapper imports resolve
+  ---
+  duration_ms: 2543.884263
+  type: 'test'
+  ...
+# Subtest: Given no engine, when accessed, then initialization is required
+ok 6 - Given no engine, when accessed, then initialization is required
+  ---
+  duration_ms: 3.197422
+  type: 'test'
+  ...
+# Subtest: Given wasm, when dispatched, then all four functions equal f64 bit for bit
+ok 7 - Given wasm, when dispatched, then all four functions equal f64 bit for bit
+  ---
+  duration_ms: 3.825006
+  type: 'test'
+  ...
+# Subtest: Given invalid input, when called, then NUM names the first input
+ok 8 - Given invalid input, when called, then NUM names the first input
+  ---
+  duration_ms: 1.217429
+  type: 'test'
+  ...
+# Subtest: Given dimensional errors, when mapped, then factory receives code and detail
+ok 9 - Given dimensional errors, when mapped, then factory receives code and detail
+  ---
+  duration_ms: 1.200091
+  type: 'test'
+  ...
+# Subtest: Given lint exceptions, when checked, then missing rules or reasons name file and line
+ok 10 - Given lint exceptions, when checked, then missing rules or reasons name file and line
+  ---
+  duration_ms: 358.218938
+  type: 'test'
+  ...
+# Subtest: Given no @types/node, when Excel checks run, then the gate fails without skipping
+ok 11 - Given no @types/node, when Excel checks run, then the gate fails without skipping
+  ---
+  duration_ms: 9.116077
+  type: 'test'
+  ...
+# Subtest: Given no eslint, when Excel checks run, then the gate fails without skipping
+ok 12 - Given no eslint, when Excel checks run, then the gate fails without skipping
+  ---
+  duration_ms: 6.850116
+  type: 'test'
+  ...
+# Subtest: Given no prettier, when Excel checks run, then the gate fails without skipping
+ok 13 - Given no prettier, when Excel checks run, then the gate fails without skipping
+  ---
+  duration_ms: 7.617864
+  type: 'test'
+  ...
+# Subtest: Given no typescript-eslint, when Excel checks run, then the gate fails without skipping
+ok 14 - Given no typescript-eslint, when Excel checks run, then the gate fails without skipping
+  ---
+  duration_ms: 6.759455
+  type: 'test'
+  ...
+# Subtest: Given the Excel document, when read, then owner steps and all required sections exist
+ok 15 - Given the Excel document, when read, then owner steps and all required sections exist
+  ---
+  duration_ms: 4.45688
+  type: 'test'
+  ...
+# Subtest: Given functions.json, when reading the document, then every Excel id is listed
+ok 16 - Given functions.json, when reading the document, then every Excel id is listed
+  ---
+  duration_ms: 1.565583
+  type: 'test'
+  ...
+# Subtest: Given the example source, when reading the ts block, then they are equal
+ok 17 - Given the example source, when reading the ts block, then they are equal
+  ---
+  duration_ms: 1.03503
+  type: 'test'
+  ...
+# Subtest: Given wasm, when running the example, then output equals the documented table
+ok 18 - Given wasm, when running the example, then output equals the documented table
+  ---
+  duration_ms: 165.979255
+  type: 'test'
+  ...
+# Subtest: Given a changed output line, when compared, then failure names that line
+ok 19 - Given a changed output line, when compared, then failure names that line
+  ---
+  duration_ms: 5.220091
+  type: 'test'
+  ...
+# Subtest: Given each checked cell example, when replayed through the wrapper code, then the output equals the page
+ok 20 - Given each checked cell example, when replayed through the wrapper code, then the output equals the page
+  ---
+  duration_ms: 53.330607
+  type: 'test'
+  ...
+# Subtest: Given two valid inputs per float function, when called, then wrapper bits match
+ok 21 - Given two valid inputs per float function, when called, then wrapper bits match
+  ---
+  duration_ms: 9.152317
+  type: 'test'
+  ...
+# Subtest: Given exact functions and two valid inputs, when called, then wrapper results match
+ok 22 - Given exact functions and two valid inputs, when called, then wrapper results match
+  ---
+  duration_ms: 13.06227
+  type: 'test'
+  ...
+# Subtest: Given one invalid input per module, when called, then Excel errors match
+ok 23 - Given one invalid input per module, when called, then Excel errors match
+  ---
+  duration_ms: 2.316034
+  type: 'test'
+  ...
+# Subtest: Given an assigned wrapper member without a custom function, when inventoried, then it fails and names the member
+ok 24 - Given an assigned wrapper member without a custom function, when inventoried, then it fails and names the member
+  ---
+  duration_ms: 37.729257
+  type: 'test'
+  ...
+# Subtest: Given no results path, when replay runs, then it fails without skipping
+ok 25 - Given no results path, when replay runs, then it fails without skipping
+  ---
+  duration_ms: 267.994483
+  type: 'test'
+  ...
+# Subtest: Given bit fields, when decoded, then none, signed zero and nonfinite values survive
+ok 26 - Given bit fields, when decoded, then none, signed zero and nonfinite values survive
+  ---
+  duration_ms: 0.582191
+  type: 'test'
+  ...
+# Subtest: Given native results, when Excel functions replay fixtures, then bits and errors match
+ok 27 - Given native results, when Excel functions replay fixtures, then bits and errors match
+  ---
+  duration_ms: 352.084468
+  type: 'test'
+  ...
+# Replayed 1394 f64 R lines
+1..27
+# tests 27
+# suites 0
+# pass 27
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4040.937435
+
+== Excel: add-in build
+
+== XLL: capi static library (windows-gnu)
+   Compiling libm v0.2.16
+   Compiling ricemath-dimensional v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-126295-22c4a39af36b47a19998334d076a3753/demand-a87062973fab44d5bd67610a9f5265b2-20261214-135125/work)
+   Compiling ricemath-dimensional-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-126295-22c4a39af36b47a19998334d076a3753/demand-a87062973fab44d5bd67610a9f5265b2-20261214-135125/work/capi)
