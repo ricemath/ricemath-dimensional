@@ -34,12 +34,12 @@ def test_document_has_a_title_and_good_links(path: str) -> None:
 
 
 def test_project_urls_and_readme_link_the_documents() -> None:
-    """Given the package metadata and README, then both link the three documents."""
+    """Given the package metadata and README, then the sidebar names the documents and the page links the Python document."""
     project = tomllib.loads((ROOT / "python/pyproject.toml").read_text("utf-8"))["project"]
     readme = (ROOT / "python/README.md").read_text(encoding="utf-8")
     for key, path in DOCS.items():
         assert project["urls"][key] == BASE + path
-        assert f"({BASE + path})" in readme
+    assert f"({BASE}docs/python.md)" in readme
     assert project["urls"]["Changelog"] == BASE + "CHANGELOG.md"
 
 
