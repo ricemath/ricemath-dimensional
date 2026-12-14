@@ -8,12 +8,15 @@ use Test2::V0;
 use Carp       qw(croak);
 use File::Find qw(find);
 use FindBin    qw($Bin);
+use version ();
 
 use lib "$Bin/../lib";
 use Math::RiceMath::Dimensional ();
 
 subtest 'Given the dist, when loaded, then the module is available' => sub {
     ok( Math::RiceMath::Dimensional->VERSION, 'module loads with a version' );
+    ok( version::is_strict($Math::RiceMath::Dimensional::VERSION), 'version is strict' );
+    is( $Math::RiceMath::Dimensional::VERSION, 'v0.1.1', 'release version' );
 };
 
 subtest 'Given the dist, when inventoried, then MANIFEST lists exactly its files' => sub {
