@@ -1,0 +1,200 @@
+"""Check shared function words and marked user pages with the standard library."""
+
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+LANGUAGES = "**Languages:** " + " | ".join(
+    f"[{label}](https://github.com/ricemath/ricemath-dimensional/blob/main/{path})"
+    for label, path in (
+        ("Rust", "README.md"),
+        ("Go", "go/README.md"),
+        ("Python", "python/README.md"),
+        ("JavaScript and TypeScript", "wasm/js/README.md"),
+        ("C", "docs/c-api.md"),
+        ("R (under construction)", "docs/pages/under-construction.md#r"),
+        ("Perl", "docs/perl.md"),
+        ("Java (under construction)", "docs/pages/under-construction.md#java"),
+        ("Ada (under construction)", "docs/pages/under-construction.md#ada"),
+        ("Kotlin (under construction)", "docs/pages/under-construction.md#kotlin"),
+        ("Fortran (under construction)", "docs/pages/under-construction.md#fortran"),
+        ("MATLAB and Octave", "docs/matlab.md"),
+        ("C# and .NET (under construction)", "docs/pages/under-construction.md#csharp"),
+        ("Excel", "docs/excel.md"),
+        ("PHP (under construction)", "docs/pages/under-construction.md#php"),
+        ("Swift (under construction)", "docs/pages/under-construction.md#swift"),
+        ("Visual Basic (under construction)", "docs/pages/under-construction.md#vb"),
+    )
+)
+FOOTER = (
+    "---\n**[justanyone.com](https://justanyone.com)** is the home page of "
+    "Kevin J. Rice, who makes this library.\n\n"
+    "Copyright (c) 2026 Kevin J. Rice. Licensed under the "
+    "[MIT licence](https://github.com/ricemath/ricemath-dimensional/blob/main/LICENSE-MIT) "
+    "or the [Apache Licence 2.0]"
+    "(https://github.com/ricemath/ricemath-dimensional/blob/main/LICENSE-APACHE), "
+    "at your option.\n\n<!-- user-page -->"
+)
+BANNED = ("factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture",
+          "route O", "route X", "not yet published", "names no overlap")
+FIELDS = ("In plain words", "Inputs", "Result", "It fails when", "Method")
+
+
+def normalize(name: str) -> str:
+    """Match snake, camel and Go constructor spelling."""
+    return re.sub(r"[^a-z0-9]", "", name.lower()).removeprefix("new")
+
+
+def sections(text: str) -> dict[str, list[str]]:
+    """Collect level-three function headings, excluding fenced code."""
+    text = re.sub(r"^```.*?^```[^\n]*", "", text, flags=re.MULTILINE | re.DOTALL)
+    result: dict[str, list[str]] = {}
+    for block in re.split(r"(?=^#{1,3} )", text, flags=re.MULTILINE):
+        if block.startswith("### "):
+            title, _, body = block.partition("\n")
+            name = title[4:].strip(" `").split("(")[0]
+            result.setdefault(normalize(name), []).append(body)
+    return result
+
+
+def words(body: str) -> str:
+    """Read the first plain-words paragraph without changing its wording."""
+    match = re.search(r"\*\*In plain words:\*\*[ \t]*\n?([^\n]+(?:\n(?!\n|\*\*)[^\n]+)*)", body)
+    return match[1].strip() if match else ""
+
+
+def public_names() -> tuple[set[str], set[str]]:
+    """Read explicit public functions, methods and the crate-root re-exports."""
+    root = (ROOT / "src/lib.rs").read_text(encoding="utf-8")
+    exports = {
+        normalize(n.strip()) for b in re.findall(r"^pub use \w+::(.*?);", root, re.MULTILINE)
+        for n in b.strip("{}").split(",")
+        if n.strip()[:1].islower()
+    }
+    names = set()
+    for path in (ROOT / "src").glob("*.rs"):
+        if path.stem not in {"float", "dimension", "rational", "matrix"} and not re.search(
+            rf"^pub mod {path.stem};", root, re.MULTILINE,
+        ):
+            continue
+        code = re.sub(r"//[^\n]*", "", path.read_text(encoding="utf-8").split("#[cfg(test)]")[0])
+        owner = ""
+        for line in code.splitlines():
+            if match := re.match(r"impl (\w+) \{|pub trait (\w+)", line):
+                owner = next(g for g in match.groups() if g)
+            if line == "}":
+                owner = ""
+            match = re.match(r"\s*(?:pub (?:const )?|(?=fn \w+))fn (\w+)", line)
+            if match and ("pub " in line or owner == "Float"):
+                names.add(normalize(f"{owner}::{match[1]}" if owner else match[1]))
+    return names, exports
+
+
+def check_page(path: str, text: str, reference: dict[str, str], required: set[str]) -> list[str]:
+    """Return page-specific faults; unmarked pages are not migrated yet."""
+    if "<!-- user-page -->" not in text.splitlines():
+        return []
+    errors = []
+    if LANGUAGES not in text.splitlines():
+        errors.append("missing Languages line")
+    if FOOTER not in text:
+        errors.append("missing footer")
+    shared = Path(path).name in {"functions.md", "under-construction.md"}
+    if not shared and "## Release notes" not in text.splitlines():
+        errors.append("missing Release notes")
+    main = text.split("\n## Technical notes\n", 1)
+    if len(main) > 1 and re.search(r"^## ", main[1], re.MULTILINE):
+        errors.append("Technical notes must be the last section")
+    errors.extend(f"banned text: {term}" for term in BANNED if term.lower() in main[0].lower())
+    documented = sections(main[0])
+    omitted = {
+        normalize(n.strip(" `"))
+        for row in re.findall(r"^Not in this language: (.+)$", main[0], re.MULTILINE)
+        for n in row.split(",")
+    }
+    if not shared:
+        errors.extend(
+            f"missing function: {name}" for name in sorted(required - documented.keys() - omitted)
+        )
+    errors.extend(
+        f"changed In plain words: {name}"
+        for name in documented.keys() & reference.keys()
+        if len(documented[name]) != 1 or words(documented[name][0]) != reference[name]
+    )
+    return [f"{path}: {error}" for error in errors]
+
+
+def self_test() -> None:
+    """Given changed pages, when checked, then name each fault and accept valid aliases."""
+    reference = {"reynoldskinematic": "Compares flow effects.", "mach": "Sound comparison."}
+    body = "### ReynoldsKinematic\n**In plain words:** Compares flow effects.\n\n"
+    page = f"{LANGUAGES}\n## Release notes\n{body}Not in this language: mach\n{FOOTER}\n"
+    assert not check_page("go/README.md", page, reference, set(reference))
+    assert not check_page("go/README.md", page.replace("ReynoldsKinematic", "NewReynoldsKinematic"),
+                          reference, set(reference))
+    for old, new, fault in (
+        (body, "", "missing function"),
+        ("Compares flow effects.", "Changed.", "changed In plain words"),
+        ("**In plain words:** Compares flow effects.", "", "changed In plain words"),
+        (FOOTER, "<!-- user-page -->", "missing footer"),
+        (LANGUAGES, "", "missing Languages"),
+        ("## Release notes", "", "missing Release notes"),
+        ("Not in this language: mach", "", "missing function: mach"),
+    ):
+        errors = check_page("test.md", page.replace(old, new), reference, set(reference))
+        assert any(e.startswith("test.md:") and fault in e for e in errors), (fault, errors)
+    for term in BANNED:
+        assert check_page("test.md", page + term, reference, set(reference))
+        assert not check_page(
+            "test.md", page + "\n## Technical notes\n" + term, reference, set(reference)
+        )
+    assert check_page(
+        "test.md", page + "\n## Technical notes\nfixture\n## Later\n", reference, set(reference)
+    )
+    assert not check_page("test.md", "unmarked", reference, set(reference))
+    assert normalize("NewRafterLength") == normalize("rafter_length")
+    assert "nullspacebasis" in public_names()[1]
+    assert not words("**In plain words:**\n\n**Inputs:** none")
+    print("check_pages self-test: all cases passed")
+
+
+def main() -> int:
+    """Check the canonical API and all marked pages, or exercise rejection cases."""
+    if "--self-test" in sys.argv[1:]:
+        self_test()
+        return 0
+    canonical = ROOT / "docs/pages/functions.md"
+    text = canonical.read_text(encoding="utf-8") if canonical.exists() else ""
+    found = sections(text)
+    names, required = public_names()
+    errors = [
+        f"docs/pages/functions.md: missing function: {name}"
+        for name in sorted(names - found.keys())
+    ]
+    for name, bodies in found.items():
+        errors.extend(
+            f"docs/pages/functions.md: {name}: missing or duplicate {field}"
+            for field in FIELDS
+            if len(bodies) != 1 or not re.search(rf"\*\*{field}:\*\*\s*\S", bodies[0])
+        )
+        if not words(bodies[0]):
+            errors.append(f"docs/pages/functions.md: {name}: missing In plain words paragraph")
+    reference = {name: words(bodies[0]) for name, bodies in found.items()}
+    paths = [
+        ROOT / p for p in ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md")
+    ]
+    paths.extend(p for d in ("docs", "docs/pages") for p in (ROOT / d).glob("*.md"))
+    for path in paths:
+        if path.exists():
+            errors.extend(
+                check_page(str(path.relative_to(ROOT)), path.read_text(encoding="utf-8"),
+                           reference, required)
+            )
+    for error in errors:
+        print(error, file=sys.stderr)
+    return int(bool(errors))
+
+
+if __name__ == "__main__":
+    sys.exit(main())

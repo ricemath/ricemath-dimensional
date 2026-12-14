@@ -1,40 +1,49 @@
-# Changelog
+# Release notes
 
 ## Unreleased
 
-- C library `capi/` (static and shared library, no_std build, generated header `capi/include/ricemath_dimensional.h`, 33 functions, the 24 float functions in f64 and f32, stateless error codes, caller-owned error details, not published).
-- WebAssembly module `wasm/` with a JavaScript wrapper `wasm/js/` and a Node example, described in `docs/wasm.md` (not published).
-- Python package `python/ricemath_dimensional` (ctypes over the C library, typed errors, thread and replay tests, example), described in `docs/python.md` (not published).
+- Additional Rust module functions compare reaction with transport, curved-pipe flow,
+  rotation, magnetic effects, boiling and melting.
+- Rust module functions let you choose repeating variables by preference, check a chosen
+  set, calculate a pi group value and match a measurement between a model and a prototype.
+- Go, C, Perl, MATLAB and Octave, and Excel interfaces are available in this repository.
+  Build them from a checkout with the instructions in the corresponding language page.
+  Go has no release yet; `go get` does not work yet.
+- The shared function reference explains each function in plain words and gives its input limits.
 
-## 0.1.0 (not yet published)
+## JavaScript 0.1.1 — 2026-12-12
 
-Functions of release 0.1 (33):
+- The npm package `@ricemath/dimensional` makes the library available to JavaScript
+  and TypeScript through WebAssembly.
+- The wrapper provides dimensional analysis and named comparison numbers, with typed errors.
 
-- `matrix`: `rank`, `product_dimension`.
-- `nullspace`: `nullspace_basis`.
-- `pi`: `default_repeating`, `pi_groups`.
-- `notation`: `format_dimension`, `parse_dimension`.
-- `catalog`: `catalog`, `find` (with the types `Number` and `Factor`).
-- `flow`: `reynolds`, `reynolds_kinematic`, `mach`, `froude`, `euler`.
-- `forces`: `strouhal`, `knudsen`, `weber`, `capillary`, `bond`.
-- `mass`: `schmidt`, `sherwood`, `lewis`, `mass_peclet`.
-- `heat`: `prandtl`, `nusselt`, `biot`, `peclet`, `stanton`, `fourier`.
-- `convection`: `grashof`, `rayleigh`, `richardson`, `eckert`.
+## Python 0.1.1 — 2026-12-11
 
-Added after the seed:
+- The PyPI package `pyrmathdimensional` makes the library available to Python.
+- The Python interface calls the C library and reports invalid inputs with typed errors.
 
-- The modules `nullspace`, `pi`, `notation`, `catalog`, `forces`, `mass`, `heat` and `convection`.
-- Re-exports of the functions and catalog types at the crate root.
-- The validation report: `examples/validation_report.rs` replays the fixtures and writes
-  `docs/validation-report.json`; the gate compares it with the committed file.
+## Rust 0.1.1 — 2026-12-08
 
-The seed:
+- The `ricemath-dimensional` crate is available on crates.io as version 0.1.1.
+  It provides the dimensional analysis and named numbers described below.
 
-- Repository seeded (gate, rules, licences, lint standard v1).
-- Shared API: the sealed `Float` trait (f32, f64, libm `sqrt`, `frexp`, `ldexp`), `Error` with the input
-  rules, the scaled product of powers, `Rational` (exact, checked), `Dimension` (7 SI base exponents) with
-  its constants and checked operations.
-- `matrix`: `Echelon` (exact reduced row echelon form), `rank`, `product_dimension`; `flow`: `reynolds`,
-  `reynolds_kinematic`, `mach`, `froude`, `euler`; unit tests and the replay of every fixture row.
-- Stub modules and specs for the other 23 functions; fixtures for all 33 functions from an mpmath and
-  `Fraction` oracle with an independent second route; fixture and spec checks in the gate.
+## Rust 0.1.0 — 2026-12-07
+
+- Describe quantities with `Dimension`, using powers of the seven SI base quantities.
+  Combine dimensions with checked products, quotients and integer powers.
+- Keep fractions exact with checked `Rational` arithmetic.
+- Count independent dimensions with `rank` and inspect an exact reduced matrix with `Echelon`.
+- Find integer powers whose units cancel with `nullspace_basis`.
+  Choose repeating variables with `default_repeating` and build groups with `pi_groups`.
+- Check the dimension of a product with `product_dimension`.
+- Read and write dimension text with `parse_dimension` and `format_dimension`.
+- Browse named-number definitions with `catalog` and look up a symbol with `find`.
+- Calculate flow numbers with `reynolds`, `reynolds_kinematic`, `mach`, `froude` and `euler`.
+- Compare fluid forces with `strouhal`, `knudsen`, `weber`, `capillary` and `bond`.
+- Compare substance transfer with `schmidt`, `sherwood`, `lewis` and `mass_peclet`.
+- Compare heat transfer with `prandtl`, `nusselt`, `biot`, `peclet`, `stanton` and `fourier`.
+- Compare heating and flow with `grashof`, `rayleigh`, `richardson` and `eckert`.
+- All 24 named-number functions accept `f32` or `f64` and return input errors by argument name.
+  Scaled arithmetic handles extreme factors without intermediate overflow.
+- Use the crate without `std` by disabling the default feature.
+  The library uses caller buffers, allocates no memory and has no unsafe code.
