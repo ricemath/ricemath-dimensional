@@ -13,4 +13,11 @@ project Ricemath_Dimensional is
          "-gnatW8", "-ffp-contract=off", "-O1", "-gnaty");
    end Compiler;
 
+   --  Rules of gnatcheck: no goto, no abort, no recursion, complexity 20.
+   package Check is
+      for Default_Switches ("Ada") use
+        ("-rules", "+RGoto_Statements", "+RAbort_Statements",
+         "+RRecursive_Subprograms", "+RCyclomatic_Complexity:20");
+   end Check;
+
 end Ricemath_Dimensional;

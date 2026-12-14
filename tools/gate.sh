@@ -424,7 +424,7 @@ else ada_skip gnatformat; fi
 
 step "Ada: gnatcheck"
 if command -v gnatcheck >/dev/null 2>&1; then
-  (cd ada && gnatcheck -P ricemath_dimensional.gpr -rules -from=gnatcheck.rules)
+  (cd ada && gnatcheck -P ricemath_dimensional.gpr)
 else ada_skip gnatcheck; fi
 
 step "Ada: gnatprove level 2, silver, on the SPARK units"
