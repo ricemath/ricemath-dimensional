@@ -82,15 +82,72 @@ procedure Test_Runner is
       AUnit.Assertions.Assert
         (Max_Variables = 16 and then Max_Exponent = 16, "matrix limits");
       AUnit.Assertions.Assert
-        (Base_Symbols (5) = [1 => Wide_Wide_Character'Val (16#398#)],
-         "theta symbol");
-      AUnit.Assertions.Assert (Force = (1, 1, -2, 0, 0, 0, 0), "Force");
-      AUnit.Assertions.Assert
-        (Pressure = (1, -1, -2, 0, 0, 0, 0)
-         and then Heat_Transfer_Coefficient = (1, 0, -3, 0, -1, 0, 0),
-         "Pressure and HTC");
-      AUnit.Assertions.Assert
-        (Specific_Heat = (0, 2, -2, 0, -1, 0, 0), "Specific_Heat");
+        (Base_Symbols
+         = ["M",
+            "L",
+            "T",
+            "I",
+            [1 => Wide_Wide_Character'Val (16#398#)],
+            "N",
+            "J"],
+         "base symbols");
+      declare
+         type Dimensions is array (Positive range <>) of Dimension;
+         Actual   : constant Dimensions :=
+           [Dimensionless,
+            Mass,
+            Length,
+            Time,
+            Current,
+            Temperature,
+            Amount,
+            Luminous_Intensity,
+            Area,
+            Volume,
+            Frequency,
+            Speed,
+            Acceleration,
+            Force,
+            Pressure,
+            Energy,
+            Power,
+            Density,
+            Dynamic_Viscosity,
+            Diffusivity,
+            Surface_Tension,
+            Specific_Heat,
+            Thermal_Conductivity,
+            Heat_Transfer_Coefficient,
+            Expansion_Coefficient];
+         Expected : constant Dimensions :=
+           [(0, 0, 0, 0, 0, 0, 0),
+            (1, 0, 0, 0, 0, 0, 0),
+            (0, 1, 0, 0, 0, 0, 0),
+            (0, 0, 1, 0, 0, 0, 0),
+            (0, 0, 0, 1, 0, 0, 0),
+            (0, 0, 0, 0, 1, 0, 0),
+            (0, 0, 0, 0, 0, 1, 0),
+            (0, 0, 0, 0, 0, 0, 1),
+            (0, 2, 0, 0, 0, 0, 0),
+            (0, 3, 0, 0, 0, 0, 0),
+            (0, 0, -1, 0, 0, 0, 0),
+            (0, 1, -1, 0, 0, 0, 0),
+            (0, 1, -2, 0, 0, 0, 0),
+            (1, 1, -2, 0, 0, 0, 0),
+            (1, -1, -2, 0, 0, 0, 0),
+            (1, 2, -2, 0, 0, 0, 0),
+            (1, 2, -3, 0, 0, 0, 0),
+            (1, -3, 0, 0, 0, 0, 0),
+            (1, -1, -1, 0, 0, 0, 0),
+            (0, 2, -1, 0, 0, 0, 0),
+            (1, 0, -2, 0, 0, 0, 0),
+            (0, 2, -2, 0, -1, 0, 0),
+            (1, 1, -3, 0, -1, 0, 0),
+            (1, 0, -3, 0, -1, 0, 0),
+            (0, 0, 0, 0, -1, 0, 0)];
+      begin
+         AUnit.Assertions.Assert (Actual = Expected, "dimension constants");
+      end;
       AUnit.Assertions.Assert
         (Rational_Zero = (0, 1) and then Rational_One = (1, 1), "Rational");
    end Test_Constants;
@@ -112,13 +169,16 @@ procedure Test_Runner is
       Register_Routine
         (T, Test_Version'Unrestricted_Access, "Version equals Cargo.toml");
       Register_Routine
-        (T, Test_Messages'Unrestricted_Access,
+        (T,
+         Test_Messages'Unrestricted_Access,
          "Error texts equal the Rust text");
       Register_Routine
-        (T, Test_Constants'Unrestricted_Access,
+        (T,
+         Test_Constants'Unrestricted_Access,
          "Constants equal the Rust values");
       Register_Routine
-        (T, Test_Both_Floats'Unrestricted_Access,
+        (T,
+         Test_Both_Floats'Unrestricted_Access,
          "Float and Long_Float instances");
    end Register_Tests;
 
