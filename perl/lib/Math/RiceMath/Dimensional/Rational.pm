@@ -115,13 +115,7 @@ Math::RiceMath::Dimensional::Rational - Reduced exact rationals; C<NoValue> outs
 
 =head1 DESCRIPTION
 
-Store reduced exact fractions with positive denominators and i64 parts. Call C<< $R->new(1,2) >> to
-make one half. C<from_int> accepts an i64 integer. C<zero> and C<one> construct constants. C<numer>
-and C<denom> return integer parts. C<is_zero>, C<is_integer> and C<equals> return booleans.
-C<to_string> returns integer text or C<p/q>. C<checked_add>, C<checked_sub>, C<checked_mul>,
-C<checked_div> and C<checked_neg> return Rational objects. A zero divisor throws C<InvalidInput>. An
-out-of-range reduced result throws C<NoValue>. C<sub_mul($factor,$pivot)> computes self minus factor
-times pivot with checked i128 intermediate values.
+Stores reduced exact fractions with positive denominators and i64 parts. Arithmetic uses core Math::BigInt.
 
 See L<Math::RiceMath::Dimensional> for call forms, limits, errors and examples.
 

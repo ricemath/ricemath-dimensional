@@ -95,10 +95,7 @@ Math::RiceMath::Dimensional::Dimension - Seven 32-bit exponents; C<NoValue> on o
 
 =head1 DESCRIPTION
 
-Store seven integer base powers in M, L, T, I, temperature, amount and luminous intensity order.
-Call C<< $D->new(0,1,0,0,0,0,0) >> to make a length. Use seven i32 powers. C<product>, C<quotient>
-and C<power> return Dimension objects and throw C<NoValue> on i32 overflow. C<named> accepts a name
-from C<names>. C<is_dimensionless> and C<equals> return booleans.
+Stores seven integer base powers. Arithmetic checks i32 result limits.
 
 See L<Math::RiceMath::Dimensional> for call forms, limits, errors and examples.
 
