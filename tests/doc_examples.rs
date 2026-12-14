@@ -1,6 +1,6 @@
 //! Executable README examples and checks that keep the public function index complete.
 
-use std::cell::RefCell;
+use core::cell::RefCell;
 
 thread_local! {
     static OUT: RefCell<String> = const { RefCell::new(String::new()) };
@@ -31,14 +31,13 @@ fn readme_block_1() -> Result<(), ricemath_dimensional::Error> {
 }
 
 #[test]
-fn readme_block_2() -> Result<(), ricemath_dimensional::Error> {
+fn readme_block_2() {
     use ricemath_dimensional::reynolds;
     // The density is negative, so the function gives an error.
     match reynolds(-2.0_f64, 3.0, 4.0, 2.0) {
         Ok(re) => println!("Reynolds number: {re}"),
         Err(error) => println!("Error: {error}"),
     }
-    Ok(())
 }
 
 #[test]
@@ -528,11 +527,10 @@ fn readme_block_56() -> Result<(), ricemath_dimensional::Error> {
 }
 
 #[test]
-fn readme_block_57() -> Result<(), ricemath_dimensional::Error> {
+fn readme_block_57() {
     use ricemath_dimensional::catalog;
     let all = catalog();
     println!("{} entries; the first is {}", all.len(), all[0].name);
-    Ok(())
 }
 
 #[test]
