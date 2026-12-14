@@ -105,26 +105,30 @@ procedure Test_Runner is
    overriding procedure Register_Tests (T : in out Case_Type) is
    begin
       AUnit.Test_Cases.Registration.Register_Routine
-        (T, Test_Version'Access, "Version equals Cargo.toml");
+        (T, Test_Version'Unrestricted_Access,
+         "Version equals Cargo.toml");
       AUnit.Test_Cases.Registration.Register_Routine
-        (T, Test_Messages'Access, "Error texts equal the Rust text");
+        (T, Test_Messages'Unrestricted_Access,
+         "Error texts equal the Rust text");
       AUnit.Test_Cases.Registration.Register_Routine
-        (T, Test_Constants'Access, "Constants equal the Rust values");
+        (T, Test_Constants'Unrestricted_Access,
+         "Constants equal the Rust values");
       AUnit.Test_Cases.Registration.Register_Routine
-        (T, Test_Both_Floats'Access, "Float and Long_Float instances");
+        (T, Test_Both_Floats'Unrestricted_Access,
+         "Float and Long_Float instances");
    end Register_Tests;
 
-   pragma Warnings
-     (Off, "use of an anonymous access type allocator",
-      Reason => "AUnit owns the test case after Add_Test");
+   --  The main program is not at library level, so the test objects
+   --  need 'Unrestricted_Access to reach the library-level AUnit types.
+   Case_Instance : aliased Case_Type;
+
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
       Result : constant AUnit.Test_Suites.Access_Test_Suite :=
         new AUnit.Test_Suites.Test_Suite;
    begin
-      Result.Add_Test (new Case_Type);
+      Result.Add_Test (Case_Instance'Unrestricted_Access);
       return Result;
    end Suite;
-   pragma Warnings (On, "use of an anonymous access type allocator");
 
    procedure Run is new AUnit.Run.Test_Runner (Suite);
    Reporter : AUnit.Reporter.Text.Text_Reporter;
