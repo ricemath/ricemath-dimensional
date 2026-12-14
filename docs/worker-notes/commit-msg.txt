@@ -1,3 +1,0 @@
-Ada: merge test files into one runner to meet the file and line budget
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
