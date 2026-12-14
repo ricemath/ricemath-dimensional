@@ -60,7 +60,7 @@ Math::RiceMath::Dimensional::Nullspace - Primitive integer dimensionless groups
 
 =head1 DESCRIPTION
 
-See L<Math::RiceMath::Dimensional/Math::RiceMath::Dimensional::Nullspace> for call forms, inputs, results, errors and examples.
+Build primitive integer vectors whose dimensions cancel. See L<Math::RiceMath::Dimensional/Math::RiceMath::Dimensional::Nullspace> for call forms, inputs, results, errors and examples.
 
 =head1 AUTHOR
 

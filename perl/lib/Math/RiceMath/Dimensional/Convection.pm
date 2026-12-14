@@ -92,7 +92,7 @@ Math::RiceMath::Dimensional::Convection - Grashof, Rayleigh, Richardson and Ecke
 
 =head1 DESCRIPTION
 
-See L<Math::RiceMath::Dimensional/Math::RiceMath::Dimensional::Convection> for call forms, inputs, results, errors and examples.
+Calculate dimensionless numbers for motion caused by heating. See L<Math::RiceMath::Dimensional/Math::RiceMath::Dimensional::Convection> for call forms, inputs, results, errors and examples.
 
 =head1 AUTHOR
 

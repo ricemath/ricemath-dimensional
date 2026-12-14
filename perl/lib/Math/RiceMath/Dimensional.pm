@@ -98,7 +98,7 @@ Read and write dimension text. See L<Math::RiceMath::Dimensional::Notation>.
 
 =head2 Math::RiceMath::Dimensional::Matrix
 
-Calculate exact rank, product dimensions and reduced echelon forms. See L<Math::RiceMath::Dimensional::Matrix>.
+Calculate exact rank, product dimensions and reduced echelon forms. C<Math::RiceMath::Dimensional::Matrix::Echelon-E<gt>new($vars)> uses the limits of C<rank>. Its C<rank> and C<variables> methods return counts. C<pivots> returns an array reference of pivot indices. C<entry($row,$column)> returns a Rational, or zero outside the matrix. See L<Math::RiceMath::Dimensional::Matrix>.
 
 =head2 Math::RiceMath::Dimensional::Error
 

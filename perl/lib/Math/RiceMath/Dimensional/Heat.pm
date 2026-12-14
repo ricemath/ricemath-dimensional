@@ -39,7 +39,7 @@ Math::RiceMath::Dimensional::Heat - Dimensionless heat transfer numbers
 
 =head1 DESCRIPTION
 
-See L<Math::RiceMath::Dimensional/Math::RiceMath::Dimensional::Heat> for call forms, inputs, results, errors and examples.
+Calculate dimensionless numbers for heat transfer. See L<Math::RiceMath::Dimensional/Math::RiceMath::Dimensional::Heat> for call forms, inputs, results, errors and examples.
 
 =head1 AUTHOR
 

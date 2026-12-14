@@ -38,7 +38,7 @@ Math::RiceMath::Dimensional::Mass - Dimensionless mass transfer numbers
 
 =head1 DESCRIPTION
 
-See L<Math::RiceMath::Dimensional/Math::RiceMath::Dimensional::Mass> for call forms, inputs, results, errors and examples.
+Calculate dimensionless numbers for substance transfer and reaction. See L<Math::RiceMath::Dimensional/Math::RiceMath::Dimensional::Mass> for call forms, inputs, results, errors and examples.
 
 =head1 AUTHOR
 

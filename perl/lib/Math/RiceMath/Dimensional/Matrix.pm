@@ -105,7 +105,7 @@ Math::RiceMath::Dimensional::Matrix - Exact rank, product dimensions and reduced
 
 =head1 DESCRIPTION
 
-See L<Math::RiceMath::Dimensional/Math::RiceMath::Dimensional::Matrix> for call forms, inputs, results, errors and examples.
+Calculate exact rank, product dimensions and reduced echelon forms. See L<Math::RiceMath::Dimensional/Math::RiceMath::Dimensional::Matrix> for call forms, inputs, results, errors and examples.
 
 =head1 AUTHOR
 

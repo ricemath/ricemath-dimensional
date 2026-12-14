@@ -73,7 +73,7 @@ Math::RiceMath::Dimensional::Notation - Dimension text in base order
 
 =head1 DESCRIPTION
 
-See L<Math::RiceMath::Dimensional/Math::RiceMath::Dimensional::Notation> for call forms, inputs, results, errors and examples.
+Read and write dimension text. See L<Math::RiceMath::Dimensional/Math::RiceMath::Dimensional::Notation> for call forms, inputs, results, errors and examples.
 
 =head1 AUTHOR
 

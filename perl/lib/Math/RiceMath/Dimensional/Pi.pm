@@ -157,7 +157,7 @@ Math::RiceMath::Dimensional::Pi - Exact Buckingham groups and similarity scaling
 
 =head1 DESCRIPTION
 
-See L<Math::RiceMath::Dimensional/Math::RiceMath::Dimensional::Pi> for call forms, inputs, results, errors and examples.
+Build exact pi groups and evaluate similarity calculations. See L<Math::RiceMath::Dimensional/Math::RiceMath::Dimensional::Pi> for call forms, inputs, results, errors and examples.
 
 =head1 AUTHOR
 

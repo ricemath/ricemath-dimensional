@@ -107,7 +107,7 @@ Math::RiceMath::Dimensional::Catalog - The 23 named dimensionless numbers
 
 =head1 DESCRIPTION
 
-See L<Math::RiceMath::Dimensional/Math::RiceMath::Dimensional::Catalog> for call forms, inputs, results, errors and examples.
+Look up definitions and factor dimensions. See L<Math::RiceMath::Dimensional/Math::RiceMath::Dimensional::Catalog> for call forms, inputs, results, errors and examples.
 
 =head1 AUTHOR
 

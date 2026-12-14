@@ -71,7 +71,7 @@ Math::RiceMath::Dimensional::Forces - Dimensionless forces numbers
 
 =head1 DESCRIPTION
 
-See L<Math::RiceMath::Dimensional/Math::RiceMath::Dimensional::Forces> for call forms, inputs, results, errors and examples.
+Calculate dimensionless numbers for forces and motion. See L<Math::RiceMath::Dimensional/Math::RiceMath::Dimensional::Forces> for call forms, inputs, results, errors and examples.
 
 =head1 AUTHOR
 

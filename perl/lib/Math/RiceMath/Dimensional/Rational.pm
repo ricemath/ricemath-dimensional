@@ -112,7 +112,7 @@ Math::RiceMath::Dimensional::Rational - Reduced exact rationals; C<NoValue> outs
 
 =head1 DESCRIPTION
 
-See L<Math::RiceMath::Dimensional/Math::RiceMath::Dimensional::Rational> for call forms, inputs, results, errors and examples.
+Store reduced exact fractions with positive denominators and i64 parts. See L<Math::RiceMath::Dimensional/Math::RiceMath::Dimensional::Rational> for call forms, inputs, results, errors and examples.
 
 =head1 AUTHOR
 

@@ -68,7 +68,7 @@ Math::RiceMath::Dimensional::Flow - Dimensionless flow numbers
 
 =head1 DESCRIPTION
 
-See L<Math::RiceMath::Dimensional/Math::RiceMath::Dimensional::Flow> for call forms, inputs, results, errors and examples.
+Calculate dimensionless numbers for fluid motion. See L<Math::RiceMath::Dimensional/Math::RiceMath::Dimensional::Flow> for call forms, inputs, results, errors and examples.
 
 =head1 AUTHOR
 

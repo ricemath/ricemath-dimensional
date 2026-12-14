@@ -57,7 +57,7 @@ Math::RiceMath::Dimensional::Error - Typed errors (C<InvalidInput>, C<NoValue>) 
 
 =head1 DESCRIPTION
 
-See L<Math::RiceMath::Dimensional/Math::RiceMath::Dimensional::Error> for call forms, inputs, results, errors and examples.
+Catch typed errors. See L<Math::RiceMath::Dimensional/Math::RiceMath::Dimensional::Error> for call forms, inputs, results, errors and examples.
 
 =head1 AUTHOR
 

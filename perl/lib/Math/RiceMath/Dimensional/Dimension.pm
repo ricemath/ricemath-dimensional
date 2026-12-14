@@ -91,7 +91,7 @@ Math::RiceMath::Dimensional::Dimension - Seven 32-bit exponents; C<NoValue> on o
 
 =head1 DESCRIPTION
 
-See L<Math::RiceMath::Dimensional/Math::RiceMath::Dimensional::Dimension> for call forms, inputs, results, errors and examples.
+Store seven integer base powers in M, L, T, I, temperature, amount and luminous intensity order. See L<Math::RiceMath::Dimensional/Math::RiceMath::Dimensional::Dimension> for call forms, inputs, results, errors and examples.
 
 =head1 AUTHOR
 
