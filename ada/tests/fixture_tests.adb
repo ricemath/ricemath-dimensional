@@ -1,5 +1,4 @@
 with Ada.Characters.Latin_1;
-with Ada.Strings.Fixed;
 with Ada.Strings.Unbounded;
 with Ada.Text_IO;
 with Interfaces;
@@ -218,7 +217,7 @@ package body Fixture_Tests is
    begin
       Assert (Ops.Epsilon = Real'Succ (1.0) - 1.0, "epsilon");
       Assert (Ops.Min_Positive = Real'Model_Small, "min positive");
-      Assert (Sub.Mantissa = 0.5 and then Sub.Exponent = Real'Machine_Emin - Real'Machine_Mantissa + 1 + 0 - 0 + 0,
+      Assert (Sub.Mantissa = 0.5 and then Sub.Exponent = Real'Machine_Emin - Real'Machine_Mantissa + 1,
               "frexp of the smallest subnormal");
       Assert (Ops.Ldexp (Sub.Mantissa, Sub.Exponent) = Tiny, "subnormal back");
       Assert (Ops.Ldexp (Big, 1) > Big, "overflow gives infinity");
@@ -258,5 +257,4 @@ package body Fixture_Tests is
       Register_Routine (T, Test_Edges'Unrestricted_Access, "libm ports on the edge values");
    end Register_Tests;
 
-   pragma Unreferenced (Ada.Strings.Fixed.Trim);
 end Fixture_Tests;

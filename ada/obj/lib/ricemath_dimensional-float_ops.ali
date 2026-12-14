@@ -1,0 +1,137 @@
+V "GNAT Lib v14"
+A -O1
+A -gnatA
+A -gnat2022
+A -gnatwa
+A -gnatwe
+A -gnata
+A -gnatVa
+A -gnatVF
+A -gnatW8
+A -ffp-contract=off
+A -gnaty
+A -mtune=generic
+A -march=x86-64
+P ZX
+
+RN
+RV NO_DIRECT_BOOLEAN_OPERATORS
+RV NO_EXCEPTION_HANDLERS
+RV NO_EXCEPTIONS
+RV NO_FLOATING_POINT
+RV NO_UNCHECKED_CONVERSION
+RV NO_IMPLEMENTATION_ASPECT_SPECIFICATIONS
+RV NO_IMPLEMENTATION_PRAGMAS
+
+U ricemath_dimensional.float_ops%b  ricemath_dimensional-float_ops.adb  0a4e1dee NE OO PK GE
+W ada%s			ada.ads			ada.ali
+W ada.numerics%s	a-numeri.ads		a-numeri.ali
+Z ada.numerics.aux_float%s  a-nuaufl.ads	a-nuaufl.ali
+Z ada.numerics.aux_generic_float%s
+Z ada.numerics.aux_long_float%s  a-nalofl.ads	a-nalofl.ali
+Z ada.numerics.aux_long_long_float%s  a-nallfl.ads  a-nallfl.ali
+Z ada.numerics.aux_short_float%s  a-nashfl.ads	a-nashfl.ali
+W ada.numerics.generic_elementary_functions%s
+W ada.unchecked_conversion%s
+W ricemath_dimensional%s  ricemath_dimensional.adb  ricemath_dimensional.ali
+
+U ricemath_dimensional.float_ops%s  ricemath_dimensional-float_ops.ads  708427c9 BN EE NE OO PK GE
+W ricemath_dimensional%s  ricemath_dimensional.adb  ricemath_dimensional.ali
+
+D ada.ads		20250523110204 76789da1 ada%s
+D a-numeri.ads		20250523110204 84bea7a3 ada.numerics%s
+D a-nuaufl.ads		20250523110204 d3e63031 ada.numerics.aux_float%s
+D a-nagefl.ads		20250523110204 53f456a7 ada.numerics.aux_generic_float%s
+D a-naliop.ads		20250523110204 6b421e5f ada.numerics.aux_linker_options%s
+D a-nalofl.ads		20250523110204 d6c95180 ada.numerics.aux_long_float%s
+D a-nallfl.ads		20250523110204 6ccf65a3 ada.numerics.aux_long_long_float%s
+D a-nashfl.ads		20250523110204 b54ed4fb ada.numerics.aux_short_float%s
+D a-ngelfu.ads		20250523110204 5506716e ada.numerics.generic_elementary_functions%s
+D a-ngelfu.adb		20250523110204 2940142d ada.numerics.generic_elementary_functions%b
+D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
+D ricemath_dimensional.ads  20261214235026 8c774c47 ricemath_dimensional%s
+D ricemath_dimensional-float_ops.ads  20261214235206 fcf36b8e ricemath_dimensional.float_ops%s
+D ricemath_dimensional-float_ops.adb  20261214235220 ad202061 ricemath_dimensional.float_ops%b
+D system.ads		20250523110204 14286b0f system%s
+D s-exctab.ads		20250523110204 91bef6ef system.exception_table%s
+D s-stalib.ads		20250523110204 1c9580f6 system.standard_library%s
+G a e
+G c Z s b [float_ops ricemath_dimensional 12 30 none]
+X 1 ada.ads
+16K9*Ada 20e8 14|1r6 2r6 8r30 10r30 11r30
+X 2 a-numeri.ads
+16K13*Numerics 35e17 14|1r10 8r34
+X 9 a-ngelfu.ads
+39k22*Generic_Elementary_Functions 208e46 14|1w19 8r43
+53V13 Sqrt 14|60s28[8]
+X 11 a-unccon.ads
+20v14*Unchecked_Conversion 14|2w10 10r34 11r34
+X 12 ricemath_dimensional.ads
+5K9*Ricemath_Dimensional 141e25 13|12r9 52r5 14|4r14 122r5
+X 13 ricemath_dimensional-float_ops.ads
+10F9 Real 17r18 22r26 23r41 26r28 27r33 30r24 31r25 32r28 35r46 36r25 39r28
+. 39r41 42r23 42r36 46r24 49r25 49r51 50r24 50r50 14|8r73 10r56 11r62 13r37
+. 21r49 24r26 26r41 28r28 29r8 29r31 31r33 32r8 32r27 34r49 36r24 39r25 41r28
+. 44r46 44r55 46r25 48r28 48r41 51r23 51r36 64r24 65r15 89r25 89r51 93r26
+. 94r26 97r17 120r24 120r50
+11M9 Bits 22r39 23r28 14|10r62 11r56 14r37 15r26 16r26 17r26 17r38 22r19
+. 24r39 26r28 67r15 85r11
+12k30*Float_Ops 12|5k9 13|10z9 11z9 52l26 52e35 14|4b35 122l26 122t35
+16R9*Frexp_Result 19e14 46r37 14|64r37
+17*7 Mantissa{10F9}
+18i7 Exponent{integer}
+22V13*To_Bits{11M9} 22>22 14|24b13
+22*22 X{10F9} 14|24r59
+23V13*From_Bits{10F9} 23>24 14|26b13
+23*24 B{11M9} 14|26r61
+26V13*Epsilon{10F9} 14|28b13
+27V13*Min_Positive{10F9} 14|31b13
+28V13*Mantissa_Digits{positive} 14|34b13
+30V13*Nan{10F9} 14|36b13 56s17
+31V13*Is_Nan{boolean} 31>21 14|39b13 53s10
+31*21 X{10F9} 14|39r50 39r55
+32V13*Is_Finite{boolean} 32>24 14|41b13 57s33
+32*24 X{10F9} 14|42r20
+35V13*From_F64{10F9} 35>23 14|44b13
+35f23 V{long_float} 14|44r61
+36V13*To_F64{long_float} 36>21 14|46b13
+36*21 X{10F9} 14|46r65
+39V13*Abs_Value{10F9} 39>24 14|48b13
+39*24 X{10F9} 14|49r30
+42V13*Sqrt{10F9} 42>19 14|51b13 62l8 62t12
+42*19 X{10F9} 14|51b19 53r18 54r17 55r13 57r13 57r44 58r17 60r34
+46V13*Frexp{16R9} 46>20 14|64b13 87l8 87t13
+46*20 X{10F9} 14|64b20 65r23 67r34 71r13 72r21 75r19 80r18
+49V13*Scalbn{10F9} 49>21 49>31 14|89b13 118l8 118t14 120s59
+49*21 X{10F9} 14|89b21 97r25
+49i31 N{integer} 14|89b31 98r28
+50V13*Ldexp{10F9} 50>20 50>30 14|120b13
+50*20 X{10F9} 14|120r67
+50i30 N{integer} 14|120r70
+X 14 ricemath_dimensional-float_ops.adb
+8K12 Elementary[9|39] 60r17
+10V13 Real_Bits[11|20]{13|11M9} 24s48 42s9 49s19 67s23 77s15
+11V13 Bits_Real[11|20]{13|10F9} 22s8 26s50 37s8 49s8 86s15
+13i4 Sig_Bits{natural} 14r53 15r37 92r37
+14i4 Exp_Bits{natural} 16r37
+15*4 Sig_Count{13|11M9} 22r34 37r37 37r49 42r25 68r40 78r30 84r17 85r33
+16*4 Exp_Count{13|11M9} 18r46 37r20 42r40 42r53 68r55 78r45 79r27
+17*4 Sign_Count{13|11M9} 49r37 83r14 83r28
+18i4 Exp_Bias{integer} 75r35 85r17 86r36 90r37 91r41 93r50 95r46 117r34
+21V13 Pow2_Field{13|10F9} 21>25 75s23 93s34 95s9 95s26 117s22
+21i25 Field{integer} 22r25
+65*7 Value{13|10F9} 75m10 77r26
+66i7 Shift{integer} 76m10 86r52
+67*7 Y{13|11M9} 68r36 77m10 78r26 82m7 83r10 84r11 86r26
+68i7 EE{integer} 70r10 78m10 79r13 86r30
+90i7 Exp_Max{integer} 100r18 102r27 103r21 105r30 106r42
+91i7 Exp_Min{integer} 96r38 108r21 111r21 114r42
+92i7 Total{integer} 95r38 96r48
+93*7 Max_Pow{13|10F9} 101r27 104r30
+94*7 Mul{13|10F9} 109r27 112r30
+96i7 Add{integer} 110r27 113r30
+97*7 Value{13|10F9} 101m10 101r19 104m13 104r22 109m10 109r19 112m13 112r22
+. 117r14
+98i7 Count{integer} 100r10 102m10 102r19 103r13 105m13 105r22 106m13 106r35
+. 108r13 110m10 110r19 111r13 113m13 113r22 114m13 114r35 117r45
+
