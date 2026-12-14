@@ -556,7 +556,7 @@ for a nonfinite result.
 
 Compares energy of flow motion with heat from a temperature difference. Call
 C<Math::RiceMath::Dimensional::Convection::eckert($v, $cp, $dt)>. Inputs: C<v> finite, 0 or greater;
-C<cp> finite, greater than 0; C<dt> finite, any sign, but not 0; C<dt> must not be zero. Returns a
+C<cp> finite, greater than 0; C<dt> finite, any sign, but not 0. Returns a
 number. Throws C<InvalidInput> for a domain error or C<NoValue> for a nonfinite result.
 
  print eckert(2.0, 3.0, 4.0), "\n";
@@ -733,7 +733,13 @@ A result that is not finite throws C<NoValue>.
 
 =head1 SEE ALSO
 
-The submodule links under L</FUNCTIONS> give their individual documentation.
+L<Math::RiceMath::Dimensional::Dimension>, L<Math::RiceMath::Dimensional::Rational>,
+L<Math::RiceMath::Dimensional::Matrix>, L<Math::RiceMath::Dimensional::Nullspace>,
+L<Math::RiceMath::Dimensional::Pi>, L<Math::RiceMath::Dimensional::Notation>,
+L<Math::RiceMath::Dimensional::Catalog>, L<Math::RiceMath::Dimensional::Flow>,
+L<Math::RiceMath::Dimensional::Forces>, L<Math::RiceMath::Dimensional::Heat>,
+L<Math::RiceMath::Dimensional::Convection>, L<Math::RiceMath::Dimensional::Mass>
+and L<Math::RiceMath::Dimensional::Error>.
 See also L<Math::RiceMath>,
 L<Perl guide|https://github.com/ricemath/ricemath-dimensional/blob/HEAD/docs/perl.md>
 and L<ricemath.com|https://ricemath.com/>.
