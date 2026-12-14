@@ -1,0 +1,20 @@
+with "aunit";
+with "../ricemath_dimensional";
+
+project Ricemath_Dimensional_Tests is
+
+   Build_Root : String := external ("RICEMATH_ADA_OBJ", "obj");
+
+   for Languages use ("Ada");
+   for Source_Dirs use (".");
+   for Object_Dir use Build_Root & "/tests";
+   for Exec_Dir use Build_Root & "/tests";
+   for Main use ("test_runner.adb");
+
+   package Compiler is
+      for Default_Switches ("Ada") use
+        ("-gnat2022", "-gnatwa", "-gnatwe", "-gnata", "-gnatVa", "-gnatVF",
+         "-gnatW8", "-ffp-contract=off", "-O1", "-gnaty");
+   end Compiler;
+
+end Ricemath_Dimensional_Tests;
