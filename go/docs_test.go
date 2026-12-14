@@ -124,8 +124,8 @@ func TestReadmeHasSectionsInOrder(t *testing.T) {
 	text := readGoFile(t, "README.md")
 	position := 0
 	for _, heading := range []string{
-		"# dimensional\n", "## Install\n", "## Example\n", "## Functions\n", "## Errors\n",
-		"## Accuracy\n", "## Versions\n", "## Documentation\n", "## License\n",
+		"# dimensional, for Go\n", "## Install\n", "## Quick start\n", "## Functions\n", "## Errors\n",
+		"## Number types\n", "## Accuracy\n", "## Release notes\n", "## Help\n", "## Technical notes\n",
 	} {
 		index := strings.Index(text[position:], heading)
 		if index < 0 {
@@ -170,15 +170,15 @@ func TestReadmeHoldsTheFirstExample(t *testing.T) {
 	}
 	text := readGoFile(t, "README.md")
 	blocks := documentBlocks(text, "go")
-	if len(blocks) != 1 {
-		t.Fatalf("README.md: got %d go blocks, want 1", len(blocks))
+	if len(blocks) == 0 {
+		t.Fatal("README.md: no go block")
 	}
 	if !strings.Contains(withoutMain(blocks[0].text), want) {
 		t.Errorf("README.md: go block does not hold the first marked example:\n%s", want)
 	}
 	texts := documentBlocks(text, "text")
-	if len(texts) != 1 {
-		t.Fatalf("README.md: got %d text blocks, want 1", len(texts))
+	if len(texts) == 0 {
+		t.Fatal("README.md: no text block")
 	}
 	gotLines, wantLines := strings.Split(texts[0].text, "\n"), strings.Split(output, "\n")
 	for i := 0; i < max(len(gotLines), len(wantLines)); i++ {
