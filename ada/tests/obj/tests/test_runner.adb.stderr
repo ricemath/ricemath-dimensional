@@ -1,0 +1,5 @@
+test_runner.adb:108:13: error: subprogram must not be deeper than access type
+test_runner.adb:110:13: error: subprogram must not be deeper than access type
+test_runner.adb:112:13: error: subprogram must not be deeper than access type
+test_runner.adb:114:13: error: subprogram must not be deeper than access type
+test_runner.adb:124:28: error: type in allocator has deeper level than designated class-wide type
