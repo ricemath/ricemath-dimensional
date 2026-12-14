@@ -1,3 +1,4 @@
+with Ada.Command_Line;
 with Ada.Text_IO;
 with AUnit.Assertions;
 with AUnit.Reporter.Text;
@@ -9,6 +10,7 @@ with Ricemath_Dimensional;
 procedure Test_Runner is
 
    use Ricemath_Dimensional;
+   use type AUnit.Status;
 
    function Float_Finite is new Is_Finite (Float);
    function Long_Finite is new Is_Finite (Long_Float);
@@ -130,8 +132,12 @@ procedure Test_Runner is
       return Result;
    end Suite;
 
-   procedure Run is new AUnit.Run.Test_Runner (Suite);
+   function Run is new AUnit.Run.Test_Runner_With_Status (Suite);
    Reporter : AUnit.Reporter.Text.Text_Reporter;
 begin
-   Run (Reporter);
+   if Run (Reporter) = AUnit.Success then
+      Ada.Command_Line.Set_Exit_Status (Ada.Command_Line.Success);
+   else
+      Ada.Command_Line.Set_Exit_Status (Ada.Command_Line.Failure);
+   end if;
 end Test_Runner;

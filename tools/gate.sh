@@ -409,39 +409,9 @@ git archive --format=tar HEAD go | tar -xf - -C "$tmp"
 (cd "$tmp/go" && unset RICEMATH_REPO_TESTS && export CGO_ENABLED=0 && test "$(go list -m)" = ricemath.com/dimensional && go build ./... && go vet ./... && go test -count=1 ./... && go mod tidy -diff)
 rm -rf "$tmp"
 
-export RICEMATH_ADA_OBJ="$PWD/target/ada"
-ada_skip() { printf 'SKIPPED: %s\n' "$1"; }
-
-step "Ada: build with warnings as errors (ada/)"
-if command -v gprbuild >/dev/null 2>&1 && command -v gnat >/dev/null 2>&1; then
-  (cd ada && gprbuild -P ricemath_dimensional.gpr -p -q)
-else ada_skip gprbuild; fi
-
-step "Ada: gnatformat --check"
-if command -v gnatformat >/dev/null 2>&1; then
-  (cd ada && gnatformat --check -P ricemath_dimensional.gpr)
-else ada_skip gnatformat; fi
-
-step "Ada: gnatcheck"
-if command -v gnatcheck >/dev/null 2>&1; then
-  (cd ada && gnatcheck -P ricemath_dimensional.gpr)
-else ada_skip gnatcheck; fi
-
-step "Ada: gnatprove level 2, silver, on the SPARK units"
-if command -v gnatprove >/dev/null 2>&1; then
-  (cd ada && gnatprove -P ricemath_dimensional.gpr --level=2 --mode=silver --warnings=error)
-else ada_skip gnatprove; fi
-
-step "Ada: AUnit tests for Float and Long_Float"
-if command -v gprbuild >/dev/null 2>&1 && command -v gnat >/dev/null 2>&1; then
-  if (cd ada/tests && gprbuild -P ricemath_dimensional_tests.gpr -p -q) 2>"$RICEMATH_ADA_OBJ.err"; then
-    rm -f "$RICEMATH_ADA_OBJ.err"
-    (cd ada && "$RICEMATH_ADA_OBJ/tests/test_runner" | tee "$RICEMATH_ADA_OBJ/tests/report.txt")
-    ! grep -q 'FAIL\|ERROR' "$RICEMATH_ADA_OBJ/tests/report.txt"
-  elif grep -q 'aunit' "$RICEMATH_ADA_OBJ.err"; then
-    ada_skip aunit
-  else cat "$RICEMATH_ADA_OBJ.err"; exit 1; fi
-else ada_skip gprbuild; fi
+step "Ada: gate regression tests"
+node --test ada/tests/gate.test.mjs
+bash ada/gate.sh
 
 step "Perl: perl -c and podchecker (perl/)"
 mapfile -t PERL_FILES < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)
