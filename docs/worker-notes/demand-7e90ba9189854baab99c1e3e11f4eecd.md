@@ -18,3 +18,4 @@
 - 2026-12-14T18:48:27Z launcher: no commit for 60 s; 1065 s elapsed. Files changed so far: .github/workflows/c-release.yml, capi/tests/c_release_workflow.rs, docs/c-api.md, docs/worker-notes/demand-7e90ba9189854baab99c1e3e11f4eecd.md.
 - 2026-12-14T18:49:27Z launcher: no commit for 60 s; 1126 s elapsed. Files changed so far: .github/workflows/c-release.yml, capi/tests/c_release_workflow.rs, docs/c-api.md, docs/worker-notes/demand-7e90ba9189854baab99c1e3e11f4eecd.md.
 - 2026-12-14T18:50:29Z launcher: no commit for 61 s; 1187 s elapsed. Files changed so far: .github/workflows/c-release.yml, capi/tests/c_release_workflow.rs, docs/c-api.md, docs/worker-notes/demand-7e90ba9189854baab99c1e3e11f4eecd.md.
+- 2026-12-14T18:51:30Z launcher: no commit for 60 s; 1248 s elapsed. Files changed so far: .github/workflows/c-release.yml, capi/tests/c_release_workflow.rs, docs/c-api.md, docs/worker-notes/demand-7e90ba9189854baab99c1e3e11f4eecd.md.
