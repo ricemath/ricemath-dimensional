@@ -36,4 +36,11 @@ is
       end case;
    end Message;
 
+   function Is_Finite (V : Real) return Boolean
+   with SPARK_Mode => Off  --  float arithmetic
+   is
+   begin
+      return V = V and then abs V <= Real'Last;
+   end Is_Finite;
+
 end Ricemath_Dimensional;
