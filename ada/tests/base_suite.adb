@@ -62,6 +62,9 @@ package body Base_Suite is
    end Test_Messages;
 
    --  The constants of src/dimension.rs, src/matrix.rs, src/rational.rs.
+   pragma Warnings
+     (Off, "condition is always True",
+      Reason => "the test compares constants on purpose");
    procedure Test_Constants (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
@@ -80,6 +83,7 @@ package body Base_Suite is
       AUnit.Assertions.Assert
         (Rational_Zero = (0, 1) and then Rational_One = (1, 1), "Rational");
    end Test_Constants;
+   pragma Warnings (On, "condition is always True");
 
    --  The same checks hold for both float types.
    procedure Test_Both_Floats (T : in out AUnit.Test_Cases.Test_Case'Class) is
@@ -106,6 +110,9 @@ package body Base_Suite is
         (T, Test_Both_Floats'Access, "Float and Long_Float instances");
    end Register_Tests;
 
+   pragma Warnings
+     (Off, "use of an anonymous access type allocator",
+      Reason => "AUnit owns the test case after Add_Test");
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
       Result : constant AUnit.Test_Suites.Access_Test_Suite :=
         new AUnit.Test_Suites.Test_Suite;
@@ -113,5 +120,6 @@ package body Base_Suite is
       Result.Add_Test (new Case_Type);
       return Result;
    end Suite;
+   pragma Warnings (On, "use of an anonymous access type allocator");
 
 end Base_Suite;
