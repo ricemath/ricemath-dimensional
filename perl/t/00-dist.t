@@ -86,8 +86,8 @@ subtest 'Given the CPAN workflow, then its triggers and upload guard are safe' =
     my $tag_v     = qr{ startsWith\(github[.]ref,\s*'refs/tags/v'\) }x;
     my $tag_perl  = qr{ startsWith\(github[.]ref,\s*'refs/tags/perl-v'\) }x;
     like( $text, $push_only, 'publish checks for a push event' );
-    like( $text, $tag_v,    'publish accepts v tags' );
-    like( $text, $tag_perl, 'publish accepts perl-v tags' );
+    like( $text, $tag_v,     'publish accepts v tags' );
+    like( $text, $tag_perl,  'publish accepts perl-v tags' );
     my $metacpan = qr{ fastapi[.]metacpan[.]org/v1/release/ }x;
     like( $text, $metacpan, 'existing MetaCPAN releases are checked' );
     my $skip = qr{ already_exists=true }x;
