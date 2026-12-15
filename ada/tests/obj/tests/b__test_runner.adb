@@ -23,7 +23,7 @@ package body ada_main is
    E050 : Short_Integer; pragma Import (Ada, E050, "system__dwarf_lines_E");
    E017 : Short_Integer; pragma Import (Ada, E017, "system__soft_links__initialize_E");
    E039 : Short_Integer; pragma Import (Ada, E039, "system__traceback__symbolic_E");
-   E244 : Short_Integer; pragma Import (Ada, E244, "ada__assertions_E");
+   E239 : Short_Integer; pragma Import (Ada, E239, "ada__assertions_E");
    E105 : Short_Integer; pragma Import (Ada, E105, "ada__strings__utf_encoding_E");
    E113 : Short_Integer; pragma Import (Ada, E113, "ada__tags_E");
    E103 : Short_Integer; pragma Import (Ada, E103, "ada__strings__text_buffers_E");
@@ -35,8 +35,8 @@ package body ada_main is
    E129 : Short_Integer; pragma Import (Ada, E129, "system__file_io_E");
    E181 : Short_Integer; pragma Import (Ada, E181, "system__storage_pools_E");
    E179 : Short_Integer; pragma Import (Ada, E179, "system__finalization_masters_E");
-   E246 : Short_Integer; pragma Import (Ada, E246, "system__storage_pools__subpools_E");
-   E225 : Short_Integer; pragma Import (Ada, E225, "ada__strings__unbounded_E");
+   E241 : Short_Integer; pragma Import (Ada, E241, "system__storage_pools__subpools_E");
+   E220 : Short_Integer; pragma Import (Ada, E220, "ada__strings__unbounded_E");
    E154 : Short_Integer; pragma Import (Ada, E154, "ada__calendar_E");
    E119 : Short_Integer; pragma Import (Ada, E119, "ada__text_io_E");
    E183 : Short_Integer; pragma Import (Ada, E183, "system__pool_global_E");
@@ -55,13 +55,17 @@ package body ada_main is
    E216 : Short_Integer; pragma Import (Ada, E216, "aunit__test_cases_E");
    E214 : Short_Integer; pragma Import (Ada, E214, "aunit__test_suites_E");
    E212 : Short_Integer; pragma Import (Ada, E212, "aunit__run_E");
-   E233 : Short_Integer; pragma Import (Ada, E233, "fixture_reader_E");
-   E252 : Short_Integer; pragma Import (Ada, E252, "fixture_replay_E");
-   E263 : Short_Integer; pragma Import (Ada, E263, "ricemath_dimensional_E");
-   E265 : Short_Integer; pragma Import (Ada, E265, "ricemath_dimensional__catalog_E");
-   E267 : Short_Integer; pragma Import (Ada, E267, "ricemath_dimensional__convection_E");
-   E269 : Short_Integer; pragma Import (Ada, E269, "ricemath_dimensional__float_ops_E");
-   E218 : Short_Integer; pragma Import (Ada, E218, "fixture_tests_E");
+   E228 : Short_Integer; pragma Import (Ada, E228, "fixture_reader_E");
+   E262 : Short_Integer; pragma Import (Ada, E262, "fixture_replay_E");
+   E247 : Short_Integer; pragma Import (Ada, E247, "ricemath_dimensional_E");
+   E273 : Short_Integer; pragma Import (Ada, E273, "ricemath_dimensional__catalog_E");
+   E275 : Short_Integer; pragma Import (Ada, E275, "ricemath_dimensional__convection_E");
+   E277 : Short_Integer; pragma Import (Ada, E277, "ricemath_dimensional__float_ops_E");
+   E255 : Short_Integer; pragma Import (Ada, E255, "fixture_tests_E");
+   E249 : Short_Integer; pragma Import (Ada, E249, "ricemath_dimensional__matrix_E");
+   E251 : Short_Integer; pragma Import (Ada, E251, "ricemath_dimensional__notation_E");
+   E253 : Short_Integer; pragma Import (Ada, E253, "ricemath_dimensional__nullspace_E");
+   E218 : Short_Integer; pragma Import (Ada, E218, "exact_tests_E");
 
    Sec_Default_Sized_Stacks : array (1 .. 1) of aliased System.Secondary_Stack.SS_Stack (System.Parameters.Runtime_Default_Sec_Stack_Size);
 
@@ -75,121 +79,128 @@ package body ada_main is
       E218 := E218 - 1;
       declare
          procedure F1;
-         pragma Import (Ada, F1, "fixture_tests__finalize_spec");
+         pragma Import (Ada, F1, "exact_tests__finalize_spec");
       begin
          F1;
       end;
+      E255 := E255 - 1;
       declare
          procedure F2;
-         pragma Import (Ada, F2, "fixture_replay__finalize_body");
+         pragma Import (Ada, F2, "fixture_tests__finalize_spec");
       begin
-         E252 := E252 - 1;
          F2;
       end;
-      E233 := E233 - 1;
       declare
          procedure F3;
-         pragma Import (Ada, F3, "fixture_reader__finalize_spec");
+         pragma Import (Ada, F3, "fixture_replay__finalize_body");
       begin
+         E262 := E262 - 1;
          F3;
       end;
-      E214 := E214 - 1;
+      E228 := E228 - 1;
       declare
          procedure F4;
-         pragma Import (Ada, F4, "aunit__test_suites__finalize_spec");
+         pragma Import (Ada, F4, "fixture_reader__finalize_spec");
       begin
          F4;
       end;
-      E216 := E216 - 1;
+      E214 := E214 - 1;
       declare
          procedure F5;
-         pragma Import (Ada, F5, "aunit__test_cases__finalize_spec");
+         pragma Import (Ada, F5, "aunit__test_suites__finalize_spec");
       begin
          F5;
       end;
-      E206 := E206 - 1;
+      E216 := E216 - 1;
       declare
          procedure F6;
-         pragma Import (Ada, F6, "aunit__reporter__text__finalize_spec");
+         pragma Import (Ada, F6, "aunit__test_cases__finalize_spec");
       begin
          F6;
+      end;
+      E206 := E206 - 1;
+      declare
+         procedure F7;
+         pragma Import (Ada, F7, "aunit__reporter__text__finalize_spec");
+      begin
+         F7;
       end;
       E192 := E192 - 1;
       E194 := E194 - 1;
       declare
-         procedure F7;
-         pragma Import (Ada, F7, "aunit__simple_test_cases__finalize_spec");
-      begin
-         F7;
-      end;
-      declare
          procedure F8;
-         pragma Import (Ada, F8, "aunit__test_filters__finalize_spec");
+         pragma Import (Ada, F8, "aunit__simple_test_cases__finalize_spec");
       begin
          F8;
       end;
-      E139 := E139 - 1;
       declare
          procedure F9;
-         pragma Import (Ada, F9, "aunit__assertions__finalize_spec");
+         pragma Import (Ada, F9, "aunit__test_filters__finalize_spec");
       begin
          F9;
       end;
-      E146 := E146 - 1;
+      E139 := E139 - 1;
       declare
          procedure F10;
-         pragma Import (Ada, F10, "aunit__test_results__finalize_spec");
+         pragma Import (Ada, F10, "aunit__assertions__finalize_spec");
       begin
          F10;
       end;
+      E146 := E146 - 1;
       declare
          procedure F11;
-         pragma Import (Ada, F11, "aunit__tests__finalize_spec");
+         pragma Import (Ada, F11, "aunit__test_results__finalize_spec");
+      begin
+         F11;
+      end;
+      declare
+         procedure F12;
+         pragma Import (Ada, F12, "aunit__tests__finalize_spec");
       begin
          E177 := E177 - 1;
-         F11;
+         F12;
       end;
       E183 := E183 - 1;
       declare
-         procedure F12;
-         pragma Import (Ada, F12, "system__pool_global__finalize_spec");
-      begin
-         F12;
-      end;
-      E119 := E119 - 1;
-      declare
          procedure F13;
-         pragma Import (Ada, F13, "ada__text_io__finalize_spec");
+         pragma Import (Ada, F13, "system__pool_global__finalize_spec");
       begin
          F13;
       end;
-      E225 := E225 - 1;
+      E119 := E119 - 1;
       declare
          procedure F14;
-         pragma Import (Ada, F14, "ada__strings__unbounded__finalize_spec");
+         pragma Import (Ada, F14, "ada__text_io__finalize_spec");
       begin
          F14;
       end;
-      E246 := E246 - 1;
+      E220 := E220 - 1;
       declare
          procedure F15;
-         pragma Import (Ada, F15, "system__storage_pools__subpools__finalize_spec");
+         pragma Import (Ada, F15, "ada__strings__unbounded__finalize_spec");
       begin
          F15;
       end;
-      E179 := E179 - 1;
+      E241 := E241 - 1;
       declare
          procedure F16;
-         pragma Import (Ada, F16, "system__finalization_masters__finalize_spec");
+         pragma Import (Ada, F16, "system__storage_pools__subpools__finalize_spec");
       begin
          F16;
       end;
+      E179 := E179 - 1;
       declare
          procedure F17;
-         pragma Import (Ada, F17, "system__file_io__finalize_body");
+         pragma Import (Ada, F17, "system__finalization_masters__finalize_spec");
+      begin
+         F17;
+      end;
+      declare
+         procedure F18;
+         pragma Import (Ada, F18, "system__file_io__finalize_body");
       begin
          E129 := E129 - 1;
-         F17;
+         F18;
       end;
       declare
          procedure Reraise_Library_Exception_If_Any;
@@ -325,7 +336,7 @@ package body ada_main is
       E039 := E039 + 1;
       E011 := E011 + 1;
       Ada.Assertions'Elab_Spec;
-      E244 := E244 + 1;
+      E239 := E239 + 1;
       Ada.Strings.Utf_Encoding'Elab_Spec;
       E105 := E105 + 1;
       Ada.Tags'Elab_Spec;
@@ -351,9 +362,9 @@ package body ada_main is
       System.Finalization_Masters'Elab_Body;
       E179 := E179 + 1;
       System.Storage_Pools.Subpools'Elab_Spec;
-      E246 := E246 + 1;
+      E241 := E241 + 1;
       Ada.Strings.Unbounded'Elab_Spec;
-      E225 := E225 + 1;
+      E220 := E220 + 1;
       Ada.Calendar'Elab_Spec;
       Ada.Calendar'Elab_Body;
       E154 := E154 + 1;
@@ -389,16 +400,23 @@ package body ada_main is
       E214 := E214 + 1;
       E212 := E212 + 1;
       Fixture_Reader'Elab_Spec;
-      E233 := E233 + 1;
+      E228 := E228 + 1;
       Fixture_Replay'Elab_Body;
-      E252 := E252 + 1;
-      E263 := E263 + 1;
+      E262 := E262 + 1;
+      E247 := E247 + 1;
       Ricemath_Dimensional.Catalog'Elab_Spec;
-      E265 := E265 + 1;
-      E267 := E267 + 1;
-      E269 := E269 + 1;
+      E273 := E273 + 1;
+      E275 := E275 + 1;
+      E277 := E277 + 1;
       Fixture_Tests'Elab_Spec;
       Fixture_Tests'Elab_Body;
+      E255 := E255 + 1;
+      E249 := E249 + 1;
+      Ricemath_Dimensional.Notation'Elab_Body;
+      E251 := E251 + 1;
+      E253 := E253 + 1;
+      Exact_Tests'Elab_Spec;
+      Exact_Tests'Elab_Body;
       E218 := E218 + 1;
    end adainit;
 
@@ -437,22 +455,26 @@ package body ada_main is
    end;
 
 --  BEGIN Object file/option list
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-130385-9a27f875b33e4dd0be8009da5ba067d0/demand-c66674d701714b56a368c85a4b10819a-20261215-025810/work/ada/tests/obj/tests/fixture_reader.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-130385-9a27f875b33e4dd0be8009da5ba067d0/demand-c66674d701714b56a368c85a4b10819a-20261215-025810/work/ada/tests/obj/tests/fixture_replay.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-130385-9a27f875b33e4dd0be8009da5ba067d0/demand-c66674d701714b56a368c85a4b10819a-20261215-025810/work/ada/obj/lib/ricemath_dimensional.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-130385-9a27f875b33e4dd0be8009da5ba067d0/demand-c66674d701714b56a368c85a4b10819a-20261215-025810/work/ada/obj/lib/ricemath_dimensional-catalog.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-130385-9a27f875b33e4dd0be8009da5ba067d0/demand-c66674d701714b56a368c85a4b10819a-20261215-025810/work/ada/obj/lib/ricemath_dimensional-convection.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-130385-9a27f875b33e4dd0be8009da5ba067d0/demand-c66674d701714b56a368c85a4b10819a-20261215-025810/work/ada/obj/lib/ricemath_dimensional-float_ops.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-130385-9a27f875b33e4dd0be8009da5ba067d0/demand-c66674d701714b56a368c85a4b10819a-20261215-025810/work/ada/obj/lib/ricemath_dimensional-flow.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-130385-9a27f875b33e4dd0be8009da5ba067d0/demand-c66674d701714b56a368c85a4b10819a-20261215-025810/work/ada/obj/lib/ricemath_dimensional-forces.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-130385-9a27f875b33e4dd0be8009da5ba067d0/demand-c66674d701714b56a368c85a4b10819a-20261215-025810/work/ada/obj/lib/ricemath_dimensional-heat.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-130385-9a27f875b33e4dd0be8009da5ba067d0/demand-c66674d701714b56a368c85a4b10819a-20261215-025810/work/ada/obj/lib/ricemath_dimensional-mass_transfer.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-130385-9a27f875b33e4dd0be8009da5ba067d0/demand-c66674d701714b56a368c85a4b10819a-20261215-025810/work/ada/tests/obj/tests/fixture_tests.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-130385-9a27f875b33e4dd0be8009da5ba067d0/demand-c66674d701714b56a368c85a4b10819a-20261215-025810/work/ada/tests/obj/tests/test_runner.o
-   --   -L/home/kevin/.cache/skybuild-keeper-runs/run-130385-9a27f875b33e4dd0be8009da5ba067d0/demand-c66674d701714b56a368c85a4b10819a-20261215-025810/work/ada/tests/obj/tests/
-   --   -L/home/kevin/.cache/skybuild-keeper-runs/run-130385-9a27f875b33e4dd0be8009da5ba067d0/demand-c66674d701714b56a368c85a4b10819a-20261215-025810/work/ada/tests/obj/tests/
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-130548-58a17b60f0154b43afcf6f0a011ab18d/demand-c69a1f0a9be04ed8a620c10497655095-20261215-034831/work/ada/tests/obj/tests/fixture_reader.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-130548-58a17b60f0154b43afcf6f0a011ab18d/demand-c69a1f0a9be04ed8a620c10497655095-20261215-034831/work/ada/tests/obj/tests/fixture_replay.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-130548-58a17b60f0154b43afcf6f0a011ab18d/demand-c69a1f0a9be04ed8a620c10497655095-20261215-034831/work/ada/obj/lib/ricemath_dimensional.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-130548-58a17b60f0154b43afcf6f0a011ab18d/demand-c69a1f0a9be04ed8a620c10497655095-20261215-034831/work/ada/obj/lib/ricemath_dimensional-catalog.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-130548-58a17b60f0154b43afcf6f0a011ab18d/demand-c69a1f0a9be04ed8a620c10497655095-20261215-034831/work/ada/obj/lib/ricemath_dimensional-convection.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-130548-58a17b60f0154b43afcf6f0a011ab18d/demand-c69a1f0a9be04ed8a620c10497655095-20261215-034831/work/ada/obj/lib/ricemath_dimensional-float_ops.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-130548-58a17b60f0154b43afcf6f0a011ab18d/demand-c69a1f0a9be04ed8a620c10497655095-20261215-034831/work/ada/obj/lib/ricemath_dimensional-flow.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-130548-58a17b60f0154b43afcf6f0a011ab18d/demand-c69a1f0a9be04ed8a620c10497655095-20261215-034831/work/ada/obj/lib/ricemath_dimensional-forces.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-130548-58a17b60f0154b43afcf6f0a011ab18d/demand-c69a1f0a9be04ed8a620c10497655095-20261215-034831/work/ada/obj/lib/ricemath_dimensional-heat.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-130548-58a17b60f0154b43afcf6f0a011ab18d/demand-c69a1f0a9be04ed8a620c10497655095-20261215-034831/work/ada/obj/lib/ricemath_dimensional-mass_transfer.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-130548-58a17b60f0154b43afcf6f0a011ab18d/demand-c69a1f0a9be04ed8a620c10497655095-20261215-034831/work/ada/tests/obj/tests/fixture_tests.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-130548-58a17b60f0154b43afcf6f0a011ab18d/demand-c69a1f0a9be04ed8a620c10497655095-20261215-034831/work/ada/obj/lib/ricemath_dimensional-matrix.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-130548-58a17b60f0154b43afcf6f0a011ab18d/demand-c69a1f0a9be04ed8a620c10497655095-20261215-034831/work/ada/obj/lib/ricemath_dimensional-notation.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-130548-58a17b60f0154b43afcf6f0a011ab18d/demand-c69a1f0a9be04ed8a620c10497655095-20261215-034831/work/ada/obj/lib/ricemath_dimensional-nullspace.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-130548-58a17b60f0154b43afcf6f0a011ab18d/demand-c69a1f0a9be04ed8a620c10497655095-20261215-034831/work/ada/tests/obj/tests/exact_tests.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-130548-58a17b60f0154b43afcf6f0a011ab18d/demand-c69a1f0a9be04ed8a620c10497655095-20261215-034831/work/ada/tests/obj/tests/test_runner.o
+   --   -L/home/kevin/.cache/skybuild-keeper-runs/run-130548-58a17b60f0154b43afcf6f0a011ab18d/demand-c69a1f0a9be04ed8a620c10497655095-20261215-034831/work/ada/tests/obj/tests/
+   --   -L/home/kevin/.cache/skybuild-keeper-runs/run-130548-58a17b60f0154b43afcf6f0a011ab18d/demand-c69a1f0a9be04ed8a620c10497655095-20261215-034831/work/ada/tests/obj/tests/
    --   -L/usr/lib/x86_64-linux-gnu/ada/adalib/aunit/
-   --   -L/home/kevin/.cache/skybuild-keeper-runs/run-130385-9a27f875b33e4dd0be8009da5ba067d0/demand-c66674d701714b56a368c85a4b10819a-20261215-025810/work/ada/obj/lib/
+   --   -L/home/kevin/.cache/skybuild-keeper-runs/run-130548-58a17b60f0154b43afcf6f0a011ab18d/demand-c69a1f0a9be04ed8a620c10497655095-20261215-034831/work/ada/obj/lib/
    --   -L/usr/lib/gcc/x86_64-linux-gnu/14/adalib/
    --   -shared
    --   -lgnat-14

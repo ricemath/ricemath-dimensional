@@ -6,6 +6,7 @@ with AUnit.Run;
 with AUnit.Test_Cases;
 with AUnit.Test_Suites;
 with Fixture_Tests;
+with Exact_Tests;
 with Ricemath_Dimensional;
 
 procedure Test_Runner is
@@ -205,6 +206,7 @@ procedure Test_Runner is
 
    Case_Instance : aliased Case_Type;
    Fixture_Case  : aliased Fixture_Tests.Case_Type;
+   Exact_Case    : aliased Exact_Tests.Case_Type;
 
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
       Result : constant AUnit.Test_Suites.Access_Test_Suite :=
@@ -212,6 +214,7 @@ procedure Test_Runner is
    begin
       Result.Add_Test (Case_Instance'Unrestricted_Access);
       Result.Add_Test (Fixture_Case'Unrestricted_Access);
+      Result.Add_Test (Exact_Case'Unrestricted_Access);
       return Result;
    end Suite;
 

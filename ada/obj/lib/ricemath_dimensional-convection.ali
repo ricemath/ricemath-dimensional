@@ -48,9 +48,9 @@ D a-nashfl.ads		20250523110204 b54ed4fb ada.numerics.aux_short_float%s
 D a-ngelfu.ads		20250523110204 5506716e ada.numerics.generic_elementary_functions%s
 D a-ngelfu.adb		20250523110204 2940142d ada.numerics.generic_elementary_functions%b
 D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
-D ricemath_dimensional.ads  20261215085811 8c774c47 ricemath_dimensional%s
-D ricemath_dimensional-convection.ads  20261215085811 28c4f818 ricemath_dimensional.convection%s
-D ricemath_dimensional-convection.adb  20261215085811 47947925 ricemath_dimensional.convection%b
+D ricemath_dimensional.ads  20261215094834 8c774c47 ricemath_dimensional%s
+D ricemath_dimensional-convection.ads  20261215094834 28c4f818 ricemath_dimensional.convection%s
+D ricemath_dimensional-convection.adb  20261215094834 47947925 ricemath_dimensional.convection%b
 D system.ads		20250523110204 14286b0f system%s
 D s-exctab.ads		20250523110204 91bef6ef system.exception_table%s
 D s-stalib.ads		20250523110204 1c9580f6 system.standard_library%s

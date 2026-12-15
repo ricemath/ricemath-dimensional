@@ -34,9 +34,9 @@ Z system.assertions%s	s-assert.adb		s-assert.ali
 D ada.ads		20250523110204 76789da1 ada%s
 D a-assert.ads		20250523110204 ba465f5c ada.assertions%s
 D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
-D ricemath_dimensional.ads  20261215085811 8c774c47 ricemath_dimensional%s
-D ricemath_dimensional-catalog.ads  20261215085811 0a4364d5 ricemath_dimensional.catalog%s
-D ricemath_dimensional-catalog.adb  20261215085811 073e7ee0 ricemath_dimensional.catalog%b
+D ricemath_dimensional.ads  20261215094834 8c774c47 ricemath_dimensional%s
+D ricemath_dimensional-catalog.ads  20261215094834 0a4364d5 ricemath_dimensional.catalog%s
+D ricemath_dimensional-catalog.adb  20261215094834 073e7ee0 ricemath_dimensional.catalog%b
 D system.ads		20250523110204 14286b0f system%s
 D s-assert.ads		20250523110204 9c4520c7 system.assertions%s
 D s-exctab.ads		20250523110204 91bef6ef system.exception_table%s
