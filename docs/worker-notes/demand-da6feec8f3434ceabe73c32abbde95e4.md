@@ -12,3 +12,4 @@ Rebuilt after the final Rust identity test; all AUnit assertions pass. The full 
 Added IEEE bit checks for exact positive zeros and signed pressure zero; both float instances pass. No fixture or Rust/Go source was changed.
 The zero-bit test initially hit an unused use-clause warning; removed it, rebuilt successfully, and confirmed the new assertions pass.
 Final Ada formatting and whitespace checks pass. Signed-zero tests pass after a clean rebuild; the full gate is still running.
+- 2026-12-15T06:32:44Z launcher: no commit for 60 s; 561 s elapsed. Files changed so far: ada/src/ricemath_dimensional-flow.adb, ada/src/ricemath_dimensional-flow.ads, ada/src/ricemath_dimensional-forces.adb, ada/src/ricemath_dimensional-forces.ads, ada/src/ricemath_dimensional-scaled.adb, ada/src/ricemath_dimensional-scaled.ads, ada/tests/flow_force_tests.adb, ada/tests/flow_force_tests.ads, ada/tests/test_runner.adb, docs/worker-notes/demand-da6feec8f3434ceabe73c32abbde95e4.md.
