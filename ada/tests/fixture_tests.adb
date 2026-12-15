@@ -330,16 +330,14 @@ package body Fixture_Tests is
       Selected : Positive := 1;
       function Eval
         (Args : Fixture_Replay.Float_Array) return Fixture_Replay.Outcome
-      is
-         A : array (Args'Range) of Real;
+      is A : array (Args'Range) of Real;
          R : C.Result;
       begin
          for I in A'Range loop
             A (I) := Real (Args (I));
          end loop;
          case Selected is
-            when 1      =>
-               R := C.Grashof (A (1), A (2), A (3), A (4), A (5));
+            when 1      => R := C.Grashof (A (1), A (2), A (3), A (4), A (5));
 
             when 2      =>
                R := C.Rayleigh (A (1), A (2), A (3), A (4), A (5), A (6));
@@ -347,23 +345,18 @@ package body Fixture_Tests is
             when 3      =>
                R := C.Richardson (A (1), A (2), A (3), A (4), A (5));
 
-            when others =>
-               R := C.Eckert (A (1), A (2), A (3));
+            when others => R := C.Eckert (A (1), A (2), A (3));
          end case;
          if R.Ok then
             return (Fixture_Replay.Value, Long_Float (R.Value));
          elsif R.Fault.Kind = Ricemath_Dimensional.Invalid_Input then
-            return
-              (Fixture_Replay.Invalid_Input,
-               To_Unbounded_String
+            return (Fixture_Replay.Invalid_Input, To_Unbounded_String
                  (Ricemath_Dimensional.Image (R.Fault.Name)));
          else
             return (Kind => Fixture_Replay.No_Value);
          end if;
       end Eval;
-      Data     : constant Parse_Result :=
-        Read
-          ("../tests/fixtures/"
+      Data     : constant Parse_Result := Read ("../tests/fixtures/"
            & (if Real'Size = 32 then "values_f32.tsv" else "values.tsv"));
       Counts   : constant array (1 .. 4, 1 .. 3) of Natural :=
         [[36, 20, 11], [40, 24, 11], [36, 19, 12], [27, 11, 12]];
@@ -372,24 +365,17 @@ package body Fixture_Tests is
       for I in 1 .. 4 loop
          Selected := I;
          declare
-            F : constant String :=
-              (case I is
+            F : constant String := (case I is
                  when 1      => "grashof",
                  when 2      => "rayleigh",
                  when 3      => "richardson",
                  when others => "eckert");
-            R : constant Fixture_Replay.Report :=
-              Fixture_Replay.Replay
-                (Data.Data,
-                 F,
-                 Long_Float (Ops.Epsilon),
-                 Long_Float (Ops.Min_Positive),
-                 Eval'Unrestricted_Access);
+            R : constant Fixture_Replay.Report := Fixture_Replay.Replay
+                (Data.Data, F, Long_Float (Ops.Epsilon),
+                 Long_Float (Ops.Min_Positive), Eval'Unrestricted_Access);
          begin
-            Assert
-              (R.Rows = Counts (I, 1)
-               and then R.Error_Rows = Counts (I, 2)
-               and then R.X_Rows
+            Assert (R.Rows = Counts (I, 1)
+               and then R.Error_Rows = Counts (I, 2) and then R.X_Rows
                         = Counts (I, 3) + (if Real'Size = 32 then 4 else 0),
                F & " counts");
             Assert (R.Failures = 0, To_String (R.First));
@@ -402,8 +388,7 @@ package body Fixture_Tests is
       with package Ops is new Ricemath_Dimensional.Float_Ops (Real, Bits);
    procedure Convection_Properties;
    --  Given signed differences, preserve signs and Ra = Gr * nu / alpha.
-   procedure Convection_Properties is
-      use type Ricemath_Dimensional.Error;
+   procedure Convection_Properties is use type Ricemath_Dimensional.Error;
       package C is new Ricemath_Dimensional.Convection (Real);
       B     : constant array (1 .. 3) of Real :=
         [Real (Long_Float'(-0.13)), 0.0, Real (Long_Float'(0.13))];
@@ -426,17 +411,14 @@ package body Fixture_Tests is
                Assert
                  (abs (Ra - Gr * (Nu / Alpha)) <= 8.0 * Ops.Epsilon * abs Ra,
                   "Ra identity");
-               Assert
-                 ((Gr > 0.0) = (Beta * Dt > 0.0)
+               Assert ((Gr > 0.0) = (Beta * Dt > 0.0)
                   and then (Gr < 0.0) = (Beta * Dt < 0.0)
                   and then (Ri > 0.0) = (Beta * Dt > 0.0)
-                  and then (Ri < 0.0) = (Beta * Dt < 0.0),
-                  "convection signs");
+                  and then (Ri < 0.0) = (Beta * Dt < 0.0), "convection signs");
             end;
          end loop;
       end loop;
-      Assert
-        (Ops.To_Bits (C.Grashof (G, B (3), D (3), L, Nu).Value * 8.0)
+      Assert (Ops.To_Bits (C.Grashof (G, B (3), D (3), L, Nu).Value * 8.0)
          = Ops.To_Bits (C.Grashof (G, B (3), D (3), L * 2.0, Nu).Value),
          "cubic length scaling");
       for I in 1 .. 2 loop
@@ -444,9 +426,7 @@ package body Fixture_Tests is
             Zero : constant Real := (if I = 1 then 0.0 else -0.0);
             R    : constant C.Result := C.Eckert (2.0, 3.0, Zero);
          begin
-            Assert
-              (not R.Ok
-               and then R.Fault
+            Assert (not R.Ok and then R.Fault
                         = Ricemath_Dimensional.Invalid ("dt", "must not be 0"),
                "signed zero rejected");
          end;
@@ -489,32 +469,16 @@ package body Fixture_Tests is
             if I > 1 then
                Append (S, ";");
             end if;
-            Append
-              (S,
-               Image (F.Name)
-               & ":"
-               & Int_Text (F.Exponent)
-               & ":"
-               & Int_Text (D.M)
-               & ","
-               & Int_Text (D.L)
-               & ","
-               & Int_Text (D.T)
-               & ","
-               & Int_Text (D.I)
-               & ","
-               & Int_Text (D.Theta)
-               & ","
-               & Int_Text (D.N)
-               & ","
-               & Int_Text (D.J));
+            Append (S, Image (F.Name) & ":" & Int_Text (F.Exponent) & ":"
+               & Int_Text (D.M) & "," & Int_Text (D.L) & "," & Int_Text (D.T)
+               & "," & Int_Text (D.I) & "," & Int_Text (D.Theta) & ","
+               & Int_Text (D.N) & "," & Int_Text (D.J));
          end;
       end loop;
       return To_String (S);
    end Catalog_Text;
    --  Given metadata, all products are dimensionless and names are unique.
-   procedure Catalog_Properties is
-      use Ricemath_Dimensional;
+   procedure Catalog_Properties is use Ricemath_Dimensional;
       package C renames Ricemath_Dimensional.Catalog;
    begin
       Assert (C.Catalog'Length = 23, "catalog length");
@@ -522,8 +486,7 @@ package body Fixture_Tests is
          declare
             Sum : Dimension := Dimensionless;
          begin
-            Assert
-              (C.Find (Image (N.Symbol)).Value.all = N,
+            Assert (C.Find (Image (N.Symbol)).Value.all = N,
                "lookup returns static entry");
             for I in 1 .. N.Factor_Count loop
                declare
@@ -533,13 +496,9 @@ package body Fixture_Tests is
                   for J in 1 .. I - 1 loop
                      Assert (F.Name /= N.Factors (J).Name, "unique factors");
                   end loop;
-                  Sum :=
-                    (Sum.M + P * F.Dim.M,
-                     Sum.L + P * F.Dim.L,
-                     Sum.T + P * F.Dim.T,
-                     Sum.I + P * F.Dim.I,
-                     Sum.Theta + P * F.Dim.Theta,
-                     Sum.N + P * F.Dim.N,
+                  Sum := (Sum.M + P * F.Dim.M, Sum.L + P * F.Dim.L,
+                     Sum.T + P * F.Dim.T, Sum.I + P * F.Dim.I,
+                     Sum.Theta + P * F.Dim.Theta, Sum.N + P * F.Dim.N,
                      Sum.J + P * F.Dim.J);
                end;
             end loop;
@@ -567,10 +526,8 @@ package body Fixture_Tests is
          begin
             if F = "catalog" then
                Rows := Rows + 1;
-               Assert
-                 (Catalog_Text (C.Catalog (Integer'Value (A) + 1))
-                  = To_String (Row (4)),
-                  "catalog " & A);
+               Assert (Catalog_Text (C.Catalog (Integer'Value (A) + 1))
+                  = To_String (Row (4)), "catalog " & A);
             elsif F = "find" then
                Rows := Rows + 1;
                declare
@@ -584,8 +541,7 @@ package body Fixture_Tests is
                   else
                      Errors := Errors + 1;
                      Assert (not R.Ok, "unknown symbol accepted");
-                     Assert
-                       (R.Fault
+                     Assert (R.Fault
                         = Invalid ("symbol", "must be a known catalog symbol"),
                         "lookup error fields");
                   end if;

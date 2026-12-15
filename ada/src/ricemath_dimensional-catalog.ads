@@ -49,6 +49,29 @@ private
        and then Formula'Length <= Max_Text
        and then Factors'First = 1
        and then Factors'Length <= Max_Factors;
+   function "**" (Item : Factor; Power : Integer) return Factor
+   is (Item.Name, Item.Dim, Power);
+   Rho_F : constant Factor := F ("rho", 1, Density);
+   V_F : constant Factor := F ("v", 1, Speed);
+   L_F : constant Factor := F ("l", 1, Length);
+   Mu_F : constant Factor := F ("mu", 1, Dynamic_Viscosity);
+   C_F : constant Factor := F ("c", 1, Speed);
+   G_F : constant Factor := F ("g", 1, Acceleration);
+   Dp_F : constant Factor := F ("dp", 1, Pressure);
+   F_F : constant Factor := F ("f", 1, Frequency);
+   Lambda_F : constant Factor := F ("lambda", 1, Length);
+   Sigma_F : constant Factor := F ("sigma", 1, Surface_Tension);
+   Drho_F : constant Factor := F ("drho", 1, Density);
+   Nu_F : constant Factor := F ("nu", 1, Diffusivity);
+   D_F : constant Factor := F ("d", 1, Diffusivity);
+   Hm_F : constant Factor := F ("hm", 1, Speed);
+   Alpha_F : constant Factor := F ("alpha", 1, Diffusivity);
+   Cp_F : constant Factor := F ("cp", 1, Specific_Heat);
+   K_F : constant Factor := F ("k", 1, Thermal_Conductivity);
+   H_F : constant Factor := F ("h", 1, Heat_Transfer_Coefficient);
+   T_F : constant Factor := F ("t", 1, Time);
+   Beta_F : constant Factor := F ("beta", 1, Expansion_Coefficient);
+   Dt_F : constant Factor := F ("dt", 1, Temperature);
    Numbers      : aliased constant Number_Array :=
      [Make
         ("Re",
@@ -56,232 +79,198 @@ private
          "reynolds",
          "rho v l / mu",
          1,
-         [F ("rho", 1, Density),
-          F ("v", 1, Speed),
-          F ("l", 1, Length),
-          F ("mu", -1, Dynamic_Viscosity)]),
+         [Rho_F,
+          V_F,
+          L_F,
+          (Mu_F ** -1)]),
       Make
         ("Ma",
          "Mach number",
          "mach",
          "v / c",
          1,
-         [F ("v", 1, Speed), F ("c", -1, Speed)]),
+         [V_F, (C_F ** -1)]),
       Make
         ("Fr",
          "Froude number",
          "froude",
          "v / sqrt(g l)",
          2,
-         [F ("v", 2, Speed), F ("g", -1, Acceleration), F ("l", -1, Length)]),
+         [(V_F ** 2), (G_F ** -1), (L_F ** -1)]),
       Make
         ("Eu",
          "Euler number",
          "euler",
          "dp / (rho v^2)",
          1,
-         [F ("dp", 1, Pressure), F ("rho", -1, Density), F ("v", -2, Speed)]),
+         [Dp_F, (Rho_F ** -1), (V_F ** -2)]),
       Make
         ("Sr",
          "Strouhal number",
          "strouhal",
          "f l / v",
          1,
-         [F ("f", 1, Frequency), F ("l", 1, Length), F ("v", -1, Speed)]),
+         [F_F, L_F, (V_F ** -1)]),
       Make
         ("Kn",
          "Knudsen number",
          "knudsen",
          "lambda / l",
          1,
-         [F ("lambda", 1, Length), F ("l", -1, Length)]),
+         [Lambda_F, (L_F ** -1)]),
       Make
         ("We",
          "Weber number",
          "weber",
          "rho v^2 l / sigma",
          1,
-         [F ("rho", 1, Density),
-          F ("v", 2, Speed),
-          F ("l", 1, Length),
-          F ("sigma", -1, Surface_Tension)]),
+         [Rho_F,
+          (V_F ** 2),
+          L_F,
+          (Sigma_F ** -1)]),
       Make
         ("Ca",
          "capillary number",
          "capillary",
          "mu v / sigma",
          1,
-         [F ("mu", 1, Dynamic_Viscosity),
-          F ("v", 1, Speed),
-          F ("sigma", -1, Surface_Tension)]),
+         [Mu_F,
+          V_F,
+          (Sigma_F ** -1)]),
       Make
         ("Bo",
          "Bond number",
          "bond",
          "drho g l^2 / sigma",
          1,
-         [F ("drho", 1, Density),
-          F ("g", 1, Acceleration),
-          F ("l", 2, Length),
-          F ("sigma", -1, Surface_Tension)]),
+         [Drho_F,
+          G_F,
+          (L_F ** 2),
+          (Sigma_F ** -1)]),
       Make
         ("Sc",
          "Schmidt number",
          "schmidt",
          "nu / d",
          1,
-         [F ("nu", 1, Diffusivity), F ("d", -1, Diffusivity)]),
+         [Nu_F, (D_F ** -1)]),
       Make
         ("Sh",
          "Sherwood number",
          "sherwood",
          "hm l / d",
          1,
-         [F ("hm", 1, Speed), F ("l", 1, Length), F ("d", -1, Diffusivity)]),
+         [Hm_F, L_F, (D_F ** -1)]),
       Make
         ("Le",
          "Lewis number",
          "lewis",
          "alpha / d",
          1,
-         [F ("alpha", 1, Diffusivity), F ("d", -1, Diffusivity)]),
+         [Alpha_F, (D_F ** -1)]),
       Make
         ("Pe_m",
          "mass transfer Peclet number",
          "mass_peclet",
          "v l / d",
          1,
-         [F ("v", 1, Speed), F ("l", 1, Length), F ("d", -1, Diffusivity)]),
+         [V_F, L_F, (D_F ** -1)]),
       Make
         ("Pr",
          "Prandtl number",
          "prandtl",
          "cp mu / k",
          1,
-         [F ("cp", 1, Specific_Heat),
-          F ("mu", 1, Dynamic_Viscosity),
-          F ("k", -1, Thermal_Conductivity)]),
+         [Cp_F,
+          Mu_F,
+          (K_F ** -1)]),
       Make
         ("Nu",
          "Nusselt number",
          "nusselt",
          "h l / k",
          1,
-         [F ("h", 1, Heat_Transfer_Coefficient),
-          F ("l", 1, Length),
-          F ("k", -1, Thermal_Conductivity)]),
+         [H_F,
+          L_F,
+          (K_F ** -1)]),
       Make
         ("Bi",
          "Biot number",
          "biot",
          "h l / k",
          1,
-         [F ("h", 1, Heat_Transfer_Coefficient),
-          F ("l", 1, Length),
-          F ("k", -1, Thermal_Conductivity)]),
+         [H_F,
+          L_F,
+          (K_F ** -1)]),
       Make
         ("Pe",
          "heat transfer Peclet number",
          "peclet",
          "v l / alpha",
          1,
-         [F ("v", 1, Speed),
-          F ("l", 1, Length),
-          F ("alpha", -1, Diffusivity)]),
+         [V_F,
+          L_F,
+          (Alpha_F ** -1)]),
       Make
         ("St",
          "Stanton number",
          "stanton",
          "h / (rho v cp)",
          1,
-         [F ("h", 1, Heat_Transfer_Coefficient),
-          F ("rho", -1, Density),
-          F ("v", -1, Speed),
-          F ("cp", -1, Specific_Heat)]),
+         [H_F,
+          (Rho_F ** -1),
+          (V_F ** -1),
+          (Cp_F ** -1)]),
       Make
         ("Fo",
          "Fourier number",
          "fourier",
          "alpha t / l^2",
          1,
-         [F ("alpha", 1, Diffusivity), F ("t", 1, Time), F ("l", -2, Length)]),
+         [Alpha_F, T_F, (L_F ** -2)]),
       Make
         ("Gr",
          "Grashof number",
          "grashof",
          "g beta dt l^3 / nu^2",
          1,
-         [F ("g", 1, Acceleration),
-          F ("beta", 1, Expansion_Coefficient),
-          F ("dt", 1, Temperature),
-          F ("l", 3, Length),
-          F ("nu", -2, Diffusivity)]),
+         [G_F,
+          Beta_F,
+          Dt_F,
+          (L_F ** 3),
+          (Nu_F ** -2)]),
       Make
         ("Ra",
          "Rayleigh number",
          "rayleigh",
          "g beta dt l^3 / (nu alpha)",
          1,
-         [F ("g", 1, Acceleration),
-          F ("beta", 1, Expansion_Coefficient),
-          F ("dt", 1, Temperature),
-          F ("l", 3, Length),
-          F ("nu", -1, Diffusivity),
-          F ("alpha", -1, Diffusivity)]),
+         [G_F,
+          Beta_F,
+          Dt_F,
+          (L_F ** 3),
+          (Nu_F ** -1),
+          (Alpha_F ** -1)]),
       Make
         ("Ri",
          "Richardson number",
          "richardson",
          "g beta dt l / v^2",
          1,
-         [F ("g", 1, Acceleration),
-          F ("beta", 1, Expansion_Coefficient),
-          F ("dt", 1, Temperature),
-          F ("l", 1, Length),
-          F ("v", -2, Speed)]),
+         [G_F,
+          Beta_F,
+          Dt_F,
+          L_F,
+          (V_F ** -2)]),
       Make
         ("Ec",
          "Eckert number",
          "eckert",
          "v^2 / (cp dt)",
          1,
-         [F ("v", 2, Speed),
-          F ("cp", -1, Specific_Heat),
-          F ("dt", -1, Temperature)])];
+         [(V_F ** 2),
+          (Cp_F ** -1),
+          (Dt_F ** -1)])];
    function Catalog return Catalog_Access
    is (Numbers'Access);
-   subtype Entry_Index is Natural range 0 .. 23;
-   function Index_First (Symbol : String) return Entry_Index
-   is ((if Symbol = "Re" then 1 else 0)
-       + (if Symbol = "Ma" then 2 else 0)
-       + (if Symbol = "Fr" then 3 else 0)
-       + (if Symbol = "Eu" then 4 else 0)
-       + (if Symbol = "Sr" then 5 else 0)
-       + (if Symbol = "Kn" then 6 else 0)
-       + (if Symbol = "We" then 7 else 0)
-       + (if Symbol = "Ca" then 8 else 0)
-       + (if Symbol = "Bo" then 9 else 0)
-       + (if Symbol = "Sc" then 10 else 0)
-       + (if Symbol = "Sh" then 11 else 0)
-       + (if Symbol = "Le" then 12 else 0));
-   function Index_Last (Symbol : String) return Entry_Index
-   is ((if Symbol = "Pe_m" then 13 else 0)
-       + (if Symbol = "Pr" then 14 else 0)
-       + (if Symbol = "Nu" then 15 else 0)
-       + (if Symbol = "Bi" then 16 else 0)
-       + (if Symbol = "Pe" then 17 else 0)
-       + (if Symbol = "St" then 18 else 0)
-       + (if Symbol = "Fo" then 19 else 0)
-       + (if Symbol = "Gr" then 20 else 0)
-       + (if Symbol = "Ra" then 21 else 0)
-       + (if Symbol = "Ri" then 22 else 0)
-       + (if Symbol = "Ec" then 23 else 0));
-   function Index (Symbol : String) return Entry_Index
-   is (if Index_First (Symbol) > 0
-       then Index_First (Symbol)
-       else Index_Last (Symbol));
-   function Find (Symbol : String) return Result
-   is (if Index (Symbol) = 0
-       then (False, Invalid ("symbol", "must be a known catalog symbol"))
-       else (True, Numbers (Index (Symbol))'Access));
 end Ricemath_Dimensional.Catalog;
