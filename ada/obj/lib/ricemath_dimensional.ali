@@ -1,0 +1,154 @@
+V "GNAT Lib v14"
+A -O1
+A -gnatA
+A -gnat2022
+A -gnatwa
+A -gnatwe
+A -gnata
+A -gnatVa
+A -gnatVF
+A -gnatW8
+A -ffp-contract=off
+A -gnaty
+A -mtune=generic
+A -march=x86-64
+P SS ZX
+
+RN
+RV NO_FLOATING_POINT
+RV NO_IMPLICIT_CONDITIONALS
+RV NO_LONG_LONG_INTEGERS
+RV NO_SECONDARY_STACK
+RV NO_STANDARD_STORAGE_POOLS
+RV NO_DEFAULT_INITIALIZATION
+RV NO_DYNAMIC_SIZED_OBJECTS
+RV NO_IMPLEMENTATION_PRAGMAS
+RV NO_IMPLICIT_LOOPS
+
+U ricemath_dimensional%b  ricemath_dimensional.adb  bd3e73fc NE OO PK
+Z system.assertions%s	s-assert.adb		s-assert.ali
+Z system.secondary_stack%s  s-secsta.adb	s-secsta.ali
+
+U ricemath_dimensional%s  ricemath_dimensional.ads  8c774c47 BN EE NE OO PK
+
+D ada.ads		20250523110204 76789da1 ada%s
+D a-assert.ads		20250523110204 ba465f5c ada.assertions%s
+D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
+D ricemath_dimensional.ads  20261214235026 8c774c47 ricemath_dimensional%s
+D ricemath_dimensional.adb  20261214235026 31493fbb ricemath_dimensional%b
+D system.ads		20250523110204 14286b0f system%s
+D s-assert.ads		20250523110204 9c4520c7 system.assertions%s
+D s-exctab.ads		20250523110204 91bef6ef system.exception_table%s
+D s-parame.ads		20261209135821 a1aeab5c system.parameters%s
+D s-secsta.ads		20250523110204 578279f5 system.secondary_stack%s
+D s-stalib.ads		20250523110204 1c9580f6 system.standard_library%s
+D s-stoele.ads		20250523110204 ccded4e8 system.storage_elements%s
+G a e
+G c Z s b [to_text ricemath_dimensional 25 13 none]
+G c Z s b [image ricemath_dimensional 28 13 none]
+G c Z s b [invalid ricemath_dimensional 45 13 none]
+G c Z s b [no_value_error ricemath_dimensional 48 13 none]
+G c Z s b [message ricemath_dimensional 52 13 none]
+G c Z s s [Tsymbol_arrayBIP ricemath_dimensional 58 4 none]
+G c Z s s [dimensionIP ricemath_dimensional 63 9 none]
+G c Z s s [rationalIP ricemath_dimensional 112 9 none]
+G c Z s s [textIP ricemath_dimensional 20 9 none]
+G c Z s s [errorIP ricemath_dimensional 34 9 none]
+G c Z s s [factorIP ricemath_dimensional 123 9 none]
+G c Z s s [Tfactor_arrayBIP ricemath_dimensional 129 4 none]
+G c Z s s [numberIP ricemath_dimensional 131 9 none]
+X 4 ricemath_dimensional.ads
+5K9*Ricemath_Dimensional 141l5 141e25 5|1b14 42l5 42t25
+11F12 Real 12r28 5|35r28 39r38
+12v13*Is_Finite 12>24 5|35b13 40l8 40t17
+12*24 V{11F12} 5|35b24 39r14 39r18 39r33
+15a4*Version{string}
+18N4*Max_Text 21r35 22r29 26r28 46r31 46r66 49r33
+20R9*Text 23e14 25r41 28r24 37r22 38r22 41r19 124r18 132r23 133r23 134r23
+. 135r23 5|5r41 6r16 13r24
+21i7*Length{integer} 29r41 5|8m14 14r23
+22a7*Data{string} 5|9m14 14r10
+25V13*To_Text{20R9} 25>22 5|5b13 11l8 11t15 18s18 19s18 22s33
+25a22 S{string} 26r16 5|5b22 8r24 9r25 9r38
+28V13*Image{string} 28>20 29r17 5|13b13 28s39 28s63 31s35
+28r20 T{20R9} 29r39 5|14r8 14r21
+32E9*Error_Kind 32e48 34r23
+32n24*Invalid_Input{32E9} 34r37 36r15 5|17r18 27r15
+32n39*No_Value{32E9} 40r15 5|22r16 30r15
+34R9*Error 34d16 43e14 45r61 48r53 52r26 5|16r61 21r53 24r26
+34e16*Kind{32E9} 35r12 5|17m8 22m8 26r14
+37r13*Name{20R9} 5|18m8 28r48
+38r13*Reason{20R9} 5|19m8 28r72
+41r13*Why{20R9} 5|22m26 31r44
+45V13*Invalid{34R9} 45>22 45>37 5|16b13
+45a22 Name{string} 46r16 5|18r27
+45a37 Reason{string} 46r49 5|19r27
+48V13*No_Value_Error{34R9} 48>29 5|21b13
+48a29 Reason{string} 49r16 5|22r42
+52V13*Message{string} 52>22 5|24b13 33l8 33t15
+52r22 E{34R9} 5|24b22 26r12 28r46 28r70 31r42
+55N4*Base_Count 58r37
+57A9*Symbol<wide_wide_string>(wide_wide_character)<integer> 58r52
+58A9*Symbol_Array(57A9)<integer> 60r28
+60a4*Base_Symbols{58A9}
+63R9*Dimension 65e14 67r41 68r41 69r41 70r41 71r41 72r41 73r41 74r41 75r41
+. 76r41 77r41 78r41 80r41 82r41 84r41 86r41 88r41 90r41 92r41 94r41 96r41
+. 98r41 100r41 102r41 104r41 125r18
+64i7*M{integer} 68m55 83m7 85m7 87m7 89m7 91m7 93m7 97m7 101m7 103m7
+64i10*L{integer} 69m55 75m55 76m55 79m7 81m7 83m15 85m15 87m15 89m15 91m15
+. 93m15 95m7 99m7 101m15
+64i13*T{integer} 70m55 77m55 79m15 81m15 83m23 85m24 87m23 89m23 93m24 95m15
+. 97m15 99m15 101m23 103m15
+64i16*I{integer} 71m55
+64i19*Theta{integer} 72m55 99m24 101m32 103m24 105m7
+64i26*N{integer} 73m55
+64i29*J{integer} 74m55
+67r4*Dimensionless{63R9}
+68r4*Mass{63R9}
+69r4*Length{63R9}
+70r4*Time{63R9}
+71r4*Current{63R9}
+72r4*Temperature{63R9}
+73r4*Amount{63R9}
+74r4*Luminous_Intensity{63R9}
+75r4*Area{63R9}
+76r4*Volume{63R9}
+77r4*Frequency{63R9}
+78r4*Speed{63R9}
+80r4*Acceleration{63R9}
+82r4*Force{63R9}
+84r4*Pressure{63R9}
+86r4*Energy{63R9}
+88r4*Power{63R9}
+90r4*Density{63R9}
+92r4*Dynamic_Viscosity{63R9}
+94r4*Diffusivity{63R9}
+96r4*Surface_Tension{63R9}
+98r4*Specific_Heat{63R9}
+100r4*Thermal_Conductivity{63R9}
+102r4*Heat_Transfer_Coefficient{63R9}
+104r4*Expansion_Coefficient{63R9}
+108N4*Max_Variables
+109N4*Max_Exponent
+112R9*Rational 115e14 117r29 118r29
+113i7*Num{long_long_integer} 117m42 118m42
+114i7*Den{long_long_integer} 117m52 118m52
+117r4*Rational_Zero{112R9}
+118r4*Rational_One{112R9}
+121N4*Max_Factors 129r37 137r42
+123R9*Factor 127e14 129r53
+124r7*Name{20R9}
+125r7*Dim{63R9}
+126i7*Exponent{integer}
+129A9*Factor_Array(123R9)<integer> 138r23
+131R9*Number 139e14
+132r7*Symbol{20R9}
+133r7*Name{20R9}
+134r7*Function_Name{20R9}
+135r7*Definition{20R9}
+136i7*Denominator{integer}
+137i7*Factor_Count{integer}
+138a7*Factors{129A9}
+X 5 ricemath_dimensional.adb
+6r7 Result{4|20R9} 8m7 9m7 10r14
+
