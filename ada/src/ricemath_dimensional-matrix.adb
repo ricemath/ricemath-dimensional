@@ -81,6 +81,15 @@ is
       return (True, Vars'Length);
    end Check_Variables;
 
+   function Rank (E : Echelon) return Natural
+   is (E.Rank);
+
+   function Variables (E : Echelon) return Natural
+   is (E.Variables);
+
+   function Pivots (E : Echelon) return Column_Array
+   is (Column_Array (E.Pivots (0 .. E.Rank - 1)));
+
    function Entry_At (E : Echelon; Row, Column : Natural) return Rational
    is (if Row < Base_Count and then Column < Max_Variables
        then E.Rows (Row, Column)

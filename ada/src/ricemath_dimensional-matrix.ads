@@ -69,6 +69,13 @@ is
    --  and Reduce.
    function Make_Echelon
      (Vars : Dimension_Array) return Echelon_Results.Result;
+   --  Unitless count of pivot columns; cannot fail.
+   function Rank (E : Echelon) return Natural;
+   --  Unitless count of input columns; cannot fail.
+   function Variables (E : Echelon) return Natural;
+   type Column_Array is array (Natural range <>) of Natural;
+   --  Increasing unitless pivot column indices, Rank (E) entries; no errors.
+   function Pivots (E : Echelon) return Column_Array;
    --  Entry (Row, Column); zero outside the matrix.
    function Entry_At (E : Echelon; Row, Column : Natural) return Rational;
    --  The rank of the matrix. Errors as Make_Echelon.
