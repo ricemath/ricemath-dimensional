@@ -212,6 +212,9 @@ package body Flow_Force_Tests is
             and then G.Hartmann (1.0, 1.0, 4.0, 1.0).Value = 2.0,
             "Hartmann scaling");
          Assert
+           (abs (Ro - G.Ekman (V * L, Freq, L).Value) <= R (1.0E-5) * Ro,
+            "Rossby Ekman identity");
+         Assert
            (G.Rossby (2.0 * V, Freq, L).Value = 2.0 * Ro
             and then G.Ekman (R (0.3), Freq, 2.0 * L).Value = 0.25 * Ek,
             "rotation scaling");

@@ -6,3 +6,5 @@ Confirmed 20 public functions, including the later force extensions; reuse the e
 - 2026-12-15T06:25:57Z launcher: no commit for 60 s; 154 s elapsed. Files changed so far: docs/worker-notes/demand-da6feec8f3434ceabe73c32abbde95e4.md.
 Wrote AUnit replay and property tests first for all 20 functions and both float types; running the missing-package failure before implementation.
 Implemented all wrappers and the shared checked scaled product, including exponent parity before square roots; fixed a transcription script that had matched a Rust doc signature.
+Focused Ada build and all 13 AUnit tests pass, including all flow/forces fixtures in Float and Long_Float. Starting tools/gate.sh and reviewing scope and line limits.
+Reviewed factor order and documentation for every public function. The eight new Ada files stay below 800 lines; added the remaining Rossby/Ekman identity from the Rust tests.
