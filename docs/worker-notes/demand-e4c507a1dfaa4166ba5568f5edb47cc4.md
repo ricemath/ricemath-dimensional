@@ -21,3 +21,4 @@ All 27 Excel tests passed; Windows XLL cross-build passed and its lint and runti
 Full gate reached XLL runtime but Wine failed because /run/user/1000 is read-only. Rerunning the unchanged gate with XDG_RUNTIME_DIR in target/xll/runtime.
 The gate rerun with a writable Wine runtime directory passed cached Rust, no_std, and C checks; no repository configuration was changed.
 The rerun again passed Go and all Ada checks; it is running the existing Perl suite before returning to Wine.
+The rerun Perl suite has passed its catalog, flow, heat, and matrix tests; no new source changes or failures.
