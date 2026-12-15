@@ -24,7 +24,7 @@ RV NO_DYNAMIC_SIZED_OBJECTS
 RV NO_IMPLEMENTATION_PRAGMAS
 RV NO_ELABORATION_CODE
 
-U ricemath_dimensional.notation%b  ricemath_dimensional-notation.adb  772ca98e OO PK
+U ricemath_dimensional.notation%b  ricemath_dimensional-notation.adb  368c24bb OO PK
 Z ricemath_dimensional%s  ricemath_dimensional.adb  ricemath_dimensional.ali  AD
 Z system.img_lli%s	s-imglli.ads		s-imglli.ali
 Z system.secondary_stack%s  s-secsta.adb	s-secsta.ali
@@ -37,7 +37,7 @@ D ricemath_dimensional.ads  20261215094834 8c774c47 ricemath_dimensional%s
 D ricemath_dimensional-matrix.ads  20261215095235 3f150305 ricemath_dimensional.matrix%s
 D ricemath_dimensional-matrix.adb  20261215095235 bdef84e5 ricemath_dimensional.matrix%b
 D ricemath_dimensional-notation.ads  20261215095236 a4f19c8e ricemath_dimensional.notation%s
-D ricemath_dimensional-notation.adb  20261215095236 d3dd3500 ricemath_dimensional.notation%b
+D ricemath_dimensional-notation.adb  20261215095447 927db835 ricemath_dimensional.notation%b
 D system.ads		20250523110204 14286b0f system%s
 D s-imagei.ads		20250523110204 5e131ce0 system.image_i%s
 D s-imglli.ads		20250523110204 d88f4f3b system.img_lli%s
@@ -72,7 +72,7 @@ G r c none [parse_dimension ricemath_dimensional__notation 24 13 none] [too_larg
 G r c none [parse_dimension ricemath_dimensional__notation 24 13 none] [to_dimension ricemath_dimensional__matrix 32 13 none]
 G r c none [add_token ricemath_dimensional__notation 96 14 none] [too_large ricemath_dimensional__matrix 36 13 none]
 X 1 ricemath_dimensional.ads
-5K9*Ricemath_Dimensional 141e25 4|5r6 7r9 26r5 5|1r14 192r5
+5K9*Ricemath_Dimensional 141e25 4|5r6 7r9 26r5 5|1r14 193r5
 20R9*Text 23e14 4|10r48 5|20r14
 21i7*Length{integer} 5|25r17 28r24 28r42 29m14 29r28 37r18 56r14
 22a7*Data{string} 5|28m14
@@ -83,21 +83,21 @@ X 2 ricemath_dimensional-matrix.ads
 4K30*Matrix 81e32 4|5w27 10r32 25r29 5|4r8
 9k12*Results 19e15 4|10r39
 10R12*Result 4|17r62[10] 25r54[2|23] 5|17r62[4|10] 33r41[4|10] 62r42[2|23]
-. 100r38[2|23] 105r38[2|23] 141r70[2|23] 147r34[2|23]
-23K12*Dimension_Results[9] 4|25r36 5|62r24 100r20 105r20 141r52 147r16
-28A9*Exponent_Array(integer)<integer> 5|19r23 98r23 103r23 142r16
+. 100r38[2|23] 105r38[2|23] 142r70[2|23] 148r34[2|23]
+23K12*Dimension_Results[9] 4|25r36 5|62r24 100r20 105r20 142r52 148r16
+28A9*Exponent_Array(integer)<integer> 5|19r23 98r23 103r23 143r16
 30V13*To_Array{28A9} 5|19s41
-32V13*To_Dimension{1|63R9} 5|190s21
-36V13*Too_Large{1|34R9} 5|130s35
+32V13*To_Dimension{1|63R9} 5|191s21
+36V13*Too_Large{1|34R9} 5|131s35
 X 4 ricemath_dimensional-notation.ads
-7K30*Notation 1|5k9 4|26l26 26e34 5|1b35 192l26 192t34
+7K30*Notation 1|5k9 4|26l26 26e34 5|1b35 193l26 193t34
 10K12*Text_Results[2|9] 17r49 5|17r49 33r28
 16V13*Format_Dimension{2|10R12[10]} 17>7 17>22 5|16b13 60l8 60t24
 17r7 D{1|63R9} 5|17b7 19r51
 17i22 Capacity{natural} 5|17b22 25r37
-24V13*Parse_Dimension{2|10R12[2|23]} 25>7 5|141b13 191l8 191t23
-25a7 Item{string} 5|141b30 143r28 158r38 161r27 166r22 170r18 171r13 174r16
-. 175r25 176r21 184r14
+24V13*Parse_Dimension{2|10R12[2|23]} 25>7 5|142b13 192l8 192t23
+25a7 Item{string} 5|142b30 144r28 159r38 162r27 167r22 171r18 172r13 175r16
+. 176r25 177r21 185r14
 X 5 ricemath_dimensional-notation.adb
 6a4 Theta_Bytes{string} 11r31
 9A9 Symbol_Texts(string)<integer> 10r23
@@ -112,7 +112,7 @@ X 5 ricemath_dimensional-notation.adb
 33r7 Too_Short{2|10R12[4|10]} 40r20 51r26 57r17
 36i11 I{integer} 36r38 38r46 42r19 45r72 48r33
 44a16 Img{string} 49r38 49r43 49r60
-62r4 Bad_Text{2|10R12[2|23]} 112r15 157r24 169r15 188r17
+62r4 Bad_Text{2|10R12[2|23]} 112r15 158r24 170r15 189r17
 66U14 Exponent_Value 67>7 67<22 67<53 68b14 93l8 93t22 117s10
 67a7 Item{string} 69b7 71r27 76r10 76r35 79r18 82r16 82r31 91r20 91r26
 67i22 Value{long_long_integer} 69b22 74m7 91m7 92r13
@@ -120,25 +120,25 @@ X 5 ricemath_dimensional-notation.adb
 71i7 First{positive} 76r41 77m10 77r19 79r10 82r22
 72i7 Mag{long_long_integer} 86m10 86r17 87r13 91r50 91r59
 82e11 C=82:11{character} 83r13 86r43
-96U14 Add_Token 97>7 98=7 99<7 100<7 101b14 139l8 139t17 161s16
+96U14 Add_Token 97>7 98=7 99<7 100<7 101b14 140l8 140t17 162s16
 97a7 Token{string} 102b7 113r16 113r52 117r26 117r46 124r31 124r42 124r49
-98a7 Exps{2|28A9} 103b7 126r19 129r43 133m16 133r56
-99b7 Failed{boolean} 104b7 111m7 134m16
-100r7 Fail{2|10R12[2|23]} 105b7 112m7 130m19
+98a7 Exps{2|28A9} 103b7 126r19 129r38 134m16 134r56
+99b7 Failed{boolean} 104b7 111m7 135m16
+100r7 Fail{2|10R12[2|23]} 105b7 112m7 131m19
 107i7 Caret{natural} 113r33 114m10 116r10 117r33 124r16 124r64
 108b7 Found{boolean} 117m64 118r17
-109i7 Exp{long_long_integer} 117m59 129r55 133r68
+109i7 Exp{long_long_integer} 117m59 129r50 134r68
 113i11 K{integer} 113r59 114r19
 123a10 Name{string} 127r16 127r64
-126i14 I{integer} 127r37 127r49 129r49 133r22 133r62
-142a7 Exps{2|28A9} 161m49 161r49 190r35
-143i7 Start{positive} 153r21 158r44 161r33 173m13 180m13
-144i7 Count{natural} 154m13 154r22 158r19 187r13
-145b7 One{boolean} 155r16 159m16
-146b7 Failed{boolean} 153r40 156m16 161m55 168m7 185r10
-147r7 Fail{2|10R12[2|23]} 157m16 161m63 169m7 186r17
-150U17 Token 150>24 151b17 164l11 164t16 172s13 178s13 184s7
-150i24 Stop{natural} 151b24 153r13 158r53 161r42
-166i7 K{natural} 170r13 171r19 172r20 173r22 174r22 175r21 176r27 178r20
-. 179m13 179r18 180r22 182m10 182r15
+126i14 I{integer} 127r37 127r49 129r44 134r22 134r62
+143a7 Exps{2|28A9} 162m49 162r49 191r35
+144i7 Start{positive} 154r21 159r44 162r33 174m13 181m13
+145i7 Count{natural} 155m13 155r22 159r19 188r13
+146b7 One{boolean} 156r16 160m16
+147b7 Failed{boolean} 154r40 157m16 162m55 169m7 186r10
+148r7 Fail{2|10R12[2|23]} 158m16 162m63 170m7 187r17
+151U17 Token 151>24 152b17 165l11 165t16 173s13 179s13 185s7
+151i24 Stop{natural} 152b24 154r13 159r53 162r42
+167i7 K{natural} 171r13 172r19 173r20 174r22 175r22 176r21 177r27 179r20
+. 180m13 180r18 181r22 183m10 183r15
 

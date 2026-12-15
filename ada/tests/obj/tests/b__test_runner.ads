@@ -472,7 +472,7 @@ package ada_main is
    pragma Export (C, u00215, "aunit__test_casesB");
    u00216 : constant Version_32 := 16#1aa5f28d#;
    pragma Export (C, u00216, "aunit__test_casesS");
-   u00217 : constant Version_32 := 16#c6437f5a#;
+   u00217 : constant Version_32 := 16#512ddccb#;
    pragma Export (C, u00217, "exact_testsB");
    u00218 : constant Version_32 := 16#49c221d3#;
    pragma Export (C, u00218, "exact_testsS");
@@ -538,11 +538,11 @@ package ada_main is
    pragma Export (C, u00248, "ricemath_dimensional__matrixB");
    u00249 : constant Version_32 := 16#b3624f42#;
    pragma Export (C, u00249, "ricemath_dimensional__matrixS");
-   u00250 : constant Version_32 := 16#772ca98e#;
+   u00250 : constant Version_32 := 16#368c24bb#;
    pragma Export (C, u00250, "ricemath_dimensional__notationB");
    u00251 : constant Version_32 := 16#1793d3cc#;
    pragma Export (C, u00251, "ricemath_dimensional__notationS");
-   u00252 : constant Version_32 := 16#9fc9e191#;
+   u00252 : constant Version_32 := 16#c1bab2ca#;
    pragma Export (C, u00252, "ricemath_dimensional__nullspaceB");
    u00253 : constant Version_32 := 16#6c6601f3#;
    pragma Export (C, u00253, "ricemath_dimensional__nullspaceS");

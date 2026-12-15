@@ -126,7 +126,8 @@ is
          for I in Exps'Range loop
             if Name = Symbol_Image (I) or else (I = 4 and then Name = "Theta")
             then
-               if abs (Long_Long_Integer (Exps (I)) + Exp) > 2**31 - 1 then
+               if Long_Long_Integer (Exps (I)) + Exp not in -2**31 .. 2**31 - 1
+               then
                   Fail := (False, Too_Large);
                   return;
                end if;
