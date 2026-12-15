@@ -167,7 +167,7 @@ func TestReadmeHoldsTheFirstExample(t *testing.T) {
 	}
 }
 
-func firstMarkedExample(t *testing.T) (string, string) {
+func firstMarkedExample(t *testing.T) (want, output string) {
 	data := must(os.ReadFile("example_test.go"))
 	fset := token.NewFileSet()
 	file := must(parser.ParseFile(fset, "example_test.go", data, parser.ParseComments))
@@ -175,7 +175,6 @@ func firstMarkedExample(t *testing.T) (string, string) {
 	for _, example := range doc.Examples(file) {
 		outputs["Example"+example.Name] = example.Output
 	}
-	var want, output string
 	for _, declaration := range file.Decls {
 		function, ok := declaration.(*ast.FuncDecl)
 		if !ok || want != "" {
