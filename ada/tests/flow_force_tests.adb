@@ -224,7 +224,6 @@ package body Flow_Force_Tests is
             "rotation scaling");
       end Extension_Properties;
       procedure Zero_Bits is
-         use type Bits;
       begin
          Assert
            (Ops.To_Bits (F.Reynolds (1.0, 0.0, 1.0, 1.0).Value) = 0

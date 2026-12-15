@@ -10,3 +10,4 @@ Focused Ada build and all 13 AUnit tests pass, including all flow/forces fixture
 Reviewed factor order and documentation for every public function. The eight new Ada files stay below 800 lines; added the remaining Rossby/Ekman identity from the Rust tests.
 Rebuilt after the final Rust identity test; all AUnit assertions pass. The full gate has passed fixture integrity, API checks, formatting, clippy, and lint standard checks so far.
 Added IEEE bit checks for exact positive zeros and signed pressure zero; both float instances pass. No fixture or Rust/Go source was changed.
+The zero-bit test initially hit an unused use-clause warning; removed it, rebuilt successfully, and confirmed the new assertions pass.
