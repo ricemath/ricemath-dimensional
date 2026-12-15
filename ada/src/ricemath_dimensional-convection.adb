@@ -2,8 +2,9 @@ package body Ricemath_Dimensional.Convection
   with SPARK_Mode => Off  --  float arithmetic
 is
    function Finite is new Is_Finite (Real);
+   function "+" (S : String) return Text renames To_Text;
    type Values is array (Positive range <>) of Real;
-   type Rule is (Positive_Value, Nonnegative, Any_Finite);
+   type Rule is (P, N, F);
    type Rules is array (Positive range <>) of Rule;
    type Names is array (Positive range <>) of Text;
    function Ratio (Num, Den : Values) return Result;
@@ -61,16 +62,16 @@ is
       for I in A'Range loop
          Good := Finite (A (I));
          case R (I) is
-            when Positive_Value =>
+            when P =>
                Good := Good and then A (I) > 0.0;
-               Reason := To_Text ("must be finite and greater than 0");
+               Reason := +"must be finite and greater than 0";
 
-            when Nonnegative    =>
+            when N =>
                Good := Good and then A (I) >= 0.0;
-               Reason := To_Text ("must be finite and not negative");
+               Reason := +"must be finite and not negative";
 
-            when Any_Finite     =>
-               Reason := To_Text ("must be finite");
+            when F =>
+               Reason := +"must be finite";
          end case;
          if not Good then
             return (False, Invalid (Image (N (I)), Image (Reason)));
@@ -81,71 +82,33 @@ is
       end if;
       return Ratio (Num, Den);
    end Compute;
-   function Grashof (G, Beta, Dt, L, Nu : Real) return Result is
-   begin
-      return
-        Compute
-          ([G, Beta, Dt, L, Nu],
-           [To_Text ("g"),
-            To_Text ("beta"),
-            To_Text ("dt"),
-            To_Text ("l"),
-            To_Text ("nu")],
-           [Positive_Value,
-            Any_Finite,
-            Any_Finite,
-            Positive_Value,
-            Positive_Value],
-           [G, Beta, Dt, L, L, L],
-           [Nu, Nu]);
-   end Grashof;
-   function Rayleigh (G, Beta, Dt, L, Nu, Alpha : Real) return Result is
-   begin
-      return
-        Compute
-          ([G, Beta, Dt, L, Nu, Alpha],
-           [To_Text ("g"),
-            To_Text ("beta"),
-            To_Text ("dt"),
-            To_Text ("l"),
-            To_Text ("nu"),
-            To_Text ("alpha")],
-           [Positive_Value,
-            Any_Finite,
-            Any_Finite,
-            Positive_Value,
-            Positive_Value,
-            Positive_Value],
-           [G, Beta, Dt, L, L, L],
-           [Nu, Alpha]);
-   end Rayleigh;
-   function Richardson (G, Beta, Dt, L, V : Real) return Result is
-   begin
-      return
-        Compute
-          ([G, Beta, Dt, L, V],
-           [To_Text ("g"),
-            To_Text ("beta"),
-            To_Text ("dt"),
-            To_Text ("l"),
-            To_Text ("v")],
-           [Positive_Value,
-            Any_Finite,
-            Any_Finite,
-            Positive_Value,
-            Positive_Value],
-           [G, Beta, Dt, L],
-           [V, V]);
-   end Richardson;
-   function Eckert (V, Cp, Dt : Real) return Result is
-   begin
-      return
-        Compute
-          ([V, Cp, Dt],
-           [To_Text ("v"), To_Text ("cp"), To_Text ("dt")],
-           [Nonnegative, Positive_Value, Any_Finite],
-           [V, V],
-           [Cp, Dt],
-           Nonzero_Dt => True);
-   end Eckert;
+   function Grashof (G, Beta, Dt, L, Nu : Real) return Result
+   is (Compute
+         ([G, Beta, Dt, L, Nu],
+          [+"g", +"beta", +"dt", +"l", +"nu"],
+          [P, F, F, P, P],
+          [G, Beta, Dt, L, L, L],
+          [Nu, Nu]));
+   function Rayleigh (G, Beta, Dt, L, Nu, Alpha : Real) return Result
+   is (Compute
+         ([G, Beta, Dt, L, Nu, Alpha],
+          [+"g", +"beta", +"dt", +"l", +"nu", +"alpha"],
+          [P, F, F, P, P, P],
+          [G, Beta, Dt, L, L, L],
+          [Nu, Alpha]));
+   function Richardson (G, Beta, Dt, L, V : Real) return Result
+   is (Compute
+         ([G, Beta, Dt, L, V],
+          [+"g", +"beta", +"dt", +"l", +"v"],
+          [P, F, F, P, P],
+          [G, Beta, Dt, L],
+          [V, V]));
+   function Eckert (V, Cp, Dt : Real) return Result
+   is (Compute
+         ([V, Cp, Dt],
+          [+"v", +"cp", +"dt"],
+          [N, P, F],
+          [V, V],
+          [Cp, Dt],
+          Nonzero_Dt => True));
 end Ricemath_Dimensional.Convection;
