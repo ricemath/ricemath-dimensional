@@ -22,3 +22,4 @@ Standalone Ada gate passed: GNATprove proved all 273 checks and all 13 AUnit tes
 Full gate: WebAssembly examples and package tests passed; Go lint and tests are running.
 Full gate: Go lint, race tests, benchmarks, and cross builds passed. Remaining binding checks continue.
 Full gate: Ada build, formatting, all 273 proofs, and all 13 AUnit tests passed; gnatcheck skipped because unavailable. Perl checks are next.
+Full gate: Perl syntax, lint, and formatting passed; Perl tests are running.
