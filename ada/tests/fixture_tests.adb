@@ -700,7 +700,7 @@ package body Fixture_Tests is
       Register_Routine
         (T,
          Test_Ports'Unrestricted_Access,
-         "Float helpers and convection replay");
+         "Float helpers, flow, forces and convection replay");
       Register_Routine
         (T, Test_Catalog'Unrestricted_Access, "Catalog fixture replay");
       Register_Routine

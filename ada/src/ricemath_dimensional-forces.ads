@@ -1,4 +1,5 @@
 with Ricemath_Dimensional.Convection;
+
 generic
    type Real is digits <>;
 package Ricemath_Dimensional.Forces with
@@ -13,14 +14,13 @@ is
    --  Dimensionless results in coherent SI units. Inputs are checked in order.
    --  Invalid_Input: first failed P (> 0), N (>= 0), or F (any sign) rule.
    --  All inputs finite; No_Value: overflow. Rules follow argument order.
-   --  Strouhal = (f * l) / v. SI: f Hz, l m, v m/s.
+   --  Sr = f l / v; f Hz, l m, v m/s.
    function Strouhal (F, L, V : Real) return Result
    is (Compute ([F, L, V], [F, L], +V, [+"f", +"l", +"v"], [N, P, P]));
-   --  Knudsen = (lambda) / (l). SI: lambda and l m.
+   --  Kn = lambda / l; lambda and l m.
    function Knudsen (Lambda, L : Real) return Result
    is (Compute ([Lambda, L], +Lambda, +L, [+"lambda", +"l"], [P, P]));
-   --  Weber = (rho * v * v * l) / (sigma).
-   --  SI: rho kg/m**3, v m/s, l m, sigma N/m.
+   --  We = rho v**2 l / sigma; rho kg/m**3, v m/s, l m, sigma N/m.
    function Weber (Rho, V, L, Sigma : Real) return Result
    is (Compute
          ([Rho, V, L, Sigma],
@@ -28,7 +28,7 @@ is
           +Sigma,
           [+"rho", +"v", +"l", +"sigma"],
           [P, N, P, P]));
-   --  Capillary = (mu * v) / (sigma). SI: mu Pa s, v m/s, sigma N/m.
+   --  Ca = mu v / sigma; mu Pa s, v m/s, sigma N/m.
    function Capillary (Mu, V, Sigma : Real) return Result
    is (Compute
          ([Mu, V, Sigma],
@@ -36,8 +36,7 @@ is
           +Sigma,
           [+"mu", +"v", +"sigma"],
           [P, N, P]));
-   --  Bond = (drho * g * l * l) / (sigma).
-   --  SI: drho kg/m**3, g m/s**2, l m, sigma N/m.
+   --  Bo = drho g l**2 / sigma; drho kg/m**3, g m/s**2, l m, sigma N/m.
    function Bond (Drho, G, L, Sigma : Real) return Result
    is (Compute
          ([Drho, G, L, Sigma],
@@ -45,8 +44,8 @@ is
           +Sigma,
           [+"drho", +"g", +"l", +"sigma"],
           [F, P, P, P]));
-   --  Archimedes = (rho * drho * g * l * l * l) / (mu * mu).
-   --  SI: rho and drho kg/m**3, g m/s**2, l m, mu Pa s.
+   --  Ar = rho drho g l**3 / mu**2; rho, drho kg/m**3, g m/s**2,
+   --  l m, mu Pa s.
    function Archimedes (Rho, Drho, G, L, Mu : Real) return Result
    is (Compute
          ([Rho, Drho, G, L, Mu],
@@ -54,12 +53,12 @@ is
           [Mu, Mu],
           [+"rho", +"drho", +"g", +"l", +"mu"],
           [P, F, P, P, P]));
-   --  Galilei = (g * l * l * l) / (nu * nu). SI: g m/s**2, l m, nu m**2/s.
+   --  Ga = g l**3 / nu**2; g m/s**2, l m, nu m**2/s.
    function Galilei (G, L, Nu : Real) return Result
    is (Compute
          ([G, L, Nu], [G, L, L, L], [Nu, Nu], [+"g", +"l", +"nu"], [P, P, P]));
-   --  Morton = g mu**4 drho / (rho**2 sigma**3).
-   --  SI: g m/s**2, mu Pa s, drho and rho kg/m**3, sigma N/m.
+   --  Mo = g mu**4 drho / (rho**2 sigma**3); g m/s**2, mu Pa s,
+   --  drho and rho kg/m**3, sigma N/m.
    function Morton (G, Mu, Drho, Rho, Sigma : Real) return Result
    is (Compute
          ([G, Mu, Drho, Rho, Sigma],
@@ -67,8 +66,8 @@ is
           [Rho, Rho, Sigma, Sigma, Sigma],
           [+"g", +"mu", +"drho", +"rho", +"sigma"],
           [P, N, F, P, P]));
-   --  Ohnesorge = sqrt((mu * mu) / (rho * sigma * l)).
-   --  SI: mu Pa s, rho kg/m**3, sigma N/m, l m.
+   --  Oh = sqrt(mu mu / (rho sigma l)); mu Pa s, rho kg/m**3,
+   --  sigma N/m, l m.
    function Ohnesorge (Mu, Rho, Sigma, L : Real) return Result
    is (Compute
          ([Mu, Rho, Sigma, L],
@@ -77,8 +76,8 @@ is
           [+"mu", +"rho", +"sigma", +"l"],
           [N, P, P, P],
           True));
-   --  Dean = sqrt((rho * rho * v * v * d * d * d) / (mu * mu * dc)).
-   --  SI: rho kg/m**3, v m/s, d and dc m, mu Pa s.
+   --  De = sqrt(rho**2 v**2 d**3 / (mu**2 dc)); rho kg/m**3,
+   --  v m/s, d and dc m, mu Pa s.
    function Dean (Rho, V, D, Mu, Dc : Real) return Result
    is (Compute
          ([Rho, V, D, Mu, Dc],
@@ -87,13 +86,13 @@ is
           [+"rho", +"v", +"d", +"mu", +"dc"],
           [P, N, P, P, P],
           True));
-   --  Rossby = (v) / (f * l). SI: v m/s, f s**(-1), l m.
+   --  Ro = v / (f l); v m/s, f s**(-1), l m.
    function Rossby (V, F, L : Real) return Result
    is (Compute ([V, F, L], +V, [F, L], [+"v", +"f", +"l"], [N, P, P]));
-   --  Ekman = (nu) / (f * l * l). SI: nu m**2/s, f s**(-1), l m.
+   --  Ek = nu / (f l l); nu m**2/s, f s**(-1), l m.
    function Ekman (Nu, F, L : Real) return Result
    is (Compute ([Nu, F, L], +Nu, [F, L, L], [+"nu", +"f", +"l"], [N, P, P]));
-   --  Cauchy = (rho * v * v) / (k_bulk). SI: rho kg/m**3, v m/s, k_bulk Pa.
+   --  Ca = rho v v / k_bulk; rho kg/m**3, v m/s, k_bulk Pa.
    function Cauchy (Rho, V, K_Bulk : Real) return Result
    is (Compute
          ([Rho, V, K_Bulk],
@@ -101,11 +100,11 @@ is
           +K_Bulk,
           [+"rho", +"v", +"k_bulk"],
           [P, N, P]));
-   --  Stokes_Number = (tau * v) / (l). SI: tau s, v m/s, l m.
+   --  Stk = tau v / l; tau s, v m/s, l m.
    function Stokes_Number (Tau, V, L : Real) return Result
    is (Compute ([Tau, V, L], [Tau, V], +L, [+"tau", +"v", +"l"], [N, N, P]));
-   --  Hartmann = sqrt((b * b * l * l * sigma_e) / (mu)).
-   --  SI: b tesla, l m, sigma_e S/m, mu Pa s.
+   --  Ha = sqrt(b b l l sigma_e / mu); b tesla, l m, sigma_e S/m,
+   --  mu Pa s.
    function Hartmann (B, L, Sigma_E, Mu : Real) return Result
    is (Compute
          ([B, L, Sigma_E, Mu],

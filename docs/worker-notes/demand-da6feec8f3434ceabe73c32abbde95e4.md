@@ -12,3 +12,5 @@ Moved thin formula definitions into expression functions and reused the existing
 Reused the existing convection scaled evaluator, adding optional root and nonzero checks; removed the duplicate arithmetic package.
 
 The port now reuses the existing evaluator and AUnit case; changed Ada code is near 400 lines. Checking exact counts and both-precision tests.
+
+All 12 AUnit cases pass, including all flow/forces fixture rows and Rust properties for both types; GNATprove proved 273 checks. Full gate is running.
