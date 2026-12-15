@@ -12,6 +12,7 @@ is
    type Vector_Array is array (Natural range <>) of Vector;
 
    package Long_Results is new Results (Long_Long_Integer);
+   package Vector_Results is new Results (Vector);
 
    --  Greatest common divisor of |A| and |B|. No_Value when |A| or |B|
    --  does not fit.
