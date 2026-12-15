@@ -21,3 +21,4 @@ Standalone Ada gate passed: GNATprove proved all 273 checks and all 13 AUnit tes
 - 2026-12-15T06:38:25Z launcher: no commit for 61 s; 902 s elapsed. Files changed so far: ada/src/ricemath_dimensional-flow.adb, ada/src/ricemath_dimensional-flow.ads, ada/src/ricemath_dimensional-forces.adb, ada/src/ricemath_dimensional-forces.ads, ada/src/ricemath_dimensional-scaled.adb, ada/src/ricemath_dimensional-scaled.ads, ada/tests/flow_force_tests.adb, ada/tests/flow_force_tests.ads, ada/tests/test_runner.adb, docs/worker-notes/demand-da6feec8f3434ceabe73c32abbde95e4.md.
 Full gate: WebAssembly examples and package tests passed; Go lint and tests are running.
 Full gate: Go lint, race tests, benchmarks, and cross builds passed. Remaining binding checks continue.
+Full gate: Ada build, formatting, all 273 proofs, and all 13 AUnit tests passed; gnatcheck skipped because unavailable. Perl checks are next.
