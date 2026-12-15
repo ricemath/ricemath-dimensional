@@ -17,3 +17,4 @@ The Perl fixture and documentation tests continue to pass; waiting for the remai
 Perl tests passed. The gate reported an unrelated Python E501 diagnostic outside Ada scope, then continued; waiting for its final status before deciding whether it blocks completion.
 Python tests passed (191 passed, 3 skipped). The unrelated Python docstring lint diagnostic is outside task scope; the unchanged gate continues into wheel checks.
 Python wheel tests passed, and MATLAB replay checked 2240 rows with zero differences. Excel validation is running.
+All 27 Excel tests passed; Windows XLL cross-build passed and its lint and runtime checks are next.
