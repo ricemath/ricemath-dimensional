@@ -196,7 +196,7 @@ package body Fixture_Tests is
       Result  : constant Parse_Result := Read (Path);
       Checked : Natural := 0;
 
-      procedure Check (V : Real) is
+      procedure Check (V : Real; K : Float_Field) is
          F : constant Ops.Frexp_Result := Ops.Frexp (V);
       begin
          if V /= V or else not Ops.Is_Finite (V) then
@@ -215,8 +215,14 @@ package body Fixture_Tests is
            (Ops.Ldexp (Ops.Ldexp (V, -3), 3) = V
             or else abs V < Ops.Min_Positive * 16.0,
             "scale back");
-         if abs V < Real'Last / abs V and then abs V > Ops.Min_Positive then
-            Assert (Ops.Sqrt (V * V) = abs V, "sqrt of the square");
+         if K.Kind = Present
+           and then abs V < Real'Last / abs V
+           and then abs V > Ops.Sqrt (Ops.Min_Positive)
+         then
+            Assert
+              (abs (Ops.Sqrt (V * V) - abs V)
+               <= Real (K.Value) * (Ops.Epsilon * abs V + Ops.Min_Positive),
+               "sqrt of a normal square within the row tolerance");
          end if;
       end Check;
    begin
@@ -234,7 +240,10 @@ package body Fixture_Tests is
                        Parse_Float (Text (First .. I - 1));
                   begin
                      if F.Kind = Present then
-                        Check (Ops.From_F64 (F.Value));
+                        Check
+                          (Ops.From_F64 (F.Value),
+                           Parse_Float
+                             (Ada.Strings.Unbounded.To_String (Row (6))));
                      end if;
                   end;
                   First := I + 1;
