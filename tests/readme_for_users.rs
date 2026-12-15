@@ -2,6 +2,25 @@
 
 const README: &str = include_str!("../README.md");
 
+#[test]
+fn readme_fits_a_narrow_column() {
+    // Given the README, when its lines are read, then no table has four or more columns
+    // and no line of a Rust block is longer than 72 characters.
+    let mut fence = None;
+    for line in README.lines() {
+        if let Some(info) = line.strip_prefix("```") {
+            fence = match fence {
+                Some(_) => None,
+                None => Some(info),
+            };
+        } else if fence.is_some_and(|info| info.starts_with("rust")) {
+            assert!(line.chars().count() <= 72, "long Rust line: {line}");
+        } else if fence.is_none() && line.starts_with('|') {
+            assert!(line.matches('|').count() < 5, "wide table row: {line}");
+        }
+    }
+}
+
 /// Gives the byte position of a heading line that equals `heading` exactly.
 fn heading_position(heading: &str) -> Option<usize> {
     let mut offset = 0;

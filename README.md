@@ -2320,7 +2320,10 @@ power -2/1
 - **Call:**
 
 ```rust,ignore
-pub fn pi_value<T: Float>(group: &[Rational], values: &[T]) -> Result<T, Error>
+pub fn pi_value<T: Float>(
+    group: &[Rational],
+    values: &[T],
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
@@ -2366,7 +2369,12 @@ Ok(())
 - **Call:**
 
 ```rust,ignore
-pub fn prototype_value<T: Float>(group: &[Rational], model: &[T], prototype: &[T], unknown: usize) -> Result<T, Error>
+pub fn prototype_value<T: Float>(
+    group: &[Rational],
+    model: &[T],
+    prototype: &[T],
+    unknown: usize,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
@@ -2416,7 +2424,10 @@ Ok(())
 - **Call:**
 
 ```rust,ignore
-pub fn format_dimension(d: Dimension, buf: &mut [u8]) -> Result<&str, Error>
+pub fn format_dimension(
+    d: Dimension,
+    buf: &mut [u8],
+) -> Result<&str, Error>
 ```
 
 - **Inputs:**
