@@ -1,4 +1,3 @@
---  Immutable definitions from src/catalog.rs. No property data or conversions.
 package Ricemath_Dimensional.Catalog
   with SPARK_Mode => On
 is
