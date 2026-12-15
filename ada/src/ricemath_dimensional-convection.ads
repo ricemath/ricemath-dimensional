@@ -14,7 +14,8 @@ is
    end record;
    --  All results are dimensionless; No_Value means result overflow.
    --  Signed beta and dt are valid.
-   --  Gr = g beta dt l**3 / nu**2; SI: g m/s**2, beta 1/K, dt K, l m, nu m**2/s.
+   --  Gr = g beta dt l**3 / nu**2; g m/s**2, beta 1/K, dt K,
+   --  l m, nu m**2/s.
    --  Invalid_Input: first nonfinite input or nonpositive g, l, nu.
    function Grashof (G, Beta, Dt, L, Nu : Real) return Result;
    --  Ra = g beta dt l**3 / (nu alpha); units as Grashof, alpha m**2/s.
