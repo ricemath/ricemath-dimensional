@@ -475,19 +475,12 @@ package body Fixture_Tests is
    end Int_Text;
    function Catalog_Text (N : Ricemath_Dimensional.Number) return String is
       use Ricemath_Dimensional;
-      S : Unbounded_String :=
-        To_Unbounded_String
-          (Image (N.Symbol)
-           & "|"
-           & Image (N.Name)
-           & "|"
-           & Image (N.Function_Name)
-           & "|"
-           & Image (N.Definition)
-           & "|"
-           & Int_Text (N.Denominator)
-           & "|");
+      S : Unbounded_String := To_Unbounded_String (Image (N.Symbol));
    begin
+      Append (S, "|" & Image (N.Name));
+      Append (S, "|" & Image (N.Function_Name));
+      Append (S, "|" & Image (N.Definition));
+      Append (S, "|" & Int_Text (N.Denominator) & "|");
       for I in 1 .. N.Factor_Count loop
          declare
             F : constant Factor := N.Factors (I);
