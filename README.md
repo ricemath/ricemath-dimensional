@@ -185,10 +185,10 @@ pub fn reynolds<T: Float>(rho: T, v: T, l: T, mu: T) -> Result<T, Error>
 
 - **Inputs:**
 
-- `rho`: `f32` or `f64`; kg/m³; density; finite, greater than 0.
-- `v`: `f32` or `f64`; m/s; flow speed; finite, 0 or greater.
-- `l`: `f32` or `f64`; m; characteristic length; finite, greater than 0.
-- `mu`: `f32` or `f64`; Pa s; dynamic viscosity; finite, greater than 0.
+  - `rho`: `f32` or `f64`; kg/m³; density; finite, greater than 0.
+  - `v`: `f32` or `f64`; m/s; flow speed; finite, 0 or greater.
+  - `l`: `f32` or `f64`; m; characteristic length; finite, greater than 0.
+  - `mu`: `f32` or `f64`; Pa s; dynamic viscosity; finite, greater than 0.
 
 - **Result:** `Result<T, Error>`. The reynolds value (unit 1).
 
@@ -229,9 +229,9 @@ pub fn reynolds_kinematic<T: Float>(
 
 - **Inputs:**
 
-- `v`: `f32` or `f64`; m/s; flow speed; finite, 0 or greater.
-- `l`: `f32` or `f64`; m; characteristic length; finite, greater than 0.
-- `nu`: `f32` or `f64`; m²/s; kinematic viscosity; finite, greater than 0.
+  - `v`: `f32` or `f64`; m/s; flow speed; finite, 0 or greater.
+  - `l`: `f32` or `f64`; m; characteristic length; finite, greater than 0.
+  - `nu`: `f32` or `f64`; m²/s; kinematic viscosity; finite, greater than 0.
 
 - **Result:** `Result<T, Error>`. The reynolds kinematic value (unit 1).
 
@@ -268,8 +268,8 @@ pub fn mach<T: Float>(v: T, c: T) -> Result<T, Error>
 
 - **Inputs:**
 
-- `v`: `f32` or `f64`; m/s; flow speed; finite, 0 or greater.
-- `c`: `f32` or `f64`; m/s; speed of sound; finite, greater than 0.
+  - `v`: `f32` or `f64`; m/s; flow speed; finite, 0 or greater.
+  - `c`: `f32` or `f64`; m/s; speed of sound; finite, greater than 0.
 
 - **Result:** `Result<T, Error>`. The mach value (unit 1).
 
@@ -306,9 +306,9 @@ pub fn froude<T: Float>(v: T, g: T, l: T) -> Result<T, Error>
 
 - **Inputs:**
 
-- `v`: `f32` or `f64`; m/s; flow speed; finite, 0 or greater.
-- `g`: `f32` or `f64`; m/s²; acceleration due to gravity; finite, greater than 0.
-- `l`: `f32` or `f64`; m; characteristic length; finite, greater than 0.
+  - `v`: `f32` or `f64`; m/s; flow speed; finite, 0 or greater.
+  - `g`: `f32` or `f64`; m/s²; acceleration due to gravity; finite, greater than 0.
+  - `l`: `f32` or `f64`; m; characteristic length; finite, greater than 0.
 
 - **Result:** `Result<T, Error>`. The froude value (unit 1).
 
@@ -345,9 +345,9 @@ pub fn euler<T: Float>(dp: T, rho: T, v: T) -> Result<T, Error>
 
 - **Inputs:**
 
-- `dp`: `f32` or `f64`; Pa; signed pressure difference; finite, any sign.
-- `rho`: `f32` or `f64`; kg/m³; density; finite, greater than 0.
-- `v`: `f32` or `f64`; m/s; flow speed; finite, greater than 0.
+  - `dp`: `f32` or `f64`; Pa; signed pressure difference; finite, any sign.
+  - `rho`: `f32` or `f64`; kg/m³; density; finite, greater than 0.
+  - `v`: `f32` or `f64`; m/s; flow speed; finite, greater than 0.
 
 - **Result:** `Result<T, Error>`. The euler value (unit 1).
 
@@ -384,9 +384,9 @@ pub fn strouhal<T: Float>(f: T, l: T, v: T) -> Result<T, Error>
 
 - **Inputs:**
 
-- `f`: `f32` or `f64`; Hz; frequency; finite, 0 or greater.
-- `l`: `f32` or `f64`; m; characteristic length; finite, greater than 0.
-- `v`: `f32` or `f64`; m/s; flow speed; finite, greater than 0.
+  - `f`: `f32` or `f64`; Hz; frequency; finite, 0 or greater.
+  - `l`: `f32` or `f64`; m; characteristic length; finite, greater than 0.
+  - `v`: `f32` or `f64`; m/s; flow speed; finite, greater than 0.
 
 - **Result:** `Result<T, Error>`. The strouhal value (unit 1).
 
@@ -423,8 +423,8 @@ pub fn knudsen<T: Float>(lambda: T, l: T) -> Result<T, Error>
 
 - **Inputs:**
 
-- `lambda`: `f32` or `f64`; m; mean distance between molecular collisions; finite, greater than 0.
-- `l`: `f32` or `f64`; m; characteristic length; finite, greater than 0.
+  - `lambda`: `f32` or `f64`; m; mean distance between molecular collisions; finite, greater than 0.
+  - `l`: `f32` or `f64`; m; characteristic length; finite, greater than 0.
 
 - **Result:** `Result<T, Error>`. The knudsen value (unit 1).
 
@@ -461,10 +461,10 @@ pub fn weber<T: Float>(rho: T, v: T, l: T, sigma: T) -> Result<T, Error>
 
 - **Inputs:**
 
-- `rho`: `f32` or `f64`; kg/m³; density; finite, greater than 0.
-- `v`: `f32` or `f64`; m/s; flow speed; finite, 0 or greater.
-- `l`: `f32` or `f64`; m; characteristic length; finite, greater than 0.
-- `sigma`: `f32` or `f64`; N/m; surface tension; finite, greater than 0.
+  - `rho`: `f32` or `f64`; kg/m³; density; finite, greater than 0.
+  - `v`: `f32` or `f64`; m/s; flow speed; finite, 0 or greater.
+  - `l`: `f32` or `f64`; m; characteristic length; finite, greater than 0.
+  - `sigma`: `f32` or `f64`; N/m; surface tension; finite, greater than 0.
 
 - **Result:** `Result<T, Error>`. The weber value (unit 1).
 
@@ -501,9 +501,9 @@ pub fn capillary<T: Float>(mu: T, v: T, sigma: T) -> Result<T, Error>
 
 - **Inputs:**
 
-- `mu`: `f32` or `f64`; Pa s; dynamic viscosity; finite, greater than 0.
-- `v`: `f32` or `f64`; m/s; flow speed; finite, 0 or greater.
-- `sigma`: `f32` or `f64`; N/m; surface tension; finite, greater than 0.
+  - `mu`: `f32` or `f64`; Pa s; dynamic viscosity; finite, greater than 0.
+  - `v`: `f32` or `f64`; m/s; flow speed; finite, 0 or greater.
+  - `sigma`: `f32` or `f64`; N/m; surface tension; finite, greater than 0.
 
 - **Result:** `Result<T, Error>`. The capillary value (unit 1).
 
@@ -540,10 +540,10 @@ pub fn bond<T: Float>(drho: T, g: T, l: T, sigma: T) -> Result<T, Error>
 
 - **Inputs:**
 
-- `drho`: `f32` or `f64`; kg/m³; signed density difference; finite, any sign.
-- `g`: `f32` or `f64`; m/s²; acceleration due to gravity; finite, greater than 0.
-- `l`: `f32` or `f64`; m; characteristic length; finite, greater than 0.
-- `sigma`: `f32` or `f64`; N/m; surface tension; finite, greater than 0.
+  - `drho`: `f32` or `f64`; kg/m³; signed density difference; finite, any sign.
+  - `g`: `f32` or `f64`; m/s²; acceleration due to gravity; finite, greater than 0.
+  - `l`: `f32` or `f64`; m; characteristic length; finite, greater than 0.
+  - `sigma`: `f32` or `f64`; N/m; surface tension; finite, greater than 0.
 
 - **Result:** `Result<T, Error>`. The bond value (unit 1).
 
@@ -586,11 +586,11 @@ pub fn archimedes<T: Float>(
 
 - **Inputs:**
 
-- `rho`: `f32` or `f64`; kg/m³; density; finite, greater than 0.
-- `drho`: `f32` or `f64`; kg/m³; signed density difference; finite, any sign.
-- `g`: `f32` or `f64`; m/s²; acceleration due to gravity; finite, greater than 0.
-- `l`: `f32` or `f64`; m; characteristic length; finite, greater than 0.
-- `mu`: `f32` or `f64`; Pa s; dynamic viscosity; finite, greater than 0.
+  - `rho`: `f32` or `f64`; kg/m³; density; finite, greater than 0.
+  - `drho`: `f32` or `f64`; kg/m³; signed density difference; finite, any sign.
+  - `g`: `f32` or `f64`; m/s²; acceleration due to gravity; finite, greater than 0.
+  - `l`: `f32` or `f64`; m; characteristic length; finite, greater than 0.
+  - `mu`: `f32` or `f64`; Pa s; dynamic viscosity; finite, greater than 0.
 
 - **Result:** `Result<T, Error>`. The archimedes value (unit 1).
 
@@ -627,9 +627,9 @@ pub fn galilei<T: Float>(g: T, l: T, nu: T) -> Result<T, Error>
 
 - **Inputs:**
 
-- `g`: `f32` or `f64`; m/s²; acceleration due to gravity; finite, greater than 0.
-- `l`: `f32` or `f64`; m; characteristic length; finite, greater than 0.
-- `nu`: `f32` or `f64`; m²/s; kinematic viscosity; finite, greater than 0.
+  - `g`: `f32` or `f64`; m/s²; acceleration due to gravity; finite, greater than 0.
+  - `l`: `f32` or `f64`; m; characteristic length; finite, greater than 0.
+  - `nu`: `f32` or `f64`; m²/s; kinematic viscosity; finite, greater than 0.
 
 - **Result:** `Result<T, Error>`. The galilei value (unit 1).
 
@@ -672,11 +672,11 @@ pub fn morton<T: Float>(
 
 - **Inputs:**
 
-- `g`: `f32` or `f64`; m/s²; acceleration due to gravity; finite, greater than 0.
-- `mu`: `f32` or `f64`; Pa s; dynamic viscosity; finite, 0 or greater.
-- `drho`: `f32` or `f64`; kg/m³; signed density difference; finite, any sign.
-- `rho`: `f32` or `f64`; kg/m³; density; finite, greater than 0.
-- `sigma`: `f32` or `f64`; N/m; surface tension; finite, greater than 0.
+  - `g`: `f32` or `f64`; m/s²; acceleration due to gravity; finite, greater than 0.
+  - `mu`: `f32` or `f64`; Pa s; dynamic viscosity; finite, 0 or greater.
+  - `drho`: `f32` or `f64`; kg/m³; signed density difference; finite, any sign.
+  - `rho`: `f32` or `f64`; kg/m³; density; finite, greater than 0.
+  - `sigma`: `f32` or `f64`; N/m; surface tension; finite, greater than 0.
 
 - **Result:** `Result<T, Error>`. The morton value (unit 1).
 
@@ -718,10 +718,10 @@ pub fn ohnesorge<T: Float>(
 
 - **Inputs:**
 
-- `mu`: `f32` or `f64`; Pa s; dynamic viscosity; finite, 0 or greater.
-- `rho`: `f32` or `f64`; kg/m³; density; finite, greater than 0.
-- `sigma`: `f32` or `f64`; N/m; surface tension; finite, greater than 0.
-- `l`: `f32` or `f64`; m; characteristic length; finite, greater than 0.
+  - `mu`: `f32` or `f64`; Pa s; dynamic viscosity; finite, 0 or greater.
+  - `rho`: `f32` or `f64`; kg/m³; density; finite, greater than 0.
+  - `sigma`: `f32` or `f64`; N/m; surface tension; finite, greater than 0.
+  - `l`: `f32` or `f64`; m; characteristic length; finite, greater than 0.
 
 - **Result:** `Result<T, Error>`. The ohnesorge value (unit 1).
 
@@ -764,11 +764,11 @@ pub fn dean<T: Float>(
 
 - **Inputs:**
 
-- `rho`: `f32` or `f64`; kg/m³; density; finite, greater than 0.
-- `v`: `f32` or `f64`; m/s; flow speed; finite, 0 or greater.
-- `d`: `f32` or `f64`; m; pipe diameter; finite, greater than 0.
-- `mu`: `f32` or `f64`; Pa s; dynamic viscosity; finite, greater than 0.
-- `dc`: `f32` or `f64`; m; coil diameter; finite, greater than 0.
+  - `rho`: `f32` or `f64`; kg/m³; density; finite, greater than 0.
+  - `v`: `f32` or `f64`; m/s; flow speed; finite, 0 or greater.
+  - `d`: `f32` or `f64`; m; pipe diameter; finite, greater than 0.
+  - `mu`: `f32` or `f64`; Pa s; dynamic viscosity; finite, greater than 0.
+  - `dc`: `f32` or `f64`; m; coil diameter; finite, greater than 0.
 
 - **Result:** `Result<T, Error>`. The dean value (unit 1).
 
@@ -805,9 +805,9 @@ pub fn rossby<T: Float>(v: T, f: T, l: T) -> Result<T, Error>
 
 - **Inputs:**
 
-- `v`: `f32` or `f64`; m/s; flow speed; finite, 0 or greater.
-- `f`: `f32` or `f64`; rad/s; Coriolis parameter, supplied directly; finite, greater than 0.
-- `l`: `f32` or `f64`; m; characteristic length; finite, greater than 0.
+  - `v`: `f32` or `f64`; m/s; flow speed; finite, 0 or greater.
+  - `f`: `f32` or `f64`; rad/s; Coriolis parameter, supplied directly; finite, greater than 0.
+  - `l`: `f32` or `f64`; m; characteristic length; finite, greater than 0.
 
 - **Result:** `Result<T, Error>`. The rossby value (unit 1).
 
@@ -844,9 +844,9 @@ pub fn ekman<T: Float>(nu: T, f: T, l: T) -> Result<T, Error>
 
 - **Inputs:**
 
-- `nu`: `f32` or `f64`; m²/s; kinematic viscosity; finite, 0 or greater.
-- `f`: `f32` or `f64`; rad/s; Coriolis parameter, supplied directly; finite, greater than 0.
-- `l`: `f32` or `f64`; m; characteristic length; finite, greater than 0.
+  - `nu`: `f32` or `f64`; m²/s; kinematic viscosity; finite, 0 or greater.
+  - `f`: `f32` or `f64`; rad/s; Coriolis parameter, supplied directly; finite, greater than 0.
+  - `l`: `f32` or `f64`; m; characteristic length; finite, greater than 0.
 
 - **Result:** `Result<T, Error>`. The ekman value (unit 1).
 
@@ -883,9 +883,9 @@ pub fn cauchy<T: Float>(rho: T, v: T, k_bulk: T) -> Result<T, Error>
 
 - **Inputs:**
 
-- `rho`: `f32` or `f64`; kg/m³; density; finite, greater than 0.
-- `v`: `f32` or `f64`; m/s; flow speed; finite, 0 or greater.
-- `k_bulk`: `f32` or `f64`; Pa; bulk modulus; finite, greater than 0.
+  - `rho`: `f32` or `f64`; kg/m³; density; finite, greater than 0.
+  - `v`: `f32` or `f64`; m/s; flow speed; finite, 0 or greater.
+  - `k_bulk`: `f32` or `f64`; Pa; bulk modulus; finite, greater than 0.
 
 - **Result:** `Result<T, Error>`. The cauchy value (unit 1).
 
@@ -922,9 +922,9 @@ pub fn stokes_number<T: Float>(tau: T, v: T, l: T) -> Result<T, Error>
 
 - **Inputs:**
 
-- `tau`: `f32` or `f64`; s; particle relaxation time; finite, 0 or greater.
-- `v`: `f32` or `f64`; m/s; flow speed; finite, 0 or greater.
-- `l`: `f32` or `f64`; m; characteristic length; finite, greater than 0.
+  - `tau`: `f32` or `f64`; s; particle relaxation time; finite, 0 or greater.
+  - `v`: `f32` or `f64`; m/s; flow speed; finite, 0 or greater.
+  - `l`: `f32` or `f64`; m; characteristic length; finite, greater than 0.
 
 - **Result:** `Result<T, Error>`. The stokes number value (unit 1).
 
@@ -966,10 +966,10 @@ pub fn hartmann<T: Float>(
 
 - **Inputs:**
 
-- `b`: `f32` or `f64`; T; magnetic flux density; finite, 0 or greater.
-- `l`: `f32` or `f64`; m; characteristic length; finite, greater than 0.
-- `sigma_e`: `f32` or `f64`; S/m; electrical conductivity; finite, 0 or greater.
-- `mu`: `f32` or `f64`; Pa s; dynamic viscosity; finite, greater than 0.
+  - `b`: `f32` or `f64`; T; magnetic flux density; finite, 0 or greater.
+  - `l`: `f32` or `f64`; m; characteristic length; finite, greater than 0.
+  - `sigma_e`: `f32` or `f64`; S/m; electrical conductivity; finite, 0 or greater.
+  - `mu`: `f32` or `f64`; Pa s; dynamic viscosity; finite, greater than 0.
 
 - **Result:** `Result<T, Error>`. The hartmann value (unit 1).
 
@@ -1006,8 +1006,8 @@ pub fn schmidt<T: Float>(nu: T, d: T) -> Result<T, Error>
 
 - **Inputs:**
 
-- `nu`: `f32` or `f64`; m²/s; kinematic viscosity; finite, greater than 0.
-- `d`: `f32` or `f64`; m²/s; mass diffusivity; finite, greater than 0.
+  - `nu`: `f32` or `f64`; m²/s; kinematic viscosity; finite, greater than 0.
+  - `d`: `f32` or `f64`; m²/s; mass diffusivity; finite, greater than 0.
 
 - **Result:** `Result<T, Error>`. The schmidt value (unit 1).
 
@@ -1044,9 +1044,9 @@ pub fn sherwood<T: Float>(hm: T, l: T, d: T) -> Result<T, Error>
 
 - **Inputs:**
 
-- `hm`: `f32` or `f64`; m/s; mass transfer coefficient; finite, 0 or greater.
-- `l`: `f32` or `f64`; m; characteristic length; finite, greater than 0.
-- `d`: `f32` or `f64`; m²/s; mass diffusivity; finite, greater than 0.
+  - `hm`: `f32` or `f64`; m/s; mass transfer coefficient; finite, 0 or greater.
+  - `l`: `f32` or `f64`; m; characteristic length; finite, greater than 0.
+  - `d`: `f32` or `f64`; m²/s; mass diffusivity; finite, greater than 0.
 
 - **Result:** `Result<T, Error>`. The sherwood value (unit 1).
 
@@ -1083,8 +1083,8 @@ pub fn lewis<T: Float>(alpha: T, d: T) -> Result<T, Error>
 
 - **Inputs:**
 
-- `alpha`: `f32` or `f64`; m²/s; thermal diffusivity; finite, greater than 0.
-- `d`: `f32` or `f64`; m²/s; mass diffusivity; finite, greater than 0.
+  - `alpha`: `f32` or `f64`; m²/s; thermal diffusivity; finite, greater than 0.
+  - `d`: `f32` or `f64`; m²/s; mass diffusivity; finite, greater than 0.
 
 - **Result:** `Result<T, Error>`. The lewis value (unit 1).
 
@@ -1121,9 +1121,9 @@ pub fn mass_peclet<T: Float>(v: T, l: T, d: T) -> Result<T, Error>
 
 - **Inputs:**
 
-- `v`: `f32` or `f64`; m/s; flow speed; finite, 0 or greater.
-- `l`: `f32` or `f64`; m; characteristic length; finite, greater than 0.
-- `d`: `f32` or `f64`; m²/s; mass diffusivity; finite, greater than 0.
+  - `v`: `f32` or `f64`; m/s; flow speed; finite, 0 or greater.
+  - `l`: `f32` or `f64`; m; characteristic length; finite, greater than 0.
+  - `d`: `f32` or `f64`; m²/s; mass diffusivity; finite, greater than 0.
 
 - **Result:** `Result<T, Error>`. The mass peclet value (unit 1).
 
@@ -1160,9 +1160,9 @@ pub fn damkohler<T: Float>(k: T, l: T, v: T) -> Result<T, Error>
 
 - **Inputs:**
 
-- `k`: `f32` or `f64`; 1/s; first-order reaction rate constant; finite, 0 or greater.
-- `l`: `f32` or `f64`; m; characteristic length; finite, greater than 0.
-- `v`: `f32` or `f64`; m/s; flow speed; finite, greater than 0.
+  - `k`: `f32` or `f64`; 1/s; first-order reaction rate constant; finite, 0 or greater.
+  - `l`: `f32` or `f64`; m; characteristic length; finite, greater than 0.
+  - `v`: `f32` or `f64`; m/s; flow speed; finite, greater than 0.
 
 - **Result:** `Result<T, Error>`. The damkohler value (unit 1).
 
@@ -1199,9 +1199,9 @@ pub fn thiele_modulus<T: Float>(l: T, k: T, d: T) -> Result<T, Error>
 
 - **Inputs:**
 
-- `l`: `f32` or `f64`; m; characteristic length; finite, 0 or greater.
-- `k`: `f32` or `f64`; 1/s; first-order reaction rate constant; finite, 0 or greater.
-- `d`: `f32` or `f64`; m²/s; effective diffusivity inside the material; finite, greater than 0.
+  - `l`: `f32` or `f64`; m; characteristic length; finite, 0 or greater.
+  - `k`: `f32` or `f64`; 1/s; first-order reaction rate constant; finite, 0 or greater.
+  - `d`: `f32` or `f64`; m²/s; effective diffusivity inside the material; finite, greater than 0.
 
 - **Result:** `Result<T, Error>`. The thiele modulus value (unit 1).
 
@@ -1238,8 +1238,8 @@ pub fn mass_stanton<T: Float>(hm: T, v: T) -> Result<T, Error>
 
 - **Inputs:**
 
-- `hm`: `f32` or `f64`; m/s; mass transfer coefficient; finite, 0 or greater.
-- `v`: `f32` or `f64`; m/s; flow speed; finite, greater than 0.
+  - `hm`: `f32` or `f64`; m/s; mass transfer coefficient; finite, 0 or greater.
+  - `v`: `f32` or `f64`; m/s; flow speed; finite, greater than 0.
 
 - **Result:** `Result<T, Error>`. The mass stanton value (unit 1).
 
@@ -1276,9 +1276,9 @@ pub fn mass_biot<T: Float>(hm: T, l: T, d: T) -> Result<T, Error>
 
 - **Inputs:**
 
-- `hm`: `f32` or `f64`; m/s; mass transfer coefficient; finite, 0 or greater.
-- `l`: `f32` or `f64`; m; characteristic length; finite, greater than 0.
-- `d`: `f32` or `f64`; m²/s; diffusivity inside the solid; finite, greater than 0.
+  - `hm`: `f32` or `f64`; m/s; mass transfer coefficient; finite, 0 or greater.
+  - `l`: `f32` or `f64`; m; characteristic length; finite, greater than 0.
+  - `d`: `f32` or `f64`; m²/s; diffusivity inside the solid; finite, greater than 0.
 
 - **Result:** `Result<T, Error>`. The mass biot value (unit 1).
 
@@ -1315,7 +1315,7 @@ pub fn prandtl<T: Float>(cp: T, mu: T, k: T) -> Result<T, Error>
 
 - **Inputs:**
 
-- `mu`: `f32` or `f64`; Pa s; dynamic viscosity; finite, greater than 0.
+  - `mu`: `f32` or `f64`; Pa s; dynamic viscosity; finite, greater than 0.
 
 - **Result:** `Result<T, Error>`. The prandtl value (unit 1).
 
@@ -1352,7 +1352,7 @@ pub fn nusselt<T: Float>(h: T, l: T, k: T) -> Result<T, Error>
 
 - **Inputs:**
 
-- `l`: `f32` or `f64`; m; characteristic length; finite, greater than 0.
+  - `l`: `f32` or `f64`; m; characteristic length; finite, greater than 0.
 
 - **Result:** `Result<T, Error>`. The nusselt value (unit 1).
 
@@ -1389,7 +1389,7 @@ pub fn biot<T: Float>(h: T, l: T, k: T) -> Result<T, Error>
 
 - **Inputs:**
 
-- `l`: `f32` or `f64`; m; characteristic length; finite, greater than 0.
+  - `l`: `f32` or `f64`; m; characteristic length; finite, greater than 0.
 
 - **Result:** `Result<T, Error>`. The biot value (unit 1).
 
@@ -1426,9 +1426,9 @@ pub fn peclet<T: Float>(v: T, l: T, alpha: T) -> Result<T, Error>
 
 - **Inputs:**
 
-- `v`: `f32` or `f64`; m/s; flow speed; finite, 0 or greater.
-- `l`: `f32` or `f64`; m; characteristic length; finite, greater than 0.
-- `alpha`: `f32` or `f64`; m²/s; thermal diffusivity; finite, greater than 0.
+  - `v`: `f32` or `f64`; m/s; flow speed; finite, 0 or greater.
+  - `l`: `f32` or `f64`; m; characteristic length; finite, greater than 0.
+  - `alpha`: `f32` or `f64`; m²/s; thermal diffusivity; finite, greater than 0.
 
 - **Result:** `Result<T, Error>`. The peclet value (unit 1).
 
@@ -1465,8 +1465,8 @@ pub fn stanton<T: Float>(h: T, rho: T, v: T, cp: T) -> Result<T, Error>
 
 - **Inputs:**
 
-- `rho`: `f32` or `f64`; kg/m³; density; finite, greater than 0.
-- `v`: `f32` or `f64`; m/s; flow speed; finite, greater than 0.
+  - `rho`: `f32` or `f64`; kg/m³; density; finite, greater than 0.
+  - `v`: `f32` or `f64`; m/s; flow speed; finite, greater than 0.
 
 - **Result:** `Result<T, Error>`. The stanton value (unit 1).
 
@@ -1503,9 +1503,9 @@ pub fn fourier<T: Float>(alpha: T, t: T, l: T) -> Result<T, Error>
 
 - **Inputs:**
 
-- `alpha`: `f32` or `f64`; m²/s; thermal diffusivity; finite, greater than 0.
-- `t`: `f32` or `f64`; s; elapsed time; finite, 0 or greater.
-- `l`: `f32` or `f64`; m; characteristic length; finite, greater than 0.
+  - `alpha`: `f32` or `f64`; m²/s; thermal diffusivity; finite, greater than 0.
+  - `t`: `f32` or `f64`; s; elapsed time; finite, 0 or greater.
+  - `l`: `f32` or `f64`; m; characteristic length; finite, greater than 0.
 
 - **Result:** `Result<T, Error>`. The fourier value (unit 1).
 
@@ -1542,8 +1542,8 @@ pub fn jakob<T: Float>(cp: T, dt: T, h_fg: T) -> Result<T, Error>
 
 - **Inputs:**
 
-- `dt`: `f32` or `f64`; K; wall temperature minus saturation temperature; finite, any sign.
-- `h_fg`: `f32` or `f64`; J/kg; latent heat of vaporization; finite, greater than 0.
+  - `dt`: `f32` or `f64`; K; wall temperature minus saturation temperature; finite, any sign.
+  - `h_fg`: `f32` or `f64`; J/kg; latent heat of vaporization; finite, greater than 0.
 
 - **Result:** `Result<T, Error>`. The jakob value (unit 1).
 
@@ -1580,8 +1580,8 @@ pub fn stefan<T: Float>(cp: T, dt: T, l_f: T) -> Result<T, Error>
 
 - **Inputs:**
 
-- `dt`: `f32` or `f64`; K; signed temperature difference; finite, any sign.
-- `l_f`: `f32` or `f64`; J/kg; latent heat of melting; finite, greater than 0.
+  - `dt`: `f32` or `f64`; K; signed temperature difference; finite, any sign.
+  - `l_f`: `f32` or `f64`; J/kg; latent heat of melting; finite, greater than 0.
 
 - **Result:** `Result<T, Error>`. The stefan value (unit 1).
 
@@ -1618,10 +1618,10 @@ pub fn graetz<T: Float>(v: T, d: T, x: T, alpha: T) -> Result<T, Error>
 
 - **Inputs:**
 
-- `v`: `f32` or `f64`; m/s; flow speed; finite, 0 or greater.
-- `d`: `f32` or `f64`; m; pipe diameter; finite, greater than 0.
-- `x`: `f32` or `f64`; m; distance from the entrance; finite, greater than 0.
-- `alpha`: `f32` or `f64`; m²/s; thermal diffusivity; finite, greater than 0.
+  - `v`: `f32` or `f64`; m/s; flow speed; finite, 0 or greater.
+  - `d`: `f32` or `f64`; m; pipe diameter; finite, greater than 0.
+  - `x`: `f32` or `f64`; m; distance from the entrance; finite, greater than 0.
+  - `alpha`: `f32` or `f64`; m²/s; thermal diffusivity; finite, greater than 0.
 
 - **Result:** `Result<T, Error>`. The graetz value (unit 1).
 
@@ -1662,8 +1662,8 @@ pub fn boiling<T: Float>(
 
 - **Inputs:**
 
-- `q`: `f32` or `f64`; W/m²; heat flux at the surface; finite, 0 or greater.
-- `h_fg`: `f32` or `f64`; J/kg; latent heat of vaporization; finite, greater than 0.
+  - `q`: `f32` or `f64`; W/m²; heat flux at the surface; finite, 0 or greater.
+  - `h_fg`: `f32` or `f64`; J/kg; latent heat of vaporization; finite, greater than 0.
 
 - **Result:** `Result<T, Error>`. The boiling value (unit 1).
 
@@ -1706,11 +1706,11 @@ pub fn grashof<T: Float>(
 
 - **Inputs:**
 
-- `g`: `f32` or `f64`; m/s²; acceleration due to gravity; finite, greater than 0.
-- `beta`: `f32` or `f64`; 1/K; thermal expansion coefficient; finite, any sign.
-- `dt`: `f32` or `f64`; K; signed temperature difference; finite, any sign.
-- `l`: `f32` or `f64`; m; characteristic length; finite, greater than 0.
-- `nu`: `f32` or `f64`; m²/s; kinematic viscosity; finite, greater than 0.
+  - `g`: `f32` or `f64`; m/s²; acceleration due to gravity; finite, greater than 0.
+  - `beta`: `f32` or `f64`; 1/K; thermal expansion coefficient; finite, any sign.
+  - `dt`: `f32` or `f64`; K; signed temperature difference; finite, any sign.
+  - `l`: `f32` or `f64`; m; characteristic length; finite, greater than 0.
+  - `nu`: `f32` or `f64`; m²/s; kinematic viscosity; finite, greater than 0.
 
 - **Result:** `Result<T, Error>`. The grashof value (unit 1).
 
@@ -1754,12 +1754,12 @@ pub fn rayleigh<T: Float>(
 
 - **Inputs:**
 
-- `g`: `f32` or `f64`; m/s²; acceleration due to gravity; finite, greater than 0.
-- `beta`: `f32` or `f64`; 1/K; thermal expansion coefficient; finite, any sign.
-- `dt`: `f32` or `f64`; K; signed temperature difference; finite, any sign.
-- `l`: `f32` or `f64`; m; characteristic length; finite, greater than 0.
-- `nu`: `f32` or `f64`; m²/s; kinematic viscosity; finite, greater than 0.
-- `alpha`: `f32` or `f64`; m²/s; thermal diffusivity; finite, greater than 0.
+  - `g`: `f32` or `f64`; m/s²; acceleration due to gravity; finite, greater than 0.
+  - `beta`: `f32` or `f64`; 1/K; thermal expansion coefficient; finite, any sign.
+  - `dt`: `f32` or `f64`; K; signed temperature difference; finite, any sign.
+  - `l`: `f32` or `f64`; m; characteristic length; finite, greater than 0.
+  - `nu`: `f32` or `f64`; m²/s; kinematic viscosity; finite, greater than 0.
+  - `alpha`: `f32` or `f64`; m²/s; thermal diffusivity; finite, greater than 0.
 
 - **Result:** `Result<T, Error>`. The rayleigh value (unit 1).
 
@@ -1802,11 +1802,11 @@ pub fn richardson<T: Float>(
 
 - **Inputs:**
 
-- `g`: `f32` or `f64`; m/s²; acceleration due to gravity; finite, greater than 0.
-- `beta`: `f32` or `f64`; 1/K; thermal expansion coefficient; finite, any sign.
-- `dt`: `f32` or `f64`; K; signed temperature difference; finite, any sign.
-- `l`: `f32` or `f64`; m; characteristic length; finite, greater than 0.
-- `v`: `f32` or `f64`; m/s; flow speed; finite, greater than 0.
+  - `g`: `f32` or `f64`; m/s²; acceleration due to gravity; finite, greater than 0.
+  - `beta`: `f32` or `f64`; 1/K; thermal expansion coefficient; finite, any sign.
+  - `dt`: `f32` or `f64`; K; signed temperature difference; finite, any sign.
+  - `l`: `f32` or `f64`; m; characteristic length; finite, greater than 0.
+  - `v`: `f32` or `f64`; m/s; flow speed; finite, greater than 0.
 
 - **Result:** `Result<T, Error>`. The richardson value (unit 1).
 
@@ -1843,8 +1843,8 @@ pub fn eckert<T: Float>(v: T, cp: T, dt: T) -> Result<T, Error>
 
 - **Inputs:**
 
-- `v`: `f32` or `f64`; m/s; flow speed; finite, 0 or greater.
-- `dt`: `f32` or `f64`; K; signed temperature difference; finite, any sign, but not 0.
+  - `v`: `f32` or `f64`; m/s; flow speed; finite, 0 or greater.
+  - `dt`: `f32` or `f64`; K; signed temperature difference; finite, any sign, but not 0.
 
 - **Result:** `Result<T, Error>`. The eckert value (unit 1).
 
@@ -1881,7 +1881,7 @@ pub fn rank(vars: &[Dimension]) -> Result<usize, Error>
 
 - **Inputs:**
 
-- `vars`: `&[Dimension]`; unit 1; 1 to 16 dimensions; each base exponent is from -16 to 16.
+  - `vars`: `&[Dimension]`; unit 1; 1 to 16 dimensions; each base exponent is from -16 to 16.
 
 - **Result:** `Result<usize, Error>`. The rank (unit 1), from 0 to 7; the group count is the variable count minus rank.
 
@@ -1933,8 +1933,8 @@ pub fn product_dimension(
 
 - **Inputs:**
 
-- `vars`: `&[Dimension]`; unit 1; 1 to 16 dimensions; each base exponent is from -16 to 16.
-- `exponents`: `&[i64]`; unit 1; one `i64` power for each variable; every `i64` value is allowed.
+  - `vars`: `&[Dimension]`; unit 1; 1 to 16 dimensions; each base exponent is from -16 to 16.
+  - `exponents`: `&[i64]`; unit 1; one `i64` power for each variable; every `i64` value is allowed.
 
 - **Result:** `Result<Dimension, Error>`. The dimension of the product.
 
@@ -1980,8 +1980,8 @@ pub fn nullspace_basis(
 
 - **Inputs:**
 
-- `vars`: `&[Dimension]`; unit 1; 1 to 16 dimensions; each base exponent is from -16 to 16.
-- `out`: `&mut [[i64; MAX_VARIABLES]]`; unit 1; output rows of 16 `i64` entries; at least variable count minus rank rows.
+  - `vars`: `&[Dimension]`; unit 1; 1 to 16 dimensions; each base exponent is from -16 to 16.
+  - `out`: `&mut [[i64; MAX_VARIABLES]]`; unit 1; output rows of 16 `i64` entries; at least variable count minus rank rows.
 
 - **Result:** `Result<usize, Error>`. The number of rows written; each row holds integer powers, with unused entries zero and later rows unchanged.
 
@@ -2028,8 +2028,8 @@ pub fn default_repeating(
 
 - **Inputs:**
 
-- `vars`: `&[Dimension]`; unit 1; 1 to 16 dimensions; each base exponent is from -16 to 16.
-- `out`: `&mut [usize]`; unit 1; an index buffer with at least rank entries; none.
+  - `vars`: `&[Dimension]`; unit 1; 1 to 16 dimensions; each base exponent is from -16 to 16.
+  - `out`: `&mut [usize]`; unit 1; an index buffer with at least rank entries; none.
 
 - **Result:** `Result<usize, Error>`. The count written; the first independent variable indices, in input order; later entries are unchanged.
 
@@ -2076,9 +2076,9 @@ pub fn repeating_by_preference(
 
 - **Inputs:**
 
-- `vars`: `&[Dimension]`; unit 1; 1 to 16 dimensions; each base exponent is from -16 to 16.
-- `order`: `&[usize]`; unit 1; every variable index exactly once, in preference order; none.
-- `out`: `&mut [usize]`; unit 1; an index buffer with at least rank entries; none.
+  - `vars`: `&[Dimension]`; unit 1; 1 to 16 dimensions; each base exponent is from -16 to 16.
+  - `order`: `&[usize]`; unit 1; every variable index exactly once, in preference order; none.
+  - `out`: `&mut [usize]`; unit 1; an index buffer with at least rank entries; none.
 
 - **Result:** `Result<usize, Error>`. The count written; independent variable indices in preference order, with later entries unchanged.
 
@@ -2126,8 +2126,8 @@ pub fn is_repeating_set(
 
 - **Inputs:**
 
-- `vars`: `&[Dimension]`; unit 1; 1 to 16 dimensions; each base exponent is from -16 to 16.
-- `repeating`: `&[usize]`; unit 1; distinct indices, each less than the variable count; none.
+  - `vars`: `&[Dimension]`; unit 1; 1 to 16 dimensions; each base exponent is from -16 to 16.
+  - `repeating`: `&[usize]`; unit 1; distinct indices, each less than the variable count; none.
 
 - **Result:** `Result<bool, Error>`. True for an independent set of rank variables; false for dependent sets or a wrong count.
 
@@ -2174,9 +2174,9 @@ pub fn pi_groups(
 
 - **Inputs:**
 
-- `vars`: `&[Dimension]`; unit 1; 1 to 16 dimensions; each base exponent is from -16 to 16.
-- `repeating`: `&[usize]`; unit 1; rank distinct valid variable indices; their dimensions must be independent.
-- `out`: `&mut [[Rational; MAX_VARIABLES]]`; unit 1; rows of 16 rational powers; at least variable count minus rank rows.
+  - `vars`: `&[Dimension]`; unit 1; 1 to 16 dimensions; each base exponent is from -16 to 16.
+  - `repeating`: `&[usize]`; unit 1; rank distinct valid variable indices; their dimensions must be independent.
+  - `out`: `&mut [[Rational; MAX_VARIABLES]]`; unit 1; rows of 16 rational powers; at least variable count minus rank rows.
 
 - **Result:** `Result<usize, Error>`. The number of groups written; one row per nonrepeating variable in input order, with its power 1; unused entries are zero and later rows unchanged.
 
@@ -2230,8 +2230,8 @@ pub fn pi_value<T: Float>(
 
 - **Inputs:**
 
-- `group`: `&[Rational]`; unit 1; 1 to 16 rational powers; reduced denominators 1 or 2, with powers from -16 to 16.
-- `values`: `&[T]`; coherent units matching the group; one finite, positive value for each power; none.
+  - `group`: `&[Rational]`; unit 1; 1 to 16 rational powers; reduced denominators 1 or 2, with powers from -16 to 16.
+  - `values`: `&[T]`; coherent units matching the group; one finite, positive value for each power; none.
 
 - **Result:** `Result<T, Error>`. The group value (unit 1 for powers that cancel the input dimensions).
 
@@ -2279,10 +2279,10 @@ pub fn prototype_value<T: Float>(
 
 - **Inputs:**
 
-- `group`: `&[Rational]`; unit 1; 1 to 16 rational powers; reduced denominators 1 or 2, with powers from -16 to 16.
-- `model`: `&[T]`; coherent units; one finite, positive measurement per power; none.
-- `prototype`: `&[T]`; same coherent units; one finite, positive measurement per power, including a positive placeholder at the unknown position; none.
-- `unknown`: `usize`; unit 1; a valid group index whose power is 1 or -1; none.
+  - `group`: `&[Rational]`; unit 1; 1 to 16 rational powers; reduced denominators 1 or 2, with powers from -16 to 16.
+  - `model`: `&[T]`; coherent units; one finite, positive measurement per power; none.
+  - `prototype`: `&[T]`; same coherent units; one finite, positive measurement per power, including a positive placeholder at the unknown position; none.
+  - `unknown`: `usize`; unit 1; a valid group index whose power is 1 or -1; none.
 
 - **Result:** `Result<T, Error>`. The unknown prototype measurement, in the same unit as that model entry.
 
@@ -2330,8 +2330,8 @@ pub fn format_dimension(
 
 - **Inputs:**
 
-- `d`: `Dimension`; unit 1; any dimension with `i32` exponents; none.
-- `buf`: `&mut [u8]`; bytes; a writable buffer large enough for the complete UTF-8 text; none.
+  - `d`: `Dimension`; unit 1; any dimension with `i32` exponents; none.
+  - `buf`: `&mut [u8]`; bytes; a writable buffer large enough for the complete UTF-8 text; none.
 
 - **Result:** `Result<&str, Error>`. Text borrowed from the buffer, such as `M L^-1 T^-2`; `1` means no units.
 
@@ -2368,7 +2368,7 @@ pub fn parse_dimension(text: &str) -> Result<Dimension, Error>
 
 - **Inputs:**
 
-- `text`: `&str`; no physical units; `1` alone, or symbols `M L T I Θ N J` with optional signed decimal `i32` powers after `^`; `Theta` also means `Θ`; separators are spaces, `*` or `·`.
+  - `text`: `&str`; no physical units; `1` alone, or symbols `M L T I Θ N J` with optional signed decimal `i32` powers after `^`; `Theta` also means `Θ`; separators are spaces, `*` or `·`.
 
 - **Result:** `Result<Dimension, Error>`. The parsed dimension; repeated symbols have their powers added.
 
@@ -2452,7 +2452,7 @@ pub fn find(symbol: &str) -> Result<&'static Number, Error>
 
 - **Inputs:**
 
-- `symbol`: `&str`; text, no physical units; an exact catalog symbol such as `Re`; case and spaces matter.
+  - `symbol`: `&str`; text, no physical units; an exact catalog symbol such as `Re`; case and spaces matter.
 
 - **Result:** `Result<&'static Number, Error>`. A borrowed definition with its name, calculation function and factors.
 
