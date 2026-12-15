@@ -2,8 +2,8 @@ with Ricemath_Dimensional.Convection;
 
 generic
    type Real is digits <>;
-package Ricemath_Dimensional.Mass_Transfer
-  with SPARK_Mode => Off  --  float arithmetic
+package Ricemath_Dimensional.Mass_Transfer with
+    SPARK_Mode => Off  --  float arithmetic
 is
    package Arithmetic is new Ricemath_Dimensional.Convection (Real);
    subtype Result is Arithmetic.Result;
@@ -21,8 +21,7 @@ is
    --  Sh = hm l / d; hm m/s, l m, d m**2/s.
    --  Invalid_Input: first nonfinite input or l, d <= 0 or hm < 0.
    function Sherwood (Hm, L, D : Real) return Result
-   is (Compute
-         ([Hm, L, D], [Hm, L], +D, [+"hm", +"l", +"d"], [N, P, P]));
+   is (Compute ([Hm, L, D], [Hm, L], +D, [+"hm", +"l", +"d"], [N, P, P]));
    --  Le = alpha / d; alpha, d m**2/s.
    --  Invalid_Input: first nonfinite input or alpha, d <= 0.
    function Lewis (Alpha, D : Real) return Result
