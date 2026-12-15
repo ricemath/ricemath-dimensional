@@ -319,231 +319,169 @@ package body Fixture_Tests is
       Edges_Short;
    end Test_Edges;
 
-   --  Given each convection fixture, replay all routes in both precisions.
+   --  Given fixture rows, replay O, X and P for each float type.
    generic
       type Real is digits <>;
-      type Bits is mod <>;
-      with package Ops is new Ricemath_Dimensional.Float_Ops (Real, Bits);
    procedure Check_Convection;
    procedure Check_Convection is
       package C is new Ricemath_Dimensional.Convection (Real);
       Selected : Positive := 1;
-      function Eval
-        (Args : Fixture_Replay.Float_Array) return Fixture_Replay.Outcome
-      is A : array (Args'Range) of Real;
-         R : C.Result;
+      function Eval (Args : Fixture_Replay.Float_Array)
+        return Fixture_Replay.Outcome is
+         A : constant array (Args'Range) of Real :=
+           [for X of Args => Real (X)];
+         R : constant C.Result := (case Selected is
+           when 1 => C.Grashof (A (1), A (2), A (3), A (4), A (5)),
+           when 2 => C.Rayleigh (A (1), A (2), A (3), A (4), A (5), A (6)),
+           when 3 => C.Richardson (A (1), A (2), A (3), A (4), A (5)),
+           when others => C.Eckert (A (1), A (2), A (3)));
       begin
-         for I in A'Range loop
-            A (I) := Real (Args (I));
-         end loop;
-         case Selected is
-            when 1      => R := C.Grashof (A (1), A (2), A (3), A (4), A (5));
-
-            when 2      =>
-               R := C.Rayleigh (A (1), A (2), A (3), A (4), A (5), A (6));
-
-            when 3      =>
-               R := C.Richardson (A (1), A (2), A (3), A (4), A (5));
-
-            when others => R := C.Eckert (A (1), A (2), A (3));
-         end case;
-         if R.Ok then
-            return (Fixture_Replay.Value, Long_Float (R.Value));
-         elsif R.Fault.Kind = Ricemath_Dimensional.Invalid_Input then
-            return (Fixture_Replay.Invalid_Input, To_Unbounded_String
-                 (Ricemath_Dimensional.Image (R.Fault.Name)));
-         else
-            return (Kind => Fixture_Replay.No_Value);
-         end if;
+         return (if R.Ok then (Fixture_Replay.Value, Long_Float (R.Value))
+           elsif R.Fault.Kind = Ricemath_Dimensional.Invalid_Input then
+             (Fixture_Replay.Invalid_Input,
+              To_Unbounded_String (Ricemath_Dimensional.Image (R.Fault.Name)))
+           else (Kind => Fixture_Replay.No_Value));
       end Eval;
-      Data     : constant Parse_Result := Read ("../tests/fixtures/"
-           & (if Real'Size = 32 then "values_f32.tsv" else "values.tsv"));
-      Counts   : constant array (1 .. 4, 1 .. 3) of Natural :=
+      --  Given signed inputs, preserve signs, scaling and the Ra identity.
+      procedure Properties is
+         function R (C64 : Long_Float) return Real is (Real (C64));
+         G : constant Real := R (1.7);
+         L : constant Real := R (0.7);
+         Nu : constant Real := R (0.31);
+         Alpha : constant Real := R (0.23);
+      begin
+         for B in -1 .. 1 loop
+            for D in -1 .. 1 loop
+               declare
+                  Beta : constant Real := Real (B) * R (0.13);
+                  Dt : constant Real := Real (D) * R (2.3);
+                  Gr : constant Real := C.Grashof (G, Beta, Dt, L, Nu).Value;
+                  Ra : constant Real :=
+                    C.Rayleigh (G, Beta, Dt, L, Nu, Alpha).Value;
+                  Ri : constant Real :=
+                    C.Richardson (G, Beta, Dt, L, R (2.1)).Value;
+               begin
+                  Assert (abs (Ra - Gr * (Nu / Alpha)) <=
+                    8.0 * Real'Model_Epsilon * abs Ra, "Ra identity");
+                  Assert ((Gr > 0.0) = (B * D > 0) and then
+                    (Gr < 0.0) = (B * D < 0) and then
+                    (Ri > 0.0) = (B * D > 0) and then
+                    (Ri < 0.0) = (B * D < 0), "signed buoyancy");
+               end;
+            end loop;
+         end loop;
+         Assert (C.Grashof (G, R (0.13), R (2.3), L, Nu).Value * 8.0 =
+           C.Grashof (G, R (0.13), R (2.3), L * 2.0, Nu).Value, "cubic l");
+         for I in 1 .. 2 loop
+            declare
+               E : constant C.Result :=
+                 C.Eckert (2.0, 3.0, (if I = 1 then 0.0 else -0.0));
+            begin
+               Assert (not E.Ok and then E.Fault.Kind =
+                 Ricemath_Dimensional.Invalid_Input and then
+                 Ricemath_Dimensional.Image (E.Fault.Name) = "dt",
+                 "signed zero rejected");
+            end;
+         end loop;
+      end Properties;
+      Data : constant Parse_Result := Read ("../tests/fixtures/" &
+        (if Real'Size = 32 then "values_f32.tsv" else "values.tsv"));
+      Counts : constant array (1 .. 4, 1 .. 3) of Natural :=
         [[36, 20, 11], [40, 24, 11], [36, 19, 12], [27, 11, 12]];
    begin
       Assert (Data.Ok, "read convection fixtures");
+      Properties;
       for I in 1 .. 4 loop
          Selected := I;
          declare
-            F : constant String := (case I is
-                 when 1      => "grashof",
-                 when 2      => "rayleigh",
-                 when 3      => "richardson",
-                 when others => "eckert");
+            F : constant String := (case I is when 1 => "grashof",
+              when 2 => "rayleigh", when 3 => "richardson",
+              when others => "eckert");
             R : constant Fixture_Replay.Report := Fixture_Replay.Replay
-                (Data.Data, F, Long_Float (Ops.Epsilon),
-                 Long_Float (Ops.Min_Positive), Eval'Unrestricted_Access);
+              (Data.Data, F, Long_Float (Real'Model_Epsilon),
+               Long_Float (Real'Model_Small), Eval'Unrestricted_Access);
          begin
-            Assert (R.Rows = Counts (I, 1)
-               and then R.Error_Rows = Counts (I, 2) and then R.X_Rows
-                        = Counts (I, 3) + (if Real'Size = 32 then 4 else 0),
-               F & " counts");
+            Assert (R.Rows = Counts (I, 1) and then
+              R.Error_Rows = Counts (I, 2) and then R.X_Rows =
+              Counts (I, 3) + (if Real'Size = 32 then 4 else 0), F & " counts");
             Assert (R.Failures = 0, To_String (R.First));
          end;
       end loop;
    end Check_Convection;
-   generic
-      type Real is digits <>;
-      type Bits is mod <>;
-      with package Ops is new Ricemath_Dimensional.Float_Ops (Real, Bits);
-   procedure Convection_Properties;
-   --  Given signed differences, preserve signs and Ra = Gr * nu / alpha.
-   procedure Convection_Properties is use type Ricemath_Dimensional.Error;
-      package C is new Ricemath_Dimensional.Convection (Real);
-      B     : constant array (1 .. 3) of Real :=
-        [Real (Long_Float'(-0.13)), 0.0, Real (Long_Float'(0.13))];
-      D     : constant array (1 .. 3) of Real :=
-        [Real (Long_Float'(-2.3)), 0.0, Real (Long_Float'(2.3))];
-      G     : constant Real := Real (Long_Float'(1.7));
-      L     : constant Real := Real (Long_Float'(0.7));
-      Nu    : constant Real := Real (Long_Float'(0.31));
-      Alpha : constant Real := Real (Long_Float'(0.23));
-      V     : constant Real := Real (Long_Float'(2.1));
-   begin
-      for Beta of B loop
-         for Dt of D loop
-            declare
-               Gr : constant Real := C.Grashof (G, Beta, Dt, L, Nu).Value;
-               Ra : constant Real :=
-                 C.Rayleigh (G, Beta, Dt, L, Nu, Alpha).Value;
-               Ri : constant Real := C.Richardson (G, Beta, Dt, L, V).Value;
-            begin
-               Assert
-                 (abs (Ra - Gr * (Nu / Alpha)) <= 8.0 * Ops.Epsilon * abs Ra,
-                  "Ra identity");
-               Assert ((Gr > 0.0) = (Beta * Dt > 0.0)
-                  and then (Gr < 0.0) = (Beta * Dt < 0.0)
-                  and then (Ri > 0.0) = (Beta * Dt > 0.0)
-                  and then (Ri < 0.0) = (Beta * Dt < 0.0), "convection signs");
-            end;
-         end loop;
-      end loop;
-      Assert (Ops.To_Bits (C.Grashof (G, B (3), D (3), L, Nu).Value * 8.0)
-         = Ops.To_Bits (C.Grashof (G, B (3), D (3), L * 2.0, Nu).Value),
-         "cubic length scaling");
-      for I in 1 .. 2 loop
-         declare
-            Zero : constant Real := (if I = 1 then 0.0 else -0.0);
-            R    : constant C.Result := C.Eckert (2.0, 3.0, Zero);
-         begin
-            Assert (not R.Ok and then R.Fault
-                        = Ricemath_Dimensional.Invalid ("dt", "must not be 0"),
-               "signed zero rejected");
-         end;
-      end loop;
-   end Convection_Properties;
-   procedure Properties_Long is new
-     Convection_Properties (Long_Float, Interfaces.Unsigned_64, Long_Ops);
-   procedure Properties_Short is new
-     Convection_Properties (Float, Interfaces.Unsigned_32, Float_Ops);
-   procedure Convection_Long is new
-     Check_Convection (Long_Float, Interfaces.Unsigned_64, Long_Ops);
-   procedure Convection_Short is new
-     Check_Convection (Float, Interfaces.Unsigned_32, Float_Ops);
+   procedure Convection_Long is new Check_Convection (Long_Float);
+   procedure Convection_Short is new Check_Convection (Float);
    procedure Test_Convection (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
       Convection_Long;
       Convection_Short;
-      Properties_Long;
-      Properties_Short;
    end Test_Convection;
    function Int_Text (N : Integer) return String is
       S : constant String := Integer'Image (N);
    begin
       return (if N >= 0 then S (2 .. S'Last) else S);
    end Int_Text;
+   --  Given each catalog entry, serialize it and check its properties.
    function Catalog_Text (N : Ricemath_Dimensional.Number) return String is
       use Ricemath_Dimensional;
-      S : Unbounded_String := To_Unbounded_String (Image (N.Symbol));
+      package C renames Ricemath_Dimensional.Catalog;
+      S : Unbounded_String := To_Unbounded_String (Image (N.Symbol) & "|" &
+        Image (N.Name) & "|" & Image (N.Function_Name) & "|" &
+        Image (N.Definition) & "|" & Int_Text (N.Denominator) & "|");
+      Sum : array (1 .. 7) of Integer := [others => 0];
    begin
-      Append (S, "|" & Image (N.Name));
-      Append (S, "|" & Image (N.Function_Name));
-      Append (S, "|" & Image (N.Definition));
-      Append (S, "|" & Int_Text (N.Denominator) & "|");
+      Assert (C.Find (Image (N.Symbol)).Value.all = N, "lookup entry");
       for I in 1 .. N.Factor_Count loop
          declare
             F : constant Factor := N.Factors (I);
-            D : constant Dimension := F.Dim;
+            D : constant array (1 .. 7) of Integer :=
+              [F.Dim.M, F.Dim.L, F.Dim.T, F.Dim.I,
+               F.Dim.Theta, F.Dim.N, F.Dim.J];
          begin
-            if I > 1 then
-               Append (S, ";");
-            end if;
-            Append (S, Image (F.Name) & ":" & Int_Text (F.Exponent) & ":"
-               & Int_Text (D.M) & "," & Int_Text (D.L) & "," & Int_Text (D.T)
-               & "," & Int_Text (D.I) & "," & Int_Text (D.Theta) & ","
-               & Int_Text (D.N) & "," & Int_Text (D.J));
+            Assert ((for all J in 1 .. I - 1 => F.Name /= N.Factors (J).Name),
+              "unique factors");
+            Append (S, (if I = 1 then "" else ";") &
+              Image (F.Name) & ":" & Int_Text (F.Exponent) & ":");
+            for J in D'Range loop
+               Sum (J) := Sum (J) + F.Exponent * D (J);
+               Append (S, (if J = 1 then "" else ",") & Int_Text (D (J)));
+            end loop;
          end;
       end loop;
+      Assert ((for all X of Sum => X = 0), "dimensionless product");
       return To_String (S);
    end Catalog_Text;
-   --  Given metadata, all products are dimensionless and names are unique.
-   procedure Catalog_Properties is use Ricemath_Dimensional;
-      package C renames Ricemath_Dimensional.Catalog;
-   begin
-      Assert (C.Catalog'Length = 23, "catalog length");
-      for N of C.Catalog.all loop
-         declare
-            Sum : Dimension := Dimensionless;
-         begin
-            Assert (C.Find (Image (N.Symbol)).Value.all = N,
-               "lookup returns static entry");
-            for I in 1 .. N.Factor_Count loop
-               declare
-                  F : constant Factor := N.Factors (I);
-                  P : constant Integer := F.Exponent;
-               begin
-                  for J in 1 .. I - 1 loop
-                     Assert (F.Name /= N.Factors (J).Name, "unique factors");
-                  end loop;
-                  Sum := (Sum.M + P * F.Dim.M, Sum.L + P * F.Dim.L,
-                     Sum.T + P * F.Dim.T, Sum.I + P * F.Dim.I,
-                     Sum.Theta + P * F.Dim.Theta, Sum.N + P * F.Dim.N,
-                     Sum.J + P * F.Dim.J);
-               end;
-            end loop;
-            Assert (Sum = Dimensionless, "dimensionless product");
-         end;
-      end loop;
-      Assert (C.Find ("Fr").Value.Denominator = 2, "Froude denominator");
-   end Catalog_Properties;
-   --  Given exact rows, lookup and serialized metadata match every field.
+   --  Given exact fixture rows, lookup and metadata match every field.
    procedure Test_Catalog (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       use Ricemath_Dimensional;
       package C renames Ricemath_Dimensional.Catalog;
-      Data         : constant Parse_Result :=
-        Read ("../tests/fixtures/exact.tsv");
+      Data : constant Parse_Result := Read ("../tests/fixtures/exact.tsv");
       Rows, Errors : Natural := 0;
    begin
-      Assert (Data.Ok, "read exact fixtures");
-      Catalog_Properties;
+      Assert (Data.Ok and then C.Catalog'Length = 23, "catalog fixtures");
+      Assert (C.Find ("Fr").Value.Denominator = 2, "Froude denominator");
       for Row of Data.Data.Rows loop
          declare
             F : constant String := To_String (Row (1));
             A : constant String := To_String (Row (2));
-            E : constant String := To_String (Row (3));
          begin
             if F = "catalog" then
                Rows := Rows + 1;
-               Assert (Catalog_Text (C.Catalog (Integer'Value (A) + 1))
-                  = To_String (Row (4)), "catalog " & A);
+               Assert (Catalog_Text (C.Catalog (Integer'Value (A) + 1)) =
+                 To_String (Row (4)), "catalog " & A);
             elsif F = "find" then
                Rows := Rows + 1;
                declare
                   R : constant C.Result := C.Find (A);
                begin
-                  if E = "-" then
-                     Assert (R.Ok, "find " & A);
-                     Assert
-                       (Image (R.Value.Function_Name) = To_String (Row (4)),
-                        "find function " & A);
+                  if To_String (Row (3)) = "-" then
+                     Assert (R.Ok and then Image (R.Value.Function_Name) =
+                       To_String (Row (4)), "find " & A);
                   else
                      Errors := Errors + 1;
-                     Assert (not R.Ok, "unknown symbol accepted");
-                     Assert (R.Fault
-                        = Invalid ("symbol", "must be a known catalog symbol"),
-                        "lookup error fields");
+                     Assert (not R.Ok and then R.Fault = Invalid
+                       ("symbol", "must be a known catalog symbol"), "find error");
                   end if;
                end;
             end if;

@@ -12,6 +12,12 @@ is
       Labels     : Names;
       R          : Rules;
       Num, Den   : Values;
+      Nonzero_Dt : Boolean := False) return Result;
+   function Compute
+     (A          : Values;
+      Labels     : Names;
+      R          : Rules;
+      Num, Den   : Values;
       Nonzero_Dt : Boolean := False) return Result
    is
       M       : Real := 1.0;
