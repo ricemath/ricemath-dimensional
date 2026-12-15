@@ -27,3 +27,7 @@ Full gate reported an existing E501 in python/tests/test_pypi_docs.py:37; it is 
 Waiting for the full gate to finish; no source changes after the focused tests and formatting checks passed.
 
 The full gate passed the Python runtime tests (191 passed, 3 skipped) and is continuing with packaging and later bindings. The earlier Python E501 remains outside this task.
+
+The full gate has reached Excel checks. No additional Ada changes are needed.
+
+The gate passed Excel build and XLL cross build and is checking the XLL harness. Ada validation is complete.
