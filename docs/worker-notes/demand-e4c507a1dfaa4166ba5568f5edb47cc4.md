@@ -13,3 +13,4 @@ Full gate passed the microcontroller build, C checks, and WebAssembly examples; 
 Go lint and race tests passed; cross-platform Go builds are running before the full gate reaches Ada.
 The full gate passed Ada formatting, 28 SPARK proofs, and all 11 AUnit tests; gnatcheck was skipped because it is unavailable. Remaining binding checks are running.
 Perl syntax, documentation, lint, and formatting checks passed; the existing Perl test suite is still running.
+The Perl fixture and documentation tests continue to pass; waiting for the remaining full-gate checks, with no further code changes needed.
