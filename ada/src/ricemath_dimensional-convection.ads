@@ -1,13 +1,17 @@
 --  Named convection numbers. Arithmetic follows src/convection.rs.
+
 generic
    type Real is digits <>;
-package Ricemath_Dimensional.Convection
-  with SPARK_Mode => Off  --  float arithmetic
+package Ricemath_Dimensional.Convection with
+    SPARK_Mode => Off  --  float arithmetic
 is
    type Result (Ok : Boolean := False) is record
       case Ok is
-         when True => Value : Real;
-         when False => Fault : Error;
+         when True =>
+            Value : Real;
+
+         when False =>
+            Fault : Error;
       end case;
    end record;
 

@@ -327,8 +327,8 @@ package body Fixture_Tests is
    procedure Check_Convection is
       package C is new Ricemath_Dimensional.Convection (Real);
       Selected : Positive := 1;
-      function Eval (Args : Fixture_Replay.Float_Array)
-         return Fixture_Replay.Outcome
+      function Eval
+        (Args : Fixture_Replay.Float_Array) return Fixture_Replay.Outcome
       is
          A : array (Args'Range) of Real;
          R : C.Result;
@@ -337,26 +337,34 @@ package body Fixture_Tests is
             A (I) := Real (Args (I));
          end loop;
          case Selected is
-            when 1 => R := C.Grashof (A (1), A (2), A (3), A (4), A (5));
-            when 2 =>
+            when 1      =>
+               R := C.Grashof (A (1), A (2), A (3), A (4), A (5));
+
+            when 2      =>
                R := C.Rayleigh (A (1), A (2), A (3), A (4), A (5), A (6));
-            when 3 => R := C.Richardson (A (1), A (2), A (3), A (4), A (5));
-            when others => R := C.Eckert (A (1), A (2), A (3));
+
+            when 3      =>
+               R := C.Richardson (A (1), A (2), A (3), A (4), A (5));
+
+            when others =>
+               R := C.Eckert (A (1), A (2), A (3));
          end case;
          if R.Ok then
             return (Fixture_Replay.Value, Long_Float (R.Value));
          elsif R.Fault.Kind = Ricemath_Dimensional.Invalid_Input then
-            return (Fixture_Replay.Invalid_Input,
-                    To_Unbounded_String
-                      (Ricemath_Dimensional.Image (R.Fault.Name)));
+            return
+              (Fixture_Replay.Invalid_Input,
+               To_Unbounded_String
+                 (Ricemath_Dimensional.Image (R.Fault.Name)));
          else
             return (Kind => Fixture_Replay.No_Value);
          end if;
       end Eval;
-      Data : constant Parse_Result := Read
-        ("../tests/fixtures/" &
-         (if Real'Size = 32 then "values_f32.tsv" else "values.tsv"));
-      Counts : constant array (1 .. 4, 1 .. 3) of Natural :=
+      Data     : constant Parse_Result :=
+        Read
+          ("../tests/fixtures/"
+           & (if Real'Size = 32 then "values_f32.tsv" else "values.tsv"));
+      Counts   : constant array (1 .. 4, 1 .. 3) of Natural :=
         [[36, 20, 11], [40, 24, 11], [36, 19, 12], [27, 11, 12]];
    begin
       Assert (Data.Ok, "read convection fixtures");
@@ -364,16 +372,25 @@ package body Fixture_Tests is
          Selected := I;
          declare
             F : constant String :=
-              (case I is when 1 => "grashof", when 2 => "rayleigh",
-               when 3 => "richardson", when others => "eckert");
-            R : constant Fixture_Replay.Report := Fixture_Replay.Replay
-              (Data.Data, F, Long_Float (Ops.Epsilon),
-               Long_Float (Ops.Min_Positive), Eval'Unrestricted_Access);
+              (case I is
+                 when 1      => "grashof",
+                 when 2      => "rayleigh",
+                 when 3      => "richardson",
+                 when others => "eckert");
+            R : constant Fixture_Replay.Report :=
+              Fixture_Replay.Replay
+                (Data.Data,
+                 F,
+                 Long_Float (Ops.Epsilon),
+                 Long_Float (Ops.Min_Positive),
+                 Eval'Unrestricted_Access);
          begin
-            Assert (R.Rows = Counts (I, 1) and then
-                    R.Error_Rows = Counts (I, 2) and then
-                    R.X_Rows = Counts (I, 3) +
-                      (if Real'Size = 32 then 4 else 0), F & " counts");
+            Assert
+              (R.Rows = Counts (I, 1)
+               and then R.Error_Rows = Counts (I, 2)
+               and then R.X_Rows
+                        = Counts (I, 3) + (if Real'Size = 32 then 4 else 0),
+               F & " counts");
             Assert (R.Failures = 0, To_String (R.First));
          end;
       end loop;
@@ -399,22 +416,46 @@ package body Fixture_Tests is
 
    function Catalog_Text (N : Ricemath_Dimensional.Number) return String is
       use Ricemath_Dimensional;
-      S : Unbounded_String := To_Unbounded_String
-        (Image (N.Symbol) & "|" & Image (N.Name) & "|" &
-         Image (N.Function_Name) & "|" & Image (N.Definition) & "|" &
-         Int_Text (N.Denominator) & "|");
+      S : Unbounded_String :=
+        To_Unbounded_String
+          (Image (N.Symbol)
+           & "|"
+           & Image (N.Name)
+           & "|"
+           & Image (N.Function_Name)
+           & "|"
+           & Image (N.Definition)
+           & "|"
+           & Int_Text (N.Denominator)
+           & "|");
    begin
       for I in 1 .. N.Factor_Count loop
          declare
             F : constant Factor := N.Factors (I);
             D : constant Dimension := F.Dim;
          begin
-            if I > 1 then Append (S, ";"); end if;
-            Append (S, Image (F.Name) & ":" & Int_Text (F.Exponent) & ":" &
-                    Int_Text (D.M) & "," & Int_Text (D.L) & "," &
-                    Int_Text (D.T) & "," & Int_Text (D.I) & "," &
-                    Int_Text (D.Theta) & "," & Int_Text (D.N) & "," &
-                    Int_Text (D.J));
+            if I > 1 then
+               Append (S, ";");
+            end if;
+            Append
+              (S,
+               Image (F.Name)
+               & ":"
+               & Int_Text (F.Exponent)
+               & ":"
+               & Int_Text (D.M)
+               & ","
+               & Int_Text (D.L)
+               & ","
+               & Int_Text (D.T)
+               & ","
+               & Int_Text (D.I)
+               & ","
+               & Int_Text (D.Theta)
+               & ","
+               & Int_Text (D.N)
+               & ","
+               & Int_Text (D.J));
          end;
       end loop;
       return To_String (S);
@@ -425,7 +466,8 @@ package body Fixture_Tests is
       pragma Unreferenced (T);
       use Ricemath_Dimensional;
       package C renames Ricemath_Dimensional.Catalog;
-      Data : constant Parse_Result := Read ("../tests/fixtures/exact.tsv");
+      Data         : constant Parse_Result :=
+        Read ("../tests/fixtures/exact.tsv");
       Rows, Errors : Natural := 0;
    begin
       Assert (Data.Ok, "read exact fixtures");
@@ -437,8 +479,10 @@ package body Fixture_Tests is
          begin
             if F = "catalog" then
                Rows := Rows + 1;
-               Assert (Catalog_Text (C.Catalog (Integer'Value (A) + 1)) =
-                       To_String (Row (4)), "catalog " & A);
+               Assert
+                 (Catalog_Text (C.Catalog (Integer'Value (A) + 1))
+                  = To_String (Row (4)),
+                  "catalog " & A);
             elsif F = "find" then
                Rows := Rows + 1;
                declare
@@ -446,14 +490,16 @@ package body Fixture_Tests is
                begin
                   if E = "-" then
                      Assert (R.Ok, "find " & A);
-                     Assert (Image (R.Value.Function_Name) =
-                             To_String (Row (4)), "find function " & A);
+                     Assert
+                       (Image (R.Value.Function_Name) = To_String (Row (4)),
+                        "find function " & A);
                   else
                      Errors := Errors + 1;
                      Assert (not R.Ok, "unknown symbol accepted");
-                     Assert (R.Fault = Invalid
-                       ("symbol", "must be a known catalog symbol"),
-                       "lookup error fields");
+                     Assert
+                       (R.Fault
+                        = Invalid ("symbol", "must be a known catalog symbol"),
+                        "lookup error fields");
                   end if;
                end;
             end if;
