@@ -1,5 +1,4 @@
 with Ricemath_Dimensional.Convection;
-
 generic
    type Real is digits <>;
 package Ricemath_Dimensional.Flow with SPARK_Mode => Off  --  float arithmetic
@@ -12,8 +11,7 @@ is
    is ([X]);
    --  Dimensionless results in coherent SI units. Inputs are checked in order.
    --  Invalid_Input: first failed P (> 0), N (>= 0), or F (any sign) rule.
-   --  Each rule requires finite input.
-   --  No_Value: result overflow. The rule arrays below follow argument order.
+   --  All inputs finite; No_Value: overflow. Rules follow argument order.
    --  Reynolds = (rho * v * l) / (mu). SI: rho kg/m**3, v m/s, l m, mu Pa s.
    function Reynolds (Rho, V, L, Mu : Real) return Result
    is (Compute

@@ -354,8 +354,10 @@ package body Fixture_Tests is
       type Real is digits <>;
       type Bits is mod <>;
       with package Ops is new Ricemath_Dimensional.Float_Ops (Real, Bits);
-   procedure Check_Flow_Forces;
-   procedure Check_Flow_Forces is
+   package Flow_Checks is
+      procedure Run;
+   end Flow_Checks;
+   package body Flow_Checks is
       package F is new Ricemath_Dimensional.Flow (Real);
       package G is new Ricemath_Dimensional.Forces (Real);
       function "+" (S : String) return Text renames To_Text;
@@ -462,7 +464,8 @@ package body Fixture_Tests is
          for I in 1 .. 20 loop
             if I not in 2 | 4 | 7 | 12 then
                declare
-                  Args : Fixture_Replay.Float_Array (1 .. 5) := [others => 1.0];
+                  Args : Fixture_Replay.Float_Array (1 .. 5) :=
+                    [others => 1.0];
                begin
                   Args (if I in 1 | 8 | 9 | 11 | 13 | 15 | 18 then 2 else 1)
                     := 0.0;
@@ -497,7 +500,8 @@ package body Fixture_Tests is
            "overflow text");
       end Error_Order;
       procedure Replay (Path : String; First, Last : Positive) is
-         Data : constant Fixture_Reader.Parse_Result := Fixture_Reader.Read (Path);
+         Data : constant Fixture_Reader.Parse_Result :=
+           Fixture_Reader.Read (Path);
          Names : constant array (1 .. 20) of Text :=
            [+"reynolds", +"reynolds_kinematic", +"mach", +"froude", +"euler",
             +"strouhal", +"knudsen", +"weber", +"capillary", +"bond",
@@ -513,7 +517,8 @@ package body Fixture_Tests is
             Selected := I;
             declare
                Report : constant Fixture_Replay.Report := Fixture_Replay.Replay
-                 (Data.Data, Image (Names (I)), Long_Float (Real'Model_Epsilon),
+                 (Data.Data, Image (Names (I)),
+                  Long_Float (Real'Model_Epsilon),
                   Long_Float (Real'Model_Small), Eval'Unrestricted_Access);
                X : constant Natural := (if I > 10 then 2
                  elsif Real'Size = 32 and then I = 10 then 0
@@ -532,17 +537,19 @@ package body Fixture_Tests is
       end Replay;
       Suffix : constant String :=
         (if Real'Size = 32 then "_f32.tsv" else ".tsv");
-   begin
-      Properties;
-      Error_Order;
-      Replay ("../tests/fixtures/values" & Suffix, 1, 10);
-      Replay ("../tests/data/forces2" & Suffix, 11, 15);
-      Replay ("../tests/data/forces3" & Suffix, 16, 20);
-   end Check_Flow_Forces;
-   procedure Flow_Long is new
-     Check_Flow_Forces (Long_Float, Interfaces.Unsigned_64, Long_Ops);
-   procedure Flow_Short is new
-     Check_Flow_Forces (Float, Interfaces.Unsigned_32, Float_Ops);
+      procedure Run is
+      begin
+         Properties;
+         Error_Order;
+         Replay ("../tests/fixtures/values" & Suffix, 1, 10);
+         Replay ("../tests/data/forces2" & Suffix, 11, 15);
+         Replay ("../tests/data/forces3" & Suffix, 16, 20);
+      end Run;
+   end Flow_Checks;
+   package Flow_Long is new
+     Flow_Checks (Long_Float, Interfaces.Unsigned_64, Long_Ops);
+   package Flow_Short is new
+     Flow_Checks (Float, Interfaces.Unsigned_32, Float_Ops);
    procedure Test_Ports (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
@@ -550,8 +557,8 @@ package body Fixture_Tests is
       Check_Short ("../tests/fixtures/values_f32.tsv");
       Convection_Long;
       Convection_Short;
-      Flow_Long;
-      Flow_Short;
+      Flow_Long.Run;
+      Flow_Short.Run;
    end Test_Ports;
 
    --  The edge cases of the libm functions, from the attributes of the type.

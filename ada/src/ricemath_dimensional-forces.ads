@@ -1,5 +1,4 @@
 with Ricemath_Dimensional.Convection;
-
 generic
    type Real is digits <>;
 package Ricemath_Dimensional.Forces with
@@ -13,8 +12,7 @@ is
    is ([X]);
    --  Dimensionless results in coherent SI units. Inputs are checked in order.
    --  Invalid_Input: first failed P (> 0), N (>= 0), or F (any sign) rule.
-   --  Each rule requires finite input.
-   --  No_Value: result overflow. The rule arrays below follow argument order.
+   --  All inputs finite; No_Value: overflow. Rules follow argument order.
    --  Strouhal = (f * l) / v. SI: f Hz, l m, v m/s.
    function Strouhal (F, L, V : Real) return Result
    is (Compute ([F, L, V], [F, L], +V, [+"f", +"l", +"v"], [N, P, P]));
