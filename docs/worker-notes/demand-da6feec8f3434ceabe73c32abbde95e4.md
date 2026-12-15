@@ -31,3 +31,4 @@ Wheel tests and MATLAB replay passed (2240 rows, zero differences); Excel checks
 Full gate reached XLL but Wine failed because /run/user/1000 is read-only. Retrying with XDG_RUNTIME_DIR under target/runtime, without changing project code or gate configuration.
 - 2026-12-15T06:48:49Z launcher: no commit for 60 s; 1526 s elapsed. Files changed so far: ada/src/ricemath_dimensional-flow.adb, ada/src/ricemath_dimensional-flow.ads, ada/src/ricemath_dimensional-forces.adb, ada/src/ricemath_dimensional-forces.ads, ada/src/ricemath_dimensional-scaled.adb, ada/src/ricemath_dimensional-scaled.ads, ada/tests/flow_force_tests.adb, ada/tests/flow_force_tests.ads, ada/tests/test_runner.adb, docs/worker-notes/demand-da6feec8f3434ceabe73c32abbde95e4.md.
 Gate retry uses a writable runtime directory; cached lint and Rust checks are progressing without new failures.
+Gate retry passed the Rust, C, WebAssembly, and Go checks and reached Ada proofs; waiting for its final result.
