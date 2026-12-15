@@ -26,7 +26,8 @@ is
    function Find (Symbol : String) return Result;
 private
    function F (Name : String; Power : Integer; Dim : Dimension) return Factor
-   is (To_Text (Name), Dim, Power);
+   is (To_Text (Name), Dim, Power)
+   with Pre => Name'Length <= Max_Text;
 
    type Factor_List is array (Positive range <>) of Factor;
 
@@ -44,7 +45,15 @@ private
        Den,
        Factors'Length,
        [for I in 1 .. Max_Factors =>
-          (if I <= Factors'Length then Factors (I) else Empty_Factor)]);
+          (if I <= Factors'Length then Factors (I) else Empty_Factor)])
+   with
+     Pre =>
+       Symbol'Length <= Max_Text
+       and then Name'Length <= Max_Text
+       and then Func'Length <= Max_Text
+       and then Formula'Length <= Max_Text
+       and then Factors'First = 1
+       and then Factors'Length <= Max_Factors;
 
    Numbers : aliased constant Number_Array :=
      [Make
