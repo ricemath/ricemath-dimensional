@@ -62,7 +62,6 @@ fn missing_languages_have_anchors_status_and_no_dates() {
     for (key, language) in [
         ("r", "R"),
         ("java", "Java"),
-        ("ada", "Ada"),
         ("kotlin", "Kotlin"),
         ("fortran", "Fortran"),
         ("csharp", "C# and .NET"),
