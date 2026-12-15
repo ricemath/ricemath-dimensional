@@ -39,8 +39,10 @@ is
          return (False, Too_Large);
    end Reduce;
 
-   function W (R : Rational) return Wide is (Wide (R.Num));
-   function V (R : Rational) return Wide is (Wide (R.Den));
+   function W (R : Rational) return Wide
+   is (Wide (R.Num));
+   function V (R : Rational) return Wide
+   is (Wide (R.Den));
 
    function Checked_Div (A, B : Rational) return Result
    is (Reduce (W (A) * V (B), V (A) * W (B)));
@@ -61,8 +63,7 @@ is
    end Sub_Mul;
 
    function Check_Variables
-     (Vars : Dimension_Array) return Natural_Results.Result
-   is
+     (Vars : Dimension_Array) return Natural_Results.Result is
    begin
       if Vars'Length = 0 or else Vars'Length > Max_Variables then
          return (False, Invalid ("vars", "must hold 1 to 16 variables"));
@@ -94,8 +95,7 @@ is
       R : constant Natural := E.Rank;
       P : Natural := R;
    begin
-      while P < Base_Count
-        and then Entry_At (E, P, Column) = Rational_Zero
+      while P < Base_Count and then Entry_At (E, P, Column) = Rational_Zero
       loop
          P := P + 1;
       end loop;
@@ -148,8 +148,7 @@ is
       return (True, 0);
    end Eliminate;
 
-   function Make_Echelon
-     (Vars : Dimension_Array) return Echelon_Results.Result
+   function Make_Echelon (Vars : Dimension_Array) return Echelon_Results.Result
    is
       Checked : constant Natural_Results.Result := Check_Variables (Vars);
       Out_E   : Echelon;

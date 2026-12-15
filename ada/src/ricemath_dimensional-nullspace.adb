@@ -37,11 +37,9 @@ is
    --  Scales the values by the lcm of the denominators, then divides by
    --  the gcd of the results.
    function Primitive
-     (Values : Rational_Vector; Width : Natural)
-      return Vector_Results.Result;
+     (Values : Rational_Vector; Width : Natural) return Vector_Results.Result;
    function Primitive
-     (Values : Rational_Vector; Width : Natural)
-      return Vector_Results.Result
+     (Values : Rational_Vector; Width : Natural) return Vector_Results.Result
    is
       Multiple : Long_Long_Integer := 1;
       Ints     : Vector := [others => 0];
@@ -100,8 +98,7 @@ is
       begin
          if Output'Length < Count then
             return
-              (False,
-               Invalid ("out", "must hold vars.len() - rank vectors"));
+              (False, Invalid ("out", "must hold vars.len() - rank vectors"));
          end if;
          for Free in 0 .. E.Variables - 1 loop
             if not (for some R in 0 .. E.Rank - 1 => E.Pivots (R) = Free) then

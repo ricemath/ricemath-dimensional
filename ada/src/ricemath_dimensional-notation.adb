@@ -60,8 +60,7 @@ is
    end Format_Dimension;
 
    Bad_Text : constant Dimension_Results.Result :=
-     (False,
-      Invalid ("text", "must follow the dimension notation grammar"));
+     (False, Invalid ("text", "must follow the dimension notation grammar"));
 
    --  Value of an exponent text, or False when it is not an i32.
    procedure Exponent_Value
@@ -125,8 +124,7 @@ is
            (if Caret = 0 then Token else Token (Token'First .. Caret - 1));
       begin
          for I in Exps'Range loop
-            if Name = Symbol_Image (I)
-              or else (I = 4 and then Name = "Theta")
+            if Name = Symbol_Image (I) or else (I = 4 and then Name = "Theta")
             then
                if abs (Long_Long_Integer (Exps (I)) + Exp) > 2**31 - 1 then
                   Fail := (False, Too_Large);

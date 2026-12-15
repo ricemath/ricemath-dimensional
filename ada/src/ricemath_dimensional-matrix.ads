@@ -57,8 +57,7 @@ is
    --  The reduced row echelon form of the matrix of exponents
    --  (rows: base dimensions, columns: variables).
    type Echelon is record
-      Rows      : Row_Array :=
-        [others => [others => (Num => 0, Den => 1)]];
+      Rows      : Row_Array := [others => [others => (Num => 0, Den => 1)]];
       Pivots    : Pivot_Array := [others => 0];
       Rank      : Natural := 0;
       Variables : Natural := 0;
