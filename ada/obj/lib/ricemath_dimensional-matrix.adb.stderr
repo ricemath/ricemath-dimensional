@@ -1,0 +1,6 @@
+ricemath_dimensional-matrix.adb:9:04: (style) subprogram body has no previous spec [-gnatys]
+ricemath_dimensional-matrix.adb:62:80: (style) this line is too long [-gnatyM]
+ricemath_dimensional-matrix.adb:73:80: (style) this line is too long [-gnatyM]
+ricemath_dimensional-matrix.adb:86:04: (style) subprogram body has no previous spec [-gnatys]
+ricemath_dimensional-matrix.adb:92:80: (style) this line is too long [-gnatyM]
+ricemath_dimensional-matrix.ads:71:80: (style) this line is too long [-gnatyM]
