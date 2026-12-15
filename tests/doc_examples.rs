@@ -438,8 +438,11 @@ fn readme_block_49() -> Result<(), ricemath_dimensional::Error> {
 }
 
 #[test]
+#[rustfmt::skip] // The body must equal the narrow README block.
 fn readme_block_50() -> Result<(), ricemath_dimensional::Error> {
-    use ricemath_dimensional::{Dimension, MAX_VARIABLES, pi::repeating_by_preference};
+    use ricemath_dimensional::{
+        Dimension, MAX_VARIABLES, pi::repeating_by_preference,
+    };
     let vars = [
         Dimension::DENSITY,
         Dimension::SPEED,
@@ -467,8 +470,11 @@ fn readme_block_51() -> Result<(), ricemath_dimensional::Error> {
 }
 
 #[test]
+#[rustfmt::skip] // The body must equal the narrow README block.
 fn readme_block_52() -> Result<(), ricemath_dimensional::Error> {
-    use ricemath_dimensional::{Dimension, MAX_VARIABLES, Rational, pi_groups};
+    use ricemath_dimensional::{
+        Dimension, MAX_VARIABLES, Rational, pi_groups,
+    };
     let vars = [Dimension::AREA, Dimension::LENGTH];
     let mut groups = [[Rational::ZERO; MAX_VARIABLES]; MAX_VARIABLES];
     let count = pi_groups(&vars, &[1], &mut groups)?;
@@ -695,7 +701,7 @@ fn readme_indexes_every_root_function() {
         );
         for name in names.split(',').map(str::trim) {
             if name.starts_with(char::is_lowercase) {
-                let prefix = format!("| [`{name}`](#{name}) |");
+                let prefix = format!("- [`{name}`](#{name}): ");
                 assert_eq!(
                     readme
                         .lines()
