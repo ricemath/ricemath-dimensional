@@ -658,8 +658,10 @@ package body Fixture_Tests is
            (if Real'Size = 32 then "_f32.tsv" else ".tsv");
       begin
          Ports;
-         Replay ("../tests/data/heat2" & Suffix, 1, 10);
-         Replay ("../tests/data/mass2" & Suffix, 11, 18);
+         Replay ("../tests/fixtures/values" & Suffix, 1, 6);
+         Replay ("../tests/data/heat2" & Suffix, 7, 10);
+         Replay ("../tests/fixtures/values" & Suffix, 11, 14);
+         Replay ("../tests/data/mass2" & Suffix, 15, 18);
       end Run;
    end Heat_Mass_Checks;
    package Heat_Mass_Long is new Heat_Mass_Checks (Long_Float);
