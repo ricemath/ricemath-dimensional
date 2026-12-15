@@ -1,0 +1,74 @@
+V "GNAT Lib v14"
+A -O1
+A -gnatA
+A -gnat2022
+A -gnatwa
+A -gnatwe
+A -gnata
+A -gnatVa
+A -gnatVF
+A -gnatW8
+A -ffp-contract=off
+A -gnaty
+A -mtune=generic
+A -march=x86-64
+P ZX
+
+RN
+RV NO_FLOATING_POINT
+RV NO_IMPLEMENTATION_PRAGMAS
+
+U ricemath_dimensional.flow%s  ricemath_dimensional-flow.ads  9346d243 NE OO PK GE
+W ricemath_dimensional%s  ricemath_dimensional.adb  ricemath_dimensional.ali
+W ricemath_dimensional.convection%s  ricemath_dimensional-convection.adb  ricemath_dimensional-convection.ali
+
+D ricemath_dimensional.ads  20261215094834 8c774c47 ricemath_dimensional%s
+D ricemath_dimensional-convection.ads  20261215094834 28c4f818 ricemath_dimensional.convection%s
+D ricemath_dimensional-flow.ads  20261215094834 37f5661c ricemath_dimensional.flow%s
+D system.ads		20250523110204 14286b0f system%s
+G a e
+X 1 ricemath_dimensional.ads
+5K9*Ricemath_Dimensional 141e25 3|1r6 5r9 7r30 38r5
+20R9*Text 23e14 3|10r37
+25V13*To_Text{20R9} 3|10r50
+X 2 ricemath_dimensional-convection.ads
+3k30*Convection 43e36 3|1w27 7r51
+6R9 Result 3|8r33[7]
+15A9 Values(3|4F9)<integer> 3|11r35[7]
+16E9 Rule
+16n18 P{16E9[3|7]} 3|23r12[7] 23r18[7] 23r21[7] 26r67[7] 26r70[7] 29r51[7]
+. 33r62[7] 33r65[7] 37r70[7] 37r73[7]
+16n21 N{16E9[3|7]} 3|23r15[7] 26r64[7] 29r48[7] 33r59[7]
+16n24 F{16E9[3|7]} 3|37r67[7]
+22V13 Compute{6R9[3|7]} 3|18s8[7] 26s8[7] 29s8[7] 32s8[7] 36s8[7]
+X 3 ricemath_dimensional-flow.ads
+4F9 Real 7r63 11r22 17r39 25r44 28r26 31r31 35r33
+5k30*Flow 1|5k9 3|4z9 38l26 38e30
+7K12*Arithmetic[2|3] 8r22 9r8
+8R12*Result{2|6R9[7]} 17r52 25r57 28r39 31r44 35r46
+10V14*"+"=10:50{1|20R9} 22s12 22s20 22s26 22s32 26s43 26s49 26s55 29s34 29s40
+. 33s39 33s45 33s51 37s44 37s51 37s59
+10a18 S{string}
+11V14*"+"{2|15A9[7]} 11>18 21s11 26s37 29s25 29s29 37s25
+11*18 X{4F9} 12r9
+17V13*Reynolds{8R12} 17>23 17>28 17>31 17>34
+17*23 Rho{4F9} 19r12 20r12
+17*28 V{4F9} 19r17 20r17
+17*31 L{4F9} 19r20 20r20
+17*34 Mu{4F9} 19r23 21r12
+25V13*Reynolds_Kinematic{8R12} 25>33 25>36 25>39
+25*33 V{4F9} 26r18 26r30
+25*36 L{4F9} 26r21 26r33
+25*39 Nu{4F9} 26r24 26r38
+28V13*Mach{8R12} 28>19 28>22
+28*19 V{4F9} 29r18 29r26
+28*22 C{4F9} 29r21 29r30
+31V13*Froude{8R12} 31>21 31>24 31>27
+31*21 V{4F9} 33r12 33r23 33r26
+31*24 G{4F9} 33r15 33r31
+31*27 L{4F9} 33r18 33r34
+35V13*Euler{8R12} 35>20 35>24 35>29
+35*20 Dp{4F9} 37r12 37r26
+35*24 Rho{4F9} 37r16 37r31
+35*29 V{4F9} 37r21 37r36 37r39
+
