@@ -8,6 +8,7 @@ For example, you can compare flow in a small test pipe with flow in a larger pip
 You supply measurements such as speed, pipe width and the fluid's resistance to flow.
 The library gives you numbers that help you compare the two flows.
 Engineers, scientists and students can use it in their own programs.
+The Ada port is in the `ada/` folder; read the [Ada page](docs/ada.md).
 
 This Rust crate does dimensional analysis. It finds Buckingham pi (π) groups with exact rational Gauss-Jordan elimination.
 It also calculates named dimensionless numbers, for example Reynolds, Prandtl and Nusselt.
