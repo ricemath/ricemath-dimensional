@@ -9,3 +9,4 @@ Implemented all wrappers and the shared checked scaled product, including expone
 Focused Ada build and all 13 AUnit tests pass, including all flow/forces fixtures in Float and Long_Float. Starting tools/gate.sh and reviewing scope and line limits.
 Reviewed factor order and documentation for every public function. The eight new Ada files stay below 800 lines; added the remaining Rossby/Ekman identity from the Rust tests.
 Rebuilt after the final Rust identity test; all AUnit assertions pass. The full gate has passed fixture integrity, API checks, formatting, clippy, and lint standard checks so far.
+Added IEEE bit checks for exact positive zeros and signed pressure zero; both float instances pass. No fixture or Rust/Go source was changed.

@@ -1,5 +1,7 @@
 with Ada.Strings.Unbounded;
 with AUnit.Assertions;
+with Interfaces;
+with Ricemath_Dimensional.Float_Ops;
 with Fixture_Reader;
 with Fixture_Replay;
 with Ricemath_Dimensional.Flow;
@@ -18,10 +20,12 @@ package body Flow_Force_Tests is
 
    generic
       type Real is digits <>;
+      type Bits is mod <>;
    package Checks is
       procedure Run;
    end Checks;
    package body Checks is
+      package Ops is new Ricemath_Dimensional.Float_Ops (Real, Bits);
       package F is new Ricemath_Dimensional.Flow (Real);
       package G is new Ricemath_Dimensional.Forces (Real);
       Selected : Positive := 1;
@@ -219,6 +223,24 @@ package body Flow_Force_Tests is
             and then G.Ekman (R (0.3), Freq, 2.0 * L).Value = 0.25 * Ek,
             "rotation scaling");
       end Extension_Properties;
+      procedure Zero_Bits is
+         use type Bits;
+      begin
+         Assert
+           (Ops.To_Bits (F.Reynolds (1.0, 0.0, 1.0, 1.0).Value) = 0
+            and then Ops.To_Bits (F.Mach (0.0, 340.0).Value) = 0
+            and then Ops.To_Bits (F.Euler (0.0, 1.0, 2.0).Value) = 0,
+            "flow zero bits");
+         Assert
+           (Ops.To_Bits (F.Euler (-0.0, 1.0, 2.0).Value) = Ops.To_Bits (-0.0),
+            "pressure negative zero bits");
+         Assert
+           (Ops.To_Bits (G.Strouhal (0.0, 1.0, 2.0).Value) = 0
+            and then Ops.To_Bits (G.Weber (1.0, 0.0, 2.0, 3.0).Value) = 0
+            and then Ops.To_Bits (G.Capillary (1.0, 0.0, 2.0).Value) = 0
+            and then Ops.To_Bits (G.Bond (0.0, 1.0, 2.0, 3.0).Value) = 0,
+            "force zero bits");
+      end Zero_Bits;
       procedure Error_Order is
          Nan : constant Real :=
            Real (Fixture_Reader.Parse_Float ("nan").Value);
@@ -346,13 +368,14 @@ package body Flow_Force_Tests is
          Force_Properties;
          Extension_Properties;
          Error_Order;
+         Zero_Bits;
          Replay_File ("../tests/fixtures/values" & Suffix, 1, 10);
          Replay_File ("../tests/data/forces2" & Suffix, 11, 15);
          Replay_File ("../tests/data/forces3" & Suffix, 16, 20);
       end Run;
    end Checks;
-   package Long_Check is new Checks (Long_Float);
-   package Short_Check is new Checks (Float);
+   package Long_Check is new Checks (Long_Float, Interfaces.Unsigned_64);
+   package Short_Check is new Checks (Float, Interfaces.Unsigned_32);
    --  Given every fixture row, when replayed, then O, X, P and errors pass.
    procedure Test_Replay (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
