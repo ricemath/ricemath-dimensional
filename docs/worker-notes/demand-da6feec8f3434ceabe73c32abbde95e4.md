@@ -2,3 +2,5 @@ I will inspect the Ada flow and forces port and the repository rules.
 I will reduce the changed code to the 400-line budget by reusing existing helpers.
 I will retain fixture replay and behavior tests, then run the declared project gate.
 - 2026-12-15T06:59:53Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: ada/src/ricemath_dimensional-flow.adb, ada/src/ricemath_dimensional-flow.ads, ada/src/ricemath_dimensional-forces.adb, ada/src/ricemath_dimensional-forces.ads, ada/src/ricemath_dimensional-scaled.adb, ada/src/ricemath_dimensional-scaled.ads, ada/tests/flow_force_tests.adb, ada/tests/flow_force_tests.ads, ada/tests/test_runner.adb, docs/worker-notes/demand-da6feec8f3434ceabe73c32abbde95e4.md.
+
+Consolidated repeated property and error assertions through shared test helpers; retained all fixture dispatches and checks. Next: format and focused Ada tests.
