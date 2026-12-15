@@ -3,6 +3,16 @@ package body Ricemath_Dimensional.Pi
 is
    use Natural_Results;
 
+   function Check_Indices
+     (Count : Natural; Indices : Column_Array; Name : String)
+      return Natural_Results.Result;
+   function Columns
+     (Vars : Dimension_Array; Indices : Column_Array) return Dimension_Array;
+   function Rank_Of (Cols : Dimension_Array) return Natural_Results.Result;
+   function Check_Repeating
+     (Vars : Dimension_Array; Repeating : Column_Array; Total : Natural)
+      return Natural_Results.Result;
+
    --  Vars (I) with a 0-based index I.
    function At_Index (Vars : Dimension_Array; I : Natural) return Dimension
    is (Vars (Vars'First + I));
@@ -85,7 +95,8 @@ is
       elsif Order'Length /= Vars'Length then
          return
            (False,
-            Invalid ("order", "must be a permutation of the variable indices"));
+            Invalid
+              ("order", "must be a permutation of the variable indices"));
       end if;
       Checked := Check_Indices (Vars'Length, Order, "order");
       if not Checked.Ok then
