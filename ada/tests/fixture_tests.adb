@@ -325,7 +325,6 @@ package body Fixture_Tests is
       type Bits is mod <>;
       with package Ops is new Ricemath_Dimensional.Float_Ops (Real, Bits);
    procedure Check_Convection;
-
    procedure Check_Convection is
       package C is new Ricemath_Dimensional.Convection (Real);
       Selected : Positive := 1;
@@ -397,13 +396,11 @@ package body Fixture_Tests is
          end;
       end loop;
    end Check_Convection;
-
    generic
       type Real is digits <>;
       type Bits is mod <>;
       with package Ops is new Ricemath_Dimensional.Float_Ops (Real, Bits);
    procedure Convection_Properties;
-
    --  Given signed differences, preserve signs and Ra = Gr * nu / alpha.
    procedure Convection_Properties is
       use type Ricemath_Dimensional.Error;
@@ -455,17 +452,14 @@ package body Fixture_Tests is
          end;
       end loop;
    end Convection_Properties;
-
    procedure Properties_Long is new
      Convection_Properties (Long_Float, Interfaces.Unsigned_64, Long_Ops);
    procedure Properties_Short is new
      Convection_Properties (Float, Interfaces.Unsigned_32, Float_Ops);
-
    procedure Convection_Long is new
      Check_Convection (Long_Float, Interfaces.Unsigned_64, Long_Ops);
    procedure Convection_Short is new
      Check_Convection (Float, Interfaces.Unsigned_32, Float_Ops);
-
    procedure Test_Convection (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
@@ -474,13 +468,11 @@ package body Fixture_Tests is
       Properties_Long;
       Properties_Short;
    end Test_Convection;
-
    function Int_Text (N : Integer) return String is
       S : constant String := Integer'Image (N);
    begin
       return (if N >= 0 then S (2 .. S'Last) else S);
    end Int_Text;
-
    function Catalog_Text (N : Ricemath_Dimensional.Number) return String is
       use Ricemath_Dimensional;
       S : Unbounded_String :=
@@ -527,7 +519,6 @@ package body Fixture_Tests is
       end loop;
       return To_String (S);
    end Catalog_Text;
-
    --  Given metadata, all products are dimensionless and names are unique.
    procedure Catalog_Properties is
       use Ricemath_Dimensional;
@@ -564,7 +555,6 @@ package body Fixture_Tests is
       end loop;
       Assert (C.Find ("Fr").Value.Denominator = 2, "Froude denominator");
    end Catalog_Properties;
-
    --  Given exact rows, lookup and serialized metadata match every field.
    procedure Test_Catalog (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
@@ -612,7 +602,6 @@ package body Fixture_Tests is
       end loop;
       Assert (Rows = 52 and then Errors = 6, "catalog replay counts");
    end Test_Catalog;
-
    overriding
    procedure Register_Tests (T : in out Case_Type) is
       use AUnit.Test_Cases.Registration;
@@ -640,5 +629,4 @@ package body Fixture_Tests is
       Register_Routine
         (T, Test_Edges'Unrestricted_Access, "libm ports on the edge values");
    end Register_Tests;
-
 end Fixture_Tests;

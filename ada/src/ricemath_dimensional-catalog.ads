@@ -262,10 +262,61 @@ private
           3 => F ("dt", -1, Temperature)])];
    function Catalog return Catalog_Access
    is (Numbers'Access);
-   function Index (Symbol : String) return Natural
-   is ([for I in Numbers'Range =>
-          (if Symbol = Image (Numbers (I).Symbol) then I else 0)]'
-         Reduce (Integer'Max, 0));
+   subtype Entry_Index is Natural range 0 .. 23;
+   function Index_First (Symbol : String) return Entry_Index
+   is (if Symbol = Image (Numbers (1).Symbol)
+       then 1
+       elsif Symbol = Image (Numbers (2).Symbol)
+       then 2
+       elsif Symbol = Image (Numbers (3).Symbol)
+       then 3
+       elsif Symbol = Image (Numbers (4).Symbol)
+       then 4
+       elsif Symbol = Image (Numbers (5).Symbol)
+       then 5
+       elsif Symbol = Image (Numbers (6).Symbol)
+       then 6
+       elsif Symbol = Image (Numbers (7).Symbol)
+       then 7
+       elsif Symbol = Image (Numbers (8).Symbol)
+       then 8
+       elsif Symbol = Image (Numbers (9).Symbol)
+       then 9
+       elsif Symbol = Image (Numbers (10).Symbol)
+       then 10
+       elsif Symbol = Image (Numbers (11).Symbol)
+       then 11
+       elsif Symbol = Image (Numbers (12).Symbol)
+       then 12
+       else 0);
+   function Index_Last (Symbol : String) return Entry_Index
+   is (if Symbol = Image (Numbers (13).Symbol)
+       then 13
+       elsif Symbol = Image (Numbers (14).Symbol)
+       then 14
+       elsif Symbol = Image (Numbers (15).Symbol)
+       then 15
+       elsif Symbol = Image (Numbers (16).Symbol)
+       then 16
+       elsif Symbol = Image (Numbers (17).Symbol)
+       then 17
+       elsif Symbol = Image (Numbers (18).Symbol)
+       then 18
+       elsif Symbol = Image (Numbers (19).Symbol)
+       then 19
+       elsif Symbol = Image (Numbers (20).Symbol)
+       then 20
+       elsif Symbol = Image (Numbers (21).Symbol)
+       then 21
+       elsif Symbol = Image (Numbers (22).Symbol)
+       then 22
+       elsif Symbol = Image (Numbers (23).Symbol)
+       then 23
+       else 0);
+   function Index (Symbol : String) return Entry_Index
+   is (if Index_First (Symbol) > 0
+       then Index_First (Symbol)
+       else Index_Last (Symbol));
    function Find (Symbol : String) return Result
    is (if Index (Symbol) = 0
        then (False, Invalid ("symbol", "must be a known catalog symbol"))
