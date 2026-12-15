@@ -406,8 +406,7 @@ test("Given cargo exits 1, when the package step runs, then it fails", () => {
   );
 });
 
-test("Given release.yml, when it is read, then it publishes from a tag with trusted publishing only", () => {
-  const text = readFileSync(".github/workflows/release.yml", "utf8");
+function checkReleaseWorkflow(text) {
   assert.match(text, /^name: release$/m);
   assert.match(text, /^on:\n {2}push:\n {4}tags: \["v\*"\]\n\n/m);
   assert.equal(text.match(/^on:/gm).length, 1);
