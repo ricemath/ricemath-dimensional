@@ -17,3 +17,4 @@ Full gate: Rust tests, doctests, and the validation report match passed; no_std 
 The gate is compiling the no_std tests and has reported no failure. Waiting for the declared gate to finish; no source edits are pending.
 Full gate: no_std tests and doctests passed. Documentation and cross-platform checks continue; source remains unchanged.
 - 2026-12-15T06:36:44Z launcher: no commit for 62 s; 801 s elapsed. Files changed so far: ada/src/ricemath_dimensional-flow.adb, ada/src/ricemath_dimensional-flow.ads, ada/src/ricemath_dimensional-forces.adb, ada/src/ricemath_dimensional-forces.ads, ada/src/ricemath_dimensional-scaled.adb, ada/src/ricemath_dimensional-scaled.ads, ada/tests/flow_force_tests.adb, ada/tests/flow_force_tests.ads, ada/tests/test_runner.adb, docs/worker-notes/demand-da6feec8f3434ceabe73c32abbde95e4.md.
+Standalone Ada gate passed: GNATprove proved all 273 checks and all 13 AUnit tests passed. Full gate has passed C checks and reached WebAssembly.
