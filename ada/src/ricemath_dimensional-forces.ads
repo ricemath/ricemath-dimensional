@@ -46,7 +46,8 @@ is
    --  Rules: g P, l P, nu P.
    --  P finite > 0; N finite >= 0; F finite, with either sign.
    function Galilei (G, L, Nu : Real) return Result;
-   --  Morton = (g * mu * mu * mu * mu * drho) / (rho * rho * sigma * sigma * sigma).
+   --  Morton = (g * mu * mu * mu * mu * drho) / (rho * rho * sigma * sigma *
+   --  sigma).
    --  SI: g m/s**2, mu Pa s, drho and rho kg/m**3, sigma N/m.
    --  Rules: g P, mu N, drho F, rho P, sigma P.
    --  P finite > 0; N finite >= 0; F finite, with either sign.

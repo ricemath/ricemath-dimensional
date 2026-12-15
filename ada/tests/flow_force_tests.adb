@@ -18,8 +18,10 @@ package body Flow_Force_Tests is
 
    generic
       type Real is digits <>;
-   procedure Check;
-   procedure Check is
+   package Checks is
+      procedure Run;
+   end Checks;
+   package body Checks is
       package F is new Ricemath_Dimensional.Flow (Real);
       package G is new Ricemath_Dimensional.Forces (Real);
       Selected : Positive := 1;
@@ -335,7 +337,8 @@ package body Flow_Force_Tests is
       end Replay_File;
       Suffix   : constant String :=
         (if Real'Size = 32 then "_f32.tsv" else ".tsv");
-   begin
+      procedure Run is
+      begin
       Flow_Properties;
       Force_Properties;
       Extension_Properties;
@@ -350,8 +353,8 @@ package body Flow_Force_Tests is
    procedure Test_Replay (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
-      Long_Check;
-      Short_Check;
+      Long_Check.Run;
+      Short_Check.Run;
    end Test_Replay;
    overriding
    procedure Register_Tests (T : in out Case_Type) is
