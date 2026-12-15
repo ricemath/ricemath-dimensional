@@ -1,5 +1,7 @@
 with Ricemath_Dimensional.Flow;
 with Ricemath_Dimensional.Forces;
+with Ricemath_Dimensional.Heat;
+with Ricemath_Dimensional.Mass_Transfer;
 with Ada.Characters.Latin_1;
 with Ada.Containers;
 with Ada.Strings.Unbounded;
@@ -543,6 +545,127 @@ package body Fixture_Tests is
      Flow_Checks (Long_Float, Interfaces.Unsigned_64, Long_Ops);
    package Flow_Short is new
      Flow_Checks (Float, Interfaces.Unsigned_32, Float_Ops);
+   --  Given heat and mass fixtures, both precisions replay; ports of the
+   --  Rust input-order tests.
+   generic
+      type Real is digits <>;
+   package Heat_Mass_Checks is
+      procedure Run;
+   end Heat_Mass_Checks;
+   package body Heat_Mass_Checks is
+      package H is new Ricemath_Dimensional.Heat (Real);
+      package M is new Ricemath_Dimensional.Mass_Transfer (Real);
+      function R (X : Long_Float) return Real is (Real (X));
+      Selected : Positive := 1;
+      function Outcome (X : H.Result) return Fixture_Replay.Outcome is
+        (if X.Ok then (Fixture_Replay.Value, Long_Float (X.Value))
+         elsif X.Fault.Kind = Invalid_Input then
+           (Fixture_Replay.Invalid_Input,
+            To_Unbounded_String (Image (X.Fault.Name)))
+         else (Kind => Fixture_Replay.No_Value));
+      function Outcome (X : M.Result) return Fixture_Replay.Outcome is
+        (if X.Ok then (Fixture_Replay.Value, Long_Float (X.Value))
+         elsif X.Fault.Kind = Invalid_Input then
+           (Fixture_Replay.Invalid_Input,
+            To_Unbounded_String (Image (X.Fault.Name)))
+         else (Kind => Fixture_Replay.No_Value));
+      function Eval (Args : Fixture_Replay.Float_Array)
+        return Fixture_Replay.Outcome is
+         B : constant Real := R (Args (1));
+         C : constant Real := R (Args (2));
+         D : constant Real := (if Args'Length >= 3 then R (Args (3)) else 1.0);
+         E : constant Real := (if Args'Length >= 4 then R (Args (4)) else 1.0);
+      begin
+         return (case Selected is
+           when 1 => Outcome (H.Prandtl (B, C, D)),
+           when 2 => Outcome (H.Nusselt (B, C, D)),
+           when 3 => Outcome (H.Biot (B, C, D)),
+           when 4 => Outcome (H.Peclet (B, C, D)),
+           when 5 => Outcome (H.Stanton (B, C, D, E)),
+           when 6 => Outcome (H.Fourier (B, C, D)),
+           when 7 => Outcome (H.Jakob (B, C, D)),
+           when 8 => Outcome (H.Stefan (B, C, D)),
+           when 9 => Outcome (H.Graetz (B, C, D, E)),
+           when 10 => Outcome (H.Boiling (B, C, D)),
+           when 11 => Outcome (M.Schmidt (B, C)),
+           when 12 => Outcome (M.Sherwood (B, C, D)),
+           when 13 => Outcome (M.Lewis (B, C)),
+           when 14 => Outcome (M.Mass_Peclet (B, C, D)),
+           when 15 => Outcome (M.Damkohler (B, C, D)),
+           when 16 => Outcome (M.Thiele_Modulus (B, C, D)),
+           when 17 => Outcome (M.Mass_Stanton (B, C)),
+           when others => Outcome (M.Mass_Biot (B, C, D)));
+      end Eval;
+      procedure Replay (Path : String; First, Last : Positive) is
+         Data : constant Fixture_Reader.Parse_Result :=
+           Fixture_Reader.Read (Path);
+         Names : constant array (1 .. 18) of Unbounded_String :=
+           [To_Unbounded_String ("prandtl"), To_Unbounded_String ("nusselt"),
+            To_Unbounded_String ("biot"), To_Unbounded_String ("peclet"),
+            To_Unbounded_String ("stanton"), To_Unbounded_String ("fourier"),
+            To_Unbounded_String ("jakob"), To_Unbounded_String ("stefan"),
+            To_Unbounded_String ("graetz"), To_Unbounded_String ("boiling"),
+            To_Unbounded_String ("schmidt"),
+            To_Unbounded_String ("sherwood"), To_Unbounded_String ("lewis"),
+            To_Unbounded_String ("mass_peclet"),
+            To_Unbounded_String ("damkohler"),
+            To_Unbounded_String ("thiele_modulus"),
+            To_Unbounded_String ("mass_stanton"),
+            To_Unbounded_String ("mass_biot")];
+      begin
+         Assert (Data.Ok, "read " & Path);
+         for I in First .. Last loop
+            Selected := I;
+            declare
+               Report : constant Fixture_Replay.Report :=
+                 Fixture_Replay.Replay
+                   (Data.Data, To_String (Names (I)),
+                    Long_Float (Real'Model_Epsilon),
+                    Long_Float (Real'Model_Small), Eval'Unrestricted_Access);
+            begin
+               Assert (Report.Failures = 0,
+                       To_String (Names (I)) & ": "
+                       & To_String (Report.First));
+               Assert (Report.Rows > 0, "fixture coverage");
+            end;
+         end loop;
+      end Replay;
+      function Name_Of (X : H.Result) return String
+      is (if X.Ok then "none" else Image (X.Fault.Name));
+      function Name_Of (X : M.Result) return String
+      is (if X.Ok then "none" else Image (X.Fault.Name));
+      procedure Ports is
+         Nan : constant Real :=
+           Real (Fixture_Reader.Parse_Float ("nan").Value);
+         Z   : constant Real := 0.0;
+      begin
+         --  Port of tests/mass.rs: the first argument error wins, even at 0.
+         Assert (Name_Of (M.Schmidt (Nan, Z)) = "nu", "schmidt nu");
+         Assert (Name_Of (M.Schmidt (1.0, -0.0)) = "d", "schmidt d");
+         Assert (Name_Of (M.Lewis (1.0, Z)) = "d", "lewis d");
+         Assert (Name_Of (M.Sherwood (-1.0, Z, Z)) = "hm", "sherwood hm");
+         Assert (Name_Of (M.Sherwood (Z, Z, Z)) = "l", "sherwood l");
+         Assert (Name_Of (M.Sherwood (Z, 1.0, Z)) = "d", "sherwood d");
+         Assert (Name_Of (M.Mass_Peclet (-1.0, Z, Z)) = "v", "mass_peclet v");
+         Assert (Name_Of (H.Nusselt (-1.0, Z, Z)) = "h", "nusselt h");
+         Assert (Name_Of (H.Jakob (1.0, Nan, Z)) = "dt", "jakob dt");
+         Assert (Name_Of (H.Boiling (-0.0, 1.0, Z)) = "h_fg", "boiling h_fg");
+         Assert (M.Sherwood (-0.0, 1.0, 1.0).Ok
+                 and then M.Sherwood (-0.0, 1.0, 1.0).Value = 0.0, "zero");
+      end Ports;
+      procedure Run is
+         Suffix : constant String :=
+           (if Real'Size = 32 then "_f32.tsv" else ".tsv");
+      begin
+         Ports;
+         Replay ("../tests/fixtures/values" & Suffix, 1, 6);
+         Replay ("../tests/data/heat2" & Suffix, 7, 10);
+         Replay ("../tests/fixtures/values" & Suffix, 11, 14);
+         Replay ("../tests/data/mass2" & Suffix, 15, 18);
+      end Run;
+   end Heat_Mass_Checks;
+   package Heat_Mass_Long is new Heat_Mass_Checks (Long_Float);
+   package Heat_Mass_Short is new Heat_Mass_Checks (Float);
    procedure Test_Ports (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
@@ -552,6 +675,8 @@ package body Fixture_Tests is
       Convection_Short;
       Flow_Long.Run;
       Flow_Short.Run;
+      Heat_Mass_Long.Run;
+      Heat_Mass_Short.Run;
    end Test_Ports;
 
    --  The edge cases of the libm functions, from the attributes of the type.
