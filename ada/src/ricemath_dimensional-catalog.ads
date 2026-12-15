@@ -22,21 +22,16 @@ is
 private
    type Factor_List is array (Positive range <>) of Factor;
    Empty_Factor : constant Factor := (others => <>);
+   subtype Label is String with Dynamic_Predicate => Label'Length <= Max_Text;
    function Make
-     (Symbol, Name, Func, Formula : String; Den : Integer := 1) return Number
+     (Symbol, Name, Func, Formula : Label; Den : Integer := 1) return Number
    is (To_Text (Symbol),
        To_Text (Name),
        To_Text (Func),
        To_Text (Formula),
        Den,
        0,
-       [others => Empty_Factor])
-   with
-     Pre =>
-       Symbol'Length <= Max_Text
-       and then Name'Length <= Max_Text
-       and then Func'Length <= Max_Text
-       and then Formula'Length <= Max_Text;
+       [others => Empty_Factor]);
    function "&" (Info : Number; Factors : Factor_List) return Number
    is (Info
        with delta

@@ -263,62 +263,6 @@ package body Fixture_Tests is
    procedure Check_Short is new
      Check_Ports (Float, Interfaces.Unsigned_32, Float_Ops);
 
-   procedure Test_Ports (T : in out AUnit.Test_Cases.Test_Case'Class) is
-      pragma Unreferenced (T);
-   begin
-      Check_Long ("../tests/fixtures/values.tsv");
-      Check_Short ("../tests/fixtures/values_f32.tsv");
-   end Test_Ports;
-
-   --  The edge cases of the libm functions, from the attributes of the type.
-   generic
-      type Real is digits <>;
-      type Bits is mod <>;
-      with package Ops is new Ricemath_Dimensional.Float_Ops (Real, Bits);
-   procedure Check_Edges;
-
-   procedure Check_Edges is
-      Tiny : constant Real := Real'Succ (0.0);
-      Big  : constant Real := Real'Last;
-      Sub  : constant Ops.Frexp_Result := Ops.Frexp (Tiny);
-   begin
-      Assert (Ops.Epsilon = Real'Succ (1.0) - 1.0, "epsilon");
-      Assert (Ops.Min_Positive = Real'Model_Small, "min positive");
-      Assert
-        (Sub.Mantissa = 0.5
-         and then Sub.Exponent = Real'Machine_Emin - Real'Machine_Mantissa + 1,
-         "frexp of the smallest subnormal");
-      Assert (Ops.Ldexp (Sub.Mantissa, Sub.Exponent) = Tiny, "subnormal back");
-      Assert (Ops.Ldexp (Big, 1) > Big, "overflow gives infinity");
-      Assert (Ops.Ldexp (Tiny, -1) = 0.0, "underflow gives 0");
-      Assert
-        (Ops.Ldexp (Tiny, 3 * Real'Machine_Emax) = Big
-         or else Ops.Ldexp (Tiny, 3 * Real'Machine_Emax) > Big,
-         "large scale");
-      Assert (Ops.Ldexp (Big, 3 * Real'Machine_Emin) = 0.0, "tiny scale");
-      Assert (Ops.Frexp (0.0).Exponent = 0, "frexp 0");
-      Assert (Ops.Frexp (Ops.Nan).Exponent = 0, "frexp NaN");
-      Assert (Ops.Is_Nan (Ops.Sqrt (-1.0)), "sqrt of a negative value");
-      Assert
-        (Ops.Sqrt (0.0) = 0.0 and then Ops.Sqrt (4.0) = 2.0, "sqrt exact");
-      Assert
-        (Ops.Sqrt (Ops.Ldexp (1.0, 1)) * Ops.Sqrt (Ops.Ldexp (1.0, 1)) /= 0.0,
-         "sqrt two");
-      Assert (Ops.Mantissa_Digits = Real'Machine_Mantissa, "digits");
-   end Check_Edges;
-
-   procedure Edges_Long is new
-     Check_Edges (Long_Float, Interfaces.Unsigned_64, Long_Ops);
-   procedure Edges_Short is new
-     Check_Edges (Float, Interfaces.Unsigned_32, Float_Ops);
-
-   procedure Test_Edges (T : in out AUnit.Test_Cases.Test_Case'Class) is
-      pragma Unreferenced (T);
-   begin
-      Edges_Long;
-      Edges_Short;
-   end Test_Edges;
-
    --  Given fixture rows, replay O, X and P for each float type.
    generic
       type Real is digits <>;
@@ -396,19 +340,71 @@ package body Fixture_Tests is
          begin
             Assert (R.Rows = Counts (I, 1) and then
               R.Error_Rows = Counts (I, 2) and then R.X_Rows =
-              Counts (I, 3) + (if Real'Size = 32 then 4 else 0), F & " counts");
+              Counts (I, 3) + (if Real'Size = 32 then 4 else 0), "replay counts");
             Assert (R.Failures = 0, To_String (R.First));
          end;
       end loop;
    end Check_Convection;
    procedure Convection_Long is new Check_Convection (Long_Float);
    procedure Convection_Short is new Check_Convection (Float);
-   procedure Test_Convection (T : in out AUnit.Test_Cases.Test_Case'Class) is
+   procedure Test_Ports (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
+      Check_Long ("../tests/fixtures/values.tsv");
+      Check_Short ("../tests/fixtures/values_f32.tsv");
       Convection_Long;
       Convection_Short;
-   end Test_Convection;
+   end Test_Ports;
+
+   --  The edge cases of the libm functions, from the attributes of the type.
+   generic
+      type Real is digits <>;
+      type Bits is mod <>;
+      with package Ops is new Ricemath_Dimensional.Float_Ops (Real, Bits);
+   procedure Check_Edges;
+
+   procedure Check_Edges is
+      Tiny : constant Real := Real'Succ (0.0);
+      Big  : constant Real := Real'Last;
+      Sub  : constant Ops.Frexp_Result := Ops.Frexp (Tiny);
+   begin
+      Assert (Ops.Epsilon = Real'Succ (1.0) - 1.0, "epsilon");
+      Assert (Ops.Min_Positive = Real'Model_Small, "min positive");
+      Assert
+        (Sub.Mantissa = 0.5
+         and then Sub.Exponent = Real'Machine_Emin - Real'Machine_Mantissa + 1,
+         "frexp of the smallest subnormal");
+      Assert (Ops.Ldexp (Sub.Mantissa, Sub.Exponent) = Tiny, "subnormal back");
+      Assert (Ops.Ldexp (Big, 1) > Big, "overflow gives infinity");
+      Assert (Ops.Ldexp (Tiny, -1) = 0.0, "underflow gives 0");
+      Assert
+        (Ops.Ldexp (Tiny, 3 * Real'Machine_Emax) = Big
+         or else Ops.Ldexp (Tiny, 3 * Real'Machine_Emax) > Big,
+         "large scale");
+      Assert (Ops.Ldexp (Big, 3 * Real'Machine_Emin) = 0.0, "tiny scale");
+      Assert (Ops.Frexp (0.0).Exponent = 0, "frexp 0");
+      Assert (Ops.Frexp (Ops.Nan).Exponent = 0, "frexp NaN");
+      Assert (Ops.Is_Nan (Ops.Sqrt (-1.0)), "sqrt of a negative value");
+      Assert
+        (Ops.Sqrt (0.0) = 0.0 and then Ops.Sqrt (4.0) = 2.0, "sqrt exact");
+      Assert
+        (Ops.Sqrt (Ops.Ldexp (1.0, 1)) * Ops.Sqrt (Ops.Ldexp (1.0, 1)) /= 0.0,
+         "sqrt two");
+      Assert (Ops.Mantissa_Digits = Real'Machine_Mantissa, "digits");
+   end Check_Edges;
+
+   procedure Edges_Long is new
+     Check_Edges (Long_Float, Interfaces.Unsigned_64, Long_Ops);
+   procedure Edges_Short is new
+     Check_Edges (Float, Interfaces.Unsigned_32, Float_Ops);
+
+   procedure Test_Edges (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+   begin
+      Edges_Long;
+      Edges_Short;
+   end Test_Edges;
+
    function Int_Text (N : Integer) return String is
       S : constant String := Integer'Image (N);
    begin
@@ -472,7 +468,8 @@ package body Fixture_Tests is
                   else
                      Errors := Errors + 1;
                      Assert (not R.Ok and then R.Fault = Invalid
-                       ("symbol", "must be a known catalog symbol"), "find error");
+                       ("symbol", "must be a known catalog symbol"),
+                       "find error");
                   end if;
                end;
             end if;
@@ -499,9 +496,7 @@ package body Fixture_Tests is
       Register_Routine
         (T,
          Test_Ports'Unrestricted_Access,
-         "libm ports on the fixture values");
-      Register_Routine
-        (T, Test_Convection'Unrestricted_Access, "Convection fixture replay");
+         "Float helpers and convection replay");
       Register_Routine
         (T, Test_Catalog'Unrestricted_Access, "Catalog fixture replay");
       Register_Routine

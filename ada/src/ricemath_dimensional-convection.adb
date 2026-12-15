@@ -8,17 +8,9 @@ is
    type Rules is array (Positive range <>) of Rule;
    type Names is array (Positive range <>) of Text;
    function Compute
-     (A          : Values;
-      Labels     : Names;
-      R          : Rules;
-      Num, Den   : Values;
-      Nonzero_Dt : Boolean := False) return Result;
+     (A, Num, Den : Values; Labels : Names; R : Rules) return Result;
    function Compute
-     (A          : Values;
-      Labels     : Names;
-      R          : Rules;
-      Num, Den   : Values;
-      Nonzero_Dt : Boolean := False) return Result
+     (A, Num, Den : Values; Labels : Names; R : Rules) return Result
    is
       M       : Real := 1.0;
       E       : Integer := 0;
@@ -37,7 +29,7 @@ is
               (False, Invalid (Image (Labels (I)), Image (Reasons (R (I)))));
          end if;
       end loop;
-      if Nonzero_Dt and then abs A (3) <= 0.0 then
+      if A'Length = 3 and then abs A (3) <= 0.0 then
          return (False, Invalid ("dt", "must not be 0"));
       end if;
       --  Mantissa arithmetic and factor order match src/scaled.rs.
@@ -64,30 +56,25 @@ is
    function Grashof (G, Beta, Dt, L, Nu : Real) return Result
    is (Compute
          ([G, Beta, Dt, L, Nu],
-          [+"g", +"beta", +"dt", +"l", +"nu"],
-          [P, F, F, P, P],
           [G, Beta, Dt, L, L, L],
-          [Nu, Nu]));
+          [Nu, Nu],
+          [+"g", +"beta", +"dt", +"l", +"nu"],
+          [P, F, F, P, P]));
    function Rayleigh (G, Beta, Dt, L, Nu, Alpha : Real) return Result
    is (Compute
          ([G, Beta, Dt, L, Nu, Alpha],
-          [+"g", +"beta", +"dt", +"l", +"nu", +"alpha"],
-          [P, F, F, P, P, P],
           [G, Beta, Dt, L, L, L],
-          [Nu, Alpha]));
+          [Nu, Alpha],
+          [+"g", +"beta", +"dt", +"l", +"nu", +"alpha"],
+          [P, F, F, P, P, P]));
    function Richardson (G, Beta, Dt, L, V : Real) return Result
    is (Compute
          ([G, Beta, Dt, L, V],
-          [+"g", +"beta", +"dt", +"l", +"v"],
-          [P, F, F, P, P],
           [G, Beta, Dt, L],
-          [V, V]));
+          [V, V],
+          [+"g", +"beta", +"dt", +"l", +"v"],
+          [P, F, F, P, P]));
    function Eckert (V, Cp, Dt : Real) return Result
    is (Compute
-         ([V, Cp, Dt],
-          [+"v", +"cp", +"dt"],
-          [N, P, F],
-          [V, V],
-          [Cp, Dt],
-          Nonzero_Dt => True));
+         ([V, Cp, Dt], [V, V], [Cp, Dt], [+"v", +"cp", +"dt"], [N, P, F]));
 end Ricemath_Dimensional.Convection;
