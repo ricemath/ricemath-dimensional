@@ -7,6 +7,8 @@ with AUnit.Assertions;
 with Fixture_Reader;
 with Fixture_Replay;
 with Ricemath_Dimensional.Float_Ops;
+with Ricemath_Dimensional.Catalog;
+with Ricemath_Dimensional.Convection;
 
 package body Fixture_Tests is
 
@@ -315,6 +317,151 @@ package body Fixture_Tests is
       Edges_Short;
    end Test_Edges;
 
+   --  Given each convection fixture, replay all routes in both precisions.
+   generic
+      type Real is digits <>;
+      type Bits is mod <>;
+      with package Ops is new Ricemath_Dimensional.Float_Ops (Real, Bits);
+   procedure Check_Convection;
+
+   procedure Check_Convection is
+      package C is new Ricemath_Dimensional.Convection (Real);
+      Selected : Positive := 1;
+      function Eval (Args : Fixture_Replay.Float_Array)
+         return Fixture_Replay.Outcome
+      is
+         A : array (Args'Range) of Real;
+         R : C.Result;
+      begin
+         for I in A'Range loop
+            A (I) := Real (Args (I));
+         end loop;
+         case Selected is
+            when 1 => R := C.Grashof (A (1), A (2), A (3), A (4), A (5));
+            when 2 =>
+               R := C.Rayleigh (A (1), A (2), A (3), A (4), A (5), A (6));
+            when 3 => R := C.Richardson (A (1), A (2), A (3), A (4), A (5));
+            when others => R := C.Eckert (A (1), A (2), A (3));
+         end case;
+         if R.Ok then
+            return (Fixture_Replay.Value, Long_Float (R.Value));
+         elsif R.Fault.Kind = Ricemath_Dimensional.Invalid_Input then
+            return (Fixture_Replay.Invalid_Input,
+                    To_Unbounded_String
+                      (Ricemath_Dimensional.Image (R.Fault.Name)));
+         else
+            return (Kind => Fixture_Replay.No_Value);
+         end if;
+      end Eval;
+      Data : constant Parse_Result := Read
+        ("../tests/fixtures/" &
+         (if Real'Size = 32 then "values_f32.tsv" else "values.tsv"));
+      Counts : constant array (1 .. 4, 1 .. 3) of Natural :=
+        [[36, 20, 11], [40, 24, 11], [36, 19, 12], [27, 11, 12]];
+   begin
+      Assert (Data.Ok, "read convection fixtures");
+      for I in 1 .. 4 loop
+         Selected := I;
+         declare
+            F : constant String :=
+              (case I is when 1 => "grashof", when 2 => "rayleigh",
+               when 3 => "richardson", when others => "eckert");
+            R : constant Fixture_Replay.Report := Fixture_Replay.Replay
+              (Data.Data, F, Long_Float (Ops.Epsilon),
+               Long_Float (Ops.Min_Positive), Eval'Unrestricted_Access);
+         begin
+            Assert (R.Rows = Counts (I, 1) and then
+                    R.Error_Rows = Counts (I, 2) and then
+                    R.X_Rows = Counts (I, 3) +
+                      (if Real'Size = 32 then 4 else 0), F & " counts");
+            Assert (R.Failures = 0, To_String (R.First));
+         end;
+      end loop;
+   end Check_Convection;
+
+   procedure Convection_Long is new
+     Check_Convection (Long_Float, Interfaces.Unsigned_64, Long_Ops);
+   procedure Convection_Short is new
+     Check_Convection (Float, Interfaces.Unsigned_32, Float_Ops);
+
+   procedure Test_Convection (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+   begin
+      Convection_Long;
+      Convection_Short;
+   end Test_Convection;
+
+   function Int_Text (N : Integer) return String is
+      S : constant String := Integer'Image (N);
+   begin
+      return (if N >= 0 then S (2 .. S'Last) else S);
+   end Int_Text;
+
+   function Catalog_Text (N : Ricemath_Dimensional.Number) return String is
+      use Ricemath_Dimensional;
+      S : Unbounded_String := To_Unbounded_String
+        (Image (N.Symbol) & "|" & Image (N.Name) & "|" &
+         Image (N.Function_Name) & "|" & Image (N.Definition) & "|" &
+         Int_Text (N.Denominator) & "|");
+   begin
+      for I in 1 .. N.Factor_Count loop
+         declare
+            F : constant Factor := N.Factors (I);
+            D : constant Dimension := F.Dim;
+         begin
+            if I > 1 then Append (S, ";"); end if;
+            Append (S, Image (F.Name) & ":" & Int_Text (F.Exponent) & ":" &
+                    Int_Text (D.M) & "," & Int_Text (D.L) & "," &
+                    Int_Text (D.T) & "," & Int_Text (D.I) & "," &
+                    Int_Text (D.Theta) & "," & Int_Text (D.N) & "," &
+                    Int_Text (D.J));
+         end;
+      end loop;
+      return To_String (S);
+   end Catalog_Text;
+
+   --  Given exact rows, lookup and serialized metadata match every field.
+   procedure Test_Catalog (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      use Ricemath_Dimensional;
+      package C renames Ricemath_Dimensional.Catalog;
+      Data : constant Parse_Result := Read ("../tests/fixtures/exact.tsv");
+      Rows, Errors : Natural := 0;
+   begin
+      Assert (Data.Ok, "read exact fixtures");
+      for Row of Data.Data.Rows loop
+         declare
+            F : constant String := To_String (Row (1));
+            A : constant String := To_String (Row (2));
+            E : constant String := To_String (Row (3));
+         begin
+            if F = "catalog" then
+               Rows := Rows + 1;
+               Assert (Catalog_Text (C.Catalog (Integer'Value (A) + 1)) =
+                       To_String (Row (4)), "catalog " & A);
+            elsif F = "find" then
+               Rows := Rows + 1;
+               declare
+                  R : constant C.Result := C.Find (A);
+               begin
+                  if E = "-" then
+                     Assert (R.Ok, "find " & A);
+                     Assert (Image (R.Value.Function_Name) =
+                             To_String (Row (4)), "find function " & A);
+                  else
+                     Errors := Errors + 1;
+                     Assert (not R.Ok, "unknown symbol accepted");
+                     Assert (R.Fault = Invalid
+                       ("symbol", "must be a known catalog symbol"),
+                       "lookup error fields");
+                  end if;
+               end;
+            end if;
+         end;
+      end loop;
+      Assert (Rows = 52 and then Errors = 6, "catalog replay counts");
+   end Test_Catalog;
+
    overriding
    procedure Register_Tests (T : in out Case_Type) is
       use AUnit.Test_Cases.Registration;
@@ -335,6 +482,10 @@ package body Fixture_Tests is
         (T,
          Test_Ports'Unrestricted_Access,
          "libm ports on the fixture values");
+      Register_Routine
+        (T, Test_Convection'Unrestricted_Access, "Convection fixture replay");
+      Register_Routine
+        (T, Test_Catalog'Unrestricted_Access, "Catalog fixture replay");
       Register_Routine
         (T, Test_Edges'Unrestricted_Access, "libm ports on the edge values");
    end Register_Tests;
