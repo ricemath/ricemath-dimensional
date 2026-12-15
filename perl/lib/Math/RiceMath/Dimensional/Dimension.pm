@@ -6,7 +6,7 @@ use warnings;
 use utf8;
 use Math::RiceMath::Dimensional::Error;
 
-our $VERSION = '0.1.1';
+our $VERSION = 'v0.1.2';
 
 sub BASE_COUNT() { return 7 }
 sub BASE_SYMBOLS { return qw(M L T I Θ N J) }
@@ -81,11 +81,24 @@ sub equals { my ( $s, $o ) = @_; return "@{ $s->{exponents} }" eq "@{ $o->{expon
 1;
 
 __END__
-
-=encoding utf8
-
 =head1 NAME
 
 Math::RiceMath::Dimensional::Dimension - Seven 32-bit exponents; C<NoValue> on overflow
+
+=head1 SYNOPSIS
+
+ use Math::RiceMath::Dimensional::Dimension; my $d = Math::RiceMath::Dimensional::Dimension->named('LENGTH');
+
+=head1 DESCRIPTION
+
+Store seven integer base powers in M, L, T, I, temperature, amount and luminous intensity order. See L<Math::RiceMath::Dimensional/Math::RiceMath::Dimensional::Dimension> for call forms, inputs, results, errors and examples.
+
+=head1 AUTHOR
+
+Kevin J. Rice E<lt>info@ricemath.comE<gt>
+
+=head1 LICENSE
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under MIT OR Apache-2.0.
 
 =cut

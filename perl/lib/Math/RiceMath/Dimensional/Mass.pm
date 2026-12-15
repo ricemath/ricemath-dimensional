@@ -6,7 +6,7 @@ use warnings;
 use Exporter qw(import);
 use Math::RiceMath::Dimensional::Flow;
 
-our $VERSION = '0.1.1';
+our $VERSION = 'v0.1.2';
 our @EXPORT_OK
     = qw(schmidt sherwood lewis mass_peclet damkohler thiele_modulus mass_stanton mass_biot);
 
@@ -28,35 +28,24 @@ sub mass_biot      { my @v = @_; return _eval( 'NPP', 'hm l d', [ [ 0, 1 ], [2],
 1;
 
 __END__
-
 =head1 NAME
 
 Math::RiceMath::Dimensional::Mass - Dimensionless mass transfer numbers
 
+=head1 SYNOPSIS
+
+ use Math::RiceMath::Dimensional::Mass qw(schmidt); print schmidt(2, 4);
+
 =head1 DESCRIPTION
 
-Coherent units; Rust factor order. P: finite positive; N: finite nonnegative.
-Throws C<Error::InvalidInput> for the first invalid argument in signature order,
-or C<Error::NoValue> for a nonfinite result.
+Calculate dimensionless numbers for substance transfer and reaction. See L<Math::RiceMath::Dimensional/Math::RiceMath::Dimensional::Mass> for call forms, inputs, results, errors and examples.
 
-=over 4
+=head1 AUTHOR
 
-=item schmidt( $nu, $d ): C<(nu) / (d)>. Input rules in order: C<PP>.
+Kevin J. Rice E<lt>info@ricemath.comE<gt>
 
-=item sherwood( $hm, $l, $d ): C<(hm l) / (d)>. Input rules in order: C<NPP>.
+=head1 LICENSE
 
-=item lewis( $alpha, $d ): C<(alpha) / (d)>. Input rules in order: C<PP>.
-
-=item mass_peclet( $v, $l, $d ): C<(v l) / (d)>. Input rules in order: C<NPP>.
-
-=item damkohler( $k, $l, $v ): C<(k l) / (v)>. Input rules in order: C<NPP>.
-
-=item thiele_modulus( $l, $k, $d ): C<sqrt((l l k) / (d))>. Input rules in order: C<NNP>.
-
-=item mass_stanton( $hm, $v ): C<(hm) / (v)>. Input rules in order: C<NP>.
-
-=item mass_biot( $hm, $l, $d ): C<(hm l) / (d)>. Input rules in order: C<NPP>.
-
-=back
+Copyright (c) 2026 Kevin J. Rice. Licensed under MIT OR Apache-2.0.
 
 =cut

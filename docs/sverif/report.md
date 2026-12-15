@@ -118,7 +118,7 @@ SKIPPED statements are grouped in findings F4 and F5. Nothing is marked yes with
 
 D6.3 gaps: these public types and constants have no example in their rustdoc: `Factor`, `Number`, `BASE_COUNT`, `BASE_SYMBOLS`, `Dimension`, `DIMENSIONLESS`, `MASS`, `LENGTH`, `TIME`, `CURRENT`, `TEMPERATURE`, `AMOUNT`, `LUMINOUS_INTENSITY`, `AREA`, `VOLUME`, `FREQUENCY`, `SPEED`, `ACCELERATION`, `FORCE`, `PRESSURE`, `ENERGY`, `POWER`, `DENSITY`, `DYNAMIC_VISCOSITY`, `DIFFUSIVITY`, `SURFACE_TENSION`, `SPECIFIC_HEAT`, `THERMAL_CONDUCTIVITY`, `HEAT_TRANSFER_COEFFICIENT`, `EXPANSION_COEFFICIENT`, `Error`, `Sealed`, `Float`, `VERSION`, `MAX_VARIABLES`, `MAX_EXPONENT`, `Echelon`, `Rational`, `ZERO`, `ONE`. Source files are outside this row; a later row adds the examples.
 
-D6.5 gaps: README.md and PLAN.md do not name all functions of these specs: `forces2`, `forces3`, `heat2`, `mass2`, `repeating`, `similarity`. A later document row adds them.
+D6.5 gaps: none. README.md and PLAN.md name every function of the current specs.
 
 D6.7 gaps: these binding docs do not state the first-invalid-argument signature order: `docs/c-api.md`, `docs/wasm.md`, `docs/python.md`, `docs/matlab.md`, `docs/excel-xll.md`; no doc states that an `f32 argument overflow` gives InvalidInput. A later document row adds them.
 

@@ -3,6 +3,7 @@ use 5.020;
 use strict;
 use warnings;
 use Test2::V0;
+use File::Spec;
 use Carp    qw(croak);
 use FindBin qw($Bin);
 use POSIX   qw(isfinite);
@@ -87,13 +88,13 @@ subtest 'Given fixture rows, when replayed, then values and errors match Rust' =
     my $count = 0;
     for my $f32 ( 0, 1 ) {
         my $suffix = $f32 ? '_f32' : q{};
-        $count += replay( "$Bin/../../tests/fixtures/values$suffix.tsv", $f32, 270 );
-        $count += replay( "$Bin/../../tests/data/forces2$suffix.tsv",    $f32, 40 );
-        $count += replay( "$Bin/../../tests/data/forces3$suffix.tsv",    $f32, 40 );
+        $count += replay( File::Spec->catfile( $Bin, 'fixtures', "values$suffix.tsv" ), $f32, 270 );
+        $count += replay( File::Spec->catfile( $Bin, 'fixtures', "forces2$suffix.tsv" ), $f32, 40 );
+        $count += replay( File::Spec->catfile( $Bin, 'fixtures', "forces3$suffix.tsv" ), $f32, 40 );
     }
     is( $count, 700, 'all 700 flow and forces fixture rows replayed' );
     my @exact = grep { exists $fn{ $_->{function} } }
-        @{ read_rows("$Bin/../../tests/fixtures/exact.tsv") };
+        @{ read_rows( File::Spec->catfile( $Bin, 'fixtures', "exact.tsv" ) ) };
     is( \@exact, [], 'no exact rows for these floating functions' );
 };
 subtest 'Given Rust edge inputs, when called, then each function matches' => sub {

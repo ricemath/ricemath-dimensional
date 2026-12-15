@@ -21,35 +21,40 @@ fn first_line_is_the_crate_name() {
 }
 
 #[test]
-fn introduction_comes_before_the_first_section() {
-    // Given the README, when the text after the title is read, then a description comes first.
-    let intro = README
-        .lines()
-        .skip(1)
-        .find(|line| !line.trim().is_empty())
-        .unwrap_or_default();
-    assert!(!intro.starts_with('#'), "no introduction: {intro}");
-    assert!(intro.contains("dimensional analysis"), "{intro}");
+fn languages_line_and_description_come_before_install() {
+    // Given the README, when its start is read, then the Languages line and a description come before Install.
+    let languages = README.find("**Languages:**").expect("Languages line");
+    let description = README.find("dimensional analysis").expect("description");
+    let install = heading_position("## Install").expect("## Install");
+    assert!(languages < description && description < install);
 }
 
 #[test]
 fn main_headings_are_in_order() {
-    // Given the README, when the headings are found, then Install, Example and Citations are in order.
+    // Given the README, when the headings are found, then they are in the page order.
+    let mut previous = 0;
+    for heading in [
+        "## Install",
+        "## Quick start",
+        "## Functions",
+        "## Errors",
+        "## Number types",
+        "## Accuracy",
+        "## Sources",
+        "## Release notes",
+        "## Help",
+    ] {
+        let at = heading_position(heading).unwrap_or_else(|| panic!("missing {heading}"));
+        assert!(previous <= at, "{heading} is out of order");
+        previous = at;
+    }
     let install = heading_position("## Install").expect("## Install");
-    let example = heading_position("## Example").expect("## Example");
-    let citations = heading_position("## Citations and licence").expect("## Citations and licence");
-    assert!(install < example, "## Install must come before ## Example");
-    assert!(
-        example < citations,
-        "## Example must come before ## Citations and licence"
-    );
+    let quick = heading_position("## Quick start").expect("## Quick start");
     let command = README
         .find("cargo add ricemath-dimensional")
         .expect("cargo add line");
-    assert!(
-        install < command && command < example,
-        "cargo add must be under ## Install"
-    );
+    assert!(install < command && command < quick);
+    assert!(README.contains("<!-- user-page -->"));
 }
 
 #[test]
@@ -71,51 +76,8 @@ fn no_text_about_the_development_work() {
 }
 
 #[test]
-fn other_languages_come_after_the_example() {
-    // Given the README, when it has ## Other languages, then that section comes after ## Example.
-    if let Some(languages) = heading_position("## Other languages") {
-        let example = heading_position("## Example").expect("## Example");
-        assert!(
-            example < languages,
-            "## Other languages must come after ## Example"
-        );
-    }
-}
-
-#[test]
-fn each_language_has_a_header_a_status_and_a_link() {
-    // Given ## Other languages, when read, then each language has a header, a status and its document.
-    let start = heading_position("## Other languages").expect("## Other languages");
-    let section = README.get(start..).unwrap_or_default();
-    let end = section.find("\n## ").unwrap_or(section.len());
-    let section = section.get(..end).unwrap_or_default();
-    let mut previous = 0;
-    for (header, document) in [
-        ("### Python", "docs/python.md"),
-        ("### C", "docs/c-api.md"),
-        ("### WebAssembly and JavaScript", "docs/wasm.md"),
-        ("### Go", "docs/go.md"),
-        ("### Perl", "docs/perl.md"),
-        ("### Excel (Office add-in)", "docs/excel.md"),
-        ("### Excel (XLL add-in)", "docs/excel-xll.md"),
-        ("### MATLAB and Octave", "docs/matlab.md"),
-    ] {
-        let marker = format!("\n{header}\n");
-        let at = section
-            .find(&marker)
-            .unwrap_or_else(|| panic!("missing {header}"));
-        assert!(previous <= at, "{header} is out of order");
-        previous = at;
-        let body = section.get(at + marker.len()..).unwrap_or_default();
-        let body = body.split("\n### ").next().unwrap_or_default();
-        assert!(
-            body.contains("Status: complete, not yet published.")
-                || body.contains("Status: partial."),
-            "{header} has no status"
-        );
-        assert!(
-            body.contains(&format!("]({document})")),
-            "{header} has no link to {document}"
-        );
-    }
+fn old_sections_and_status_text_are_gone() {
+    // Given the README, when searched, then the old language section and status text are absent.
+    assert!(heading_position("## Other languages").is_none());
+    assert!(!README.contains("not yet published"));
 }

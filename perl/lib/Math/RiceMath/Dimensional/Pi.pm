@@ -7,7 +7,7 @@ use POSIX    qw(isfinite);
 use Math::RiceMath::Dimensional::Matrix;
 use Math::RiceMath::Dimensional::Rational;
 use Math::RiceMath::Dimensional::Flow;
-our $VERSION = '0.1.1';
+our $VERSION = 'v0.1.2';
 our @EXPORT_OK
     = qw(default_repeating repeating_by_preference is_repeating_set pi_groups pi_value prototype_value);
 my $R = 'Math::RiceMath::Dimensional::Rational';
@@ -151,44 +151,20 @@ __END__
 
 Math::RiceMath::Dimensional::Pi - Exact Buckingham groups and similarity scaling
 
-=head1 FUNCTIONS
+=head1 SYNOPSIS
 
-All list arguments are array references. Matrix rules require 1 to 16 variables,
-each dimension exponent within +/-16. Invalid inputs throw C<Error::InvalidInput>;
-unrepresentable results throw C<Error::NoValue>.
+ use Math::RiceMath::Dimensional::Pi qw(pi_value); use Math::RiceMath::Dimensional::Rational; print pi_value([Math::RiceMath::Dimensional::Rational->one], [2]);
 
-=over 4
+=head1 DESCRIPTION
 
-=item default_repeating(vars, out)
+Build exact pi groups and evaluate similarity calculations. See L<Math::RiceMath::Dimensional/Math::RiceMath::Dimensional::Pi> for call forms, inputs, results, errors and examples.
 
-Writes pivot indices and returns rank. C<out> must have rank slots; its tail is unchanged.
+=head1 AUTHOR
 
-=item repeating_by_preference(vars, order, out)
+Kevin J. Rice E<lt>info@ricemath.comE<gt>
 
-Selects independent columns in permutation C<order>, writes their original indices
-and returns rank. C<out> must have rank slots; its tail is unchanged.
+=head1 LICENSE
 
-=item is_repeating_set(vars, repeating)
-
-Returns whether distinct in-range indices span the matrix independently.
-
-=item pi_groups(vars, repeating, out)
-
-Requires a repeating set of rank independent columns. Writes one 16-entry Rational
-row per nonrepeating variable in ascending order and returns their count. The free
-entry is one, padding is zero, and tail rows are unchanged. C<out> needs n-rank slots.
-
-=item pi_value(group, values)
-
-Evaluates the scaled product of positive finite values. C<group> contains 1 to 16
-Rationals, integers or half-integers within +/-16. Values must have matching length.
-
-=item prototype_value(group, model, prototype, unknown)
-
-Preserves the model group by solving for prototype index C<unknown> with exponent
-1 or -1. Checks group, model, prototype, then unknown; the positive finite prototype
-placeholder is checked but unused. Uses the same scaled factor order as Rust.
-
-=back
+Copyright (c) 2026 Kevin J. Rice. Licensed under MIT OR Apache-2.0.
 
 =cut

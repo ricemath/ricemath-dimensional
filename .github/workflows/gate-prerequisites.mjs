@@ -406,7 +406,7 @@ test("Given cargo exits 1, when the package step runs, then it fails", () => {
   );
 });
 
-test("Given release.yml, when it is read, then it publishes from a tag with trusted publishing only", () => {
+test("Given release.yml, when it is read, then it publishes from a tag with the organization token only", () => {
   const text = readFileSync(".github/workflows/release.yml", "utf8");
   assert.match(text, /^name: release$/m);
   assert.match(text, /^on:\n {2}push:\n {4}tags: \["v\*"\]\n\n/m);
@@ -416,28 +416,28 @@ test("Given release.yml, when it is read, then it publishes from a tag with trus
     /pull_request|workflow_dispatch|schedule|branches:/,
   );
   assert.match(text, /^permissions:\n {2}contents: read$/m);
-  assert.doesNotMatch(text, /secrets\./);
+  assert.deepEqual(text.match(/secrets\.\w+/g), ["secrets.CARGO_REGISTRY_TOKEN"]);
   const publish = text.indexOf("\n  publish-crate:\n");
   const start = text.indexOf("\n  check:\n");
   assert.ok(start !== -1 && publish > start);
   const check = text.slice(start, publish);
   const crate = text.slice(publish);
-  assert.equal(text.match(/id-token: write/g).length, 1);
-  assert.match(crate, /id-token: write/);
+  assert.doesNotMatch(text, /id-token/);
+  assert.doesNotMatch(check, /secrets\./);
   assert.match(crate, /^ {4}needs: check$/m);
   assert.match(crate, /^ {4}environment: crates-io$/m);
   assert.match(crate, /id: exists/);
   assert.match(crate, /found=true/);
   assert.match(crate, /found=false/);
-  assert.match(crate, /id: auth/);
+  assert.doesNotMatch(text, /crates-io-auth-action|id: auth/);
   assert.match(crate, /run: cargo publish --locked/);
   assert.match(
     crate,
-    /CARGO_REGISTRY_TOKEN: \$\{\{ steps\.auth\.outputs\.token \}\}/,
+    /CARGO_REGISTRY_TOKEN: \$\{\{ secrets\.CARGO_REGISTRY_TOKEN \}\}/,
   );
   assert.equal(
     crate.match(/if: steps\.exists\.outputs\.found == 'false'/g).length,
-    2,
+    1,
   );
   assert.match(check, /bash \.github\/workflows\/gate-setup\.sh/);
   assert.match(check, /nice -n 10 tools\/gate\.sh/);
@@ -446,11 +446,38 @@ test("Given release.yml, when it is read, then it publishes from a tag with trus
   const uses = text.split("\n").filter((line) => /^\s*- uses:/.test(line));
   assert.ok(uses.length > 0);
   for (const line of uses) assert.match(line, /@[a-f0-9]{40} # \S+$/);
-  assert.ok(
-    uses.some((line) =>
-      line.includes(
-        "rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1.0.6",
-      ),
-    ),
-  );
+});
+
+const setupSource = readFileSync(resolve(".github/workflows/gate-setup.sh"), "utf8");
+const ciSource = readFileSync(resolve(".github/workflows/ci.yml"), "utf8");
+// Where a gate tool comes from: a package, a pip or npm or go install, or the toolchain.
+const toolSetup = {
+  "c++": "build-essential", cargo: "rustup", cc: "build-essential",
+  "clang-tidy": "clang-tidy", cppcheck: "cppcheck", "g++": "build-essential",
+  gcc: "build-essential", go: "setup-go", gofumpt: "gofumpt",
+  goimports: "goimports", "golangci-lint": "golangci-lint",
+  mh_lint: "miss_hit", mh_metric: "miss_hit", mh_style: "miss_hit",
+  mkoctfile: "octave-dev", nm: "binutils", node: "setup-node", octave: "octave",
+  perl: "libtest2-suite-perl", perlcritic: "libperl-critic-perl",
+  perltidy: "Perl-Tidy", podchecker: "libtest2-suite-perl", prove: "libtest2-suite-perl",
+  python3: "pytest", ruff: "ruff", rustup: "rustup", staticcheck: "staticcheck",
+  tsc: "typescript", wine: "wine", "x86_64-w64-mingw32-gcc": "gcc-mingw-w64-x86-64",
+};
+const ciAndSetup = setupSource + ciSource;
+for (const tool of tools) {
+  test(`Given the setup, when ${tool} is looked up, then the setup installs it`, () => {
+    assert.ok(toolSetup[tool], `no setup entry listed for tool ${tool}`);
+    assert.ok(
+      ciAndSetup.includes(toolSetup[tool]),
+      `setup does not install ${tool} (${toolSetup[tool]})`,
+    );
+  });
+}
+test("Given the setup, when Perl::Tidy is read, then one fixed version is used in setup and gate step", () => {
+  assert.doesNotMatch(setupSource, /apt-get[^]*\bperltidy\b/);
+  assert.match(setupSource, /Perl-Tidy-\$\{PERL_TIDY_VERSION\}/);
+  const pins = ciSource.match(/PERL_TIDY_VERSION: '(\d{8})'/g) ?? [];
+  assert.equal(pins.length, 2);
+  assert.equal(new Set(pins).size, 1);
+  assert.match(setupSource, /PERL_TIDY_VERSION:-\d{8}/);
 });

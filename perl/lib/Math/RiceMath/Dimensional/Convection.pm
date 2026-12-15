@@ -7,7 +7,7 @@ use Exporter qw(import);
 use POSIX    qw(frexp isfinite ldexp);
 use Math::RiceMath::Dimensional::Error;
 
-our $VERSION   = '0.1.1';
+our $VERSION   = 'v0.1.2';
 our @EXPORT_OK = qw(grashof rayleigh richardson eckert);
 
 my $E = 'Math::RiceMath::Dimensional::Error';
@@ -82,35 +82,24 @@ sub eckert {
 1;
 
 __END__
-
 =head1 NAME
 
 Math::RiceMath::Dimensional::Convection - Grashof, Rayleigh, Richardson and Eckert numbers
 
 =head1 SYNOPSIS
 
-    use Math::RiceMath::Dimensional::Convection qw(grashof);
-    my $gr = grashof( 2, 0.5, 4, 2, 2 );    # 8
+ use Math::RiceMath::Dimensional::Convection qw(grashof); my $gr = grashof( 2, 0.5, 4, 2, 2 );    # 8
 
 =head1 DESCRIPTION
 
-Checks arguments in signature order (C<Error::InvalidInput> on failure).
-Uses the Rust scaled ratio and factor order (C<Error::NoValue> for a nonfinite result).
+Calculate dimensionless numbers for motion caused by heating. See L<Math::RiceMath::Dimensional/Math::RiceMath::Dimensional::Convection> for call forms, inputs, results, errors and examples.
 
-=head2 grashof( $g, $beta, $dt, $l, $nu )
+=head1 AUTHOR
 
-C<g beta dt l^3 / nu^2>.
+Kevin J. Rice E<lt>info@ricemath.comE<gt>
 
-=head2 rayleigh( $g, $beta, $dt, $l, $nu, $alpha )
+=head1 LICENSE
 
-C<g beta dt l^3 / (nu alpha)>.
-
-=head2 richardson( $g, $beta, $dt, $l, $v )
-
-C<g beta dt l / v^2>.
-
-=head2 eckert( $v, $cp, $dt )
-
-C<v^2 / (cp dt)>; C<dt> must not be 0.
+Copyright (c) 2026 Kevin J. Rice. Licensed under MIT OR Apache-2.0.
 
 =cut

@@ -8,6 +8,9 @@ use FindBin qw($Bin);
 use lib "$Bin/../lib";
 use Math::RiceMath::Dimensional;
 
+plan( skip_all => 'repository checkout required' )
+    if !-f "$Bin/../../docs/perl.md" || !-f 'perl/Makefile.PL';
+
 sub read_text {
     my ($path) = @_;
     open my $in, '<:encoding(UTF-8)', $path or croak "Cannot open $path: $!";
@@ -32,7 +35,7 @@ subtest 'Given the example, when run, then every output line equals the document
     for my $at ( 0 .. $#expected ) {
         is( $actual[$at], $expected[$at], 'example output line ' . ( $at + 1 ) );
     }
-    my ($script) = $doc =~ m{```perl\n(.*?)``` }msx;
+    my ($script) = $doc =~ m{```perl\n(package[ ]main;.*?)``` }msx;
     is( $script, read_text("$Bin/../examples/example.pl"),
         'Perl block equals the complete script' );
 };

@@ -15,8 +15,8 @@ const work = mkdtempSync(join(tmpdir(), "ricemath-readme-"));
 after(() => rmSync(work, {recursive: true, force: true}));
 
 const sections = [
-  "# @ricemath/dimensional", "## Install", "## Example (Node)", "## Example (browser)", "## Functions",
-  "## Errors", "## Numbers and accuracy", "## Documentation", "## Licence",
+  "# @ricemath/dimensional, for JavaScript and TypeScript", "## Install", "## Quick start", "## Functions",
+  "## Errors", "## Number types", "## Accuracy", "## Release notes", "## Help", "## Technical notes",
 ];
 const oldName = "ricemath-dimensional-rust";
 
@@ -37,29 +37,27 @@ function headings(text) {
   return found;
 }
 
-/** The first js code block after the heading "## Example (Node)". @param {string} text */
-function nodeExample(text) {
-  const start = text.indexOf("\n## Example (Node)\n");
-  assert.ok(start >= 0, "no Example (Node) section");
-  const match = /```js\n([\s\S]*?)\n```/.exec(text.slice(start));
-  assert.ok(match, "no js block in Example (Node)");
-  return match[1];
+/** Pairs of a js block and the text block after "Printed result:". @param {string} text */
+function examples(text) {
+  const re = /```js\n((?:(?!```)[\s\S])*?)\n```\n\nPrinted result:\n\n```text\n([\s\S]*?)\n```/g;
+  return [...text.matchAll(re)].map((m) => ({code: m[1], expected: m[2].split("\n")}));
 }
 
-test("Given the built package, when the first Node example runs, then it prints the output of its comments", () => {
+test("Given the built package, when each example runs, then it prints the result shown after it", () => {
   const text = readFileSync(readmePath, "utf8");
   execFileSync("bash", [join(root, "wasm/build-npm.sh")], {cwd: root, stdio: ["ignore", "ignore", "inherit"]});
-  const code = nodeExample(text);
-  const marker = "// prints: ";
-  const expected = code.split("\n").filter((l) => l.startsWith(marker)).map((l) => l.slice(marker.length));
-  assert.ok(expected.length >= 3, "the example gives too few expected lines");
-  const local = pathToFileURL(join(root, "wasm/js/dimensional.js")).href;
-  const patched = code.replace('"@ricemath/dimensional"', JSON.stringify(local));
-  assert.notEqual(patched, code, "the example does not import the package");
-  const file = join(work, "example.mjs");
-  writeFileSync(file, patched);
-  const actual = execFileSync("node", [file], {cwd: work, encoding: "utf8"}).trimEnd().split("\n");
-  assert.deepEqual(actual, expected);
+  const found = examples(text);
+  assert.ok(found.length >= 60, "too few examples");
+  const local = JSON.stringify(pathToFileURL(join(root, "wasm/js/dimensional.js")).href);
+  found.forEach(({code, expected}, i) => {
+    const full = code.includes('from "@ricemath/dimensional"')
+      ? code.replace('"@ricemath/dimensional"', local)
+      : `import {load} from ${local};\nconst m = await load();\n${code}`;
+    const file = join(work, `example${i}.mjs`);
+    writeFileSync(file, full);
+    const actual = execFileSync("node", [file], {cwd: work, encoding: "utf8"}).trimEnd().split("\n");
+    assert.deepEqual(actual, expected, `example ${i + 1}: ${code}`);
+  });
 });
 
 test("Given wasm/js/README.md, then the sections are in order", () => {
@@ -71,7 +69,7 @@ test("Given wasm/js/README.md, then every link starts with https://", () => {
   const targets = [...text.matchAll(/\]\(([^)]*)\)/g)].map((m) => m[1]);
   const bare = [...text.matchAll(/\b(?:https?|ftp):\/\/[^\s)>`]+/g)].map((m) => m[0]);
   assert.ok(bare.length > 0, "no link");
-  for (const link of [...targets, ...bare]) assert.ok(link.startsWith("https://"), `link ${link}`);
+  for (const link of [...targets, ...bare]) assert.ok(link.startsWith("https://") || link.startsWith("#"), `link ${link}`);
 });
 
 test("Given wasm/js/README.md, then no line names ricemath-dimensional-rust", () => {

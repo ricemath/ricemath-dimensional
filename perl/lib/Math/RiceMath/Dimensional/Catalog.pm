@@ -7,7 +7,7 @@ use Exporter qw(import);
 use Math::RiceMath::Dimensional::Error;
 use Math::RiceMath::Dimensional::Dimension;
 
-our $VERSION   = '0.1.1';
+our $VERSION   = 'v0.1.2';
 our @EXPORT_OK = qw(catalog find);
 
 package Math::RiceMath::Dimensional::Catalog::Factor;    ## no critic (Modules::ProhibitMultiplePackages) -- Keep the types in the catalog module.
@@ -97,28 +97,24 @@ sub find {
 1;
 
 __END__
-
 =head1 NAME
 
 Math::RiceMath::Dimensional::Catalog - The 23 named dimensionless numbers
 
 =head1 SYNOPSIS
 
-    use Math::RiceMath::Dimensional::Catalog qw(catalog find);
-    my $re = find('Re');    # a Number with symbol, name, function, definition, denominator, factors
+ use Math::RiceMath::Dimensional::Catalog qw(catalog find); my $re = find('Re');    # a Number with symbol, name, function, definition, denominator, factors
 
 =head1 DESCRIPTION
 
-C<Number> and C<Factor> are hash based classes with the field names of the Rust structs.
-Each C<Factor> has C<name>, C<dimension> and C<exponent>.
+Look up definitions and factor dimensions. See L<Math::RiceMath::Dimensional/Math::RiceMath::Dimensional::Catalog> for call forms, inputs, results, errors and examples.
 
-=head2 catalog()
+=head1 AUTHOR
 
-The list of all numbers, in the order of the Rust table.
+Kevin J. Rice E<lt>info@ricemath.comE<gt>
 
-=head2 find( $symbol )
+=head1 LICENSE
 
-The number with this symbol. It throws C<Math::RiceMath::Dimensional::Error::InvalidInput>
-(name C<symbol>) for an unknown symbol.
+Copyright (c) 2026 Kevin J. Rice. Licensed under MIT OR Apache-2.0.
 
 =cut

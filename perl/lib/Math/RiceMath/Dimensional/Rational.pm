@@ -6,7 +6,7 @@ use warnings;
 use Math::BigInt;
 use Math::RiceMath::Dimensional::Error;
 
-our $VERSION = '0.1.1';
+our $VERSION = 'v0.1.2';
 
 my $E    = 'Math::RiceMath::Dimensional::Error';
 my @I64  = map { Math::BigInt->new($_) } '-9223372036854775808', '9223372036854775807';
@@ -102,9 +102,24 @@ sub to_string {
 1;
 
 __END__
-
 =head1 NAME
 
 Math::RiceMath::Dimensional::Rational - Reduced exact rationals; C<NoValue> outside 64 bits, C<InvalidInput> for a zero divisor
+
+=head1 SYNOPSIS
+
+ use Math::RiceMath::Dimensional::Rational; my $r = Math::RiceMath::Dimensional::Rational->new(1, 2); print $r->to_string;
+
+=head1 DESCRIPTION
+
+Store reduced exact fractions with positive denominators and i64 parts. See L<Math::RiceMath::Dimensional/Math::RiceMath::Dimensional::Rational> for call forms, inputs, results, errors and examples.
+
+=head1 AUTHOR
+
+Kevin J. Rice E<lt>info@ricemath.comE<gt>
+
+=head1 LICENSE
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under MIT OR Apache-2.0.
 
 =cut

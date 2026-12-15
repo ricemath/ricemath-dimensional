@@ -7,7 +7,7 @@ use Math::BigInt;
 use Math::RiceMath::Dimensional::Dimension;
 use Math::RiceMath::Dimensional::Rational;
 use Math::RiceMath::Dimensional::Error;
-our $VERSION   = '0.1.1';
+our $VERSION   = 'v0.1.2';
 our @EXPORT_OK = qw(rank product_dimension);
 my $D = 'Math::RiceMath::Dimensional::Dimension';
 my $R = 'Math::RiceMath::Dimensional::Rational';
@@ -99,9 +99,20 @@ __END__
 
 Math::RiceMath::Dimensional::Matrix - Exact rank, product dimensions and reduced echelon forms
 
-C<rank(vars)> counts independent columns; C<product_dimension(vars, exponents)>
-returns a Dimension (C<NoValue> outside i32). Both require 1 to 16 variables,
-exponents at most 16 in magnitude (C<InvalidInput>). C<Matrix::Echelon-E<gt>new(vars)>
-provides C<rank>, C<variables>, C<pivots>, C<entry(row, column)> (zero outside).
+=head1 SYNOPSIS
+
+ use Math::RiceMath::Dimensional::Matrix qw(rank); use Math::RiceMath::Dimensional::Dimension; print rank([Math::RiceMath::Dimensional::Dimension->named('LENGTH')]);
+
+=head1 DESCRIPTION
+
+Calculate exact rank, product dimensions and reduced echelon forms. See L<Math::RiceMath::Dimensional/Math::RiceMath::Dimensional::Matrix> for call forms, inputs, results, errors and examples.
+
+=head1 AUTHOR
+
+Kevin J. Rice E<lt>info@ricemath.comE<gt>
+
+=head1 LICENSE
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under MIT OR Apache-2.0.
 
 =cut
