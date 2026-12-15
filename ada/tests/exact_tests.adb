@@ -499,6 +499,66 @@ package body Exact_Tests is
          "negative sum overflow");
    end Test_Invalid_Notation;
 
+   --  Given pipe-flow dimensions, when a basis is written, then four groups
+   --  are returned and the output tail stays filled (tests/nullspace.rs).
+   procedure Test_Pipe_Flow (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      Vars   : constant Dimension_Array :=
+        [Pressure,
+         Ricemath_Dimensional.Length,
+         Ricemath_Dimensional.Length,
+         Density,
+         Dynamic_Viscosity,
+         Speed,
+         Ricemath_Dimensional.Length];
+      Output : Nullspace.Vector_Array (0 .. 7) := [others => [others => 7]];
+      R      : constant Natural_Results.Result :=
+        Nullspace.Nullspace_Basis (Vars, Output);
+   begin
+      Assert (Rank (Vars) = (True, 3), "pipe-flow rank");
+      Assert (R = (True, 4), "pipe-flow nullity");
+      Assert
+        ((for all J in 4 .. 7 => (for all V of Output (J) => V = 7)),
+         "pipe-flow tail");
+   end Test_Pipe_Flow;
+
+   --  Given invalid variables and short arguments, when checked, then vars
+   --  wins; wide products cancel before narrowing the final exponent.
+   procedure Test_Error_Order (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      Vars     : constant Dimension_Array (5 .. 6) :=
+        [others => (L => 16, others => 0)];
+      Empty    : constant Integer_Array (1 .. 0) := [others => 0];
+      Bad_Vars : constant Dimension_Array (1 .. 0) :=
+        [others => Dimensionless];
+      Output   : Nullspace.Vector_Array (1 .. 0);
+      P        : constant Dimension_Results.Result :=
+        Product_Dimension (Bad_Vars, Empty);
+      N        : constant Natural_Results.Result :=
+        Nullspace.Nullspace_Basis (Bad_Vars, Output);
+      Short    : constant Natural_Results.Result :=
+        Nullspace.Nullspace_Basis ([Dimensionless], Output);
+   begin
+      Assert
+        (not P.Ok
+         and then P.Err = Invalid ("vars", "must hold 1 to 16 variables"),
+         "product order");
+      Assert
+        (not N.Ok
+         and then N.Err = Invalid ("vars", "must hold 1 to 16 variables"),
+         "basis order");
+      Assert
+        (not Short.Ok
+         and then Short.Err
+                  = Invalid ("out", "must hold vars.len() - rank vectors"),
+         "short output");
+      Assert
+        (Product_Dimension
+           (Vars, [Long_Long_Integer'Last, -Long_Long_Integer'Last])
+         = (True, Dimensionless),
+         "wide cancellation");
+   end Test_Error_Order;
+
    overriding
    function Name (T : Case_Type) return AUnit.Message_String
    is (AUnit.Format ("Exact fixture rows and Rust tests"));
@@ -507,6 +567,9 @@ package body Exact_Tests is
    procedure Register_Tests (T : in out Case_Type) is
       use AUnit.Test_Cases.Registration;
    begin
+      Register_Routine (T, Test_Pipe_Flow'Access, "pipe-flow groups");
+      Register_Routine
+        (T, Test_Error_Order'Access, "error order and wide sums");
       Register_Routine (T, Test_Invalid_Notation'Access, "invalid notation");
       Register_Routine (T, Test_Matrix_Properties'Access, "matrix properties");
       Register_Routine (T, Test_Basis_Properties'Access, "basis properties");
