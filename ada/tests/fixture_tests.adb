@@ -349,7 +349,7 @@ package body Fixture_Tests is
    end Check_Convection;
    procedure Convection_Long is new Check_Convection (Long_Float);
    procedure Convection_Short is new Check_Convection (Float);
-   --  Given all flow/force fixtures, when replayed, then both types agree.
+   --  Given flow/force fixtures and Rust properties, both precisions agree.
    generic
       type Real is digits <>;
       type Bits is mod <>;
@@ -358,190 +358,182 @@ package body Fixture_Tests is
    procedure Check_Flow_Forces is
       package F is new Ricemath_Dimensional.Flow (Real);
       package G is new Ricemath_Dimensional.Forces (Real);
+      function "+" (S : String) return Text renames To_Text;
       function R (X : Long_Float) return Real is (Real (X));
       Selected : Positive := 1;
       function Outcome (X : F.Result) return Fixture_Replay.Outcome is
         (if X.Ok then (Fixture_Replay.Value, Long_Float (X.Value))
          elsif X.Fault.Kind = Invalid_Input then
-           (Fixture_Replay.Invalid_Input, To_Unbounded_String (Image
-           (X.Fault.Name)))
+           (Fixture_Replay.Invalid_Input,
+            To_Unbounded_String (Image (X.Fault.Name)))
          else (Kind => Fixture_Replay.No_Value));
       function Outcome (X : G.Result) return Fixture_Replay.Outcome is
         (if X.Ok then (Fixture_Replay.Value, Long_Float (X.Value))
          elsif X.Fault.Kind = Invalid_Input then
-           (Fixture_Replay.Invalid_Input, To_Unbounded_String (Image
-           (X.Fault.Name)))
+           (Fixture_Replay.Invalid_Input,
+            To_Unbounded_String (Image (X.Fault.Name)))
          else (Kind => Fixture_Replay.No_Value));
       function Eval (Args : Fixture_Replay.Float_Array)
         return Fixture_Replay.Outcome is
          A : array (1 .. 5) of Real := [others => 1.0];
-         B, C, D, E, H : Real;
       begin
          for I in Args'Range loop
             A (I) := Real (Args (I));
          end loop;
-         B := A (1); C := A (2); D := A (3); E := A (4); H := A (5);
-         return (case Selected is
-           when 1 => Outcome (F.Reynolds (B, C, D, E)),
-           when 2 => Outcome (F.Reynolds_Kinematic (B, C, D)),
-           when 3 => Outcome (F.Mach (B, C)),
-           when 4 => Outcome (F.Froude (B, C, D)),
-           when 5 => Outcome (F.Euler (B, C, D)),
-           when 6 => Outcome (G.Strouhal (B, C, D)),
-           when 7 => Outcome (G.Knudsen (B, C)),
-           when 8 => Outcome (G.Weber (B, C, D, E)),
-           when 9 => Outcome (G.Capillary (B, C, D)),
-           when 10 => Outcome (G.Bond (B, C, D, E)),
-           when 11 => Outcome (G.Archimedes (B, C, D, E, H)),
-           when 12 => Outcome (G.Galilei (B, C, D)),
-           when 13 => Outcome (G.Morton (B, C, D, E, H)),
-           when 14 => Outcome (G.Ohnesorge (B, C, D, E)),
-           when 15 => Outcome (G.Dean (B, C, D, E, H)),
-           when 16 => Outcome (G.Rossby (B, C, D)),
-           when 17 => Outcome (G.Ekman (B, C, D)),
-           when 18 => Outcome (G.Cauchy (B, C, D)),
-           when 19 => Outcome (G.Stokes_Number (B, C, D)),
-           when others => Outcome (G.Hartmann (B, C, D, E)));
+         declare
+            B : constant Real := A (1);
+            C : constant Real := A (2);
+            D : constant Real := A (3);
+            E : constant Real := A (4);
+            H : constant Real := A (5);
+         begin
+            return (case Selected is
+              when 1 => Outcome (F.Reynolds (B, C, D, E)),
+              when 2 => Outcome (F.Reynolds_Kinematic (B, C, D)),
+              when 3 => Outcome (F.Mach (B, C)),
+              when 4 => Outcome (F.Froude (B, C, D)),
+              when 5 => Outcome (F.Euler (B, C, D)),
+              when 6 => Outcome (G.Strouhal (B, C, D)),
+              when 7 => Outcome (G.Knudsen (B, C)),
+              when 8 => Outcome (G.Weber (B, C, D, E)),
+              when 9 => Outcome (G.Capillary (B, C, D)),
+              when 10 => Outcome (G.Bond (B, C, D, E)),
+              when 11 => Outcome (G.Archimedes (B, C, D, E, H)),
+              when 12 => Outcome (G.Galilei (B, C, D)),
+              when 13 => Outcome (G.Morton (B, C, D, E, H)),
+              when 14 => Outcome (G.Ohnesorge (B, C, D, E)),
+              when 15 => Outcome (G.Dean (B, C, D, E, H)),
+              when 16 => Outcome (G.Rossby (B, C, D)),
+              when 17 => Outcome (G.Ekman (B, C, D)),
+              when 18 => Outcome (G.Cauchy (B, C, D)),
+              when 19 => Outcome (G.Stokes_Number (B, C, D)),
+              when others => Outcome (G.Hartmann (B, C, D, E)));
+         end;
       end Eval;
-      procedure Equal (A, B : Real) is
+      function Value (I : Positive; A : Fixture_Replay.Float_Array)
+        return Real is
       begin
-      Assert (Ops.To_Bits (A) = Ops.To_Bits (B), "exact property");
+         Selected := I;
+         return Real (Eval (A).Result);
+      end Value;
+      procedure Equal (I : Positive; A : Fixture_Replay.Float_Array;
+                       Expected : Real) is
+      begin
+         Assert (Ops.To_Bits (Value (I, A)) = Ops.To_Bits (Expected),
+                 "exact property " & I'Image);
       end Equal;
       procedure Properties is
-      Re : constant Real := F.Reynolds (R (1.2), 3.0, R (0.7), R
-        (1.8E-5)).Value;
-      Eu : constant Real := F.Euler (150.0, R (1.2), 3.0).Value;
-      Bo : constant Real := G.Bond (R (1.2), 3.0, R (0.7), R (0.9)).Value;
-      Fr : constant Real := F.Froude (2.0, R (9.80665), R (0.5)).Value;
-      A  : constant Real := F.Reynolds (R (998.2), R (1.5), R (0.05), R
-        (1.002E-3)).Value;
-      B  : constant Real := F.Reynolds_Kinematic (R (1.5), R (0.05), R
-        (1.002E-3) / R (998.2)) .Value;
-
+         A : constant Real := Value (1, [998.2, 1.5, 0.05, 1.002E-3]);
+         B : constant Real := Value
+           (2, [1.5, 0.05, Long_Float (R (1.002E-3) / R (998.2))]);
+         Fr : constant Real := Value (4, [2.0, 9.80665, 0.5]);
+         Bo : constant Real := Value (10, [1.2, 3.0, 0.7, 0.9]);
+         Ro : constant Real := Value (16, [1.3, 0.7, 2.1]);
       begin
-      Assert (abs (A - B) <= 8.0 * Real'Model_Epsilon * abs A, "Re identity");
-      Assert (abs (Fr * Fr - 4.0 / (R (9.80665) * R (0.5))) <= 8.0 *
-        Real'Model_Epsilon * Fr * Fr, "Fr square");
-      Equal (F.Reynolds (R (1.2), 6.0, R (0.7), R (1.8E-5)).Value, 2.0 * Re);
-      Equal (F.Euler (150.0, R (1.2), 6.0).Value, Eu * 0.25);
-      Equal (F.Mach (170.0, 340.0).Value, 0.5);
-      Equal (F.Euler (-8.0, 2.0, 2.0).Value, -1.0);
-      Equal (F.Euler (-0.0, 1.0, 2.0).Value, -0.0);
-      Equal (F.Mach (0.0, 340.0).Value, 0.0);
-      Equal (F.Euler (0.0, 1.0, 2.0).Value, 0.0);
-      Equal (F.Reynolds (1.0, 0.0, 1.0, 1.0).Value, 0.0);
-      Equal (G.Strouhal (3.0, R (1.4), R (1.3)).Value, 2.0 * G.Strouhal (3.0, R
-        (0.7), R (1.3)).Value);
-      Equal (G.Knudsen (R (0.3), R (1.4)).Value, 0.5 * G.Knudsen (R (0.3), R
-        (0.7)).Value);
-      Equal (G.Weber (R (1.2), 3.0, R (1.4), R (0.9)).Value, 2.0 * G.Weber (R
-        (1.2), 3.0, R (0.7), R (0.9)).Value);
-      Equal (G.Bond (R (1.2), 3.0, R (1.4), R (0.9)).Value, 4.0 * Bo);
-      Equal (G.Bond (-R (1.2), 3.0, R (0.7), R (0.9)).Value, -Bo);
-      Assert (Bo > 0.0, "Bond positive");
-      Equal (G.Strouhal (0.0, 1.0, 2.0).Value, 0.0);
-      Equal (G.Weber (1.0, 0.0, 2.0, 3.0).Value, 0.0);
-      Equal (G.Capillary (1.0, 0.0, 2.0).Value, 0.0);
-      Equal (G.Bond (0.0, 1.0, 2.0, 3.0).Value, 0.0);
+         Assert (abs (A - B) <= 8.0 * Real'Model_Epsilon * abs A, "Re");
+         Assert (abs (Fr * Fr - 4.0 / (R (9.80665) * R (0.5)))
+                 <= 8.0 * Real'Model_Epsilon * Fr * Fr, "Fr square");
+         Equal (1, [1.2, 6.0, 0.7, 1.8E-5],
+                2.0 * Value (1, [1.2, 3.0, 0.7, 1.8E-5]));
+         Equal (5, [150.0, 1.2, 6.0],
+                0.25 * Value (5, [150.0, 1.2, 3.0]));
+         Equal (3, [170.0, 340.0], 0.5);
+         Equal (5, [-8.0, 2.0, 2.0], -1.0);
+         Equal (5, [-0.0, 1.0, 2.0], -0.0);
+         Equal (6, [3.0, 1.4, 1.3], 2.0 * Value (6, [3.0, 0.7, 1.3]));
+         Equal (7, [0.3, 1.4], 0.5 * Value (7, [0.3, 0.7]));
+         Equal (8, [1.2, 3.0, 1.4, 0.9],
+                2.0 * Value (8, [1.2, 3.0, 0.7, 0.9]));
+         Equal (10, [1.2, 3.0, 1.4, 0.9], 4.0 * Bo);
+         Equal (10, [-1.2, 3.0, 0.7, 0.9], -Bo);
+         Assert (Bo > 0.0, "Bond sign");
+         Equal (12, [1.0, 4.0, 1.0], 64.0);
+         Assert (Value (11, [1.0, -1.0, 1.0, 1.0, 1.0]) < 0.0
+                 and then Value (13, [1.0, 1.0, -1.0, 1.0, 1.0]) < 0.0,
+                 "density sign");
+         Equal (20, [1.0, 2.0, 1.0, 1.0], 2.0);
+         Equal (20, [1.0, 1.0, 4.0, 1.0], 2.0);
+         Assert (abs (Ro - Value (17,
+           [Long_Float (R (1.3) * R (2.1)), 0.7, 2.1]))
+           <= R (1.0E-5) * Ro, "Rossby Ekman");
+         Equal (16, [2.6, 0.7, 2.1], 2.0 * Ro);
+         Equal (17, [0.3, 0.7, 4.2],
+                0.25 * Value (17, [0.3, 0.7, 2.1]));
+         for I in 1 .. 20 loop
+            if I not in 2 | 4 | 7 | 12 then
+               declare
+                  Args : Fixture_Replay.Float_Array (1 .. 5) := [others => 1.0];
+               begin
+                  Args (if I in 1 | 8 | 9 | 11 | 13 | 15 | 18 then 2 else 1)
+                    := 0.0;
+                  Equal (I, Args, 0.0);
+               end;
+            end if;
+         end loop;
       end Properties;
-      procedure Extensions is
-      V    : constant Real := R (1.3);
-      Freq : constant Real := R (0.7);
-      L    : constant Real := R (2.1);
-      Ro   : constant Real := G.Rossby (V, Freq, L).Value;
-      Ek   : constant Real := G.Ekman (R (0.3), Freq, L).Value;
-
-      begin
-      Equal (G.Galilei (1.0, 4.0, 1.0).Value, 64.0);
-      Equal (G.Archimedes (1.0, 0.0, 1.0, 1.0, 1.0).Value, 0.0);
-      Equal (G.Morton (1.0, 0.0, 1.0, 1.0, 1.0).Value, 0.0);
-      Equal (G.Ohnesorge (0.0, 1.0, 1.0, 1.0).Value, 0.0);
-      Equal (G.Dean (1.0, 0.0, 1.0, 1.0, 1.0).Value, 0.0);
-      Assert (G.Archimedes (1.0, -1.0, 1.0, 1.0, 1.0).Value < 0.0 and then
-        G.Morton (1.0, 1.0, -1.0, 1.0, 1.0).Value < 0.0, "density sign");
-      Equal (G.Rossby (0.0, 1.0, 1.0).Value, 0.0);
-      Equal (G.Ekman (0.0, 1.0, 1.0).Value, 0.0);
-      Equal (G.Cauchy (1.0, 0.0, 1.0).Value, 0.0);
-      Equal (G.Stokes_Number (0.0, 1.0, 1.0).Value, 0.0);
-      Equal (G.Hartmann (0.0, 1.0, 1.0, 1.0).Value, 0.0);
-      Equal (G.Hartmann (1.0, 2.0, 1.0, 1.0).Value, 2.0);
-      Equal (G.Hartmann (1.0, 1.0, 4.0, 1.0).Value, 2.0);
-      Assert (abs (Ro - G.Ekman (V * L, Freq, L).Value) <= R (1.0E-5) * Ro,
-        "Rossby Ekman");
-      Equal (G.Rossby (2.0 * V, Freq, L).Value, 2.0 * Ro);
-      Equal (G.Ekman (R (0.3), Freq, 2.0 * L).Value, 0.25 * Ek);
-      end Extensions;
-      procedure Bad (E      : Error;
-      Name   : String;
-      Reason : String := "must be finite and greater than 0") is
-      begin
-      Assert (E = Invalid (Name, Reason), "error order and text: " & Name);
-      end Bad;
       procedure Error_Order is
-      Nan : constant Real := Real (Fixture_Reader.Parse_Float ("nan").Value);
-      Inf : constant Real := Real (Fixture_Reader.Parse_Float ("inf").Value);
-
+         Nan : constant Real := Ops.Nan;
+         Inf : constant Real :=
+           Real (Fixture_Reader.Parse_Float ("inf").Value);
+         Faults : constant array (1 .. 9) of Error :=
+           [F.Reynolds (Nan, -1.0, 0.0, 0.0).Fault,
+            F.Reynolds (1.0, -1.0, 0.0, 0.0).Fault,
+            F.Reynolds (1.0, 0.0, 0.0, 0.0).Fault,
+            F.Reynolds (1.0, 0.0, 1.0, 0.0).Fault,
+            F.Reynolds_Kinematic (1.0, 1.0, Inf).Fault,
+            F.Mach (1.0, -0.0).Fault, F.Froude (1.0, 1.0, Nan).Fault,
+            F.Euler (Inf, 1.0, 1.0).Fault, F.Euler (1.0, 1.0, 0.0).Fault];
+         Names : constant array (1 .. 9) of Text :=
+           [+"rho", +"v", +"l", +"mu", +"nu", +"c", +"l", +"dp", +"v"];
       begin
-      Bad (F.Reynolds (Nan, -1.0, 0.0, 0.0).Fault, "rho");
-      Bad (F.Reynolds (1.0, -1.0, 0.0, 0.0).Fault, "v", "must be finite and not
-        negative");
-      Bad (F.Reynolds (1.0, 0.0, 0.0, 0.0).Fault, "l");
-      Bad (F.Reynolds (1.0, 0.0, 1.0, 0.0).Fault, "mu");
-      Bad (F.Reynolds_Kinematic (1.0, 1.0, Inf).Fault, "nu");
-      Bad (F.Mach (1.0, -0.0).Fault, "c");
-      Bad (F.Froude (1.0, 1.0, Nan).Fault, "l");
-      Bad (F.Euler (Inf, 1.0, 1.0).Fault, "dp", "must be finite");
-      Bad (F.Euler (1.0, 1.0, 0.0).Fault, "v");
-      Assert (F.Reynolds (Real'Last, Real'Last, 1.0, 1.0).Fault =
-        No_Value_Error ("the result is
-      not a finite value of the type"), "overflow text");
+         for I in Faults'Range loop
+            Assert (Faults (I) = Invalid (Image (Names (I)),
+              (if I = 2 then "must be finite and not negative"
+               elsif I = 8 then "must be finite"
+               else "must be finite and greater than 0")), "error order");
+         end loop;
+         Assert (F.Reynolds (Real'Last, Real'Last, 1.0, 1.0).Fault =
+           No_Value_Error ("the result is not a finite value of the type"),
+           "overflow text");
       end Error_Order;
-
-      Suffix : constant String :=
-        (if Real'Size = 32 then "_f32.tsv" else ".tsv");
       procedure Replay (Path : String; First, Last : Positive) is
-         Data : constant Fixture_Reader.Parse_Result := Fixture_Reader.Read
-           (Path);
+         Data : constant Fixture_Reader.Parse_Result := Fixture_Reader.Read (Path);
          Names : constant array (1 .. 20) of Text :=
-           [To_Text ("reynolds"), To_Text ("reynolds_kinematic"), To_Text
-           ("mach"), To_Text ("froude"), To_Text ("euler"), To_Text
-           ("strouhal"), To_Text ("knudsen"), To_Text ("weber"), To_Text
-           ("capillary"), To_Text ("bond"), To_Text ("archimedes"), To_Text
-           ("galilei"), To_Text ("morton"), To_Text ("ohnesorge"), To_Text
-           ("dean"), To_Text ("rossby"), To_Text ("ekman"), To_Text ("cauchy"),
-           To_Text ("stokes_number"), To_Text ("hartmann")];
-         Rows : constant array (1 .. 10) of Natural :=
-           [33, 25, 20, 28, 28, 25, 20, 33, 25, 33];
-         Errors : constant array (1 .. 10) of Natural :=
-           [16, 12, 7, 11, 11, 12, 8, 16, 12, 16];
-         Xs : constant array (1 .. 10) of Natural :=
-           [17, 13, 13, 13, 17, 13, 12, 15, 13, 12];
+           [+"reynolds", +"reynolds_kinematic", +"mach", +"froude", +"euler",
+            +"strouhal", +"knudsen", +"weber", +"capillary", +"bond",
+            +"archimedes", +"galilei", +"morton", +"ohnesorge", +"dean",
+            +"rossby", +"ekman", +"cauchy", +"stokes_number", +"hartmann"];
+         Counts : constant array (1 .. 10, 1 .. 3) of Natural :=
+           [[33, 16, 17], [25, 12, 13], [20, 7, 13], [28, 11, 13],
+            [28, 11, 17], [25, 12, 13], [20, 8, 12], [33, 16, 15],
+            [25, 12, 13], [33, 16, 12]];
       begin
          Assert (Data.Ok, "read " & Path);
          for I in First .. Last loop
             Selected := I;
             declare
                Report : constant Fixture_Replay.Report := Fixture_Replay.Replay
-                 (Data.Data, Image (Names (I)), Long_Float
-           (Real'Model_Epsilon),
+                 (Data.Data, Image (Names (I)), Long_Float (Real'Model_Epsilon),
                   Long_Float (Real'Model_Small), Eval'Unrestricted_Access);
                X : constant Natural := (if I > 10 then 2
                  elsif Real'Size = 32 and then I = 10 then 0
-                 elsif Real'Size = 32 and then I in 4 | 8 then 17 else Xs (I));
+                 elsif Real'Size = 32 and then I in 4 | 8 then 17
+                 else Counts (I, 3));
             begin
                Assert (Report.Failures = 0, To_String (Report.First));
-               Assert (Report.Rows = (if I <= 10 then Rows (I) else 8),
-           "rows");
+               Assert (Report.Rows = (if I <= 10 then Counts (I, 1) else 8),
+                       "fixture coverage");
                Assert (Report.X_Rows >= X, "route X coverage");
                if I <= 10 then
-                  Assert (Report.Error_Rows = Errors (I), "error coverage");
+                  Assert (Report.Error_Rows = Counts (I, 2), "error coverage");
                end if;
             end;
          end loop;
       end Replay;
+      Suffix : constant String :=
+        (if Real'Size = 32 then "_f32.tsv" else ".tsv");
    begin
       Properties;
-      Extensions;
       Error_Order;
       Replay ("../tests/fixtures/values" & Suffix, 1, 10);
       Replay ("../tests/data/forces2" & Suffix, 11, 15);

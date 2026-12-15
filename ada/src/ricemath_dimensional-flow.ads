@@ -11,7 +11,8 @@ is
    function "+" (X : Real) return Values
    is ([X]);
    --  Dimensionless results in coherent SI units. Inputs are checked in order.
-   --  Invalid_Input: first failed rule (P finite > 0; N finite >= 0; F finite).
+   --  Invalid_Input: first failed P (> 0), N (>= 0), or F (any sign) rule.
+   --  Each rule requires finite input.
    --  No_Value: result overflow. The rule arrays below follow argument order.
    --  Reynolds = (rho * v * l) / (mu).
    --  SI: rho kg/m**3, v m/s, l m, mu Pa s.

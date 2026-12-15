@@ -12,7 +12,8 @@ is
    function "+" (X : Real) return Values
    is ([X]);
    --  Dimensionless results in coherent SI units. Inputs are checked in order.
-   --  Invalid_Input: first failed rule (P finite > 0; N finite >= 0; F finite).
+   --  Invalid_Input: first failed P (> 0), N (>= 0), or F (any sign) rule.
+   --  Each rule requires finite input.
    --  No_Value: result overflow. The rule arrays below follow argument order.
    --  Strouhal = (f * l) / v.
    --  SI: f Hz, l m, v m/s.
@@ -63,11 +64,8 @@ is
    function Galilei (G, L, Nu : Real) return Result
    is (Compute
          ([G, L, Nu], [G, L, L, L], [Nu, Nu], [+"g", +"l", +"nu"], [P, P, P]));
-   --  Morton = (g * mu * mu * mu * mu * drho) / (rho * rho * sigma *
-   -- sigma *
-   --  sigma).
+   --  Morton = g mu**4 drho / (rho**2 sigma**3).
    --  SI: g m/s**2, mu Pa s, drho and rho kg/m**3, sigma N/m.
-   -- P, mu N, drho F, rho P, sigma P.
    function Morton (G, Mu, Drho, Rho, Sigma : Real) return Result
    is (Compute
          ([G, Mu, Drho, Rho, Sigma],
@@ -77,7 +75,6 @@ is
           [P, N, F, P, P]));
    --  Ohnesorge = sqrt((mu * mu) / (rho * sigma * l)).
    --  SI: mu Pa s, rho kg/m**3, sigma N/m, l m.
-   -- sigma P, l P.
    function Ohnesorge (Mu, Rho, Sigma, L : Real) return Result
    is (Compute
          ([Mu, Rho, Sigma, L],
@@ -88,7 +85,6 @@ is
           True));
    --  Dean = sqrt((rho * rho * v * v * d * d * d) / (mu * mu * dc)).
    --  SI: rho kg/m**3, v m/s, d and dc m, mu Pa s.
-   -- P, mu P, dc P.
    function Dean (Rho, V, D, Mu, Dc : Real) return Result
    is (Compute
          ([Rho, V, D, Mu, Dc],
@@ -120,7 +116,6 @@ is
    is (Compute ([Tau, V, L], [Tau, V], +L, [+"tau", +"v", +"l"], [N, N, P]));
    --  Hartmann = sqrt((b * b * l * l * sigma_e) / (mu)).
    --  SI: b tesla, l m, sigma_e S/m, mu Pa s.
-   -- N, mu P.
    function Hartmann (B, L, Sigma_E, Mu : Real) return Result
    is (Compute
          ([B, L, Sigma_E, Mu],
