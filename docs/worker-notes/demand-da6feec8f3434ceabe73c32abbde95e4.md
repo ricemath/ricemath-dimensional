@@ -31,3 +31,5 @@ The full gate passed the Python runtime tests (191 passed, 3 skipped) and is con
 The full gate has reached Excel checks. No additional Ada changes are needed.
 
 The gate passed Excel build and XLL cross build and is checking the XLL harness. Ada validation is complete.
+
+Finished: Ada changes are 387 added and 10 removed lines; all 12 AUnit cases pass in 0.10 s, formatting is clean, and 273 proof checks pass. Full tools/gate.sh exits 1 at the XLL Wine harness because /run/user/1000/wine is read-only; it also reports the existing Python E501. No out-of-scope fix was made.
