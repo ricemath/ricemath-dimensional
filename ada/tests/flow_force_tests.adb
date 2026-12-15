@@ -339,16 +339,17 @@ package body Flow_Force_Tests is
         (if Real'Size = 32 then "_f32.tsv" else ".tsv");
       procedure Run is
       begin
-      Flow_Properties;
-      Force_Properties;
-      Extension_Properties;
-      Error_Order;
-      Replay_File ("../tests/fixtures/values" & Suffix, 1, 10);
-      Replay_File ("../tests/data/forces2" & Suffix, 11, 15);
-      Replay_File ("../tests/data/forces3" & Suffix, 16, 20);
-   end Check;
-   procedure Long_Check is new Check (Long_Float);
-   procedure Short_Check is new Check (Float);
+         Flow_Properties;
+         Force_Properties;
+         Extension_Properties;
+         Error_Order;
+         Replay_File ("../tests/fixtures/values" & Suffix, 1, 10);
+         Replay_File ("../tests/data/forces2" & Suffix, 11, 15);
+         Replay_File ("../tests/data/forces3" & Suffix, 16, 20);
+      end Run;
+   end Checks;
+   package Long_Check is new Checks (Long_Float);
+   package Short_Check is new Checks (Float);
    --  Given every fixture row, when replayed, then O, X, P and errors pass.
    procedure Test_Replay (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
