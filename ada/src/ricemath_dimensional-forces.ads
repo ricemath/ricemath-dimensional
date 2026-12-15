@@ -1,11 +1,11 @@
-with Ricemath_Dimensional.Scaled;
+with Ricemath_Dimensional.Convection;
 
 generic
    type Real is digits <>;
 package Ricemath_Dimensional.Forces with
     SPARK_Mode => Off  --  float arithmetic
 is
-   package Arithmetic is new Ricemath_Dimensional.Scaled (Real);
+   package Arithmetic is new Ricemath_Dimensional.Convection (Real);
    subtype Result is Arithmetic.Result;
    use Arithmetic;
    function "+" (S : String) return Text renames To_Text;
@@ -15,12 +15,10 @@ is
    --  Invalid_Input: first failed P (> 0), N (>= 0), or F (any sign) rule.
    --  Each rule requires finite input.
    --  No_Value: result overflow. The rule arrays below follow argument order.
-   --  Strouhal = (f * l) / v.
-   --  SI: f Hz, l m, v m/s.
+   --  Strouhal = (f * l) / v. SI: f Hz, l m, v m/s.
    function Strouhal (F, L, V : Real) return Result
    is (Compute ([F, L, V], [F, L], +V, [+"f", +"l", +"v"], [N, P, P]));
-   --  Knudsen = (lambda) / (l).
-   --  SI: lambda and l m.
+   --  Knudsen = (lambda) / (l). SI: lambda and l m.
    function Knudsen (Lambda, L : Real) return Result
    is (Compute ([Lambda, L], +Lambda, +L, [+"lambda", +"l"], [P, P]));
    --  Weber = (rho * v * v * l) / (sigma).
@@ -32,8 +30,7 @@ is
           +Sigma,
           [+"rho", +"v", +"l", +"sigma"],
           [P, N, P, P]));
-   --  Capillary = (mu * v) / (sigma).
-   --  SI: mu Pa s, v m/s, sigma N/m.
+   --  Capillary = (mu * v) / (sigma). SI: mu Pa s, v m/s, sigma N/m.
    function Capillary (Mu, V, Sigma : Real) return Result
    is (Compute
          ([Mu, V, Sigma],
@@ -59,8 +56,7 @@ is
           [Mu, Mu],
           [+"rho", +"drho", +"g", +"l", +"mu"],
           [P, F, P, P, P]));
-   --  Galilei = (g * l * l * l) / (nu * nu).
-   --  SI: g m/s**2, l m, nu m**2/s.
+   --  Galilei = (g * l * l * l) / (nu * nu). SI: g m/s**2, l m, nu m**2/s.
    function Galilei (G, L, Nu : Real) return Result
    is (Compute
          ([G, L, Nu], [G, L, L, L], [Nu, Nu], [+"g", +"l", +"nu"], [P, P, P]));
@@ -93,16 +89,13 @@ is
           [+"rho", +"v", +"d", +"mu", +"dc"],
           [P, N, P, P, P],
           True));
-   --  Rossby = (v) / (f * l).
-   --  SI: v m/s, f s**(-1), l m.
+   --  Rossby = (v) / (f * l). SI: v m/s, f s**(-1), l m.
    function Rossby (V, F, L : Real) return Result
    is (Compute ([V, F, L], +V, [F, L], [+"v", +"f", +"l"], [N, P, P]));
-   --  Ekman = (nu) / (f * l * l).
-   --  SI: nu m**2/s, f s**(-1), l m.
+   --  Ekman = (nu) / (f * l * l). SI: nu m**2/s, f s**(-1), l m.
    function Ekman (Nu, F, L : Real) return Result
    is (Compute ([Nu, F, L], +Nu, [F, L, L], [+"nu", +"f", +"l"], [N, P, P]));
-   --  Cauchy = (rho * v * v) / (k_bulk).
-   --  SI: rho kg/m**3, v m/s, k_bulk Pa.
+   --  Cauchy = (rho * v * v) / (k_bulk). SI: rho kg/m**3, v m/s, k_bulk Pa.
    function Cauchy (Rho, V, K_Bulk : Real) return Result
    is (Compute
          ([Rho, V, K_Bulk],
@@ -110,8 +103,7 @@ is
           +K_Bulk,
           [+"rho", +"v", +"k_bulk"],
           [P, N, P]));
-   --  Stokes_Number = (tau * v) / (l).
-   --  SI: tau s, v m/s, l m.
+   --  Stokes_Number = (tau * v) / (l). SI: tau s, v m/s, l m.
    function Stokes_Number (Tau, V, L : Real) return Result
    is (Compute ([Tau, V, L], [Tau, V], +L, [+"tau", +"v", +"l"], [N, N, P]));
    --  Hartmann = sqrt((b * b * l * l * sigma_e) / (mu)).

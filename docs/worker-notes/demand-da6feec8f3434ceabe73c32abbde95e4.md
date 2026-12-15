@@ -8,3 +8,5 @@ Consolidated repeated property and error assertions through shared test helpers;
 
 Moved thin formula definitions into expression functions and reused the existing AUnit ports case; focused build now checks the reduced port.
 - 2026-12-15T07:04:32Z launcher: no commit for 60 s; 370 s elapsed. Files changed so far: ada/src/ricemath_dimensional-flow.ads, ada/src/ricemath_dimensional-forces.ads, ada/src/ricemath_dimensional-scaled.adb, ada/src/ricemath_dimensional-scaled.ads, ada/tests/fixture_tests.adb, docs/worker-notes/demand-da6feec8f3434ceabe73c32abbde95e4.md.
+
+Reused the existing convection scaled evaluator, adding optional root and nonzero checks; removed the duplicate arithmetic package.
