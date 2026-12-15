@@ -6,3 +6,4 @@ Confirmed both retained gnatformat failures before editing; applied the configur
 Library formatting now passes and all 28 SPARK checks proved; AUnit compilation exposed existing overlong test lines, so I formatted fixture_tests.adb too.
 AUnit compilation reached a missing Count_Type operator visibility clause in fixture_reader.adb; added the scoped use type clause without changing parsing behavior.
 AUnit exposed an invalid exact sqrt(x*x) assertion on underflowing squares; limited it to normal squares and applied each value row tolerance without editing fixtures.
+- 2026-12-15T04:15:08Z launcher: no commit for 61 s; 214 s elapsed. Files changed so far: ada/src/ricemath_dimensional-float_ops.adb, ada/src/ricemath_dimensional-float_ops.ads, ada/tests/fixture_reader.adb, ada/tests/fixture_tests.adb, docs/worker-notes/demand-e4c507a1dfaa4166ba5568f5edb47cc4.md.
