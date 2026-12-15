@@ -6,7 +6,6 @@ is
    type Rule is (Positive_Value, Nonnegative, Any_Finite);
    type Rules is array (Positive range <>) of Rule;
    type Names is array (Positive range <>) of Text;
-
    function Ratio (Num, Den : Values) return Result;
    function Compute
      (A          : Values;
@@ -14,7 +13,6 @@ is
       R          : Rules;
       Num, Den   : Values;
       Nonzero_Dt : Boolean := False) return Result;
-
    --  Mantissa arithmetic and factor order match src/scaled.rs.
    function Ratio (Num, Den : Values) return Result is
       M     : Real := 1.0;
@@ -50,7 +48,6 @@ is
       end if;
       return (True, M);
    end Ratio;
-
    function Compute
      (A          : Values;
       N          : Names;
@@ -84,7 +81,6 @@ is
       end if;
       return Ratio (Num, Den);
    end Compute;
-
    function Grashof (G, Beta, Dt, L, Nu : Real) return Result is
    begin
       return
@@ -103,7 +99,6 @@ is
            [G, Beta, Dt, L, L, L],
            [Nu, Nu]);
    end Grashof;
-
    function Rayleigh (G, Beta, Dt, L, Nu, Alpha : Real) return Result is
    begin
       return
@@ -124,7 +119,6 @@ is
            [G, Beta, Dt, L, L, L],
            [Nu, Alpha]);
    end Rayleigh;
-
    function Richardson (G, Beta, Dt, L, V : Real) return Result is
    begin
       return
