@@ -72,7 +72,8 @@ package body Exact_Tests is
 
    --  The error column or the value column that the Ada function gives.
    function Outcome (Name, Args : String) return String is
-      A : constant Integer_Array := Ints (Args);
+      A : constant Integer_Array :=
+        Ints (if Name = "parse_dimension" then "-" else Args);
    begin
       if Name = "rank" then
          declare

@@ -4,16 +4,19 @@ is
    use Long_Results;
 
    function Checked_Gcd (A, B : Long_Long_Integer) return Result is
-      X : Long_Long_Integer := abs A;
-      Y : Long_Long_Integer := abs B;
-      R : Long_Long_Integer;
    begin
-      while Y /= 0 loop
-         R := X rem Y;
-         X := Y;
-         Y := R;
-      end loop;
-      return (True, X);
+      declare
+         X : Long_Long_Integer := abs A;
+         Y : Long_Long_Integer := abs B;
+         R : Long_Long_Integer;
+      begin
+         while Y /= 0 loop
+            R := X rem Y;
+            X := Y;
+            Y := R;
+         end loop;
+         return (True, X);
+      end;
    exception
       when Constraint_Error =>
          return (False, Too_Large);
