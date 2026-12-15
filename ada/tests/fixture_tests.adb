@@ -184,8 +184,8 @@ package body Fixture_Tests is
       end;
    end Test_Replay_Rules;
 
-   --  The ports against the values of the fixture files: the exact helpers
-   --  and the correctly rounded square root, on every float argument.
+   --  Check exact helpers on every fixture argument. Check square roots
+   --  of normal squares with the tolerance of each value row.
    generic
       type Real is digits <>;
       type Bits is mod <>;
