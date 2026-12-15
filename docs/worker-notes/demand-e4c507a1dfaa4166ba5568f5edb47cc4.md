@@ -3,3 +3,4 @@ I will inspect the retained formatting failures and use the configured Ada forma
 I will run the focused Ada checks and the full project gate.
 I will change only the necessary Ada files and this required work record.
 Confirmed both retained gnatformat failures before editing; applied the configured formatter to the Ada library.
+Library formatting now passes and all 28 SPARK checks proved; AUnit compilation exposed existing overlong test lines, so I formatted fixture_tests.adb too.

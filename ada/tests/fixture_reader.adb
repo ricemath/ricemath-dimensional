@@ -7,6 +7,8 @@ with Interfaces;
 
 package body Fixture_Reader is
 
+   use type Ada.Containers.Count_Type;
+
    Tab : constant Character := Ada.Characters.Latin_1.HT;
 
    type Bits is new Interfaces.Unsigned_64;
