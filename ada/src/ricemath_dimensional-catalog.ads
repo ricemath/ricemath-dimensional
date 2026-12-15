@@ -252,55 +252,30 @@ private
    is (Numbers'Access);
    subtype Entry_Index is Natural range 0 .. 23;
    function Index_First (Symbol : String) return Entry_Index
-   is (if Symbol = Image (Numbers (1).Symbol)
-       then 1
-       elsif Symbol = Image (Numbers (2).Symbol)
-       then 2
-       elsif Symbol = Image (Numbers (3).Symbol)
-       then 3
-       elsif Symbol = Image (Numbers (4).Symbol)
-       then 4
-       elsif Symbol = Image (Numbers (5).Symbol)
-       then 5
-       elsif Symbol = Image (Numbers (6).Symbol)
-       then 6
-       elsif Symbol = Image (Numbers (7).Symbol)
-       then 7
-       elsif Symbol = Image (Numbers (8).Symbol)
-       then 8
-       elsif Symbol = Image (Numbers (9).Symbol)
-       then 9
-       elsif Symbol = Image (Numbers (10).Symbol)
-       then 10
-       elsif Symbol = Image (Numbers (11).Symbol)
-       then 11
-       elsif Symbol = Image (Numbers (12).Symbol)
-       then 12
-       else 0);
+   is ((if Symbol = "Re" then 1 else 0)
+       + (if Symbol = "Ma" then 2 else 0)
+       + (if Symbol = "Fr" then 3 else 0)
+       + (if Symbol = "Eu" then 4 else 0)
+       + (if Symbol = "Sr" then 5 else 0)
+       + (if Symbol = "Kn" then 6 else 0)
+       + (if Symbol = "We" then 7 else 0)
+       + (if Symbol = "Ca" then 8 else 0)
+       + (if Symbol = "Bo" then 9 else 0)
+       + (if Symbol = "Sc" then 10 else 0)
+       + (if Symbol = "Sh" then 11 else 0)
+       + (if Symbol = "Le" then 12 else 0));
    function Index_Last (Symbol : String) return Entry_Index
-   is (if Symbol = Image (Numbers (13).Symbol)
-       then 13
-       elsif Symbol = Image (Numbers (14).Symbol)
-       then 14
-       elsif Symbol = Image (Numbers (15).Symbol)
-       then 15
-       elsif Symbol = Image (Numbers (16).Symbol)
-       then 16
-       elsif Symbol = Image (Numbers (17).Symbol)
-       then 17
-       elsif Symbol = Image (Numbers (18).Symbol)
-       then 18
-       elsif Symbol = Image (Numbers (19).Symbol)
-       then 19
-       elsif Symbol = Image (Numbers (20).Symbol)
-       then 20
-       elsif Symbol = Image (Numbers (21).Symbol)
-       then 21
-       elsif Symbol = Image (Numbers (22).Symbol)
-       then 22
-       elsif Symbol = Image (Numbers (23).Symbol)
-       then 23
-       else 0);
+   is ((if Symbol = "Pe_m" then 13 else 0)
+       + (if Symbol = "Pr" then 14 else 0)
+       + (if Symbol = "Nu" then 15 else 0)
+       + (if Symbol = "Bi" then 16 else 0)
+       + (if Symbol = "Pe" then 17 else 0)
+       + (if Symbol = "St" then 18 else 0)
+       + (if Symbol = "Fo" then 19 else 0)
+       + (if Symbol = "Gr" then 20 else 0)
+       + (if Symbol = "Ra" then 21 else 0)
+       + (if Symbol = "Ri" then 22 else 0)
+       + (if Symbol = "Ec" then 23 else 0));
    function Index (Symbol : String) return Entry_Index
    is (if Index_First (Symbol) > 0
        then Index_First (Symbol)

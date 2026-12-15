@@ -137,7 +137,6 @@ is
            [G, Beta, Dt, L],
            [V, V]);
    end Richardson;
-
    function Eckert (V, Cp, Dt : Real) return Result is
    begin
       return
