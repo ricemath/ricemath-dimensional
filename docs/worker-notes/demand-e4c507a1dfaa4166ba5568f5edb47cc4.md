@@ -1,0 +1,4 @@
+I will continue the existing Ada implementation and preserve its acceptance criteria.
+I will inspect the retained formatting failures and use the configured Ada formatter.
+I will run the focused Ada checks and the full project gate.
+I will change only the necessary Ada files and this required work record.
