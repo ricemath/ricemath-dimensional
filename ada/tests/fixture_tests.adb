@@ -624,7 +624,8 @@ package body Fixture_Tests is
                     Long_Float (Real'Model_Small), Eval'Unrestricted_Access);
             begin
                Assert (Report.Failures = 0,
-                       To_String (Names (I)) & ": " & To_String (Report.First));
+                       To_String (Names (I)) & ": "
+                       & To_String (Report.First));
                Assert (Report.Rows > 0, "fixture coverage");
             end;
          end loop;
@@ -634,7 +635,7 @@ package body Fixture_Tests is
       function Name_Of (X : M.Result) return String
       is (if X.Ok then "none" else Image (X.Fault.Name));
       procedure Ports is
-         Nan : constant Real := 
+         Nan : constant Real :=
            Real (Fixture_Reader.Parse_Float ("nan").Value);
          Z   : constant Real := 0.0;
       begin

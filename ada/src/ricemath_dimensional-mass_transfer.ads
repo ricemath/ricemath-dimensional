@@ -11,7 +11,8 @@ is
    function "+" (S : String) return Text renames To_Text;
    function "+" (X : Real) return Values
    is ([X]);
-   --  Port of src/mass.rs. The parent already has a Mass constant. Dimensionless results in coherent SI units.
+   --  Port of src/mass.rs. The parent already has a Mass constant.
+   --  Dimensionless results in coherent SI units.
    --  Inputs are checked in argument order. No_Value means overflow.
    --  Sc = nu / d; nu, d m**2/s.
    --  Invalid_Input: first nonfinite input or nu, d <= 0.
