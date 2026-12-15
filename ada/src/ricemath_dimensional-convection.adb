@@ -1,16 +1,16 @@
+with Ada.Numerics.Generic_Elementary_Functions;
+
 package body Ricemath_Dimensional.Convection
   with SPARK_Mode => Off  --  float arithmetic
 is
+   package Elementary is new Ada.Numerics.Generic_Elementary_Functions (Real);
    function Finite is new Is_Finite (Real);
    function "+" (S : String) return Text renames To_Text;
-   type Values is array (Positive range <>) of Real;
-   type Rule is (P, N, F);
-   type Rules is array (Positive range <>) of Rule;
-   type Names is array (Positive range <>) of Text;
    function Compute
-     (A, Num, Den : Values; Labels : Names; R : Rules) return Result;
-   function Compute
-     (A, Num, Den : Values; Labels : Names; R : Rules) return Result
+     (A, Num, Den        : Values;
+      Labels             : Names;
+      R                  : Rules;
+      Root, Nonzero_Last : Boolean := False) return Result
    is
       M       : Real := 1.0;
       E       : Integer := 0;
@@ -29,7 +29,7 @@ is
               (False, Invalid (Image (Labels (I)), Image (Reasons (R (I)))));
          end if;
       end loop;
-      if A'Length = 3 and then abs A (3) <= 0.0 then
+      if Nonzero_Last and then abs A (A'Last) <= 0.0 then
          return (False, Invalid ("dt", "must not be 0"));
       end if;
       --  Mantissa arithmetic and factor order match src/scaled.rs.
@@ -43,6 +43,14 @@ is
          E := E + Real'Exponent (M) - Real'Exponent (X);
          M := Real'Fraction (M);
       end loop;
+      if Root then
+         if E mod 2 /= 0 then
+            M := M * 2.0;
+            E := E - 1;
+         end if;
+         M := Elementary.Sqrt (M);
+         E := E / 2;
+      end if;
       if M = 0.0 or else E <= Real'Machine_Emax then
          M := Real'Scaling (M, E);
          if Finite (M) then
@@ -76,5 +84,10 @@ is
           [P, F, F, P, P]));
    function Eckert (V, Cp, Dt : Real) return Result
    is (Compute
-         ([V, Cp, Dt], [V, V], [Cp, Dt], [+"v", +"cp", +"dt"], [N, P, F]));
+         ([V, Cp, Dt],
+          [V, V],
+          [Cp, Dt],
+          [+"v", +"cp", +"dt"],
+          [N, P, F],
+          Nonzero_Last => True));
 end Ricemath_Dimensional.Convection;

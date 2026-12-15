@@ -1,3 +1,5 @@
+with Ricemath_Dimensional.Flow;
+with Ricemath_Dimensional.Forces;
 with Ada.Characters.Latin_1;
 with Ada.Containers;
 with Ada.Strings.Unbounded;
@@ -347,6 +349,200 @@ package body Fixture_Tests is
    end Check_Convection;
    procedure Convection_Long is new Check_Convection (Long_Float);
    procedure Convection_Short is new Check_Convection (Float);
+   --  Given flow/force fixtures and Rust properties, both precisions agree.
+   generic
+      type Real is digits <>;
+      type Bits is mod <>;
+      with package Ops is new Ricemath_Dimensional.Float_Ops (Real, Bits);
+   package Flow_Checks is
+      procedure Run;
+   end Flow_Checks;
+   package body Flow_Checks is
+      package F is new Ricemath_Dimensional.Flow (Real);
+      package G is new Ricemath_Dimensional.Forces (Real);
+      function "+" (S : String) return Text renames To_Text;
+      function R (X : Long_Float) return Real is (Real (X));
+      Selected : Positive := 1;
+      function Outcome (X : F.Result) return Fixture_Replay.Outcome is
+        (if X.Ok then (Fixture_Replay.Value, Long_Float (X.Value))
+         elsif X.Fault.Kind = Invalid_Input then
+           (Fixture_Replay.Invalid_Input,
+            To_Unbounded_String (Image (X.Fault.Name)))
+         else (Kind => Fixture_Replay.No_Value));
+      function Outcome (X : G.Result) return Fixture_Replay.Outcome is
+        (if X.Ok then (Fixture_Replay.Value, Long_Float (X.Value))
+         elsif X.Fault.Kind = Invalid_Input then
+           (Fixture_Replay.Invalid_Input,
+            To_Unbounded_String (Image (X.Fault.Name)))
+         else (Kind => Fixture_Replay.No_Value));
+      function Eval (Args : Fixture_Replay.Float_Array)
+        return Fixture_Replay.Outcome is
+         B : constant Real := R (Args (1));
+         C : constant Real := R (Args (2));
+         D : constant Real := (if Args'Length >= 3 then R (Args (3)) else 1.0);
+         E : constant Real := (if Args'Length >= 4 then R (Args (4)) else 1.0);
+         H : constant Real := (if Args'Length >= 5 then R (Args (5)) else 1.0);
+      begin
+            return (case Selected is
+              when 1 => Outcome (F.Reynolds (B, C, D, E)),
+              when 2 => Outcome (F.Reynolds_Kinematic (B, C, D)),
+              when 3 => Outcome (F.Mach (B, C)),
+              when 4 => Outcome (F.Froude (B, C, D)),
+              when 5 => Outcome (F.Euler (B, C, D)),
+              when 6 => Outcome (G.Strouhal (B, C, D)),
+              when 7 => Outcome (G.Knudsen (B, C)),
+              when 8 => Outcome (G.Weber (B, C, D, E)),
+              when 9 => Outcome (G.Capillary (B, C, D)),
+              when 10 => Outcome (G.Bond (B, C, D, E)),
+              when 11 => Outcome (G.Archimedes (B, C, D, E, H)),
+              when 12 => Outcome (G.Galilei (B, C, D)),
+              when 13 => Outcome (G.Morton (B, C, D, E, H)),
+              when 14 => Outcome (G.Ohnesorge (B, C, D, E)),
+              when 15 => Outcome (G.Dean (B, C, D, E, H)),
+              when 16 => Outcome (G.Rossby (B, C, D)),
+              when 17 => Outcome (G.Ekman (B, C, D)),
+              when 18 => Outcome (G.Cauchy (B, C, D)),
+              when 19 => Outcome (G.Stokes_Number (B, C, D)),
+              when others => Outcome (G.Hartmann (B, C, D, E)));
+      end Eval;
+      function Value (I : Positive; A : Fixture_Replay.Float_Array)
+        return Real is
+      begin
+         Selected := I;
+         return Real (Eval (A).Result);
+      end Value;
+      procedure Equal (I : Positive; A : Fixture_Replay.Float_Array;
+                       Expected : Real) is
+      begin
+         Assert (Ops.To_Bits (Value (I, A)) = Ops.To_Bits (Expected),
+                 "exact property " & I'Image);
+      end Equal;
+      procedure Properties is
+         A : constant Real := Value (1, [998.2, 1.5, 0.05, 1.002E-3]);
+         B : constant Real := Value
+           (2, [1.5, 0.05, Long_Float (R (1.002E-3) / R (998.2))]);
+         Fr : constant Real := Value (4, [2.0, 9.80665, 0.5]);
+         Bo : constant Real := Value (10, [1.2, 3.0, 0.7, 0.9]);
+         Ro : constant Real := Value (16, [1.3, 0.7, 2.1]);
+      begin
+         Assert (abs (A - B) <= 8.0 * Real'Model_Epsilon * abs A, "Re");
+         Assert (abs (Fr * Fr - 4.0 / (R (9.80665) * R (0.5)))
+                 <= 8.0 * Real'Model_Epsilon * Fr * Fr, "Fr square");
+         Equal (1, [1.2, 6.0, 0.7, 1.8E-5],
+                2.0 * Value (1, [1.2, 3.0, 0.7, 1.8E-5]));
+         Equal (5, [150.0, 1.2, 6.0],
+                0.25 * Value (5, [150.0, 1.2, 3.0]));
+         Equal (3, [170.0, 340.0], 0.5);
+         Equal (5, [-8.0, 2.0, 2.0], -1.0);
+         Equal (5, [-0.0, 1.0, 2.0], -0.0);
+         Equal (6, [3.0, 1.4, 1.3], 2.0 * Value (6, [3.0, 0.7, 1.3]));
+         Equal (7, [0.3, 1.4], 0.5 * Value (7, [0.3, 0.7]));
+         Equal (8, [1.2, 3.0, 1.4, 0.9],
+                2.0 * Value (8, [1.2, 3.0, 0.7, 0.9]));
+         Equal (10, [1.2, 3.0, 1.4, 0.9], 4.0 * Bo);
+         Equal (10, [-1.2, 3.0, 0.7, 0.9], -Bo);
+         Assert (Bo > 0.0, "Bond sign");
+         Equal (12, [1.0, 4.0, 1.0], 64.0);
+         Assert (Value (11, [1.0, -1.0, 1.0, 1.0, 1.0]) < 0.0
+                 and then Value (13, [1.0, 1.0, -1.0, 1.0, 1.0]) < 0.0,
+                 "density sign");
+         Equal (20, [1.0, 2.0, 1.0, 1.0], 2.0);
+         Equal (20, [1.0, 1.0, 4.0, 1.0], 2.0);
+         Assert (abs (Ro - Value (17,
+           [Long_Float (R (1.3) * R (2.1)), 0.7, 2.1]))
+           <= R (1.0E-5) * Ro, "Rossby Ekman");
+         Equal (16, [2.6, 0.7, 2.1], 2.0 * Ro);
+         Equal (17, [0.3, 0.7, 4.2],
+                0.25 * Value (17, [0.3, 0.7, 2.1]));
+         for I in 1 .. 20 loop
+            if I not in 2 | 4 | 7 | 12 then
+               declare
+                  Args : Fixture_Replay.Float_Array (1 .. 5) :=
+                    [others => 1.0];
+               begin
+                  Args (if I in 1 | 8 | 9 | 11 | 13 | 15 | 18 then 2 else 1)
+                    := 0.0;
+                  Equal (I, Args, 0.0);
+               end;
+            end if;
+         end loop;
+      end Properties;
+      procedure Error_Order is
+         Nan : constant Real := Ops.Nan;
+         Inf : constant Real :=
+           Real (Fixture_Reader.Parse_Float ("inf").Value);
+         Faults : constant array (1 .. 9) of Error :=
+           [F.Reynolds (Nan, -1.0, 0.0, 0.0).Fault,
+            F.Reynolds (1.0, -1.0, 0.0, 0.0).Fault,
+            F.Reynolds (1.0, 0.0, 0.0, 0.0).Fault,
+            F.Reynolds (1.0, 0.0, 1.0, 0.0).Fault,
+            F.Reynolds_Kinematic (1.0, 1.0, Inf).Fault,
+            F.Mach (1.0, -0.0).Fault, F.Froude (1.0, 1.0, Nan).Fault,
+            F.Euler (Inf, 1.0, 1.0).Fault, F.Euler (1.0, 1.0, 0.0).Fault];
+         Names : constant array (1 .. 9) of Text :=
+           [+"rho", +"v", +"l", +"mu", +"nu", +"c", +"l", +"dp", +"v"];
+      begin
+         for I in Faults'Range loop
+            Assert (Faults (I) = Invalid (Image (Names (I)),
+              (if I = 2 then "must be finite and not negative"
+               elsif I = 8 then "must be finite"
+               else "must be finite and greater than 0")), "error order");
+         end loop;
+         Assert (F.Reynolds (Real'Last, Real'Last, 1.0, 1.0).Fault =
+           No_Value_Error ("the result is not a finite value of the type"),
+           "overflow text");
+      end Error_Order;
+      procedure Replay (Path : String; First, Last : Positive) is
+         Data : constant Fixture_Reader.Parse_Result :=
+           Fixture_Reader.Read (Path);
+         Names : constant array (1 .. 20) of Text :=
+           [+"reynolds", +"reynolds_kinematic", +"mach", +"froude", +"euler",
+            +"strouhal", +"knudsen", +"weber", +"capillary", +"bond",
+            +"archimedes", +"galilei", +"morton", +"ohnesorge", +"dean",
+            +"rossby", +"ekman", +"cauchy", +"stokes_number", +"hartmann"];
+         Counts : constant array (1 .. 10, 1 .. 3) of Natural :=
+           [[33, 16, 17], [25, 12, 13], [20, 7, 13], [28, 11, 13],
+            [28, 11, 17], [25, 12, 13], [20, 8, 12], [33, 16, 15],
+            [25, 12, 13], [33, 16, 12]];
+      begin
+         Assert (Data.Ok, "read " & Path);
+         for I in First .. Last loop
+            Selected := I;
+            declare
+               Report : constant Fixture_Replay.Report := Fixture_Replay.Replay
+                 (Data.Data, Image (Names (I)),
+                  Long_Float (Real'Model_Epsilon),
+                  Long_Float (Real'Model_Small), Eval'Unrestricted_Access);
+               X : constant Natural := (if I > 10 then 2
+                 elsif Real'Size = 32 and then I = 10 then 0
+                 elsif Real'Size = 32 and then I in 4 | 8 then 17
+                 else Counts (I, 3));
+            begin
+               Assert (Report.Failures = 0, To_String (Report.First));
+               Assert (Report.Rows = (if I <= 10 then Counts (I, 1) else 8),
+                       "fixture coverage");
+               Assert (Report.X_Rows >= X, "route X coverage");
+               if I <= 10 then
+                  Assert (Report.Error_Rows = Counts (I, 2), "error coverage");
+               end if;
+            end;
+         end loop;
+      end Replay;
+      Suffix : constant String :=
+        (if Real'Size = 32 then "_f32.tsv" else ".tsv");
+      procedure Run is
+      begin
+         Properties;
+         Error_Order;
+         Replay ("../tests/fixtures/values" & Suffix, 1, 10);
+         Replay ("../tests/data/forces2" & Suffix, 11, 15);
+         Replay ("../tests/data/forces3" & Suffix, 16, 20);
+      end Run;
+   end Flow_Checks;
+   package Flow_Long is new
+     Flow_Checks (Long_Float, Interfaces.Unsigned_64, Long_Ops);
+   package Flow_Short is new
+     Flow_Checks (Float, Interfaces.Unsigned_32, Float_Ops);
    procedure Test_Ports (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
@@ -354,6 +550,8 @@ package body Fixture_Tests is
       Check_Short ("../tests/fixtures/values_f32.tsv");
       Convection_Long;
       Convection_Short;
+      Flow_Long.Run;
+      Flow_Short.Run;
    end Test_Ports;
 
    --  The edge cases of the libm functions, from the attributes of the type.
@@ -495,7 +693,7 @@ package body Fixture_Tests is
       Register_Routine
         (T,
          Test_Ports'Unrestricted_Access,
-         "Float helpers and convection replay");
+         "Float helpers, flow, forces and convection replay");
       Register_Routine
         (T, Test_Catalog'Unrestricted_Access, "Catalog fixture replay");
       Register_Routine
