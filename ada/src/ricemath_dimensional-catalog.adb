@@ -1,4 +1,6 @@
-package body Ricemath_Dimensional.Catalog with SPARK_Mode => On is
+package body Ricemath_Dimensional.Catalog
+  with SPARK_Mode => On
+is
    function Find (Symbol : String) return Result is
    begin
       for I in Numbers'Range loop
