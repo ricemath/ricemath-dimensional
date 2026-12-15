@@ -22,8 +22,6 @@ is
    is
       M       : Real := 1.0;
       E       : Integer := 0;
-      F       : Real;
-      Shift   : Integer;
       Reasons : constant array (Rule) of Text :=
         [+"must be finite and greater than 0",
          +"must be finite and not negative",
@@ -44,17 +42,13 @@ is
       end if;
       --  Mantissa arithmetic and factor order match src/scaled.rs.
       for X of Num loop
-         F := Real'Fraction (X);
-         Shift := Real'Exponent (X);
-         M := M * F;
-         E := E + Shift + Real'Exponent (M);
+         M := M * Real'Fraction (X);
+         E := E + Real'Exponent (X) + Real'Exponent (M);
          M := Real'Fraction (M);
       end loop;
       for X of Den loop
-         F := Real'Fraction (X);
-         Shift := Real'Exponent (X);
-         M := M / F;
-         E := E + Real'Exponent (M) - Shift;
+         M := M / Real'Fraction (X);
+         E := E + Real'Exponent (M) - Real'Exponent (X);
          M := Real'Fraction (M);
       end loop;
       if M = 0.0 or else E <= Real'Machine_Emax then

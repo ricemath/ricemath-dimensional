@@ -13,8 +13,8 @@ with Ricemath_Dimensional.Convection;
 package body Fixture_Tests is
 
    use AUnit.Assertions;
+   use Ricemath_Dimensional;
    use Ada.Strings.Unbounded;
-   use type Ricemath_Dimensional.Error_Kind;
    use Fixture_Reader;
    use type Ada.Containers.Count_Type;
 
@@ -337,9 +337,9 @@ package body Fixture_Tests is
            when others => C.Eckert (A (1), A (2), A (3)));
       begin
          return (if R.Ok then (Fixture_Replay.Value, Long_Float (R.Value))
-           elsif R.Fault.Kind = Ricemath_Dimensional.Invalid_Input then
+           elsif R.Fault.Kind = Invalid_Input then
              (Fixture_Replay.Invalid_Input,
-              To_Unbounded_String (Ricemath_Dimensional.Image (R.Fault.Name)))
+              To_Unbounded_String (Image (R.Fault.Name)))
            else (Kind => Fixture_Replay.No_Value));
       end Eval;
       --  Given signed inputs, preserve signs, scaling and the Ra identity.
@@ -378,8 +378,8 @@ package body Fixture_Tests is
                  C.Eckert (2.0, 3.0, (if I = 1 then 0.0 else -0.0));
             begin
                Assert (not E.Ok and then E.Fault.Kind =
-                 Ricemath_Dimensional.Invalid_Input and then
-                 Ricemath_Dimensional.Image (E.Fault.Name) = "dt",
+                 Invalid_Input and then
+                 Image (E.Fault.Name) = "dt",
                  "signed zero rejected");
             end;
          end loop;
@@ -423,7 +423,6 @@ package body Fixture_Tests is
    end Int_Text;
    --  Given each catalog entry, serialize it and check its properties.
    function Catalog_Text (N : Ricemath_Dimensional.Number) return String is
-      use Ricemath_Dimensional;
       package C renames Ricemath_Dimensional.Catalog;
       S : Unbounded_String := To_Unbounded_String (Image (N.Symbol) & "|" &
         Image (N.Name) & "|" & Image (N.Function_Name) & "|" &
@@ -454,7 +453,6 @@ package body Fixture_Tests is
    --  Given exact fixture rows, lookup and metadata match every field.
    procedure Test_Catalog (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      use Ricemath_Dimensional;
       package C renames Ricemath_Dimensional.Catalog;
       Data : constant Parse_Result := Read ("../tests/fixtures/exact.tsv");
       Rows, Errors : Natural := 0;
