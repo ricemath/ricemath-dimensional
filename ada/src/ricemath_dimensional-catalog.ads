@@ -15,11 +15,9 @@ is
             Fault : Error;
       end case;
    end record;
-
    --  All 23 definitions of prod(name**(exponent/denominator)).
    --  Dimensions specify coherent units. No inputs, units or errors apply.
    function Catalog return Catalog_Access;
-
    --  Exact symbol lookup, with case and spaces preserved. No input units.
    --  The result defines prod(name**(exponent/denominator)).
    --  Unknown symbols give Invalid_Input, name symbol.
@@ -28,12 +26,9 @@ private
    function F (Name : String; Power : Integer; Dim : Dimension) return Factor
    is (To_Text (Name), Dim, Power)
    with Pre => Name'Length <= Max_Text;
-
    type Factor_List is array (Positive range <>) of Factor;
-
    Empty_Factor : constant Factor :=
      (Name => To_Text (""), Dim => Dimensionless, Exponent => 0);
-
    function Make
      (Symbol, Name, Func, Formula : String;
       Den                         : Integer;
@@ -54,8 +49,7 @@ private
        and then Formula'Length <= Max_Text
        and then Factors'First = 1
        and then Factors'Length <= Max_Factors;
-
-   Numbers : aliased constant Number_Array :=
+   Numbers      : aliased constant Number_Array :=
      [Make
         ("Re",
          "Reynolds number",
@@ -266,15 +260,12 @@ private
          [1 => F ("v", 2, Speed),
           2 => F ("cp", -1, Specific_Heat),
           3 => F ("dt", -1, Temperature)])];
-
    function Catalog return Catalog_Access
    is (Numbers'Access);
-
    function Index (Symbol : String) return Natural
    is ([for I in Numbers'Range =>
           (if Symbol = Image (Numbers (I).Symbol) then I else 0)]'
          Reduce (Integer'Max, 0));
-
    function Find (Symbol : String) return Result
    is (if Index (Symbol) = 0
        then (False, Invalid ("symbol", "must be a known catalog symbol"))
