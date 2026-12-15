@@ -14,3 +14,5 @@ Go lint and race tests passed; cross-platform Go builds are running before the f
 The full gate passed Ada formatting, 28 SPARK proofs, and all 11 AUnit tests; gnatcheck was skipped because it is unavailable. Remaining binding checks are running.
 Perl syntax, documentation, lint, and formatting checks passed; the existing Perl test suite is still running.
 The Perl fixture and documentation tests continue to pass; waiting for the remaining full-gate checks, with no further code changes needed.
+Perl tests passed. The gate reported an unrelated Python E501 diagnostic outside Ada scope, then continued; waiting for its final status before deciding whether it blocks completion.
+Python tests passed (191 passed, 3 skipped). The unrelated Python docstring lint diagnostic is outside task scope; the unchanged gate continues into wheel checks.
