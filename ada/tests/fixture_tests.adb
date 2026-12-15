@@ -377,18 +377,12 @@ package body Fixture_Tests is
          else (Kind => Fixture_Replay.No_Value));
       function Eval (Args : Fixture_Replay.Float_Array)
         return Fixture_Replay.Outcome is
-         A : array (1 .. 5) of Real := [others => 1.0];
+         B : constant Real := R (Args (1));
+         C : constant Real := R (Args (2));
+         D : constant Real := (if Args'Length >= 3 then R (Args (3)) else 1.0);
+         E : constant Real := (if Args'Length >= 4 then R (Args (4)) else 1.0);
+         H : constant Real := (if Args'Length >= 5 then R (Args (5)) else 1.0);
       begin
-         for I in Args'Range loop
-            A (I) := Real (Args (I));
-         end loop;
-         declare
-            B : constant Real := A (1);
-            C : constant Real := A (2);
-            D : constant Real := A (3);
-            E : constant Real := A (4);
-            H : constant Real := A (5);
-         begin
             return (case Selected is
               when 1 => Outcome (F.Reynolds (B, C, D, E)),
               when 2 => Outcome (F.Reynolds_Kinematic (B, C, D)),
@@ -410,7 +404,6 @@ package body Fixture_Tests is
               when 18 => Outcome (G.Cauchy (B, C, D)),
               when 19 => Outcome (G.Stokes_Number (B, C, D)),
               when others => Outcome (G.Hartmann (B, C, D, E)));
-         end;
       end Eval;
       function Value (I : Positive; A : Fixture_Replay.Float_Array)
         return Real is

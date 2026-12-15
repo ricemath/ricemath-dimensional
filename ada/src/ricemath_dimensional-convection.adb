@@ -7,11 +7,10 @@ is
    function Finite is new Is_Finite (Real);
    function "+" (S : String) return Text renames To_Text;
    function Compute
-     (A, Num, Den  : Values;
-      Labels       : Names;
-      R            : Rules;
-      Root         : Boolean := False;
-      Nonzero_Last : Boolean := False) return Result
+     (A, Num, Den        : Values;
+      Labels             : Names;
+      R                  : Rules;
+      Root, Nonzero_Last : Boolean := False) return Result
    is
       M       : Real := 1.0;
       E       : Integer := 0;

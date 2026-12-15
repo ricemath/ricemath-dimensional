@@ -20,11 +20,10 @@ is
    --  P: finite > 0; N: finite >= 0; F: finite. Invalid_Input names the
    --  first invalid input. No_Value means that the result is not finite.
    function Compute
-     (A, Num, Den  : Values;
-      Labels       : Names;
-      R            : Rules;
-      Root         : Boolean := False;
-      Nonzero_Last : Boolean := False) return Result;
+     (A, Num, Den        : Values;
+      Labels             : Names;
+      R                  : Rules;
+      Root, Nonzero_Last : Boolean := False) return Result;
    --  All results are dimensionless; No_Value means result overflow.
    --  Signed beta and dt are valid.
    --  Gr = g beta dt l**3 / nu**2; g m/s**2, beta 1/K, dt K,

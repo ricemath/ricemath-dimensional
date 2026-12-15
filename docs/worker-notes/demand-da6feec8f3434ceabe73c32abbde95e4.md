@@ -17,3 +17,5 @@ All 12 AUnit cases pass, including all flow/forces fixture rows and Rust propert
 - 2026-12-15T07:08:10Z launcher: no commit for 60 s; 588 s elapsed. Files changed so far: ada/src/ricemath_dimensional-convection.adb, ada/src/ricemath_dimensional-convection.ads, ada/src/ricemath_dimensional-flow.ads, ada/src/ricemath_dimensional-forces.ads, ada/tests/fixture_tests.adb, docs/worker-notes/demand-da6feec8f3434ceabe73c32abbde95e4.md.
 
 Full gate passed Rust, C, JavaScript, Ada and Go checks and is continuing through the remaining bindings. No fixture or non-Ada implementation changes.
+
+Reduced fixture dispatch setup further; the gate continues through Perl binding tests. Ada fixture and property checks remain green.
