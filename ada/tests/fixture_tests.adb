@@ -396,6 +396,69 @@ package body Fixture_Tests is
       end loop;
    end Check_Convection;
 
+   generic
+      type Real is digits <>;
+      type Bits is mod <>;
+      with package Ops is new Ricemath_Dimensional.Float_Ops (Real, Bits);
+   procedure Convection_Properties;
+
+   --  Given signed differences, preserve signs and Ra = Gr * nu / alpha.
+   procedure Convection_Properties is
+      use type Ricemath_Dimensional.Error;
+      package C is new Ricemath_Dimensional.Convection (Real);
+      B     : constant array (1 .. 3) of Real :=
+        [Real (Long_Float'(-0.13)), 0.0, Real (Long_Float'(0.13))];
+      D     : constant array (1 .. 3) of Real :=
+        [Real (Long_Float'(-2.3)), 0.0, Real (Long_Float'(2.3))];
+      G     : constant Real := Real (Long_Float'(1.7));
+      L     : constant Real := Real (Long_Float'(0.7));
+      Nu    : constant Real := Real (Long_Float'(0.31));
+      Alpha : constant Real := Real (Long_Float'(0.23));
+      V     : constant Real := Real (Long_Float'(2.1));
+   begin
+      for Beta of B loop
+         for Dt of D loop
+            declare
+               Gr : constant Real := C.Grashof (G, Beta, Dt, L, Nu).Value;
+               Ra : constant Real :=
+                 C.Rayleigh (G, Beta, Dt, L, Nu, Alpha).Value;
+               Ri : constant Real := C.Richardson (G, Beta, Dt, L, V).Value;
+            begin
+               Assert
+                 (abs (Ra - Gr * (Nu / Alpha)) <= 8.0 * Ops.Epsilon * abs Ra,
+                  "Ra identity");
+               Assert
+                 ((Gr > 0.0) = (Beta * Dt > 0.0)
+                  and then (Gr < 0.0) = (Beta * Dt < 0.0)
+                  and then (Ri > 0.0) = (Beta * Dt > 0.0)
+                  and then (Ri < 0.0) = (Beta * Dt < 0.0),
+                  "convection signs");
+            end;
+         end loop;
+      end loop;
+      Assert
+        (Ops.To_Bits (C.Grashof (G, B (3), D (3), L, Nu).Value * 8.0)
+         = Ops.To_Bits (C.Grashof (G, B (3), D (3), L * 2.0, Nu).Value),
+         "cubic length scaling");
+      for I in 1 .. 2 loop
+         declare
+            Zero : constant Real := (if I = 1 then 0.0 else -0.0);
+            R    : constant C.Result := C.Eckert (2.0, 3.0, Zero);
+         begin
+            Assert
+              (not R.Ok
+               and then R.Fault
+                        = Ricemath_Dimensional.Invalid ("dt", "must not be 0"),
+               "signed zero rejected");
+         end;
+      end loop;
+   end Convection_Properties;
+
+   procedure Properties_Long is new
+     Convection_Properties (Long_Float, Interfaces.Unsigned_64, Long_Ops);
+   procedure Properties_Short is new
+     Convection_Properties (Float, Interfaces.Unsigned_32, Float_Ops);
+
    procedure Convection_Long is new
      Check_Convection (Long_Float, Interfaces.Unsigned_64, Long_Ops);
    procedure Convection_Short is new
@@ -406,6 +469,8 @@ package body Fixture_Tests is
    begin
       Convection_Long;
       Convection_Short;
+      Properties_Long;
+      Properties_Short;
    end Test_Convection;
 
    function Int_Text (N : Integer) return String is
@@ -461,6 +526,44 @@ package body Fixture_Tests is
       return To_String (S);
    end Catalog_Text;
 
+   --  Given metadata, all products are dimensionless and names are unique.
+   procedure Catalog_Properties is
+      use Ricemath_Dimensional;
+      package C renames Ricemath_Dimensional.Catalog;
+      use type C.Number_Access;
+   begin
+      Assert (C.Catalog'Length = 23, "catalog length");
+      for N of C.Catalog.all loop
+         declare
+            Sum : Dimension := Dimensionless;
+         begin
+            Assert
+              (C.Find (Image (N.Symbol)).Value = N'Access,
+               "lookup returns static entry");
+            for I in 1 .. N.Factor_Count loop
+               declare
+                  F : constant Factor := N.Factors (I);
+                  P : constant Integer := F.Exponent;
+               begin
+                  for J in 1 .. I - 1 loop
+                     Assert (F.Name /= N.Factors (J).Name, "unique factors");
+                  end loop;
+                  Sum :=
+                    (Sum.M + P * F.Dim.M,
+                     Sum.L + P * F.Dim.L,
+                     Sum.T + P * F.Dim.T,
+                     Sum.I + P * F.Dim.I,
+                     Sum.Theta + P * F.Dim.Theta,
+                     Sum.N + P * F.Dim.N,
+                     Sum.J + P * F.Dim.J);
+               end;
+            end loop;
+            Assert (Sum = Dimensionless, "dimensionless product");
+         end;
+      end loop;
+      Assert (C.Find ("Fr").Value.Denominator = 2, "Froude denominator");
+   end Catalog_Properties;
+
    --  Given exact rows, lookup and serialized metadata match every field.
    procedure Test_Catalog (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
@@ -471,6 +574,7 @@ package body Fixture_Tests is
       Rows, Errors : Natural := 0;
    begin
       Assert (Data.Ok, "read exact fixtures");
+      Catalog_Properties;
       for Row of Data.Data.Rows loop
          declare
             F : constant String := To_String (Row (1));
