@@ -21,3 +21,5 @@ Full gate passed Rust, C, JavaScript, Ada and Go checks and is continuing throug
 Reduced fixture dispatch setup further; the gate continues through Perl binding tests. Ada fixture and property checks remain green.
 
 Final focused validation: all 12 AUnit cases pass in 0.10 seconds, source formatting passes, and git diff --check is clean. Ada changes total 387 added and 10 removed lines.
+
+Full gate reported an existing E501 in python/tests/test_pypi_docs.py:37; it is outside the Ada edit scope. The gate is still running its remaining checks.
