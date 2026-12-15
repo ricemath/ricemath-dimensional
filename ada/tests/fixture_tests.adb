@@ -340,7 +340,7 @@ package body Fixture_Tests is
          begin
             Assert (R.Rows = Counts (I, 1) and then
               R.Error_Rows = Counts (I, 2) and then R.X_Rows =
-              Counts (I, 3) + (if Real'Size = 32 then 4 else 0), "replay counts");
+              Counts (I, 3) + (if Real'Size = 32 then 4 else 0), "counts");
             Assert (R.Failures = 0, To_String (R.First));
          end;
       end loop;
@@ -410,7 +410,6 @@ package body Fixture_Tests is
    begin
       return (if N >= 0 then S (2 .. S'Last) else S);
    end Int_Text;
-   --  Given each catalog entry, serialize it and check its properties.
    function Catalog_Text (N : Ricemath_Dimensional.Number) return String is
       package C renames Ricemath_Dimensional.Catalog;
       S : Unbounded_String := To_Unbounded_String (Image (N.Symbol) & "|" &

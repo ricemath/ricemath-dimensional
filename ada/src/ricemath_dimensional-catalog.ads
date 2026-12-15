@@ -1,5 +1,4 @@
 --  Immutable definitions from src/catalog.rs. No property data or conversions.
-
 package Ricemath_Dimensional.Catalog
   with SPARK_Mode => On
 is
@@ -15,7 +14,7 @@ is
             Fault : Error;
       end case;
    end record;
-   --  23 dimensionless products; coherent units, no inputs or errors.
+   --  prod(name**(exponent/denominator)); coherent units, no errors.
    function Catalog return Catalog_Access;
    --  Exact symbol lookup; no units. Unknown: Invalid_Input, name symbol.
    function Find (Symbol : String) return Result;
