@@ -330,7 +330,6 @@ private
    function Catalog return Catalog_Access
    is (Numbers'Access);
 
-   type Indices is array (Positive range <>) of Natural;
    function Index (Symbol : String) return Natural
    is (Indices'
          [for I in Numbers'Range =>
