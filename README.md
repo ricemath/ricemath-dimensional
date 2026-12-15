@@ -117,63 +117,61 @@ These guides explain tasks with more than one function:
 
 The table is the index of the functions. Each name links to its section.
 
-| Function | What it does | Inputs |
-|---|---|---|
-| [`reynolds`](#reynolds) | Compares the tendency of a flow to keep moving with its resistance to flow. | `rho` (kg/m³), `v` (m/s), `l` (m), `mu` (Pa s) |
-| [`reynolds_kinematic`](#reynolds_kinematic) | Compares the tendency of a flow to keep moving with its resistance to flow. | `v` (m/s), `l` (m), `nu` (m²/s) |
-| [`mach`](#mach) | Compares the speed of a flow with the speed of sound. | `v` (m/s), `c` (m/s) |
-| [`froude`](#froude) | Compares flow motion with the effect of gravity. | `v` (m/s), `g` (m/s²), `l` (m) |
-| [`euler`](#euler) | Compares a pressure difference with the effect of flow motion. | `dp` (Pa), `rho` (kg/m³), `v` (m/s) |
-| [`strouhal`](#strouhal) | Compares the rate of a repeated motion with the time for flow to pass a length. | `f` (Hz), `l` (m), `v` (m/s) |
-| [`knudsen`](#knudsen) | Compares the distance a molecule travels between collisions with the size of a passage. | `lambda` (m), `l` (m) |
-| [`weber`](#weber) | Compares flow motion with the force that holds a liquid surface together. | `rho` (kg/m³), `v` (m/s), `l` (m), `sigma` (N/m) |
-| [`capillary`](#capillary) | Compares resistance to flow with the force that holds a liquid surface together. | `mu` (Pa s), `v` (m/s), `sigma` (N/m) |
-| [`bond`](#bond) | Compares the effect of gravity with the force that holds a liquid surface together. | `drho` (kg/m³), `g` (m/s²), `l` (m), `sigma` (N/m) |
-| [`archimedes`](#archimedes) | Compares the force from a density difference with resistance to flow. | `rho` (kg/m³), `drho` (kg/m³), `g` (m/s²), `l` (m), `mu` (Pa s) |
-| [`galilei`](#galilei) | Compares the effect of gravity with resistance to flow. | `g` (m/s²), `l` (m), `nu` (m²/s) |
-| [`morton`](#morton) | Combines the effects of gravity, resistance to flow and liquid surface forces. | `g` (m/s²), `mu` (Pa s), `drho` (kg/m³), `rho` (kg/m³), `sigma` (N/m) |
-| [`ohnesorge`](#ohnesorge) | Compares resistance to flow with motion and liquid surface forces. | `mu` (Pa s), `rho` (kg/m³), `sigma` (N/m), `l` (m) |
-| [`dean`](#dean) | Measures the effect of a bend on flow in a curved pipe. | `rho` (kg/m³), `v` (m/s), `d` (m), `mu` (Pa s), `dc` (m) |
-| [`rossby`](#rossby) | Compares flow motion with the turning effect of rotation. | `v` (m/s), `f` (rad/s), `l` (m) |
-| [`ekman`](#ekman) | Compares resistance to flow with the turning effect of rotation. | `nu` (m²/s), `f` (rad/s), `l` (m) |
-| [`cauchy`](#cauchy) | Compares flow motion with resistance to compression. | `rho` (kg/m³), `v` (m/s), `k_bulk` (Pa) |
-| [`stokes_number`](#stokes_number) | Compares the time a particle needs to adjust its speed with the time for flow to pass an object. | `tau` (s), `v` (m/s), `l` (m) |
-| [`hartmann`](#hartmann) | Compares magnetic effects with resistance to flow. | `b` (T), `l` (m), `sigma_e` (S/m), `mu` (Pa s) |
-| [`schmidt`](#schmidt) | Compares how fast motion spreads with how fast a substance spreads. | `nu` (m²/s), `d` (m²/s) |
-| [`sherwood`](#sherwood) | Compares substance transfer at a boundary with spreading by diffusion. | `hm` (m/s), `l` (m), `d` (m²/s) |
-| [`lewis`](#lewis) | Compares how fast heat spreads with how fast a substance spreads. | `alpha` (m²/s), `d` (m²/s) |
-| [`mass_peclet`](#mass_peclet) | Compares transport by moving fluid with spreading of a substance by diffusion. | `v` (m/s), `l` (m), `d` (m²/s) |
-| [`damkohler`](#damkohler) | Compares the rate of a first-order reaction with transport by moving fluid. | `k` (1/s), `l` (m), `v` (m/s) |
-| [`thiele_modulus`](#thiele_modulus) | Compares a first-order reaction with spreading inside a material. | `l` (m), `k` (1/s), `d` (m²/s) |
-| [`mass_stanton`](#mass_stanton) | Compares substance transfer at a boundary with transport by moving fluid. | `hm` (m/s), `v` (m/s) |
-| [`mass_biot`](#mass_biot) | Compares substance transfer at a boundary with spreading inside a solid. | `hm` (m/s), `l` (m), `d` (m²/s) |
-| [`prandtl`](#prandtl) | Compares how fast motion spreads with how fast heat spreads. | `cp` (J/(kg K), `mu` (Pa s), `k` (W/(m K) |
-| [`nusselt`](#nusselt) | Compares heat transfer at a surface with conduction through the fluid. | `h` (W/(m² K), `l` (m), `k` (W/(m K) |
-| [`biot`](#biot) | Compares heat transfer at a surface with conduction inside a solid. | `h` (W/(m² K), `l` (m), `k` (W/(m K) |
-| [`peclet`](#peclet) | Compares heat carried by moving fluid with heat spreading by diffusion. | `v` (m/s), `l` (m), `alpha` (m²/s) |
-| [`stanton`](#stanton) | Compares heat transfer at a surface with the heat carried by a flow. | `h` (W/(m² K), `rho` (kg/m³), `v` (m/s), `cp` (J/(kg K) |
-| [`fourier`](#fourier) | Compares elapsed time with the time for heat to spread across a length. | `alpha` (m²/s), `t` (s), `l` (m) |
-| [`jakob`](#jakob) | Compares heat from a temperature change with heat needed for vaporization. | `cp` (J/(kg K), `dt` (K), `h_fg` (J/kg) |
-| [`stefan`](#stefan) | Compares heat from a temperature change with heat needed for melting. | `cp` (J/(kg K), `dt` (K), `l_f` (J/kg) |
-| [`graetz`](#graetz) | Compares heat carried along a passage with heat spreading across it. | `v` (m/s), `d` (m), `x` (m), `alpha` (m²/s) |
-| [`boiling`](#boiling) | Compares heat supplied at a surface with heat needed to vaporize the flowing mass. | `q` (W/m²), `mass_flux` (kg/(m² s), `h_fg` (J/kg) |
-| [`grashof`](#grashof) | Compares motion caused by a temperature-related density change with resistance to flow. | `g` (m/s²), `beta` (1/K), `dt` (K), `l` (m), `nu` (m²/s) |
-| [`rayleigh`](#rayleigh) | Compares motion caused by heating with the spreading of both heat and motion. | `g` (m/s²), `beta` (1/K), `dt` (K), `l` (m), `nu` (m²/s), `alpha` (m²/s) |
-| [`richardson`](#richardson) | Compares motion caused by heating with motion supplied by a flow. | `g` (m/s²), `beta` (1/K), `dt` (K), `l` (m), `v` (m/s) |
-| [`eckert`](#eckert) | Compares energy of flow motion with heat from a temperature difference. | `v` (m/s), `cp` (J/(kg K), `dt` (K) |
-| [`rank`](#rank) | Counts the independent measurement kinds in a list. | `vars` |
-| [`product_dimension`](#product_dimension) | Finds which units remain in a product of powered quantities. | `vars`, `exponents` |
-| [`nullspace_basis`](#nullspace_basis) | Finds independent ways to combine measurements so their units cancel. | `vars`, `out` |
-| [`default_repeating`](#default_repeating) | Chooses measurements that can cancel the units of the others. | `vars`, `out` |
-| [`repeating_by_preference`](#repeating_by_preference) | Chooses measurements that can cancel the units of the others in your preferred order. | `vars`, `order`, `out` |
-| [`is_repeating_set`](#is_repeating_set) | Checks whether your chosen measurements can cancel all the other units. | `vars`, `repeating` |
-| [`pi_groups`](#pi_groups) | Builds combinations of measurements whose units cancel. | `vars`, `repeating`, `out` |
-| [`pi_value`](#pi_value) | Calculates the value of a combination whose units cancel. | `group`, `values` (coherent units matching the group) |
-| [`prototype_value`](#prototype_value) | Finds a measurement for a full-size system that keeps the same comparison number as a model. | `group`, `model` (coherent units), `prototype` (same coherent units), `unknown` |
-| [`format_dimension`](#format_dimension) | Writes the kind of measurement as short text. | `d`, `buf` (bytes) |
-| [`parse_dimension`](#parse_dimension) | Reads a kind of measurement from short text. | `text` (no physical units) |
-| [`catalog`](#catalog) | Lists the named comparison numbers that have stored definitions. |  |
-| [`find`](#find) | Looks up the meaning of a named comparison number. | `symbol` (text, no physical units) |
+- [`reynolds`](#reynolds): Compares the tendency of a flow to keep moving with its resistance to flow; inputs `rho` (kg/m³), `v` (m/s), `l` (m), `mu` (Pa s).
+- [`reynolds_kinematic`](#reynolds_kinematic): Compares the tendency of a flow to keep moving with its resistance to flow; inputs `v` (m/s), `l` (m), `nu` (m²/s).
+- [`mach`](#mach): Compares the speed of a flow with the speed of sound; inputs `v` (m/s), `c` (m/s).
+- [`froude`](#froude): Compares flow motion with the effect of gravity; inputs `v` (m/s), `g` (m/s²), `l` (m).
+- [`euler`](#euler): Compares a pressure difference with the effect of flow motion; inputs `dp` (Pa), `rho` (kg/m³), `v` (m/s).
+- [`strouhal`](#strouhal): Compares the rate of a repeated motion with the time for flow to pass a length; inputs `f` (Hz), `l` (m), `v` (m/s).
+- [`knudsen`](#knudsen): Compares the distance a molecule travels between collisions with the size of a passage; inputs `lambda` (m), `l` (m).
+- [`weber`](#weber): Compares flow motion with the force that holds a liquid surface together; inputs `rho` (kg/m³), `v` (m/s), `l` (m), `sigma` (N/m).
+- [`capillary`](#capillary): Compares resistance to flow with the force that holds a liquid surface together; inputs `mu` (Pa s), `v` (m/s), `sigma` (N/m).
+- [`bond`](#bond): Compares the effect of gravity with the force that holds a liquid surface together; inputs `drho` (kg/m³), `g` (m/s²), `l` (m), `sigma` (N/m).
+- [`archimedes`](#archimedes): Compares the force from a density difference with resistance to flow; inputs `rho` (kg/m³), `drho` (kg/m³), `g` (m/s²), `l` (m), `mu` (Pa s).
+- [`galilei`](#galilei): Compares the effect of gravity with resistance to flow; inputs `g` (m/s²), `l` (m), `nu` (m²/s).
+- [`morton`](#morton): Combines the effects of gravity, resistance to flow and liquid surface forces; inputs `g` (m/s²), `mu` (Pa s), `drho` (kg/m³), `rho` (kg/m³), `sigma` (N/m).
+- [`ohnesorge`](#ohnesorge): Compares resistance to flow with motion and liquid surface forces; inputs `mu` (Pa s), `rho` (kg/m³), `sigma` (N/m), `l` (m).
+- [`dean`](#dean): Measures the effect of a bend on flow in a curved pipe; inputs `rho` (kg/m³), `v` (m/s), `d` (m), `mu` (Pa s), `dc` (m).
+- [`rossby`](#rossby): Compares flow motion with the turning effect of rotation; inputs `v` (m/s), `f` (rad/s), `l` (m).
+- [`ekman`](#ekman): Compares resistance to flow with the turning effect of rotation; inputs `nu` (m²/s), `f` (rad/s), `l` (m).
+- [`cauchy`](#cauchy): Compares flow motion with resistance to compression; inputs `rho` (kg/m³), `v` (m/s), `k_bulk` (Pa).
+- [`stokes_number`](#stokes_number): Compares the time a particle needs to adjust its speed with the time for flow to pass an object; inputs `tau` (s), `v` (m/s), `l` (m).
+- [`hartmann`](#hartmann): Compares magnetic effects with resistance to flow; inputs `b` (T), `l` (m), `sigma_e` (S/m), `mu` (Pa s).
+- [`schmidt`](#schmidt): Compares how fast motion spreads with how fast a substance spreads; inputs `nu` (m²/s), `d` (m²/s).
+- [`sherwood`](#sherwood): Compares substance transfer at a boundary with spreading by diffusion; inputs `hm` (m/s), `l` (m), `d` (m²/s).
+- [`lewis`](#lewis): Compares how fast heat spreads with how fast a substance spreads; inputs `alpha` (m²/s), `d` (m²/s).
+- [`mass_peclet`](#mass_peclet): Compares transport by moving fluid with spreading of a substance by diffusion; inputs `v` (m/s), `l` (m), `d` (m²/s).
+- [`damkohler`](#damkohler): Compares the rate of a first-order reaction with transport by moving fluid; inputs `k` (1/s), `l` (m), `v` (m/s).
+- [`thiele_modulus`](#thiele_modulus): Compares a first-order reaction with spreading inside a material; inputs `l` (m), `k` (1/s), `d` (m²/s).
+- [`mass_stanton`](#mass_stanton): Compares substance transfer at a boundary with transport by moving fluid; inputs `hm` (m/s), `v` (m/s).
+- [`mass_biot`](#mass_biot): Compares substance transfer at a boundary with spreading inside a solid; inputs `hm` (m/s), `l` (m), `d` (m²/s).
+- [`prandtl`](#prandtl): Compares how fast motion spreads with how fast heat spreads; inputs `cp` (J/(kg K), `mu` (Pa s), `k` (W/(m K).
+- [`nusselt`](#nusselt): Compares heat transfer at a surface with conduction through the fluid; inputs `h` (W/(m² K), `l` (m), `k` (W/(m K).
+- [`biot`](#biot): Compares heat transfer at a surface with conduction inside a solid; inputs `h` (W/(m² K), `l` (m), `k` (W/(m K).
+- [`peclet`](#peclet): Compares heat carried by moving fluid with heat spreading by diffusion; inputs `v` (m/s), `l` (m), `alpha` (m²/s).
+- [`stanton`](#stanton): Compares heat transfer at a surface with the heat carried by a flow; inputs `h` (W/(m² K), `rho` (kg/m³), `v` (m/s), `cp` (J/(kg K).
+- [`fourier`](#fourier): Compares elapsed time with the time for heat to spread across a length; inputs `alpha` (m²/s), `t` (s), `l` (m).
+- [`jakob`](#jakob): Compares heat from a temperature change with heat needed for vaporization; inputs `cp` (J/(kg K), `dt` (K), `h_fg` (J/kg).
+- [`stefan`](#stefan): Compares heat from a temperature change with heat needed for melting; inputs `cp` (J/(kg K), `dt` (K), `l_f` (J/kg).
+- [`graetz`](#graetz): Compares heat carried along a passage with heat spreading across it; inputs `v` (m/s), `d` (m), `x` (m), `alpha` (m²/s).
+- [`boiling`](#boiling): Compares heat supplied at a surface with heat needed to vaporize the flowing mass; inputs `q` (W/m²), `mass_flux` (kg/(m² s), `h_fg` (J/kg).
+- [`grashof`](#grashof): Compares motion caused by a temperature-related density change with resistance to flow; inputs `g` (m/s²), `beta` (1/K), `dt` (K), `l` (m), `nu` (m²/s).
+- [`rayleigh`](#rayleigh): Compares motion caused by heating with the spreading of both heat and motion; inputs `g` (m/s²), `beta` (1/K), `dt` (K), `l` (m), `nu` (m²/s), `alpha` (m²/s).
+- [`richardson`](#richardson): Compares motion caused by heating with motion supplied by a flow; inputs `g` (m/s²), `beta` (1/K), `dt` (K), `l` (m), `v` (m/s).
+- [`eckert`](#eckert): Compares energy of flow motion with heat from a temperature difference; inputs `v` (m/s), `cp` (J/(kg K), `dt` (K).
+- [`rank`](#rank): Counts the independent measurement kinds in a list; inputs `vars`.
+- [`product_dimension`](#product_dimension): Finds which units remain in a product of powered quantities; inputs `vars`, `exponents`.
+- [`nullspace_basis`](#nullspace_basis): Finds independent ways to combine measurements so their units cancel; inputs `vars`, `out`.
+- [`default_repeating`](#default_repeating): Chooses measurements that can cancel the units of the others; inputs `vars`, `out`.
+- [`repeating_by_preference`](#repeating_by_preference): Chooses measurements that can cancel the units of the others in your preferred order; inputs `vars`, `order`, `out`.
+- [`is_repeating_set`](#is_repeating_set): Checks whether your chosen measurements can cancel all the other units; inputs `vars`, `repeating`.
+- [`pi_groups`](#pi_groups): Builds combinations of measurements whose units cancel; inputs `vars`, `repeating`, `out`.
+- [`pi_value`](#pi_value): Calculates the value of a combination whose units cancel; inputs `group`, `values` (coherent units matching the group).
+- [`prototype_value`](#prototype_value): Finds a measurement for a full-size system that keeps the same comparison number as a model; inputs `group`, `model` (coherent units), `prototype` (same coherent units), `unknown`.
+- [`format_dimension`](#format_dimension): Writes the kind of measurement as short text; inputs `d`, `buf` (bytes).
+- [`parse_dimension`](#parse_dimension): Reads a kind of measurement from short text; inputs `text` (no physical units).
+- [`catalog`](#catalog): Lists the named comparison numbers that have stored definitions.
+- [`find`](#find): Looks up the meaning of a named comparison number; inputs `symbol` (text, no physical units).
 
 ### `reynolds`
 
@@ -224,7 +222,11 @@ Ok(())
 - **Call:**
 
 ```rust,ignore
-pub fn reynolds_kinematic<T: Float>(v: T, l: T, nu: T) -> Result<T, Error>
+pub fn reynolds_kinematic<T: Float>(
+    v: T,
+    l: T,
+    nu: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
@@ -593,7 +595,13 @@ Ok(())
 - **Call:**
 
 ```rust,ignore
-pub fn archimedes<T: Float>(rho: T, drho: T, g: T, l: T, mu: T) -> Result<T, Error>
+pub fn archimedes<T: Float>(
+    rho: T,
+    drho: T,
+    g: T,
+    l: T,
+    mu: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
@@ -677,7 +685,13 @@ Ok(())
 - **Call:**
 
 ```rust,ignore
-pub fn morton<T: Float>(g: T, mu: T, drho: T, rho: T, sigma: T) -> Result<T, Error>
+pub fn morton<T: Float>(
+    g: T,
+    mu: T,
+    drho: T,
+    rho: T,
+    sigma: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
@@ -720,7 +734,12 @@ Ok(())
 - **Call:**
 
 ```rust,ignore
-pub fn ohnesorge<T: Float>(mu: T, rho: T, sigma: T, l: T) -> Result<T, Error>
+pub fn ohnesorge<T: Float>(
+    mu: T,
+    rho: T,
+    sigma: T,
+    l: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
@@ -762,7 +781,13 @@ Ok(())
 - **Call:**
 
 ```rust,ignore
-pub fn dean<T: Float>(rho: T, v: T, d: T, mu: T, dc: T) -> Result<T, Error>
+pub fn dean<T: Float>(
+    rho: T,
+    v: T,
+    d: T,
+    mu: T,
+    dc: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
@@ -969,7 +994,12 @@ Ok(())
 - **Call:**
 
 ```rust,ignore
-pub fn hartmann<T: Float>(b: T, l: T, sigma_e: T, mu: T) -> Result<T, Error>
+pub fn hartmann<T: Float>(
+    b: T,
+    l: T,
+    sigma_e: T,
+    mu: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
@@ -1697,7 +1727,11 @@ Ok(())
 - **Call:**
 
 ```rust,ignore
-pub fn boiling<T: Float>(q: T, mass_flux: T, h_fg: T) -> Result<T, Error>
+pub fn boiling<T: Float>(
+    q: T,
+    mass_flux: T,
+    h_fg: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
@@ -1737,7 +1771,13 @@ Ok(())
 - **Call:**
 
 ```rust,ignore
-pub fn grashof<T: Float>(g: T, beta: T, dt: T, l: T, nu: T) -> Result<T, Error>
+pub fn grashof<T: Float>(
+    g: T,
+    beta: T,
+    dt: T,
+    l: T,
+    nu: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
@@ -1780,7 +1820,14 @@ Ok(())
 - **Call:**
 
 ```rust,ignore
-pub fn rayleigh<T: Float>(g: T, beta: T, dt: T, l: T, nu: T, alpha: T) -> Result<T, Error>
+pub fn rayleigh<T: Float>(
+    g: T,
+    beta: T,
+    dt: T,
+    l: T,
+    nu: T,
+    alpha: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
@@ -1824,7 +1871,13 @@ Ok(())
 - **Call:**
 
 ```rust,ignore
-pub fn richardson<T: Float>(g: T, beta: T, dt: T, l: T, v: T) -> Result<T, Error>
+pub fn richardson<T: Float>(
+    g: T,
+    beta: T,
+    dt: T,
+    l: T,
+    v: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
@@ -1958,7 +2011,10 @@ rank = 1
 - **Call:**
 
 ```rust,ignore
-pub fn product_dimension(vars: &[Dimension], exponents: &[i64]) -> Result<Dimension, Error>
+pub fn product_dimension(
+    vars: &[Dimension],
+    exponents: &[i64],
+) -> Result<Dimension, Error>
 ```
 
 - **Inputs:**
@@ -2004,7 +2060,10 @@ Ok(())
 - **Call:**
 
 ```rust,ignore
-pub fn nullspace_basis(vars: &[Dimension], out: &mut [[i64; MAX_VARIABLES]]) -> Result<usize, Error>
+pub fn nullspace_basis(
+    vars: &[Dimension],
+    out: &mut [[i64; MAX_VARIABLES]],
+) -> Result<usize, Error>
 ```
 
 - **Inputs:**
@@ -2051,7 +2110,10 @@ groups: 1; powers: [-1, -1, -1, 1]
 - **Call:**
 
 ```rust,ignore
-pub fn default_repeating(vars: &[Dimension], out: &mut [usize]) -> Result<usize, Error>
+pub fn default_repeating(
+    vars: &[Dimension],
+    out: &mut [usize],
+) -> Result<usize, Error>
 ```
 
 - **Inputs:**
@@ -2097,7 +2159,11 @@ Ok(())
 - **Call:**
 
 ```rust,ignore
-pub fn repeating_by_preference(vars: &[Dimension], order: &[usize], out: &mut [usize]) -> Result<usize, Error>
+pub fn repeating_by_preference(
+    vars: &[Dimension],
+    order: &[usize],
+    out: &mut [usize],
+) -> Result<usize, Error>
 ```
 
 - **Inputs:**
@@ -2117,7 +2183,9 @@ pub fn repeating_by_preference(vars: &[Dimension], order: &[usize], out: &mut [u
 - **Example:**
 
 ```rust
-use ricemath_dimensional::{Dimension, MAX_VARIABLES, pi::repeating_by_preference};
+use ricemath_dimensional::{
+    Dimension, MAX_VARIABLES, pi::repeating_by_preference,
+};
 let vars = [
     Dimension::DENSITY,
     Dimension::SPEED,
@@ -2144,7 +2212,10 @@ Ok(())
 - **Call:**
 
 ```rust,ignore
-pub fn is_repeating_set(vars: &[Dimension], repeating: &[usize]) -> Result<bool, Error>
+pub fn is_repeating_set(
+    vars: &[Dimension],
+    repeating: &[usize],
+) -> Result<bool, Error>
 ```
 
 - **Inputs:**
@@ -2190,7 +2261,11 @@ true
 - **Call:**
 
 ```rust,ignore
-pub fn pi_groups(vars: &[Dimension], repeating: &[usize], out: &mut [[Rational; MAX_VARIABLES]]) -> Result<usize, Error>
+pub fn pi_groups(
+    vars: &[Dimension],
+    repeating: &[usize],
+    out: &mut [[Rational; MAX_VARIABLES]],
+) -> Result<usize, Error>
 ```
 
 - **Inputs:**
@@ -2216,7 +2291,9 @@ The fraction is always reduced and its denominator is positive.
 - **Example:**
 
 ```rust
-use ricemath_dimensional::{Dimension, MAX_VARIABLES, Rational, pi_groups};
+use ricemath_dimensional::{
+    Dimension, MAX_VARIABLES, Rational, pi_groups,
+};
 let vars = [Dimension::AREA, Dimension::LENGTH];
 let mut groups = [[Rational::ZERO; MAX_VARIABLES]; MAX_VARIABLES];
 let count = pi_groups(&vars, &[1], &mut groups)?;
