@@ -264,6 +264,143 @@ package body Exact_Tests is
          "Theta");
    end Test_Notation;
 
+   --  Given convection variables, when columns are permuted, then rank is
+   --  unchanged and the named groups have dimension one (tests/matrix.rs).
+   procedure Test_Matrix_Properties
+     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+      Vars : constant Dimension_Array :=
+        [Heat_Transfer_Coefficient, Ricemath_Dimensional.Length,
+         Thermal_Conductivity, Speed, Density, Dynamic_Viscosity,
+         Specific_Heat];
+      Turned : Dimension_Array (1 .. 7);
+      E : constant Echelon_Results.Result := Make_Echelon (Vars);
+      type Powers is array (1 .. 3) of Integer_Array (1 .. 7);
+      Groups : constant Powers :=
+        [[1, 1, -1, 0, 0, 0, 0], [0, 1, 0, 1, 1, -1, 0],
+         [0, 0, -1, 0, 0, 1, 1]];
+   begin
+      Assert (E.Ok, "convection echelon");
+      Assert (Rank (E.Value) = 4, "rank accessor");
+      Assert (Variables (E.Value) = 7, "variables accessor");
+      Assert (Pivots (E.Value) = [0, 1, 3, 4], "pivot accessor");
+      for J in Turned'Range loop
+         Turned (J) := Vars ((J + 2) mod 7 + 1);
+      end loop;
+      Assert (Rank (Turned) = (True, 4), "rotated rank");
+      Turned := [for J in 1 .. 7 => Vars (8 - J)];
+      Assert (Rank (Turned) = (True, 4), "reversed rank");
+      for G of Groups loop
+         Assert (Product_Dimension (Vars, G) = (True, Dimensionless),
+                 "named group");
+      end loop;
+      Assert (Product_Dimension (Vars, [1, 0, 0, 0, 0, 0, 0])
+              = (True, Heat_Transfer_Coefficient), "identity product");
+      Assert (Pivots (Make_Echelon ([Dimensionless]).Value)'Length = 0,
+              "empty pivot slice");
+   end Test_Matrix_Properties;
+
+   --  Given every successful basis fixture, when its vectors are tested,
+   --  then they are primitive, dimensionless and leave unused rows intact.
+   procedure Test_Basis_Properties
+     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+      Data : constant Fixture_Reader.Parse_Result :=
+        Fixture_Reader.Read ("../tests/fixtures/exact.tsv");
+   begin
+      Assert (Data.Ok, "basis fixture read");
+      for Row of Data.Data.Rows loop
+         if To_String (Row (1)) = "nullspace_basis"
+           and then To_String (Row (3)) = "-"
+         then
+            declare
+               A : constant Integer_Array := Ints (To_String (Row (2)));
+               Vars : constant Dimension_Array := Vars_Of (A);
+               E : constant Echelon := Make_Echelon (Vars).Value;
+               Output : Nullspace.Vector_Array (3 .. 3 + Natural (A (A'Last)))
+                 := [others => [others => 7]];
+               R : constant Natural_Results.Result :=
+                 Nullspace.Nullspace_Basis (Vars, Output);
+               Written : Natural := 0;
+            begin
+               Assert (R.Ok, "basis success");
+               Assert (R.Value = Vars'Length - E.Rank, "nullity");
+               for Free in 0 .. Vars'Length - 1 loop
+                  if not (for some P of Pivots (E) => P = Free) then
+                     declare
+                        V : constant Nullspace.Vector :=
+                          Output (Output'First + Written);
+                        G : Long_Long_Integer := 0;
+                        Exps : Integer_Array (8 .. 7 + Vars'Length);
+                     begin
+                        for J in 0 .. Vars'Length - 1 loop
+                           Exps (Exps'First + J) := V (J);
+                           G := Nullspace.Checked_Gcd (G, V (J)).Value;
+                        end loop;
+                        Assert (G = 1, "primitive vector");
+                        Assert (Product_Dimension (Vars, Exps)
+                                = (True, Dimensionless), "kernel vector");
+                        Assert (V (Free) > 0, "free entry positive");
+                        for Other in 0 .. Vars'Length - 1 loop
+                           if Other /= Free and then
+                             not (for some P of Pivots (E) => P = Other)
+                           then
+                              Assert (V (Other) = 0, "other free entry");
+                           end if;
+                        end loop;
+                        Assert ((for all J in Vars'Length .. Max_Variables - 1
+                                 => V (J) = 0), "vector padding");
+                     end;
+                     Written := Written + 1;
+                  end if;
+               end loop;
+               Assert ((for all J in Output'First + R.Value .. Output'Last =>
+                        (for all V of Output (J) => V = 7)), "output tail");
+            end;
+         end if;
+      end loop;
+   end Test_Basis_Properties;
+
+   --  Given every named dimension and i32 limits, when formatted, then
+   --  parsing restores it and exact and short byte capacities are checked.
+   procedure Test_Notation_Boundaries
+     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+      use Notation;
+      Dims : constant Dimension_Array :=
+        [Dimensionless, Mass, Ricemath_Dimensional.Length, Time, Current,
+         Temperature, Amount, Luminous_Intensity, Area, Volume, Frequency,
+         Speed, Acceleration, Force, Pressure, Energy, Power, Density,
+         Dynamic_Viscosity, Diffusivity, Surface_Tension, Specific_Heat,
+         Thermal_Conductivity, Heat_Transfer_Coefficient,
+         Expansion_Coefficient,
+         (Integer'Last, Integer'First, 0, 1, -1, 7, -7),
+         (others => Integer'First)];
+   begin
+      for D of Dims loop
+         declare
+            R : constant Text_Results.Result := Format_Dimension (D, 100);
+            N : constant Natural := R.Value.Length;
+            Exact : constant Text_Results.Result := Format_Dimension (D, N);
+            Short : constant Text_Results.Result := Format_Dimension (D, N - 1);
+         begin
+            Assert (Parse_Dimension (Image (R.Value)) = (True, D), "round trip");
+            Assert (Exact.Ok and then Exact.Value = R.Value, "exact buffer");
+            Assert (not Short.Ok and then Short.Err =
+                    Invalid ("buf", "is too short for the text"), "short buffer");
+         end;
+      end loop;
+      Assert (Parse_Dimension ("Theta^+01 Θ^-1") = (True, Dimensionless),
+              "temperature aliases");
+      Assert (Parse_Dimension ("·* M··L^-1* T^-2 ·") = (True, Pressure),
+              "UTF-8 separators");
+      Assert (Parse_Dimension ("L L L") = (True, Volume), "repeated symbols");
+      Assert (Parse_Dimension ("I^-1 I") = (True, Dimensionless), "cancellation");
+   end Test_Notation_Boundaries;
+
    overriding
    function Name (T : Case_Type) return AUnit.Message_String
    is (AUnit.Format ("Exact fixture rows and Rust tests"));
@@ -272,6 +409,9 @@ package body Exact_Tests is
    procedure Register_Tests (T : in out Case_Type) is
       use AUnit.Test_Cases.Registration;
    begin
+      Register_Routine (T, Test_Matrix_Properties'Access, "matrix properties");
+      Register_Routine (T, Test_Basis_Properties'Access, "basis properties");
+      Register_Routine (T, Test_Notation_Boundaries'Access, "notation boundaries");
       Register_Routine (T, Test_Replay'Access, "exact fixture replay");
       Register_Routine (T, Test_Pendulum'Access, "echelon of the pendulum");
       Register_Routine (T, Test_Input_Rule'Access, "input rule");
