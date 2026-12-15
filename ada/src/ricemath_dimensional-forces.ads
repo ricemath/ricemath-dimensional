@@ -1,4 +1,5 @@
 with Ricemath_Dimensional.Scaled;
+
 generic
    type Real is digits <>;
 package Ricemath_Dimensional.Forces with
@@ -10,60 +11,11 @@ is
    --  All functions check inputs in signature order before arithmetic.
    --  Invalid_Input gives the first invalid name and its rule text.
    --  No_Value means result overflow in Real. No unit conversion occurs.
-   --  Strouhal = (f * l) / (v).
+   --  Strouhal = (f * l) / v.
    --  SI: f Hz, l m, v m/s.
    --  Rules: f N, l P, v P.
-   --  P finite > 0; N finite >= 0; F finite, with either sign.
-   function Strouhal (F, L, V, Error>
-//! Pub Fn Knudsen<T, L, Error>
-//! Pub Fn Weber<T, V, L, Sigma, Error>
-//! Pub Fn Capillary<T, V, Sigma, Error>
-//! Pub Fn Bond<T, G, L, Sigma, Error>
-//! ```
-//!
-//! | Spec | Functions | Fixture |
-//! |---|---|---|
-//! | `Spec/Forces.Yaml` | `Strouhal`, `Knudsen`, `Weber`, `Capillary`, `Bond` | `Values.Tsv Strouhal`, ... |
-//!
-//! Each Function, Its Input Rules (Checked First, In The Order Of The Signature; `P` Finite And
-//! Greater Than 0, `N` Finite And Not Negative, `F` Finite, As `Crate, Den)` With The Factors In Exactly This Order
-//! (The Tolerances Of The Fixture Rows Were Measured With A Float Mirror Of This Order), L P, V P; Ratio(&[F, L], &[V])
-//! Knudsen, L P; Ratio(&[Lambda], &[L])
-//! Weber, V N, L P, Sigma P; Ratio(&[Rho, V, V, L], &[Sigma])
-//! Capillary, V N, Sigma P; Ratio(&[Mu, V], &[Sigma])
-//! Bond, G P, L P, Sigma P; Ratio(&[Drho, G, L, L], &[Sigma])
-//! ```
-//!
-//! - `Strouhal`, Length `L`, Speed `V`.
-//! - `Knudsen`, Length `L`.
-//! - `Weber`, Speed `V`, Length `L`, //!   Surface Tension `Sigma`.
-//! - `Capillary`, Speed `V`, //!   Surface Tension `Sigma`.
-//! - `Bond`, //!   Acceleration Of Gravity `G`, Length `L`, Surface Tension `Sigma`.
-//!
-//! Use `Crate, Value, Rule)` For Each Argument (It Returns The Value).
-//! A Rule `F, Not 0` Is `Rule, Rule, Check};
-Use Crate, Sqrt_Ratio};
-
-/// The Strouhal Number `Sr = F L / V`.
-///
-/// # Usage
-///
-/// Compare An Oscillation Frequency With The Flow Transit Rate; Use [`Crate, `F` Is In Hz, `L` In M, `V` In M/S.
-/// All Inputs Must Be Finite, `L > 0`, `V > 0`.
-/// Use Frequency In Cycles Per Second, Not Angular Frequency; Zero Speed Is Invalid.
-/// Use One Coherent Unit System; Choose `F64` If Inputs Or Results Exceed Finite `F32` Range.
-///
-/// # Errors
-///
-/// [`Error, `L <= 0`, Or `V <= 0`.
-/// [`Error, Not Material Property Data.
-/// Let Value = Strouhal(3.0_F64, 2.0, 4.0).Unwrap();
-/// Assert_Eq!(Value.To_Bits(), 1.5_F64.To_Bits());
-/// ```
-///
-/// # See Also
-///
-/// [`Crate, L, V : Real) return Result;
+   --  P finite > 0; N finite >= 0. Invalid_Input and No_Value as above.
+   function Strouhal (F, L, V : Real) return Result;
    --  Knudsen = (lambda) / (l).
    --  SI: lambda and l m.
    --  Rules: lambda P, l P.
