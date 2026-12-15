@@ -372,16 +372,9 @@ package body Fixture_Tests is
          end loop;
          Assert (C.Grashof (G, R (0.13), R (2.3), L, Nu).Value * 8.0 =
            C.Grashof (G, R (0.13), R (2.3), L * 2.0, Nu).Value, "cubic l");
-         for I in 1 .. 2 loop
-            declare
-               E : constant C.Result :=
-                 C.Eckert (2.0, 3.0, (if I = 1 then 0.0 else -0.0));
-            begin
-               Assert (not E.Ok and then E.Fault.Kind =
-                 Invalid_Input and then
-                 Image (E.Fault.Name) = "dt",
-                 "signed zero rejected");
-            end;
+         for Zero of Fixture_Replay.Float_Array'[0.0, -0.0] loop
+            Assert (C.Eckert (2.0, 3.0, Real (Zero)).Fault =
+              Invalid ("dt", "must not be 0"), "signed zero rejected");
          end loop;
       end Properties;
       Data : constant Parse_Result := Read ("../tests/fixtures/" &
