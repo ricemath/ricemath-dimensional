@@ -25,3 +25,5 @@ The rerun Perl suite has passed its catalog, flow, heat, and matrix tests; no ne
 Perl fixture and documentation tests passed again; waiting for distribution checks and the remaining cached binding checks.
 Rerun Perl and Python suites passed, including wheel tests; MATLAB and Excel checks precede the Wine retry.
 MATLAB and all 27 Excel tests passed on the rerun; the gate has reached XLL again with a writable runtime directory.
+Wine ignored the XDG_RUNTIME_DIR override and again failed on /run/user/1000; inspecting the gate invocation to see whether a supported temporary-directory setting can resolve it without source changes.
+Final: retained Ada formatting failures fixed; added Count_Type operator visibility and corrected the normal-square test to use fixture-row tolerance. All 11 AUnit tests and 28 SPARK checks pass. Two full gate runs reached Wine, which cannot create /run/user/1000/wine on this read-only environment; the gate already sets XDG_RUNTIME_DIR to target/xll/runtime. Full GATE GREEN remains unverified here. An existing Python E501 docstring diagnostic was also reported outside Ada scope and left unchanged.
