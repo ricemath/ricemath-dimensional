@@ -13,12 +13,6 @@ Under construction. The package will let you find combinations of measurements w
 
 Under construction. The package will let you find combinations of measurements whose units cancel in Java. Use the [Rust page](../../README.md) now for the available calculations.
 
-<a id="ada"></a>
-
-## Ada
-
-Under construction. The package will let you find combinations of measurements whose units cancel in Ada. Use the [Rust page](../../README.md) now for the available calculations.
-
 <a id="kotlin"></a>
 
 ## Kotlin
