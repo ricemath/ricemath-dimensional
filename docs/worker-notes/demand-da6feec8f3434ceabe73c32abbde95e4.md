@@ -25,3 +25,5 @@ Final focused validation: all 12 AUnit cases pass in 0.10 seconds, source format
 Full gate reported an existing E501 in python/tests/test_pypi_docs.py:37; it is outside the Ada edit scope. The gate is still running its remaining checks.
 
 Waiting for the full gate to finish; no source changes after the focused tests and formatting checks passed.
+
+The full gate passed the Python runtime tests (191 passed, 3 skipped) and is continuing with packaging and later bindings. The earlier Python E501 remains outside this task.
