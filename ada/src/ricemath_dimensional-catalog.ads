@@ -77,48 +77,48 @@ private
    Dt_F         : constant Factor := F ("dt", 1, Temperature);
    Numbers      : aliased constant Number_Array :=
      [Make ("Re", "Reynolds number", "reynolds", "rho v l / mu")
-      & [Rho_F, V_F, L_F, (Mu_F** - 1)],
-      Make ("Ma", "Mach number", "mach", "v / c") & [V_F, (C_F** - 1)],
+      & [Rho_F, V_F, L_F, (Mu_F**(-1))],
+      Make ("Ma", "Mach number", "mach", "v / c") & [V_F, (C_F**(-1))],
       Make ("Fr", "Froude number", "froude", "v / sqrt(g l)", 2)
-      & [(V_F**2), (G_F** - 1), (L_F** - 1)],
+      & [(V_F**2), (G_F**(-1)), (L_F**(-1))],
       Make ("Eu", "Euler number", "euler", "dp / (rho v^2)")
-      & [Dp_F, (Rho_F** - 1), (V_F** - 2)],
+      & [Dp_F, (Rho_F**(-1)), (V_F**(-2))],
       Make ("Sr", "Strouhal number", "strouhal", "f l / v")
-      & [F_F, L_F, (V_F** - 1)],
+      & [F_F, L_F, (V_F**(-1))],
       Make ("Kn", "Knudsen number", "knudsen", "lambda / l")
-      & [Lambda_F, (L_F** - 1)],
+      & [Lambda_F, (L_F**(-1))],
       Make ("We", "Weber number", "weber", "rho v^2 l / sigma")
-      & [Rho_F, (V_F**2), L_F, (Sigma_F** - 1)],
+      & [Rho_F, (V_F**2), L_F, (Sigma_F**(-1))],
       Make ("Ca", "capillary number", "capillary", "mu v / sigma")
-      & [Mu_F, V_F, (Sigma_F** - 1)],
+      & [Mu_F, V_F, (Sigma_F**(-1))],
       Make ("Bo", "Bond number", "bond", "drho g l^2 / sigma")
-      & [Drho_F, G_F, (L_F**2), (Sigma_F** - 1)],
-      Make ("Sc", "Schmidt number", "schmidt", "nu / d") & [Nu_F, (D_F** - 1)],
+      & [Drho_F, G_F, (L_F**2), (Sigma_F**(-1))],
+      Make ("Sc", "Schmidt number", "schmidt", "nu / d") & [Nu_F, (D_F**(-1))],
       Make ("Sh", "Sherwood number", "sherwood", "hm l / d")
-      & [Hm_F, L_F, (D_F** - 1)],
+      & [Hm_F, L_F, (D_F**(-1))],
       Make ("Le", "Lewis number", "lewis", "alpha / d")
-      & [Alpha_F, (D_F** - 1)],
+      & [Alpha_F, (D_F**(-1))],
       Make ("Pe_m", "mass transfer Peclet number", "mass_peclet", "v l / d")
-      & [V_F, L_F, (D_F** - 1)],
+      & [V_F, L_F, (D_F**(-1))],
       Make ("Pr", "Prandtl number", "prandtl", "cp mu / k")
-      & [Cp_F, Mu_F, (K_F** - 1)],
+      & [Cp_F, Mu_F, (K_F**(-1))],
       Make ("Nu", "Nusselt number", "nusselt", "h l / k")
-      & [H_F, L_F, (K_F** - 1)],
-      Make ("Bi", "Biot number", "biot", "h l / k") & [H_F, L_F, (K_F** - 1)],
+      & [H_F, L_F, (K_F**(-1))],
+      Make ("Bi", "Biot number", "biot", "h l / k") & [H_F, L_F, (K_F**(-1))],
       Make ("Pe", "heat transfer Peclet number", "peclet", "v l / alpha")
-      & [V_F, L_F, (Alpha_F** - 1)],
+      & [V_F, L_F, (Alpha_F**(-1))],
       Make ("St", "Stanton number", "stanton", "h / (rho v cp)")
-      & [H_F, (Rho_F** - 1), (V_F** - 1), (Cp_F** - 1)],
+      & [H_F, (Rho_F**(-1)), (V_F**(-1)), (Cp_F**(-1))],
       Make ("Fo", "Fourier number", "fourier", "alpha t / l^2")
-      & [Alpha_F, T_F, (L_F** - 2)],
+      & [Alpha_F, T_F, (L_F**(-2))],
       Make ("Gr", "Grashof number", "grashof", "g beta dt l^3 / nu^2")
-      & [G_F, Beta_F, Dt_F, (L_F**3), (Nu_F** - 2)],
+      & [G_F, Beta_F, Dt_F, (L_F**3), (Nu_F**(-2))],
       Make ("Ra", "Rayleigh number", "rayleigh", "g beta dt l^3 / (nu alpha)")
-      & [G_F, Beta_F, Dt_F, (L_F**3), (Nu_F** - 1), (Alpha_F** - 1)],
+      & [G_F, Beta_F, Dt_F, (L_F**3), (Nu_F**(-1)), (Alpha_F**(-1))],
       Make ("Ri", "Richardson number", "richardson", "g beta dt l / v^2")
-      & [G_F, Beta_F, Dt_F, L_F, (V_F** - 2)],
+      & [G_F, Beta_F, Dt_F, L_F, (V_F**(-2))],
       Make ("Ec", "Eckert number", "eckert", "v^2 / (cp dt)")
-      & [(V_F**2), (Cp_F** - 1), (Dt_F** - 1)]];
+      & [(V_F**2), (Cp_F**(-1)), (Dt_F**(-1))]];
    function Catalog return Catalog_Access
    is (Numbers'Access);
 end Ricemath_Dimensional.Catalog;

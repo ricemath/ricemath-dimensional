@@ -7,20 +7,36 @@ is
    type Rule is (P, N, F);
    type Rules is array (Positive range <>) of Rule;
    type Names is array (Positive range <>) of Text;
-   function Ratio (Num, Den : Values) return Result;
    function Compute
      (A          : Values;
-      N          : Names;
+      Labels     : Names;
       R          : Rules;
       Num, Den   : Values;
-      Nonzero_Dt : Boolean := False) return Result;
-   --  Mantissa arithmetic and factor order match src/scaled.rs.
-   function Ratio (Num, Den : Values) return Result is
-      M     : Real := 1.0;
-      E     : Integer := 0;
-      F     : Real;
-      Shift : Integer;
+      Nonzero_Dt : Boolean := False) return Result
+   is
+      M       : Real := 1.0;
+      E       : Integer := 0;
+      F       : Real;
+      Shift   : Integer;
+      Reasons : constant array (Rule) of Text :=
+        [+"must be finite and greater than 0",
+         +"must be finite and not negative",
+         +"must be finite"];
+
    begin
+      for I in A'Range loop
+         if not Finite (A (I))
+           or else (R (I) = P and then A (I) <= 0.0)
+           or else (R (I) = N and then A (I) < 0.0)
+         then
+            return
+              (False, Invalid (Image (Labels (I)), Image (Reasons (R (I)))));
+         end if;
+      end loop;
+      if Nonzero_Dt and then abs A (3) <= 0.0 then
+         return (False, Invalid ("dt", "must not be 0"));
+      end if;
+      --  Mantissa arithmetic and factor order match src/scaled.rs.
       for X of Num loop
          F := Real'Fraction (X);
          Shift := Real'Exponent (X);
@@ -35,52 +51,15 @@ is
          E := E + Real'Exponent (M) - Shift;
          M := Real'Fraction (M);
       end loop;
-      --  Scaling an overflowing value can raise Constraint_Error in Ada.
-      if M /= 0.0 and then E > Real'Machine_Emax then
-         return
-           (False,
-            No_Value_Error ("the result is not a finite value of the type"));
-      end if;
-      M := Real'Scaling (M, E);
-      if not Finite (M) then
-         return
-           (False,
-            No_Value_Error ("the result is not a finite value of the type"));
-      end if;
-      return (True, M);
-   end Ratio;
-   function Compute
-     (A          : Values;
-      N          : Names;
-      R          : Rules;
-      Num, Den   : Values;
-      Nonzero_Dt : Boolean := False) return Result
-   is
-      Reason : Text;
-      Good   : Boolean;
-   begin
-      for I in A'Range loop
-         Good := Finite (A (I));
-         case R (I) is
-            when P =>
-               Good := Good and then A (I) > 0.0;
-               Reason := +"must be finite and greater than 0";
-
-            when N =>
-               Good := Good and then A (I) >= 0.0;
-               Reason := +"must be finite and not negative";
-
-            when F =>
-               Reason := +"must be finite";
-         end case;
-         if not Good then
-            return (False, Invalid (Image (N (I)), Image (Reason)));
+      if M = 0.0 or else E <= Real'Machine_Emax then
+         M := Real'Scaling (M, E);
+         if Finite (M) then
+            return (True, M);
          end if;
-      end loop;
-      if Nonzero_Dt and then abs A (3) <= 0.0 then
-         return (False, Invalid ("dt", "must not be 0"));
       end if;
-      return Ratio (Num, Den);
+      return
+        (False,
+         No_Value_Error ("the result is not a finite value of the type"));
    end Compute;
    function Grashof (G, Beta, Dt, L, Nu : Real) return Result
    is (Compute
