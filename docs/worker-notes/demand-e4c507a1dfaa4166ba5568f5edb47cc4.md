@@ -24,3 +24,4 @@ The rerun again passed Go and all Ada checks; it is running the existing Perl su
 The rerun Perl suite has passed its catalog, flow, heat, and matrix tests; no new source changes or failures.
 Perl fixture and documentation tests passed again; waiting for distribution checks and the remaining cached binding checks.
 Rerun Perl and Python suites passed, including wheel tests; MATLAB and Excel checks precede the Wine retry.
+MATLAB and all 27 Excel tests passed on the rerun; the gate has reached XLL again with a writable runtime directory.
