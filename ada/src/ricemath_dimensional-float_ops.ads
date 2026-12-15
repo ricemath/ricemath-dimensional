@@ -9,8 +9,8 @@
 generic
    type Real is digits <>;
    type Bits is mod <>;
-package Ricemath_Dimensional.Float_Ops
-  with SPARK_Mode => Off  --  float arithmetic and bit conversion
+package Ricemath_Dimensional.Float_Ops with
+    SPARK_Mode => Off  --  float arithmetic and bit conversion
 is
 
    type Frexp_Result is record

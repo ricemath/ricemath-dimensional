@@ -2,3 +2,4 @@ I will continue the existing Ada implementation and preserve its acceptance crit
 I will inspect the retained formatting failures and use the configured Ada formatter.
 I will run the focused Ada checks and the full project gate.
 I will change only the necessary Ada files and this required work record.
+Confirmed both retained gnatformat failures before editing; applied the configured formatter to the Ada library.

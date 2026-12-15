@@ -21,9 +21,11 @@ is
    function Pow2_Field (Field : Integer) return Real
    is (Bits_Real (Bits (Field) * Sig_Count));
 
-   function To_Bits (X : Real) return Bits is (Real_Bits (X));
+   function To_Bits (X : Real) return Bits
+   is (Real_Bits (X));
 
-   function From_Bits (B : Bits) return Real is (Bits_Real (B));
+   function From_Bits (B : Bits) return Real
+   is (Bits_Real (B));
 
    function Epsilon return Real
    is (Real'Scaling (1.0, 1 - Real'Machine_Mantissa));
@@ -31,19 +33,23 @@ is
    function Min_Positive return Real
    is (Real'Scaling (1.0, Real'Machine_Emin - 1));
 
-   function Mantissa_Digits return Positive is (Real'Machine_Mantissa);
+   function Mantissa_Digits return Positive
+   is (Real'Machine_Mantissa);
 
    function Nan return Real
    is (Bits_Real ((Exp_Count - 1) * Sig_Count + Sig_Count / 2));
 
-   function Is_Nan (X : Real) return Boolean is (X /= X);
+   function Is_Nan (X : Real) return Boolean
+   is (X /= X);
 
    function Is_Finite (X : Real) return Boolean
    is ((Real_Bits (X) / Sig_Count) mod Exp_Count /= Exp_Count - 1);
 
-   function From_F64 (V : Long_Float) return Real is (Real (V));
+   function From_F64 (V : Long_Float) return Real
+   is (Real (V));
 
-   function To_F64 (X : Real) return Long_Float is (Long_Float (X));
+   function To_F64 (X : Real) return Long_Float
+   is (Long_Float (X));
 
    function Abs_Value (X : Real) return Real
    is (Bits_Real (Real_Bits (X) mod Sign_Count));
@@ -80,7 +86,8 @@ is
          return (X, 0);
       end if;
       Y :=
-        (Y / Sign_Count) * Sign_Count
+        (Y / Sign_Count)
+        * Sign_Count
         + Y mod Sig_Count
         + Bits (Exp_Bias - 1) * Sig_Count;
       return (Bits_Real (Y), EE - (Exp_Bias - 1) + Shift);
@@ -117,6 +124,7 @@ is
       return Value * Pow2_Field (Exp_Bias + Count);
    end Scalbn;
 
-   function Ldexp (X : Real; N : Integer) return Real is (Scalbn (X, N));
+   function Ldexp (X : Real; N : Integer) return Real
+   is (Scalbn (X, N));
 
 end Ricemath_Dimensional.Float_Ops;
