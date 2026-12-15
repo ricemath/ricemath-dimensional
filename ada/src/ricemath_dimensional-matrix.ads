@@ -68,7 +68,8 @@ is
 
    --  Gauss-Jordan elimination over Rational. Errors of Check_Variables
    --  and Reduce.
-   function Make_Echelon (Vars : Dimension_Array) return Echelon_Results.Result;
+   function Make_Echelon
+     (Vars : Dimension_Array) return Echelon_Results.Result;
    --  Entry (Row, Column); zero outside the matrix.
    function Entry_At (E : Echelon; Row, Column : Natural) return Rational;
    --  The rank of the matrix. Errors as Make_Echelon.

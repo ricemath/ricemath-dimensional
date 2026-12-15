@@ -6,6 +6,7 @@ is
    function Too_Large return Error
    is (No_Value_Error ("an exact result does not fit in its integer type"));
 
+   function Gcd (A, B : Wide) return Wide;
    function Gcd (A, B : Wide) return Wide is
       X : Wide := abs A;
       Y : Wide := abs B;
@@ -59,7 +60,8 @@ is
          return (False, Too_Large);
    end Sub_Mul;
 
-   function Check_Variables (Vars : Dimension_Array) return Natural_Results.Result
+   function Check_Variables
+     (Vars : Dimension_Array) return Natural_Results.Result
    is
    begin
       if Vars'Length = 0 or else Vars'Length > Max_Variables then
@@ -70,7 +72,8 @@ is
             if abs (Long_Long_Integer (E)) > Max_Exponent then
                return
                  (False,
-                  Invalid ("vars", "an exponent is larger than 16 in magnitude"));
+                  Invalid
+                    ("vars", "an exponent is larger than 16 in magnitude"));
             end if;
          end loop;
       end loop;
@@ -83,6 +86,8 @@ is
        else Rational_Zero);
 
    --  Makes column Column a pivot column when it has a nonzero entry.
+   function Eliminate
+     (E : in out Echelon; Column : Natural) return Natural_Results.Result;
    function Eliminate
      (E : in out Echelon; Column : Natural) return Natural_Results.Result
    is
@@ -141,7 +146,8 @@ is
       return (True, 0);
    end Eliminate;
 
-   function Make_Echelon (Vars : Dimension_Array) return Echelon_Results.Result
+   function Make_Echelon
+     (Vars : Dimension_Array) return Echelon_Results.Result
    is
       Checked : constant Natural_Results.Result := Check_Variables (Vars);
       Out_E   : Echelon;
