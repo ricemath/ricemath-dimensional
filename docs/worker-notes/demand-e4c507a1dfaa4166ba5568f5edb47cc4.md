@@ -10,3 +10,4 @@ AUnit exposed an invalid exact sqrt(x*x) assertion on underflowing squares; limi
 All 11 AUnit tests pass; the full gate passed Rust tests and the validation report and is running no_std checks.
 Full gate passed no_std tests, doctests, and documentation; it has reached the microcontroller build. No new failure has appeared.
 Full gate passed the microcontroller build, C checks, and WebAssembly examples; Go validation is running.
+Go lint and race tests passed; cross-platform Go builds are running before the full gate reaches Ada.
