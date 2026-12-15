@@ -94,7 +94,9 @@ is
       R : constant Natural := E.Rank;
       P : Natural := R;
    begin
-      while P < Base_Count and then Entry_At (E, P, Column) = Rational_Zero loop
+      while P < Base_Count
+        and then Entry_At (E, P, Column) = Rational_Zero
+      loop
          P := P + 1;
       end loop;
       if P = Base_Count then
