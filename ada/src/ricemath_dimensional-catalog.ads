@@ -330,57 +330,15 @@ private
    function Catalog return Catalog_Access
    is (Numbers'Access);
 
-   function Find_Last (Symbol : String) return Result;
+   type Indices is array (Positive range <>) of Natural;
+   function Index (Symbol : String) return Natural
+   is (Indices'
+         [for I in Numbers'Range =>
+            (if Symbol = Image (Numbers (I).Symbol) then I else 0)]'
+         Reduce (Integer'Max, 0));
 
    function Find (Symbol : String) return Result
-   is (if Symbol = Image (Numbers (1).Symbol)
-       then (True, Numbers (1)'Access)
-       elsif Symbol = Image (Numbers (2).Symbol)
-       then (True, Numbers (2)'Access)
-       elsif Symbol = Image (Numbers (3).Symbol)
-       then (True, Numbers (3)'Access)
-       elsif Symbol = Image (Numbers (4).Symbol)
-       then (True, Numbers (4)'Access)
-       elsif Symbol = Image (Numbers (5).Symbol)
-       then (True, Numbers (5)'Access)
-       elsif Symbol = Image (Numbers (6).Symbol)
-       then (True, Numbers (6)'Access)
-       elsif Symbol = Image (Numbers (7).Symbol)
-       then (True, Numbers (7)'Access)
-       elsif Symbol = Image (Numbers (8).Symbol)
-       then (True, Numbers (8)'Access)
-       elsif Symbol = Image (Numbers (9).Symbol)
-       then (True, Numbers (9)'Access)
-       elsif Symbol = Image (Numbers (10).Symbol)
-       then (True, Numbers (10)'Access)
-       elsif Symbol = Image (Numbers (11).Symbol)
-       then (True, Numbers (11)'Access)
-       elsif Symbol = Image (Numbers (12).Symbol)
-       then (True, Numbers (12)'Access)
-       else Find_Last (Symbol));
-
-   function Find_Last (Symbol : String) return Result
-   is (if Symbol = Image (Numbers (13).Symbol)
-       then (True, Numbers (13)'Access)
-       elsif Symbol = Image (Numbers (14).Symbol)
-       then (True, Numbers (14)'Access)
-       elsif Symbol = Image (Numbers (15).Symbol)
-       then (True, Numbers (15)'Access)
-       elsif Symbol = Image (Numbers (16).Symbol)
-       then (True, Numbers (16)'Access)
-       elsif Symbol = Image (Numbers (17).Symbol)
-       then (True, Numbers (17)'Access)
-       elsif Symbol = Image (Numbers (18).Symbol)
-       then (True, Numbers (18)'Access)
-       elsif Symbol = Image (Numbers (19).Symbol)
-       then (True, Numbers (19)'Access)
-       elsif Symbol = Image (Numbers (20).Symbol)
-       then (True, Numbers (20)'Access)
-       elsif Symbol = Image (Numbers (21).Symbol)
-       then (True, Numbers (21)'Access)
-       elsif Symbol = Image (Numbers (22).Symbol)
-       then (True, Numbers (22)'Access)
-       elsif Symbol = Image (Numbers (23).Symbol)
-       then (True, Numbers (23)'Access)
-       else (False, Invalid ("symbol", "must be a known catalog symbol")));
+   is (if Index (Symbol) = 0
+       then (False, Invalid ("symbol", "must be a known catalog symbol"))
+       else (True, Numbers (Index (Symbol))'Access));
 end Ricemath_Dimensional.Catalog;

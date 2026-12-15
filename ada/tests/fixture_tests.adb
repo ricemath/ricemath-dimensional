@@ -13,6 +13,8 @@ with Ricemath_Dimensional.Convection;
 package body Fixture_Tests is
 
    use AUnit.Assertions;
+   use Ada.Strings.Unbounded;
+   use type Ricemath_Dimensional.Error_Kind;
    use Fixture_Reader;
    use type Ada.Containers.Count_Type;
 
@@ -530,7 +532,6 @@ package body Fixture_Tests is
    procedure Catalog_Properties is
       use Ricemath_Dimensional;
       package C renames Ricemath_Dimensional.Catalog;
-      use type C.Number_Access;
    begin
       Assert (C.Catalog'Length = 23, "catalog length");
       for N of C.Catalog.all loop
@@ -538,7 +539,7 @@ package body Fixture_Tests is
             Sum : Dimension := Dimensionless;
          begin
             Assert
-              (C.Find (Image (N.Symbol)).Value = N'Access,
+              (C.Find (Image (N.Symbol)).Value.all = N,
                "lookup returns static entry");
             for I in 1 .. N.Factor_Count loop
                declare
