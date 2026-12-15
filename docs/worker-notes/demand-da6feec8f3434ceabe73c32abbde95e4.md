@@ -8,3 +8,4 @@ Wrote AUnit replay and property tests first for all 20 functions and both float 
 Implemented all wrappers and the shared checked scaled product, including exponent parity before square roots; fixed a transcription script that had matched a Rust doc signature.
 Focused Ada build and all 13 AUnit tests pass, including all flow/forces fixtures in Float and Long_Float. Starting tools/gate.sh and reviewing scope and line limits.
 Reviewed factor order and documentation for every public function. The eight new Ada files stay below 800 lines; added the remaining Rossby/Ekman identity from the Rust tests.
+Rebuilt after the final Rust identity test; all AUnit assertions pass. The full gate has passed fixture integrity, API checks, formatting, clippy, and lint standard checks so far.
