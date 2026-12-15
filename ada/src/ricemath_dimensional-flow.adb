@@ -12,22 +12,12 @@ is
           [P, N, P, P]));
    function Reynolds_Kinematic (V, L, Nu : Real) return Result
    is (Compute
-         ([V, L, Nu],
-          [V, L],
-          Values'([Nu]),
-          [+"v", +"l", +"nu"],
-          [N, P, P]));
+         ([V, L, Nu], [V, L], Values'([Nu]), [+"v", +"l", +"nu"], [N, P, P]));
    function Mach (V, C : Real) return Result
-   is (Compute
-         ([V, C], Values'([V]), Values'([C]), [+"v", +"c"], [N, P]));
+   is (Compute ([V, C], Values'([V]), Values'([C]), [+"v", +"c"], [N, P]));
    function Froude (V, G, L : Real) return Result
    is (Compute
-         ([V, G, L],
-          [V, V],
-          [G, L],
-          [+"v", +"g", +"l"],
-          [N, P, P],
-          True));
+         ([V, G, L], [V, V], [G, L], [+"v", +"g", +"l"], [N, P, P], True));
    function Euler (Dp, Rho, V : Real) return Result
    is (Compute
          ([Dp, Rho, V],

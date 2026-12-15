@@ -43,11 +43,7 @@ is
           [P, F, P, P, P]));
    function Galilei (G, L, Nu : Real) return Result
    is (Compute
-         ([G, L, Nu],
-          [G, L, L, L],
-          [Nu, Nu],
-          [+"g", +"l", +"nu"],
-          [P, P, P]));
+         ([G, L, Nu], [G, L, L, L], [Nu, Nu], [+"g", +"l", +"nu"], [P, P, P]));
    function Morton (G, Mu, Drho, Rho, Sigma : Real) return Result
    is (Compute
          ([G, Mu, Drho, Rho, Sigma],
@@ -73,11 +69,7 @@ is
           True));
    function Rossby (V, F, L : Real) return Result
    is (Compute
-         ([V, F, L],
-          Values'([V]),
-          [F, L],
-          [+"v", +"f", +"l"],
-          [N, P, P]));
+         ([V, F, L], Values'([V]), [F, L], [+"v", +"f", +"l"], [N, P, P]));
    function Ekman (Nu, F, L : Real) return Result
    is (Compute
          ([Nu, F, L],

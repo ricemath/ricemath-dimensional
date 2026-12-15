@@ -61,26 +61,66 @@ package body Flow_Force_Tests is
             A (I) := Real (Args (I));
          end loop;
          case Selected is
-            when 1 => return Outcome (F.Reynolds (A (1), A (2), A (3), A (4)));
-            when 2 => return Outcome (F.Reynolds_Kinematic (A (1), A (2), A (3)));
-            when 3 => return Outcome (F.Mach (A (1), A (2)));
-            when 4 => return Outcome (F.Froude (A (1), A (2), A (3)));
-            when 5 => return Outcome (F.Euler (A (1), A (2), A (3)));
-            when 6 => return Outcome (G.Strouhal (A (1), A (2), A (3)));
-            when 7 => return Outcome (G.Knudsen (A (1), A (2)));
-            when 8 => return Outcome (G.Weber (A (1), A (2), A (3), A (4)));
-            when 9 => return Outcome (G.Capillary (A (1), A (2), A (3)));
-            when 10 => return Outcome (G.Bond (A (1), A (2), A (3), A (4)));
-            when 11 => return Outcome (G.Archimedes (A (1), A (2), A (3), A (4), A (5)));
-            when 12 => return Outcome (G.Galilei (A (1), A (2), A (3)));
-            when 13 => return Outcome (G.Morton (A (1), A (2), A (3), A (4), A (5)));
-            when 14 => return Outcome (G.Ohnesorge (A (1), A (2), A (3), A (4)));
-            when 15 => return Outcome (G.Dean (A (1), A (2), A (3), A (4), A (5)));
-            when 16 => return Outcome (G.Rossby (A (1), A (2), A (3)));
-            when 17 => return Outcome (G.Ekman (A (1), A (2), A (3)));
-            when 18 => return Outcome (G.Cauchy (A (1), A (2), A (3)));
-            when 19 => return Outcome (G.Stokes_Number (A (1), A (2), A (3)));
-            when others => return Outcome (G.Hartmann (A (1), A (2), A (3), A (4)));
+            when 1      =>
+               return Outcome (F.Reynolds (A (1), A (2), A (3), A (4)));
+
+            when 2      =>
+               return Outcome (F.Reynolds_Kinematic (A (1), A (2), A (3)));
+
+            when 3      =>
+               return Outcome (F.Mach (A (1), A (2)));
+
+            when 4      =>
+               return Outcome (F.Froude (A (1), A (2), A (3)));
+
+            when 5      =>
+               return Outcome (F.Euler (A (1), A (2), A (3)));
+
+            when 6      =>
+               return Outcome (G.Strouhal (A (1), A (2), A (3)));
+
+            when 7      =>
+               return Outcome (G.Knudsen (A (1), A (2)));
+
+            when 8      =>
+               return Outcome (G.Weber (A (1), A (2), A (3), A (4)));
+
+            when 9      =>
+               return Outcome (G.Capillary (A (1), A (2), A (3)));
+
+            when 10     =>
+               return Outcome (G.Bond (A (1), A (2), A (3), A (4)));
+
+            when 11     =>
+               return
+                 Outcome (G.Archimedes (A (1), A (2), A (3), A (4), A (5)));
+
+            when 12     =>
+               return Outcome (G.Galilei (A (1), A (2), A (3)));
+
+            when 13     =>
+               return Outcome (G.Morton (A (1), A (2), A (3), A (4), A (5)));
+
+            when 14     =>
+               return Outcome (G.Ohnesorge (A (1), A (2), A (3), A (4)));
+
+            when 15     =>
+               return Outcome (G.Dean (A (1), A (2), A (3), A (4), A (5)));
+
+            when 16     =>
+               return Outcome (G.Rossby (A (1), A (2), A (3)));
+
+            when 17     =>
+               return Outcome (G.Ekman (A (1), A (2), A (3)));
+
+            when 18     =>
+               return Outcome (G.Cauchy (A (1), A (2), A (3)));
+
+            when 19     =>
+               return Outcome (G.Stokes_Number (A (1), A (2), A (3)));
+
+            when others =>
+               return Outcome (G.Hartmann (A (1), A (2), A (3), A (4)));
          end case;
       end Eval;
       --  Given Rust property cases, when evaluated, then identities hold.
@@ -89,16 +129,25 @@ package body Flow_Force_Tests is
          Assert (Ops.To_Bits (A) = Ops.To_Bits (B), "exact property");
       end Equal;
       procedure Properties is
-         Re : constant Real := F.Reynolds (R (1.2), 3.0, R (0.7), R (1.8E-5)).Value;
+         Re : constant Real :=
+           F.Reynolds (R (1.2), 3.0, R (0.7), R (1.8E-5)).Value;
          Eu : constant Real := F.Euler (150.0, R (1.2), 3.0).Value;
          Bo : constant Real := G.Bond (R (1.2), 3.0, R (0.7), R (0.9)).Value;
          Fr : constant Real := F.Froude (2.0, R (9.80665), R (0.5)).Value;
-         A : constant Real := F.Reynolds (R (998.2), R (1.5), R (0.05), R (1.002E-3)).Value;
-         B : constant Real := F.Reynolds_Kinematic (R (1.5), R (0.05), R (1.002E-3) / R (998.2)).Value;
+         A  : constant Real :=
+           F.Reynolds (R (998.2), R (1.5), R (0.05), R (1.002E-3)).Value;
+         B  : constant Real :=
+           F.Reynolds_Kinematic (R (1.5), R (0.05), R (1.002E-3) / R (998.2))
+             .Value;
       begin
-         Assert (abs (A - B) <= 8.0 * Real'Model_Epsilon * abs A, "Re identity");
-         Assert (abs (Fr * Fr - 4.0 / (R (9.80665) * R (0.5))) <= 8.0 * Real'Model_Epsilon * Fr * Fr, "Fr square");
-         Equal (F.Reynolds (R (1.2), 6.0, R (0.7), R (1.8E-5)).Value, 2.0 * Re);
+         Assert
+           (abs (A - B) <= 8.0 * Real'Model_Epsilon * abs A, "Re identity");
+         Assert
+           (abs (Fr * Fr - 4.0 / (R (9.80665) * R (0.5)))
+            <= 8.0 * Real'Model_Epsilon * Fr * Fr,
+            "Fr square");
+         Equal
+           (F.Reynolds (R (1.2), 6.0, R (0.7), R (1.8E-5)).Value, 2.0 * Re);
          Equal (F.Euler (150.0, R (1.2), 6.0).Value, Eu * 0.25);
          Equal (F.Mach (170.0, 340.0).Value, 0.5);
          Equal (F.Euler (-8.0, 2.0, 2.0).Value, -1.0);
@@ -106,9 +155,15 @@ package body Flow_Force_Tests is
          Equal (F.Mach (0.0, 340.0).Value, 0.0);
          Equal (F.Euler (0.0, 1.0, 2.0).Value, 0.0);
          Equal (F.Reynolds (1.0, 0.0, 1.0, 1.0).Value, 0.0);
-         Equal (G.Strouhal (3.0, R (1.4), R (1.3)).Value, 2.0 * G.Strouhal (3.0, R (0.7), R (1.3)).Value);
-         Equal (G.Knudsen (R (0.3), R (1.4)).Value, 0.5 * G.Knudsen (R (0.3), R (0.7)).Value);
-         Equal (G.Weber (R (1.2), 3.0, R (1.4), R (0.9)).Value, 2.0 * G.Weber (R (1.2), 3.0, R (0.7), R (0.9)).Value);
+         Equal
+           (G.Strouhal (3.0, R (1.4), R (1.3)).Value,
+            2.0 * G.Strouhal (3.0, R (0.7), R (1.3)).Value);
+         Equal
+           (G.Knudsen (R (0.3), R (1.4)).Value,
+            0.5 * G.Knudsen (R (0.3), R (0.7)).Value);
+         Equal
+           (G.Weber (R (1.2), 3.0, R (1.4), R (0.9)).Value,
+            2.0 * G.Weber (R (1.2), 3.0, R (0.7), R (0.9)).Value);
          Equal (G.Bond (R (1.2), 3.0, R (1.4), R (0.9)).Value, 4.0 * Bo);
          Equal (G.Bond (-R (1.2), 3.0, R (0.7), R (0.9)).Value, -Bo);
          Assert (Bo > 0.0, "Bond positive");
@@ -118,18 +173,21 @@ package body Flow_Force_Tests is
          Equal (G.Bond (0.0, 1.0, 2.0, 3.0).Value, 0.0);
       end Properties;
       procedure Extensions is
-         V : constant Real := R (1.3);
+         V    : constant Real := R (1.3);
          Freq : constant Real := R (0.7);
-         L : constant Real := R (2.1);
-         Ro : constant Real := G.Rossby (V, Freq, L).Value;
-         Ek : constant Real := G.Ekman (R (0.3), Freq, L).Value;
+         L    : constant Real := R (2.1);
+         Ro   : constant Real := G.Rossby (V, Freq, L).Value;
+         Ek   : constant Real := G.Ekman (R (0.3), Freq, L).Value;
       begin
          Equal (G.Galilei (1.0, 4.0, 1.0).Value, 64.0);
          Equal (G.Archimedes (1.0, 0.0, 1.0, 1.0, 1.0).Value, 0.0);
          Equal (G.Morton (1.0, 0.0, 1.0, 1.0, 1.0).Value, 0.0);
          Equal (G.Ohnesorge (0.0, 1.0, 1.0, 1.0).Value, 0.0);
          Equal (G.Dean (1.0, 0.0, 1.0, 1.0, 1.0).Value, 0.0);
-         Assert (G.Archimedes (1.0, -1.0, 1.0, 1.0, 1.0).Value < 0.0 and then G.Morton (1.0, 1.0, -1.0, 1.0, 1.0).Value < 0.0, "density sign");
+         Assert
+           (G.Archimedes (1.0, -1.0, 1.0, 1.0, 1.0).Value < 0.0
+            and then G.Morton (1.0, 1.0, -1.0, 1.0, 1.0).Value < 0.0,
+            "density sign");
          Equal (G.Rossby (0.0, 1.0, 1.0).Value, 0.0);
          Equal (G.Ekman (0.0, 1.0, 1.0).Value, 0.0);
          Equal (G.Cauchy (1.0, 0.0, 1.0).Value, 0.0);
@@ -137,20 +195,30 @@ package body Flow_Force_Tests is
          Equal (G.Hartmann (0.0, 1.0, 1.0, 1.0).Value, 0.0);
          Equal (G.Hartmann (1.0, 2.0, 1.0, 1.0).Value, 2.0);
          Equal (G.Hartmann (1.0, 1.0, 4.0, 1.0).Value, 2.0);
-         Assert (abs (Ro - G.Ekman (V * L, Freq, L).Value) <= R (1.0E-5) * Ro, "Rossby Ekman");
+         Assert
+           (abs (Ro - G.Ekman (V * L, Freq, L).Value) <= R (1.0E-5) * Ro,
+            "Rossby Ekman");
          Equal (G.Rossby (2.0 * V, Freq, L).Value, 2.0 * Ro);
          Equal (G.Ekman (R (0.3), Freq, 2.0 * L).Value, 0.25 * Ek);
       end Extensions;
-      procedure Bad (E : Error; Name : String; Reason : String := "must be finite and greater than 0") is
+      procedure Bad
+        (E      : Error;
+         Name   : String;
+         Reason : String := "must be finite and greater than 0") is
       begin
          Assert (E = Invalid (Name, Reason), "error order and text: " & Name);
       end Bad;
       procedure Error_Order is
-         Nan : constant Real := Real (Fixture_Reader.Parse_Float ("nan").Value);
-         Inf : constant Real := Real (Fixture_Reader.Parse_Float ("inf").Value);
+         Nan : constant Real :=
+           Real (Fixture_Reader.Parse_Float ("nan").Value);
+         Inf : constant Real :=
+           Real (Fixture_Reader.Parse_Float ("inf").Value);
       begin
          Bad (F.Reynolds (Nan, -1.0, 0.0, 0.0).Fault, "rho");
-         Bad (F.Reynolds (1.0, -1.0, 0.0, 0.0).Fault, "v", "must be finite and not negative");
+         Bad
+           (F.Reynolds (1.0, -1.0, 0.0, 0.0).Fault,
+            "v",
+            "must be finite and not negative");
          Bad (F.Reynolds (1.0, 0.0, 0.0, 0.0).Fault, "l");
          Bad (F.Reynolds (1.0, 0.0, 1.0, 0.0).Fault, "mu");
          Bad (F.Reynolds_Kinematic (1.0, 1.0, Inf).Fault, "nu");
@@ -158,7 +226,10 @@ package body Flow_Force_Tests is
          Bad (F.Froude (1.0, 1.0, Nan).Fault, "l");
          Bad (F.Euler (Inf, 1.0, 1.0).Fault, "dp", "must be finite");
          Bad (F.Euler (1.0, 1.0, 0.0).Fault, "v");
-         Assert (F.Reynolds (Real'Last, Real'Last, 1.0, 1.0).Fault = No_Value_Error ("the result is not a finite value of the type"), "overflow text");
+         Assert
+           (F.Reynolds (Real'Last, Real'Last, 1.0, 1.0).Fault
+            = No_Value_Error ("the result is not a finite value of the type"),
+            "overflow text");
       end Error_Order;
       procedure Replay_File (Path : String; First, Last : Positive) is
          Data   : constant Fixture_Reader.Parse_Result :=
