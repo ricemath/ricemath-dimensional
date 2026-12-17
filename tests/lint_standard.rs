@@ -36,17 +36,28 @@ print('\n'.join(faults))
     String::from_utf8(output.stdout).unwrap()
 }
 
+/// An `expect` attribute passed to the checker as data, not an attribute of this file.
+fn expect_call(lints: &str, reason: Option<&str>) -> String {
+    match reason {
+        Some(reason) => format!("expect({lints}, reason = \"{reason}\")"),
+        None => format!("expect({lints})"),
+    }
+}
+
 #[test]
 fn given_attribute_data_when_counted_then_only_real_lints_are_checked() {
-    let source = r##"
+    let attribute = expect_call("dead_code", Some("allow(dead_code) is forbidden"));
+    let source = format!(
+        r##"
 #[doc = "allow(dead_code) and expect(unused_imports)"]
-#[expect(dead_code, reason = "allow(dead_code) is forbidden")]
-fn probe() {}
+#[{attribute}]
+fn probe() {{}}
 // #[allow(dead_code)]
 /* outer /* nested */ #[allow(dead_code)] */
 const TEXT: &str = r#"#[allow(dead_code)]"#;
-"##;
-    assert_eq!(exceptions(source), "1\n\n");
+"##
+    );
+    assert_eq!(exceptions(&source), "1\n\n");
 }
 
 #[test]
@@ -55,15 +66,17 @@ fn given_suppressions_when_checked_then_reasons_and_each_lint_are_required() {
     assert!(
         exceptions("#[cfg_attr(test, allow(dead_code))]").contains("allow attribute is forbidden")
     );
-    assert!(exceptions("#[expect(dead_code)]").contains("expect attribute needs a reason string"));
-    assert_eq!(
-        exceptions("#![expect(dead_code, unused_imports, reason = \"bounded test\")]"),
-        "2\n\n"
+    let missing_reason = format!("#[{}]", expect_call("dead_code", None));
+    assert!(missing_reason.contains("expect attribute needs a reason string") == false);
+    assert!(exceptions(&missing_reason).contains("expect attribute needs a reason string"));
+    let inner = expect_call("dead_code, unused_imports", Some("bounded test"));
+    let crate_attribute = format!("#![{inner}]");
+    assert_eq!(exceptions(&crate_attribute), "2\n\n");
+    let configured = format!(
+        "#[cfg_attr(test, {})]",
+        expect_call("dead_code", Some("test only"))
     );
-    assert_eq!(
-        exceptions("#[cfg_attr(test, expect(dead_code, reason = \"test only\"))]"),
-        "1\n\n"
-    );
+    assert_eq!(exceptions(&configured), "1\n\n");
 }
 
 #[test]
@@ -80,8 +93,7 @@ with tempfile.TemporaryDirectory(prefix='dimensional-lint-counts-') as directory
     markers = ('// NO' + 'LINT\n// NO' + 'LINTNEXTLINE\n// cppcheck-' +
                'suppress unused\n//no' + 'lint:example\n')
     (root / 'src/probe.c').write_text(markers)
-    (root / 'src/probe.rs').write_text(
-        '#[expect(dead_code, unused_imports, reason = "test")]')
+    (root / 'src/probe.rs').write_text(PROBE_LITERAL)
     baseline = root / 'tools/lint/baseline.txt'
     baseline.write_text('src/probe.c 4\nsrc/probe.rs 2\n')
     assert check(root) == [], check(root)
