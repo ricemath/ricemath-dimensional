@@ -1,0 +1,3 @@
+# The C library is built from capi/ of the repository; see ../README.md.
+PKG_CPPFLAGS = -I"$(RICEMATH_DIMENSIONAL_INCLUDE)"
+PKG_LIBS = "$(RICEMATH_DIMENSIONAL_LIB)" -lpthread -ldl -lm

@@ -13,7 +13,7 @@ LANGUAGES = "**Languages:** " + " | ".join(
         ("Python", "python/README.md"),
         ("JavaScript and TypeScript", "wasm/js/README.md"),
         ("C", "docs/c-api.md"),
-        ("R (under construction)", "docs/pages/under-construction.md#r"),
+        ("R", "r/README.md"),
         ("Perl", "docs/perl.md"),
         ("Java (under construction)", "docs/pages/under-construction.md#java"),
         ("Ada (under construction)", "docs/pages/under-construction.md#ada"),
@@ -182,7 +182,10 @@ def main() -> int:
             errors.append(f"docs/pages/functions.md: {name}: missing In plain words paragraph")
     reference = {name: words(bodies[0]) for name, bodies in found.items()}
     paths = [
-        ROOT / p for p in ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md")
+        ROOT / p
+        for p in (
+            "README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md",
+        )
     ]
     paths.extend(p for d in ("docs", "docs/pages") for p in (ROOT / d).glob("*.md"))
     for path in paths:
