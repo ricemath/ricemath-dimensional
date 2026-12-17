@@ -1,1 +1,2 @@
 Plan: fix perl/t/21-dist.t (MANIFEST) and python/tests/test_pyo3_wheel.py workflow test for new wheels.yml.
+- 2026-12-17T21:08:11Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-706e1fbc600d4fe5b35c10ae2908ad4a.md, python/tests/test_pyo3_wheel.py.
