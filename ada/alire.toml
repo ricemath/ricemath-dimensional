@@ -1,5 +1,25 @@
 name = "ricemath_dimensional"
-version = "0.1.2"
-description = "Dimensional analysis: dimensions, named dimensionless numbers and rational matrices"
+version = "0.1.1"
+description = "Dimensional analysis: pi groups and named dimensionless numbers"
+long-description = """
+Dimensional analysis in Ada. Use it to compare measurements in a calculation.
+It finds combinations of measurements whose units cancel, and it calculates
+named dimensionless numbers such as the Reynolds, Prandtl and Nusselt numbers.
+
+The main functions give the rank of a set of dimensions, the null space,
+the repeating variables and the pi groups. Other functions write and read
+dimensions as text, and list the named numbers. An error is a value, not an
+exception.
+
+All numbers in the examples are test numbers. The library holds no unit
+conversion factors and no property data.
+
+Read more at https://ricemath.com/dimensional
+"""
+website = "https://ricemath.com/dimensional"
+authors = ["Kevin J. Rice"]
+maintainers = ["Kevin J. Rice <info@ricemath.com>"]
+maintainers-logins = ["justanyone"]
 licenses = "MIT OR Apache-2.0"
+tags = ["dimensional-analysis", "physics", "engineering", "units", "science"]
 project-files = ["ricemath_dimensional.gpr"]

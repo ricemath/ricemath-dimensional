@@ -12,7 +12,7 @@ is
    function Is_Finite (V : Real) return Boolean
    with SPARK_Mode => Off;  --  float arithmetic
 
-   Version : constant String := "0.1.2";
+   Version : constant String := "0.1.1";
 
    --  Text holder with a fixed upper bound, so that records stay definite.
    Max_Text : constant := 128;

@@ -1,0 +1,85 @@
+V "GNAT Lib v14"
+A -O1
+A -gnatA
+A -gnat2022
+A -gnatwa
+A -gnatwe
+A -gnata
+A -gnatVa
+A -gnatVF
+A -gnatW8
+A -ffp-contract=off
+A -gnaty
+A -mtune=generic
+A -march=x86-64
+P ZX
+
+RN
+RV NO_FLOATING_POINT
+RV NO_IMPLEMENTATION_PRAGMAS
+
+U ricemath_dimensional.mass_transfer%s  ricemath_dimensional-mass_transfer.ads  03426a34 NE OO PK GE
+W ricemath_dimensional%s  ricemath_dimensional.adb  ricemath_dimensional.ali
+W ricemath_dimensional.convection%s  ricemath_dimensional-convection.adb  ricemath_dimensional-convection.ali
+
+D ricemath_dimensional.ads  20261215094834 8c774c47 ricemath_dimensional%s
+D ricemath_dimensional-convection.ads  20261215094834 28c4f818 ricemath_dimensional.convection%s
+D ricemath_dimensional-mass_transfer.ads  20261215094834 a7f1de6b ricemath_dimensional.mass_transfer%s
+D system.ads		20250523110204 14286b0f system%s
+G a e
+X 1 ricemath_dimensional.ads
+5K9*Ricemath_Dimensional 141e25 3|1r6 5r9 8r30 50r5
+20R9*Text 23e14 3|11r37
+25V13*To_Text{20R9} 3|11r50
+X 2 ricemath_dimensional-convection.ads
+3k30*Convection 43e36 3|1w27 8r51
+6R9 Result 3|9r33[8]
+15A9 Values(3|4F9)<integer> 3|12r35[8]
+16E9 Rule
+16n18 P{16E9[3|8]} 3|20r51[8] 20r54[8] 24r67[8] 24r70[8] 28r60[8] 28r63[8]
+. 32r64[8] 32r67[8] 36r64[8] 36r67[8] 41r64[8] 45r54[8] 49r67[8] 49r70[8]
+16n21 N{16E9[3|8]} 3|24r64[8] 32r61[8] 36r61[8] 41r58[8] 41r61[8] 45r51[8]
+. 49r64[8]
+22V13 Compute{6R9[3|8]} 3|20s8[8] 24s8[8] 28s8[8] 32s8[8] 36s8[8] 40s8[8]
+. 45s8[8] 49s8[8]
+X 3 ricemath_dimensional-mass_transfer.ads
+4F9 Real 8r63 12r22 19r30 23r34 27r31 31r36 35r34 39r39 44r35 48r35
+5k30*Mass_Transfer 1|5k9 3|4z9 50l26 50e39
+8K12*Arithmetic[2|3] 9r22 10r8
+9R12*Result{2|6R9[8]} 19r43 23r47 27r44 31r49 35r47 39r52 44r48 48r48
+11V14*"+"=11:50{1|20R9} 20s36 20s43 24s43 24s50 24s56 28s42 28s52 32s41 32s47
+. 32s53 36s41 36s47 36s53 41s38 41s44 41s50 45s36 45s43 49s43 49s50 49s56
+11a18 S{string}
+12V14*"+"{2|15A9[8]} 12>18 20s26 20s31 24s38 28s29 28s37 32s36 36s36 41s33
+. 45s26 45s31 49s38
+12*18 X{4F9} 13r9
+19V13*Schmidt{9R12} 19>22 19>26
+19*22 Nu{4F9} 20r18 20r27
+19*26 D{4F9} 20r22 20r32
+23V13*Sherwood{9R12} 23>23 23>27 23>30
+23*23 Hm{4F9} 24r18 24r30
+23*27 L{4F9} 24r22 24r34
+23*30 D{4F9} 24r25 24r39
+27V13*Lewis{9R12} 27>20 27>27
+27*20 Alpha{4F9} 28r18 28r30
+27*27 D{4F9} 28r25 28r38
+31V13*Mass_Peclet{9R12} 31>26 31>29 31>32
+31*26 V{4F9} 32r18 32r29
+31*29 L{4F9} 32r21 32r32
+31*32 D{4F9} 32r24 32r37
+35V13*Damkohler{9R12} 35>24 35>27 35>30
+35*24 K{4F9} 36r18 36r29
+35*27 L{4F9} 36r21 36r32
+35*30 V{4F9} 36r24 36r37
+39V13*Thiele_Modulus{9R12} 39>29 39>32 39>35
+39*29 L{4F9} 41r12 41r23 41r26
+39*32 K{4F9} 41r15 41r29
+39*35 D{4F9} 41r18 41r34
+44V13*Mass_Stanton{9R12} 44>27 44>31
+44*27 Hm{4F9} 45r18 45r27
+44*31 V{4F9} 45r22 45r32
+48V13*Mass_Biot{9R12} 48>24 48>28 48>31
+48*24 Hm{4F9} 49r18 49r30
+48*28 L{4F9} 49r22 49r34
+48*31 D{4F9} 49r25 49r39
+

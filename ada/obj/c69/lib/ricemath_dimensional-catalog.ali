@@ -1,0 +1,162 @@
+V "GNAT Lib v14"
+A -O1
+A -gnatA
+A -gnat2022
+A -gnatwa
+A -gnatwe
+A -gnata
+A -gnatVa
+A -gnatVF
+A -gnatW8
+A -ffp-contract=off
+A -gnaty
+A -mtune=generic
+A -march=x86-64
+P SS ZX
+
+RN
+RV NO_IMPLICIT_CONDITIONALS
+RV NO_SECONDARY_STACK
+RV NO_STANDARD_STORAGE_POOLS
+RV NO_DYNAMIC_SIZED_OBJECTS
+RV NO_IMPLEMENTATION_PRAGMAS
+RV NO_IMPLICIT_LOOPS
+RV NO_ELABORATION_CODE
+
+U ricemath_dimensional.catalog%b  ricemath_dimensional-catalog.adb  0d7d1a35 NE OO PK
+Z ricemath_dimensional%s  ricemath_dimensional.adb  ricemath_dimensional.ali  AD
+Z system.secondary_stack%s  s-secsta.adb	s-secsta.ali
+
+U ricemath_dimensional.catalog%s  ricemath_dimensional-catalog.ads  86342892 EE OO PK
+W ricemath_dimensional%s  ricemath_dimensional.adb  ricemath_dimensional.ali
+Z system.assertions%s	s-assert.adb		s-assert.ali
+
+D ada.ads		20250523110204 76789da1 ada%s
+D a-assert.ads		20250523110204 ba465f5c ada.assertions%s
+D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
+D ricemath_dimensional.ads  20261215094834 8c774c47 ricemath_dimensional%s
+D ricemath_dimensional-catalog.ads  20261215094834 0a4364d5 ricemath_dimensional.catalog%s
+D ricemath_dimensional-catalog.adb  20261215094834 073e7ee0 ricemath_dimensional.catalog%b
+D system.ads		20250523110204 14286b0f system%s
+D s-assert.ads		20250523110204 9c4520c7 system.assertions%s
+D s-exctab.ads		20250523110204 91bef6ef system.exception_table%s
+D s-parame.ads		20261209135821 a1aeab5c system.parameters%s
+D s-secsta.ads		20250523110204 578279f5 system.secondary_stack%s
+D s-stalib.ads		20250523110204 1c9580f6 system.standard_library%s
+D s-stoele.ads		20250523110204 ccded4e8 system.storage_elements%s
+G a e
+G c s s s [s ricemath_dimensional__catalog 1 1 none]
+G c Z s s [catalog ricemath_dimensional__catalog 17 13 none]
+G c Z s b [find ricemath_dimensional__catalog 19 13 none]
+G c Z s s [make ricemath_dimensional__catalog 24 13 none]
+G c Z s s [Oconcat ricemath_dimensional__catalog 33 13 none]
+G c Z s s [Oexpon ricemath_dimensional__catalog 41 13 none]
+G c Z s s [Osubtract ricemath_dimensional__catalog 43 13 none]
+G c Z s s [number_arrayIP ricemath_dimensional__catalog 4 9 none]
+G c Z s s [factor_listIP ricemath_dimensional__catalog 21 9 none]
+G c Z s s [resultIP ricemath_dimensional__catalog 7 9 none]
+G r c none [s ricemath_dimensional__catalog 1 1 none] [to_text ricemath_dimensional 25 13 none]
+G r s text [s ricemath_dimensional__catalog 1 1 none] [textIP ricemath_dimensional 20 9 none]
+G r s dimension [s ricemath_dimensional__catalog 1 1 none] [dimensionIP ricemath_dimensional 63 9 none]
+G r c none [find ricemath_dimensional__catalog 19 13 none] [image ricemath_dimensional 28 13 none]
+G r c none [find ricemath_dimensional__catalog 19 13 none] [invalid ricemath_dimensional 45 13 none]
+G r c none [make ricemath_dimensional__catalog 24 13 none] [to_text ricemath_dimensional 25 13 none]
+G r s number [number_arrayIP ricemath_dimensional__catalog 4 9 none] [numberIP ricemath_dimensional 131 9 none]
+G r s factor [factor_listIP ricemath_dimensional__catalog 21 9 none] [factorIP ricemath_dimensional 123 9 none]
+G r s error [resultIP ricemath_dimensional__catalog 7 9 none] [errorIP ricemath_dimensional 34 9 none]
+X 4 ricemath_dimensional.ads
+5K9*Ricemath_Dimensional 141e25 5|1r9 111r5 6|1r14 13r5
+18N4*Max_Text 5|23r70
+25V13*To_Text{20R9} 5|26s8 27s8 28s8 29s8 45s39 46s39 47s39 48s39 49s39 50s39
+. 51s39 52s39 53s39 54s39 55s39 56s39 57s39 58s39 59s39 60s39 61s39 63s7
+. 64s39 66s7 67s39
+28V13*Image{string} 6|7s13
+34R9*Error 43e14 5|13r21
+45V13*Invalid{34R9} 6|11s22
+69r4*Length{63R9} 5|47r54 53r59
+70r4*Time{63R9} 5|64r54
+72r4*Temperature{63R9} 5|67r55
+77r4*Frequency{63R9} 5|52r54
+78r4*Speed{63R9} 5|46r54 49r54 58r55
+80r4*Acceleration{63R9} 5|50r54
+84r4*Pressure{63R9} 5|51r55
+90r4*Density{63R9} 5|45r56 55r57
+92r4*Dynamic_Viscosity{63R9} 5|48r55
+94r4*Diffusivity{63R9} 5|56r55 57r54 59r58
+96r4*Surface_Tension{63R9} 5|54r58
+98r4*Specific_Heat{63R9} 5|60r55
+100r4*Thermal_Conductivity{63R9} 5|61r54
+102r4*Heat_Transfer_Coefficient{63R9} 5|63r22
+104r4*Expansion_Coefficient{63R9} 5|66r25
+121N4*Max_Factors 5|38r27 40r61
+123R9*Factor 127e14 5|21r53 22r28 41r26 41r58 43r25 43r40 45r28 46r28 47r28
+. 48r28 49r28 50r28 51r28 52r28 53r28 54r28 55r28 56r28 57r28 58r28 59r28
+. 60r28 61r28 62r28 64r28 65r28 67r28
+124r7*Name{20R9} 5|42r13
+125r7*Dim{63R9} 5|42r24
+131R9*Number 139e14 5|4r62 6r42 25r71 33r25 33r63
+132r7*Symbol{20R9} 6|7r32
+X 5 ricemath_dimensional-catalog.ads
+1K30*Catalog 4|5k9 5|21E9 111l26 111e33 6|1b35 13l26 13t33
+4A9*Number_Array(4|131R9)<integer> 5r43 68r36
+5P9*Catalog_Access(4A9) 17r28 109r28
+6P9*Number_Access(4|131R9) 10r21
+7R9*Result 7d17 15e14 19r43 6|4r43
+7b17*Ok{boolean} 8r12
+10p13*Value{6P9}
+13r13*Fault{4|34R9}
+17V13*Catalog{5P9} 109b13
+19V13*Find{7R9} 19>19 6|4b13 12l8 12t12
+19a19 Symbol{string} 6|4b19 7r42
+21A9 Factor_List(4|123R9)<integer> 33r43
+22r4 Empty_Factor{4|123R9} 32r19 39r61
+23A12 Label{string}<integer> 25r37
+24V13 Make{4|131R9} 25>7 25>15 25>21 25>27 25>44 69s7 71s7 72s7 74s7 76s7
+. 77s7 79s7 81s7 83s7 85s7 86s7 88s7 89s7 91s7 93s7 94s7 95s7 97s7 99s7 101s7
+. 103s7 105s7 107s7
+25a7 Symbol{23A12} 26r17
+25a15 Name{23A12} 27r17
+25a21 Func{23A12} 28r17
+25a27 Formula{23A12} 29r17
+25i44 Den{integer} 30r8
+33V14 "&"{4|131R9} 33>18 33>33 70s7 71s51 73s7 75s7 76s61 78s7 80s7 82s7
+. 84s7 85s58 87s7 88s57 90s7 92s7 93s59 94s53 96s7 98s7 100s7 102s7 104s7
+. 106s7 108s7
+33r18 Info{4|131R9} 34r8
+33a33 Factors{21A9} 36r26 39r24 39r44 40r16 40r43
+38i17 I{integer} 39r19 39r53
+41V14 "**"{4|123R9} 41>19 41>34 44s12 73s14 75s28 80s21 84s27 100s28 102s33
+. 102s44 104s33 106s38 108s14
+41r19 Item{4|123R9} 42r8 42r19
+41i34 Power{integer} 42r29
+43V14 "-"{4|123R9} 43>18 70s27 71s59 73s20 73s26 75s16 76s74 78s20 80s32
+. 82s21 84s33 85s67 87s21 88s69 90s20 92s22 93s72 94s66 96s20 98s15 98s23
+. 98s29 104s39 104s46 108s20 108s27
+43r18 Item{4|123R9} 44r8
+45r4 Rho_F{4|123R9} 70r10 75r17 80r10 98r16
+46r4 V_F{4|123R9} 70r17 71r54 73r11 75r25 76r75 80r18 82r16 90r10 96r10 98r24
+. 106r35 108r11
+47r4 L_F{4|123R9} 70r22 73r27 76r69 78r21 80r27 84r24 87r16 90r15 93r67 94r61
+. 96r15 100r25 102r30 104r30 106r29
+48r4 Mu_F{4|123R9} 70r28 82r10 92r16
+49r4 C_F{4|123R9} 71r60
+50r4 G_F{4|123R9} 73r21 84r18 102r10 104r10 106r10
+51r4 Dp_F{4|123R9} 75r10
+52r4 F_F{4|123R9} 76r64
+53r4 Lambda_F{4|123R9} 78r10
+54r4 Sigma_F{4|123R9} 80r33 82r22 84r34
+55r4 Drho_F{4|123R9} 84r10
+56r4 Nu_F{4|123R9} 85r61 102r40 104r40
+57r4 D_F{4|123R9} 85r68 87r22 88r70 90r21
+58r4 Hm_F{4|123R9} 87r10
+59r4 Alpha_F{4|123R9} 88r60 96r21 100r10 104r47
+60r4 Cp_F{4|123R9} 92r10 98r30 108r21
+61r4 K_F{4|123R9} 92r23 93r73 94r67
+62r4 H_F{4|123R9} 93r62 94r56 98r10
+64r4 T_F{4|123R9} 100r19
+65r4 Beta_F{4|123R9} 102r15 104r15 106r15
+67r4 Dt_F{4|123R9} 102r23 104r23 106r23 108r28
+68a4 Numbers{4A9} 110r8 6|6r16 7r20 8r27
+X 6 ricemath_dimensional-catalog.adb
+6i11 I{integer} 7r29 8r36
+

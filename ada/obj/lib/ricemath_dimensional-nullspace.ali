@@ -1,0 +1,143 @@
+V "GNAT Lib v14"
+A -O1
+A -gnatA
+A -gnat2022
+A -gnatwa
+A -gnatwe
+A -gnata
+A -gnatVa
+A -gnatVF
+A -gnatW8
+A -ffp-contract=off
+A -gnaty
+A -mtune=generic
+A -march=x86-64
+P ZX
+
+RN
+RV NO_EXCEPTION_HANDLERS
+RV NO_EXCEPTIONS
+RV NO_IMPLICIT_CONDITIONALS
+RV NO_LONG_LONG_INTEGERS
+RV NO_STANDARD_STORAGE_POOLS
+RV NO_DEFAULT_INITIALIZATION
+RV NO_DYNAMIC_SIZED_OBJECTS
+RV NO_IMPLEMENTATION_PRAGMAS
+RV NO_IMPLICIT_LOOPS
+
+U ricemath_dimensional.nullspace%b  ricemath_dimensional-nullspace.adb  c1bab2ca NE OO PK
+W ricemath_dimensional%s  ricemath_dimensional.adb  ricemath_dimensional.ali
+
+U ricemath_dimensional.nullspace%s  ricemath_dimensional-nullspace.ads  6c6601f3 EE NE OO PK
+W ricemath_dimensional%s  ricemath_dimensional.adb  ricemath_dimensional.ali
+W ricemath_dimensional.matrix%s  ricemath_dimensional-matrix.adb  ricemath_dimensional-matrix.ali
+
+D ricemath_dimensional.ads  20261215094834 8c774c47 ricemath_dimensional%s
+D ricemath_dimensional-matrix.ads  20261215095235 3f150305 ricemath_dimensional.matrix%s
+D ricemath_dimensional-matrix.adb  20261215095235 bdef84e5 ricemath_dimensional.matrix%b
+D ricemath_dimensional-nullspace.ads  20261215095236 df044eb1 ricemath_dimensional.nullspace%s
+D ricemath_dimensional-nullspace.adb  20261215095409 1ebefc7b ricemath_dimensional.nullspace%b
+D system.ads		20250523110204 14286b0f system%s
+G a e
+G c s s s [s ricemath_dimensional__nullspace 6 1 none]
+G c Z s s [resultIP ricemath_dimensional__nullspace__long_results 10 12 14_4]
+G c Z s s [TvectorBIP ricemath_dimensional__nullspace 11 4 none]
+G c Z s s [resultIP ricemath_dimensional__nullspace__vector_results 10 12 15_4]
+G c Z s b [checked_gcd ricemath_dimensional__nullspace 19 13 none]
+G c Z s b [checked_lcm ricemath_dimensional__nullspace 21 13 none]
+G c Z s b [nullspace_basis ricemath_dimensional__nullspace 28 13 none]
+G c Z s s [vector_arrayIP ricemath_dimensional__nullspace 12 9 none]
+G c Z b b [primitive ricemath_dimensional__nullspace 42 13 none]
+G c Z b b [Trational_vectorBIP ricemath_dimensional__nullspace 38 4 none]
+G r i none [s ricemath_dimensional__nullspace 6 1 none] [results ricemath_dimensional__matrix 9 12 none]
+G r s error [resultIP ricemath_dimensional__nullspace__long_results 10 12 14_4] [errorIP ricemath_dimensional 34 9 none]
+G r s error [resultIP ricemath_dimensional__nullspace__vector_results 10 12 15_4] [errorIP ricemath_dimensional 34 9 none]
+G r c none [checked_gcd ricemath_dimensional__nullspace 19 13 none] [too_large ricemath_dimensional__matrix 36 13 none]
+G r s error [checked_lcm ricemath_dimensional__nullspace 21 13 none] [errorIP ricemath_dimensional 34 9 none]
+G r c none [checked_lcm ricemath_dimensional__nullspace 21 13 none] [too_large ricemath_dimensional__matrix 36 13 none]
+G r c none [nullspace_basis ricemath_dimensional__nullspace 28 13 none] [make_echelon ricemath_dimensional__matrix 70 13 none]
+G r c none [nullspace_basis ricemath_dimensional__nullspace 28 13 none] [invalid ricemath_dimensional 45 13 none]
+G r c none [nullspace_basis ricemath_dimensional__nullspace 28 13 none] [entry_at ricemath_dimensional__matrix 73 13 none]
+G r c none [nullspace_basis ricemath_dimensional__nullspace 28 13 none] [checked_neg ricemath_dimensional__matrix 44 13 none]
+G r s error [nullspace_basis ricemath_dimensional__nullspace 28 13 none] [errorIP ricemath_dimensional 34 9 none]
+G r c none [nullspace_basis ricemath_dimensional__nullspace 28 13 none] [too_large ricemath_dimensional__matrix 36 13 none]
+G r s error [primitive ricemath_dimensional__nullspace 42 13 none] [errorIP ricemath_dimensional 34 9 none]
+G r c none [primitive ricemath_dimensional__nullspace 42 13 none] [too_large ricemath_dimensional__matrix 36 13 none]
+G r s rational [Trational_vectorBIP ricemath_dimensional__nullspace 38 4 none] [rationalIP ricemath_dimensional 112 9 none]
+X 1 ricemath_dimensional.ads
+5K9*Ricemath_Dimensional 141e25 4|4r6 6r9 9r8 31r5 5|1r14 139r5
+45V13*Invalid{34R9} 5|104s23
+108N4*Max_Variables 4|11r31 5|38r40
+112R9*Rational 115e14 5|38r62
+113i7*Num{long_long_integer} 5|63r33
+114i7*Den{long_long_integer} 5|54r49 63r62
+117r4*Rational_Zero{112R9} 5|109r58
+118r4*Rational_One{112R9} 5|111r36
+X 2 ricemath_dimensional-matrix.ads
+4K30*Matrix 81e32 4|4w27 9r29
+9k12*Results 19e15 4|14r32 15r34
+10R12*Result 4|19r72[14] 21r72[14] 30r30[2|21] 5|6r59[4|14] 25r59[4|14] 26r11[4|14]
+. 43r72[4|15] 45r72[4|15] 53r39[4|14] 67r39[4|14] 90r30[2|21] 92r42[2|66]
+. 114r55[2|22] 124r50[4|15]
+10b20*Ok{boolean} 5|32r20[4|14] 56r22[4|14] 70r22[4|14] 95r19[2|66] 117r34[2|22]
+. 127r31[4|15]
+13i16*Value{long_long_integer} 5|32r45[4|14] 59r27[4|14] 73r26[4|14] 99r43[2|66]
+. 120r52[2|22] 130r59[4|15]
+16r16*Err{1|34R9} 5|57r33[4|14] 71r33[4|14] 96r30[2|66] 118r45[2|22] 128r42[4|15]
+21K12*Natural_Results[9] 4|30r14 5|90r14
+22K12*Rational_Results[9] 5|114r38
+26A9*Dimension_Array(1|63R9)<integer> 4|29r14 5|89r14
+36V13*Too_Large{1|34R9} 5|22s25 35s25 77s25 85s25
+44V13*Checked_Neg{10R12[22]} 5|115s27
+55A9*Pivot_Array(natural)<integer>
+59R9*Echelon 64e14 5|99r27
+61a7*Pivots{55A9} 5|107r56 120r35
+62i7*Rank{natural} 5|100r54 107r42 112r35
+63i7*Variables{natural} 5|100r40 106r29 125r45
+66K12*Echelon_Results[9] 5|92r26
+70V13*Make_Echelon{10R12[66]} 5|92s52
+73V13*Entry_At{1|112R9} 5|115s40
+X 4 ricemath_dimensional-nullspace.ads
+6K30*Nullspace 1|5k9 4|31l26 31e35 5|1b35 139l26 139t35
+11A9*Vector(long_long_integer)<integer> 12r53 15r43 5|48r18
+12A9*Vector_Array(11A9)<integer> 29r47 5|89r47
+14K12*Long_Results[2|9] 19r59 21r59 5|4r8 53r26 67r26
+15K12*Vector_Results[2|9] 5|43r57 45r57 124r35
+19V13*Checked_Gcd{2|10R12[14]} 19>26 19>29 5|6b13 23l8 23t19 31s12 68s15
+19i26 A{long_long_integer} 5|6b26 9r39
+19i29 B{long_long_integer} 5|6b29 10r39
+21V13*Checked_Lcm{2|10R12[14]} 21>26 21>29 5|25b13 36l8 36t19 54s15
+21i26 A{long_long_integer} 5|25b26 28r10 31r25 32r39
+21i29 B{long_long_integer} 5|25b29 28r24 31r28 32r57
+28V13*Nullspace_Basis{2|10R12[2|21]} 29>7 29=31 5|88b13 138l8 138t23
+29a7 Vars{2|26A9} 5|89b7 92r66
+29a31 Output{12A9} 5|89b31 102r13 130m22 130r30
+X 5 ricemath_dimensional-nullspace.adb
+9i10 X{long_long_integer} 14r18 15m13 18r24
+10i10 Y{long_long_integer} 13r16 14r24 15r18 16m13
+11i10 R{long_long_integer} 14m13 16r18
+26r7 G{2|10R12[4|14]} 31m7 32r18 32r43 32r65
+38A9 Rational_Vector(1|112R9)<integer> 43r16 45r16 109r28
+42V13 Primitive{2|10R12[4|15]} 43>7 43>33 44b13 86l8 86t17 125s24
+43a7 Values{38A9} 45b7 54r38 63r22 63r51
+43i33 Width{natural} 45b33 51r21 62r21 65r21 79r21
+47i7 Multiple{long_long_integer} 54r28 59m13 63r40
+48a7 Ints{4|11A9} 63m10 68r37 80m10 80r22 82r21
+49i7 Divisor{long_long_integer} 68r28 73m13 76r10 80r33
+51i11 J{integer} 54r46
+53r13 L{2|10R12[4|14]} 56r20 57r31 59r25
+62i11 J{integer} 63r16 63r30 63r59
+65i11 J{integer} 68r43
+67r13 G{2|10R12[4|14]} 70r20 71r31 73r24
+79i11 J{integer} 80r16 80r28
+92r7 Made{2|10R12[2|66]} 95r14 96r25 99r38
+93i7 Written{natural} 130r45 131m22 131r33
+99r10 E{2|59R9} 100r38 100r52 106r27 107r40 107r54 112r33 115r50 120r33 125r43
+100i10 Count{natural} 102r29 136r24
+106i14 Free{integer} 107r69 111r27 115r56
+107i30 R{integer} 107r64
+109a19 Values{38A9} 111m19 120m25 125r35
+112i23 R{integer} 115r53 120r43
+114r25 N{2|10R12[2|22]} 117r32 118r43 120r50
+124r22 V{2|10R12[4|15]} 127r29 128r40 130r57
+
