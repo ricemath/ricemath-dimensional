@@ -10,3 +10,4 @@ Plan: fix perl/t/21-dist.t (MANIFEST) and python/tests/test_pyo3_wheel.py workfl
 - 2026-12-17T21:16:15Z launcher: no commit for 60 s; 634 s elapsed. Files changed so far: docs/worker-notes/demand-706e1fbc600d4fe5b35c10ae2908ad4a.md, python/tests/test_pyo3_wheel.py.
 Fixed python wheel workflow test for shared-workflow call; perl dist test passes. Gate running.
 - 2026-12-17T21:18:15Z launcher: no commit for 60 s; 754 s elapsed. Files changed so far: docs/worker-notes/demand-706e1fbc600d4fe5b35c10ae2908ad4a.md, python/tests/test_pyo3_wheel.py.
+- 2026-12-17T21:19:16Z launcher: no commit for 60 s; 815 s elapsed. Files changed so far: docs/worker-notes/demand-706e1fbc600d4fe5b35c10ae2908ad4a.md, python/tests/test_pyo3_wheel.py.
