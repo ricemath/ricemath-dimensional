@@ -81,28 +81,30 @@ def test_wheel_contents() -> None:
 
 
 def test_workflow_publishes_only_on_py_tag() -> None:
-    """Given wheels.yml, then maturin-action builds every platform.
+    """Given wheels.yml, then the shared workflow builds every platform.
 
     Only the publish job publishes, on a py-v tag, with no secret.
     """
     text = (ROOT / ".github/workflows/wheels.yml").read_text(encoding="utf-8")
     workflow = yaml.safe_load(text)
     jobs = workflow["jobs"]
-    steps = [s for job in jobs.values() for s in job["steps"]]
-    uses = [s.get("uses", "") for s in steps]
-    assert any(u.startswith("PyO3/maturin-action@") for u in uses)
-    assert not any("cibuildwheel" in u for u in uses)
+    shared = "ricemath/ricemath-beams/.github/workflows/platform-wheels.yml@"
+    uses = jobs["wheels"]["uses"]
+    assert uses.startswith(shared)
+    assert len(uses.split("@")[1]) == 40
+    assert "steps" not in jobs["wheels"]
     assert "secrets." not in text
     publish_action = "pypa/gh-action-pypi-publish@"
     publishers = [
         n
         for n, job in jobs.items()
-        if any(s.get("uses", "").startswith(publish_action) for s in job["steps"])
+        if any(s.get("uses", "").startswith(publish_action) for s in job.get("steps", []))
     ]
     assert publishers == ["publish"]
     publish = jobs["publish"]
     assert publish["needs"] == "wheels"
     assert publish["if"] == "startsWith(github.ref, 'refs/tags/py-v')"
+    assert publish["environment"]["name"] == "pypi"
     assert publish["permissions"]["id-token"] == "write"
     assert all(
         "id-token" not in job.get("permissions", {}) for n, job in jobs.items() if n != "publish"
@@ -110,8 +112,6 @@ def test_workflow_publishes_only_on_py_tag() -> None:
     on = workflow.get("on", workflow.get(True))
     assert on["push"]["tags"] == ["py-v*"]
     assert "workflow_dispatch" in on
-    matrix = workflow["jobs"]["wheels"]["strategy"]["matrix"]["include"]
-    assert {row["target"] for row in matrix} == PLATFORMS
 
 
 def test_docs_updated() -> None:
