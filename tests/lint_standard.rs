@@ -82,7 +82,7 @@ fn given_suppressions_when_checked_then_reasons_and_each_lint_are_required() {
 fn given_suppression_markers_when_counted_then_baseline_must_match_per_file() {
     let body = expect_call("dead_code, unused_imports", Some("test"));
     let probe = format!("'#[{body}]'");
-    let script = r#"
+    let script = r"
 import runpy, tempfile
 from pathlib import Path
 check = runpy.run_path('tools/lint/check_lints.py')['check_counts']
@@ -100,7 +100,7 @@ with tempfile.TemporaryDirectory(prefix='dimensional-lint-counts-') as directory
     baseline.write_text('src/probe.c 3\nsrc/probe.rs 2\n')
     assert check(root) == [
         'check_lints: src/probe.c: exception count 4 differs from baseline 3']
-"#
+"
     .replace("PROBE_LITERAL", &probe);
     let output = python(&script, "");
     assert!(output.status.success(), "{output:?}");
