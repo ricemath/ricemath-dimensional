@@ -14,3 +14,11 @@ __pycache__/
 /wasm/js/LICENSE-APACHE
 /wasm/js/NOTICE
 /wasm/js/*.tgz
+
+# build output of the Ada library and tests
+/ada/obj/
+/ada/tests/obj/
+*.o
+*.ali
+*.bexch
+*.log
