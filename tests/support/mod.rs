@@ -3,7 +3,7 @@
 use std::process::Command;
 
 /// Returns true, and prints the reason, when `python3` cannot run here.
-pub fn skip_without_python() -> bool {
+pub(crate) fn skip_without_python() -> bool {
     let found = Command::new("python3")
         .args(["-I", "-c", ""])
         .output()
