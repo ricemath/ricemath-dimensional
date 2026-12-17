@@ -108,6 +108,8 @@ rows).
 
 11. The XLL `excel-xll/` is C over the static library of `capi/` with its own Excel C API declarations (`excel-xll/src/xll_abi.h`); never add, read or copy a Microsoft SDK file; XLL rows edit only `excel-xll/` (the document row also `docs/excel-xll.md` and `README.md`), add at most 6 new files, keep the XLL steps of `tools/gate.sh` green, and write a lint exception only as `// NOLINT(<check>): <reason>` or `// cppcheck-suppress <id> ; <reason>`.
 
+12. The R package `r/` calls the C library of `capi/` with `.Call` (no runtime dependency outside base R; tests use testthat and replay `tests/fixtures/` and `tests/data/`); R rows edit only `r/` (the document row also `README.md`), and keep the R step of `tools/gate.sh` (`r/tools/run_tests.sh`) green.
+
 ## 7. Where things are
 
 | Path | Content |
