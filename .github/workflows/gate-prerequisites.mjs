@@ -29,7 +29,7 @@ const source = readFileSync(gate, "utf8");
 const tools = `c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports
   golangci-lint mh_lint mh_metric mh_style mkoctfile nm node octave perl
   perlcritic perltidy podchecker prove python3 ruff rustup staticcheck tsc
-  wine x86_64-w64-mingw32-gcc`.split(/\s+/);
+  wine x86_64-w64-mingw32-gcc R Rscript`.split(/\s+/);
 const targets = [
   "thumbv7em-none-eabihf",
   "wasm32-unknown-unknown",
@@ -105,6 +105,7 @@ test("Given rustup fails, when the gate runs, then it reports the target listing
 for (const [module, name] of [
   ["perl", "Perl module Test2::V0"],
   ["python3", "Python module pytest"],
+  ["Rscript", "R package testthat"],
 ]) {
   test(`Given no ${name}, when the gate runs, then it fails before cargo`, () => {
     expectFailure(runGate({ module }), `required ${name} is missing`);
@@ -480,6 +481,7 @@ const toolSetup = {
   perl: "libtest2-suite-perl", perlcritic: "libperl-critic-perl",
   perltidy: "Perl-Tidy", podchecker: "libtest2-suite-perl", prove: "libtest2-suite-perl",
   python3: "pytest", ruff: "ruff", rustup: "rustup", staticcheck: "staticcheck",
+  R: "r-base", Rscript: "r-base",
   tsc: "typescript", wine: "wine", "x86_64-w64-mingw32-gcc": "gcc-mingw-w64-x86-64",
 };
 const ciAndSetup = setupSource + ciSource;
