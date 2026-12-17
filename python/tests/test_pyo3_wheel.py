@@ -13,14 +13,6 @@ import yaml
 from pyrmathdimensional import _errors, _functions
 
 ROOT = Path(__file__).resolve().parents[2]
-# The platforms of the cibuildwheel matrix of the base commit, as Rust targets.
-PLATFORMS = {
-    "x86_64-unknown-linux-gnu",
-    "aarch64-unknown-linux-gnu",
-    "x86_64-apple-darwin",
-    "aarch64-apple-darwin",
-    "x86_64-pc-windows-msvc",
-}
 
 
 def test_wheel_uses_the_pyo3_module() -> None:
