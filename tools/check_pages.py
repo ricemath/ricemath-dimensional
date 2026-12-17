@@ -182,7 +182,8 @@ def main() -> int:
             errors.append(f"docs/pages/functions.md: {name}: missing In plain words paragraph")
     reference = {name: words(bodies[0]) for name, bodies in found.items()}
     paths = [
-        ROOT / p for p in ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md")
+        ROOT / p
+        for p in ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md")
     ]
     paths.extend(p for d in ("docs", "docs/pages") for p in (ROOT / d).glob("*.md"))
     for path in paths:
