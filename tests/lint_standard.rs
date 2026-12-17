@@ -67,7 +67,6 @@ fn given_suppressions_when_checked_then_reasons_and_each_lint_are_required() {
         exceptions("#[cfg_attr(test, allow(dead_code))]").contains("allow attribute is forbidden")
     );
     let missing_reason = format!("#[{}]", expect_call("dead_code", None));
-    assert!(missing_reason.contains("expect attribute needs a reason string") == false);
     assert!(exceptions(&missing_reason).contains("expect attribute needs a reason string"));
     let inner = expect_call("dead_code, unused_imports", Some("bounded test"));
     let crate_attribute = format!("#![{inner}]");
@@ -81,8 +80,9 @@ fn given_suppressions_when_checked_then_reasons_and_each_lint_are_required() {
 
 #[test]
 fn given_suppression_markers_when_counted_then_baseline_must_match_per_file() {
-    let output = python(
-        r#"
+    let body = expect_call("dead_code, unused_imports", Some("test"));
+    let probe = format!("'#[{body}]'");
+    let script = r#"
 import runpy, tempfile
 from pathlib import Path
 check = runpy.run_path('tools/lint/check_lints.py')['check_counts']
@@ -100,9 +100,9 @@ with tempfile.TemporaryDirectory(prefix='dimensional-lint-counts-') as directory
     baseline.write_text('src/probe.c 3\nsrc/probe.rs 2\n')
     assert check(root) == [
         'check_lints: src/probe.c: exception count 4 differs from baseline 3']
-"#,
-        "",
-    );
+"#
+    .replace("PROBE_LITERAL", &probe);
+    let output = python(&script, "");
     assert!(output.status.success(), "{output:?}");
 }
 
@@ -234,5 +234,16 @@ fn given_validation_report_when_counted_then_no_lint_exceptions_remain() {
         !include_str!("../tools/lint/baseline.txt")
             .lines()
             .any(|line| line.starts_with("examples/validation_report.rs "))
+    );
+}
+
+/// Given this file, when exceptions are counted, then it needs no baseline entry.
+#[test]
+fn given_this_file_when_counted_then_no_expect_remains_for_dead_code_or_unused_imports() {
+    assert_eq!(exceptions(include_str!("lint_standard.rs")), "0\n\n");
+    assert!(
+        !include_str!("../tools/lint/baseline.txt")
+            .lines()
+            .any(|line| line.starts_with("tests/lint_standard.rs "))
     );
 }
