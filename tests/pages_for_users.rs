@@ -1,9 +1,14 @@
 //! User page acceptance checks.
 
+mod support;
+
 use std::process::Command;
 
 #[test]
 fn page_checker_rejects_broken_pages() {
+    if support::skip_without_python() {
+        return;
+    }
     // Given broken user pages, when checked, then each fault has a page-specific diagnostic.
     let status = Command::new("python3")
         .args(["-I", "tools/check_pages.py", "--self-test"])
@@ -14,6 +19,9 @@ fn page_checker_rejects_broken_pages() {
 
 #[test]
 fn shared_pages_cover_the_api() {
+    if support::skip_without_python() {
+        return;
+    }
     // Given the shared pages, when checked against Rust, then every public function is described.
     let status = Command::new("python3")
         .args(["-I", "tools/check_pages.py"])
