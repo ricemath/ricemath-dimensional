@@ -1,5 +1,7 @@
 //! Given/When/Then coverage for lint standard v1 and its gate integration.
 
+mod support;
+
 use std::io::Write;
 use std::process::{Command, Output, Stdio};
 
@@ -46,6 +48,9 @@ fn expect_call(lints: &str, reason: Option<&str>) -> String {
 
 #[test]
 fn given_attribute_data_when_counted_then_only_real_lints_are_checked() {
+    if support::skip_without_python() {
+        return;
+    }
     let attribute = expect_call("dead_code", Some("allow(dead_code) is forbidden"));
     let doc_word = "expect";
     let doc_lint = "unused_imports";
@@ -64,6 +69,9 @@ const TEXT: &str = r#"#[allow(dead_code)]"#;
 
 #[test]
 fn given_suppressions_when_checked_then_reasons_and_each_lint_are_required() {
+    if support::skip_without_python() {
+        return;
+    }
     assert!(exceptions("#[allow(dead_code)]").contains("allow attribute is forbidden"));
     assert!(
         exceptions("#[cfg_attr(test, allow(dead_code))]").contains("allow attribute is forbidden")
@@ -82,6 +90,9 @@ fn given_suppressions_when_checked_then_reasons_and_each_lint_are_required() {
 
 #[test]
 fn given_suppression_markers_when_counted_then_baseline_must_match_per_file() {
+    if support::skip_without_python() {
+        return;
+    }
     let body = expect_call("dead_code, unused_imports", Some("test"));
     let probe = format!("'#[{body}]'");
     let script = r"
@@ -110,6 +121,9 @@ with tempfile.TemporaryDirectory(prefix='dimensional-lint-counts-') as directory
 
 #[test]
 fn given_repository_when_checked_then_configs_baselines_and_mutations_pass() {
+    if support::skip_without_python() {
+        return;
+    }
     for args in [
         vec!["-I", "tools/lint/check_lints.py"],
         vec!["-I", "tools/lint/check_lints.py", "--self-test"],
@@ -141,6 +155,9 @@ fn given_repository_when_checked_then_configs_baselines_and_mutations_pass() {
 
 #[test]
 fn given_fixture_random_scope_when_sampled_then_sequences_and_caller_state_are_preserved() {
+    if support::skip_without_python() {
+        return;
+    }
     let output = python(
         r"
 import ast, contextlib, random
@@ -184,6 +201,9 @@ assert random.getstate() == original
 
 #[test]
 fn given_ruff_process_when_completed_then_diagnostics_and_failures_are_preserved() {
+    if support::skip_without_python() {
+        return;
+    }
     let output = python(
         r"
 import asyncio, json, runpy
@@ -228,6 +248,9 @@ with patch('asyncio.create_subprocess_exec', spawn):
 /// Given the report source, when lints are counted, then it needs no exceptions.
 #[test]
 fn given_validation_report_when_counted_then_no_lint_exceptions_remain() {
+    if support::skip_without_python() {
+        return;
+    }
     assert_eq!(
         exceptions(include_str!("../examples/validation_report.rs")),
         "0\n\n"
@@ -242,6 +265,9 @@ fn given_validation_report_when_counted_then_no_lint_exceptions_remain() {
 /// Given this file, when exceptions are counted, then it needs no baseline entry.
 #[test]
 fn given_this_file_when_counted_then_no_expect_remains_for_dead_code_or_unused_imports() {
+    if support::skip_without_python() {
+        return;
+    }
     assert_eq!(exceptions(include_str!("lint_standard.rs")), "0\n\n");
     assert!(
         !include_str!("../tools/lint/baseline.txt")

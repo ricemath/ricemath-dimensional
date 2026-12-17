@@ -1,0 +1,20 @@
+name: release-ci
+
+# Tests the library on Linux, macOS and Windows (Intel and ARM) through the shared workflow.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  platform-tests:
+    permissions:
+      contents: read
+    uses: ricemath/ricemath-beams/.github/workflows/platform-tests.yml@6cf2475ec82d46cb8d273a26d73ce2a2e5d3d3cb # platform-tests
+    with:
+      crate-name: ricemath-dimensional
+      c-library-package: ricemath-dimensional-capi
+      wasm-package: ricemath-dimensional-wasm
