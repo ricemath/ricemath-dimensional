@@ -31,8 +31,10 @@ static size_t count(SEXP x) { return (size_t)XLENGTH(x) / RM_DIMENSIONAL_BASE_CO
 
 static SEXP dimension_value(const rm_dimensional_dimension *d)
 {
-    SEXP v = allocVector(INTSXP, RM_DIMENSIONAL_BASE_COUNT);
-    memcpy(INTEGER(v), d->exponents, sizeof d->exponents);
+    /* Doubles, because the lowest 32-bit integer is NA in R. */
+    SEXP v = allocVector(REALSXP, RM_DIMENSIONAL_BASE_COUNT);
+    for (int i = 0; i < RM_DIMENSIONAL_BASE_COUNT; i++)
+        REAL(v)[i] = d->exponents[i];
     return v;
 }
 
