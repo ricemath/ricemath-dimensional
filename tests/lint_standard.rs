@@ -47,9 +47,11 @@ fn expect_call(lints: &str, reason: Option<&str>) -> String {
 #[test]
 fn given_attribute_data_when_counted_then_only_real_lints_are_checked() {
     let attribute = expect_call("dead_code", Some("allow(dead_code) is forbidden"));
+    let doc_word = "expect";
+    let doc_lint = "unused_imports";
     let source = format!(
         r##"
-#[doc = "allow(dead_code) and expect(unused_imports)"]
+#[doc = "allow(dead_code) and {doc_word}({doc_lint})"]
 #[{attribute}]
 fn probe() {{}}
 // #[allow(dead_code)]
