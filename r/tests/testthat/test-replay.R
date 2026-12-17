@@ -64,7 +64,7 @@ float_call_row <- function(f, s, single) {
   t <- split_list(s)
   if (f %in% c("pi_value", "prototype_value")) {
     n <- as.integer(t[1])
-    group <- paste0(t[1 + seq_len(n)], "/2")
+    group <- sprintf("%s/2", t[1 + seq_len(n)])
     rest <- as.numeric(t[-seq_len(1 + n)])
     if (f == "pi_value") return(pi_value(group, rest, single = single))
     return(prototype_value(group, rest[seq_len(n)], rest[n + seq_len(n)], rest[2 * n + 1] + 1,
