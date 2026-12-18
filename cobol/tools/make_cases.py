@@ -39,7 +39,7 @@ def main() -> int:
     names = signatures()
     lines = []
     for row in (ROOT / "tests/fixtures" / name).read_text(encoding="utf-8").splitlines():
-        if row.startswith("#") or row.startswith("function\t"):
+        if row.startswith(("#", "function\t")):
             continue
         function, args, error, expected, _scale, k = row.split("\t")[:6]
         if function not in names:
