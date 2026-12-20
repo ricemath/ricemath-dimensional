@@ -1,5 +1,5 @@
 name = "ricemath_dimensional"
-version = "0.1.1"
+version = "0.1.2"
 description = "Dimensional analysis: pi groups and named dimensionless numbers"
 long-description = """
 Dimensional analysis in Ada. Use it to compare measurements in a calculation.

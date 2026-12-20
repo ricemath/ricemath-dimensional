@@ -11,6 +11,11 @@
   Go has no release yet; `go get` does not work yet.
 - The shared function reference explains each function in plain words and gives its input limits.
 
+## Rust 0.1.2 and Python 0.1.2 — 2026-12-14
+
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+- No change to the functions or their results.
+
 ## JavaScript 0.1.1 — 2026-12-12
 
 - The npm package `@ricemath/dimensional` makes the library available to JavaScript

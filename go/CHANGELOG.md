@@ -4,7 +4,7 @@ All notable changes to this module are in this file. The form follows https://ke
 
 Each release is the git tag `go/v<version>`.
 
-## [0.1.1]
+## [0.1.2]
 
 - First Go release.
 - Named dimensionless numbers: flow, force, heat transfer, mass transfer and convection functions, with `Catalog` and `Find`.
