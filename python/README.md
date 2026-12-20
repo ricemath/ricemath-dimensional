@@ -2077,7 +2077,7 @@ Read the [Python document](https://github.com/ricemath/ricemath-dimensional/blob
 
 ## Release notes
 
-**Unreleased** (in this repository, not yet on PyPI)
+**0.1.2** (2026-12-14, PyPI)
 
 - More functions compare reaction with transport, curved-pipe flow, rotation, magnetic effects, boiling and melting.
 - You can choose repeating variables by preference, check a chosen set, calculate a pi group value and match a measurement between a model and a prototype.

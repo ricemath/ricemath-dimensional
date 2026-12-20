@@ -2545,7 +2545,7 @@ invalid_input
 
 None.
 
-- **Result:** `const char *`: a static text such as `0.1.1`. Do not free it.
+- **Result:** `const char *`: a static text such as `0.1.2`. Do not free it.
 - **Errors:** None. This function does not fail and gives no code.
 - **Method:** Returns the version text of the library.
 

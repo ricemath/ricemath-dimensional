@@ -33,7 +33,7 @@ Or add this line to the `[dependencies]` section of your Cargo.toml:
 ricemath-dimensional = "0.1"
 ```
 
-- **Versions:** Rust 1.85 or later, edition 2024. The newest release is 0.1.1.
+- **Versions:** Rust 1.85 or later, edition 2024. The newest release is 0.1.2.
 - **Platforms:** The crate has no code for one platform. It gives the same result bits on every platform.
 - **`no_std`:** Use `ricemath-dimensional = { version = "0.1", default-features = false }`.
 - **Import:** The crate name in code has an underscore: `use ricemath_dimensional::{find, reynolds};`.
@@ -2538,7 +2538,7 @@ This page states no equation, page or standard number beyond the recorded citati
 
 The newest release is first. [CHANGELOG.md](https://github.com/ricemath/ricemath-dimensional/blob/main/CHANGELOG.md) has the full list, with the notes of the other languages.
 
-### Not yet released
+### 0.1.2 (2026-12-14)
 
 - Additional Rust module functions compare reaction with transport, curved-pipe flow,
   rotation, magnetic effects, boiling and melting.
