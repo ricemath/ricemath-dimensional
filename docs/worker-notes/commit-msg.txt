@@ -1,7 +1,0 @@
-DIMEN-RELEASE-STATE-OF-MAIN-IS-ON-THE-BASE: bring release 0.1.2 state onto the base
-
-Remove the publish guard in Cargo.toml and change 0.1.1 to 0.1.2 on the listed lines.
-All listed lines existed as described. CHANGELOG.md is not listed, so the
-release_notes_name_published_versions_and_dates test still needs a header there (see NEEDS_OWNER.json).
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
