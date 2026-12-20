@@ -2558,7 +2558,7 @@ printf("%s\n", rm_dimensional_version());
 Printed result:
 
 ```text
-0.1.1
+0.1.2
 ```
 
 ## Errors

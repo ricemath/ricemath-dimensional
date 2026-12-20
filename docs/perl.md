@@ -2487,7 +2487,7 @@ The tests compare every function with reference values from independent calculat
 
 Newest first. This page lists only what a Perl user can see.
 
-- **Unreleased:** The Perl module `Math::RiceMath::Dimensional` 0.1.1 is available in this repository. It is not on CPAN. Build it from a checkout, as the Install section shows.
+- **Unreleased:** The Perl module `Math::RiceMath::Dimensional` 0.1.2 is available in this repository. It is not on CPAN. Build it from a checkout, as the Install section shows.
   - It has the named flow, force, heat transfer, mass transfer and convection numbers, with `catalog` and `find`.
   - It has `rank`, `product_dimension`, `nullspace_basis`, `format_dimension` and `parse_dimension`.
   - It has `default_repeating`, `repeating_by_preference`, `is_repeating_set`, `pi_groups`, `pi_value` and `prototype_value`.
@@ -2503,7 +2503,7 @@ Report a fault or ask a question on the [issues page](https://github.com/ricemat
 
 ### Status
 
-`Math::RiceMath::Dimensional` 0.1.1 in `perl/` is not on CPAN. All example and test numbers are test numbers, not property data. No unit conversions or correlations are supplied.
+`Math::RiceMath::Dimensional` 0.1.2 in `perl/` is not on CPAN. All example and test numbers are test numbers, not property data. No unit conversions or correlations are supplied.
 
 ### Why this route
 
