@@ -158,7 +158,7 @@ jobs:
   build:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Check the tag matches the package version
         if: github.ref_type == 'tag'
         run: |
@@ -180,7 +180,7 @@ jobs:
       contents: read
       id-token: write
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Check the tag matches the package version
         run: |
           expected="npm-v$(node -p "require('./wasm/js/package.json').version")"
@@ -203,7 +203,7 @@ CASES = [
      '          expected="npm-v$(node -p "require(\'./wasm/js/package.json\').version")"\n',
      "", "rule 4"),
     ("unpinned action",
-     "actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2",
+     "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1",
      "actions/checkout@v4", "rule 5"),
 ]
 
