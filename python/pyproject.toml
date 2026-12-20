@@ -4,7 +4,7 @@ build-backend = "maturin"
 
 [project]
 name = "pyrmathdimensional"
-version = "0.1.1"
+version = "0.1.2"
 description = "Calculate dimensionless numbers, such as the Reynolds number, and compare tests of different sizes."
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
