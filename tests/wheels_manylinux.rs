@@ -28,9 +28,17 @@ fn wheels_replay_dimensional_fixtures_on_every_platform() {
     assert!(text.contains("manylinux2014_i686"));
     assert!(text.contains("musllinux_1_2_aarch64"));
     assert!(text.contains("windows-11-arm"));
-    assert_eq!(text.matches("--example fixture_results > fixture_results.tsv").count(), 2);
+    assert_eq!(
+        text.matches("--example fixture_results > fixture_results.tsv")
+            .count(),
+        2
+    );
     assert_eq!(text.matches("python/tests/test_replay.py").count(), 2);
-    assert_eq!(text.matches("assert $LIB_PYTHON_PACKAGE._BACKEND ==").count(), 2);
+    assert_eq!(
+        text.matches("assert $LIB_PYTHON_PACKAGE.BACKEND ==")
+            .count(),
+        2
+    );
     assert!(!text.contains("--features catalog"));
     assert!(!text.contains("catalog_results"));
     assert!(!text.contains("wheel_replay.py"));
