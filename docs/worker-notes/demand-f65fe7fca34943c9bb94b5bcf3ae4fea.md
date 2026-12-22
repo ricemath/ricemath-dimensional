@@ -8,3 +8,4 @@ The named pytest test also reproduces KeyError: uses in 0.16 s. Wrote NEEDS_OWNE
 The full gate passed workspace tests, doctests, and validation-report comparison, and is now testing no_std. The protected Python workflow test remains the confirmed blocker; no workflow behavior was weakened.
 Restorations remain clean against input base. Waiting for the full gate to reach the confirmed Python test conflict; owner question is ready with two scope options.
 Gate passed no_std host tests, documentation, and microcontroller core build; now checking C and wasm artifacts. Owner scope question remains pending in NEEDS_OWNER.json.
+Gate passed C smoke (312 checks), R (48 tests), and wasm documentation (5 tests), and reached Go checks. Retained workflow acceptance tests still pass; scope resolution remains the only requested decision.
