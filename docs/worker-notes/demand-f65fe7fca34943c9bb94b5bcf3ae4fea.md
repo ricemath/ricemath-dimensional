@@ -4,3 +4,4 @@ I will run the focused Rust checks and the declared project gate, then record th
 Restored both flagged Python test files to the input base; PROVENANCE.md already matches that base. The restored workflow test requires a shared workflow and conflicts with the local-workflow criterion.
 Focused Rust workflow tests: 3 passed. Running the restored Python workflow test function fails at line 84 with KeyError: uses; it still requires a shared workflow. The full gate is running.
 git diff --exit-code confirms all three review paths match input base 39639a9a. A byte comparison detected checkout line-ending normalization in PROVENANCE.md; there is no Git diff. Gate continues through workspace tests.
+The named pytest test also reproduces KeyError: uses in 0.16 s. Wrote NEEDS_OWNER.json because the only correct test update is in the path explicitly rejected by the retained review; recommended authorizing that one assertion update.
