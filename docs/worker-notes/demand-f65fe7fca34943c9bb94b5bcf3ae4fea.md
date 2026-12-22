@@ -9,3 +9,4 @@ The full gate passed workspace tests, doctests, and validation-report comparison
 Restorations remain clean against input base. Waiting for the full gate to reach the confirmed Python test conflict; owner question is ready with two scope options.
 Gate passed no_std host tests, documentation, and microcontroller core build; now checking C and wasm artifacts. Owner scope question remains pending in NEEDS_OWNER.json.
 Gate passed C smoke (312 checks), R (48 tests), and wasm documentation (5 tests), and reached Go checks. Retained workflow acceptance tests still pass; scope resolution remains the only requested decision.
+Gate Go lint and race tests passed; cross builds are running. The restored Python workflow test has already failed independently and cannot be corrected within the rejected path scope.
