@@ -73,32 +73,18 @@ def test_wheel_contents() -> None:
 
 
 def test_workflow_publishes_only_on_py_tag() -> None:
-    """Given wheels.yml, then the local workflow builds every platform.
+    """Given wheels.yml, then the shared workflow builds every platform.
 
     Only the publish job publishes, on a py-v tag, with no secret.
     """
     text = (ROOT / ".github/workflows/wheels.yml").read_text(encoding="utf-8")
     workflow = yaml.safe_load(text)
     jobs = workflow["jobs"]
-    wheels = jobs["wheels"]
-    assert "uses" not in wheels
-    platforms = {row["name"] for row in wheels["strategy"]["matrix"]["include"]}
-    assert platforms == {
-        "linux-x86_64",
-        "linux-aarch64",
-        "linux-i686",
-        "musllinux-x86_64",
-        "musllinux-aarch64",
-        "macos-x86_64",
-        "macos-arm64",
-        "windows-x64",
-        "windows-arm64",
-    }
-    replay_steps = [
-        step for step in wheels["steps"] if "python/tests/test_replay.py" in step.get("run", "")
-    ]
-    assert len(replay_steps) == 2
-    assert all("fixture_results.tsv" in step["run"] for step in replay_steps)
+    shared = "ricemath/ricemath-beams/.github/workflows/platform-wheels.yml@"
+    uses = jobs["wheels"]["uses"]
+    assert uses.startswith(shared)
+    assert len(uses.split("@")[1]) == 40
+    assert "steps" not in jobs["wheels"]
     assert "secrets." not in text
     publish_action = "pypa/gh-action-pypi-publish@"
     publishers = [
