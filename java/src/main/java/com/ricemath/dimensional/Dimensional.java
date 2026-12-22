@@ -34,12 +34,12 @@ public final class Dimensional {
    * @throws DimensionalException when an input breaks its rule or the result overflows the float type
    */
   public static double reynolds(double rho, double v, double l, double mu) {
-    try (Arena a = Arena.ofConfined()) {
-      MemorySegment out = a.allocate(8, 8);
-      MemorySegment d = Native.detail(a);
-      int code = Native.status("rm_dimensional_reynolds", "SDDDDPP", rho, v, l, mu, out, d);
-      Native.check(code, d);
-      return out.get(ValueLayout.JAVA_DOUBLE, 0);
+    try (Arena arena0 = Arena.ofConfined()) {
+      MemorySegment slot0 = arena0.allocate(8, 8);
+      MemorySegment detail0 = Native.detail(arena0);
+      int status0 = Native.status("rm_dimensional_reynolds", "SDDDDPP", rho, v, l, mu, slot0, detail0);
+      Native.check(status0, detail0);
+      return slot0.get(ValueLayout.JAVA_DOUBLE, 0);
     }
   }
 
@@ -55,12 +55,12 @@ public final class Dimensional {
    * @throws DimensionalException when an input breaks its rule or the result overflows the float type
    */
   public static float reynolds(float rho, float v, float l, float mu) {
-    try (Arena a = Arena.ofConfined()) {
-      MemorySegment out = a.allocate(4, 4);
-      MemorySegment d = Native.detail(a);
-      int code = Native.status("rm_dimensional_reynolds_f32", "SFFFFPP", rho, v, l, mu, out, d);
-      Native.check(code, d);
-      return out.get(ValueLayout.JAVA_FLOAT, 0);
+    try (Arena arena0 = Arena.ofConfined()) {
+      MemorySegment slot0 = arena0.allocate(4, 4);
+      MemorySegment detail0 = Native.detail(arena0);
+      int status0 = Native.status("rm_dimensional_reynolds_f32", "SFFFFPP", rho, v, l, mu, slot0, detail0);
+      Native.check(status0, detail0);
+      return slot0.get(ValueLayout.JAVA_FLOAT, 0);
     }
   }
 
@@ -74,12 +74,12 @@ public final class Dimensional {
    * @throws DimensionalException when an input breaks its rule or the result overflows the float type
    */
   public static double reynoldsKinematic(double v, double l, double nu) {
-    try (Arena a = Arena.ofConfined()) {
-      MemorySegment out = a.allocate(8, 8);
-      MemorySegment d = Native.detail(a);
-      int code = Native.status("rm_dimensional_reynolds_kinematic", "SDDDPP", v, l, nu, out, d);
-      Native.check(code, d);
-      return out.get(ValueLayout.JAVA_DOUBLE, 0);
+    try (Arena arena0 = Arena.ofConfined()) {
+      MemorySegment slot0 = arena0.allocate(8, 8);
+      MemorySegment detail0 = Native.detail(arena0);
+      int status0 = Native.status("rm_dimensional_reynolds_kinematic", "SDDDPP", v, l, nu, slot0, detail0);
+      Native.check(status0, detail0);
+      return slot0.get(ValueLayout.JAVA_DOUBLE, 0);
     }
   }
 
@@ -94,12 +94,12 @@ public final class Dimensional {
    * @throws DimensionalException when an input breaks its rule or the result overflows the float type
    */
   public static float reynoldsKinematic(float v, float l, float nu) {
-    try (Arena a = Arena.ofConfined()) {
-      MemorySegment out = a.allocate(4, 4);
-      MemorySegment d = Native.detail(a);
-      int code = Native.status("rm_dimensional_reynolds_kinematic_f32", "SFFFPP", v, l, nu, out, d);
-      Native.check(code, d);
-      return out.get(ValueLayout.JAVA_FLOAT, 0);
+    try (Arena arena0 = Arena.ofConfined()) {
+      MemorySegment slot0 = arena0.allocate(4, 4);
+      MemorySegment detail0 = Native.detail(arena0);
+      int status0 = Native.status("rm_dimensional_reynolds_kinematic_f32", "SFFFPP", v, l, nu, slot0, detail0);
+      Native.check(status0, detail0);
+      return slot0.get(ValueLayout.JAVA_FLOAT, 0);
     }
   }
 
@@ -112,12 +112,12 @@ public final class Dimensional {
    * @throws DimensionalException when an input breaks its rule or the result overflows the float type
    */
   public static double mach(double v, double c) {
-    try (Arena a = Arena.ofConfined()) {
-      MemorySegment out = a.allocate(8, 8);
-      MemorySegment d = Native.detail(a);
-      int code = Native.status("rm_dimensional_mach", "SDDPP", v, c, out, d);
-      Native.check(code, d);
-      return out.get(ValueLayout.JAVA_DOUBLE, 0);
+    try (Arena arena0 = Arena.ofConfined()) {
+      MemorySegment slot0 = arena0.allocate(8, 8);
+      MemorySegment detail0 = Native.detail(arena0);
+      int status0 = Native.status("rm_dimensional_mach", "SDDPP", v, c, slot0, detail0);
+      Native.check(status0, detail0);
+      return slot0.get(ValueLayout.JAVA_DOUBLE, 0);
     }
   }
 
@@ -131,12 +131,12 @@ public final class Dimensional {
    * @throws DimensionalException when an input breaks its rule or the result overflows the float type
    */
   public static float mach(float v, float c) {
-    try (Arena a = Arena.ofConfined()) {
-      MemorySegment out = a.allocate(4, 4);
-      MemorySegment d = Native.detail(a);
-      int code = Native.status("rm_dimensional_mach_f32", "SFFPP", v, c, out, d);
-      Native.check(code, d);
-      return out.get(ValueLayout.JAVA_FLOAT, 0);
+    try (Arena arena0 = Arena.ofConfined()) {
+      MemorySegment slot0 = arena0.allocate(4, 4);
+      MemorySegment detail0 = Native.detail(arena0);
+      int status0 = Native.status("rm_dimensional_mach_f32", "SFFPP", v, c, slot0, detail0);
+      Native.check(status0, detail0);
+      return slot0.get(ValueLayout.JAVA_FLOAT, 0);
     }
   }
 
@@ -150,12 +150,12 @@ public final class Dimensional {
    * @throws DimensionalException when an input breaks its rule or the result overflows the float type
    */
   public static double froude(double v, double g, double l) {
-    try (Arena a = Arena.ofConfined()) {
-      MemorySegment out = a.allocate(8, 8);
-      MemorySegment d = Native.detail(a);
-      int code = Native.status("rm_dimensional_froude", "SDDDPP", v, g, l, out, d);
-      Native.check(code, d);
-      return out.get(ValueLayout.JAVA_DOUBLE, 0);
+    try (Arena arena0 = Arena.ofConfined()) {
+      MemorySegment slot0 = arena0.allocate(8, 8);
+      MemorySegment detail0 = Native.detail(arena0);
+      int status0 = Native.status("rm_dimensional_froude", "SDDDPP", v, g, l, slot0, detail0);
+      Native.check(status0, detail0);
+      return slot0.get(ValueLayout.JAVA_DOUBLE, 0);
     }
   }
 
@@ -170,12 +170,12 @@ public final class Dimensional {
    * @throws DimensionalException when an input breaks its rule or the result overflows the float type
    */
   public static float froude(float v, float g, float l) {
-    try (Arena a = Arena.ofConfined()) {
-      MemorySegment out = a.allocate(4, 4);
-      MemorySegment d = Native.detail(a);
-      int code = Native.status("rm_dimensional_froude_f32", "SFFFPP", v, g, l, out, d);
-      Native.check(code, d);
-      return out.get(ValueLayout.JAVA_FLOAT, 0);
+    try (Arena arena0 = Arena.ofConfined()) {
+      MemorySegment slot0 = arena0.allocate(4, 4);
+      MemorySegment detail0 = Native.detail(arena0);
+      int status0 = Native.status("rm_dimensional_froude_f32", "SFFFPP", v, g, l, slot0, detail0);
+      Native.check(status0, detail0);
+      return slot0.get(ValueLayout.JAVA_FLOAT, 0);
     }
   }
 
@@ -189,12 +189,12 @@ public final class Dimensional {
    * @throws DimensionalException when an input breaks its rule or the result overflows the float type
    */
   public static double euler(double dp, double rho, double v) {
-    try (Arena a = Arena.ofConfined()) {
-      MemorySegment out = a.allocate(8, 8);
-      MemorySegment d = Native.detail(a);
-      int code = Native.status("rm_dimensional_euler", "SDDDPP", dp, rho, v, out, d);
-      Native.check(code, d);
-      return out.get(ValueLayout.JAVA_DOUBLE, 0);
+    try (Arena arena0 = Arena.ofConfined()) {
+      MemorySegment slot0 = arena0.allocate(8, 8);
+      MemorySegment detail0 = Native.detail(arena0);
+      int status0 = Native.status("rm_dimensional_euler", "SDDDPP", dp, rho, v, slot0, detail0);
+      Native.check(status0, detail0);
+      return slot0.get(ValueLayout.JAVA_DOUBLE, 0);
     }
   }
 
@@ -209,12 +209,12 @@ public final class Dimensional {
    * @throws DimensionalException when an input breaks its rule or the result overflows the float type
    */
   public static float euler(float dp, float rho, float v) {
-    try (Arena a = Arena.ofConfined()) {
-      MemorySegment out = a.allocate(4, 4);
-      MemorySegment d = Native.detail(a);
-      int code = Native.status("rm_dimensional_euler_f32", "SFFFPP", dp, rho, v, out, d);
-      Native.check(code, d);
-      return out.get(ValueLayout.JAVA_FLOAT, 0);
+    try (Arena arena0 = Arena.ofConfined()) {
+      MemorySegment slot0 = arena0.allocate(4, 4);
+      MemorySegment detail0 = Native.detail(arena0);
+      int status0 = Native.status("rm_dimensional_euler_f32", "SFFFPP", dp, rho, v, slot0, detail0);
+      Native.check(status0, detail0);
+      return slot0.get(ValueLayout.JAVA_FLOAT, 0);
     }
   }
 
@@ -228,12 +228,12 @@ public final class Dimensional {
    * @throws DimensionalException when an input breaks its rule or the result overflows the float type
    */
   public static double strouhal(double f, double l, double v) {
-    try (Arena a = Arena.ofConfined()) {
-      MemorySegment out = a.allocate(8, 8);
-      MemorySegment d = Native.detail(a);
-      int code = Native.status("rm_dimensional_strouhal", "SDDDPP", f, l, v, out, d);
-      Native.check(code, d);
-      return out.get(ValueLayout.JAVA_DOUBLE, 0);
+    try (Arena arena0 = Arena.ofConfined()) {
+      MemorySegment slot0 = arena0.allocate(8, 8);
+      MemorySegment detail0 = Native.detail(arena0);
+      int status0 = Native.status("rm_dimensional_strouhal", "SDDDPP", f, l, v, slot0, detail0);
+      Native.check(status0, detail0);
+      return slot0.get(ValueLayout.JAVA_DOUBLE, 0);
     }
   }
 
@@ -248,12 +248,12 @@ public final class Dimensional {
    * @throws DimensionalException when an input breaks its rule or the result overflows the float type
    */
   public static float strouhal(float f, float l, float v) {
-    try (Arena a = Arena.ofConfined()) {
-      MemorySegment out = a.allocate(4, 4);
-      MemorySegment d = Native.detail(a);
-      int code = Native.status("rm_dimensional_strouhal_f32", "SFFFPP", f, l, v, out, d);
-      Native.check(code, d);
-      return out.get(ValueLayout.JAVA_FLOAT, 0);
+    try (Arena arena0 = Arena.ofConfined()) {
+      MemorySegment slot0 = arena0.allocate(4, 4);
+      MemorySegment detail0 = Native.detail(arena0);
+      int status0 = Native.status("rm_dimensional_strouhal_f32", "SFFFPP", f, l, v, slot0, detail0);
+      Native.check(status0, detail0);
+      return slot0.get(ValueLayout.JAVA_FLOAT, 0);
     }
   }
 
@@ -266,12 +266,12 @@ public final class Dimensional {
    * @throws DimensionalException when an input breaks its rule or the result overflows the float type
    */
   public static double knudsen(double lambda, double l) {
-    try (Arena a = Arena.ofConfined()) {
-      MemorySegment out = a.allocate(8, 8);
-      MemorySegment d = Native.detail(a);
-      int code = Native.status("rm_dimensional_knudsen", "SDDPP", lambda, l, out, d);
-      Native.check(code, d);
-      return out.get(ValueLayout.JAVA_DOUBLE, 0);
+    try (Arena arena0 = Arena.ofConfined()) {
+      MemorySegment slot0 = arena0.allocate(8, 8);
+      MemorySegment detail0 = Native.detail(arena0);
+      int status0 = Native.status("rm_dimensional_knudsen", "SDDPP", lambda, l, slot0, detail0);
+      Native.check(status0, detail0);
+      return slot0.get(ValueLayout.JAVA_DOUBLE, 0);
     }
   }
 
@@ -285,12 +285,12 @@ public final class Dimensional {
    * @throws DimensionalException when an input breaks its rule or the result overflows the float type
    */
   public static float knudsen(float lambda, float l) {
-    try (Arena a = Arena.ofConfined()) {
-      MemorySegment out = a.allocate(4, 4);
-      MemorySegment d = Native.detail(a);
-      int code = Native.status("rm_dimensional_knudsen_f32", "SFFPP", lambda, l, out, d);
-      Native.check(code, d);
-      return out.get(ValueLayout.JAVA_FLOAT, 0);
+    try (Arena arena0 = Arena.ofConfined()) {
+      MemorySegment slot0 = arena0.allocate(4, 4);
+      MemorySegment detail0 = Native.detail(arena0);
+      int status0 = Native.status("rm_dimensional_knudsen_f32", "SFFPP", lambda, l, slot0, detail0);
+      Native.check(status0, detail0);
+      return slot0.get(ValueLayout.JAVA_FLOAT, 0);
     }
   }
 
@@ -305,12 +305,12 @@ public final class Dimensional {
    * @throws DimensionalException when an input breaks its rule or the result overflows the float type
    */
   public static double weber(double rho, double v, double l, double sigma) {
-    try (Arena a = Arena.ofConfined()) {
-      MemorySegment out = a.allocate(8, 8);
-      MemorySegment d = Native.detail(a);
-      int code = Native.status("rm_dimensional_weber", "SDDDDPP", rho, v, l, sigma, out, d);
-      Native.check(code, d);
-      return out.get(ValueLayout.JAVA_DOUBLE, 0);
+    try (Arena arena0 = Arena.ofConfined()) {
+      MemorySegment slot0 = arena0.allocate(8, 8);
+      MemorySegment detail0 = Native.detail(arena0);
+      int status0 = Native.status("rm_dimensional_weber", "SDDDDPP", rho, v, l, sigma, slot0, detail0);
+      Native.check(status0, detail0);
+      return slot0.get(ValueLayout.JAVA_DOUBLE, 0);
     }
   }
 
@@ -326,12 +326,12 @@ public final class Dimensional {
    * @throws DimensionalException when an input breaks its rule or the result overflows the float type
    */
   public static float weber(float rho, float v, float l, float sigma) {
-    try (Arena a = Arena.ofConfined()) {
-      MemorySegment out = a.allocate(4, 4);
-      MemorySegment d = Native.detail(a);
-      int code = Native.status("rm_dimensional_weber_f32", "SFFFFPP", rho, v, l, sigma, out, d);
-      Native.check(code, d);
-      return out.get(ValueLayout.JAVA_FLOAT, 0);
+    try (Arena arena0 = Arena.ofConfined()) {
+      MemorySegment slot0 = arena0.allocate(4, 4);
+      MemorySegment detail0 = Native.detail(arena0);
+      int status0 = Native.status("rm_dimensional_weber_f32", "SFFFFPP", rho, v, l, sigma, slot0, detail0);
+      Native.check(status0, detail0);
+      return slot0.get(ValueLayout.JAVA_FLOAT, 0);
     }
   }
 
@@ -345,12 +345,12 @@ public final class Dimensional {
    * @throws DimensionalException when an input breaks its rule or the result overflows the float type
    */
   public static double capillary(double mu, double v, double sigma) {
-    try (Arena a = Arena.ofConfined()) {
-      MemorySegment out = a.allocate(8, 8);
-      MemorySegment d = Native.detail(a);
-      int code = Native.status("rm_dimensional_capillary", "SDDDPP", mu, v, sigma, out, d);
-      Native.check(code, d);
-      return out.get(ValueLayout.JAVA_DOUBLE, 0);
+    try (Arena arena0 = Arena.ofConfined()) {
+      MemorySegment slot0 = arena0.allocate(8, 8);
+      MemorySegment detail0 = Native.detail(arena0);
+      int status0 = Native.status("rm_dimensional_capillary", "SDDDPP", mu, v, sigma, slot0, detail0);
+      Native.check(status0, detail0);
+      return slot0.get(ValueLayout.JAVA_DOUBLE, 0);
     }
   }
 
@@ -365,12 +365,12 @@ public final class Dimensional {
    * @throws DimensionalException when an input breaks its rule or the result overflows the float type
    */
   public static float capillary(float mu, float v, float sigma) {
-    try (Arena a = Arena.ofConfined()) {
-      MemorySegment out = a.allocate(4, 4);
-      MemorySegment d = Native.detail(a);
-      int code = Native.status("rm_dimensional_capillary_f32", "SFFFPP", mu, v, sigma, out, d);
-      Native.check(code, d);
-      return out.get(ValueLayout.JAVA_FLOAT, 0);
+    try (Arena arena0 = Arena.ofConfined()) {
+      MemorySegment slot0 = arena0.allocate(4, 4);
+      MemorySegment detail0 = Native.detail(arena0);
+      int status0 = Native.status("rm_dimensional_capillary_f32", "SFFFPP", mu, v, sigma, slot0, detail0);
+      Native.check(status0, detail0);
+      return slot0.get(ValueLayout.JAVA_FLOAT, 0);
     }
   }
 
@@ -385,12 +385,12 @@ public final class Dimensional {
    * @throws DimensionalException when an input breaks its rule or the result overflows the float type
    */
   public static double bond(double drho, double g, double l, double sigma) {
-    try (Arena a = Arena.ofConfined()) {
-      MemorySegment out = a.allocate(8, 8);
-      MemorySegment d = Native.detail(a);
-      int code = Native.status("rm_dimensional_bond", "SDDDDPP", drho, g, l, sigma, out, d);
-      Native.check(code, d);
-      return out.get(ValueLayout.JAVA_DOUBLE, 0);
+    try (Arena arena0 = Arena.ofConfined()) {
+      MemorySegment slot0 = arena0.allocate(8, 8);
+      MemorySegment detail0 = Native.detail(arena0);
+      int status0 = Native.status("rm_dimensional_bond", "SDDDDPP", drho, g, l, sigma, slot0, detail0);
+      Native.check(status0, detail0);
+      return slot0.get(ValueLayout.JAVA_DOUBLE, 0);
     }
   }
 
@@ -406,12 +406,12 @@ public final class Dimensional {
    * @throws DimensionalException when an input breaks its rule or the result overflows the float type
    */
   public static float bond(float drho, float g, float l, float sigma) {
-    try (Arena a = Arena.ofConfined()) {
-      MemorySegment out = a.allocate(4, 4);
-      MemorySegment d = Native.detail(a);
-      int code = Native.status("rm_dimensional_bond_f32", "SFFFFPP", drho, g, l, sigma, out, d);
-      Native.check(code, d);
-      return out.get(ValueLayout.JAVA_FLOAT, 0);
+    try (Arena arena0 = Arena.ofConfined()) {
+      MemorySegment slot0 = arena0.allocate(4, 4);
+      MemorySegment detail0 = Native.detail(arena0);
+      int status0 = Native.status("rm_dimensional_bond_f32", "SFFFFPP", drho, g, l, sigma, slot0, detail0);
+      Native.check(status0, detail0);
+      return slot0.get(ValueLayout.JAVA_FLOAT, 0);
     }
   }
 
@@ -425,12 +425,12 @@ public final class Dimensional {
    * @throws DimensionalException when an input breaks its rule or the result overflows the float type
    */
   public static double prandtl(double cp, double mu, double k) {
-    try (Arena a = Arena.ofConfined()) {
-      MemorySegment out = a.allocate(8, 8);
-      MemorySegment d = Native.detail(a);
-      int code = Native.status("rm_dimensional_prandtl", "SDDDPP", cp, mu, k, out, d);
-      Native.check(code, d);
-      return out.get(ValueLayout.JAVA_DOUBLE, 0);
+    try (Arena arena0 = Arena.ofConfined()) {
+      MemorySegment slot0 = arena0.allocate(8, 8);
+      MemorySegment detail0 = Native.detail(arena0);
+      int status0 = Native.status("rm_dimensional_prandtl", "SDDDPP", cp, mu, k, slot0, detail0);
+      Native.check(status0, detail0);
+      return slot0.get(ValueLayout.JAVA_DOUBLE, 0);
     }
   }
 
@@ -445,12 +445,12 @@ public final class Dimensional {
    * @throws DimensionalException when an input breaks its rule or the result overflows the float type
    */
   public static float prandtl(float cp, float mu, float k) {
-    try (Arena a = Arena.ofConfined()) {
-      MemorySegment out = a.allocate(4, 4);
-      MemorySegment d = Native.detail(a);
-      int code = Native.status("rm_dimensional_prandtl_f32", "SFFFPP", cp, mu, k, out, d);
-      Native.check(code, d);
-      return out.get(ValueLayout.JAVA_FLOAT, 0);
+    try (Arena arena0 = Arena.ofConfined()) {
+      MemorySegment slot0 = arena0.allocate(4, 4);
+      MemorySegment detail0 = Native.detail(arena0);
+      int status0 = Native.status("rm_dimensional_prandtl_f32", "SFFFPP", cp, mu, k, slot0, detail0);
+      Native.check(status0, detail0);
+      return slot0.get(ValueLayout.JAVA_FLOAT, 0);
     }
   }
 
@@ -464,12 +464,12 @@ public final class Dimensional {
    * @throws DimensionalException when an input breaks its rule or the result overflows the float type
    */
   public static double nusselt(double h, double l, double k) {
-    try (Arena a = Arena.ofConfined()) {
-      MemorySegment out = a.allocate(8, 8);
-      MemorySegment d = Native.detail(a);
-      int code = Native.status("rm_dimensional_nusselt", "SDDDPP", h, l, k, out, d);
-      Native.check(code, d);
-      return out.get(ValueLayout.JAVA_DOUBLE, 0);
+    try (Arena arena0 = Arena.ofConfined()) {
+      MemorySegment slot0 = arena0.allocate(8, 8);
+      MemorySegment detail0 = Native.detail(arena0);
+      int status0 = Native.status("rm_dimensional_nusselt", "SDDDPP", h, l, k, slot0, detail0);
+      Native.check(status0, detail0);
+      return slot0.get(ValueLayout.JAVA_DOUBLE, 0);
     }
   }
 
@@ -484,12 +484,12 @@ public final class Dimensional {
    * @throws DimensionalException when an input breaks its rule or the result overflows the float type
    */
   public static float nusselt(float h, float l, float k) {
-    try (Arena a = Arena.ofConfined()) {
-      MemorySegment out = a.allocate(4, 4);
-      MemorySegment d = Native.detail(a);
-      int code = Native.status("rm_dimensional_nusselt_f32", "SFFFPP", h, l, k, out, d);
-      Native.check(code, d);
-      return out.get(ValueLayout.JAVA_FLOAT, 0);
+    try (Arena arena0 = Arena.ofConfined()) {
+      MemorySegment slot0 = arena0.allocate(4, 4);
+      MemorySegment detail0 = Native.detail(arena0);
+      int status0 = Native.status("rm_dimensional_nusselt_f32", "SFFFPP", h, l, k, slot0, detail0);
+      Native.check(status0, detail0);
+      return slot0.get(ValueLayout.JAVA_FLOAT, 0);
     }
   }
 
@@ -503,12 +503,12 @@ public final class Dimensional {
    * @throws DimensionalException when an input breaks its rule or the result overflows the float type
    */
   public static double biot(double h, double l, double k) {
-    try (Arena a = Arena.ofConfined()) {
-      MemorySegment out = a.allocate(8, 8);
-      MemorySegment d = Native.detail(a);
-      int code = Native.status("rm_dimensional_biot", "SDDDPP", h, l, k, out, d);
-      Native.check(code, d);
-      return out.get(ValueLayout.JAVA_DOUBLE, 0);
+    try (Arena arena0 = Arena.ofConfined()) {
+      MemorySegment slot0 = arena0.allocate(8, 8);
+      MemorySegment detail0 = Native.detail(arena0);
+      int status0 = Native.status("rm_dimensional_biot", "SDDDPP", h, l, k, slot0, detail0);
+      Native.check(status0, detail0);
+      return slot0.get(ValueLayout.JAVA_DOUBLE, 0);
     }
   }
 
@@ -523,12 +523,12 @@ public final class Dimensional {
    * @throws DimensionalException when an input breaks its rule or the result overflows the float type
    */
   public static float biot(float h, float l, float k) {
-    try (Arena a = Arena.ofConfined()) {
-      MemorySegment out = a.allocate(4, 4);
-      MemorySegment d = Native.detail(a);
-      int code = Native.status("rm_dimensional_biot_f32", "SFFFPP", h, l, k, out, d);
-      Native.check(code, d);
-      return out.get(ValueLayout.JAVA_FLOAT, 0);
+    try (Arena arena0 = Arena.ofConfined()) {
+      MemorySegment slot0 = arena0.allocate(4, 4);
+      MemorySegment detail0 = Native.detail(arena0);
+      int status0 = Native.status("rm_dimensional_biot_f32", "SFFFPP", h, l, k, slot0, detail0);
+      Native.check(status0, detail0);
+      return slot0.get(ValueLayout.JAVA_FLOAT, 0);
     }
   }
 
@@ -542,12 +542,12 @@ public final class Dimensional {
    * @throws DimensionalException when an input breaks its rule or the result overflows the float type
    */
   public static double peclet(double v, double l, double alpha) {
-    try (Arena a = Arena.ofConfined()) {
-      MemorySegment out = a.allocate(8, 8);
-      MemorySegment d = Native.detail(a);
-      int code = Native.status("rm_dimensional_peclet", "SDDDPP", v, l, alpha, out, d);
-      Native.check(code, d);
-      return out.get(ValueLayout.JAVA_DOUBLE, 0);
+    try (Arena arena0 = Arena.ofConfined()) {
+      MemorySegment slot0 = arena0.allocate(8, 8);
+      MemorySegment detail0 = Native.detail(arena0);
+      int status0 = Native.status("rm_dimensional_peclet", "SDDDPP", v, l, alpha, slot0, detail0);
+      Native.check(status0, detail0);
+      return slot0.get(ValueLayout.JAVA_DOUBLE, 0);
     }
   }
 
@@ -562,12 +562,12 @@ public final class Dimensional {
    * @throws DimensionalException when an input breaks its rule or the result overflows the float type
    */
   public static float peclet(float v, float l, float alpha) {
-    try (Arena a = Arena.ofConfined()) {
-      MemorySegment out = a.allocate(4, 4);
-      MemorySegment d = Native.detail(a);
-      int code = Native.status("rm_dimensional_peclet_f32", "SFFFPP", v, l, alpha, out, d);
-      Native.check(code, d);
-      return out.get(ValueLayout.JAVA_FLOAT, 0);
+    try (Arena arena0 = Arena.ofConfined()) {
+      MemorySegment slot0 = arena0.allocate(4, 4);
+      MemorySegment detail0 = Native.detail(arena0);
+      int status0 = Native.status("rm_dimensional_peclet_f32", "SFFFPP", v, l, alpha, slot0, detail0);
+      Native.check(status0, detail0);
+      return slot0.get(ValueLayout.JAVA_FLOAT, 0);
     }
   }
 
@@ -582,12 +582,12 @@ public final class Dimensional {
    * @throws DimensionalException when an input breaks its rule or the result overflows the float type
    */
   public static double stanton(double h, double rho, double v, double cp) {
-    try (Arena a = Arena.ofConfined()) {
-      MemorySegment out = a.allocate(8, 8);
-      MemorySegment d = Native.detail(a);
-      int code = Native.status("rm_dimensional_stanton", "SDDDDPP", h, rho, v, cp, out, d);
-      Native.check(code, d);
-      return out.get(ValueLayout.JAVA_DOUBLE, 0);
+    try (Arena arena0 = Arena.ofConfined()) {
+      MemorySegment slot0 = arena0.allocate(8, 8);
+      MemorySegment detail0 = Native.detail(arena0);
+      int status0 = Native.status("rm_dimensional_stanton", "SDDDDPP", h, rho, v, cp, slot0, detail0);
+      Native.check(status0, detail0);
+      return slot0.get(ValueLayout.JAVA_DOUBLE, 0);
     }
   }
 
@@ -603,12 +603,12 @@ public final class Dimensional {
    * @throws DimensionalException when an input breaks its rule or the result overflows the float type
    */
   public static float stanton(float h, float rho, float v, float cp) {
-    try (Arena a = Arena.ofConfined()) {
-      MemorySegment out = a.allocate(4, 4);
-      MemorySegment d = Native.detail(a);
-      int code = Native.status("rm_dimensional_stanton_f32", "SFFFFPP", h, rho, v, cp, out, d);
-      Native.check(code, d);
-      return out.get(ValueLayout.JAVA_FLOAT, 0);
+    try (Arena arena0 = Arena.ofConfined()) {
+      MemorySegment slot0 = arena0.allocate(4, 4);
+      MemorySegment detail0 = Native.detail(arena0);
+      int status0 = Native.status("rm_dimensional_stanton_f32", "SFFFFPP", h, rho, v, cp, slot0, detail0);
+      Native.check(status0, detail0);
+      return slot0.get(ValueLayout.JAVA_FLOAT, 0);
     }
   }
 
@@ -622,12 +622,12 @@ public final class Dimensional {
    * @throws DimensionalException when an input breaks its rule or the result overflows the float type
    */
   public static double fourier(double alpha, double t, double l) {
-    try (Arena a = Arena.ofConfined()) {
-      MemorySegment out = a.allocate(8, 8);
-      MemorySegment d = Native.detail(a);
-      int code = Native.status("rm_dimensional_fourier", "SDDDPP", alpha, t, l, out, d);
-      Native.check(code, d);
-      return out.get(ValueLayout.JAVA_DOUBLE, 0);
+    try (Arena arena0 = Arena.ofConfined()) {
+      MemorySegment slot0 = arena0.allocate(8, 8);
+      MemorySegment detail0 = Native.detail(arena0);
+      int status0 = Native.status("rm_dimensional_fourier", "SDDDPP", alpha, t, l, slot0, detail0);
+      Native.check(status0, detail0);
+      return slot0.get(ValueLayout.JAVA_DOUBLE, 0);
     }
   }
 
@@ -642,12 +642,12 @@ public final class Dimensional {
    * @throws DimensionalException when an input breaks its rule or the result overflows the float type
    */
   public static float fourier(float alpha, float t, float l) {
-    try (Arena a = Arena.ofConfined()) {
-      MemorySegment out = a.allocate(4, 4);
-      MemorySegment d = Native.detail(a);
-      int code = Native.status("rm_dimensional_fourier_f32", "SFFFPP", alpha, t, l, out, d);
-      Native.check(code, d);
-      return out.get(ValueLayout.JAVA_FLOAT, 0);
+    try (Arena arena0 = Arena.ofConfined()) {
+      MemorySegment slot0 = arena0.allocate(4, 4);
+      MemorySegment detail0 = Native.detail(arena0);
+      int status0 = Native.status("rm_dimensional_fourier_f32", "SFFFPP", alpha, t, l, slot0, detail0);
+      Native.check(status0, detail0);
+      return slot0.get(ValueLayout.JAVA_FLOAT, 0);
     }
   }
 
@@ -660,12 +660,12 @@ public final class Dimensional {
    * @throws DimensionalException when an input breaks its rule or the result overflows the float type
    */
   public static double schmidt(double nu, double d) {
-    try (Arena a = Arena.ofConfined()) {
-      MemorySegment out = a.allocate(8, 8);
-      MemorySegment d = Native.detail(a);
-      int code = Native.status("rm_dimensional_schmidt", "SDDPP", nu, d, out, d);
-      Native.check(code, d);
-      return out.get(ValueLayout.JAVA_DOUBLE, 0);
+    try (Arena arena0 = Arena.ofConfined()) {
+      MemorySegment slot0 = arena0.allocate(8, 8);
+      MemorySegment detail0 = Native.detail(arena0);
+      int status0 = Native.status("rm_dimensional_schmidt", "SDDPP", nu, d, slot0, detail0);
+      Native.check(status0, detail0);
+      return slot0.get(ValueLayout.JAVA_DOUBLE, 0);
     }
   }
 
@@ -679,12 +679,12 @@ public final class Dimensional {
    * @throws DimensionalException when an input breaks its rule or the result overflows the float type
    */
   public static float schmidt(float nu, float d) {
-    try (Arena a = Arena.ofConfined()) {
-      MemorySegment out = a.allocate(4, 4);
-      MemorySegment d = Native.detail(a);
-      int code = Native.status("rm_dimensional_schmidt_f32", "SFFPP", nu, d, out, d);
-      Native.check(code, d);
-      return out.get(ValueLayout.JAVA_FLOAT, 0);
+    try (Arena arena0 = Arena.ofConfined()) {
+      MemorySegment slot0 = arena0.allocate(4, 4);
+      MemorySegment detail0 = Native.detail(arena0);
+      int status0 = Native.status("rm_dimensional_schmidt_f32", "SFFPP", nu, d, slot0, detail0);
+      Native.check(status0, detail0);
+      return slot0.get(ValueLayout.JAVA_FLOAT, 0);
     }
   }
 
@@ -698,12 +698,12 @@ public final class Dimensional {
    * @throws DimensionalException when an input breaks its rule or the result overflows the float type
    */
   public static double sherwood(double hm, double l, double d) {
-    try (Arena a = Arena.ofConfined()) {
-      MemorySegment out = a.allocate(8, 8);
-      MemorySegment d = Native.detail(a);
-      int code = Native.status("rm_dimensional_sherwood", "SDDDPP", hm, l, d, out, d);
-      Native.check(code, d);
-      return out.get(ValueLayout.JAVA_DOUBLE, 0);
+    try (Arena arena0 = Arena.ofConfined()) {
+      MemorySegment slot0 = arena0.allocate(8, 8);
+      MemorySegment detail0 = Native.detail(arena0);
+      int status0 = Native.status("rm_dimensional_sherwood", "SDDDPP", hm, l, d, slot0, detail0);
+      Native.check(status0, detail0);
+      return slot0.get(ValueLayout.JAVA_DOUBLE, 0);
     }
   }
 
@@ -718,12 +718,12 @@ public final class Dimensional {
    * @throws DimensionalException when an input breaks its rule or the result overflows the float type
    */
   public static float sherwood(float hm, float l, float d) {
-    try (Arena a = Arena.ofConfined()) {
-      MemorySegment out = a.allocate(4, 4);
-      MemorySegment d = Native.detail(a);
-      int code = Native.status("rm_dimensional_sherwood_f32", "SFFFPP", hm, l, d, out, d);
-      Native.check(code, d);
-      return out.get(ValueLayout.JAVA_FLOAT, 0);
+    try (Arena arena0 = Arena.ofConfined()) {
+      MemorySegment slot0 = arena0.allocate(4, 4);
+      MemorySegment detail0 = Native.detail(arena0);
+      int status0 = Native.status("rm_dimensional_sherwood_f32", "SFFFPP", hm, l, d, slot0, detail0);
+      Native.check(status0, detail0);
+      return slot0.get(ValueLayout.JAVA_FLOAT, 0);
     }
   }
 
@@ -736,12 +736,12 @@ public final class Dimensional {
    * @throws DimensionalException when an input breaks its rule or the result overflows the float type
    */
   public static double lewis(double alpha, double d) {
-    try (Arena a = Arena.ofConfined()) {
-      MemorySegment out = a.allocate(8, 8);
-      MemorySegment d = Native.detail(a);
-      int code = Native.status("rm_dimensional_lewis", "SDDPP", alpha, d, out, d);
-      Native.check(code, d);
-      return out.get(ValueLayout.JAVA_DOUBLE, 0);
+    try (Arena arena0 = Arena.ofConfined()) {
+      MemorySegment slot0 = arena0.allocate(8, 8);
+      MemorySegment detail0 = Native.detail(arena0);
+      int status0 = Native.status("rm_dimensional_lewis", "SDDPP", alpha, d, slot0, detail0);
+      Native.check(status0, detail0);
+      return slot0.get(ValueLayout.JAVA_DOUBLE, 0);
     }
   }
 
@@ -755,12 +755,12 @@ public final class Dimensional {
    * @throws DimensionalException when an input breaks its rule or the result overflows the float type
    */
   public static float lewis(float alpha, float d) {
-    try (Arena a = Arena.ofConfined()) {
-      MemorySegment out = a.allocate(4, 4);
-      MemorySegment d = Native.detail(a);
-      int code = Native.status("rm_dimensional_lewis_f32", "SFFPP", alpha, d, out, d);
-      Native.check(code, d);
-      return out.get(ValueLayout.JAVA_FLOAT, 0);
+    try (Arena arena0 = Arena.ofConfined()) {
+      MemorySegment slot0 = arena0.allocate(4, 4);
+      MemorySegment detail0 = Native.detail(arena0);
+      int status0 = Native.status("rm_dimensional_lewis_f32", "SFFPP", alpha, d, slot0, detail0);
+      Native.check(status0, detail0);
+      return slot0.get(ValueLayout.JAVA_FLOAT, 0);
     }
   }
 
@@ -774,12 +774,12 @@ public final class Dimensional {
    * @throws DimensionalException when an input breaks its rule or the result overflows the float type
    */
   public static double massPeclet(double v, double l, double d) {
-    try (Arena a = Arena.ofConfined()) {
-      MemorySegment out = a.allocate(8, 8);
-      MemorySegment d = Native.detail(a);
-      int code = Native.status("rm_dimensional_mass_peclet", "SDDDPP", v, l, d, out, d);
-      Native.check(code, d);
-      return out.get(ValueLayout.JAVA_DOUBLE, 0);
+    try (Arena arena0 = Arena.ofConfined()) {
+      MemorySegment slot0 = arena0.allocate(8, 8);
+      MemorySegment detail0 = Native.detail(arena0);
+      int status0 = Native.status("rm_dimensional_mass_peclet", "SDDDPP", v, l, d, slot0, detail0);
+      Native.check(status0, detail0);
+      return slot0.get(ValueLayout.JAVA_DOUBLE, 0);
     }
   }
 
@@ -794,12 +794,12 @@ public final class Dimensional {
    * @throws DimensionalException when an input breaks its rule or the result overflows the float type
    */
   public static float massPeclet(float v, float l, float d) {
-    try (Arena a = Arena.ofConfined()) {
-      MemorySegment out = a.allocate(4, 4);
-      MemorySegment d = Native.detail(a);
-      int code = Native.status("rm_dimensional_mass_peclet_f32", "SFFFPP", v, l, d, out, d);
-      Native.check(code, d);
-      return out.get(ValueLayout.JAVA_FLOAT, 0);
+    try (Arena arena0 = Arena.ofConfined()) {
+      MemorySegment slot0 = arena0.allocate(4, 4);
+      MemorySegment detail0 = Native.detail(arena0);
+      int status0 = Native.status("rm_dimensional_mass_peclet_f32", "SFFFPP", v, l, d, slot0, detail0);
+      Native.check(status0, detail0);
+      return slot0.get(ValueLayout.JAVA_FLOAT, 0);
     }
   }
 
@@ -815,12 +815,12 @@ public final class Dimensional {
    * @throws DimensionalException when an input breaks its rule or the result overflows the float type
    */
   public static double grashof(double g, double beta, double dt, double l, double nu) {
-    try (Arena a = Arena.ofConfined()) {
-      MemorySegment out = a.allocate(8, 8);
-      MemorySegment d = Native.detail(a);
-      int code = Native.status("rm_dimensional_grashof", "SDDDDDPP", g, beta, dt, l, nu, out, d);
-      Native.check(code, d);
-      return out.get(ValueLayout.JAVA_DOUBLE, 0);
+    try (Arena arena0 = Arena.ofConfined()) {
+      MemorySegment slot0 = arena0.allocate(8, 8);
+      MemorySegment detail0 = Native.detail(arena0);
+      int status0 = Native.status("rm_dimensional_grashof", "SDDDDDPP", g, beta, dt, l, nu, slot0, detail0);
+      Native.check(status0, detail0);
+      return slot0.get(ValueLayout.JAVA_DOUBLE, 0);
     }
   }
 
@@ -837,12 +837,12 @@ public final class Dimensional {
    * @throws DimensionalException when an input breaks its rule or the result overflows the float type
    */
   public static float grashof(float g, float beta, float dt, float l, float nu) {
-    try (Arena a = Arena.ofConfined()) {
-      MemorySegment out = a.allocate(4, 4);
-      MemorySegment d = Native.detail(a);
-      int code = Native.status("rm_dimensional_grashof_f32", "SFFFFFPP", g, beta, dt, l, nu, out, d);
-      Native.check(code, d);
-      return out.get(ValueLayout.JAVA_FLOAT, 0);
+    try (Arena arena0 = Arena.ofConfined()) {
+      MemorySegment slot0 = arena0.allocate(4, 4);
+      MemorySegment detail0 = Native.detail(arena0);
+      int status0 = Native.status("rm_dimensional_grashof_f32", "SFFFFFPP", g, beta, dt, l, nu, slot0, detail0);
+      Native.check(status0, detail0);
+      return slot0.get(ValueLayout.JAVA_FLOAT, 0);
     }
   }
 
@@ -859,12 +859,12 @@ public final class Dimensional {
    * @throws DimensionalException when an input breaks its rule or the result overflows the float type
    */
   public static double rayleigh(double g, double beta, double dt, double l, double nu, double alpha) {
-    try (Arena a = Arena.ofConfined()) {
-      MemorySegment out = a.allocate(8, 8);
-      MemorySegment d = Native.detail(a);
-      int code = Native.status("rm_dimensional_rayleigh", "SDDDDDDPP", g, beta, dt, l, nu, alpha, out, d);
-      Native.check(code, d);
-      return out.get(ValueLayout.JAVA_DOUBLE, 0);
+    try (Arena arena0 = Arena.ofConfined()) {
+      MemorySegment slot0 = arena0.allocate(8, 8);
+      MemorySegment detail0 = Native.detail(arena0);
+      int status0 = Native.status("rm_dimensional_rayleigh", "SDDDDDDPP", g, beta, dt, l, nu, alpha, slot0, detail0);
+      Native.check(status0, detail0);
+      return slot0.get(ValueLayout.JAVA_DOUBLE, 0);
     }
   }
 
@@ -882,12 +882,12 @@ public final class Dimensional {
    * @throws DimensionalException when an input breaks its rule or the result overflows the float type
    */
   public static float rayleigh(float g, float beta, float dt, float l, float nu, float alpha) {
-    try (Arena a = Arena.ofConfined()) {
-      MemorySegment out = a.allocate(4, 4);
-      MemorySegment d = Native.detail(a);
-      int code = Native.status("rm_dimensional_rayleigh_f32", "SFFFFFFPP", g, beta, dt, l, nu, alpha, out, d);
-      Native.check(code, d);
-      return out.get(ValueLayout.JAVA_FLOAT, 0);
+    try (Arena arena0 = Arena.ofConfined()) {
+      MemorySegment slot0 = arena0.allocate(4, 4);
+      MemorySegment detail0 = Native.detail(arena0);
+      int status0 = Native.status("rm_dimensional_rayleigh_f32", "SFFFFFFPP", g, beta, dt, l, nu, alpha, slot0, detail0);
+      Native.check(status0, detail0);
+      return slot0.get(ValueLayout.JAVA_FLOAT, 0);
     }
   }
 
@@ -903,12 +903,12 @@ public final class Dimensional {
    * @throws DimensionalException when an input breaks its rule or the result overflows the float type
    */
   public static double richardson(double g, double beta, double dt, double l, double v) {
-    try (Arena a = Arena.ofConfined()) {
-      MemorySegment out = a.allocate(8, 8);
-      MemorySegment d = Native.detail(a);
-      int code = Native.status("rm_dimensional_richardson", "SDDDDDPP", g, beta, dt, l, v, out, d);
-      Native.check(code, d);
-      return out.get(ValueLayout.JAVA_DOUBLE, 0);
+    try (Arena arena0 = Arena.ofConfined()) {
+      MemorySegment slot0 = arena0.allocate(8, 8);
+      MemorySegment detail0 = Native.detail(arena0);
+      int status0 = Native.status("rm_dimensional_richardson", "SDDDDDPP", g, beta, dt, l, v, slot0, detail0);
+      Native.check(status0, detail0);
+      return slot0.get(ValueLayout.JAVA_DOUBLE, 0);
     }
   }
 
@@ -925,12 +925,12 @@ public final class Dimensional {
    * @throws DimensionalException when an input breaks its rule or the result overflows the float type
    */
   public static float richardson(float g, float beta, float dt, float l, float v) {
-    try (Arena a = Arena.ofConfined()) {
-      MemorySegment out = a.allocate(4, 4);
-      MemorySegment d = Native.detail(a);
-      int code = Native.status("rm_dimensional_richardson_f32", "SFFFFFPP", g, beta, dt, l, v, out, d);
-      Native.check(code, d);
-      return out.get(ValueLayout.JAVA_FLOAT, 0);
+    try (Arena arena0 = Arena.ofConfined()) {
+      MemorySegment slot0 = arena0.allocate(4, 4);
+      MemorySegment detail0 = Native.detail(arena0);
+      int status0 = Native.status("rm_dimensional_richardson_f32", "SFFFFFPP", g, beta, dt, l, v, slot0, detail0);
+      Native.check(status0, detail0);
+      return slot0.get(ValueLayout.JAVA_FLOAT, 0);
     }
   }
 
@@ -944,12 +944,12 @@ public final class Dimensional {
    * @throws DimensionalException when an input breaks its rule or the result overflows the float type
    */
   public static double eckert(double v, double cp, double dt) {
-    try (Arena a = Arena.ofConfined()) {
-      MemorySegment out = a.allocate(8, 8);
-      MemorySegment d = Native.detail(a);
-      int code = Native.status("rm_dimensional_eckert", "SDDDPP", v, cp, dt, out, d);
-      Native.check(code, d);
-      return out.get(ValueLayout.JAVA_DOUBLE, 0);
+    try (Arena arena0 = Arena.ofConfined()) {
+      MemorySegment slot0 = arena0.allocate(8, 8);
+      MemorySegment detail0 = Native.detail(arena0);
+      int status0 = Native.status("rm_dimensional_eckert", "SDDDPP", v, cp, dt, slot0, detail0);
+      Native.check(status0, detail0);
+      return slot0.get(ValueLayout.JAVA_DOUBLE, 0);
     }
   }
 
@@ -964,12 +964,12 @@ public final class Dimensional {
    * @throws DimensionalException when an input breaks its rule or the result overflows the float type
    */
   public static float eckert(float v, float cp, float dt) {
-    try (Arena a = Arena.ofConfined()) {
-      MemorySegment out = a.allocate(4, 4);
-      MemorySegment d = Native.detail(a);
-      int code = Native.status("rm_dimensional_eckert_f32", "SFFFPP", v, cp, dt, out, d);
-      Native.check(code, d);
-      return out.get(ValueLayout.JAVA_FLOAT, 0);
+    try (Arena arena0 = Arena.ofConfined()) {
+      MemorySegment slot0 = arena0.allocate(4, 4);
+      MemorySegment detail0 = Native.detail(arena0);
+      int status0 = Native.status("rm_dimensional_eckert_f32", "SFFFPP", v, cp, dt, slot0, detail0);
+      Native.check(status0, detail0);
+      return slot0.get(ValueLayout.JAVA_FLOAT, 0);
     }
   }
 
@@ -985,12 +985,12 @@ public final class Dimensional {
    * @throws DimensionalException when an input breaks its rule or the result overflows the float type
    */
   public static double archimedes(double rho, double drho, double g, double l, double mu) {
-    try (Arena a = Arena.ofConfined()) {
-      MemorySegment out = a.allocate(8, 8);
-      MemorySegment d = Native.detail(a);
-      int code = Native.status("rm_dimensional_archimedes", "SDDDDDPP", rho, drho, g, l, mu, out, d);
-      Native.check(code, d);
-      return out.get(ValueLayout.JAVA_DOUBLE, 0);
+    try (Arena arena0 = Arena.ofConfined()) {
+      MemorySegment slot0 = arena0.allocate(8, 8);
+      MemorySegment detail0 = Native.detail(arena0);
+      int status0 = Native.status("rm_dimensional_archimedes", "SDDDDDPP", rho, drho, g, l, mu, slot0, detail0);
+      Native.check(status0, detail0);
+      return slot0.get(ValueLayout.JAVA_DOUBLE, 0);
     }
   }
 
@@ -1007,12 +1007,12 @@ public final class Dimensional {
    * @throws DimensionalException when an input breaks its rule or the result overflows the float type
    */
   public static float archimedes(float rho, float drho, float g, float l, float mu) {
-    try (Arena a = Arena.ofConfined()) {
-      MemorySegment out = a.allocate(4, 4);
-      MemorySegment d = Native.detail(a);
-      int code = Native.status("rm_dimensional_archimedes_f32", "SFFFFFPP", rho, drho, g, l, mu, out, d);
-      Native.check(code, d);
-      return out.get(ValueLayout.JAVA_FLOAT, 0);
+    try (Arena arena0 = Arena.ofConfined()) {
+      MemorySegment slot0 = arena0.allocate(4, 4);
+      MemorySegment detail0 = Native.detail(arena0);
+      int status0 = Native.status("rm_dimensional_archimedes_f32", "SFFFFFPP", rho, drho, g, l, mu, slot0, detail0);
+      Native.check(status0, detail0);
+      return slot0.get(ValueLayout.JAVA_FLOAT, 0);
     }
   }
 
@@ -1026,12 +1026,12 @@ public final class Dimensional {
    * @throws DimensionalException when an input breaks its rule or the result overflows the float type
    */
   public static double galilei(double g, double l, double nu) {
-    try (Arena a = Arena.ofConfined()) {
-      MemorySegment out = a.allocate(8, 8);
-      MemorySegment d = Native.detail(a);
-      int code = Native.status("rm_dimensional_galilei", "SDDDPP", g, l, nu, out, d);
-      Native.check(code, d);
-      return out.get(ValueLayout.JAVA_DOUBLE, 0);
+    try (Arena arena0 = Arena.ofConfined()) {
+      MemorySegment slot0 = arena0.allocate(8, 8);
+      MemorySegment detail0 = Native.detail(arena0);
+      int status0 = Native.status("rm_dimensional_galilei", "SDDDPP", g, l, nu, slot0, detail0);
+      Native.check(status0, detail0);
+      return slot0.get(ValueLayout.JAVA_DOUBLE, 0);
     }
   }
 
@@ -1046,12 +1046,12 @@ public final class Dimensional {
    * @throws DimensionalException when an input breaks its rule or the result overflows the float type
    */
   public static float galilei(float g, float l, float nu) {
-    try (Arena a = Arena.ofConfined()) {
-      MemorySegment out = a.allocate(4, 4);
-      MemorySegment d = Native.detail(a);
-      int code = Native.status("rm_dimensional_galilei_f32", "SFFFPP", g, l, nu, out, d);
-      Native.check(code, d);
-      return out.get(ValueLayout.JAVA_FLOAT, 0);
+    try (Arena arena0 = Arena.ofConfined()) {
+      MemorySegment slot0 = arena0.allocate(4, 4);
+      MemorySegment detail0 = Native.detail(arena0);
+      int status0 = Native.status("rm_dimensional_galilei_f32", "SFFFPP", g, l, nu, slot0, detail0);
+      Native.check(status0, detail0);
+      return slot0.get(ValueLayout.JAVA_FLOAT, 0);
     }
   }
 
@@ -1067,12 +1067,12 @@ public final class Dimensional {
    * @throws DimensionalException when an input breaks its rule or the result overflows the float type
    */
   public static double morton(double g, double mu, double drho, double rho, double sigma) {
-    try (Arena a = Arena.ofConfined()) {
-      MemorySegment out = a.allocate(8, 8);
-      MemorySegment d = Native.detail(a);
-      int code = Native.status("rm_dimensional_morton", "SDDDDDPP", g, mu, drho, rho, sigma, out, d);
-      Native.check(code, d);
-      return out.get(ValueLayout.JAVA_DOUBLE, 0);
+    try (Arena arena0 = Arena.ofConfined()) {
+      MemorySegment slot0 = arena0.allocate(8, 8);
+      MemorySegment detail0 = Native.detail(arena0);
+      int status0 = Native.status("rm_dimensional_morton", "SDDDDDPP", g, mu, drho, rho, sigma, slot0, detail0);
+      Native.check(status0, detail0);
+      return slot0.get(ValueLayout.JAVA_DOUBLE, 0);
     }
   }
 
@@ -1089,12 +1089,12 @@ public final class Dimensional {
    * @throws DimensionalException when an input breaks its rule or the result overflows the float type
    */
   public static float morton(float g, float mu, float drho, float rho, float sigma) {
-    try (Arena a = Arena.ofConfined()) {
-      MemorySegment out = a.allocate(4, 4);
-      MemorySegment d = Native.detail(a);
-      int code = Native.status("rm_dimensional_morton_f32", "SFFFFFPP", g, mu, drho, rho, sigma, out, d);
-      Native.check(code, d);
-      return out.get(ValueLayout.JAVA_FLOAT, 0);
+    try (Arena arena0 = Arena.ofConfined()) {
+      MemorySegment slot0 = arena0.allocate(4, 4);
+      MemorySegment detail0 = Native.detail(arena0);
+      int status0 = Native.status("rm_dimensional_morton_f32", "SFFFFFPP", g, mu, drho, rho, sigma, slot0, detail0);
+      Native.check(status0, detail0);
+      return slot0.get(ValueLayout.JAVA_FLOAT, 0);
     }
   }
 
@@ -1109,12 +1109,12 @@ public final class Dimensional {
    * @throws DimensionalException when an input breaks its rule or the result overflows the float type
    */
   public static double ohnesorge(double mu, double rho, double sigma, double l) {
-    try (Arena a = Arena.ofConfined()) {
-      MemorySegment out = a.allocate(8, 8);
-      MemorySegment d = Native.detail(a);
-      int code = Native.status("rm_dimensional_ohnesorge", "SDDDDPP", mu, rho, sigma, l, out, d);
-      Native.check(code, d);
-      return out.get(ValueLayout.JAVA_DOUBLE, 0);
+    try (Arena arena0 = Arena.ofConfined()) {
+      MemorySegment slot0 = arena0.allocate(8, 8);
+      MemorySegment detail0 = Native.detail(arena0);
+      int status0 = Native.status("rm_dimensional_ohnesorge", "SDDDDPP", mu, rho, sigma, l, slot0, detail0);
+      Native.check(status0, detail0);
+      return slot0.get(ValueLayout.JAVA_DOUBLE, 0);
     }
   }
 
@@ -1130,12 +1130,12 @@ public final class Dimensional {
    * @throws DimensionalException when an input breaks its rule or the result overflows the float type
    */
   public static float ohnesorge(float mu, float rho, float sigma, float l) {
-    try (Arena a = Arena.ofConfined()) {
-      MemorySegment out = a.allocate(4, 4);
-      MemorySegment d = Native.detail(a);
-      int code = Native.status("rm_dimensional_ohnesorge_f32", "SFFFFPP", mu, rho, sigma, l, out, d);
-      Native.check(code, d);
-      return out.get(ValueLayout.JAVA_FLOAT, 0);
+    try (Arena arena0 = Arena.ofConfined()) {
+      MemorySegment slot0 = arena0.allocate(4, 4);
+      MemorySegment detail0 = Native.detail(arena0);
+      int status0 = Native.status("rm_dimensional_ohnesorge_f32", "SFFFFPP", mu, rho, sigma, l, slot0, detail0);
+      Native.check(status0, detail0);
+      return slot0.get(ValueLayout.JAVA_FLOAT, 0);
     }
   }
 
@@ -1151,12 +1151,12 @@ public final class Dimensional {
    * @throws DimensionalException when an input breaks its rule or the result overflows the float type
    */
   public static double dean(double rho, double v, double d, double mu, double dc) {
-    try (Arena a = Arena.ofConfined()) {
-      MemorySegment out = a.allocate(8, 8);
-      MemorySegment d = Native.detail(a);
-      int code = Native.status("rm_dimensional_dean", "SDDDDDPP", rho, v, d, mu, dc, out, d);
-      Native.check(code, d);
-      return out.get(ValueLayout.JAVA_DOUBLE, 0);
+    try (Arena arena0 = Arena.ofConfined()) {
+      MemorySegment slot0 = arena0.allocate(8, 8);
+      MemorySegment detail0 = Native.detail(arena0);
+      int status0 = Native.status("rm_dimensional_dean", "SDDDDDPP", rho, v, d, mu, dc, slot0, detail0);
+      Native.check(status0, detail0);
+      return slot0.get(ValueLayout.JAVA_DOUBLE, 0);
     }
   }
 
@@ -1173,12 +1173,12 @@ public final class Dimensional {
    * @throws DimensionalException when an input breaks its rule or the result overflows the float type
    */
   public static float dean(float rho, float v, float d, float mu, float dc) {
-    try (Arena a = Arena.ofConfined()) {
-      MemorySegment out = a.allocate(4, 4);
-      MemorySegment d = Native.detail(a);
-      int code = Native.status("rm_dimensional_dean_f32", "SFFFFFPP", rho, v, d, mu, dc, out, d);
-      Native.check(code, d);
-      return out.get(ValueLayout.JAVA_FLOAT, 0);
+    try (Arena arena0 = Arena.ofConfined()) {
+      MemorySegment slot0 = arena0.allocate(4, 4);
+      MemorySegment detail0 = Native.detail(arena0);
+      int status0 = Native.status("rm_dimensional_dean_f32", "SFFFFFPP", rho, v, d, mu, dc, slot0, detail0);
+      Native.check(status0, detail0);
+      return slot0.get(ValueLayout.JAVA_FLOAT, 0);
     }
   }
 
@@ -1192,12 +1192,12 @@ public final class Dimensional {
    * @throws DimensionalException when an input breaks its rule or the result overflows the float type
    */
   public static double rossby(double v, double f, double l) {
-    try (Arena a = Arena.ofConfined()) {
-      MemorySegment out = a.allocate(8, 8);
-      MemorySegment d = Native.detail(a);
-      int code = Native.status("rm_dimensional_rossby", "SDDDPP", v, f, l, out, d);
-      Native.check(code, d);
-      return out.get(ValueLayout.JAVA_DOUBLE, 0);
+    try (Arena arena0 = Arena.ofConfined()) {
+      MemorySegment slot0 = arena0.allocate(8, 8);
+      MemorySegment detail0 = Native.detail(arena0);
+      int status0 = Native.status("rm_dimensional_rossby", "SDDDPP", v, f, l, slot0, detail0);
+      Native.check(status0, detail0);
+      return slot0.get(ValueLayout.JAVA_DOUBLE, 0);
     }
   }
 
@@ -1212,12 +1212,12 @@ public final class Dimensional {
    * @throws DimensionalException when an input breaks its rule or the result overflows the float type
    */
   public static float rossby(float v, float f, float l) {
-    try (Arena a = Arena.ofConfined()) {
-      MemorySegment out = a.allocate(4, 4);
-      MemorySegment d = Native.detail(a);
-      int code = Native.status("rm_dimensional_rossby_f32", "SFFFPP", v, f, l, out, d);
-      Native.check(code, d);
-      return out.get(ValueLayout.JAVA_FLOAT, 0);
+    try (Arena arena0 = Arena.ofConfined()) {
+      MemorySegment slot0 = arena0.allocate(4, 4);
+      MemorySegment detail0 = Native.detail(arena0);
+      int status0 = Native.status("rm_dimensional_rossby_f32", "SFFFPP", v, f, l, slot0, detail0);
+      Native.check(status0, detail0);
+      return slot0.get(ValueLayout.JAVA_FLOAT, 0);
     }
   }
 
@@ -1231,12 +1231,12 @@ public final class Dimensional {
    * @throws DimensionalException when an input breaks its rule or the result overflows the float type
    */
   public static double ekman(double nu, double f, double l) {
-    try (Arena a = Arena.ofConfined()) {
-      MemorySegment out = a.allocate(8, 8);
-      MemorySegment d = Native.detail(a);
-      int code = Native.status("rm_dimensional_ekman", "SDDDPP", nu, f, l, out, d);
-      Native.check(code, d);
-      return out.get(ValueLayout.JAVA_DOUBLE, 0);
+    try (Arena arena0 = Arena.ofConfined()) {
+      MemorySegment slot0 = arena0.allocate(8, 8);
+      MemorySegment detail0 = Native.detail(arena0);
+      int status0 = Native.status("rm_dimensional_ekman", "SDDDPP", nu, f, l, slot0, detail0);
+      Native.check(status0, detail0);
+      return slot0.get(ValueLayout.JAVA_DOUBLE, 0);
     }
   }
 
@@ -1251,12 +1251,12 @@ public final class Dimensional {
    * @throws DimensionalException when an input breaks its rule or the result overflows the float type
    */
   public static float ekman(float nu, float f, float l) {
-    try (Arena a = Arena.ofConfined()) {
-      MemorySegment out = a.allocate(4, 4);
-      MemorySegment d = Native.detail(a);
-      int code = Native.status("rm_dimensional_ekman_f32", "SFFFPP", nu, f, l, out, d);
-      Native.check(code, d);
-      return out.get(ValueLayout.JAVA_FLOAT, 0);
+    try (Arena arena0 = Arena.ofConfined()) {
+      MemorySegment slot0 = arena0.allocate(4, 4);
+      MemorySegment detail0 = Native.detail(arena0);
+      int status0 = Native.status("rm_dimensional_ekman_f32", "SFFFPP", nu, f, l, slot0, detail0);
+      Native.check(status0, detail0);
+      return slot0.get(ValueLayout.JAVA_FLOAT, 0);
     }
   }
 
@@ -1270,12 +1270,12 @@ public final class Dimensional {
    * @throws DimensionalException when an input breaks its rule or the result overflows the float type
    */
   public static double cauchy(double rho, double v, double kBulk) {
-    try (Arena a = Arena.ofConfined()) {
-      MemorySegment out = a.allocate(8, 8);
-      MemorySegment d = Native.detail(a);
-      int code = Native.status("rm_dimensional_cauchy", "SDDDPP", rho, v, kBulk, out, d);
-      Native.check(code, d);
-      return out.get(ValueLayout.JAVA_DOUBLE, 0);
+    try (Arena arena0 = Arena.ofConfined()) {
+      MemorySegment slot0 = arena0.allocate(8, 8);
+      MemorySegment detail0 = Native.detail(arena0);
+      int status0 = Native.status("rm_dimensional_cauchy", "SDDDPP", rho, v, kBulk, slot0, detail0);
+      Native.check(status0, detail0);
+      return slot0.get(ValueLayout.JAVA_DOUBLE, 0);
     }
   }
 
@@ -1290,12 +1290,12 @@ public final class Dimensional {
    * @throws DimensionalException when an input breaks its rule or the result overflows the float type
    */
   public static float cauchy(float rho, float v, float kBulk) {
-    try (Arena a = Arena.ofConfined()) {
-      MemorySegment out = a.allocate(4, 4);
-      MemorySegment d = Native.detail(a);
-      int code = Native.status("rm_dimensional_cauchy_f32", "SFFFPP", rho, v, kBulk, out, d);
-      Native.check(code, d);
-      return out.get(ValueLayout.JAVA_FLOAT, 0);
+    try (Arena arena0 = Arena.ofConfined()) {
+      MemorySegment slot0 = arena0.allocate(4, 4);
+      MemorySegment detail0 = Native.detail(arena0);
+      int status0 = Native.status("rm_dimensional_cauchy_f32", "SFFFPP", rho, v, kBulk, slot0, detail0);
+      Native.check(status0, detail0);
+      return slot0.get(ValueLayout.JAVA_FLOAT, 0);
     }
   }
 
@@ -1309,12 +1309,12 @@ public final class Dimensional {
    * @throws DimensionalException when an input breaks its rule or the result overflows the float type
    */
   public static double stokesNumber(double tau, double v, double l) {
-    try (Arena a = Arena.ofConfined()) {
-      MemorySegment out = a.allocate(8, 8);
-      MemorySegment d = Native.detail(a);
-      int code = Native.status("rm_dimensional_stokes_number", "SDDDPP", tau, v, l, out, d);
-      Native.check(code, d);
-      return out.get(ValueLayout.JAVA_DOUBLE, 0);
+    try (Arena arena0 = Arena.ofConfined()) {
+      MemorySegment slot0 = arena0.allocate(8, 8);
+      MemorySegment detail0 = Native.detail(arena0);
+      int status0 = Native.status("rm_dimensional_stokes_number", "SDDDPP", tau, v, l, slot0, detail0);
+      Native.check(status0, detail0);
+      return slot0.get(ValueLayout.JAVA_DOUBLE, 0);
     }
   }
 
@@ -1329,12 +1329,12 @@ public final class Dimensional {
    * @throws DimensionalException when an input breaks its rule or the result overflows the float type
    */
   public static float stokesNumber(float tau, float v, float l) {
-    try (Arena a = Arena.ofConfined()) {
-      MemorySegment out = a.allocate(4, 4);
-      MemorySegment d = Native.detail(a);
-      int code = Native.status("rm_dimensional_stokes_number_f32", "SFFFPP", tau, v, l, out, d);
-      Native.check(code, d);
-      return out.get(ValueLayout.JAVA_FLOAT, 0);
+    try (Arena arena0 = Arena.ofConfined()) {
+      MemorySegment slot0 = arena0.allocate(4, 4);
+      MemorySegment detail0 = Native.detail(arena0);
+      int status0 = Native.status("rm_dimensional_stokes_number_f32", "SFFFPP", tau, v, l, slot0, detail0);
+      Native.check(status0, detail0);
+      return slot0.get(ValueLayout.JAVA_FLOAT, 0);
     }
   }
 
@@ -1349,12 +1349,12 @@ public final class Dimensional {
    * @throws DimensionalException when an input breaks its rule or the result overflows the float type
    */
   public static double hartmann(double b, double l, double sigmaE, double mu) {
-    try (Arena a = Arena.ofConfined()) {
-      MemorySegment out = a.allocate(8, 8);
-      MemorySegment d = Native.detail(a);
-      int code = Native.status("rm_dimensional_hartmann", "SDDDDPP", b, l, sigmaE, mu, out, d);
-      Native.check(code, d);
-      return out.get(ValueLayout.JAVA_DOUBLE, 0);
+    try (Arena arena0 = Arena.ofConfined()) {
+      MemorySegment slot0 = arena0.allocate(8, 8);
+      MemorySegment detail0 = Native.detail(arena0);
+      int status0 = Native.status("rm_dimensional_hartmann", "SDDDDPP", b, l, sigmaE, mu, slot0, detail0);
+      Native.check(status0, detail0);
+      return slot0.get(ValueLayout.JAVA_DOUBLE, 0);
     }
   }
 
@@ -1370,12 +1370,12 @@ public final class Dimensional {
    * @throws DimensionalException when an input breaks its rule or the result overflows the float type
    */
   public static float hartmann(float b, float l, float sigmaE, float mu) {
-    try (Arena a = Arena.ofConfined()) {
-      MemorySegment out = a.allocate(4, 4);
-      MemorySegment d = Native.detail(a);
-      int code = Native.status("rm_dimensional_hartmann_f32", "SFFFFPP", b, l, sigmaE, mu, out, d);
-      Native.check(code, d);
-      return out.get(ValueLayout.JAVA_FLOAT, 0);
+    try (Arena arena0 = Arena.ofConfined()) {
+      MemorySegment slot0 = arena0.allocate(4, 4);
+      MemorySegment detail0 = Native.detail(arena0);
+      int status0 = Native.status("rm_dimensional_hartmann_f32", "SFFFFPP", b, l, sigmaE, mu, slot0, detail0);
+      Native.check(status0, detail0);
+      return slot0.get(ValueLayout.JAVA_FLOAT, 0);
     }
   }
 
@@ -1389,12 +1389,12 @@ public final class Dimensional {
    * @throws DimensionalException when an input breaks its rule or the result overflows the float type
    */
   public static double jakob(double cp, double dt, double hFg) {
-    try (Arena a = Arena.ofConfined()) {
-      MemorySegment out = a.allocate(8, 8);
-      MemorySegment d = Native.detail(a);
-      int code = Native.status("rm_dimensional_jakob", "SDDDPP", cp, dt, hFg, out, d);
-      Native.check(code, d);
-      return out.get(ValueLayout.JAVA_DOUBLE, 0);
+    try (Arena arena0 = Arena.ofConfined()) {
+      MemorySegment slot0 = arena0.allocate(8, 8);
+      MemorySegment detail0 = Native.detail(arena0);
+      int status0 = Native.status("rm_dimensional_jakob", "SDDDPP", cp, dt, hFg, slot0, detail0);
+      Native.check(status0, detail0);
+      return slot0.get(ValueLayout.JAVA_DOUBLE, 0);
     }
   }
 
@@ -1409,12 +1409,12 @@ public final class Dimensional {
    * @throws DimensionalException when an input breaks its rule or the result overflows the float type
    */
   public static float jakob(float cp, float dt, float hFg) {
-    try (Arena a = Arena.ofConfined()) {
-      MemorySegment out = a.allocate(4, 4);
-      MemorySegment d = Native.detail(a);
-      int code = Native.status("rm_dimensional_jakob_f32", "SFFFPP", cp, dt, hFg, out, d);
-      Native.check(code, d);
-      return out.get(ValueLayout.JAVA_FLOAT, 0);
+    try (Arena arena0 = Arena.ofConfined()) {
+      MemorySegment slot0 = arena0.allocate(4, 4);
+      MemorySegment detail0 = Native.detail(arena0);
+      int status0 = Native.status("rm_dimensional_jakob_f32", "SFFFPP", cp, dt, hFg, slot0, detail0);
+      Native.check(status0, detail0);
+      return slot0.get(ValueLayout.JAVA_FLOAT, 0);
     }
   }
 
@@ -1428,12 +1428,12 @@ public final class Dimensional {
    * @throws DimensionalException when an input breaks its rule or the result overflows the float type
    */
   public static double stefan(double cp, double dt, double lF) {
-    try (Arena a = Arena.ofConfined()) {
-      MemorySegment out = a.allocate(8, 8);
-      MemorySegment d = Native.detail(a);
-      int code = Native.status("rm_dimensional_stefan", "SDDDPP", cp, dt, lF, out, d);
-      Native.check(code, d);
-      return out.get(ValueLayout.JAVA_DOUBLE, 0);
+    try (Arena arena0 = Arena.ofConfined()) {
+      MemorySegment slot0 = arena0.allocate(8, 8);
+      MemorySegment detail0 = Native.detail(arena0);
+      int status0 = Native.status("rm_dimensional_stefan", "SDDDPP", cp, dt, lF, slot0, detail0);
+      Native.check(status0, detail0);
+      return slot0.get(ValueLayout.JAVA_DOUBLE, 0);
     }
   }
 
@@ -1448,12 +1448,12 @@ public final class Dimensional {
    * @throws DimensionalException when an input breaks its rule or the result overflows the float type
    */
   public static float stefan(float cp, float dt, float lF) {
-    try (Arena a = Arena.ofConfined()) {
-      MemorySegment out = a.allocate(4, 4);
-      MemorySegment d = Native.detail(a);
-      int code = Native.status("rm_dimensional_stefan_f32", "SFFFPP", cp, dt, lF, out, d);
-      Native.check(code, d);
-      return out.get(ValueLayout.JAVA_FLOAT, 0);
+    try (Arena arena0 = Arena.ofConfined()) {
+      MemorySegment slot0 = arena0.allocate(4, 4);
+      MemorySegment detail0 = Native.detail(arena0);
+      int status0 = Native.status("rm_dimensional_stefan_f32", "SFFFPP", cp, dt, lF, slot0, detail0);
+      Native.check(status0, detail0);
+      return slot0.get(ValueLayout.JAVA_FLOAT, 0);
     }
   }
 
@@ -1468,12 +1468,12 @@ public final class Dimensional {
    * @throws DimensionalException when an input breaks its rule or the result overflows the float type
    */
   public static double graetz(double v, double d, double x, double alpha) {
-    try (Arena a = Arena.ofConfined()) {
-      MemorySegment out = a.allocate(8, 8);
-      MemorySegment d = Native.detail(a);
-      int code = Native.status("rm_dimensional_graetz", "SDDDDPP", v, d, x, alpha, out, d);
-      Native.check(code, d);
-      return out.get(ValueLayout.JAVA_DOUBLE, 0);
+    try (Arena arena0 = Arena.ofConfined()) {
+      MemorySegment slot0 = arena0.allocate(8, 8);
+      MemorySegment detail0 = Native.detail(arena0);
+      int status0 = Native.status("rm_dimensional_graetz", "SDDDDPP", v, d, x, alpha, slot0, detail0);
+      Native.check(status0, detail0);
+      return slot0.get(ValueLayout.JAVA_DOUBLE, 0);
     }
   }
 
@@ -1489,12 +1489,12 @@ public final class Dimensional {
    * @throws DimensionalException when an input breaks its rule or the result overflows the float type
    */
   public static float graetz(float v, float d, float x, float alpha) {
-    try (Arena a = Arena.ofConfined()) {
-      MemorySegment out = a.allocate(4, 4);
-      MemorySegment d = Native.detail(a);
-      int code = Native.status("rm_dimensional_graetz_f32", "SFFFFPP", v, d, x, alpha, out, d);
-      Native.check(code, d);
-      return out.get(ValueLayout.JAVA_FLOAT, 0);
+    try (Arena arena0 = Arena.ofConfined()) {
+      MemorySegment slot0 = arena0.allocate(4, 4);
+      MemorySegment detail0 = Native.detail(arena0);
+      int status0 = Native.status("rm_dimensional_graetz_f32", "SFFFFPP", v, d, x, alpha, slot0, detail0);
+      Native.check(status0, detail0);
+      return slot0.get(ValueLayout.JAVA_FLOAT, 0);
     }
   }
 
@@ -1508,12 +1508,12 @@ public final class Dimensional {
    * @throws DimensionalException when an input breaks its rule or the result overflows the float type
    */
   public static double boiling(double q, double massFlux, double hFg) {
-    try (Arena a = Arena.ofConfined()) {
-      MemorySegment out = a.allocate(8, 8);
-      MemorySegment d = Native.detail(a);
-      int code = Native.status("rm_dimensional_boiling", "SDDDPP", q, massFlux, hFg, out, d);
-      Native.check(code, d);
-      return out.get(ValueLayout.JAVA_DOUBLE, 0);
+    try (Arena arena0 = Arena.ofConfined()) {
+      MemorySegment slot0 = arena0.allocate(8, 8);
+      MemorySegment detail0 = Native.detail(arena0);
+      int status0 = Native.status("rm_dimensional_boiling", "SDDDPP", q, massFlux, hFg, slot0, detail0);
+      Native.check(status0, detail0);
+      return slot0.get(ValueLayout.JAVA_DOUBLE, 0);
     }
   }
 
@@ -1528,12 +1528,12 @@ public final class Dimensional {
    * @throws DimensionalException when an input breaks its rule or the result overflows the float type
    */
   public static float boiling(float q, float massFlux, float hFg) {
-    try (Arena a = Arena.ofConfined()) {
-      MemorySegment out = a.allocate(4, 4);
-      MemorySegment d = Native.detail(a);
-      int code = Native.status("rm_dimensional_boiling_f32", "SFFFPP", q, massFlux, hFg, out, d);
-      Native.check(code, d);
-      return out.get(ValueLayout.JAVA_FLOAT, 0);
+    try (Arena arena0 = Arena.ofConfined()) {
+      MemorySegment slot0 = arena0.allocate(4, 4);
+      MemorySegment detail0 = Native.detail(arena0);
+      int status0 = Native.status("rm_dimensional_boiling_f32", "SFFFPP", q, massFlux, hFg, slot0, detail0);
+      Native.check(status0, detail0);
+      return slot0.get(ValueLayout.JAVA_FLOAT, 0);
     }
   }
 
@@ -1547,12 +1547,12 @@ public final class Dimensional {
    * @throws DimensionalException when an input breaks its rule or the result overflows the float type
    */
   public static double damkohler(double k, double l, double v) {
-    try (Arena a = Arena.ofConfined()) {
-      MemorySegment out = a.allocate(8, 8);
-      MemorySegment d = Native.detail(a);
-      int code = Native.status("rm_dimensional_damkohler", "SDDDPP", k, l, v, out, d);
-      Native.check(code, d);
-      return out.get(ValueLayout.JAVA_DOUBLE, 0);
+    try (Arena arena0 = Arena.ofConfined()) {
+      MemorySegment slot0 = arena0.allocate(8, 8);
+      MemorySegment detail0 = Native.detail(arena0);
+      int status0 = Native.status("rm_dimensional_damkohler", "SDDDPP", k, l, v, slot0, detail0);
+      Native.check(status0, detail0);
+      return slot0.get(ValueLayout.JAVA_DOUBLE, 0);
     }
   }
 
@@ -1567,12 +1567,12 @@ public final class Dimensional {
    * @throws DimensionalException when an input breaks its rule or the result overflows the float type
    */
   public static float damkohler(float k, float l, float v) {
-    try (Arena a = Arena.ofConfined()) {
-      MemorySegment out = a.allocate(4, 4);
-      MemorySegment d = Native.detail(a);
-      int code = Native.status("rm_dimensional_damkohler_f32", "SFFFPP", k, l, v, out, d);
-      Native.check(code, d);
-      return out.get(ValueLayout.JAVA_FLOAT, 0);
+    try (Arena arena0 = Arena.ofConfined()) {
+      MemorySegment slot0 = arena0.allocate(4, 4);
+      MemorySegment detail0 = Native.detail(arena0);
+      int status0 = Native.status("rm_dimensional_damkohler_f32", "SFFFPP", k, l, v, slot0, detail0);
+      Native.check(status0, detail0);
+      return slot0.get(ValueLayout.JAVA_FLOAT, 0);
     }
   }
 
@@ -1586,12 +1586,12 @@ public final class Dimensional {
    * @throws DimensionalException when an input breaks its rule or the result overflows the float type
    */
   public static double thieleModulus(double l, double k, double d) {
-    try (Arena a = Arena.ofConfined()) {
-      MemorySegment out = a.allocate(8, 8);
-      MemorySegment d = Native.detail(a);
-      int code = Native.status("rm_dimensional_thiele_modulus", "SDDDPP", l, k, d, out, d);
-      Native.check(code, d);
-      return out.get(ValueLayout.JAVA_DOUBLE, 0);
+    try (Arena arena0 = Arena.ofConfined()) {
+      MemorySegment slot0 = arena0.allocate(8, 8);
+      MemorySegment detail0 = Native.detail(arena0);
+      int status0 = Native.status("rm_dimensional_thiele_modulus", "SDDDPP", l, k, d, slot0, detail0);
+      Native.check(status0, detail0);
+      return slot0.get(ValueLayout.JAVA_DOUBLE, 0);
     }
   }
 
@@ -1606,12 +1606,12 @@ public final class Dimensional {
    * @throws DimensionalException when an input breaks its rule or the result overflows the float type
    */
   public static float thieleModulus(float l, float k, float d) {
-    try (Arena a = Arena.ofConfined()) {
-      MemorySegment out = a.allocate(4, 4);
-      MemorySegment d = Native.detail(a);
-      int code = Native.status("rm_dimensional_thiele_modulus_f32", "SFFFPP", l, k, d, out, d);
-      Native.check(code, d);
-      return out.get(ValueLayout.JAVA_FLOAT, 0);
+    try (Arena arena0 = Arena.ofConfined()) {
+      MemorySegment slot0 = arena0.allocate(4, 4);
+      MemorySegment detail0 = Native.detail(arena0);
+      int status0 = Native.status("rm_dimensional_thiele_modulus_f32", "SFFFPP", l, k, d, slot0, detail0);
+      Native.check(status0, detail0);
+      return slot0.get(ValueLayout.JAVA_FLOAT, 0);
     }
   }
 
@@ -1624,12 +1624,12 @@ public final class Dimensional {
    * @throws DimensionalException when an input breaks its rule or the result overflows the float type
    */
   public static double massStanton(double hm, double v) {
-    try (Arena a = Arena.ofConfined()) {
-      MemorySegment out = a.allocate(8, 8);
-      MemorySegment d = Native.detail(a);
-      int code = Native.status("rm_dimensional_mass_stanton", "SDDPP", hm, v, out, d);
-      Native.check(code, d);
-      return out.get(ValueLayout.JAVA_DOUBLE, 0);
+    try (Arena arena0 = Arena.ofConfined()) {
+      MemorySegment slot0 = arena0.allocate(8, 8);
+      MemorySegment detail0 = Native.detail(arena0);
+      int status0 = Native.status("rm_dimensional_mass_stanton", "SDDPP", hm, v, slot0, detail0);
+      Native.check(status0, detail0);
+      return slot0.get(ValueLayout.JAVA_DOUBLE, 0);
     }
   }
 
@@ -1643,12 +1643,12 @@ public final class Dimensional {
    * @throws DimensionalException when an input breaks its rule or the result overflows the float type
    */
   public static float massStanton(float hm, float v) {
-    try (Arena a = Arena.ofConfined()) {
-      MemorySegment out = a.allocate(4, 4);
-      MemorySegment d = Native.detail(a);
-      int code = Native.status("rm_dimensional_mass_stanton_f32", "SFFPP", hm, v, out, d);
-      Native.check(code, d);
-      return out.get(ValueLayout.JAVA_FLOAT, 0);
+    try (Arena arena0 = Arena.ofConfined()) {
+      MemorySegment slot0 = arena0.allocate(4, 4);
+      MemorySegment detail0 = Native.detail(arena0);
+      int status0 = Native.status("rm_dimensional_mass_stanton_f32", "SFFPP", hm, v, slot0, detail0);
+      Native.check(status0, detail0);
+      return slot0.get(ValueLayout.JAVA_FLOAT, 0);
     }
   }
 
@@ -1662,12 +1662,12 @@ public final class Dimensional {
    * @throws DimensionalException when an input breaks its rule or the result overflows the float type
    */
   public static double massBiot(double hm, double l, double d) {
-    try (Arena a = Arena.ofConfined()) {
-      MemorySegment out = a.allocate(8, 8);
-      MemorySegment d = Native.detail(a);
-      int code = Native.status("rm_dimensional_mass_biot", "SDDDPP", hm, l, d, out, d);
-      Native.check(code, d);
-      return out.get(ValueLayout.JAVA_DOUBLE, 0);
+    try (Arena arena0 = Arena.ofConfined()) {
+      MemorySegment slot0 = arena0.allocate(8, 8);
+      MemorySegment detail0 = Native.detail(arena0);
+      int status0 = Native.status("rm_dimensional_mass_biot", "SDDDPP", hm, l, d, slot0, detail0);
+      Native.check(status0, detail0);
+      return slot0.get(ValueLayout.JAVA_DOUBLE, 0);
     }
   }
 
@@ -1682,12 +1682,12 @@ public final class Dimensional {
    * @throws DimensionalException when an input breaks its rule or the result overflows the float type
    */
   public static float massBiot(float hm, float l, float d) {
-    try (Arena a = Arena.ofConfined()) {
-      MemorySegment out = a.allocate(4, 4);
-      MemorySegment d = Native.detail(a);
-      int code = Native.status("rm_dimensional_mass_biot_f32", "SFFFPP", hm, l, d, out, d);
-      Native.check(code, d);
-      return out.get(ValueLayout.JAVA_FLOAT, 0);
+    try (Arena arena0 = Arena.ofConfined()) {
+      MemorySegment slot0 = arena0.allocate(4, 4);
+      MemorySegment detail0 = Native.detail(arena0);
+      int status0 = Native.status("rm_dimensional_mass_biot_f32", "SFFFPP", hm, l, d, slot0, detail0);
+      Native.check(status0, detail0);
+      return slot0.get(ValueLayout.JAVA_FLOAT, 0);
     }
   }
 
