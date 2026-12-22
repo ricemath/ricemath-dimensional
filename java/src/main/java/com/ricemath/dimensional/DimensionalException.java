@@ -23,15 +23,25 @@ public final class DimensionalException extends RuntimeException {
     UNKNOWN_ERROR
   }
 
+  /** The kind of the error. */
   private final Kind kind;
+  /** The position of the C parameter, or -1. */
   private final int parameter;
+  /** The name of the input field. */
   private final String field;
+  /** The reason in plain words. */
   private final String reason;
+  /** The flags of the detail fields that are set. */
   private final int set;
+  /** The expected whole number. */
   private final long expected;
+  /** The found whole number. */
   private final long found;
+  /** The position in a list. */
   private final long index;
+  /** The expected number with a fraction. */
   private final double expectedValue;
+  /** The found number with a fraction. */
   private final double foundValue;
 
   DimensionalException(

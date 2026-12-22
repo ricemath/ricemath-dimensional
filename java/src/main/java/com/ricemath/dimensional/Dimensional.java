@@ -418,9 +418,9 @@ public final class Dimensional {
   /**
    * Compares how fast motion spreads with how fast heat spreads. Use it to compare heat transfer in different fluids.
    *
-   * @param cp 
+   * @param cp specific heat capacity; finite, greater than 0. (J/(kg K))
    * @param mu dynamic viscosity; finite, greater than 0. (Pa s)
-   * @param k 
+   * @param k thermal conductivity; finite, greater than 0. (W/(m K))
    * @return The prandtl value (unit 1)
    * @throws DimensionalException when an input breaks its rule or the result overflows the float type
    */
@@ -438,9 +438,9 @@ public final class Dimensional {
    * Compares how fast motion spreads with how fast heat spreads. Use it to compare heat transfer in different fluids.
    * This form uses single precision.
    *
-   * @param cp 
+   * @param cp specific heat capacity; finite, greater than 0. (J/(kg K))
    * @param mu dynamic viscosity; finite, greater than 0. (Pa s)
-   * @param k 
+   * @param k thermal conductivity; finite, greater than 0. (W/(m K))
    * @return The prandtl value (unit 1)
    * @throws DimensionalException when an input breaks its rule or the result overflows the float type
    */
@@ -457,9 +457,9 @@ public final class Dimensional {
   /**
    * Compares heat transfer at a surface with conduction through the fluid. Use it to compare cooling or heating by fluid motion.
    *
-   * @param h 
+   * @param h heat transfer coefficient; finite, 0 or greater. (W/(m² K))
    * @param l characteristic length; finite, greater than 0. (m)
-   * @param k 
+   * @param k thermal conductivity of the fluid; finite, greater than 0. (W/(m K))
    * @return The nusselt value (unit 1)
    * @throws DimensionalException when an input breaks its rule or the result overflows the float type
    */
@@ -477,9 +477,9 @@ public final class Dimensional {
    * Compares heat transfer at a surface with conduction through the fluid. Use it to compare cooling or heating by fluid motion.
    * This form uses single precision.
    *
-   * @param h 
+   * @param h heat transfer coefficient; finite, 0 or greater. (W/(m² K))
    * @param l characteristic length; finite, greater than 0. (m)
-   * @param k 
+   * @param k thermal conductivity of the fluid; finite, greater than 0. (W/(m K))
    * @return The nusselt value (unit 1)
    * @throws DimensionalException when an input breaks its rule or the result overflows the float type
    */
@@ -496,9 +496,9 @@ public final class Dimensional {
   /**
    * Compares heat transfer at a surface with conduction inside a solid. Use it to judge how strongly the temperature can vary inside the solid.
    *
-   * @param h 
+   * @param h heat transfer coefficient; finite, 0 or greater. (W/(m² K))
    * @param l characteristic length; finite, greater than 0. (m)
-   * @param k 
+   * @param k thermal conductivity of the solid; finite, greater than 0. (W/(m K))
    * @return The biot value (unit 1)
    * @throws DimensionalException when an input breaks its rule or the result overflows the float type
    */
@@ -516,9 +516,9 @@ public final class Dimensional {
    * Compares heat transfer at a surface with conduction inside a solid. Use it to judge how strongly the temperature can vary inside the solid.
    * This form uses single precision.
    *
-   * @param h 
+   * @param h heat transfer coefficient; finite, 0 or greater. (W/(m² K))
    * @param l characteristic length; finite, greater than 0. (m)
-   * @param k 
+   * @param k thermal conductivity of the solid; finite, greater than 0. (W/(m K))
    * @return The biot value (unit 1)
    * @throws DimensionalException when an input breaks its rule or the result overflows the float type
    */
@@ -574,10 +574,10 @@ public final class Dimensional {
   /**
    * Compares heat transfer at a surface with the heat carried by a flow. Use it to compare heating or cooling at different flow speeds.
    *
-   * @param h 
+   * @param h heat transfer coefficient; finite, 0 or greater. (W/(m² K))
    * @param rho density; finite, greater than 0. (kg/m³)
    * @param v flow speed; finite, greater than 0. (m/s)
-   * @param cp 
+   * @param cp specific heat capacity; finite, greater than 0. (J/(kg K))
    * @return The stanton value (unit 1)
    * @throws DimensionalException when an input breaks its rule or the result overflows the float type
    */
@@ -595,10 +595,10 @@ public final class Dimensional {
    * Compares heat transfer at a surface with the heat carried by a flow. Use it to compare heating or cooling at different flow speeds.
    * This form uses single precision.
    *
-   * @param h 
+   * @param h heat transfer coefficient; finite, 0 or greater. (W/(m² K))
    * @param rho density; finite, greater than 0. (kg/m³)
    * @param v flow speed; finite, greater than 0. (m/s)
-   * @param cp 
+   * @param cp specific heat capacity; finite, greater than 0. (J/(kg K))
    * @return The stanton value (unit 1)
    * @throws DimensionalException when an input breaks its rule or the result overflows the float type
    */
@@ -938,7 +938,7 @@ public final class Dimensional {
    * Compares energy of flow motion with heat from a temperature difference. Use it to judge the role of flow energy in heating.
    *
    * @param v flow speed; finite, 0 or greater. (m/s)
-   * @param cp 
+   * @param cp specific heat capacity; finite, greater than 0. (J/(kg K))
    * @param dt signed temperature difference; finite, any sign, but not 0. (K)
    * @return The eckert value (unit 1)
    * @throws DimensionalException when an input breaks its rule or the result overflows the float type
@@ -958,7 +958,7 @@ public final class Dimensional {
    * This form uses single precision.
    *
    * @param v flow speed; finite, 0 or greater. (m/s)
-   * @param cp 
+   * @param cp specific heat capacity; finite, greater than 0. (J/(kg K))
    * @param dt signed temperature difference; finite, any sign, but not 0. (K)
    * @return The eckert value (unit 1)
    * @throws DimensionalException when an input breaks its rule or the result overflows the float type
@@ -1382,7 +1382,7 @@ public final class Dimensional {
   /**
    * Compares heat from a temperature change with heat needed for vaporization. Use it for boiling or condensation calculations.
    *
-   * @param cp 
+   * @param cp specific heat capacity; finite, greater than 0. (J/(kg K))
    * @param dt wall temperature minus saturation temperature; finite, any sign. (K)
    * @param hFg latent heat of vaporization; finite, greater than 0. (J/kg)
    * @return The jakob value (unit 1)
@@ -1402,7 +1402,7 @@ public final class Dimensional {
    * Compares heat from a temperature change with heat needed for vaporization. Use it for boiling or condensation calculations.
    * This form uses single precision.
    *
-   * @param cp 
+   * @param cp specific heat capacity; finite, greater than 0. (J/(kg K))
    * @param dt wall temperature minus saturation temperature; finite, any sign. (K)
    * @param hFg latent heat of vaporization; finite, greater than 0. (J/kg)
    * @return The jakob value (unit 1)
@@ -1421,7 +1421,7 @@ public final class Dimensional {
   /**
    * Compares heat from a temperature change with heat needed for melting. Use it for melting or freezing calculations.
    *
-   * @param cp 
+   * @param cp specific heat capacity; finite, greater than 0. (J/(kg K))
    * @param dt signed temperature difference; finite, any sign. (K)
    * @param lF latent heat of melting; finite, greater than 0. (J/kg)
    * @return The stefan value (unit 1)
@@ -1441,7 +1441,7 @@ public final class Dimensional {
    * Compares heat from a temperature change with heat needed for melting. Use it for melting or freezing calculations.
    * This form uses single precision.
    *
-   * @param cp 
+   * @param cp specific heat capacity; finite, greater than 0. (J/(kg K))
    * @param dt signed temperature difference; finite, any sign. (K)
    * @param lF latent heat of melting; finite, greater than 0. (J/kg)
    * @return The stefan value (unit 1)
@@ -1502,7 +1502,7 @@ public final class Dimensional {
    * Compares heat supplied at a surface with heat needed to vaporize the flowing mass. Use it to compare boiling conditions.
    *
    * @param q heat flux at the surface; finite, 0 or greater. (W/m²)
-   * @param massFlux 
+   * @param massFlux mass flow per area; finite, greater than 0. (kg/(m² s))
    * @param hFg latent heat of vaporization; finite, greater than 0. (J/kg)
    * @return The boiling value (unit 1)
    * @throws DimensionalException when an input breaks its rule or the result overflows the float type
@@ -1522,7 +1522,7 @@ public final class Dimensional {
    * This form uses single precision.
    *
    * @param q heat flux at the surface; finite, 0 or greater. (W/m²)
-   * @param massFlux 
+   * @param massFlux mass flow per area; finite, greater than 0. (kg/(m² s))
    * @param hFg latent heat of vaporization; finite, greater than 0. (J/kg)
    * @return The boiling value (unit 1)
    * @throws DimensionalException when an input breaks its rule or the result overflows the float type

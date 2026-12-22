@@ -27,6 +27,11 @@ public record Dimension(int[] exponents) {
     return new Dimension(exponents);
   }
 
+  /**
+   * Returns a copy of the seven exponents.
+   *
+   * @return the exponents
+   */
   @Override
   public int[] exponents() {
     return exponents.clone();
