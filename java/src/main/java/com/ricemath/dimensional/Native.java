@@ -25,7 +25,7 @@ final class Native {
       case 'D' -> ValueLayout.JAVA_DOUBLE;
       case 'F' -> ValueLayout.JAVA_FLOAT;
       case 'I' -> ValueLayout.JAVA_INT;
-      case 'L', 'Z' -> ValueLayout.JAVA_LONG;
+      case 'J', 'L', 'Z' -> ValueLayout.JAVA_LONG;
       case 'P' -> ValueLayout.ADDRESS;
       default -> throw new IllegalArgumentException("signature letter " + c);
     };
