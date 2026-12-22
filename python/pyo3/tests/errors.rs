@@ -189,6 +189,10 @@ print("ok")
 
 #[test]
 fn built_module_classes_and_map() {
+    if let Err(error) = Command::new("python3").args(["-I", "-c", ""]).output() {
+        println!("SKIPPED: the built module check needs python3: {error}");
+        return;
+    }
     let path = built_module();
     assert!(
         path.exists(),

@@ -43,3 +43,49 @@ fn wheels_replay_dimensional_fixtures_on_every_platform() {
     assert!(!text.contains("catalog_results"));
     assert!(!text.contains("wheel_replay.py"));
 }
+
+#[test]
+fn platform_and_archive_workflows_match_the_pinned_template() {
+    // Given the source copies, when library names change, then both workflows retain all template jobs.
+    for (source, workflow) in [
+        (
+            include_str!("../docs/sources/ci-template/release-ci.yml"),
+            include_str!("../.github/workflows/release-ci.yml"),
+        ),
+        (
+            include_str!("../docs/sources/ci-template/c-release.yml"),
+            include_str!("../.github/workflows/c-release.yml"),
+        ),
+    ] {
+        let expected = source
+            .replace("ricemath-roots", "ricemath-dimensional")
+            .replace("ricemath_roots", "ricemath_dimensional")
+            .replace("pyrmathroots", "pyrmathdimensional")
+            .replace(
+                "LIB_REPLAY_EXAMPLE: catalog_results",
+                "LIB_REPLAY_EXAMPLE: fixture_results",
+            );
+        assert_eq!(workflow, expected);
+    }
+    let source = include_str!("../docs/sources/ci-template/wheels.yml");
+    let workflow = include_str!("../.github/workflows/wheels.yml");
+    let matrix = |text: &str| {
+        text.split_once("      matrix:\n")
+            .unwrap()
+            .1
+            .split_once("    steps:\n")
+            .unwrap()
+            .0
+            .to_owned()
+    };
+    assert_eq!(matrix(workflow), matrix(source));
+    for value in [
+        "LIB_CAPI_PACKAGE: ricemath-dimensional-capi",
+        "LIB_CAPI_FILE: ricemath_dimensional_capi",
+        "LIB_WASM_PACKAGE: ricemath-dimensional-wasm",
+        "LIB_PYTHON_PACKAGE: pyrmathdimensional",
+        "LIB_RESULTS_VARIABLE: RICEMATH_DIMENSIONAL_RESULTS",
+    ] {
+        assert!(workflow.contains(value));
+    }
+}
