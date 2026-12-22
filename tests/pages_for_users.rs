@@ -69,7 +69,6 @@ fn missing_languages_have_anchors_status_and_no_dates() {
     // Given the missing languages, when their page is read, then each has a usable section.
     let page = std::fs::read_to_string("docs/pages/under-construction.md").unwrap();
     for (key, language) in [
-        ("java", "Java"),
         ("kotlin", "Kotlin"),
         ("fortran", "Fortran"),
         ("csharp", "C# and .NET"),

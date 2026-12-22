@@ -27,7 +27,7 @@ after(() => {
 const gate = resolve("tools/gate.sh");
 const source = readFileSync(gate, "utf8");
 const tools = `c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports
-  golangci-lint mh_lint mh_metric mh_style mkoctfile nm node octave perl
+  golangci-lint java javac javadoc mh_lint mh_metric mh_style mkoctfile nm node octave perl
   perlcritic perltidy podchecker prove python3 ruff rustup staticcheck tsc
   wine x86_64-w64-mingw32-gcc R Rscript`.split(/\s+/);
 const targets = [
@@ -482,6 +482,7 @@ const toolSetup = {
   perltidy: "Perl-Tidy", podchecker: "libtest2-suite-perl", prove: "libtest2-suite-perl",
   python3: "pytest", ruff: "ruff", rustup: "rustup", staticcheck: "staticcheck",
   R: "r-base", Rscript: "r-base",
+  java: "openjdk-22-jdk", javac: "openjdk-22-jdk", javadoc: "openjdk-22-jdk",
   tsc: "typescript", wine: "wine", "x86_64-w64-mingw32-gcc": "gcc-mingw-w64-x86-64",
 };
 const ciAndSetup = setupSource + ciSource;
