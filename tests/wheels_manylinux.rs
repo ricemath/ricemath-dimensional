@@ -29,7 +29,7 @@ fn wheels_replay_dimensional_fixtures_on_every_platform() {
     assert!(text.contains("musllinux_1_2_aarch64"));
     assert!(text.contains("windows-11-arm"));
     assert_eq!(
-        text.matches("--example fixture_results > fixture_results.tsv")
+        text.matches("--example \"$LIB_REPLAY_EXAMPLE\" > fixture_results.tsv")
             .count(),
         2
     );

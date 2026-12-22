@@ -18,7 +18,7 @@ Each file has one `env` block at the top. Change only these values for another l
 | `LIB_HEADER` | `ricemath_dimensional.h` | `c-release.yml` |
 | `LIB_WASM_PACKAGE` | `ricemath-dimensional-wasm` | `release-ci.yml`, `wheels.yml` |
 | `LIB_PYTHON_PACKAGE` | `pyrmathdimensional` | `release-ci.yml`, `wheels.yml` |
-| `LIB_REPLAY_EXAMPLE` | `fixture_results` | `release-ci.yml` |
+| `LIB_REPLAY_EXAMPLE` | `fixture_results` | `release-ci.yml`, `wheels.yml` |
 | `LIB_RESULTS_VARIABLE` | `RICEMATH_DIMENSIONAL_RESULTS` | `wheels.yml` |
 
 The `publish` job of `wheels.yml` has fixed text, because PyPI and `tools/gate.sh` check it.
