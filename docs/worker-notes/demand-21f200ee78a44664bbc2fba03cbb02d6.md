@@ -1,3 +1,4 @@
 Mechanical findings were scope-only; packet scope now allows the Languages-line files. Verifying gate; no source change expected.
 Added java tools to gate-prerequisites stub list.
 - 2026-12-22T18:02:50Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, docs/worker-notes/demand-21f200ee78a44664bbc2fba03cbb02d6.md.
+Removed java from missing-languages test (page is no longer under construction).
