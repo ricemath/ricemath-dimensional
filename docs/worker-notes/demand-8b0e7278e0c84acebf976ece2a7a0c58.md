@@ -11,3 +11,4 @@ The original assertion requires an external shared workflow, which contradicts t
 Gate passed Rust default and no_std tests, C checks, R tests (48 passed), and WebAssembly examples; remaining language checks are running.
 Prepared NEEDS_OWNER.json to resolve the explicit conflict between the recorded assertion authorization and retained scope rejection.
 - 2026-12-22T20:01:10Z launcher: no commit for 60 s; 275 s elapsed. Files changed so far: PROVENANCE.md, docs/worker-notes/demand-8b0e7278e0c84acebf976ece2a7a0c58.md, python/tests/test_pyo3_wheel.py.
+Go formatting, static analysis and race tests passed; the gate is now checking cross builds.
