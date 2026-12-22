@@ -13,3 +13,4 @@ Prepared NEEDS_OWNER.json to resolve the explicit conflict between the recorded 
 - 2026-12-22T20:01:10Z launcher: no commit for 60 s; 275 s elapsed. Files changed so far: PROVENANCE.md, docs/worker-notes/demand-8b0e7278e0c84acebf976ece2a7a0c58.md, python/tests/test_pyo3_wheel.py.
 Go formatting, static analysis and race tests passed; the gate is now checking cross builds.
 Go cross builds and standalone module tests passed; Ada gate regression tests passed (9 tests); Ada proof is running.
+Ada proof has produced no further output this minute; the known Python assertion conflict remains the blocker to a green gate.
