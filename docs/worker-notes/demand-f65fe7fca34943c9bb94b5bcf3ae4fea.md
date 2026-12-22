@@ -11,3 +11,4 @@ Gate passed no_std host tests, documentation, and microcontroller core build; no
 Gate passed C smoke (312 checks), R (48 tests), and wasm documentation (5 tests), and reached Go checks. Retained workflow acceptance tests still pass; scope resolution remains the only requested decision.
 Gate Go lint and race tests passed; cross builds are running. The restored Python workflow test has already failed independently and cannot be corrected within the rejected path scope.
 Gate passed Go cross builds and standalone-module tests, then reached Ada proof checks. No additional implementation changes are needed before the owner resolves the protected-test conflict.
+Ada proof checks are still running without new output. No log files were read. The named Python test independently establishes the scope blocker, and all review paths remain restored.
