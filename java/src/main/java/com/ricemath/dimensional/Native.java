@@ -35,6 +35,7 @@ final class Native {
    * Returns the handle of a C function. The first letter of the signature is the result (V for a
    * status code of type int, Z for size_t, P for a pointer); the other letters are the arguments.
    */
+  @SuppressWarnings("restricted")
   private static MethodHandle handle(String name, String signature) {
     return HANDLES.computeIfAbsent(
         name,

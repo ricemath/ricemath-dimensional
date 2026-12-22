@@ -2316,6 +2316,7 @@ public final class Dimensional {
    *
    * @return the version text
    */
+  @SuppressWarnings("restricted")
   public static String version() {
     MemorySegment p = (MemorySegment) Native.value("rm_dimensional_version", "P");
     return p.reinterpret(64).getString(0, StandardCharsets.UTF_8);

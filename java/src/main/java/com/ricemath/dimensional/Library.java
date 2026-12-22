@@ -10,6 +10,7 @@ import java.util.Locale;
 import java.util.Optional;
 
 /** Finds the C library once and gives its symbols to the binding. */
+@SuppressWarnings("restricted")
 final class Library {
   static final String PROPERTY = "ricemath.dimensional.lib";
   static final String ENVIRONMENT = "RICEMATH_DIMENSIONAL_LIB";
