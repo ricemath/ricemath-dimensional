@@ -418,7 +418,6 @@ rm -rf "$tmp"
 step "Java: compile with javac -Xlint:all -Werror (java/)"
 JAVA_OUT=target/java
 mkdir -p "$JAVA_OUT"
-find "$JAVA_OUT" -name '*.class' -delete
 javac --release 22 -Xlint:all -Werror -d "$JAVA_OUT/classes" $(find java/src/main -name '*.java' | sort)
 javac --release 22 -Xlint:all -Werror -cp "$JAVA_OUT/classes" -d "$JAVA_OUT/test-classes" $(find java/src/test -name '*.java' | sort)
 javac --release 22 -Xlint:all -Werror -cp "$JAVA_OUT/classes" -d "$JAVA_OUT/examples" java/examples/Example.java
