@@ -6,3 +6,4 @@ Focused Rust workflow tests: 3 passed. Running the restored Python workflow test
 git diff --exit-code confirms all three review paths match input base 39639a9a. A byte comparison detected checkout line-ending normalization in PROVENANCE.md; there is no Git diff. Gate continues through workspace tests.
 The named pytest test also reproduces KeyError: uses in 0.16 s. Wrote NEEDS_OWNER.json because the only correct test update is in the path explicitly rejected by the retained review; recommended authorizing that one assertion update.
 The full gate passed workspace tests, doctests, and validation-report comparison, and is now testing no_std. The protected Python workflow test remains the confirmed blocker; no workflow behavior was weakened.
+Restorations remain clean against input base. Waiting for the full gate to reach the confirmed Python test conflict; owner question is ready with two scope options.
