@@ -25,7 +25,7 @@ require_target() {
   esac
 }
 
-for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
+for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint java javac javadoc \
   mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy podchecker \
   prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
@@ -414,6 +414,28 @@ tmp=$(mktemp -d)
 tar -cf - go | tar -xf - -C "$tmp"
 (cd "$tmp/go" && unset RICEMATH_REPO_TESTS && export CGO_ENABLED=0 && test "$(go list -m)" = ricemath.com/dimensional && go build ./... && go vet ./... && go test -count=1 ./... && go mod tidy -diff)
 rm -rf "$tmp"
+
+step "Java: compile with javac -Xlint:all -Werror (java/)"
+JAVA_OUT=target/java
+mkdir -p "$JAVA_OUT"
+find "$JAVA_OUT" -name '*.class' -delete
+javac --release 22 -Xlint:all -Werror -d "$JAVA_OUT/classes" $(find java/src/main -name '*.java' | sort)
+javac --release 22 -Xlint:all -Werror -cp "$JAVA_OUT/classes" -d "$JAVA_OUT/test-classes" $(find java/src/test -name '*.java' | sort)
+javac --release 22 -Xlint:all -Werror -cp "$JAVA_OUT/classes" -d "$JAVA_OUT/examples" java/examples/Example.java
+
+step "Java: tests (coverage of the header, replay, errors, 4 threads) and the example of java/README.md"
+JAVA_RUN="java --enable-native-access=ALL-UNNAMED -Dricemath.dimensional.lib=$PWD/target/release/libricemath_dimensional_capi.so"
+for t in CoverageTest ReplayTest ErrorTest ThreadTest; do
+  $JAVA_RUN -cp "$JAVA_OUT/classes:$JAVA_OUT/test-classes" "com.ricemath.dimensional.$t"
+done
+$JAVA_RUN -cp "$JAVA_OUT/classes:$JAVA_OUT/examples" Example > "$JAVA_OUT/example.actual"
+awk '/^<!-- expected output of java\/examples\/Example.java -->$/ { marker=1; next } marker && /^```text$/ { block=1; next } block && /^```$/ { exit } block { print }' java/README.md > "$JAVA_OUT/example.expected"
+test -s "$JAVA_OUT/example.expected"
+diff -u "$JAVA_OUT/example.expected" "$JAVA_OUT/example.actual"
+
+step "Java: javadoc -Xdoclint:all with no warning"
+JAVADOC_LOG=$(javadoc -Xdoclint:all --release 22 -quiet -d "$JAVA_OUT/doc" $(find java/src/main -name '*.java' | sort) 2>&1) || { printf '%s\n' "$JAVADOC_LOG"; exit 1; }
+if printf '%s\n' "$JAVADOC_LOG" | grep -Eq 'warning|error'; then printf '%s\n' "$JAVADOC_LOG"; fail "javadoc printed a warning"; fi
 
 step "Ada: gate regression tests"
 node --test ada/tests/gate.test.mjs
