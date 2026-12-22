@@ -1,0 +1,91 @@
+//! Given the pinned CI template, local workflows keep its platforms and wheel replay.
+
+#[test]
+fn workflows_are_local_and_use_portable_runners() {
+    // Given all workflows, when their source is checked, then actions are local to each job.
+    for entry in std::fs::read_dir(".github/workflows").unwrap() {
+        let path = entry.unwrap().path();
+        if path.extension().is_some_and(|extension| extension == "yml") {
+            let text = std::fs::read_to_string(&path).unwrap();
+            for line in text.lines() {
+                assert!(
+                    !(line.contains("uses:") && line.contains("/.github/workflows/")),
+                    "{}: {line}",
+                    path.display()
+                );
+            }
+            for forbidden in ["macos-13", "macos-14", "-march=native", "target-cpu=native"] {
+                assert!(!text.contains(forbidden), "{}: {forbidden}", path.display());
+            }
+        }
+    }
+}
+
+#[test]
+fn wheels_replay_dimensional_fixtures_on_every_platform() {
+    // Given built wheels, when each platform tests them, then the installed package replays fixtures.
+    let text = include_str!("../.github/workflows/wheels.yml");
+    assert!(text.contains("manylinux2014_i686"));
+    assert!(text.contains("musllinux_1_2_aarch64"));
+    assert!(text.contains("windows-11-arm"));
+    assert_eq!(
+        text.matches("--example \"$LIB_REPLAY_EXAMPLE\" > fixture_results.tsv")
+            .count(),
+        2
+    );
+    assert_eq!(text.matches("python/tests/test_replay.py").count(), 2);
+    assert_eq!(
+        text.matches("assert $LIB_PYTHON_PACKAGE.BACKEND ==")
+            .count(),
+        2
+    );
+    assert!(!text.contains("--features catalog"));
+    assert!(!text.contains("catalog_results"));
+    assert!(!text.contains("wheel_replay.py"));
+}
+
+#[test]
+fn platform_and_archive_workflows_match_the_pinned_template() {
+    // Given the source copies, when library names change, then both workflows retain all template jobs.
+    for (source, workflow) in [
+        (
+            include_str!("../docs/sources/ci-template/release-ci.yml"),
+            include_str!("../.github/workflows/release-ci.yml"),
+        ),
+        (
+            include_str!("../docs/sources/ci-template/c-release.yml"),
+            include_str!("../.github/workflows/c-release.yml"),
+        ),
+    ] {
+        let expected = source
+            .replace("ricemath-roots", "ricemath-dimensional")
+            .replace("ricemath_roots", "ricemath_dimensional")
+            .replace("pyrmathroots", "pyrmathdimensional")
+            .replace(
+                "LIB_REPLAY_EXAMPLE: catalog_results",
+                "LIB_REPLAY_EXAMPLE: fixture_results",
+            );
+        assert_eq!(workflow, expected);
+    }
+    let source = include_str!("../docs/sources/ci-template/wheels.yml");
+    let workflow = include_str!("../.github/workflows/wheels.yml");
+    let matrix = |text: &str| {
+        text.split_once("      matrix:\n")
+            .unwrap()
+            .1
+            .split_once("    steps:\n")
+            .unwrap()
+            .0
+            .to_owned()
+    };
+    assert_eq!(matrix(workflow), matrix(source));
+    for value in [
+        "LIB_CAPI_PACKAGE: ricemath-dimensional-capi",
+        "LIB_CAPI_FILE: ricemath_dimensional_capi",
+        "LIB_WASM_PACKAGE: ricemath-dimensional-wasm",
+        "LIB_PYTHON_PACKAGE: pyrmathdimensional",
+        "LIB_RESULTS_VARIABLE: RICEMATH_DIMENSIONAL_RESULTS",
+    ] {
+        assert!(workflow.contains(value));
+    }
+}
