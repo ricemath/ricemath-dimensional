@@ -54,6 +54,12 @@ public final class ErrorTest {
       Check.equal("text", caught.field(), "bad text field");
     }
     Check.equal(Dimension.of(1, 0, 0, 0, 0, 0, 0), Dimensional.parseDimension("M"), "process goes on");
+    String missing = Library.missingMessage(Library.platform("Plan9", "mips"));
+    Check.that(missing.contains("plan9-mips"), "the error names the platform");
+    Check.that(missing.contains(Library.PROPERTY), "the error names the property");
+    Check.equal("macos-aarch64", Library.platform("Mac OS X", "aarch64"), "macos name");
+    Check.equal("windows-x86_64", Library.platform("Windows 11", "amd64"), "windows name");
+    Check.equal("linux-x86_64", Library.platform("Linux", "x86_64"), "linux name");
     System.out.println("ErrorTest: all checks passed");
   }
 }

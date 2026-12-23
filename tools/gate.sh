@@ -432,6 +432,42 @@ awk '/^<!-- expected output of java\/examples\/Example.java -->$/ { marker=1; ne
 test -s "$JAVA_OUT/example.expected"
 diff -u "$JAVA_OUT/example.expected" "$JAVA_OUT/example.actual"
 
+step "Java: jar with the C library of this platform, replay from the jar, pom.xml"
+JAR_ROOT="$JAVA_OUT/jar-root"
+rm -rf "$JAR_ROOT"
+platform=$(java -cp "$JAVA_OUT/classes:$JAVA_OUT/test-classes" com.ricemath.dimensional.PlatformName)
+mkdir -p "$JAR_ROOT/native/$platform"
+cp target/release/libricemath_dimensional_capi.so "$JAR_ROOT/native/$platform/"
+jar --create --file "$JAVA_OUT/ricemath-dimensional.jar" -C "$JAVA_OUT/classes" . -C "$JAR_ROOT" native
+for t in CoverageTest ReplayTest ErrorTest ThreadTest; do
+  env -u RICEMATH_DIMENSIONAL_LIB java --enable-native-access=ALL-UNNAMED \
+    -cp "$JAVA_OUT/ricemath-dimensional.jar:$JAVA_OUT/test-classes" "com.ricemath.dimensional.$t"
+done
+python3 -I - <<'PY'
+import re
+import xml.etree.ElementTree as ET
+
+ns = {"m": "http://maven.apache.org/POM/4.0.0"}
+root = ET.parse("java/pom.xml").getroot()
+for field in ("groupId", "artifactId", "version", "name", "description", "url"):
+    assert root.findtext("m:" + field, namespaces=ns), "pom.xml lacks " + field
+assert root.findtext("m:groupId", namespaces=ns) == "com.ricemath"
+assert root.findtext("m:artifactId", namespaces=ns) == "ricemath-dimensional"
+assert len(root.findall("m:licenses/m:license", ns)) == 2, "pom.xml needs both licences"
+assert root.find("m:developers/m:developer", ns) is not None, "pom.xml lacks a developer"
+assert root.findtext("m:scm/m:url", namespaces=ns), "pom.xml lacks scm"
+assert not root.findall("m:dependencies/m:dependency", ns), "pom.xml names a dependency"
+cargo = re.search(r'^version = "([^"]*)"', open("Cargo.toml").read(), re.M).group(1)
+assert root.findtext("m:version", namespaces=ns) == cargo, "pom.xml version differs from Cargo.toml"
+text = open(".github/workflows/maven.yml").read()
+for line in text.splitlines():
+    if "uses:" in line and not line.strip().startswith("#"):
+        ref = line.split("uses:")[1].split("#")[0].strip()
+        assert not ref.startswith("ricemath/"), "uses names another repository workflow"
+        assert re.fullmatch(r"[^@]+@[0-9a-f]{40}", ref), "action without a full commit id: " + ref
+assert text.count("startsWith(github.ref, 'refs/tags/v')") == 1 and "environment: maven-central" in text
+PY
+
 step "Java: javadoc -Xdoclint:all with no warning"
 JAVADOC_LOG=$(javadoc -Xdoclint:all --release 22 -quiet -d "$JAVA_OUT/doc" $(find java/src/main -name '*.java' | sort) 2>&1) || { printf '%s\n' "$JAVADOC_LOG"; exit 1; }
 if printf '%s\n' "$JAVADOC_LOG" | grep -Eq 'warning|error'; then printf '%s\n' "$JAVADOC_LOG"; fail "javadoc printed a warning"; fi

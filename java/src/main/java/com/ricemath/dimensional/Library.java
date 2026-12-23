@@ -46,21 +46,49 @@ final class Library {
     try {
       return SymbolLookup.libraryLookup(fileName(), Arena.global());
     } catch (IllegalArgumentException e) {
-      throw new UnsatisfiedLinkError(
-          "The C library was not found. Set the system property "
-              + PROPERTY
-              + " or the environment variable "
-              + ENVIRONMENT
-              + " to the file "
-              + fileName()
-              + ", or put that file on the system library path.");
+      throw new UnsatisfiedLinkError(missingMessage(platform()));
     }
   }
 
+  /** Names the platform of this process as os-arch, for example linux-x86_64. */
+  static String platform() {
+    return platform(System.getProperty("os.name", ""), System.getProperty("os.arch", ""));
+  }
+
+  static String platform(String osName, String archName) {
+    String os = osName.toLowerCase(Locale.ROOT);
+    String arch = archName.toLowerCase(Locale.ROOT);
+    if (os.startsWith("mac") || os.startsWith("darwin")) {
+      os = "macos";
+    } else if (os.startsWith("windows")) {
+      os = "windows";
+    } else if (os.startsWith("linux")) {
+      os = "linux";
+    } else {
+      os = os.replace(' ', '-');
+    }
+    if (arch.equals("amd64") || arch.equals("x86_64")) {
+      arch = "x86_64";
+    } else if (arch.equals("arm64") || arch.equals("aarch64")) {
+      arch = "aarch64";
+    }
+    return os + "-" + arch;
+  }
+
+  static String missingMessage(String platform) {
+    return "The jar holds no C library for the platform "
+        + platform
+        + ", and none was found on the system library path. Set the system property "
+        + PROPERTY
+        + " or the environment variable "
+        + ENVIRONMENT
+        + " to the file "
+        + fileName()
+        + ".";
+  }
+
   private static Optional<Path> unpack() {
-    String system = System.getProperty("os.name", "").toLowerCase(Locale.ROOT).replace(' ', '-');
-    String machine = System.getProperty("os.arch", "").toLowerCase(Locale.ROOT);
-    String resource = "/native/" + system + "-" + machine + "/" + fileName();
+    String resource = "/native/" + platform() + "/" + fileName();
     try (InputStream in = Library.class.getResourceAsStream(resource)) {
       if (in == null) {
         return Optional.empty();
@@ -68,8 +96,13 @@ final class Library {
       Path dir = Files.createTempDirectory("ricemath-dimensional");
       Path file = dir.resolve(fileName());
       Files.copy(in, file);
-      file.toFile().deleteOnExit();
-      dir.toFile().deleteOnExit();
+      Runtime.getRuntime()
+          .addShutdownHook(
+              new Thread(
+                  () -> {
+                    file.toFile().delete();
+                    dir.toFile().delete();
+                  }));
       return Optional.of(file);
     } catch (IOException e) {
       return Optional.empty();
