@@ -185,8 +185,8 @@ fn unavailable(reason: &'static str) -> UncertainError {
 
 // Powers are twice the mathematical exponents, allowing Froude's half powers.
 // Scaling each factor avoids intermediate overflow, also for zero nominal inputs.
-fn monomial<const N: usize>(values: [f64; N], powers: [i32; N]) -> f64 {
-    let mut mantissa = 1.0;
+fn monomial<const N: usize>(values: [f64; N], powers: [i32; N], coefficient: f64) -> f64 {
+    let mut mantissa = coefficient;
     let mut exponent = 0;
     for (value, power) in values.into_iter().zip(powers) {
         if power == 0 {
@@ -328,7 +328,7 @@ impl<const N: usize> Product<N> {
                 .ok_or_else(|| unavailable("input layout"))?;
             let coefficient = f64::from(*power) / 2.0;
             *power -= 2;
-            let slope = coefficient * monomial(wide, powers);
+            let slope = monomial(wide, powers, coefficient);
             *slope_out = T::from_f64(slope);
             if !slope.is_finite() || (full && !slope_out.is_finite()) {
                 return Err(unavailable(name));
@@ -338,17 +338,22 @@ impl<const N: usize> Product<N> {
                 return Err(unavailable("standard deviation exceeds the finite range"));
             }
         }
+        let scale = weighted
+            .iter()
+            .fold(0.0_f64, |scale, value| scale.max(value.abs()));
         let mut projections = [0.0; N];
         for (row, weight) in lower.iter().zip(weighted) {
             for (projection, coefficient) in projections.iter_mut().zip(row) {
-                *projection += coefficient * weight;
+                if scale > 0.0 {
+                    *projection += coefficient * (weight / scale);
+                }
             }
         }
         let mut std_dev = 0.0;
         for projection in projections {
             std_dev = libm::hypot(std_dev, projection);
         }
-        let std_dev = T::from_f64(std_dev);
+        let std_dev = T::from_f64(std_dev * scale);
         if !std_dev.is_finite() {
             return Err(unavailable("standard deviation exceeds the finite range"));
         }
