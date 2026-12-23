@@ -130,6 +130,9 @@ These numbers are test numbers, not property data.
 - **Rate constant:** The factor that relates reaction speed to the amount present in a reaction law. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Reaction_rate_constant).
 - **Numerical range:** The smallest and largest values a number type can represent. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Floating-point_arithmetic).
 
+- **Wide whole-number storage:** `i128` stores signed whole numbers using 128 bits for intermediate calculations. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Integer_(computer_science)).
+- **Derived SI symbols:** `Hz` means cycles per second, `N` means newtons of force, `Pa` means newtons per square metre, and `W` means joules per second. Read more: [Wikipedia](https://en.wikipedia.org/wiki/International_System_of_Units).
+
 ## How the parts fit together
 
 - **Groups:** the ten sections above, from Flow to Float operations, hold one function for each named number or tool.

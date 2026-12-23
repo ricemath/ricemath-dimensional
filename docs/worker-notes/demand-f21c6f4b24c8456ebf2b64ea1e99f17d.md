@@ -30,3 +30,4 @@ Continued waiting for the declared gate through the remaining bindings; no task 
 Perl replay tests are passing while the gate finishes its standalone-package and remaining binding checks. All task-specific documentation and HTTP checks already passed.
 Perl gate completed with 185 passing tests. Python lint, pyo3 builds, and parity checks passed; the gate is moving through the remaining front ends.
 Full-gate monitoring continues; no failures require a documentation change, and all seven acceptance areas have passing focused evidence.
+Completed glossary coverage for the newly mentioned i128 intermediate storage and derived SI symbols. Focused checks and the page checker were rerun; these definitions reuse already-verified Wikipedia destinations.
