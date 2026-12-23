@@ -25,7 +25,7 @@ require_target() {
   esac
 }
 
-for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint java javac javadoc \
+for tool in c++ cargo cc clang-tidy cppcheck g++ gcc dotnet go gofumpt goimports golangci-lint java javac javadoc \
   mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy podchecker \
   prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
@@ -471,6 +471,23 @@ PY
 step "Java: javadoc -Xdoclint:all with no warning"
 JAVADOC_LOG=$(javadoc -Xdoclint:all --release 22 -quiet -d "$JAVA_OUT/doc" $(find java/src/main -name '*.java' | sort) 2>&1) || { printf '%s\n' "$JAVADOC_LOG"; exit 1; }
 if printf '%s\n' "$JAVADOC_LOG" | grep -Eq 'warning|error'; then printf '%s\n' "$JAVADOC_LOG"; fail "javadoc printed a warning"; fi
+
+step "C#: dotnet build (restore with no package source, warnings are errors; csharp/)"
+CS_OUT=target/csharp
+mkdir -p "$CS_OUT/no-source"
+for proj in csharp/src/RiceMath.Dimensional.csproj csharp/tests/RiceMath.Dimensional.Tests.csproj csharp/examples/Example/Example.csproj; do
+  dotnet restore "$proj" --source "$PWD/$CS_OUT/no-source"
+  dotnet build "$proj" --no-restore -warnaserror
+  dotnet format "$proj" --verify-no-changes --no-restore
+done
+
+step "C#: tests (coverage of the header, replay, errors, 4 threads) and the example of csharp/README.md"
+CS_LIB="$PWD/target/release/libricemath_dimensional_capi.so"
+RICEMATH_DIMENSIONAL_LIB="$CS_LIB" dotnet "$CS_OUT/bin/RiceMath.Dimensional.Tests/RiceMath.Dimensional.Tests.dll" "$PWD"
+RICEMATH_DIMENSIONAL_LIB="$CS_LIB" dotnet "$CS_OUT/bin/Example/Example.dll" > "$CS_OUT/example.actual"
+awk '/^<!-- expected output of csharp\/examples\/Example\/Program.cs -->$/ { marker=1; next } marker && /^```text$/ { block=1; next } block && /^```$/ { exit } block { print }' csharp/README.md > "$CS_OUT/example.expected"
+test -s "$CS_OUT/example.expected"
+diff -u "$CS_OUT/example.expected" "$CS_OUT/example.actual"
 
 step "Ada: gate regression tests"
 node --test ada/tests/gate.test.mjs
