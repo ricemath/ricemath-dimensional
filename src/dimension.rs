@@ -72,6 +72,8 @@ impl Dimension {
     /// Volumetric thermal expansion coefficient, `Θ^-1`.
     pub const EXPANSION_COEFFICIENT: Self = Self::new(0, 0, 0, 0, -1, 0, 0);
 
+    /// Records which kinds of measurement a quantity contains. Use it to describe a quantity before you combine it with others.
+    ///
     /// The dimension `M^m L^l T^t I^i Θ^theta N^n J^j`.
     ///
     /// # Usage
@@ -89,6 +91,10 @@ impl Dimension {
     ///
     /// # See also
     /// [`Self::product`] adds exponents; [`Self::power`] multiplies exponents by an integer.
+    ///
+    /// # How it fits
+    /// Pass the result to [`crate::Dimension::product`] to combine kinds or [`crate::notation::format_dimension`] to display them.
+    /// Read about [exponent rules](https://en.wikipedia.org/wiki/Exponentiation) on Wikipedia.
     #[must_use]
     pub const fn new(m: i32, l: i32, t: i32, i: i32, theta: i32, n: i32, j: i32) -> Self {
         Self {
@@ -96,6 +102,8 @@ impl Dimension {
         }
     }
 
+    /// Checks whether all measurement kinds cancel. Use it to check the dimension of a ratio or product.
+    ///
     /// True when every exponent is 0.
     ///
     /// # Usage
@@ -112,6 +120,10 @@ impl Dimension {
     ///
     /// # See also
     /// [`Self::quotient`] forms a ratio's dimension; [`Self::power`] scales exponents.
+    ///
+    /// # How it fits
+    /// Use it on the output of [`crate::matrix::product_dimension`] to check whole-number group powers.
+    /// Read about [exponents](https://en.wikipedia.org/wiki/Exponentiation) on Wikipedia.
     #[must_use]
     pub fn is_dimensionless(self) -> bool {
         self.exponents.iter().all(|&e| e == 0)
@@ -131,6 +143,8 @@ impl Dimension {
         Ok(out)
     }
 
+    /// Finds the kind of measurement you get when you multiply two quantities. Use it to check the units of a calculation.
+    ///
     /// The dimension of the product of two quantities (the exponents add).
     ///
     /// # Usage
@@ -151,10 +165,16 @@ impl Dimension {
     ///
     /// # See also
     /// [`Self::quotient`] subtracts exponents; [`Self::power`] repeats a product.
+    ///
+    /// # How it fits
+    /// Use [`crate::Dimension::quotient`] for division or [`crate::matrix::product_dimension`] for a list of powered quantities.
+    /// Read about [product rule for powers](https://en.wikipedia.org/wiki/Exponentiation) on Wikipedia.
     pub fn product(self, other: Self) -> Result<Self, Error> {
         self.zip_with(other, i32::checked_add)
     }
 
+    /// Finds the kind of measurement you get when you divide two quantities. Use it to check the units of a calculation.
+    ///
     /// The dimension of the quotient `self / other` (the exponents subtract).
     ///
     /// # Usage
@@ -175,10 +195,16 @@ impl Dimension {
     ///
     /// # See also
     /// [`Self::product`] adds exponents; [`Self::is_dimensionless`] checks a resulting ratio.
+    ///
+    /// # How it fits
+    /// Use [`crate::Dimension::product`] for multiplication and [`crate::Dimension::is_dimensionless`] to test cancellation.
+    /// Read about [quotient rule for powers](https://en.wikipedia.org/wiki/Exponentiation) on Wikipedia.
     pub fn quotient(self, other: Self) -> Result<Self, Error> {
         self.zip_with(other, i32::checked_sub)
     }
 
+    /// Finds the kind of measurement you get when you raise a quantity to a whole-number power. Use it for squares, cubes or inverse quantities.
+    ///
     /// The dimension of the power `self^k` (the exponents times `k`).
     ///
     /// # Usage
@@ -199,6 +225,10 @@ impl Dimension {
     ///
     /// # See also
     /// [`Self::product`] combines two dimensions; [`Self::quotient`] divides them.
+    ///
+    /// # How it fits
+    /// Use [`crate::matrix::product_dimension`] when several dimensions each need a different power.
+    /// Read about [power rule](https://en.wikipedia.org/wiki/Exponentiation) on Wikipedia.
     pub fn power(self, k: i32) -> Result<Self, Error> {
         self.zip_with(Self::DIMENSIONLESS, |a, _| a.checked_mul(k))
     }

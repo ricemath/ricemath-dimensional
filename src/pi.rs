@@ -52,23 +52,25 @@ use crate::float::Float;
 use crate::matrix::{Echelon, MAX_EXPONENT, MAX_VARIABLES, check_variables};
 use crate::rational::Rational;
 
-/// /// The pivot columns of the dimension matrix: the default repeating variables.
-/// ///
-/// /// Writes the `r = rank` pivot columns of [`Echelon::new`]`(vars)` (the first independent
-/// /// variables in index order) to `out[0..r]` and returns `r`.
+/// Chooses measurements that can cancel the units of the others. Use it when you have no preferred choice.
+///
+/// The pivot columns of the dimension matrix: the default repeating variables.
+///
+/// Writes the `r = rank` pivot columns of [`Echelon::new`]`(vars)` (the first independent
+/// variables in index order) to `out[0..r]` and returns `r`.
 ///
 /// # Usage
 ///
-/// /// Use it to pick a valid repeating set for [`pi_groups`] when you have no preference. If you
-/// /// want chosen variables (for example density, speed and length), pass your own indices to
-/// /// [`pi_groups`] instead. `vars` holds 1 to 16 dimensions; `out` needs at least `rank` slots.
-/// /// Common mistake: using the full length of `out` as the count; use the returned rank.
+/// Use it to pick a valid repeating set for [`pi_groups`] when you have no preference. If you
+/// want chosen variables (for example density, speed and length), pass your own indices to
+/// [`pi_groups`] instead. `vars` holds 1 to 16 dimensions; `out` needs at least `rank` slots.
+/// Common mistake: using the full length of `out` as the count; use the returned rank.
 ///
 /// # Errors
 ///
-/// /// [`Error::InvalidInput`] (`vars`) when `vars` is empty, holds more than 16 variables, or
-/// /// an exponent is larger than 16 in magnitude; (`out`) when `out` holds fewer than `rank`
-/// /// indices.
+/// [`Error::InvalidInput`] (`vars`) when `vars` is empty, holds more than 16 variables, or
+/// an exponent is larger than 16 in magnitude; (`out`) when `out` holds fewer than `rank`
+/// indices.
 ///
 /// # Examples
 ///
@@ -85,8 +87,12 @@ use crate::rational::Rational;
 ///
 /// # See also
 ///
-/// /// - [`pi_groups`]: builds the groups from this set or from your own.
-/// /// - [`crate::matrix::Echelon::pivots`]: the same indices as a borrowed slice.
+/// - [`pi_groups`]: builds the groups from this set or from your own.
+/// - [`crate::matrix::Echelon::pivots`]: the same indices as a borrowed slice.
+///
+/// # How it fits
+/// Pass the written positions to [`crate::pi::pi_groups`], or use [`crate::pi::repeating_by_preference`] to control selection order.
+/// Read about [Gauss–Jordan elimination](https://en.wikipedia.org/wiki/Gaussian_elimination) on Wikipedia.
 pub fn default_repeating(vars: &[Dimension], out: &mut [usize]) -> Result<usize, Error> {
     check_variables(vars)?;
     let form = Echelon::new(vars)?;
@@ -100,6 +106,8 @@ pub fn default_repeating(vars: &[Dimension], out: &mut [usize]) -> Result<usize,
     Ok(rank)
 }
 
+/// Chooses measurements that can cancel the units of the others in your preferred order. Use it when some measurements are easier to control.
+///
 /// Selects the first independent variables in the supplied preference order.
 ///
 /// # Usage
@@ -121,6 +129,10 @@ pub fn default_repeating(vars: &[Dimension], out: &mut [usize]) -> Result<usize,
 ///
 /// # See also
 /// [`default_repeating`] uses index order; [`is_repeating_set`] checks a chosen set.
+///
+/// # How it fits
+/// Pass its selected positions to [`crate::pi::pi_groups`], or use [`crate::pi::default_repeating`] for input order.
+/// Read about [Gauss–Jordan elimination](https://en.wikipedia.org/wiki/Gaussian_elimination) on Wikipedia.
 pub fn repeating_by_preference(
     vars: &[Dimension],
     order: &[usize],
@@ -149,6 +161,8 @@ pub fn repeating_by_preference(
     Ok(rank)
 }
 
+/// Checks whether your chosen measurements can cancel all the other units. Use it before you build groups with a chosen set.
+///
 /// Whether the chosen variables form an independent set spanning all dimensions.
 ///
 /// # Usage
@@ -169,6 +183,10 @@ pub fn repeating_by_preference(
 ///
 /// # See also
 /// [`repeating_by_preference`] selects a set; [`pi_groups`] builds its groups.
+///
+/// # How it fits
+/// Call it before [`crate::pi::pi_groups`] when checking a user-selected set, or let [`crate::pi::default_repeating`] choose one.
+/// Read about [Gauss–Jordan elimination](https://en.wikipedia.org/wiki/Gaussian_elimination) on Wikipedia.
 pub fn is_repeating_set(vars: &[Dimension], repeating: &[usize]) -> Result<bool, Error> {
     check_variables(vars)?;
     check_indices(vars, repeating, "repeating")?;
@@ -196,35 +214,37 @@ fn check_indices(vars: &[Dimension], indices: &[usize], name: &'static str) -> R
     Ok(())
 }
 
-/// /// The Buckingham pi groups of `repeating`, with exact rational exponents.
-/// ///
-/// /// One group for each variable `q` that is not repeating, in increasing order of `q`. Group
-/// /// `g` is `vars[q] * prod_j vars[repeating[j]]^a_j`. The exponents `a_j` solve
-/// /// `sum_j a_j * vars[repeating[j]] = -vars[q]` exactly (the repeating columns first, then
-/// /// the reduced row echelon form: `a_j = -R[j][p]`). They are written to `out[g]`:
-/// /// `out[g][q] = 1`, `out[g][repeating[j]] = a_j`, and every other entry is 0. Returns
-/// /// `k = vars.len() - rank`. Rows of `out` from `k` on are not changed.
-/// ///
-/// /// Checked in this order: `vars` (1 to 16 variables, every exponent at most 16 in
-/// /// magnitude); then `repeating` (each index is less than `n`, no index is twice, the length
-/// /// is the rank, and the repeating variables are independent); then `out.len() >= k`. An empty
-/// /// `repeating` is valid when the rank is 0.
+/// Builds combinations of measurements whose units cancel. Use it when you want each remaining measurement to have its own comparison group.
+///
+/// The Buckingham pi groups of `repeating`, with exact rational exponents.
+///
+/// One group for each variable `q` that is not repeating, in increasing order of `q`. Group
+/// `g` is `vars[q] * prod_j vars[repeating[j]]^a_j`. The exponents `a_j` solve
+/// `sum_j a_j * vars[repeating[j]] = -vars[q]` exactly (the repeating columns first, then
+/// the reduced row echelon form: `a_j = -R[j][p]`). They are written to `out[g]`:
+/// `out[g][q] = 1`, `out[g][repeating[j]] = a_j`, and every other entry is 0. Returns
+/// `k = vars.len() - rank`. Rows of `out` from `k` on are not changed.
+///
+/// Checked in this order: `vars` (1 to 16 variables, every exponent at most 16 in
+/// magnitude); then `repeating` (each index is less than `n`, no index is twice, the length
+/// is the rank, and the repeating variables are independent); then `out.len() >= k`. An empty
+/// `repeating` is valid when the rank is 0.
 ///
 /// # Usage
 ///
-/// /// Use it to build the dimensionless groups of a problem for a repeating set you choose. For
-/// /// a default set, get it from [`default_repeating`]; for integer-only vectors, call
-/// /// [`crate::nullspace::nullspace_basis`]. `repeating` has exactly `rank` distinct indices of
-/// /// independent variables. `out` needs `vars.len() - rank` rows.
-/// /// Common mistake: a repeating set that is dependent (for example length, area and volume).
+/// Use it to build the dimensionless groups of a problem for a repeating set you choose. For
+/// a default set, get it from [`default_repeating`]; for integer-only vectors, call
+/// [`crate::nullspace::nullspace_basis`]. `repeating` has exactly `rank` distinct indices of
+/// independent variables. `out` needs `vars.len() - rank` rows.
+/// Common mistake: a repeating set that is dependent (for example length, area and volume).
 ///
 /// # Errors
 ///
-/// /// [`Error::InvalidInput`] (`vars`) when `vars` is empty, holds more than 16 variables, or
-/// /// an exponent is larger than 16 in magnitude; (`repeating`) when an index is not less than
-/// /// `n`, an index is twice, the length is not the rank, or the repeating variables are not
-/// /// independent; (`out`) when `out` holds fewer than `vars.len() - rank` groups.
-/// /// [`Error::NoValue`] when a rational exponent does not fit in its integer type.
+/// [`Error::InvalidInput`] (`vars`) when `vars` is empty, holds more than 16 variables, or
+/// an exponent is larger than 16 in magnitude; (`repeating`) when an index is not less than
+/// `n`, an index is twice, the length is not the rank, or the repeating variables are not
+/// independent; (`out`) when `out` holds fewer than `vars.len() - rank` groups.
+/// [`Error::NoValue`] when a rational exponent does not fit in its integer type.
 ///
 /// # Examples
 ///
@@ -242,9 +262,13 @@ fn check_indices(vars: &[Dimension], indices: &[usize], name: &'static str) -> R
 ///
 /// # See also
 ///
-/// /// - [`default_repeating`]: a valid repeating set when you have no preference.
-/// /// - [`crate::nullspace::nullspace_basis`]: integer vectors, no repeating set.
-/// /// - [`crate::matrix::product_dimension`]: checks that a group is dimensionless.
+/// - [`default_repeating`]: a valid repeating set when you have no preference.
+/// - [`crate::nullspace::nullspace_basis`]: integer vectors, no repeating set.
+/// - [`crate::matrix::product_dimension`]: checks that a group is dimensionless.
+///
+/// # How it fits
+/// Choose positions with [`crate::pi::default_repeating`], then pass a written row to [`crate::pi::pi_value`] if its powers meet that function's limits.
+/// Read about [Gauss–Jordan elimination](https://en.wikipedia.org/wiki/Gaussian_elimination) on Wikipedia.
 pub fn pi_groups(
     vars: &[Dimension],
     repeating: &[usize],
@@ -376,6 +400,8 @@ fn fill_row(
     Ok(())
 }
 
+/// Calculates the value of a combination whose units cancel. Use it after you have chosen the powers of the measurements.
+///
 /// Evaluates a pi group with integer or half-integer exponents.
 /// # Usage
 /// Supply positive values in exponent order. Products use scaled arithmetic.
@@ -390,12 +416,18 @@ fn fill_row(
 /// ```
 /// # See also
 /// [`pi_groups`] constructs groups; [`prototype_value`] preserves their values.
+///
+/// # How it fits
+/// Use [`crate::pi::pi_groups`] to derive dimension-canceling powers, or [`crate::pi::prototype_value`] to match a group between two systems.
+/// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
 pub fn pi_value<T: Float>(group: &[Rational], values: &[T]) -> Result<T, Error> {
     let powers = half_powers(group)?;
     check_values(values, group.len(), "values")?;
     evaluate(&powers, values, None)
 }
 
+/// Finds a measurement for a full-size system that keeps the same comparison number as a model. Use it to match one group between the two systems.
+///
 /// Solves for a prototype value that preserves the model's pi group.
 /// # Usage
 /// Supply positive finite entries; the validated prototype placeholder is unused.
@@ -411,6 +443,10 @@ pub fn pi_value<T: Float>(group: &[Rational], values: &[T]) -> Result<T, Error> 
 /// ```
 /// # See also
 /// [`pi_value`] evaluates the preserved product; [`pi_groups`] constructs groups.
+///
+/// # How it fits
+/// Use [`crate::pi::pi_value`] to compare group values and [`crate::pi::pi_groups`] to derive the group powers.
+/// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
 pub fn prototype_value<T: Float>(
     group: &[Rational],
     model: &[T],

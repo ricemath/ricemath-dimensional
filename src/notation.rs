@@ -47,22 +47,24 @@
 use crate::dimension::{BASE_SYMBOLS, Dimension};
 use crate::error::{Error, invalid, too_large};
 
-/// /// Formats `M^e0 L^e1 T^e2 I^e3 Θ^e4 N^e5 J^e6` in base order.
-/// ///
-/// /// Zero exponents are omitted, exponent one is implicit, and the dimensionless
-/// /// dimension is `1`. Every `i32` exponent is valid. `buf` must fit the UTF-8 text.
+/// Writes the kind of measurement as short text. Use it to display a dimension without storing a measured value.
+///
+/// Formats `M^e0 L^e1 T^e2 I^e3 Θ^e4 N^e5 J^e6` in base order.
+///
+/// Zero exponents are omitted, exponent one is implicit, and the dimensionless
+/// dimension is `1`. Every `i32` exponent is valid. `buf` must fit the UTF-8 text.
 ///
 /// # Usage
 ///
-/// /// Use it to show a [`Dimension`] as text without allocation. To read such text back, call
-/// /// [`parse_dimension`]. Size `buf` for the worst case: `Θ` takes two bytes, and each
-/// /// exponent takes up to 12 bytes with its sign and `^`; 7 symbols and 6 spaces need under 140.
-/// /// Common mistake: a short buffer. The output is a `&str` that borrows `buf`.
+/// Use it to show a [`Dimension`] as text without allocation. To read such text back, call
+/// [`parse_dimension`]. Size `buf` for the worst case: `Θ` takes two bytes, and each
+/// exponent takes up to 12 bytes with its sign and `^`; 7 symbols and 6 spaces need under 140.
+/// Common mistake: a short buffer. The output is a `&str` that borrows `buf`.
 ///
 /// # Errors
 ///
-/// /// Returns [`Error::InvalidInput`] named `buf` when the buffer is too short,
-/// /// or [`Error::NoValue`] if the written bytes cannot be interpreted as UTF-8.
+/// Returns [`Error::InvalidInput`] named `buf` when the buffer is too short,
+/// or [`Error::NoValue`] if the written bytes cannot be interpreted as UTF-8.
 ///
 /// # Examples
 ///
@@ -75,7 +77,11 @@ use crate::error::{Error, invalid, too_large};
 ///
 /// # See also
 ///
-/// /// - [`parse_dimension`]: the inverse; it reads this text back.
+/// - [`parse_dimension`]: the inverse; it reads this text back.
+///
+/// # How it fits
+/// Use [`crate::notation::parse_dimension`] to read this text back into a dimension.
+/// Read about [UTF-8](https://en.wikipedia.org/wiki/UTF-8) on Wikipedia.
 pub fn format_dimension(d: Dimension, buf: &mut [u8]) -> Result<&str, Error> {
     let mut written = 0;
     for (symbol, exponent) in BASE_SYMBOLS.iter().zip(d.exponents) {
@@ -123,25 +129,27 @@ fn append(buf: &mut [u8], written: &mut usize, text: &[u8]) -> Result<(), Error>
     Ok(())
 }
 
-/// /// Parses a dimension by adding the integer exponents of each base symbol.
-/// ///
-/// /// Accepts the module grammar: separators space, `*`, and `·`; symbols from
-/// /// [`BASE_SYMBOLS`] or `Theta`; optional `^` followed by a signed ASCII decimal
-/// /// `i32`. The token `1` must occur alone. Repeated symbols add with checked sums.
+/// Reads a kind of measurement from short text. Use it when a user or file supplies a dimension.
+///
+/// Parses a dimension by adding the integer exponents of each base symbol.
+///
+/// Accepts the module grammar: separators space, `*`, and `·`; symbols from
+/// [`BASE_SYMBOLS`] or `Theta`; optional `^` followed by a signed ASCII decimal
+/// `i32`. The token `1` must occur alone. Repeated symbols add with checked sums.
 ///
 /// # Usage
 ///
-/// /// Use it to read a dimension from user text or a config value. To write one, call
-/// /// [`format_dimension`]. Symbols are case-sensitive: `M L T I Θ N J` or `Theta`.
-/// /// Exponents are `i32` with an optional sign. Repeated symbols add: `L L` is `L^2`.
-/// /// Common mistakes: `/` for division (write `L^-1`), a lower-case symbol, and `1` mixed
-/// /// with other tokens.
+/// Use it to read a dimension from user text or a config value. To write one, call
+/// [`format_dimension`]. Symbols are case-sensitive: `M L T I Θ N J` or `Theta`.
+/// Exponents are `i32` with an optional sign. Repeated symbols add: `L L` is `L^2`.
+/// Common mistakes: `/` for division (write `L^-1`), a lower-case symbol, and `1` mixed
+/// with other tokens.
 ///
 /// # Errors
 ///
-/// /// Returns [`Error::InvalidInput`] named `text` for an empty input or a token
-/// /// outside the grammar (including an exponent outside `i32`). Returns
-/// /// [`Error::NoValue`] if a sum of exponents leaves `i32`.
+/// Returns [`Error::InvalidInput`] named `text` for an empty input or a token
+/// outside the grammar (including an exponent outside `i32`). Returns
+/// [`Error::NoValue`] if a sum of exponents leaves `i32`.
 ///
 /// # Examples
 ///
@@ -154,7 +162,11 @@ fn append(buf: &mut [u8], written: &mut usize, text: &[u8]) -> Result<(), Error>
 ///
 /// # See also
 ///
-/// /// - [`format_dimension`]: the inverse; it writes this text.
+/// - [`format_dimension`]: the inverse; it writes this text.
+///
+/// # How it fits
+/// Use [`crate::notation::format_dimension`] to write a consistent spelling of the result, then [`crate::matrix::rank`] to compare it with other dimensions.
+/// Read about [token](https://en.wikipedia.org/wiki/Lexical_analysis) on Wikipedia.
 pub fn parse_dimension(text: &str) -> Result<Dimension, Error> {
     let mut tokens = text
         .split([' ', '*', '·'])

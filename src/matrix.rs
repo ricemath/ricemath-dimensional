@@ -62,22 +62,24 @@ pub struct Echelon {
 }
 
 impl Echelon {
-    /// /// The reduced row echelon form of the dimension matrix of `vars`.
+    /// Builds a reduced table of measurement kinds. Use it to inspect which measurements add independent information.
+    ///
+    /// The reduced row echelon form of the dimension matrix of `vars`.
     ///
     /// # Usage
     ///
-    /// /// Use it when you need the pivot columns or single entries of the reduced matrix.
-    /// /// For only the rank, call [`rank`]. For integer relations between the variables, call
-    /// /// [`crate::nullspace::nullspace_basis`].
-    /// /// `vars` holds 1 to 16 dimensions; each base exponent is at most 16 in magnitude
-    /// /// (`spec/matrix.yaml`). The columns are the variables in the order you give them.
-    /// /// Common mistake: expecting a pivot at a variable that depends on earlier ones; the pivots
-    /// /// are the first independent columns in index order.
+    /// Use it when you need the pivot columns or single entries of the reduced matrix.
+    /// For only the rank, call [`rank`]. For integer relations between the variables, call
+    /// [`crate::nullspace::nullspace_basis`].
+    /// `vars` holds 1 to 16 dimensions; each base exponent is at most 16 in magnitude
+    /// (`spec/matrix.yaml`). The columns are the variables in the order you give them.
+    /// Common mistake: expecting a pivot at a variable that depends on earlier ones; the pivots
+    /// are the first independent columns in index order.
     ///
     /// # Errors
     ///
-    /// /// [`Error::InvalidInput`] (`vars`) when `vars` is empty, holds more than 16 variables, or an
-    /// /// exponent is larger than 16 in magnitude.
+    /// [`Error::InvalidInput`] (`vars`) when `vars` is empty, holds more than 16 variables, or an
+    /// exponent is larger than 16 in magnitude.
     ///
     /// # Examples
     ///
@@ -91,9 +93,13 @@ impl Echelon {
     ///
     /// # See also
     ///
-    /// /// - [`rank`]: only the rank, as a number.
-    /// /// - [`crate::nullspace::nullspace_basis`]: integer exponent vectors from the same matrix.
-    /// /// - [`crate::pi::pi_groups`]: dimensionless groups built from this form.
+    /// - [`rank`]: only the rank, as a number.
+    /// - [`crate::nullspace::nullspace_basis`]: integer exponent vectors from the same matrix.
+    /// - [`crate::pi::pi_groups`]: dimensionless groups built from this form.
+    ///
+    /// # How it fits
+    /// Read the result with [`crate::Echelon::rank`], [`crate::Echelon::pivots`] and [`crate::Echelon::entry`].
+    /// Read about [Gauss–Jordan elimination](https://en.wikipedia.org/wiki/Gaussian_elimination) on Wikipedia.
     pub fn new(vars: &[Dimension]) -> Result<Self, Error> {
         check_variables(vars)?;
         let mut rows = [[Rational::ZERO; MAX_VARIABLES]; BASE_COUNT];
@@ -150,6 +156,8 @@ impl Echelon {
         Ok(())
     }
 
+    /// Counts the independent columns in a reduced table. Use it after you have built the table.
+    ///
     /// The rank of the dimension matrix (the number of pivot columns).
     ///
     /// # Usage
@@ -164,11 +172,17 @@ impl Echelon {
     ///
     /// # See also
     /// [`Self::variables`] counts all columns; [`Self::pivots`] identifies independent columns.
+    ///
+    /// # How it fits
+    /// Subtract it from [`crate::Echelon::variables`] to find the number of independent groups.
+    /// Read about [matrix rank](https://en.wikipedia.org/wiki/Rank_(linear_algebra)) on Wikipedia.
     #[must_use]
     pub const fn rank(&self) -> usize {
         self.rank
     }
 
+    /// Counts all input measurements in a reduced table. Use it to know how many columns you can read.
+    ///
     /// The number of variables `n` (the columns).
     ///
     /// # Usage
@@ -183,20 +197,26 @@ impl Echelon {
     ///
     /// # See also
     /// [`Self::rank`] counts independent columns; [`Self::new`] builds the matrix.
+    ///
+    /// # How it fits
+    /// Use this count to bound column positions passed to [`crate::Echelon::entry`].
+    /// Read about [matrix](https://en.wikipedia.org/wiki/Matrix_(mathematics)) on Wikipedia.
     #[must_use]
     pub const fn variables(&self) -> usize {
         self.variables
     }
 
-    /// /// The pivot columns in increasing order (`rank` values): the first independent
-    /// /// variables in index order.
+    /// Shows which input measurements supply independent information. Use their positions to choose repeating variables.
+    ///
+    /// The pivot columns in increasing order (`rank` values): the first independent
+    /// variables in index order.
     ///
     /// # Usage
     ///
-    /// /// Use it to learn which variables can be the repeating set of a Buckingham analysis. For a
-    /// /// ready choice with checks, call [`crate::pi::default_repeating`]. The slice has
-    /// /// [`Echelon::rank`] values, each less than [`Echelon::variables`]. The call cannot fail.
-    /// /// Common mistake: reading the values as base quantities; they are indices of variables.
+    /// Use it to learn which variables can be the repeating set of a Buckingham analysis. For a
+    /// ready choice with checks, call [`crate::pi::default_repeating`]. The slice has
+    /// [`Echelon::rank`] values, each less than [`Echelon::variables`]. The call cannot fail.
+    /// Common mistake: reading the values as base quantities; they are indices of variables.
     ///
     /// # Examples
     ///
@@ -209,23 +229,29 @@ impl Echelon {
     ///
     /// # See also
     ///
-    /// /// - [`crate::pi::default_repeating`]: the same indices, copied to a caller slice.
-    /// /// - [`Echelon::rank`]: the count of pivots.
-    /// /// - [`Echelon::entry`]: the values of the reduced matrix.
+    /// - [`crate::pi::default_repeating`]: the same indices, copied to a caller slice.
+    /// - [`Echelon::rank`]: the count of pivots.
+    /// - [`Echelon::entry`]: the values of the reduced matrix.
+    ///
+    /// # How it fits
+    /// Use [`crate::pi::default_repeating`] to copy these positions into a caller-supplied output list.
+    /// Read about [pivot](https://en.wikipedia.org/wiki/Pivot_element) on Wikipedia.
     #[must_use]
     pub fn pivots(&self) -> &[usize] {
         self.pivots.get(..self.rank).unwrap_or(&[])
     }
 
-    /// /// The entry at `row` (0 to 6) and `column` (0 to `n - 1`); 0 outside the matrix.
+    /// Reads one exact value from a reduced table. Use it to inspect a relationship between measurements.
+    ///
+    /// The entry at `row` (0 to 6) and `column` (0 to `n - 1`); 0 outside the matrix.
     ///
     /// # Usage
     ///
-    /// /// Use it to read one exact value of the reduced matrix. `row` is a base quantity row
-    /// /// (0 to 6, the order of [`Dimension::exponents`]); `column` is a variable index. For the
-    /// /// whole set of pivots, call [`Echelon::pivots`].
-    /// /// An index outside the matrix gives 0, not an error; check your indices yourself.
-    /// /// Common mistake: swapping `row` and `column`.
+    /// Use it to read one exact value of the reduced matrix. `row` is a base quantity row
+    /// (0 to 6, the order of [`Dimension::exponents`]); `column` is a variable index. For the
+    /// whole set of pivots, call [`Echelon::pivots`].
+    /// An index outside the matrix gives 0, not an error; check your indices yourself.
+    /// Common mistake: swapping `row` and `column`.
     ///
     /// # Examples
     ///
@@ -239,8 +265,12 @@ impl Echelon {
     ///
     /// # See also
     ///
-    /// /// - [`Echelon::pivots`]: which columns hold the leading 1 of each row.
-    /// /// - [`Echelon::new`]: builds the matrix this reads.
+    /// - [`Echelon::pivots`]: which columns hold the leading 1 of each row.
+    /// - [`Echelon::new`]: builds the matrix this reads.
+    ///
+    /// # How it fits
+    /// Use [`crate::Echelon::variables`] for the active width and [`crate::Rational::numer`] to inspect the result.
+    /// Read about [matrix](https://en.wikipedia.org/wiki/Matrix_(mathematics)) on Wikipedia.
     #[must_use]
     pub fn entry(&self, row: usize, column: usize) -> Rational {
         self.rows
@@ -251,21 +281,23 @@ impl Echelon {
     }
 }
 
-/// /// The rank of the dimension matrix of `vars`: the number of independent dimensions. A
-/// /// complete set of dimensionless groups has `vars.len() - rank` members (Buckingham's
-/// /// theorem).
+/// Counts the independent measurement kinds in a list. Use it to find how many combinations can have their units cancel.
+///
+/// The rank of the dimension matrix of `vars`: the number of independent dimensions. A
+/// complete set of dimensionless groups has `vars.len() - rank` members (Buckingham's
+/// theorem).
 ///
 /// # Usage
 ///
-/// /// Use it to count the dimensionless groups of a problem before you build them. For the
-/// /// groups themselves, call [`crate::pi::pi_groups`]. `vars` holds 1 to 16 dimensions with
-/// /// each exponent at most 16 in magnitude (`spec/matrix.yaml`). The result is exact.
-/// /// Common mistake: passing one dimension per quantity twice, or a dimensionless constant that
-/// /// adds no information; the rank counts independent columns only.
+/// Use it to count the dimensionless groups of a problem before you build them. For the
+/// groups themselves, call [`crate::pi::pi_groups`]. `vars` holds 1 to 16 dimensions with
+/// each exponent at most 16 in magnitude (`spec/matrix.yaml`). The result is exact.
+/// Common mistake: passing one dimension per quantity twice, or a dimensionless constant that
+/// adds no information; the rank counts independent columns only.
 ///
 /// # Errors
 ///
-/// /// [`Error::InvalidInput`] (`vars`) when `vars` breaks the input rule of the module.
+/// [`Error::InvalidInput`] (`vars`) when `vars` breaks the input rule of the module.
 ///
 /// # Examples
 ///
@@ -274,40 +306,46 @@ impl Echelon {
 /// use ricemath_dimensional::matrix::rank;
 /// // Drag on a sphere: force, diameter, speed, density, dynamic viscosity.
 /// let vars = [
-///     Dimension::FORCE,
-///     Dimension::LENGTH,
-///     Dimension::SPEED,
-///     Dimension::DENSITY,
-///     Dimension::DYNAMIC_VISCOSITY,
+/// Dimension::FORCE,
+/// Dimension::LENGTH,
+/// Dimension::SPEED,
+/// Dimension::DENSITY,
+/// Dimension::DYNAMIC_VISCOSITY,
 /// ];
 /// assert_eq!(rank(&vars), Ok(3)); // 5 - 3 = 2 groups
 /// ```
 ///
 /// # See also
 ///
-/// /// - [`Echelon::new`]: the full reduced matrix, of which this is the rank.
-/// /// - [`crate::nullspace::nullspace_basis`]: the relations among the variables.
-/// /// - [`crate::pi::pi_groups`]: the groups, `vars.len() - rank` of them.
+/// - [`Echelon::new`]: the full reduced matrix, of which this is the rank.
+/// - [`crate::nullspace::nullspace_basis`]: the relations among the variables.
+/// - [`crate::pi::pi_groups`]: the groups, `vars.len() - rank` of them.
+///
+/// # How it fits
+/// Use [`crate::Echelon::new`] instead when you also need to inspect the reduced entries.
+/// Read about [Gauss–Jordan reduction](https://en.wikipedia.org/wiki/Gaussian_elimination) on Wikipedia.
 pub fn rank(vars: &[Dimension]) -> Result<usize, Error> {
     Echelon::new(vars).map(|e| e.rank())
 }
 
-/// /// The dimension of the product `prod vars[j]^exponents[j]`: exponent `i` of the result is
-/// /// `sum_j exponents[j] * vars[j].exponents[i]`, summed exactly in `i128`.
+/// Finds which units remain in a product of powered quantities. Use it to check whether a proposed combination has no units.
+///
+/// The dimension of the product `prod vars[j]^exponents[j]`: exponent `i` of the result is
+/// `sum_j exponents[j] * vars[j].exponents[i]`, summed exactly in `i128`.
 ///
 /// # Usage
 ///
-/// /// Use it to check that a candidate group is dimensionless, or to find the dimension of a
-/// /// derived quantity. `exponents` holds one integer power per variable, in the order of `vars`.
-/// /// For rational powers, take them from [`crate::pi::pi_groups`] and scale to integers.
-/// /// Common mistake: a wrong sign on a power, such as a viscosity that should be divided.
-/// /// Compare the result with [`Dimension::DIMENSIONLESS`].
+/// Use it to check that a candidate group is dimensionless, or to find the dimension of a
+/// derived quantity. `exponents` holds one integer power per variable, in the order of `vars`.
+/// For rational powers, take them from [`crate::pi::pi_groups`] and scale to integers.
+/// Common mistake: a wrong sign on a power, such as a viscosity that should be divided.
+/// Compare the result with [`Dimension::DIMENSIONLESS`].
 ///
 /// # Errors
 ///
-/// /// [`Error::InvalidInput`] (`vars`) when `vars` breaks the input rule of the module,
-/// /// (`exponents`) when `exponents.len() != vars.len()`; [`Error::NoValue`] when an exponent of
-/// /// the result leaves `i32`.
+/// [`Error::InvalidInput`] (`vars`) when `vars` breaks the input rule of the module,
+/// (`exponents`) when `exponents.len() != vars.len()`; [`Error::NoValue`] when an exponent of
+/// the result leaves `i32`.
 ///
 /// # Examples
 ///
@@ -316,19 +354,23 @@ pub fn rank(vars: &[Dimension]) -> Result<usize, Error> {
 /// use ricemath_dimensional::matrix::product_dimension;
 /// // Reynolds number: density, speed, length, dynamic viscosity^-1.
 /// let vars = [
-///     Dimension::DENSITY,
-///     Dimension::SPEED,
-///     Dimension::LENGTH,
-///     Dimension::DYNAMIC_VISCOSITY,
+/// Dimension::DENSITY,
+/// Dimension::SPEED,
+/// Dimension::LENGTH,
+/// Dimension::DYNAMIC_VISCOSITY,
 /// ];
 /// assert_eq!(product_dimension(&vars, &[1, 1, 1, -1]), Ok(Dimension::DIMENSIONLESS));
 /// ```
 ///
 /// # See also
 ///
-/// /// - [`crate::nullspace::nullspace_basis`]: finds integer powers that give a dimensionless product.
-/// /// - [`crate::pi::pi_groups`]: the same with exact rational powers.
-/// /// - [`rank`]: how many independent products exist.
+/// - [`crate::nullspace::nullspace_basis`]: finds integer powers that give a dimensionless product.
+/// - [`crate::pi::pi_groups`]: the same with exact rational powers.
+/// - [`rank`]: how many independent products exist.
+///
+/// # How it fits
+/// Apply [`crate::Dimension::is_dimensionless`] to test whether the resulting units cancel.
+/// Read about [exponent rules](https://en.wikipedia.org/wiki/Exponentiation) on Wikipedia.
 pub fn product_dimension(vars: &[Dimension], exponents: &[i64]) -> Result<Dimension, Error> {
     check_variables(vars)?;
     if exponents.len() != vars.len() {

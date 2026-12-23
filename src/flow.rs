@@ -21,6 +21,8 @@ use crate::error::{Error, Rule, check};
 use crate::float::Float;
 use crate::scaled::{ratio, sqrt_ratio};
 
+/// Compares the tendency of a flow to keep moving with its resistance to flow. Use it to compare flows when you know dynamic viscosity.
+///
 /// The Reynolds number `Re = rho v l / mu`: density `rho` (P), speed `v` (N), length `l` (P),
 /// dynamic viscosity `mu` (P).
 ///
@@ -46,6 +48,11 @@ use crate::scaled::{ratio, sqrt_ratio};
 ///
 /// # See also
 /// [`reynolds_kinematic`] uses kinematic viscosity; [`mach`] compares speed with sound.
+///
+/// # How it fits
+/// Use [`crate::flow::reynolds_kinematic`] instead when viscosity is already divided by density.
+/// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
+/// For the physical comparison, see the [Reynolds number](https://en.wikipedia.org/wiki/Reynolds_number).
 pub fn reynolds<T: Float>(rho: T, v: T, l: T, mu: T) -> Result<T, Error> {
     let rho = check("rho", rho, Rule::Positive)?;
     let v = check("v", v, Rule::NonNegative)?;
@@ -54,6 +61,8 @@ pub fn reynolds<T: Float>(rho: T, v: T, l: T, mu: T) -> Result<T, Error> {
     ratio(&[rho, v, l], &[mu])
 }
 
+/// Compares the tendency of a flow to keep moving with its resistance to flow. Use it when you know kinematic viscosity.
+///
 /// The Reynolds number from the kinematic viscosity, `Re = v l / nu`: speed `v` (N), length
 /// `l` (P), kinematic viscosity `nu` (P).
 ///
@@ -79,6 +88,11 @@ pub fn reynolds<T: Float>(rho: T, v: T, l: T, mu: T) -> Result<T, Error> {
 ///
 /// # See also
 /// [`reynolds`] uses dynamic viscosity and density; [`froude`] compares inertia with gravity.
+///
+/// # How it fits
+/// Use [`crate::flow::reynolds`] instead when you have density and dynamic viscosity.
+/// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
+/// For the physical comparison, see the [Reynolds number](https://en.wikipedia.org/wiki/Reynolds_number).
 pub fn reynolds_kinematic<T: Float>(v: T, l: T, nu: T) -> Result<T, Error> {
     let v = check("v", v, Rule::NonNegative)?;
     let l = check("l", l, Rule::Positive)?;
@@ -86,6 +100,8 @@ pub fn reynolds_kinematic<T: Float>(v: T, l: T, nu: T) -> Result<T, Error> {
     ratio(&[v, l], &[nu])
 }
 
+/// Compares the speed of a flow with the speed of sound. Use it to check how fast the flow is relative to sound.
+///
 /// The Mach number `Ma = v / c`: speed `v` (N), speed of sound `c` (P).
 ///
 /// # Usage
@@ -110,12 +126,19 @@ pub fn reynolds_kinematic<T: Float>(v: T, l: T, nu: T) -> Result<T, Error> {
 ///
 /// # See also
 /// [`froude`] uses gravity and length; [`reynolds`] measures viscous effects.
+///
+/// # How it fits
+/// Compare [`crate::forces::cauchy`] when pressure-induced compression is expressed through a bulk modulus.
+/// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
+/// For the physical comparison, see the [Mach number](https://en.wikipedia.org/wiki/Mach_number).
 pub fn mach<T: Float>(v: T, c: T) -> Result<T, Error> {
     let v = check("v", v, Rule::NonNegative)?;
     let c = check("c", c, Rule::Positive)?;
     ratio(&[v], &[c])
 }
 
+/// Compares flow motion with the effect of gravity. Use it to compare flows with a free surface.
+///
 /// The Froude number `Fr = v / sqrt(g l)`: speed `v` (N), acceleration of gravity `g` (P),
 /// length `l` (P). Computed as `sqrt(v v / (g l))` by the scaled method.
 ///
@@ -141,6 +164,11 @@ pub fn mach<T: Float>(v: T, c: T) -> Result<T, Error> {
 ///
 /// # See also
 /// [`mach`] uses sound speed; [`crate::richardson`] includes thermal buoyancy.
+///
+/// # How it fits
+/// Use [`crate::pi::prototype_value`] with matching Froude group powers to find a corresponding model or full-size speed.
+/// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
+/// For the physical comparison, see the [Froude number](https://en.wikipedia.org/wiki/Froude_number).
 pub fn froude<T: Float>(v: T, g: T, l: T) -> Result<T, Error> {
     let v = check("v", v, Rule::NonNegative)?;
     let g = check("g", g, Rule::Positive)?;
@@ -148,6 +176,8 @@ pub fn froude<T: Float>(v: T, g: T, l: T) -> Result<T, Error> {
     sqrt_ratio(&[v, v], &[g, l])
 }
 
+/// Compares a pressure difference with the effect of flow motion. Use it to compare pressure changes in flows of different sizes.
+///
 /// The Euler number `Eu = dp / (rho v^2)`: pressure difference `dp` (F, any sign), density
 /// `rho` (P), speed `v` (P).
 ///
@@ -173,6 +203,11 @@ pub fn froude<T: Float>(v: T, g: T, l: T) -> Result<T, Error> {
 ///
 /// # See also
 /// [`reynolds`] compares inertia with viscosity; [`froude`] compares inertia with gravity.
+///
+/// # How it fits
+/// Use [`crate::flow::reynolds`] alongside this pressure comparison to describe viscous effects.
+/// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
+/// For the physical comparison, see the [Euler number](https://en.wikipedia.org/wiki/Euler_number_(physics)).
 pub fn euler<T: Float>(dp: T, rho: T, v: T) -> Result<T, Error> {
     let dp = check("dp", dp, Rule::Finite)?;
     let rho = check("rho", rho, Rule::Positive)?;

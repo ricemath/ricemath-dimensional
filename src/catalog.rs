@@ -161,6 +161,8 @@ static NUMBERS: [Number; 23] = [
         "v", 2, SPEED; "cp", -1, SPECIFIC_HEAT; "dt", -1, TEMPERATURE),
 ];
 
+/// Lists the named comparison numbers that have stored definitions. Use it to browse the meanings of symbols and inputs.
+///
 /// Returns all 23 numbers in the fixed order documented in this module.
 ///
 /// # Usage
@@ -177,11 +179,17 @@ static NUMBERS: [Number; 23] = [
 ///
 /// # See also
 /// [`find`] looks up one exact symbol; [`crate::reynolds`] computes a cataloged number.
+///
+/// # How it fits
+/// Use [`crate::catalog::find`] to look up one symbol or [`crate::flow::reynolds`] to calculate a named value.
+/// Read about [dimensionless quantities](https://en.wikipedia.org/wiki/Dimensionless_quantity) on Wikipedia.
 #[must_use]
 pub fn catalog() -> &'static [Number] {
     &NUMBERS
 }
 
+/// Looks up the meaning of a named comparison number. Use it when you know its exact symbol.
+///
 /// Finds a number with the exact symbol, including case and spaces.
 ///
 /// # Usage
@@ -203,6 +211,10 @@ pub fn catalog() -> &'static [Number] {
 ///
 /// # See also
 /// [`catalog`] returns all definitions; [`crate::reynolds`] computes the value for `Re`.
+///
+/// # How it fits
+/// Use [`crate::catalog::catalog()`] to list the symbols accepted by this lookup.
+/// Read about [linear search](https://en.wikipedia.org/wiki/Linear_search) on Wikipedia.
 pub fn find(symbol: &str) -> Result<&'static Number, Error> {
     catalog()
         .iter()

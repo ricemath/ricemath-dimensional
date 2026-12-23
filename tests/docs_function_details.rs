@@ -146,6 +146,7 @@ import urllib.request
 from pathlib import Path
 
 page = Path('docs/pages/functions.md').read_text()
+page += '\n'.join(path.read_text() for path in Path('src').rglob('*.rs'))
 links = sorted(set(re.findall(r'https://en\.wikipedia\.org/wiki/(?:[^\s()]|\([^()\s]*\))+', page)))
 assert links
 
@@ -165,8 +166,18 @@ def check(url):
     assert terms and all(term in visible for term in terms), (url, 'topic absent from article')
     print(url, '->', response.url, ': HTTP 200')
 
+def checked(url):
+    try:
+        check(url)
+    except (AssertionError, OSError, ValueError) as error:
+        print(url, ': FAILED:', error, flush=True)
+        return False
+    return True
+
 with concurrent.futures.ThreadPoolExecutor(max_workers=16) as pool:
-    list(pool.map(check, links))
+    results = list(pool.map(checked, links))
+assert all(results), 'one or more reading links failed'
+
 "])
         .status()
         .unwrap();

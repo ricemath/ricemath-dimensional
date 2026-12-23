@@ -34,6 +34,8 @@ impl Rational {
     /// 1.
     pub const ONE: Self = Self { num: 1, den: 1 };
 
+    /// Stores a whole number as an exact fraction. Use it when a later calculation needs fractions.
+    ///
     /// The integer `n`.
     ///
     /// # Usage
@@ -47,23 +49,29 @@ impl Rational {
     ///
     /// # See also
     /// [`Self::new`] constructs a fraction with a chosen denominator.
+    ///
+    /// # How it fits
+    /// Use [`crate::Rational::new`] when the denominator differs from one.
+    /// Read about [rational number](https://en.wikipedia.org/wiki/Rational_number) on Wikipedia.
     #[must_use]
     pub const fn from_int(n: i64) -> Self {
         Self { num: n, den: 1 }
     }
 
-    /// /// The reduced value of `num / den`.
+    /// Makes an exact fraction from two whole numbers. Use it when rounding would lose information.
+    ///
+    /// The reduced value of `num / den`.
     ///
     /// # Usage
     ///
-    /// /// Use it to build an exact fraction; for a whole number, [`Rational::from_int`] cannot fail.
-    /// /// The result is in lowest terms with a positive denominator, so `2/-4` is `-1/2`.
-    /// /// `den` must not be 0. Common mistake: passing a float; both arguments are `i64`.
+    /// Use it to build an exact fraction; for a whole number, [`Rational::from_int`] cannot fail.
+    /// The result is in lowest terms with a positive denominator, so `2/-4` is `-1/2`.
+    /// `den` must not be 0. Common mistake: passing a float; both arguments are `i64`.
     ///
     /// # Errors
     ///
-    /// /// [`Error::InvalidInput`] (`divisor`) when `den` is 0; [`Error::NoValue`] when the
-    /// /// reduced value does not fit (only `i64::MIN` over `-1` and the like).
+    /// [`Error::InvalidInput`] (`divisor`) when `den` is 0; [`Error::NoValue`] when the
+    /// reduced value does not fit (only `i64::MIN` over `-1` and the like).
     ///
     /// # Examples
     ///
@@ -76,8 +84,12 @@ impl Rational {
     ///
     /// # See also
     ///
-    /// /// - [`Rational::from_int`]: a whole number, no error.
-    /// /// - [`Self::checked_div`]: divides two existing fractions.
+    /// - [`Rational::from_int`]: a whole number, no error.
+    /// - [`Self::checked_div`]: divides two existing fractions.
+    ///
+    /// # How it fits
+    /// Read its parts with [`crate::Rational::numer`] and [`crate::Rational::denom`].
+    /// Read about [greatest common divisor](https://en.wikipedia.org/wiki/Greatest_common_divisor) on Wikipedia.
     pub fn new(num: i64, den: i64) -> Result<Self, Error> {
         Self::reduce(i128::from(num), i128::from(den))
     }
@@ -99,6 +111,8 @@ impl Rational {
         })
     }
 
+    /// Reads the top number of an exact fraction. Use it to inspect or print the fraction.
+    ///
     /// The numerator (its sign is the sign of the value).
     ///
     /// # Usage
@@ -112,11 +126,17 @@ impl Rational {
     ///
     /// # See also
     /// [`Self::denom`] reads the positive denominator.
+    ///
+    /// # How it fits
+    /// Read [`crate::Rational::denom`] too when displaying the fraction.
+    /// Read about [rational number](https://en.wikipedia.org/wiki/Rational_number) on Wikipedia.
     #[must_use]
     pub const fn numer(self) -> i64 {
         self.num
     }
 
+    /// Reads the bottom number of an exact fraction. Use it to inspect or print the fraction.
+    ///
     /// The denominator (greater than 0).
     ///
     /// # Usage
@@ -130,11 +150,17 @@ impl Rational {
     ///
     /// # See also
     /// [`Self::numer`] reads the signed numerator.
+    ///
+    /// # How it fits
+    /// Pair it with [`crate::Rational::numer`] to reconstruct the fraction.
+    /// Read about [rational number](https://en.wikipedia.org/wiki/Rational_number) on Wikipedia.
     #[must_use]
     pub const fn denom(self) -> i64 {
         self.den
     }
 
+    /// Checks whether an exact fraction is zero. Use it before division or when testing a result.
+    ///
     /// True for 0.
     ///
     /// # Usage
@@ -149,11 +175,17 @@ impl Rational {
     ///
     /// # See also
     /// [`Self::is_integer`] tests whether a fraction is a whole number.
+    ///
+    /// # How it fits
+    /// Use [`crate::Rational::is_integer`] to test a different property of the stored fraction.
+    /// Read about [rational number](https://en.wikipedia.org/wiki/Rational_number) on Wikipedia.
     #[must_use]
     pub const fn is_zero(self) -> bool {
         self.num == 0
     }
 
+    /// Checks whether an exact fraction is a whole number. Use it before treating a fraction as an integer.
+    ///
     /// True when the value is an integer (the denominator is 1).
     ///
     /// # Usage
@@ -168,22 +200,28 @@ impl Rational {
     ///
     /// # See also
     /// [`Self::from_int`] constructs a whole number; [`Self::denom`] reads the denominator.
+    ///
+    /// # How it fits
+    /// Use [`crate::Rational::numer`] to read that whole number after this test succeeds.
+    /// Read about [rational number](https://en.wikipedia.org/wiki/Rational_number) on Wikipedia.
     #[must_use]
     pub const fn is_integer(self) -> bool {
         self.den == 1
     }
 
-    /// /// `self + other`.
+    /// Lets you add exact fractions without rounding. Use it when you need to detect a result that is too large.
+    ///
+    /// `self + other`.
     ///
     /// # Usage
     ///
-    /// /// Use it for exact arithmetic on exponents where a float would round. The operation is exact
-    /// /// and the result is reduced. Both operands are always valid; only a result outside `i64`
-    /// /// fails. Common mistake: ignoring the `Result`; large numerators can overflow.
+    /// Use it for exact arithmetic on exponents where a float would round. The operation is exact
+    /// and the result is reduced. Both operands are always valid; only a result outside `i64`
+    /// fails. Common mistake: ignoring the `Result`; large numerators can overflow.
     ///
     /// # Errors
     ///
-    /// /// [`Error::NoValue`] when the reduced sum does not fit in `i64`.
+    /// [`Error::NoValue`] when the reduced sum does not fit in `i64`.
     ///
     /// # Examples
     ///
@@ -196,24 +234,30 @@ impl Rational {
     ///
     /// # See also
     ///
-    /// /// - [`Self::checked_sub`]: the difference.
-    /// /// - [`Self::checked_neg`]: the sign change.
+    /// - [`Self::checked_sub`]: the difference.
+    /// - [`Self::checked_neg`]: the sign change.
+    ///
+    /// # How it fits
+    /// Use [`crate::Rational::new`] to construct the operands and [`crate::Rational::numer`] to inspect the result.
+    /// Read about [Fraction arithmetic](https://en.wikipedia.org/wiki/Fraction) on Wikipedia.
     pub fn checked_add(self, other: Self) -> Result<Self, Error> {
         let (a, b, c, d) = self.wide(other);
         Self::reduce(a * d + c * b, b * d)
     }
 
-    /// /// `self - other`.
+    /// Lets you subtract exact fractions without rounding. Use it when you need to detect a result that is too large.
+    ///
+    /// `self - other`.
     ///
     /// # Usage
     ///
-    /// /// Use it for exact arithmetic on exponents where a float would round. The operation is exact
-    /// /// and the result is reduced. Both operands are always valid; only a result outside `i64`
-    /// /// fails. Common mistake: ignoring the `Result`; large numerators can overflow.
+    /// Use it for exact arithmetic on exponents where a float would round. The operation is exact
+    /// and the result is reduced. Both operands are always valid; only a result outside `i64`
+    /// fails. Common mistake: ignoring the `Result`; large numerators can overflow.
     ///
     /// # Errors
     ///
-    /// /// [`Error::NoValue`] when the reduced difference does not fit in `i64`.
+    /// [`Error::NoValue`] when the reduced difference does not fit in `i64`.
     ///
     /// # Examples
     ///
@@ -226,24 +270,30 @@ impl Rational {
     ///
     /// # See also
     ///
-    /// /// - [`Self::checked_add`]: the sum.
-    /// /// - [`Self::checked_neg`]: the sign change.
+    /// - [`Self::checked_add`]: the sum.
+    /// - [`Self::checked_neg`]: the sign change.
+    ///
+    /// # How it fits
+    /// Use [`crate::Rational::new`] to construct the operands and [`crate::Rational::numer`] to inspect the result.
+    /// Read about [Fraction arithmetic](https://en.wikipedia.org/wiki/Fraction) on Wikipedia.
     pub fn checked_sub(self, other: Self) -> Result<Self, Error> {
         let (a, b, c, d) = self.wide(other);
         Self::reduce(a * d - c * b, b * d)
     }
 
-    /// /// `self * other`.
+    /// Lets you multiply exact fractions without rounding. Use it when you need to detect a result that is too large.
+    ///
+    /// `self * other`.
     ///
     /// # Usage
     ///
-    /// /// Use it for exact arithmetic on exponents where a float would round. The operation is exact
-    /// /// and the result is reduced. Both operands are always valid; only a result outside `i64`
-    /// /// fails. Common mistake: ignoring the `Result`; large numerators can overflow.
+    /// Use it for exact arithmetic on exponents where a float would round. The operation is exact
+    /// and the result is reduced. Both operands are always valid; only a result outside `i64`
+    /// fails. Common mistake: ignoring the `Result`; large numerators can overflow.
     ///
     /// # Errors
     ///
-    /// /// [`Error::NoValue`] when the reduced product does not fit in `i64`.
+    /// [`Error::NoValue`] when the reduced product does not fit in `i64`.
     ///
     /// # Examples
     ///
@@ -256,25 +306,31 @@ impl Rational {
     ///
     /// # See also
     ///
-    /// /// - [`Self::checked_div`]: the quotient.
-    /// /// - [`Self::checked_neg`]: the sign change.
+    /// - [`Self::checked_div`]: the quotient.
+    /// - [`Self::checked_neg`]: the sign change.
+    ///
+    /// # How it fits
+    /// Use [`crate::Rational::new`] to construct the operands and [`crate::Rational::numer`] to inspect the result.
+    /// Read about [Fraction arithmetic](https://en.wikipedia.org/wiki/Fraction) on Wikipedia.
     pub fn checked_mul(self, other: Self) -> Result<Self, Error> {
         let (a, b, c, d) = self.wide(other);
         Self::reduce(a * c, b * d)
     }
 
-    /// /// `self / other`.
+    /// Lets you divide exact fractions without rounding. Use it when you need to detect a result that is too large.
+    ///
+    /// `self / other`.
     ///
     /// # Usage
     ///
-    /// /// Use it for the exact quotient of two fractions. `other` must not be [`Rational::ZERO`].
-    /// /// The result is reduced with a positive denominator. Common mistake: dividing by a value
-    /// /// that came out as 0 from an earlier step; check with [`Rational::is_zero`].
+    /// Use it for the exact quotient of two fractions. `other` must not be [`Rational::ZERO`].
+    /// The result is reduced with a positive denominator. Common mistake: dividing by a value
+    /// that came out as 0 from an earlier step; check with [`Rational::is_zero`].
     ///
     /// # Errors
     ///
-    /// /// [`Error::InvalidInput`] (`divisor`) when `other` is 0; [`Error::NoValue`] when the
-    /// /// reduced quotient does not fit in `i64`.
+    /// [`Error::InvalidInput`] (`divisor`) when `other` is 0; [`Error::NoValue`] when the
+    /// reduced quotient does not fit in `i64`.
     ///
     /// # Examples
     ///
@@ -288,23 +344,29 @@ impl Rational {
     ///
     /// # See also
     ///
-    /// /// - [`Self::checked_mul`]: the product.
-    /// /// - [`Rational::new`]: builds a fraction from two integers.
+    /// - [`Self::checked_mul`]: the product.
+    /// - [`Rational::new`]: builds a fraction from two integers.
+    ///
+    /// # How it fits
+    /// Use [`crate::Rational::new`] to construct the operands and [`crate::Rational::numer`] to inspect the result.
+    /// Read about [Fraction arithmetic](https://en.wikipedia.org/wiki/Fraction) on Wikipedia.
     pub fn checked_div(self, other: Self) -> Result<Self, Error> {
         let (a, b, c, d) = self.wide(other);
         Self::reduce(a * d, b * c)
     }
 
-    /// /// `-self`.
+    /// Reverses the sign of an exact fraction. Use it when changing the direction of a signed result.
+    ///
+    /// `-self`.
     ///
     /// # Usage
     ///
-    /// /// Use it to flip the sign exactly. Only a numerator of `i64::MIN` fails. To subtract
-    /// /// two fractions, call [`Self::checked_sub`] instead. Common mistake: ignoring the `Result`.
+    /// Use it to flip the sign exactly. Only a numerator of `i64::MIN` fails. To subtract
+    /// two fractions, call [`Self::checked_sub`] instead. Common mistake: ignoring the `Result`.
     ///
     /// # Errors
     ///
-    /// /// [`Error::NoValue`] for the numerator `i64::MIN`.
+    /// [`Error::NoValue`] for the numerator `i64::MIN`.
     ///
     /// # Examples
     ///
@@ -317,8 +379,12 @@ impl Rational {
     ///
     /// # See also
     ///
-    /// /// - [`Self::checked_sub`]: subtracts one fraction from another.
-    /// /// - [`Self::checked_add`]: the sum.
+    /// - [`Self::checked_sub`]: subtracts one fraction from another.
+    /// - [`Self::checked_add`]: the sum.
+    ///
+    /// # How it fits
+    /// Use [`crate::Rational::checked_sub`] to subtract a fraction from another directly.
+    /// Read about [fraction arithmetic](https://en.wikipedia.org/wiki/Fraction) on Wikipedia.
     pub fn checked_neg(self) -> Result<Self, Error> {
         Self::reduce(-i128::from(self.num), i128::from(self.den))
     }
