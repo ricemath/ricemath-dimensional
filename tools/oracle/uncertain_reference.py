@@ -54,7 +54,8 @@ def definitions() -> list[tuple[str, str, list[str], str, list[str], list[str]]]
             msg = f"Missing signature: {name}"
             raise ValueError(msg)
         args = [arg.split(":")[0].strip() for arg in signature[1].split(",")]
-        result.append((file.split(".")[0].rstrip("23"), name, args, method, numerator.split(), denominator.split()))
+        module = file.split(".")[0].rstrip("23")
+        result.append((module, name, args, method, numerator.split(), denominator.split()))
     return result
 
 
