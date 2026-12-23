@@ -24,7 +24,18 @@ fn measure(name: &str, mut call: impl FnMut(), out: &mut impl Write) -> io::Resu
         .get(3)
         .copied()
         .ok_or_else(|| io::Error::other("missing sample"))?;
-    writeln!(out, "| {name} | {median:.2} |")
+    let minimum = samples
+        .first()
+        .copied()
+        .ok_or_else(|| io::Error::other("missing sample"))?;
+    let maximum = samples
+        .last()
+        .copied()
+        .ok_or_else(|| io::Error::other("missing sample"))?;
+    writeln!(
+        out,
+        "| {name} | {median:.2} | {minimum:.2} | {maximum:.2} |"
+    )
 }
 
 fn main() -> io::Result<()> {
@@ -57,7 +68,7 @@ fn main() -> io::Result<()> {
     )?;
     writeln!(
         out,
-        "The table reports the median elapsed nanoseconds per call, including loop and"
+        "The table reports median, minimum and maximum nanoseconds per call, including loop and"
     )?;
     writeln!(
         out,
@@ -73,14 +84,17 @@ fn main() -> io::Result<()> {
     )?;
     writeln!(
         out,
-        "Baseline: Rust package {}, before uncertainty support.",
+        "Rust package {}; plain implementations are unchanged by optional uncertainty support.",
         env!("CARGO_PKG_VERSION")
     )?;
     writeln!(
         out,
         "Reproduce with the command above; stdout is the complete generated report.\n"
     )?;
-    writeln!(out, "| Function and type | Median ns/call |\n|---|---:|")?;
+    writeln!(
+        out,
+        "| Function and type | Median ns/call | Minimum | Maximum |\n|---|---:|---:|---:|"
+    )?;
     macro_rules! time {
         ($name:ident, $($value:expr),+) => {
             measure(stringify!($name($($value),+)), || {

@@ -1,6 +1,6 @@
 //! Uncertainty propagation: independent references, domain limits and covariance.
 use ricemath_dimensional::{
-    flow,
+    convection, flow, forces,
     uncertain::{Measured, WarningKind},
 };
 
@@ -41,159 +41,32 @@ fn reference_derivatives_and_variances() {
         let expected = numbers(fields[4]);
         let deviation = fields[5].parse().unwrap();
         let tolerance = fields[6].parse().unwrap();
+        macro_rules! replay {
+            ($module:ident::$function:ident, $n:expr) => {{
+                let values: [f64; $n] = values.as_slice().try_into().unwrap();
+                let deviations: [f64; $n] = deviations.as_slice().try_into().unwrap();
+                let matrix = core::array::from_fn(|i| {
+                    core::array::from_fn(|j| if i == j { 1.0 } else { r })
+                });
+                let result = $module::$function(values, deviations, Some(matrix)).unwrap();
+                (result.gradient.to_vec(), result.output.std_dev)
+            }};
+        }
         let (gradient, output) = match fields[0] {
-            "flow::reynolds" => {
-                let values: [f64; 4] = values.try_into().unwrap();
-                let deviations: [f64; 4] = deviations.try_into().unwrap();
-                let matrix =
-                    std::array::from_fn(|i| std::array::from_fn(|j| if i == j { 1.0 } else { r }));
-                let result = flow::reynolds_propagate(values, deviations, Some(matrix)).unwrap();
-                (result.gradient.to_vec(), result.output.std_dev)
-            }
-            "flow::reynolds_kinematic" => {
-                let values: [f64; 3] = values.try_into().unwrap();
-                let deviations: [f64; 3] = deviations.try_into().unwrap();
-                let matrix =
-                    std::array::from_fn(|i| std::array::from_fn(|j| if i == j { 1.0 } else { r }));
-                let result =
-                    flow::reynolds_kinematic_propagate(values, deviations, Some(matrix)).unwrap();
-                (result.gradient.to_vec(), result.output.std_dev)
-            }
-            "flow::mach" => {
-                let values: [f64; 2] = values.try_into().unwrap();
-                let deviations: [f64; 2] = deviations.try_into().unwrap();
-                let matrix =
-                    std::array::from_fn(|i| std::array::from_fn(|j| if i == j { 1.0 } else { r }));
-                let result = flow::mach_propagate(values, deviations, Some(matrix)).unwrap();
-                (result.gradient.to_vec(), result.output.std_dev)
-            }
-            "flow::froude" => {
-                let values: [f64; 3] = values.try_into().unwrap();
-                let deviations: [f64; 3] = deviations.try_into().unwrap();
-                let matrix =
-                    std::array::from_fn(|i| std::array::from_fn(|j| if i == j { 1.0 } else { r }));
-                let result = flow::froude_propagate(values, deviations, Some(matrix)).unwrap();
-                (result.gradient.to_vec(), result.output.std_dev)
-            }
-            "flow::euler" => {
-                let values: [f64; 3] = values.try_into().unwrap();
-                let deviations: [f64; 3] = deviations.try_into().unwrap();
-                let matrix =
-                    std::array::from_fn(|i| std::array::from_fn(|j| if i == j { 1.0 } else { r }));
-                let result = flow::euler_propagate(values, deviations, Some(matrix)).unwrap();
-                (result.gradient.to_vec(), result.output.std_dev)
-            }
-            "forces::strouhal" => {
-                let values: [f64; 3] = values.try_into().unwrap();
-                let deviations: [f64; 3] = deviations.try_into().unwrap();
-                let matrix =
-                    std::array::from_fn(|i| std::array::from_fn(|j| if i == j { 1.0 } else { r }));
-                let result = ricemath_dimensional::forces::strouhal_propagate(
-                    values,
-                    deviations,
-                    Some(matrix),
-                )
-                .unwrap();
-                (result.gradient.to_vec(), result.output.std_dev)
-            }
-            "forces::knudsen" => {
-                let values: [f64; 2] = values.try_into().unwrap();
-                let deviations: [f64; 2] = deviations.try_into().unwrap();
-                let matrix =
-                    std::array::from_fn(|i| std::array::from_fn(|j| if i == j { 1.0 } else { r }));
-                let result = ricemath_dimensional::forces::knudsen_propagate(
-                    values,
-                    deviations,
-                    Some(matrix),
-                )
-                .unwrap();
-                (result.gradient.to_vec(), result.output.std_dev)
-            }
-            "forces::weber" => {
-                let values: [f64; 4] = values.try_into().unwrap();
-                let deviations: [f64; 4] = deviations.try_into().unwrap();
-                let matrix =
-                    std::array::from_fn(|i| std::array::from_fn(|j| if i == j { 1.0 } else { r }));
-                let result =
-                    ricemath_dimensional::forces::weber_propagate(values, deviations, Some(matrix))
-                        .unwrap();
-                (result.gradient.to_vec(), result.output.std_dev)
-            }
-            "forces::capillary" => {
-                let values: [f64; 3] = values.try_into().unwrap();
-                let deviations: [f64; 3] = deviations.try_into().unwrap();
-                let matrix =
-                    std::array::from_fn(|i| std::array::from_fn(|j| if i == j { 1.0 } else { r }));
-                let result = ricemath_dimensional::forces::capillary_propagate(
-                    values,
-                    deviations,
-                    Some(matrix),
-                )
-                .unwrap();
-                (result.gradient.to_vec(), result.output.std_dev)
-            }
-            "forces::bond" => {
-                let values: [f64; 4] = values.try_into().unwrap();
-                let deviations: [f64; 4] = deviations.try_into().unwrap();
-                let matrix =
-                    std::array::from_fn(|i| std::array::from_fn(|j| if i == j { 1.0 } else { r }));
-                let result =
-                    ricemath_dimensional::forces::bond_propagate(values, deviations, Some(matrix))
-                        .unwrap();
-                (result.gradient.to_vec(), result.output.std_dev)
-            }
-            "convection::grashof" => {
-                let values: [f64; 5] = values.try_into().unwrap();
-                let deviations: [f64; 5] = deviations.try_into().unwrap();
-                let matrix =
-                    std::array::from_fn(|i| std::array::from_fn(|j| if i == j { 1.0 } else { r }));
-                let result = ricemath_dimensional::convection::grashof_propagate(
-                    values,
-                    deviations,
-                    Some(matrix),
-                )
-                .unwrap();
-                (result.gradient.to_vec(), result.output.std_dev)
-            }
-            "convection::rayleigh" => {
-                let values: [f64; 6] = values.try_into().unwrap();
-                let deviations: [f64; 6] = deviations.try_into().unwrap();
-                let matrix =
-                    std::array::from_fn(|i| std::array::from_fn(|j| if i == j { 1.0 } else { r }));
-                let result = ricemath_dimensional::convection::rayleigh_propagate(
-                    values,
-                    deviations,
-                    Some(matrix),
-                )
-                .unwrap();
-                (result.gradient.to_vec(), result.output.std_dev)
-            }
-            "convection::richardson" => {
-                let values: [f64; 5] = values.try_into().unwrap();
-                let deviations: [f64; 5] = deviations.try_into().unwrap();
-                let matrix =
-                    std::array::from_fn(|i| std::array::from_fn(|j| if i == j { 1.0 } else { r }));
-                let result = ricemath_dimensional::convection::richardson_propagate(
-                    values,
-                    deviations,
-                    Some(matrix),
-                )
-                .unwrap();
-                (result.gradient.to_vec(), result.output.std_dev)
-            }
-            "convection::eckert" => {
-                let values: [f64; 3] = values.try_into().unwrap();
-                let deviations: [f64; 3] = deviations.try_into().unwrap();
-                let matrix =
-                    std::array::from_fn(|i| std::array::from_fn(|j| if i == j { 1.0 } else { r }));
-                let result = ricemath_dimensional::convection::eckert_propagate(
-                    values,
-                    deviations,
-                    Some(matrix),
-                )
-                .unwrap();
-                (result.gradient.to_vec(), result.output.std_dev)
-            }
+            "flow::reynolds" => replay!(flow::reynolds_propagate, 4),
+            "flow::reynolds_kinematic" => replay!(flow::reynolds_kinematic_propagate, 3),
+            "flow::mach" => replay!(flow::mach_propagate, 2),
+            "flow::froude" => replay!(flow::froude_propagate, 3),
+            "flow::euler" => replay!(flow::euler_propagate, 3),
+            "forces::strouhal" => replay!(forces::strouhal_propagate, 3),
+            "forces::knudsen" => replay!(forces::knudsen_propagate, 2),
+            "forces::weber" => replay!(forces::weber_propagate, 4),
+            "forces::capillary" => replay!(forces::capillary_propagate, 3),
+            "forces::bond" => replay!(forces::bond_propagate, 4),
+            "convection::grashof" => replay!(convection::grashof_propagate, 5),
+            "convection::rayleigh" => replay!(convection::rayleigh_propagate, 6),
+            "convection::richardson" => replay!(convection::richardson_propagate, 5),
+            "convection::eckert" => replay!(convection::eckert_propagate, 3),
             name => panic!("unexpected reference {name}"),
         };
         for (actual, expected) in gradient.into_iter().zip(expected) {
@@ -348,7 +221,7 @@ fn euler_bits_exact_limits_and_zero_slopes() {
 #[test]
 fn strouhal_bits_exact_limits_and_zero_slopes() {
     // Given both float APIs and every limit, when called, then plain bits and domain behavior are preserved.
-    use ricemath_dimensional::forces::{strouhal, strouhal_propagate, strouhal_u};
+    use forces::{strouhal, strouhal_propagate, strouhal_u};
     check_function(
         |v| strouhal(v[0], v[1], v[2]).unwrap(),
         |v| strouhal_u(v[0], v[1], v[2]).unwrap(),
@@ -363,7 +236,7 @@ fn strouhal_bits_exact_limits_and_zero_slopes() {
 #[test]
 fn knudsen_bits_exact_limits_and_zero_slopes() {
     // Given both float APIs and every limit, when called, then plain bits and domain behavior are preserved.
-    use ricemath_dimensional::forces::{knudsen, knudsen_propagate, knudsen_u};
+    use forces::{knudsen, knudsen_propagate, knudsen_u};
     check_function(
         |v| knudsen(v[0], v[1]).unwrap(),
         |v| knudsen_u(v[0], v[1]).unwrap(),
@@ -378,7 +251,7 @@ fn knudsen_bits_exact_limits_and_zero_slopes() {
 #[test]
 fn weber_bits_exact_limits_and_zero_slopes() {
     // Given both float APIs and every limit, when called, then plain bits and domain behavior are preserved.
-    use ricemath_dimensional::forces::{weber, weber_propagate, weber_u};
+    use forces::{weber, weber_propagate, weber_u};
     check_function(
         |v| weber(v[0], v[1], v[2], v[3]).unwrap(),
         |v| weber_u(v[0], v[1], v[2], v[3]).unwrap(),
@@ -393,7 +266,7 @@ fn weber_bits_exact_limits_and_zero_slopes() {
 #[test]
 fn capillary_bits_exact_limits_and_zero_slopes() {
     // Given both float APIs and every limit, when called, then plain bits and domain behavior are preserved.
-    use ricemath_dimensional::forces::{capillary, capillary_propagate, capillary_u};
+    use forces::{capillary, capillary_propagate, capillary_u};
     check_function(
         |v| capillary(v[0], v[1], v[2]).unwrap(),
         |v| capillary_u(v[0], v[1], v[2]).unwrap(),
@@ -408,7 +281,7 @@ fn capillary_bits_exact_limits_and_zero_slopes() {
 #[test]
 fn bond_bits_exact_limits_and_zero_slopes() {
     // Given both float APIs and every limit, when called, then plain bits and domain behavior are preserved.
-    use ricemath_dimensional::forces::{bond, bond_propagate, bond_u};
+    use forces::{bond, bond_propagate, bond_u};
     check_function(
         |v| bond(v[0], v[1], v[2], v[3]).unwrap(),
         |v| bond_u(v[0], v[1], v[2], v[3]).unwrap(),
@@ -423,7 +296,7 @@ fn bond_bits_exact_limits_and_zero_slopes() {
 #[test]
 fn grashof_bits_exact_limits_and_zero_slopes() {
     // Given both float APIs and every limit, when called, then plain bits and domain behavior are preserved.
-    use ricemath_dimensional::convection::{grashof, grashof_propagate, grashof_u};
+    use convection::{grashof, grashof_propagate, grashof_u};
     check_function(
         |v| grashof(v[0], v[1], v[2], v[3], v[4]).unwrap(),
         |v| grashof_u(v[0], v[1], v[2], v[3], v[4]).unwrap(),
@@ -438,7 +311,7 @@ fn grashof_bits_exact_limits_and_zero_slopes() {
 #[test]
 fn rayleigh_bits_exact_limits_and_zero_slopes() {
     // Given both float APIs and every limit, when called, then plain bits and domain behavior are preserved.
-    use ricemath_dimensional::convection::{rayleigh, rayleigh_propagate, rayleigh_u};
+    use convection::{rayleigh, rayleigh_propagate, rayleigh_u};
     check_function(
         |v| rayleigh(v[0], v[1], v[2], v[3], v[4], v[5]).unwrap(),
         |v| rayleigh_u(v[0], v[1], v[2], v[3], v[4], v[5]).unwrap(),
@@ -453,7 +326,7 @@ fn rayleigh_bits_exact_limits_and_zero_slopes() {
 #[test]
 fn richardson_bits_exact_limits_and_zero_slopes() {
     // Given both float APIs and every limit, when called, then plain bits and domain behavior are preserved.
-    use ricemath_dimensional::convection::{richardson, richardson_propagate, richardson_u};
+    use convection::{richardson, richardson_propagate, richardson_u};
     check_function(
         |v| richardson(v[0], v[1], v[2], v[3], v[4]).unwrap(),
         |v| richardson_u(v[0], v[1], v[2], v[3], v[4]).unwrap(),
@@ -468,7 +341,7 @@ fn richardson_bits_exact_limits_and_zero_slopes() {
 #[test]
 fn eckert_bits_exact_limits_and_zero_slopes() {
     // Given both float APIs and every limit, when called, then plain bits and domain behavior are preserved.
-    use ricemath_dimensional::convection::{eckert, eckert_propagate, eckert_u};
+    use convection::{eckert, eckert_propagate, eckert_u};
     check_function(
         |v| eckert(v[0], v[1], v[2]).unwrap(),
         |v| eckert_u(v[0], v[1], v[2]).unwrap(),
@@ -551,15 +424,15 @@ fn eckert_jump_from_both_sides_and_exact_inputs() {
                 .to_string()
                 .contains("dt")
         );
-        assert!(
+        assert_eq!(
             eckert_u(
                 Measured::exact(1.0),
                 Measured::exact(1.0),
                 Measured::exact(dt)
             )
             .unwrap()
-            .std_dev
-                == 0.0
+            .std_dev,
+            0.0
         );
     }
 }
@@ -584,9 +457,9 @@ fn extreme_scaling_and_exact_input_derivatives() {
 fn random_normal(state: &mut u64) -> f64 {
     let mut uniform = || {
         *state = state
-            .wrapping_mul(6364136223846793005)
-            .wrapping_add(1442695040888963407);
-        f64::from(u32::try_from(*state >> 32).unwrap()) / 4294967296.0
+            .wrapping_mul(6_364_136_223_846_793_005)
+            .wrapping_add(1_442_695_040_888_963_407);
+        f64::from(u32::try_from(*state >> 32).unwrap()) / 4_294_967_296.0
     };
     libm::sqrt(-2.0 * libm::log(uniform().max(1e-10)))
         * libm::cos(2.0 * core::f64::consts::PI * uniform())
@@ -608,9 +481,9 @@ fn monte_carlo_five_functions_and_linked_inputs() {
         let sample = [
             flow::mach(x, y).unwrap(),
             flow::froude(x, 3.0, z).unwrap(),
-            ricemath_dimensional::forces::bond(x, 3.0, z, 5.0).unwrap(),
-            ricemath_dimensional::convection::grashof(1.0, x, 3.0, z, 5.0).unwrap(),
-            ricemath_dimensional::forces::weber(1.0, x, z, 5.0).unwrap(),
+            forces::bond(x, 3.0, z, 5.0).unwrap(),
+            convection::grashof(1.0, x, 3.0, z, 5.0).unwrap(),
+            forces::weber(1.0, x, z, 5.0).unwrap(),
         ];
         for ((sum, square), value) in sums.iter_mut().zip(&mut squares).zip(sample) {
             *sum += value;
@@ -626,15 +499,11 @@ fn monte_carlo_five_functions_and_linked_inputs() {
             .unwrap()
             .output
             .std_dev,
-        ricemath_dimensional::forces::bond_propagate(
-            [2.0, 3.0, 4.0, 5.0],
-            [0.0002, 0.0, 0.0004, 0.0],
-            None,
-        )
-        .unwrap()
-        .output
-        .std_dev,
-        ricemath_dimensional::convection::grashof_propagate(
+        forces::bond_propagate([2.0, 3.0, 4.0, 5.0], [0.0002, 0.0, 0.0004, 0.0], None)
+            .unwrap()
+            .output
+            .std_dev,
+        convection::grashof_propagate(
             [1.0, 2.0, 3.0, 4.0, 5.0],
             [0.0, 0.0002, 0.0, 0.0004, 0.0],
             None,
@@ -642,14 +511,10 @@ fn monte_carlo_five_functions_and_linked_inputs() {
         .unwrap()
         .output
         .std_dev,
-        ricemath_dimensional::forces::weber_propagate(
-            [1.0, 2.0, 4.0, 5.0],
-            [0.0, 0.0002, 0.0004, 0.0],
-            None,
-        )
-        .unwrap()
-        .output
-        .std_dev,
+        forces::weber_propagate([1.0, 2.0, 4.0, 5.0], [0.0, 0.0002, 0.0004, 0.0], None)
+            .unwrap()
+            .output
+            .std_dev,
     ];
     for ((sum, square), expected) in sums.into_iter().zip(squares).zip(expected) {
         let deviation = libm::sqrt((square - sum * sum / 40000.0) / 39999.0);
