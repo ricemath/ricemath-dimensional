@@ -1325,7 +1325,10 @@ fn public_fns() -> Vec<(String, String, String)> {
                         .chars()
                         .take_while(|c| c.is_alphanumeric() || *c == '_')
                         .collect();
-                    out.push((path.clone(), name, doc_block(&lines, i)));
+                    // A macro template has no name yet; its expansions are documented in the module docs.
+                    if !name.is_empty() {
+                        out.push((path.clone(), name, doc_block(&lines, i)));
+                    }
                 }
             }
         }
@@ -1740,6 +1743,7 @@ fn d6_5_scope_docs_name_every_spec_and_binding() {
     for e in std::fs::read_dir(root.join("spec"))
         .expect("spec")
         .flatten()
+        .filter(|e| e.path().extension().is_some_and(|x| x == "yaml"))
     {
         let file = e.file_name().to_string_lossy().to_string();
         let name = file.trim_end_matches(".yaml");
@@ -1938,6 +1942,7 @@ fn d7_2_every_spec_route_has_counted_rows() {
     for e in std::fs::read_dir(root.join("spec"))
         .expect("spec")
         .flatten()
+        .filter(|e| e.path().extension().is_some_and(|x| x == "yaml"))
     {
         let spec = e.file_name().to_string_lossy().to_string();
         let (fns, routes) = spec_routes(&std::fs::read_to_string(e.path()).expect("spec"));
@@ -1988,6 +1993,7 @@ fn d1_17_later_numbers_are_covered_and_cuts_have_no_public_function() {
     for e in std::fs::read_dir(root.join("spec"))
         .expect("spec")
         .flatten()
+        .filter(|e| e.path().extension().is_some_and(|x| x == "yaml"))
     {
         let (fns, _) = spec_routes(&std::fs::read_to_string(e.path()).expect("spec"));
         spec_fns.extend(fns);
