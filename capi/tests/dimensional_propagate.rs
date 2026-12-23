@@ -175,5 +175,5 @@ fn verify_propagation_guardrails() {
     assert!(gate.contains("ricemath_dimensional_uncertain.h | LC_ALL=C sort"));
     let header =
         fs::read_to_string(root().join("capi/include/ricemath_dimensional_uncertain.h")).unwrap();
-    assert_eq!(header.matches("int32_t rm_dimensional_").count(), 42);
+    assert_eq!(header.matches("_propagate(").count(), 42);
 }
