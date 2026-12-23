@@ -1,0 +1,7 @@
+DIMEN-UNCERTAIN-03-C-ABI-1: optional C uncertainty header and ABI tests
+
+Add capi/include/ricemath_dimensional_uncertain.h (measured f64/f32 types with
+separate shared guards, note encoding, static inline note text, error kinds 6 to 8)
+and tests/capi_uncertain_abi.rs with C99 and C++ programs under capi/tests/uncertain_abi/.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
