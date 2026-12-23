@@ -545,3 +545,18 @@ fn f32_widens_slope_before_weighting_uncertainty() {
     assert!(result.std_dev > 0.09 && result.std_dev < 0.11);
     assert!(flow::mach_propagate([1e-30_f32, 1e-39], [1e-40, 0.0], None).is_err());
 }
+
+#[test]
+fn smooth_representation_seams_from_both_sides() {
+    // Given both sides of a binary scaling seam, when linked inputs vary, then the complete gradient remains continuous.
+    for value in [2.0_f64 - 1e-6, 2.0 + 1e-6] {
+        for deviations in [[0.001, 0.0], [0.001, 0.002]] {
+            for correlation in [None, Some([[1.0, 1.0], [1.0, 1.0]])] {
+                let result = flow::mach_propagate([value, 4.0], deviations, correlation).unwrap();
+                close(result.gradient[0], 0.25, 1e-14);
+                close(result.gradient[1], -value / 16.0, 1e-14);
+                assert!(result.output.warning.is_none());
+            }
+        }
+    }
+}
