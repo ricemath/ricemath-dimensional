@@ -9,3 +9,5 @@ Added computation explanations and related calls to all 83 sections, plus glossa
 Focused tests passed (16 checks); the base comparison confirms every original function contract and plain-words paragraph is intact. Formatting corrected before final gate verification.
 The historical-ref comparison was inconclusive because available git object reads did not expose the checkout baseline; plain-words synchronization still passes the existing checker. Reviewing this verification limitation before claiming preservation.
 Added missing terminology definitions and an explicitly ignored live-link test covering the entire function page; offline tests do not claim HTTP or article-relevance verification.
+The first full gate reached a failure; rerunning with direct tool output to diagnose it without reading a logfile. Focused documentation tests remain green; live-link test is explicitly ignored offline.
+Expanded glossary coverage to the computation terms used by the preserved contracts; page consistency checks and strict Clippy pass.
