@@ -186,7 +186,10 @@ fn cover_every_scoped_function() {
                 .find(|l| l.starts_with(&format!("int32_t rm_dimensional_{form}")))
                 .unwrap();
             assert!(line.contains("rm_measured_out"), "{line}");
-            assert!(line.ends_with("rm_dimensional_error_detail *detail);"), "{line}");
+            assert!(
+                line.ends_with("rm_dimensional_error_detail *detail);"),
+                "{line}"
+            );
         }
     }
     assert_eq!(header.matches("_u(rm_measured ").count(), 42);
