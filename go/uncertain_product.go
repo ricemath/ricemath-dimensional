@@ -190,6 +190,9 @@ func smoothU[T Float](p product, plain func() (T, error), values, deviations []T
 
 // smoothPropagate runs the plain call, then propagates correlated deviations and the full gradient.
 func smoothPropagate[T Float](p product, plain func() (T, error), values, deviations []T, correlation [][]T) Result[T] {
+	if len(values) != len(p.names) {
+		return Result[T]{Err: &InvalidInputError{Name: "values", Reason: "must have one entry per input"}}
+	}
 	value, err := plain()
 	if err != nil {
 		return Result[T]{Err: err}
