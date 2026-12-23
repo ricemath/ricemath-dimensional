@@ -314,3 +314,13 @@ pub fn mass_biot<T: Float>(hm: T, l: T, d: T) -> Result<T, Error> {
     let d = check("d", d, Rule::Positive)?;
     ratio(&[hm, l], &[d])
 }
+
+// Analytic uncertainty forms; powers are doubled for half-integer exponents.
+crate::uncertain::uncertain_functions!(schmidt, schmidt_u, schmidt_propagate, 2; nu: 2, 'P'; d: -2, 'P');
+crate::uncertain::uncertain_functions!(sherwood, sherwood_u, sherwood_propagate, 3; hm: 2, 'N'; l: 2, 'P'; d: -2, 'P');
+crate::uncertain::uncertain_functions!(lewis, lewis_u, lewis_propagate, 2; alpha: 2, 'P'; d: -2, 'P');
+crate::uncertain::uncertain_functions!(mass_peclet, mass_peclet_u, mass_peclet_propagate, 3; v: 2, 'N'; l: 2, 'P'; d: -2, 'P');
+crate::uncertain::uncertain_functions!(damkohler, damkohler_u, damkohler_propagate, 3; k: 2, 'N'; l: 2, 'P'; v: -2, 'P');
+crate::uncertain::uncertain_functions!(thiele_modulus, thiele_modulus_u, thiele_modulus_propagate, 3; l: 2, 'N'; k: 1, 'N'; d: -1, 'P');
+crate::uncertain::uncertain_functions!(mass_stanton, mass_stanton_u, mass_stanton_propagate, 2; hm: 2, 'N'; v: -2, 'P');
+crate::uncertain::uncertain_functions!(mass_biot, mass_biot_u, mass_biot_propagate, 3; hm: 2, 'N'; l: 2, 'P'; d: -2, 'P');

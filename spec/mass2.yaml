@@ -23,3 +23,24 @@ validation:
     what: "Given monotone rows and test numbers, when both replay tests run, then zero factors give zero, doubling l or quadrupling k doubles phi exactly, quadrupling l quadruples Da exactly, and Bi_m has Sherwood bits."
     test: tests/mass2.rs
 types: [f32, f64]
+
+uncertainty:
+  status: implemented
+  reference: tests/data/uncertain_reference.tsv
+  tests: tests/uncertain.rs
+  method: analytic product derivatives; covariance quadratic form; f64 arithmetic for f32
+  functions:
+    - name: damkohler_u
+      signature: "pub fn damkohler_u<T: Float>(k: Measured<T>, l: Measured<T>, v: Measured<T>) -> Result<Uncertain<T>, UncertainError>"
+      propagation: "pub fn damkohler_propagate<T: Float>(values: [T; 3], std_dev: [T; 3], correlation: Option<[[T; 3]; 3]>) -> Result<Propagated<T, 3>, UncertainError>"
+    - name: thiele_modulus_u
+      signature: "pub fn thiele_modulus_u<T: Float>(l: Measured<T>, k: Measured<T>, d: Measured<T>) -> Result<Uncertain<T>, UncertainError>"
+      propagation: "pub fn thiele_modulus_propagate<T: Float>(values: [T; 3], std_dev: [T; 3], correlation: Option<[[T; 3]; 3]>) -> Result<Propagated<T, 3>, UncertainError>"
+    - name: mass_stanton_u
+      signature: "pub fn mass_stanton_u<T: Float>(hm: Measured<T>, v: Measured<T>) -> Result<Uncertain<T>, UncertainError>"
+      propagation: "pub fn mass_stanton_propagate<T: Float>(values: [T; 2], std_dev: [T; 2], correlation: Option<[[T; 2]; 2]>) -> Result<Propagated<T, 2>, UncertainError>"
+    - name: mass_biot_u
+      signature: "pub fn mass_biot_u<T: Float>(hm: Measured<T>, l: Measured<T>, d: Measured<T>) -> Result<Uncertain<T>, UncertainError>"
+      propagation: "pub fn mass_biot_propagate<T: Float>(values: [T; 3], std_dev: [T; 3], correlation: Option<[[T; 3]; 3]>) -> Result<Propagated<T, 3>, UncertainError>"
+  limits: same as plain; warn when two sigma reaches a domain boundary; a zero input under a root with a deviation is unavailable
+  routes: O mpmath differentiation; X plain independent fixture replay; P bits, limits and Monte Carlo

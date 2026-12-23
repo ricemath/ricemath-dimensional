@@ -28,3 +28,24 @@ validation:
     what: "the value rises with its first numerator factor (the column mono); Sc = Le times nu / alpha within a bound; Pe_m = Re Sc for nu = mu / rho within a bound"
     test: tests/mass.rs
 types: [f32, f64]
+
+uncertainty:
+  status: implemented
+  reference: tests/data/uncertain_reference.tsv
+  tests: tests/uncertain.rs
+  method: analytic product derivatives; covariance quadratic form; f64 arithmetic for f32
+  functions:
+    - name: schmidt_u
+      signature: "pub fn schmidt_u<T: Float>(nu: Measured<T>, d: Measured<T>) -> Result<Uncertain<T>, UncertainError>"
+      propagation: "pub fn schmidt_propagate<T: Float>(values: [T; 2], std_dev: [T; 2], correlation: Option<[[T; 2]; 2]>) -> Result<Propagated<T, 2>, UncertainError>"
+    - name: sherwood_u
+      signature: "pub fn sherwood_u<T: Float>(hm: Measured<T>, l: Measured<T>, d: Measured<T>) -> Result<Uncertain<T>, UncertainError>"
+      propagation: "pub fn sherwood_propagate<T: Float>(values: [T; 3], std_dev: [T; 3], correlation: Option<[[T; 3]; 3]>) -> Result<Propagated<T, 3>, UncertainError>"
+    - name: lewis_u
+      signature: "pub fn lewis_u<T: Float>(alpha: Measured<T>, d: Measured<T>) -> Result<Uncertain<T>, UncertainError>"
+      propagation: "pub fn lewis_propagate<T: Float>(values: [T; 2], std_dev: [T; 2], correlation: Option<[[T; 2]; 2]>) -> Result<Propagated<T, 2>, UncertainError>"
+    - name: mass_peclet_u
+      signature: "pub fn mass_peclet_u<T: Float>(v: Measured<T>, l: Measured<T>, d: Measured<T>) -> Result<Uncertain<T>, UncertainError>"
+      propagation: "pub fn mass_peclet_propagate<T: Float>(values: [T; 3], std_dev: [T; 3], correlation: Option<[[T; 3]; 3]>) -> Result<Propagated<T, 3>, UncertainError>"
+  limits: same as plain; warn when two sigma reaches a domain boundary; a zero input under a root with a deviation is unavailable
+  routes: O mpmath differentiation; X plain independent fixture replay; P bits, limits and Monte Carlo

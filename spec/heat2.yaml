@@ -27,3 +27,24 @@ validation:
     what: "monotonic first factor, zero, dt sign, identical Jakob/Stefan bits, exact Graetz diameter scaling; signature-order input checks"
     test: tests/heat2.rs
 types: [f32, f64]
+
+uncertainty:
+  status: implemented
+  reference: tests/data/uncertain_reference.tsv
+  tests: tests/uncertain.rs
+  method: analytic product derivatives; covariance quadratic form; f64 arithmetic for f32
+  functions:
+    - name: jakob_u
+      signature: "pub fn jakob_u<T: Float>(cp: Measured<T>, dt: Measured<T>, h_fg: Measured<T>) -> Result<Uncertain<T>, UncertainError>"
+      propagation: "pub fn jakob_propagate<T: Float>(values: [T; 3], std_dev: [T; 3], correlation: Option<[[T; 3]; 3]>) -> Result<Propagated<T, 3>, UncertainError>"
+    - name: stefan_u
+      signature: "pub fn stefan_u<T: Float>(cp: Measured<T>, dt: Measured<T>, l_f: Measured<T>) -> Result<Uncertain<T>, UncertainError>"
+      propagation: "pub fn stefan_propagate<T: Float>(values: [T; 3], std_dev: [T; 3], correlation: Option<[[T; 3]; 3]>) -> Result<Propagated<T, 3>, UncertainError>"
+    - name: graetz_u
+      signature: "pub fn graetz_u<T: Float>(v: Measured<T>, d: Measured<T>, x: Measured<T>, alpha: Measured<T>) -> Result<Uncertain<T>, UncertainError>"
+      propagation: "pub fn graetz_propagate<T: Float>(values: [T; 4], std_dev: [T; 4], correlation: Option<[[T; 4]; 4]>) -> Result<Propagated<T, 4>, UncertainError>"
+    - name: boiling_u
+      signature: "pub fn boiling_u<T: Float>(q: Measured<T>, mass_flux: Measured<T>, h_fg: Measured<T>) -> Result<Uncertain<T>, UncertainError>"
+      propagation: "pub fn boiling_propagate<T: Float>(values: [T; 3], std_dev: [T; 3], correlation: Option<[[T; 3]; 3]>) -> Result<Propagated<T, 3>, UncertainError>"
+  limits: same as plain; warn when two sigma reaches a domain boundary; a zero input under a root with a deviation is unavailable
+  routes: O mpmath differentiation; X plain independent fixture replay; P bits, limits and Monte Carlo
