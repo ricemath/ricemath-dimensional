@@ -32,3 +32,4 @@ Perl gate completed with 185 passing tests. Python lint, pyo3 builds, and parity
 Full-gate monitoring continues; no failures require a documentation change, and all seven acceptance areas have passing focused evidence.
 Completed glossary coverage for the newly mentioned i128 intermediate storage and derived SI symbols. Focused checks and the page checker were rerun; these definitions reuse already-verified Wikipedia destinations.
 MATLAB replay passed 2240 rows across 65 functions, and all 27 Excel tests passed. The full gate is now checking the XLL build; the page checks were rerun after the final glossary definitions.
+Final result: all 83 function sections have More detail and How it fits, original plain words and contracts are preserved, and all 81 live Wikipedia checks passed in 2.37 seconds. Focused Rust checks and tools/check_pages.py pass; the declared full gate ended GATE GREEN. Work complete; stopping without publishing or git writes.
