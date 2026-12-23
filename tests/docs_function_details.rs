@@ -4,6 +4,8 @@ fn sections(page: &str) -> Vec<(&str, &str)> {
     page.split("\n### ")
         .skip(1)
         .map(|section| section.split_once('\n').unwrap())
+        // Uncertainty forms have short sections of their own.
+        .filter(|(name, _)| !name.ends_with("_u") && !name.ends_with("_propagate"))
         .collect()
 }
 
