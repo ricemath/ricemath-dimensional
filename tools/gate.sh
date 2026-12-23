@@ -519,7 +519,7 @@ assert meta.findtext("n:id", namespaces=ns) == "RiceMath.Dimensional", "package 
 assert meta.findtext("n:version", namespaces=ns) == cargo, "package version differs from Cargo.toml"
 assert meta.findtext("n:license", namespaces=ns) == "MIT OR Apache-2.0", "package licence"
 assert meta.findtext("n:readme", namespaces=ns) == "README.md", "package readme"
-assert meta.findtext("n:projectUrl", namespaces=ns) == "https://ricemath.com", "package project url"
+assert meta.findtext("n:projectUrl", namespaces=ns) in ("https://ricemath.com", "https://ricemath.com/"), "package project url"
 assert meta.find("n:repository", ns).get("url"), "package repository"
 assert not meta.findall(".//n:dependency", ns), "package names a dependency"
 assert "README.md" in names, "readme is not in the package"

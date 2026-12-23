@@ -14,7 +14,15 @@ Each function has a form for `double` and a form for `float`. The assembly is `R
 
 ## Install
 
-The assembly needs no other package. It calls the C library `ricemath_dimensional_capi`.
+Add the package from NuGet. It holds the C library, so you install no other file:
+
+```text
+dotnet add package RiceMath.Dimensional
+```
+
+The package has no package dependency. It holds the C library `ricemath_dimensional_capi` in `runtimes/<rid>/native/` for these platforms: `linux-x64`, `linux-arm64`, `osx-x64`, `osx-arm64` and `win-x64`. The platform `win-arm64` is not built, because the release workflows build no library for it. On that platform, build the C library yourself and set `RICEMATH_DIMENSIONAL_LIB`.
+
+To work from a checkout instead of the package:
 
 1. Build the C library from a checkout of the repository: `cargo build --release -p ricemath-dimensional-capi`. This makes `target/release/libricemath_dimensional_capi.so` (`.dylib` on macOS, `.dll` on Windows).
 2. Build the assembly: `dotnet build csharp/src/RiceMath.Dimensional.csproj`.
