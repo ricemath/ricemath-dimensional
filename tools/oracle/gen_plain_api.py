@@ -63,7 +63,7 @@ def zero_seam(name: str, power: int, root: int, rule: str) -> str:
         derivative = mp.diff(lambda x: x ** exponent, mp.mpf(1))
         assert derivative == exponent
         right = mp.nstr(slope, 8)
-        classification = "smooth"
+        classification = "corner by step rule (smooth slopes)"
     left = right if rule == "Finite" else "outside domain"
     return (f"{name}=0: step {mp.nstr(step, 8)}, slopes {left}/{right}; "
             f"{classification}")
@@ -85,7 +85,8 @@ def scope_page(rows: list[str]) -> str:
         "The scaled method changes its binary representation at powers of two and at",
         "odd exponents before a square root; its real value and derivatives agree on",
         "both sides. For every such representation seam the ideal step is 0 and",
-        "each partial slope is p*y/x (p is the net factor power, halved for sqrt).", "",
+        "each partial slope is p*y/x (p is the net factor power, halved for sqrt).",
+        "These representation seams meet the corner threshold and have smooth slopes.", "",
         "Zero seams below use all other inputs equal to 1 in coherent test units.",
         "Slopes are left/right derivatives with respect to the named input. An invalid",
         "side has no API value or slope; it is never silently extended. Positive-only",
