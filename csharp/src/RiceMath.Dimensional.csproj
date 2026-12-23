@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>RiceMath.Dimensional</AssemblyName>
+    <RootNamespace>RiceMath.Dimensional</RootNamespace>
+  </PropertyGroup>
+</Project>

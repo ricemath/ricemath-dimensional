@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>RiceMath.Dimensional.Tests</AssemblyName>
+    <RootNamespace>RiceMath.Dimensional.Tests</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../src/RiceMath.Dimensional.csproj" />
+  </ItemGroup>
+</Project>
