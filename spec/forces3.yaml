@@ -23,3 +23,27 @@ validation:
     what: "Given monotone rows and test numbers, when both replay tests run, then monotonicity, zero factors, exact Ekman and Hartmann scaling, and Rossby equal to Ekman for nu = v l hold."
     test: tests/forces3.rs
 types: [f32, f64]
+
+uncertainty:
+  status: implemented
+  reference: tests/data/uncertain_reference.tsv
+  tests: tests/uncertain.rs
+  method: analytic product derivatives; covariance quadratic form; f64 arithmetic for f32
+  functions:
+    - name: rossby_u
+      signature: "pub fn rossby_u<T: Float>(v: Measured<T>, f: Measured<T>, l: Measured<T>) -> Result<Uncertain<T>, UncertainError>"
+      propagation: "pub fn rossby_propagate<T: Float>(values: [T; 3], std_dev: [T; 3], correlation: Option<[[T; 3]; 3]>) -> Result<Propagated<T, 3>, UncertainError>"
+    - name: ekman_u
+      signature: "pub fn ekman_u<T: Float>(nu: Measured<T>, f: Measured<T>, l: Measured<T>) -> Result<Uncertain<T>, UncertainError>"
+      propagation: "pub fn ekman_propagate<T: Float>(values: [T; 3], std_dev: [T; 3], correlation: Option<[[T; 3]; 3]>) -> Result<Propagated<T, 3>, UncertainError>"
+    - name: cauchy_u
+      signature: "pub fn cauchy_u<T: Float>(rho: Measured<T>, v: Measured<T>, k_bulk: Measured<T>) -> Result<Uncertain<T>, UncertainError>"
+      propagation: "pub fn cauchy_propagate<T: Float>(values: [T; 3], std_dev: [T; 3], correlation: Option<[[T; 3]; 3]>) -> Result<Propagated<T, 3>, UncertainError>"
+    - name: stokes_number_u
+      signature: "pub fn stokes_number_u<T: Float>(tau: Measured<T>, v: Measured<T>, l: Measured<T>) -> Result<Uncertain<T>, UncertainError>"
+      propagation: "pub fn stokes_number_propagate<T: Float>(values: [T; 3], std_dev: [T; 3], correlation: Option<[[T; 3]; 3]>) -> Result<Propagated<T, 3>, UncertainError>"
+    - name: hartmann_u
+      signature: "pub fn hartmann_u<T: Float>(b: Measured<T>, l: Measured<T>, sigma_e: Measured<T>, mu: Measured<T>) -> Result<Uncertain<T>, UncertainError>"
+      propagation: "pub fn hartmann_propagate<T: Float>(values: [T; 4], std_dev: [T; 4], correlation: Option<[[T; 4]; 4]>) -> Result<Propagated<T, 4>, UncertainError>"
+  limits: same as plain; warn when two sigma reaches a domain boundary; a zero input under a root with a deviation is unavailable
+  routes: O mpmath differentiation; X plain independent fixture replay; P bits, limits and Monte Carlo
