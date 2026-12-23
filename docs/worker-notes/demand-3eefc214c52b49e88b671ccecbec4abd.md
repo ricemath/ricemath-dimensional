@@ -20,3 +20,4 @@ The final gate passed every standard Rust test, all workspace doctest targets, a
 Waiting for the gate's no_std and language-binding checks; the finalized source and focused tests need no further edits.
 The gate's no_std test suite is passing, including the new Rustdoc coverage. Continuing to await the remaining binding and cross-target checks.
 The final gate passed no_std, strict documentation, R, and WebAssembly checks and reached the remaining language-binding checks. No additional changes are needed.
+Go formatting, static analysis, race tests, and benchmark smoke checks passed; the gate is cross-building the supported Go targets. The documentation change remains finalized.
