@@ -1,0 +1,284 @@
+package dimensional
+
+import (
+	"bytes"
+	"errors"
+	"math"
+	"os"
+	"strconv"
+	"strings"
+	"testing"
+)
+
+// smoothCase pairs the plain, U and Propagate forms of one in-scope function.
+type smoothCase struct {
+	name  string
+	p     product
+	plain func(v []float64) (float64, error)
+	u     func(m []Measured[float64]) Result[float64]
+	prop  func(v, s []float64, c [][]float64) Result[float64]
+}
+
+var smoothCases = []smoothCase{
+	{"flow::reynolds", reynoldsProduct, func(v []float64) (float64, error) { return Reynolds(v[0], v[1], v[2], v[3]) },
+		func(m []Measured[float64]) Result[float64] { return ReynoldsU(m[0], m[1], m[2], m[3]) }, ReynoldsPropagate[float64]},
+	{"flow::reynolds_kinematic", reynoldsKinematicProduct, func(v []float64) (float64, error) { return ReynoldsKinematic(v[0], v[1], v[2]) },
+		func(m []Measured[float64]) Result[float64] { return ReynoldsKinematicU(m[0], m[1], m[2]) }, ReynoldsKinematicPropagate[float64]},
+	{"flow::mach", machProduct, func(v []float64) (float64, error) { return Mach(v[0], v[1]) },
+		func(m []Measured[float64]) Result[float64] { return MachU(m[0], m[1]) }, MachPropagate[float64]},
+	{"flow::froude", froudeProduct, func(v []float64) (float64, error) { return Froude(v[0], v[1], v[2]) },
+		func(m []Measured[float64]) Result[float64] { return FroudeU(m[0], m[1], m[2]) }, FroudePropagate[float64]},
+	{"flow::euler", eulerProduct, func(v []float64) (float64, error) { return Euler(v[0], v[1], v[2]) },
+		func(m []Measured[float64]) Result[float64] { return EulerU(m[0], m[1], m[2]) }, EulerPropagate[float64]},
+	{"convection::grashof", grashofProduct, func(v []float64) (float64, error) { return Grashof(v[0], v[1], v[2], v[3], v[4]) },
+		func(m []Measured[float64]) Result[float64] { return GrashofU(m[0], m[1], m[2], m[3], m[4]) }, GrashofPropagate[float64]},
+	{"convection::rayleigh", rayleighProduct, func(v []float64) (float64, error) { return Rayleigh(v[0], v[1], v[2], v[3], v[4], v[5]) },
+		func(m []Measured[float64]) Result[float64] { return RayleighU(m[0], m[1], m[2], m[3], m[4], m[5]) }, RayleighPropagate[float64]},
+	{"convection::richardson", richardsonProduct, func(v []float64) (float64, error) { return Richardson(v[0], v[1], v[2], v[3], v[4]) },
+		func(m []Measured[float64]) Result[float64] { return RichardsonU(m[0], m[1], m[2], m[3], m[4]) }, RichardsonPropagate[float64]},
+	{"heat::biot", biotProduct, func(v []float64) (float64, error) { return Biot(v[0], v[1], v[2]) },
+		func(m []Measured[float64]) Result[float64] { return BiotU(m[0], m[1], m[2]) }, BiotPropagate[float64]},
+	{"heat::boiling", boilingProduct, func(v []float64) (float64, error) { return Boiling(v[0], v[1], v[2]) },
+		func(m []Measured[float64]) Result[float64] { return BoilingU(m[0], m[1], m[2]) }, BoilingPropagate[float64]},
+	{"heat::fourier", fourierProduct, func(v []float64) (float64, error) { return Fourier(v[0], v[1], v[2]) },
+		func(m []Measured[float64]) Result[float64] { return FourierU(m[0], m[1], m[2]) }, FourierPropagate[float64]},
+	{"heat::graetz", graetzProduct, func(v []float64) (float64, error) { return Graetz(v[0], v[1], v[2], v[3]) },
+		func(m []Measured[float64]) Result[float64] { return GraetzU(m[0], m[1], m[2], m[3]) }, GraetzPropagate[float64]},
+	{"heat::jakob", jakobProduct, func(v []float64) (float64, error) { return Jakob(v[0], v[1], v[2]) },
+		func(m []Measured[float64]) Result[float64] { return JakobU(m[0], m[1], m[2]) }, JakobPropagate[float64]},
+	{"heat::nusselt", nusseltProduct, func(v []float64) (float64, error) { return Nusselt(v[0], v[1], v[2]) },
+		func(m []Measured[float64]) Result[float64] { return NusseltU(m[0], m[1], m[2]) }, NusseltPropagate[float64]},
+	{"heat::peclet", pecletProduct, func(v []float64) (float64, error) { return Peclet(v[0], v[1], v[2]) },
+		func(m []Measured[float64]) Result[float64] { return PecletU(m[0], m[1], m[2]) }, PecletPropagate[float64]},
+	{"heat::prandtl", prandtlProduct, func(v []float64) (float64, error) { return Prandtl(v[0], v[1], v[2]) },
+		func(m []Measured[float64]) Result[float64] { return PrandtlU(m[0], m[1], m[2]) }, PrandtlPropagate[float64]},
+	{"heat::stanton", stantonProduct, func(v []float64) (float64, error) { return Stanton(v[0], v[1], v[2], v[3]) },
+		func(m []Measured[float64]) Result[float64] { return StantonU(m[0], m[1], m[2], m[3]) }, StantonPropagate[float64]},
+	{"heat::stefan", stefanProduct, func(v []float64) (float64, error) { return Stefan(v[0], v[1], v[2]) },
+		func(m []Measured[float64]) Result[float64] { return StefanU(m[0], m[1], m[2]) }, StefanPropagate[float64]},
+}
+
+// stillToCome lists the reference names ported by rows 2B (forces and mass) and 3 (eckert, hartmann, thiele_modulus).
+var stillToCome = []string{
+	"convection::eckert", "forces::hartmann", "mass::thiele_modulus",
+	"forces::archimedes", "forces::bond", "forces::capillary", "forces::cauchy", "forces::dean", "forces::ekman",
+	"forces::galilei", "forces::knudsen", "forces::morton", "forces::ohnesorge", "forces::rossby",
+	"forces::stokes_number", "forces::strouhal", "forces::weber",
+	"mass::damkohler", "mass::lewis", "mass::mass_biot", "mass::mass_peclet", "mass::mass_stanton",
+	"mass::schmidt", "mass::sherwood",
+}
+
+func smoothByName(name string) (smoothCase, bool) {
+	for _, c := range smoothCases {
+		if c.name == name {
+			return c, true
+		}
+	}
+	return smoothCase{}, false
+}
+
+func floats(t *testing.T, text string) []float64 {
+	t.Helper()
+	var out []float64
+	for _, s := range strings.Split(text, ",") {
+		v, err := strconv.ParseFloat(s, 64)
+		if err != nil {
+			t.Fatal(err)
+		}
+		out = append(out, v)
+	}
+	return out
+}
+
+func near(actual, want, tol float64) bool {
+	return math.Abs(actual-want) <= tol*math.Max(math.Abs(want), 1e-300)
+}
+
+func TestSmoothMeasuredCallCompatibility(t *testing.T) {
+	// Scenario: Measured call compatibility. Nominal bits equal the plain call, and the covered names are exact.
+	seen := map[string]bool{}
+	for _, c := range smoothCases {
+		seen[c.name] = true
+		n := len(c.p.names)
+		v := make([]float64, n)
+		exact := make([]Measured[float64], n)
+		measured := make([]Measured[float64], n)
+		sd := make([]float64, n)
+		for i := range v {
+			v[i], sd[i] = 1.25, 0.001
+			exact[i], measured[i] = Exact(v[i]), Measured[float64]{v[i], 0.001}
+		}
+		want, err := c.plain(v)
+		if err != nil {
+			t.Fatal(c.name, err)
+		}
+		for _, r := range []Result[float64]{c.u(exact), c.u(measured), c.prop(v, sd, nil)} {
+			if r.Err != nil || math.Float64bits(r.Value) != math.Float64bits(want) {
+				t.Fatalf("%s: %+v want %v", c.name, r, want)
+			}
+		}
+		if c.u(exact).StdDev != 0 || len(c.prop(v, make([]float64, n), nil).Gradient) != n {
+			t.Fatalf("%s: exact inputs", c.name)
+		}
+	}
+	// The reference table names every function: each is covered here or listed as still to come.
+	data, err := os.ReadFile("testdata/uncertain_reference.tsv")
+	if err != nil {
+		t.Fatal(err)
+	}
+	rest := map[string]bool{}
+	for _, line := range strings.Split(string(data), "\n") {
+		if name, _, _ := strings.Cut(line, "\t"); name != "" && !strings.HasPrefix(name, "#") && !seen[name] {
+			rest[name] = true
+		}
+	}
+	if len(seen) != 18 || len(rest) != len(stillToCome) {
+		t.Fatalf("covered %d, remaining %d: the still-to-come list changed", len(seen), len(rest))
+	}
+	for _, name := range stillToCome {
+		if !rest[name] {
+			t.Fatalf("%s is not an uncovered reference name", name)
+		}
+	}
+	// float32 keeps the plain bits and rounds the widened deviation once.
+	m32 := Measured[float32]{1.25, 0.001}
+	plain, _ := Rayleigh[float32](1.25, 1.25, 1.25, 1.25, 1.25, 1.25)
+	r32 := RayleighU(m32, m32, m32, m32, m32, m32)
+	wide := RayleighPropagate([]float64{1.25, 1.25, 1.25, 1.25, 1.25, 1.25}, []float64{float64(m32.StdDev), float64(m32.StdDev), float64(m32.StdDev), float64(m32.StdDev), float64(m32.StdDev), float64(m32.StdDev)}, nil)
+	if math.Float32bits(r32.Value) != math.Float32bits(plain) || r32.StdDev != float32(wide.StdDev) {
+		t.Fatalf("float32 %+v %+v", r32, wide)
+	}
+}
+
+func TestSmoothReferenceReplay(t *testing.T) {
+	// Scenario: Smooth function reference replay. The copy is byte-identical to its source in a clone.
+	data, err := os.ReadFile("testdata/uncertain_reference.tsv")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if source, ok := repoRoot(); ok {
+		if want, err := os.ReadFile(source + "/tests/data/uncertain_reference.tsv"); err == nil && !bytes.Equal(want, data) {
+			t.Fatal("testdata copy differs from tests/data/uncertain_reference.tsv")
+		}
+	}
+	count := 0
+	for _, line := range strings.Split(string(data), "\n") {
+		f := strings.Split(line, "\t")
+		c, ok := smoothByName(f[0])
+		if !ok {
+			continue
+		}
+		r, _ := strconv.ParseFloat(f[3], 64)
+		tol, _ := strconv.ParseFloat(f[6], 64)
+		n := len(c.p.names)
+		corr := make([][]float64, n)
+		for i := range corr {
+			corr[i] = make([]float64, n)
+			for j := range corr[i] {
+				corr[i][j] = r
+			}
+			corr[i][i] = 1
+		}
+		got := c.prop(floats(t, f[1]), floats(t, f[2]), corr)
+		if got.Err != nil || !near(got.StdDev, floats(t, f[5])[0], tol) {
+			t.Fatalf("%s: %+v", line[:40], got)
+		}
+		for i, want := range floats(t, f[4]) {
+			if !near(got.Gradient[i], want, tol) {
+				t.Fatalf("%s gradient %d: %v want %v", f[0], i, got.Gradient[i], want)
+			}
+		}
+		count++
+	}
+	if count != 72 {
+		t.Fatalf("replayed %d rows, want 72", count)
+	}
+}
+
+func TestSmoothDiagnostics(t *testing.T) {
+	// Scenario: Smooth function diagnostics. Errors name the input and reason; near_limit keeps the result.
+	for _, c := range smoothCases {
+		n := len(c.p.names)
+		base := make([]float64, n)
+		for i := range base {
+			base[i] = 1.25
+		}
+		for i, name := range c.p.names {
+			sds := make([]float64, n)
+			for _, s := range []float64{-1, math.Inf(1), math.NaN()} {
+				sds[i] = s
+				var bs *BadStdDevError
+				if r := c.prop(base, sds, nil); !errors.As(r.Err, &bs) || bs.Input != name {
+					t.Fatalf("%s %s: %v", c.name, name, r.Err)
+				}
+			}
+			sds[i] = 0.001
+			if limit := c.p.limits[i]; limit == 'F' {
+				zero := append([]float64(nil), base...)
+				zero[i] = 0
+				want, _ := c.plain(zero)
+				r := c.prop(zero, sds, nil)
+				if r.Err != nil || r.Warning != nil || r.Value != want || math.IsNaN(r.Gradient[i]) {
+					t.Fatalf("%s %s free zero: %+v", c.name, name, r)
+				}
+				continue
+			}
+			low := append([]float64(nil), base...)
+			low[i] = 0.001
+			want, _ := c.plain(low)
+			if r := c.prop(low, sds, nil); r.Err != nil || r.Warning == nil || r.Warning.Input != name || r.Warning.String() != "near_limit: "+name || r.Value != want {
+				t.Fatalf("%s %s near_limit: %+v", c.name, name, r)
+			}
+			bad := append([]float64(nil), base...)
+			bad[i] = -1
+			var in *InvalidInputError
+			if r := c.prop(bad, sds, nil); !errors.As(r.Err, &in) || in.Name != name || !errors.Is(r.Err, ErrInvalidInput) {
+				t.Fatalf("%s %s invalid: %v", c.name, name, r.Err)
+			}
+		}
+		bad := make([][]float64, n)
+		for i := range bad {
+			bad[i] = make([]float64, n)
+			bad[i][i] = 2
+		}
+		var bc *BadCorrelationError
+		if r := c.prop(base, make([]float64, n), bad); !errors.As(r.Err, &bc) {
+			t.Fatalf("%s correlation: %v", c.name, r.Err)
+		}
+		if r := c.prop(base[:n-1], base[:n-1], nil); r.Err == nil {
+			t.Fatalf("%s: short slice accepted", c.name)
+		}
+	}
+	// Perfect correlation of two like inputs cancels in a ratio; the opposite doubles it.
+	for _, rho := range []float64{-1, 1} {
+		r := MachPropagate([]float64{1, 1}, []float64{0.1, 0.1}, [][]float64{{1, rho}, {rho, 1}})
+		if want := map[float64]float64{-1: 0.2, 1: 0}[rho]; r.Err != nil || !near(r.StdDev, want, 1e-12) && r.StdDev != want {
+			t.Fatalf("rho %v: %+v", rho, r)
+		}
+	}
+	if (&UnavailableError{Reason: "dt"}).Error() != "unavailable: dt" {
+		t.Fatal("unavailable text")
+	}
+}
+
+func TestSmoothPlainCompatibility(t *testing.T) {
+	// Scenario: Plain Go compatibility. Plain errors pass through the U and Propagate forms unchanged.
+	for _, c := range smoothCases {
+		n := len(c.p.names)
+		v := make([]float64, n)
+		m := make([]Measured[float64], n)
+		for i := range v {
+			v[i], m[i] = -1, Exact(-1.0)
+		}
+		_, want := c.plain(v)
+		if want == nil {
+			t.Fatalf("%s: plain accepted -1", c.name)
+		}
+		if got := c.u(m).Err; got == nil || got.Error() != want.Error() {
+			t.Fatalf("%s U error %v want %v", c.name, got, want)
+		}
+		if got := c.prop(v, make([]float64, n), nil).Err; got == nil || got.Error() != want.Error() {
+			t.Fatalf("%s Propagate error %v want %v", c.name, got, want)
+		}
+	}
+}
