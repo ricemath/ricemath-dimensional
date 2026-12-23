@@ -20,42 +20,78 @@ type smoothCase struct {
 }
 
 var smoothCases = []smoothCase{
-	{"flow::reynolds", reynoldsProduct, func(v []float64) (float64, error) { return Reynolds(v[0], v[1], v[2], v[3]) },
-		func(m []Measured[float64]) Result[float64] { return ReynoldsU(m[0], m[1], m[2], m[3]) }, ReynoldsPropagate[float64]},
-	{"flow::reynolds_kinematic", reynoldsKinematicProduct, func(v []float64) (float64, error) { return ReynoldsKinematic(v[0], v[1], v[2]) },
-		func(m []Measured[float64]) Result[float64] { return ReynoldsKinematicU(m[0], m[1], m[2]) }, ReynoldsKinematicPropagate[float64]},
-	{"flow::mach", machProduct, func(v []float64) (float64, error) { return Mach(v[0], v[1]) },
-		func(m []Measured[float64]) Result[float64] { return MachU(m[0], m[1]) }, MachPropagate[float64]},
-	{"flow::froude", froudeProduct, func(v []float64) (float64, error) { return Froude(v[0], v[1], v[2]) },
-		func(m []Measured[float64]) Result[float64] { return FroudeU(m[0], m[1], m[2]) }, FroudePropagate[float64]},
-	{"flow::euler", eulerProduct, func(v []float64) (float64, error) { return Euler(v[0], v[1], v[2]) },
-		func(m []Measured[float64]) Result[float64] { return EulerU(m[0], m[1], m[2]) }, EulerPropagate[float64]},
-	{"convection::grashof", grashofProduct, func(v []float64) (float64, error) { return Grashof(v[0], v[1], v[2], v[3], v[4]) },
-		func(m []Measured[float64]) Result[float64] { return GrashofU(m[0], m[1], m[2], m[3], m[4]) }, GrashofPropagate[float64]},
-	{"convection::rayleigh", rayleighProduct, func(v []float64) (float64, error) { return Rayleigh(v[0], v[1], v[2], v[3], v[4], v[5]) },
-		func(m []Measured[float64]) Result[float64] { return RayleighU(m[0], m[1], m[2], m[3], m[4], m[5]) }, RayleighPropagate[float64]},
-	{"convection::richardson", richardsonProduct, func(v []float64) (float64, error) { return Richardson(v[0], v[1], v[2], v[3], v[4]) },
-		func(m []Measured[float64]) Result[float64] { return RichardsonU(m[0], m[1], m[2], m[3], m[4]) }, RichardsonPropagate[float64]},
-	{"heat::biot", biotProduct, func(v []float64) (float64, error) { return Biot(v[0], v[1], v[2]) },
-		func(m []Measured[float64]) Result[float64] { return BiotU(m[0], m[1], m[2]) }, BiotPropagate[float64]},
-	{"heat::boiling", boilingProduct, func(v []float64) (float64, error) { return Boiling(v[0], v[1], v[2]) },
-		func(m []Measured[float64]) Result[float64] { return BoilingU(m[0], m[1], m[2]) }, BoilingPropagate[float64]},
-	{"heat::fourier", fourierProduct, func(v []float64) (float64, error) { return Fourier(v[0], v[1], v[2]) },
-		func(m []Measured[float64]) Result[float64] { return FourierU(m[0], m[1], m[2]) }, FourierPropagate[float64]},
-	{"heat::graetz", graetzProduct, func(v []float64) (float64, error) { return Graetz(v[0], v[1], v[2], v[3]) },
-		func(m []Measured[float64]) Result[float64] { return GraetzU(m[0], m[1], m[2], m[3]) }, GraetzPropagate[float64]},
-	{"heat::jakob", jakobProduct, func(v []float64) (float64, error) { return Jakob(v[0], v[1], v[2]) },
-		func(m []Measured[float64]) Result[float64] { return JakobU(m[0], m[1], m[2]) }, JakobPropagate[float64]},
-	{"heat::nusselt", nusseltProduct, func(v []float64) (float64, error) { return Nusselt(v[0], v[1], v[2]) },
-		func(m []Measured[float64]) Result[float64] { return NusseltU(m[0], m[1], m[2]) }, NusseltPropagate[float64]},
-	{"heat::peclet", pecletProduct, func(v []float64) (float64, error) { return Peclet(v[0], v[1], v[2]) },
-		func(m []Measured[float64]) Result[float64] { return PecletU(m[0], m[1], m[2]) }, PecletPropagate[float64]},
-	{"heat::prandtl", prandtlProduct, func(v []float64) (float64, error) { return Prandtl(v[0], v[1], v[2]) },
-		func(m []Measured[float64]) Result[float64] { return PrandtlU(m[0], m[1], m[2]) }, PrandtlPropagate[float64]},
-	{"heat::stanton", stantonProduct, func(v []float64) (float64, error) { return Stanton(v[0], v[1], v[2], v[3]) },
-		func(m []Measured[float64]) Result[float64] { return StantonU(m[0], m[1], m[2], m[3]) }, StantonPropagate[float64]},
-	{"heat::stefan", stefanProduct, func(v []float64) (float64, error) { return Stefan(v[0], v[1], v[2]) },
-		func(m []Measured[float64]) Result[float64] { return StefanU(m[0], m[1], m[2]) }, StefanPropagate[float64]},
+	{
+		"flow::reynolds", reynoldsProduct, func(v []float64) (float64, error) { return Reynolds(v[0], v[1], v[2], v[3]) },
+		func(m []Measured[float64]) Result[float64] { return ReynoldsU(m[0], m[1], m[2], m[3]) }, ReynoldsPropagate[float64],
+	},
+	{
+		"flow::reynolds_kinematic", reynoldsKinematicProduct, func(v []float64) (float64, error) { return ReynoldsKinematic(v[0], v[1], v[2]) },
+		func(m []Measured[float64]) Result[float64] { return ReynoldsKinematicU(m[0], m[1], m[2]) }, ReynoldsKinematicPropagate[float64],
+	},
+	{
+		"flow::mach", machProduct, func(v []float64) (float64, error) { return Mach(v[0], v[1]) },
+		func(m []Measured[float64]) Result[float64] { return MachU(m[0], m[1]) }, MachPropagate[float64],
+	},
+	{
+		"flow::froude", froudeProduct, func(v []float64) (float64, error) { return Froude(v[0], v[1], v[2]) },
+		func(m []Measured[float64]) Result[float64] { return FroudeU(m[0], m[1], m[2]) }, FroudePropagate[float64],
+	},
+	{
+		"flow::euler", eulerProduct, func(v []float64) (float64, error) { return Euler(v[0], v[1], v[2]) },
+		func(m []Measured[float64]) Result[float64] { return EulerU(m[0], m[1], m[2]) }, EulerPropagate[float64],
+	},
+	{
+		"convection::grashof", grashofProduct, func(v []float64) (float64, error) { return Grashof(v[0], v[1], v[2], v[3], v[4]) },
+		func(m []Measured[float64]) Result[float64] { return GrashofU(m[0], m[1], m[2], m[3], m[4]) }, GrashofPropagate[float64],
+	},
+	{
+		"convection::rayleigh", rayleighProduct, func(v []float64) (float64, error) { return Rayleigh(v[0], v[1], v[2], v[3], v[4], v[5]) },
+		func(m []Measured[float64]) Result[float64] { return RayleighU(m[0], m[1], m[2], m[3], m[4], m[5]) }, RayleighPropagate[float64],
+	},
+	{
+		"convection::richardson", richardsonProduct, func(v []float64) (float64, error) { return Richardson(v[0], v[1], v[2], v[3], v[4]) },
+		func(m []Measured[float64]) Result[float64] { return RichardsonU(m[0], m[1], m[2], m[3], m[4]) }, RichardsonPropagate[float64],
+	},
+	{
+		"heat::biot", biotProduct, func(v []float64) (float64, error) { return Biot(v[0], v[1], v[2]) },
+		func(m []Measured[float64]) Result[float64] { return BiotU(m[0], m[1], m[2]) }, BiotPropagate[float64],
+	},
+	{
+		"heat::boiling", boilingProduct, func(v []float64) (float64, error) { return Boiling(v[0], v[1], v[2]) },
+		func(m []Measured[float64]) Result[float64] { return BoilingU(m[0], m[1], m[2]) }, BoilingPropagate[float64],
+	},
+	{
+		"heat::fourier", fourierProduct, func(v []float64) (float64, error) { return Fourier(v[0], v[1], v[2]) },
+		func(m []Measured[float64]) Result[float64] { return FourierU(m[0], m[1], m[2]) }, FourierPropagate[float64],
+	},
+	{
+		"heat::graetz", graetzProduct, func(v []float64) (float64, error) { return Graetz(v[0], v[1], v[2], v[3]) },
+		func(m []Measured[float64]) Result[float64] { return GraetzU(m[0], m[1], m[2], m[3]) }, GraetzPropagate[float64],
+	},
+	{
+		"heat::jakob", jakobProduct, func(v []float64) (float64, error) { return Jakob(v[0], v[1], v[2]) },
+		func(m []Measured[float64]) Result[float64] { return JakobU(m[0], m[1], m[2]) }, JakobPropagate[float64],
+	},
+	{
+		"heat::nusselt", nusseltProduct, func(v []float64) (float64, error) { return Nusselt(v[0], v[1], v[2]) },
+		func(m []Measured[float64]) Result[float64] { return NusseltU(m[0], m[1], m[2]) }, NusseltPropagate[float64],
+	},
+	{
+		"heat::peclet", pecletProduct, func(v []float64) (float64, error) { return Peclet(v[0], v[1], v[2]) },
+		func(m []Measured[float64]) Result[float64] { return PecletU(m[0], m[1], m[2]) }, PecletPropagate[float64],
+	},
+	{
+		"heat::prandtl", prandtlProduct, func(v []float64) (float64, error) { return Prandtl(v[0], v[1], v[2]) },
+		func(m []Measured[float64]) Result[float64] { return PrandtlU(m[0], m[1], m[2]) }, PrandtlPropagate[float64],
+	},
+	{
+		"heat::stanton", stantonProduct, func(v []float64) (float64, error) { return Stanton(v[0], v[1], v[2], v[3]) },
+		func(m []Measured[float64]) Result[float64] { return StantonU(m[0], m[1], m[2], m[3]) }, StantonPropagate[float64],
+	},
+	{
+		"heat::stefan", stefanProduct, func(v []float64) (float64, error) { return Stefan(v[0], v[1], v[2]) },
+		func(m []Measured[float64]) Result[float64] { return StefanU(m[0], m[1], m[2]) }, StefanPropagate[float64],
+	},
 }
 
 // stillToCome lists the reference names ported by rows 2B (forces and mass) and 3 (eckert, hartmann, thiele_modulus).
