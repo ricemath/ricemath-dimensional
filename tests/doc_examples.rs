@@ -700,7 +700,11 @@ fn readme_indexes_every_root_function() {
             |(_, names)| names.trim_end_matches('}'),
         );
         for name in names.split(',').map(str::trim) {
-            if name.starts_with(char::is_lowercase) {
+            // Uncertainty forms are documented with their plain function, not indexed.
+            if name.starts_with(char::is_lowercase)
+                && !name.ends_with("_u")
+                && !name.ends_with("_propagate")
+            {
                 let prefix = format!("- [`{name}`](#{name}): ");
                 assert_eq!(
                     readme
