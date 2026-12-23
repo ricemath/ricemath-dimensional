@@ -24,3 +24,5 @@ Gate progress: Go and Java checks passed; Ada verification is running. The docum
 Ada gate verification is still active without a final status; no further documentation edits are needed. Waiting for the declared gate rather than substituting focused tests for it.
 No final gate status yet; Ada proof checking remains the active verification step. Documentation-specific checks, live links, and the earlier gate stages passed.
 Gate still has not returned after its Ada stage message; checking the active test process without reading any logfile. No additional edits are required by the focused checks.
+Waiting for the full gate after the Ada-stage output; all requested page content and acceptance checks have already passed, including the explicit live-link run.
+Ada verification completed successfully: 273 proof checks and 24 AUnit tests passed. The full gate has advanced to Perl checks; documentation and live-link checks remain green.
