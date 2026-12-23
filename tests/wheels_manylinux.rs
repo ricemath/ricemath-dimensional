@@ -57,7 +57,16 @@ fn platform_and_archive_workflows_match_the_pinned_template() {
             include_str!("../.github/workflows/c-release.yml"),
         ),
     ] {
+        // The archive workflow also ships the optional header; the shared template copy stays as it is.
         let expected = source
+            .replace(
+                "          cp capi/include/\"$LIB_HEADER\" \"$package/include/\"\n",
+                "          cp capi/include/\"$LIB_HEADER\" \"$package/include/\"\n          cp capi/include/ricemath_dimensional_uncertain.h \"$package/include/\"\n",
+            )
+            .replace(
+                "            grep -q \"include/$LIB_HEADER\" listing.txt\n",
+                "            grep -q \"include/$LIB_HEADER\" listing.txt\n            grep -q \"include/ricemath_dimensional_uncertain.h\" listing.txt\n",
+            )
             .replace("ricemath-roots", "ricemath-dimensional")
             .replace("ricemath_roots", "ricemath_dimensional")
             .replace("pyrmathroots", "pyrmathdimensional")
