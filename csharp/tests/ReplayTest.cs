@@ -93,32 +93,32 @@ internal static class ReplayTest
             case "rank":
                 return Dimensional.Rank(Check.Variables(p, int.Parse(p[0]))).ToString(CultureInfo.InvariantCulture);
             case "product_dimension":
-            {
-                int n = int.Parse(p[0]);
-                long[] exponents = [.. p.Skip(1 + (7 * n)).Select(long.Parse)];
-                return Check.Join(Dimensional.ProductDimension(Check.Variables(p, n), exponents).ToArray());
-            }
+                {
+                    int n = int.Parse(p[0]);
+                    long[] exponents = [.. p.Skip(1 + (7 * n)).Select(long.Parse)];
+                    return Check.Join(Dimensional.ProductDimension(Check.Variables(p, n), exponents).ToArray());
+                }
 
             case "nullspace_basis":
-            {
-                long[][] r = Dimensional.NullspaceBasis(Check.Variables(p, int.Parse(p[0])));
-                return r.Length + string.Concat(r.Select(row => "," + Check.Join(row)));
-            }
+                {
+                    long[][] r = Dimensional.NullspaceBasis(Check.Variables(p, int.Parse(p[0])));
+                    return r.Length + string.Concat(r.Select(row => "," + Check.Join(row)));
+                }
 
             case "default_repeating":
-            {
-                int[] r = Dimensional.DefaultRepeating(Check.Variables(p, int.Parse(p[0])));
-                return r.Length + string.Concat(r.Select(x => "," + x));
-            }
+                {
+                    int[] r = Dimensional.DefaultRepeating(Check.Variables(p, int.Parse(p[0])));
+                    return r.Length + string.Concat(r.Select(x => "," + x));
+                }
 
             case "pi_groups":
-            {
-                int n = int.Parse(p[0]);
-                int count = int.Parse(p[1 + (7 * n)]);
-                int[] repeating = [.. p.Skip(2 + (7 * n)).Take(count).Select(int.Parse)];
-                Rational[][] g = Dimensional.PiGroups(Check.Variables(p, n), repeating);
-                return g.Length + string.Concat(g.SelectMany(row => row).Select(r => "," + r));
-            }
+                {
+                    int n = int.Parse(p[0]);
+                    int count = int.Parse(p[1 + (7 * n)]);
+                    int[] repeating = [.. p.Skip(2 + (7 * n)).Take(count).Select(int.Parse)];
+                    Rational[][] g = Dimensional.PiGroups(Check.Variables(p, n), repeating);
+                    return g.Length + string.Concat(g.SelectMany(row => row).Select(r => "," + r));
+                }
 
             case "format_dimension":
                 return Dimensional.FormatDimension(Dimension.FromArray([.. p.Take(7).Select(int.Parse)]));
@@ -127,11 +127,11 @@ internal static class ReplayTest
             case "find":
                 return Dimensional.Find(text).Function;
             case "catalog":
-            {
-                NamedNumber n = Dimensional.Catalog(int.Parse(text));
-                string f = string.Join(";", n.Factors.Select(x => x.Name + ":" + x.Exponent + ":" + Check.Join(x.Dimension.ToArray())));
-                return n.Symbol + "|" + n.Name + "|" + n.Function + "|" + n.Definition + "|" + n.Denominator + "|" + f;
-            }
+                {
+                    NamedNumber n = Dimensional.Catalog(int.Parse(text));
+                    string f = string.Join(";", n.Factors.Select(x => x.Name + ":" + x.Exponent + ":" + Check.Join(x.Dimension.ToArray())));
+                    return n.Symbol + "|" + n.Name + "|" + n.Function + "|" + n.Definition + "|" + n.Denominator + "|" + f;
+                }
 
             default:
                 throw new InvalidOperationException("unknown function " + function);
