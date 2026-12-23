@@ -95,6 +95,44 @@ These numbers are test numbers, not property data.
 - **Vaporization:** a change from liquid to gas; condensation is the reverse change. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Vaporization).
 - **UTF-8:** the byte encoding used here for text, including the temperature symbol Θ. Read more: [Wikipedia](https://en.wikipedia.org/wiki/UTF-8).
 
+- **Gauss–Jordan elimination:** A method that makes each leading matrix entry one and clears its column using row operations. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Gaussian_elimination).
+- **Greatest common divisor:** The largest positive whole number that divides each of two whole numbers. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Greatest_common_divisor).
+- **Least common multiple:** The smallest positive whole number divisible by each of the given positive whole numbers. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Least_common_multiple).
+- **Mantissa:** The small fraction kept separate from a power-of-two scale in the calculations here. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Significand).
+- **Half-integer:** A whole number divided by two, such as three halves. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Half-integer).
+- **Underflow:** A result so small that its float representation loses precision or rounds to zero. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Arithmetic_underflow).
+- **Rounding:** Choosing a representable value near an exact result. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Rounding).
+- **Square root:** A number whose square gives the input. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Square_root).
+- **Linear search:** A lookup that checks list entries one after another. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Linear_search).
+- **Token:** One piece of text that a parser reads as a symbol or value. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Lexical_analysis).
+- **Sign bit:** The binary digit that records whether a float has a negative sign. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Sign_bit).
+- **Free column:** A matrix column without a pivot, whose variable can be chosen before solving for the pivot variables. Read more: [Wikipedia](https://en.wikipedia.org/wiki/System_of_linear_equations).
+- **Viscous stress:** Force per area caused by resistance to flow. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Viscosity).
+- **Momentum:** Mass times velocity, which describes the amount and direction of motion. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Momentum).
+- **Phase change:** A change between states of matter, such as melting or vaporization. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Phase_transition).
+- **Mass flux:** Mass passing through a unit area per unit time. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Mass_flux).
+- **NaN:** The float marker for a result that is not a number. Read more: [Wikipedia](https://en.wikipedia.org/wiki/NaN).
+- **Infinity:** The float marker for a magnitude beyond all finite values. Read more: [Wikipedia](https://en.wikipedia.org/wiki/IEEE_754).
+- **Borrowed data:** Data read through a reference while its owner keeps the original storage. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Reference_(computer_science)).
+- **Checked arithmetic:** Calculation that reports an error if a result cannot fit in its number type. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Integer_overflow).
+
+- **Axial distance:** Distance measured along the length of a passage. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Coordinate_system).
+- **Characteristic length:** A length chosen to represent the size of the object or passage being compared. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Characteristic_length).
+- **Frequency:** The number of repeated cycles per unit time. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Frequency).
+- **Stress:** Force per unit area. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Stress_(mechanics)).
+- **Permutation:** An ordering that uses every item in a list exactly once. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Permutation).
+- **Metadata:** Stored information about a table, such as its width and pivot count. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Metadata).
+- **Binary:** A representation that uses base two. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Binary_number).
+- **Round-to-nearest, ties-to-even:** Rounding to the closest representable number and choosing an even final binary digit when two are equally close. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Rounding).
+- **Substance amount:** A count of elementary particles expressed in moles. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Amount_of_substance).
+- **Luminous intensity:** Light power in a given direction weighted for human vision. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Luminous_intensity).
+- **Fusion:** The change from a solid to a liquid, also called melting. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Melting).
+- **Rate constant:** The factor that relates reaction speed to the amount present in a reaction law. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Reaction_rate_constant).
+- **Numerical range:** The smallest and largest values a number type can represent. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Floating-point_arithmetic).
+
+- **Wide whole-number storage:** `i128` stores signed whole numbers using 128 bits for intermediate calculations. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Integer_(computer_science)).
+- **Derived SI symbols:** `Hz` means cycles per second, `N` means newtons of force, `Pa` means newtons per square metre, and `W` means joules per second. Read more: [Wikipedia](https://en.wikipedia.org/wiki/International_System_of_Units).
+
 ## How the parts fit together
 
 - **Groups:** the ten sections above, from Flow to Float operations, hold one function for each named number or tool.
@@ -122,6 +160,10 @@ A very small float result can round to zero.
 
 **In plain words:** Compares the tendency of a flow to keep moving with its resistance to flow. Use it to compare flows when you know dynamic viscosity.
 
+**More detail:** A larger value means motion carries more momentum relative to viscous spreading. Multiply density, speed and length, then divide by dynamic viscosity: `rho * v * l / mu`. The calculation keeps a small fraction and a power of two separate using scaled [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic). The final value can still overflow or round to zero in the chosen float type.
+
+**How it fits:** Use [reynolds_kinematic](#reynolds_kinematic) instead when viscosity is already divided by density.
+
 **Inputs:**
 
 - `rho` (kg/m³): density; finite, greater than 0.
@@ -139,6 +181,10 @@ A very small float result can round to zero.
 
 **In plain words:** Compares the tendency of a flow to keep moving with its resistance to flow. Use it when you know kinematic viscosity.
 
+**More detail:** The result is the same Reynolds comparison expressed with kinematic viscosity. Multiply speed by length, then divide by kinematic viscosity: `v * l / nu`. The calculation keeps a small fraction and a power of two separate using scaled [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic). The final value can still overflow or round to zero in the chosen float type.
+
+**How it fits:** Use [reynolds](#reynolds) instead when you have density and dynamic viscosity.
+
 **Inputs:**
 
 - `v` (m/s): flow speed; finite, 0 or greater.
@@ -155,6 +201,10 @@ A very small float result can round to zero.
 
 **In plain words:** Compares the speed of a flow with the speed of sound. Use it to check how fast the flow is relative to sound.
 
+**More detail:** The result tells how many local sound speeds fit into the flow speed. Divide flow speed by sound speed: `v / c`. The calculation keeps a small fraction and a power of two separate using scaled [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic). The final value can still overflow or round to zero in the chosen float type.
+
+**How it fits:** Compare [cauchy](#cauchy) when pressure-induced compression is expressed through a bulk modulus.
+
 **Inputs:**
 
 - `v` (m/s): flow speed; finite, 0 or greater.
@@ -169,6 +219,10 @@ A very small float result can round to zero.
 ### froude
 
 **In plain words:** Compares flow motion with the effect of gravity. Use it to compare flows with a free surface.
+
+**More detail:** The result compares flow speed with the speed scale set by gravity and length. Divide speed by the square root of gravity times length: `v / sqrt(g * l)`. The calculation keeps a small fraction and a power of two separate using scaled [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic), then takes a [square root](https://en.wikipedia.org/wiki/Square_root) before restoring the scale. The final value can still overflow or round to zero in the chosen float type.
+
+**How it fits:** Use [prototype_value](#prototype_value) with matching Froude group powers to find a corresponding model or full-size speed.
 
 **Inputs:**
 
@@ -185,6 +239,10 @@ A very small float result can round to zero.
 ### euler
 
 **In plain words:** Compares a pressure difference with the effect of flow motion. Use it to compare pressure changes in flows of different sizes.
+
+**More detail:** The signed result compares a pressure difference with the flow's density times squared speed. Divide the pressure difference by density and by speed twice: `dp / (rho * v^2)`. The calculation keeps a small fraction and a power of two separate using scaled [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic). The final value can still overflow or round to zero in the chosen float type.
+
+**How it fits:** Use [reynolds](#reynolds) alongside this pressure comparison to describe viscous effects.
 
 **Inputs:**
 
@@ -204,6 +262,10 @@ A very small float result can round to zero.
 
 **In plain words:** Compares the rate of a repeated motion with the time for flow to pass a length. Use it to compare pulsing flows or repeated shedding behind an object.
 
+**More detail:** The result counts cycles of a repeated motion during the time flow takes to pass the chosen length. Multiply frequency by length, then divide by speed: `f * l / v`. The calculation keeps a small fraction and a power of two separate using scaled [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic). The final value can still overflow or round to zero in the chosen float type.
+
+**How it fits:** Use [reynolds](#reynolds) to compare the flow conditions that accompany this repeated motion.
+
 **Inputs:**
 
 - `f` (Hz): frequency; finite, 0 or greater.
@@ -220,6 +282,10 @@ A very small float result can round to zero.
 
 **In plain words:** Compares the distance a molecule travels between collisions with the size of a passage. Use it to judge whether individual molecular motion matters.
 
+**More detail:** The result gives the collision travel distance as a fraction of the passage length. Divide the mean distance between collisions by the passage length: `lambda / l`. The calculation keeps a small fraction and a power of two separate using scaled [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic). The final value can still overflow or round to zero in the chosen float type.
+
+**How it fits:** Use [reynolds](#reynolds) for a separate comparison of flow motion and viscosity.
+
 **Inputs:**
 
 - `lambda` (m): mean distance between molecular collisions; finite, greater than 0.
@@ -234,6 +300,10 @@ A very small float result can round to zero.
 ### weber
 
 **In plain words:** Compares flow motion with the force that holds a liquid surface together. Use it to compare drops, bubbles or sprays.
+
+**More detail:** The result compares inertia with surface tension on the chosen length scale. Multiply density, squared speed and length, then divide by surface tension: `rho * v^2 * l / sigma`. The calculation keeps a small fraction and a power of two separate using scaled [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic). The final value can still overflow or round to zero in the chosen float type.
+
+**How it fits:** Compare [capillary](#capillary) for viscous effects and [bond](#bond) for gravity effects on the same surface.
 
 **Inputs:**
 
@@ -252,6 +322,10 @@ A very small float result can round to zero.
 
 **In plain words:** Compares resistance to flow with the force that holds a liquid surface together. Use it when a moving fluid has a free surface.
 
+**More detail:** The result compares viscous stress with the surface tension scale. Multiply dynamic viscosity by speed, then divide by surface tension: `mu * v / sigma`. The calculation keeps a small fraction and a power of two separate using scaled [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic). The final value can still overflow or round to zero in the chosen float type.
+
+**How it fits:** Use [weber](#weber) when inertia supplies the competing effect instead.
+
 **Inputs:**
 
 - `mu` (Pa s): dynamic viscosity; finite, greater than 0.
@@ -267,6 +341,10 @@ A very small float result can round to zero.
 ### bond
 
 **In plain words:** Compares the effect of gravity with the force that holds a liquid surface together. Use it to compare the shapes of drops or bubbles.
+
+**More detail:** The signed result measures gravity's effect relative to surface tension. Multiply the density difference, gravity and squared length, then divide by surface tension: `drho * g * l^2 / sigma`. The calculation keeps a small fraction and a power of two separate using scaled [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic). The final value can still overflow or round to zero in the chosen float type.
+
+**How it fits:** Compare [weber](#weber) for motion-driven surface deformation.
 
 **Inputs:**
 
@@ -284,6 +362,10 @@ A very small float result can round to zero.
 ### archimedes
 
 **In plain words:** Compares the force from a density difference with resistance to flow. Use it to compare particles or bubbles moving under gravity.
+
+**More detail:** The signed result compares gravity acting on a density difference with viscous resistance. Multiply density, density difference, gravity and cubed length, then divide by squared dynamic viscosity: `rho * drho * g * l^3 / mu^2`. The calculation keeps a small fraction and a power of two separate using scaled [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic). The final value can still overflow or round to zero in the chosen float type.
+
+**How it fits:** Compare [galilei](#galilei) when your inputs use kinematic viscosity and no density difference.
 
 **Inputs:**
 
@@ -303,6 +385,10 @@ A very small float result can round to zero.
 
 **In plain words:** Compares the effect of gravity with resistance to flow. Use it when you know a length and kinematic viscosity.
 
+**More detail:** The result expresses the gravity and viscosity comparison in a squared form. Multiply gravity by cubed length, then divide by squared kinematic viscosity: `g * l^3 / nu^2`. The calculation keeps a small fraction and a power of two separate using scaled [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic). The final value can still overflow or round to zero in the chosen float type.
+
+**How it fits:** Compare [archimedes](#archimedes) for a definition that also includes a signed density difference.
+
 **Inputs:**
 
 - `g` (m/s²): acceleration due to gravity; finite, greater than 0.
@@ -318,6 +404,10 @@ A very small float result can round to zero.
 ### morton
 
 **In plain words:** Combines the effects of gravity, resistance to flow and liquid surface forces. Use it to compare the conditions around drops or bubbles.
+
+**More detail:** The signed result compares material effects on a drop without requiring a drop size. Multiply gravity, the fourth power of viscosity and density difference, then divide by squared density and cubed surface tension: `g * mu^4 * drho / (rho^2 * sigma^3)`. The calculation keeps a small fraction and a power of two separate using scaled [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic). The final value can still overflow or round to zero in the chosen float type.
+
+**How it fits:** Use [bond](#bond) to include a chosen drop length and [weber](#weber) to include speed.
 
 **Inputs:**
 
@@ -337,6 +427,10 @@ A very small float result can round to zero.
 
 **In plain words:** Compares resistance to flow with motion and liquid surface forces. Use it to compare the breakup of drops or jets.
 
+**More detail:** The result compares viscosity with the combined inertia and surface tension scale. Divide dynamic viscosity by the square root of density times surface tension times length: `mu / sqrt(rho * sigma * l)`. The calculation keeps a small fraction and a power of two separate using scaled [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic), then takes a [square root](https://en.wikipedia.org/wiki/Square_root) before restoring the scale. The final value can still overflow or round to zero in the chosen float type.
+
+**How it fits:** Compare [weber](#weber) and [reynolds](#reynolds) when speed is also known.
+
 **Inputs:**
 
 - `mu` (Pa s): dynamic viscosity; finite, 0 or greater.
@@ -353,6 +447,10 @@ A very small float result can round to zero.
 ### dean
 
 **In plain words:** Measures the effect of a bend on flow in a curved pipe. Use it when you know both the pipe diameter and the coil diameter.
+
+**More detail:** The result adjusts a Reynolds comparison for the curvature of a passage. Multiply the diameter-based Reynolds value by the square root of passage diameter divided by curvature diameter: `rho * v * d / mu * sqrt(d / dc)`. The calculation keeps a small fraction and a power of two separate using scaled [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic), then takes a [square root](https://en.wikipedia.org/wiki/Square_root) before restoring the scale. The final value can still overflow or round to zero in the chosen float type.
+
+**How it fits:** Use [reynolds](#reynolds) with length equal to passage diameter for the corresponding comparison without curvature.
 
 **Inputs:**
 
@@ -372,6 +470,10 @@ A very small float result can round to zero.
 
 **In plain words:** Compares flow motion with the turning effect of rotation. Use it to compare flows in rotating systems.
 
+**More detail:** The result compares flow motion with the turning effect of rotation. Divide speed by the Coriolis parameter times length: `v / (f * l)`. The calculation keeps a small fraction and a power of two separate using scaled [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic). The final value can still overflow or round to zero in the chosen float type.
+
+**How it fits:** Use [ekman](#ekman) to compare viscosity with rotation at the same length.
+
 **Inputs:**
 
 - `v` (m/s): flow speed; finite, 0 or greater.
@@ -387,6 +489,10 @@ A very small float result can round to zero.
 ### ekman
 
 **In plain words:** Compares resistance to flow with the turning effect of rotation. Use it when rotation and viscosity both affect the flow.
+
+**More detail:** The result compares viscous spreading with rotation. Divide kinematic viscosity by the Coriolis parameter times squared length: `nu / (f * l^2)`. The calculation keeps a small fraction and a power of two separate using scaled [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic). The final value can still overflow or round to zero in the chosen float type.
+
+**How it fits:** Use [rossby](#rossby) alongside it when flow speed is available.
 
 **Inputs:**
 
@@ -404,6 +510,10 @@ A very small float result can round to zero.
 
 **In plain words:** Compares flow motion with resistance to compression. Use it when a pressure change can compress the material.
 
+**More detail:** The result compares flow-driven stress with resistance to compression. Multiply density by squared speed, then divide by bulk modulus: `rho * v^2 / k_bulk`. The calculation keeps a small fraction and a power of two separate using scaled [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic). The final value can still overflow or round to zero in the chosen float type.
+
+**How it fits:** Compare [mach](#mach) when you know sound speed rather than bulk modulus.
+
 **Inputs:**
 
 - `rho` (kg/m³): density; finite, greater than 0.
@@ -420,6 +530,10 @@ A very small float result can round to zero.
 
 **In plain words:** Compares the time a particle needs to adjust its speed with the time for flow to pass an object. Use it to compare how closely particles follow a flow.
 
+**More detail:** The result compares a particle's adjustment time with the time flow takes to pass a length. Multiply particle relaxation time by speed, then divide by length: `tau * v / l`. The calculation keeps a small fraction and a power of two separate using scaled [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic). The final value can still overflow or round to zero in the chosen float type.
+
+**How it fits:** Use [reynolds](#reynolds) for the surrounding flow's separate viscosity comparison.
+
 **Inputs:**
 
 - `tau` (s): particle relaxation time; finite, 0 or greater.
@@ -435,6 +549,10 @@ A very small float result can round to zero.
 ### hartmann
 
 **In plain words:** Compares magnetic effects with resistance to flow. Use it for an electrically conducting fluid in a magnetic field.
+
+**More detail:** The result compares magnetic effects with viscous effects. Multiply magnetic flux density and length by the square root of electrical conductivity divided by dynamic viscosity: `b * l * sqrt(sigma_e / mu)`. The calculation keeps a small fraction and a power of two separate using scaled [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic), then takes a [square root](https://en.wikipedia.org/wiki/Square_root) before restoring the scale. The final value can still overflow or round to zero in the chosen float type.
+
+**How it fits:** Use [reynolds](#reynolds) to describe the motion and viscosity comparison in the same flow.
 
 **Inputs:**
 
@@ -455,6 +573,10 @@ A very small float result can round to zero.
 
 **In plain words:** Compares how fast motion spreads with how fast a substance spreads. Use it to compare mixing processes.
 
+**More detail:** The result compares momentum spreading with substance spreading. Divide kinematic viscosity by substance diffusivity: `nu / d`. The calculation keeps a small fraction and a power of two separate using scaled [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic). The final value can still overflow or round to zero in the chosen float type.
+
+**How it fits:** Combine this comparison with [reynolds_kinematic](#reynolds_kinematic) to interpret [mass_peclet](#mass_peclet).
+
 **Inputs:**
 
 - `nu` (m²/s): kinematic viscosity; finite, greater than 0.
@@ -469,6 +591,10 @@ A very small float result can round to zero.
 ### sherwood
 
 **In plain words:** Compares substance transfer at a boundary with spreading by diffusion. Use it to compare transfer between a surface and a fluid.
+
+**More detail:** The result compares transfer across a fluid boundary with substance diffusion. Multiply the transfer coefficient by length, then divide by substance diffusivity: `hm * l / d`. The calculation keeps a small fraction and a power of two separate using scaled [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic). The final value can still overflow or round to zero in the chosen float type.
+
+**How it fits:** Use [mass_biot](#mass_biot) with internal material diffusivity for the corresponding internal resistance comparison.
 
 **Inputs:**
 
@@ -486,6 +612,10 @@ A very small float result can round to zero.
 
 **In plain words:** Compares how fast heat spreads with how fast a substance spreads. Use it when heat and mixing occur together.
 
+**More detail:** The result compares the spreading of heat with the spreading of a substance. Divide thermal diffusivity by substance diffusivity: `alpha / d`. The calculation keeps a small fraction and a power of two separate using scaled [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic). The final value can still overflow or round to zero in the chosen float type.
+
+**How it fits:** Compare [prandtl](#prandtl) and [schmidt](#schmidt) to relate both spreading rates to momentum.
+
 **Inputs:**
 
 - `alpha` (m²/s): thermal diffusivity; finite, greater than 0.
@@ -500,6 +630,10 @@ A very small float result can round to zero.
 ### mass_peclet
 
 **In plain words:** Compares transport by moving fluid with spreading of a substance by diffusion. Use it to compare mixing along a flow.
+
+**More detail:** The result compares substance carried by flow with substance spreading by diffusion. Multiply speed by length, then divide by substance diffusivity: `v * l / d`. The calculation keeps a small fraction and a power of two separate using scaled [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic). The final value can still overflow or round to zero in the chosen float type.
+
+**How it fits:** Use [peclet](#peclet) for the heat-transfer version with thermal diffusivity.
 
 **Inputs:**
 
@@ -517,6 +651,10 @@ A very small float result can round to zero.
 
 **In plain words:** Compares the rate of a first-order reaction with transport by moving fluid. Use it to judge whether reaction or travel time has the larger effect.
 
+**More detail:** The result compares the time for flow to pass a length with the reaction time. Multiply the first-order reaction rate constant by length, then divide by speed: `k * l / v`. The calculation keeps a small fraction and a power of two separate using scaled [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic). The final value can still overflow or round to zero in the chosen float type.
+
+**How it fits:** Compare [thiele_modulus](#thiele_modulus) when diffusion sets the transport time instead of flow.
+
 **Inputs:**
 
 - `k` (1/s): first-order reaction rate constant; finite, 0 or greater.
@@ -532,6 +670,10 @@ A very small float result can round to zero.
 ### thiele_modulus
 
 **In plain words:** Compares a first-order reaction with spreading inside a material. Use it to judge whether a substance can reach the interior before it reacts.
+
+**More detail:** The result compares reaction with diffusion over the chosen length. Multiply length by the square root of the reaction rate constant divided by diffusivity: `l * sqrt(k / d)`. The calculation keeps a small fraction and a power of two separate using scaled [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic), then takes a [square root](https://en.wikipedia.org/wiki/Square_root) before restoring the scale. The final value can still overflow or round to zero in the chosen float type.
+
+**How it fits:** Use [damkohler](#damkohler) for a reaction comparison based on flow speed.
 
 **Inputs:**
 
@@ -549,6 +691,10 @@ A very small float result can round to zero.
 
 **In plain words:** Compares substance transfer at a boundary with transport by moving fluid. Use it when you know the transfer coefficient and flow speed.
 
+**More detail:** The result gives the substance-transfer speed as a fraction of flow speed. Divide the substance-transfer coefficient by flow speed: `hm / v`. The calculation keeps a small fraction and a power of two separate using scaled [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic). The final value can still overflow or round to zero in the chosen float type.
+
+**How it fits:** Use [sherwood](#sherwood) to compare the same transfer coefficient with diffusion instead.
+
 **Inputs:**
 
 - `hm` (m/s): mass transfer coefficient; finite, 0 or greater.
@@ -563,6 +709,10 @@ A very small float result can round to zero.
 ### mass_biot
 
 **In plain words:** Compares substance transfer at a boundary with spreading inside a solid. Use it to compare the resistance at the surface with the resistance inside.
+
+**More detail:** The result compares transfer at a boundary with diffusion inside a material. Multiply the boundary transfer coefficient by internal length, then divide by internal diffusivity: `hm * l / d`. The calculation keeps a small fraction and a power of two separate using scaled [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic). The final value can still overflow or round to zero in the chosen float type.
+
+**How it fits:** Use [sherwood](#sherwood) when the length and diffusivity describe the fluid-side comparison instead.
 
 **Inputs:**
 
@@ -582,6 +732,10 @@ A very small float result can round to zero.
 
 **In plain words:** Compares how fast motion spreads with how fast heat spreads. Use it to compare heat transfer in different fluids.
 
+**More detail:** The result compares momentum spreading with heat spreading. Multiply specific heat capacity by dynamic viscosity, then divide by thermal conductivity: `cp * mu / k`. The calculation keeps a small fraction and a power of two separate using scaled [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic). The final value can still overflow or round to zero in the chosen float type.
+
+**How it fits:** Use [schmidt](#schmidt) for the analogous substance comparison and [peclet](#peclet) to include flow speed.
+
 **Inputs:**
 
 - `cp` (J/(kg K)): specific heat capacity; finite, greater than 0.
@@ -597,6 +751,10 @@ A very small float result can round to zero.
 ### nusselt
 
 **In plain words:** Compares heat transfer at a surface with conduction through the fluid. Use it to compare cooling or heating by fluid motion.
+
+**More detail:** The result compares surface heat transfer with conduction through the fluid. Multiply the heat-transfer coefficient by length, then divide by fluid thermal conductivity: `h * l / k`. The calculation keeps a small fraction and a power of two separate using scaled [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic). The final value can still overflow or round to zero in the chosen float type.
+
+**How it fits:** Use [biot](#biot) with solid properties for the comparison with conduction inside a body.
 
 **Inputs:**
 
@@ -614,6 +772,10 @@ A very small float result can round to zero.
 
 **In plain words:** Compares heat transfer at a surface with conduction inside a solid. Use it to judge how strongly the temperature can vary inside the solid.
 
+**More detail:** The result compares surface heat transfer with conduction inside a body. Multiply the surface coefficient by internal length, then divide by the body's thermal conductivity: `h * l / k`. The calculation keeps a small fraction and a power of two separate using scaled [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic). The final value can still overflow or round to zero in the chosen float type.
+
+**How it fits:** Use [nusselt](#nusselt) when length and conductivity describe the fluid-side comparison instead.
+
 **Inputs:**
 
 - `h` (W/(m² K)): heat transfer coefficient; finite, 0 or greater.
@@ -630,6 +792,10 @@ A very small float result can round to zero.
 
 **In plain words:** Compares heat carried by moving fluid with heat spreading by diffusion. Use it to compare heat transport along a flow.
 
+**More detail:** The result compares heat carried by flow with heat spreading by diffusion. Multiply speed by length, then divide by thermal diffusivity: `v * l / alpha`. The calculation keeps a small fraction and a power of two separate using scaled [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic). The final value can still overflow or round to zero in the chosen float type.
+
+**How it fits:** Use [mass_peclet](#mass_peclet) for substance transport instead.
+
 **Inputs:**
 
 - `v` (m/s): flow speed; finite, 0 or greater.
@@ -645,6 +811,10 @@ A very small float result can round to zero.
 ### stanton
 
 **In plain words:** Compares heat transfer at a surface with the heat carried by a flow. Use it to compare heating or cooling at different flow speeds.
+
+**More detail:** The result compares surface heat transfer with the flow's capacity to carry heat. Divide the heat-transfer coefficient by density, speed and specific heat capacity: `h / (rho * v * cp)`. The calculation keeps a small fraction and a power of two separate using scaled [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic). The final value can still overflow or round to zero in the chosen float type.
+
+**How it fits:** Use [nusselt](#nusselt) to compare the surface coefficient with conduction instead.
 
 **Inputs:**
 
@@ -663,6 +833,10 @@ A very small float result can round to zero.
 
 **In plain words:** Compares elapsed time with the time for heat to spread across a length. Use it to compare heating or cooling at different times.
 
+**More detail:** The result measures how far heat diffusion has progressed relative to a squared length scale. Multiply thermal diffusivity by elapsed time, then divide by squared length: `alpha * t / l^2`. The calculation keeps a small fraction and a power of two separate using scaled [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic). The final value can still overflow or round to zero in the chosen float type.
+
+**How it fits:** Use [biot](#biot) alongside it to describe the boundary transfer resistance in a heating problem.
+
 **Inputs:**
 
 - `alpha` (m²/s): thermal diffusivity; finite, greater than 0.
@@ -678,6 +852,10 @@ A very small float result can round to zero.
 ### jakob
 
 **In plain words:** Compares heat from a temperature change with heat needed for vaporization. Use it for boiling or condensation calculations.
+
+**More detail:** The signed result compares energy associated with a temperature difference with vaporization energy. Multiply specific heat capacity by temperature difference, then divide by latent heat of vaporization: `cp * dt / h_fg`. The calculation keeps a small fraction and a power of two separate using scaled [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic). The final value can still overflow or round to zero in the chosen float type.
+
+**How it fits:** Use [stefan](#stefan) for the corresponding comparison with latent heat of fusion.
 
 **Inputs:**
 
@@ -695,6 +873,10 @@ A very small float result can round to zero.
 
 **In plain words:** Compares heat from a temperature change with heat needed for melting. Use it for melting or freezing calculations.
 
+**More detail:** The signed result compares energy associated with a temperature difference with melting energy. Multiply specific heat capacity by temperature difference, then divide by latent heat of fusion: `cp * dt / l_f`. The calculation keeps a small fraction and a power of two separate using scaled [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic). The final value can still overflow or round to zero in the chosen float type.
+
+**How it fits:** Use [jakob](#jakob) when the phase change is vaporization instead.
+
 **Inputs:**
 
 - `cp` (J/(kg K)): specific heat capacity; finite, greater than 0.
@@ -710,6 +892,10 @@ A very small float result can round to zero.
 ### graetz
 
 **In plain words:** Compares heat carried along a passage with heat spreading across it. Use it when the distance from the entrance matters.
+
+**More detail:** The result compares heat carried along a passage with heat diffusion across it. Multiply speed by squared diameter, then divide by axial distance and thermal diffusivity: `v * d^2 / (x * alpha)`. The calculation keeps a small fraction and a power of two separate using scaled [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic). The final value can still overflow or round to zero in the chosen float type.
+
+**How it fits:** Use [peclet](#peclet) with diameter as length for the comparison before including axial distance.
 
 **Inputs:**
 
@@ -727,6 +913,10 @@ A very small float result can round to zero.
 ### boiling
 
 **In plain words:** Compares heat supplied at a surface with heat needed to vaporize the flowing mass. Use it to compare boiling conditions.
+
+**More detail:** The result compares surface heat flux with the energy rate needed to vaporize the mass flux. Divide heat flux by mass flux and latent heat of vaporization: `q / (mass_flux * h_fg)`. The calculation keeps a small fraction and a power of two separate using scaled [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic). The final value can still overflow or round to zero in the chosen float type.
+
+**How it fits:** Use [jakob](#jakob) for a temperature-based comparison with vaporization energy.
 
 **Inputs:**
 
@@ -746,6 +936,10 @@ A very small float result can round to zero.
 
 **In plain words:** Compares motion caused by a temperature-related density change with resistance to flow. Use it for fluid motion caused by heating.
 
+**More detail:** The signed result compares buoyancy from heating with viscous effects. Multiply gravity, expansion coefficient, temperature difference and cubed length, then divide by squared kinematic viscosity: `g * beta * dt * l^3 / nu^2`. The calculation keeps a small fraction and a power of two separate using scaled [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic). The final value can still overflow or round to zero in the chosen float type.
+
+**How it fits:** Use [rayleigh](#rayleigh) when heat spreading must also enter the comparison.
+
 **Inputs:**
 
 - `g` (m/s²): acceleration due to gravity; finite, greater than 0.
@@ -763,6 +957,10 @@ A very small float result can round to zero.
 ### rayleigh
 
 **In plain words:** Compares motion caused by heating with the spreading of both heat and motion. Use it to compare natural circulation.
+
+**More detail:** The signed result compares heating-driven buoyancy with both momentum and heat spreading. Multiply gravity, expansion coefficient, temperature difference and cubed length, then divide by kinematic viscosity and thermal diffusivity: `g * beta * dt * l^3 / (nu * alpha)`. The calculation keeps a small fraction and a power of two separate using scaled [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic). The final value can still overflow or round to zero in the chosen float type.
+
+**How it fits:** Compare [grashof](#grashof) and [prandtl](#prandtl), whose product gives this definition when the material inputs agree.
 
 **Inputs:**
 
@@ -783,6 +981,10 @@ A very small float result can round to zero.
 
 **In plain words:** Compares motion caused by heating with motion supplied by a flow. Use it when both effects can move the fluid.
 
+**More detail:** The signed result compares heating-driven buoyancy with imposed flow motion. Multiply gravity, expansion coefficient, temperature difference and length, then divide by squared speed: `g * beta * dt * l / v^2`. The calculation keeps a small fraction and a power of two separate using scaled [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic). The final value can still overflow or round to zero in the chosen float type.
+
+**How it fits:** Use [grashof](#grashof) to compare the same buoyancy with viscosity instead.
+
 **Inputs:**
 
 - `g` (m/s²): acceleration due to gravity; finite, greater than 0.
@@ -800,6 +1002,10 @@ A very small float result can round to zero.
 ### eckert
 
 **In plain words:** Compares energy of flow motion with heat from a temperature difference. Use it to judge the role of flow energy in heating.
+
+**More detail:** The signed result compares squared speed with the heat-energy scale of a temperature difference. Divide squared speed by specific heat capacity and the nonzero temperature difference: `v^2 / (cp * dt)`. The calculation keeps a small fraction and a power of two separate using scaled [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic). The final value can still overflow or round to zero in the chosen float type.
+
+**How it fits:** Use [prandtl](#prandtl) for a separate comparison of momentum and heat spreading.
 
 **Inputs:**
 
@@ -819,6 +1025,10 @@ A very small float result can round to zero.
 
 **In plain words:** Records which kinds of measurement a quantity contains. Use it to describe a quantity before you combine it with others.
 
+**More detail:** The seven stored powers describe measurement kinds rather than measured sizes. The [exponent rules](https://en.wikipedia.org/wiki/Exponentiation) use the fixed order mass, length, time, current, temperature, amount of substance and luminous intensity. Construction stores every supplied `i32` value exactly.
+
+**How it fits:** Pass the result to [Dimension::product](#dimensionproduct) to combine kinds or [format_dimension](#format_dimension) to display them.
+
 **Inputs:**
 
 - `m`, `l`, `t`, `i`, `theta`, `n`, `j` (unit 1): powers of mass, length, time, current, temperature, amount of substance and luminous intensity; each accepts every `i32` value.
@@ -832,6 +1042,10 @@ A very small float result can round to zero.
 ### Dimension::is_dimensionless
 
 **In plain words:** Checks whether all measurement kinds cancel. Use it to check the dimension of a ratio or product.
+
+**More detail:** A true result means no base measurement kind remains. The test checks all seven [exponents](https://en.wikipedia.org/wiki/Exponentiation) for zero without changing the dimension.
+
+**How it fits:** Use it on the output of [product_dimension](#product_dimension) to check whole-number group powers.
 
 **Inputs:**
 
@@ -847,6 +1061,10 @@ A very small float result can round to zero.
 
 **In plain words:** Finds the kind of measurement you get when you multiply two quantities. Use it to check the units of a calculation.
 
+**More detail:** The result describes a product without multiplying any measured values. The [product rule for powers](https://en.wikipedia.org/wiki/Exponentiation) adds corresponding base exponents. Each addition must fit in `i32`.
+
+**How it fits:** Use [Dimension::quotient](#dimensionquotient) for division or [product_dimension](#product_dimension) for a list of powered quantities.
+
 **Inputs:**
 
 - `self`, `other` (unit 1): dimensions; each exponent accepts every `i32` value.
@@ -861,6 +1079,10 @@ A very small float result can round to zero.
 
 **In plain words:** Finds the kind of measurement you get when you divide two quantities. Use it to check the units of a calculation.
 
+**More detail:** The result describes the units left after division. The [quotient rule for powers](https://en.wikipedia.org/wiki/Exponentiation) subtracts the divisor dimension from the numerator dimension one base exponent at a time. Each subtraction must fit in `i32`.
+
+**How it fits:** Use [Dimension::product](#dimensionproduct) for multiplication and [Dimension::is_dimensionless](#dimensionis_dimensionless) to test cancellation.
+
 **Inputs:**
 
 - `self`, `other` (unit 1): dimensions; each exponent accepts every `i32` value.
@@ -874,6 +1096,10 @@ A very small float result can round to zero.
 ### Dimension::power
 
 **In plain words:** Finds the kind of measurement you get when you raise a quantity to a whole-number power. Use it for squares, cubes or inverse quantities.
+
+**More detail:** The result describes a quantity raised to the supplied whole-number power. The [power rule](https://en.wikipedia.org/wiki/Exponentiation) multiplies every base exponent by that power. Each product must fit in `i32`.
+
+**How it fits:** Use [product_dimension](#product_dimension) when several dimensions each need a different power.
 
 **Inputs:**
 
@@ -892,6 +1118,10 @@ A very small float result can round to zero.
 
 **In plain words:** Stores a whole number as an exact fraction. Use it when a later calculation needs fractions.
 
+**More detail:** The result is the supplied whole number over one. This [rational number](https://en.wikipedia.org/wiki/Rational_number) representation preserves every `i64` input exactly.
+
+**How it fits:** Use [Rational::new](#rationalnew) when the denominator differs from one.
+
 **Inputs:**
 
 - `n` (unit 1): every `i64` value.
@@ -905,6 +1135,10 @@ A very small float result can round to zero.
 ### Rational::new
 
 **In plain words:** Makes an exact fraction from two whole numbers. Use it when rounding would lose information.
+
+**More detail:** The result stores the same fraction with common factors removed and a positive denominator. Reduction divides both parts by their [greatest common divisor](https://en.wikipedia.org/wiki/Greatest_common_divisor). The code reduces in `i128` before checking that both stored parts fit in `i64`.
+
+**How it fits:** Read its parts with [Rational::numer](#rationalnumer) and [Rational::denom](#rationaldenom).
 
 **Inputs:**
 
@@ -921,6 +1155,10 @@ A very small float result can round to zero.
 
 **In plain words:** Reads the top number of an exact fraction. Use it to inspect or print the fraction.
 
+**More detail:** The returned whole number carries the sign of the fraction. It reads the stored numerator of the reduced [rational number](https://en.wikipedia.org/wiki/Rational_number) exactly without recalculation.
+
+**How it fits:** Read [Rational::denom](#rationaldenom) too when displaying the fraction.
+
 **Inputs:**
 
 - `self` (unit 1): any `Rational` value; its numerator is `i64` and its positive denominator is `i64`.
@@ -934,6 +1172,10 @@ A very small float result can round to zero.
 ### Rational::denom
 
 **In plain words:** Reads the bottom number of an exact fraction. Use it to inspect or print the fraction.
+
+**More detail:** The returned whole number is always positive. It reads the stored denominator of the reduced [rational number](https://en.wikipedia.org/wiki/Rational_number) exactly without recalculation.
+
+**How it fits:** Pair it with [Rational::numer](#rationalnumer) to reconstruct the fraction.
 
 **Inputs:**
 
@@ -949,6 +1191,10 @@ A very small float result can round to zero.
 
 **In plain words:** Checks whether an exact fraction is zero. Use it before division or when testing a result.
 
+**More detail:** A true result means the fraction has value zero. Since a [rational number](https://en.wikipedia.org/wiki/Rational_number) has a nonzero denominator here, the test only needs to compare its numerator with zero.
+
+**How it fits:** Use [Rational::is_integer](#rationalis_integer) to test a different property of the stored fraction.
+
 **Inputs:**
 
 - `self` (unit 1): any `Rational` value; its numerator is `i64` and its positive denominator is `i64`.
@@ -963,6 +1209,10 @@ A very small float result can round to zero.
 
 **In plain words:** Checks whether an exact fraction is a whole number. Use it before treating a fraction as an integer.
 
+**More detail:** A true result means the fraction needs no fractional part. Since the [rational number](https://en.wikipedia.org/wiki/Rational_number) is already reduced, the test only checks whether its denominator equals one.
+
+**How it fits:** Use [Rational::numer](#rationalnumer) to read that whole number after this test succeeds.
+
 **Inputs:**
 
 - `self` (unit 1): any `Rational` value; its numerator is `i64` and its positive denominator is `i64`.
@@ -976,6 +1226,10 @@ A very small float result can round to zero.
 ### Rational::checked_add
 
 **In plain words:** Lets you add exact fractions without rounding. Use it when you need to detect a result that is too large.
+
+**More detail:** The result is the exact sum of the fractions `a/b` and `c/d`. [Fraction arithmetic](https://en.wikipedia.org/wiki/Fraction) forms `(a * d + c * b) / (b * d)` in `i128`, then reduces by the greatest common divisor. The reduced numerator and positive denominator must fit in `i64`.
+
+**How it fits:** Use [Rational::new](#rationalnew) to construct the operands and [Rational::numer](#rationalnumer) to inspect the result.
 
 **Inputs:**
 
@@ -992,6 +1246,10 @@ A very small float result can round to zero.
 
 **In plain words:** Lets you subtract exact fractions without rounding. Use it when you need to detect a result that is too large.
 
+**More detail:** The result is the exact difference of the fractions `a/b` and `c/d`. [Fraction arithmetic](https://en.wikipedia.org/wiki/Fraction) forms `(a * d - c * b) / (b * d)` in `i128`, then reduces by the greatest common divisor. The reduced numerator and positive denominator must fit in `i64`.
+
+**How it fits:** Use [Rational::new](#rationalnew) to construct the operands and [Rational::numer](#rationalnumer) to inspect the result.
+
 **Inputs:**
 
 - `self` (unit 1): any `Rational` value; its numerator is `i64` and its positive denominator is `i64`.
@@ -1006,6 +1264,10 @@ A very small float result can round to zero.
 ### Rational::checked_mul
 
 **In plain words:** Lets you multiply exact fractions without rounding. Use it when you need to detect a result that is too large.
+
+**More detail:** The result is the exact product of the fractions `a/b` and `c/d`. [Fraction arithmetic](https://en.wikipedia.org/wiki/Fraction) forms `(a * c) / (b * d)` in `i128`, then reduces by the greatest common divisor. The reduced numerator and positive denominator must fit in `i64`.
+
+**How it fits:** Use [Rational::new](#rationalnew) to construct the operands and [Rational::numer](#rationalnumer) to inspect the result.
 
 **Inputs:**
 
@@ -1022,6 +1284,10 @@ A very small float result can round to zero.
 
 **In plain words:** Lets you divide exact fractions without rounding. Use it when you need to detect a result that is too large.
 
+**More detail:** The result is the exact quotient of the fractions `a/b` and `c/d`. [Fraction arithmetic](https://en.wikipedia.org/wiki/Fraction) forms `(a * d) / (b * c)` in `i128`, then reduces by the greatest common divisor. The reduced numerator and positive denominator must fit in `i64`. A zero divisor is rejected.
+
+**How it fits:** Use [Rational::new](#rationalnew) to construct the operands and [Rational::numer](#rationalnumer) to inspect the result.
+
 **Inputs:**
 
 - `self` (unit 1): any `Rational` value; its numerator is `i64` and its positive denominator is `i64`.
@@ -1036,6 +1302,10 @@ A very small float result can round to zero.
 ### Rational::checked_neg
 
 **In plain words:** Reverses the sign of an exact fraction. Use it when changing the direction of a signed result.
+
+**More detail:** The result has the opposite sign with the same size. Exact [fraction arithmetic](https://en.wikipedia.org/wiki/Fraction) negates the numerator in `i128` and reduces the result. Negating the smallest `i64` numerator fails when its positive counterpart cannot fit in `i64`.
+
+**How it fits:** Use [Rational::checked_sub](#rationalchecked_sub) to subtract a fraction from another directly.
 
 **Inputs:**
 
@@ -1053,6 +1323,10 @@ A very small float result can round to zero.
 
 **In plain words:** Builds a reduced table of measurement kinds. Use it to inspect which measurements add independent information.
 
+**More detail:** The result records exactly which dimension columns are independent. [Gauss–Jordan elimination](https://en.wikipedia.org/wiki/Gaussian_elimination) makes each pivot one and removes the other entries in its column using exact fractions. Inputs are limited to 1 to 16 variables with base exponents from -16 to 16.
+
+**How it fits:** Read the result with [Echelon::rank](#echelonrank), [Echelon::pivots](#echelonpivots) and [Echelon::entry](#echelonentry).
+
 **Inputs:**
 
 - `vars` (unit 1): 1 to 16 dimensions; each base exponent is from -16 to 16.
@@ -1066,6 +1340,10 @@ A very small float result can round to zero.
 ### rank
 
 **In plain words:** Counts the independent measurement kinds in a list. Use it to find how many combinations can have their units cancel.
+
+**More detail:** The count tells how many independent dimension columns the inputs contain. It builds the exact [Gauss–Jordan reduction](https://en.wikipedia.org/wiki/Gaussian_elimination) and returns its pivot count. Seven base dimensions limit the count to seven.
+
+**How it fits:** Use [Echelon::new](#echelonnew) instead when you also need to inspect the reduced entries.
 
 **Inputs:**
 
@@ -1081,6 +1359,10 @@ A very small float result can round to zero.
 
 **In plain words:** Counts the independent columns in a reduced table. Use it after you have built the table.
 
+**More detail:** The result is the number of pivot columns already found during construction. Reading this stored [matrix rank](https://en.wikipedia.org/wiki/Rank_(linear_algebra)) repeats no elimination and introduces no rounding.
+
+**How it fits:** Subtract it from [Echelon::variables](#echelonvariables) to find the number of independent groups.
+
 **Inputs:**
 
 - `self` (unit 1): any matrix made by `Echelon::new`.
@@ -1094,6 +1376,10 @@ A very small float result can round to zero.
 ### Echelon::variables
 
 **In plain words:** Counts all input measurements in a reduced table. Use it to know how many columns you can read.
+
+**More detail:** The result counts the original measurement columns, including dependent ones. It reads the stored width of the [matrix](https://en.wikipedia.org/wiki/Matrix_(mathematics)) and does not reduce it again.
+
+**How it fits:** Use this count to bound column positions passed to [Echelon::entry](#echelonentry).
 
 **Inputs:**
 
@@ -1109,6 +1395,10 @@ A very small float result can round to zero.
 
 **In plain words:** Shows which input measurements supply independent information. Use their positions to choose repeating variables.
 
+**More detail:** The returned positions identify the columns used as leading columns during reduction. It borrows the stored [pivot](https://en.wikipedia.org/wiki/Pivot_element) list in input order without recalculation.
+
+**How it fits:** Use [default_repeating](#default_repeating) to copy these positions into a caller-supplied output list.
+
 **Inputs:**
 
 - `self` (unit 1): any matrix made by `Echelon::new`.
@@ -1122,6 +1412,10 @@ A very small float result can round to zero.
 ### Echelon::entry
 
 **In plain words:** Reads one exact value from a reduced table. Use it to inspect a relationship between measurements.
+
+**More detail:** The result is a stored exact fraction rather than a rounded estimate. A bounds check selects an entry of the reduced [matrix](https://en.wikipedia.org/wiki/Matrix_(mathematics)), or returns zero outside its fixed seven-by-sixteen storage. Columns beyond the active variable count are stored as zero.
+
+**How it fits:** Use [Echelon::variables](#echelonvariables) for the active width and [Rational::numer](#rationalnumer) to inspect the result.
 
 **Inputs:**
 
@@ -1138,6 +1432,10 @@ A very small float result can round to zero.
 
 **In plain words:** Finds which units remain in a product of powered quantities. Use it to check whether a proposed combination has no units.
 
+**More detail:** The result states which measurement kinds remain after all powered factors are multiplied. The [exponent rules](https://en.wikipedia.org/wiki/Exponentiation) give a sum of input exponents weighted by the supplied powers for each base dimension. Accumulation uses `i128`, then each resulting exponent must fit in `i32`.
+
+**How it fits:** Apply [Dimension::is_dimensionless](#dimensionis_dimensionless) to test whether the resulting units cancel.
+
 **Inputs:**
 
 - `vars` (unit 1): 1 to 16 dimensions; each base exponent is from -16 to 16.
@@ -1152,6 +1450,10 @@ A very small float result can round to zero.
 ### nullspace_basis
 
 **In plain words:** Finds independent ways to combine measurements so their units cancel. Use it when you need whole-number powers.
+
+**More detail:** Each returned row gives one independent whole-number way to cancel all dimensions. Exact [Gauss–Jordan elimination](https://en.wikipedia.org/wiki/Gaussian_elimination) sets one free column at a time, then solves its pivot entries. A [least common multiple](https://en.wikipedia.org/wiki/Least_common_multiple) clears denominators and a greatest common divisor removes common factors. The chosen free entry is positive, and checked integer operations reject a result outside their range.
+
+**How it fits:** Use [product_dimension](#product_dimension) to check a row, or [pi_groups](#pi_groups) for rational powers tied to chosen repeating variables.
 
 **Inputs:**
 
@@ -1168,6 +1470,10 @@ A very small float result can round to zero.
 
 **In plain words:** Chooses measurements that can cancel the units of the others. Use it when you have no preferred choice.
 
+**More detail:** The returned positions select the first columns that add independent dimension information. Exact [Gauss–Jordan elimination](https://en.wikipedia.org/wiki/Gaussian_elimination) finds the pivots in input order and copies their positions. The required output count equals the rank.
+
+**How it fits:** Pass the written positions to [pi_groups](#pi_groups), or use [repeating_by_preference](#repeating_by_preference) to control selection order.
+
 **Inputs:**
 
 - `vars` (unit 1): 1 to 16 dimensions; each base exponent is from -16 to 16.
@@ -1182,6 +1488,10 @@ A very small float result can round to zero.
 ### repeating_by_preference
 
 **In plain words:** Chooses measurements that can cancel the units of the others in your preferred order. Use it when some measurements are easier to control.
+
+**More detail:** The returned positions refer to the original input list in your preference order. The function rearranges columns by that order, applies exact [Gauss–Jordan elimination](https://en.wikipedia.org/wiki/Gaussian_elimination), then maps pivot positions back. The order must include every input position exactly once.
+
+**How it fits:** Pass its selected positions to [pi_groups](#pi_groups), or use [default_repeating](#default_repeating) for input order.
 
 **Inputs:**
 
@@ -1199,6 +1509,10 @@ A very small float result can round to zero.
 
 **In plain words:** Checks whether your chosen measurements can cancel all the other units. Use it before you build groups with a chosen set.
 
+**More detail:** A true result means the chosen variables are enough to cancel every input dimension and are independent of one another. Exact [Gauss–Jordan elimination](https://en.wikipedia.org/wiki/Gaussian_elimination) compares their rank and count with the full input rank. A valid but dependent or wrong-sized selection gives false, while duplicate or out-of-range positions give an error.
+
+**How it fits:** Call it before [pi_groups](#pi_groups) when checking a user-selected set, or let [default_repeating](#default_repeating) choose one.
+
 **Inputs:**
 
 - `vars` (unit 1): 1 to 16 dimensions; each base exponent is from -16 to 16.
@@ -1213,6 +1527,10 @@ A very small float result can round to zero.
 ### pi_groups
 
 **In plain words:** Builds combinations of measurements whose units cancel. Use it when you want each remaining measurement to have its own comparison group.
+
+**More detail:** Each output row assigns power one to a different nonrepeating variable and solves the repeating powers needed to cancel its dimensions. The method puts repeating columns first and uses exact [Gauss–Jordan elimination](https://en.wikipedia.org/wiki/Gaussian_elimination) to solve those powers. It preserves original variable positions in every row and supports 1 to 16 variables with base exponents from -16 to 16.
+
+**How it fits:** Choose positions with [default_repeating](#default_repeating), then pass a written row to [pi_value](#pi_value) if its powers meet that function's limits.
 
 **Inputs:**
 
@@ -1230,6 +1548,10 @@ A very small float result can round to zero.
 
 **In plain words:** Calculates the value of a combination whose units cancel. Use it after you have chosen the powers of the measurements.
 
+**More detail:** The result is the product of each measured value raised to its supplied power. Scaled [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) doubles the powers to make whole-number factor counts, then takes a square root. Powers must be whole or half-integers from -16 to 16, and all values must be positive and finite. The function does not check whether the supplied powers cancel dimensions, and a tiny result can round to zero.
+
+**How it fits:** Use [pi_groups](#pi_groups) to derive dimension-canceling powers, or [prototype_value](#prototype_value) to match a group between two systems.
+
 **Inputs:**
 
 - `group` (unit 1): 1 to 16 rational powers; reduced denominators 1 or 2, with powers from -16 to 16.
@@ -1244,6 +1566,10 @@ A very small float result can round to zero.
 ### prototype_value
 
 **In plain words:** Finds a measurement for a full-size system that keeps the same comparison number as a model. Use it to match one group between the two systems.
+
+**More detail:** The result is the missing full-size measurement that makes one group equal to the model group. Scaled [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) forms products of model values and known full-size ratios, then takes a square root. The unknown power must be one or negative one, and even its unused placeholder must be positive and finite. Matching one group does not establish agreement of every other group, and a tiny result can round to zero.
+
+**How it fits:** Use [pi_value](#pi_value) to compare group values and [pi_groups](#pi_groups) to derive the group powers.
 
 **Inputs:**
 
@@ -1264,6 +1590,10 @@ A very small float result can round to zero.
 
 **In plain words:** Writes the kind of measurement as short text. Use it to display a dimension without storing a measured value.
 
+**More detail:** The result is a compact description of the seven base powers, with zero powers omitted. Formatting writes symbols and decimal exponents in the fixed base order using [UTF-8](https://en.wikipedia.org/wiki/UTF-8) text. A dimension with no nonzero powers becomes `1`, and the complete output must fit in the caller's buffer.
+
+**How it fits:** Use [parse_dimension](#parse_dimension) to read this text back into a dimension.
+
 **Inputs:**
 
 - `d` (unit 1): any dimension with `i32` exponents.
@@ -1279,6 +1609,10 @@ A very small float result can round to zero.
 
 **In plain words:** Reads a kind of measurement from short text. Use it when a user or file supplies a dimension.
 
+**More detail:** The result stores the total power of each base symbol in the input. The parser reads one text piece, or [token](https://en.wikipedia.org/wiki/Lexical_analysis), at a time and adds repeated powers with checked integer arithmetic. Individual powers must fit in `i32`, and a running sum outside `i32` is rejected.
+
+**How it fits:** Use [format_dimension](#format_dimension) to write a consistent spelling of the result, then [rank](#rank) to compare it with other dimensions.
+
 **Inputs:**
 
 - `text` (no physical units): `1` alone, or symbols `M L T I Θ N J` with optional signed decimal `i32` powers after `^`; `Theta` also means `Θ`; separators are spaces, `*` or `·`.
@@ -1293,6 +1627,10 @@ A very small float result can round to zero.
 
 **In plain words:** Lists the named comparison numbers that have stored definitions. Use it to browse the meanings of symbols and inputs.
 
+**More detail:** The result describes definitions rather than calculating measured values. Reading the fixed table of [dimensionless quantities](https://en.wikipedia.org/wiki/Dimensionless_quantity) returns shared data without copying or allocating it. The table contains 23 definitions and does not list every named-number function on this page.
+
+**How it fits:** Use [find](#find) to look up one symbol or [reynolds](#reynolds) to calculate a named value.
+
 **Inputs:**
 
 - None.
@@ -1306,6 +1644,10 @@ A very small float result can round to zero.
 ### find
 
 **In plain words:** Looks up the meaning of a named comparison number. Use it when you know its exact symbol.
+
+**More detail:** The result is the stored definition whose symbol exactly matches the input. A [linear search](https://en.wikipedia.org/wiki/Linear_search) checks each catalog entry in turn. It performs no case folding or space removal.
+
+**How it fits:** Use [catalog](#catalog) to list the symbols accepted by this lookup.
 
 **Inputs:**
 
@@ -1327,6 +1669,10 @@ They do not return `Error`.
 
 **In plain words:** Changes a number to the float type you chose. Use it in code that supports both float types.
 
+**More detail:** The result uses the selected float type to represent the input. Native [floating-point conversion](https://en.wikipedia.org/wiki/Floating-point_arithmetic) leaves `f64` unchanged or rounds to `f32`, choosing the even last bit for an exact tie. Narrowing can produce infinity or zero when the input exceeds the smaller type's range.
+
+**How it fits:** Use [Float::is_finite](#floatis_finite) to check the converted value and [Float::to_f64](#floatto_f64) to widen it again.
+
 **Inputs:**
 
 - `v` (same units as output): any `f64` value, including infinity and NaN.
@@ -1340,6 +1686,10 @@ They do not return `Error`.
 ### Float::to_f64
 
 **In plain words:** Reads a float as a wider number. Use it when you need an exact conversion to `f64`.
+
+**More detail:** The result preserves every finite supported input exactly in `f64`. [Floating-point conversion](https://en.wikipedia.org/wiki/Floating-point_arithmetic) widens `f32` or returns an existing `f64` unchanged. Widening cannot recover information lost during an earlier narrowing.
+
+**How it fits:** Use [Float::from_f64](#floatfrom_f64) for conversion in the other direction.
 
 **Inputs:**
 
@@ -1355,6 +1705,10 @@ They do not return `Error`.
 
 **In plain words:** Removes the sign from a number. Use it when only the size matters.
 
+**More detail:** The result keeps the input size while removing its negative sign. Clearing the [sign bit](https://en.wikipedia.org/wiki/Sign_bit) changes negative zero to positive zero and preserves NaN as NaN.
+
+**How it fits:** Use [Float::is_finite](#floatis_finite) if the result must exclude infinity and NaN.
+
 **Inputs:**
 
 - `self` (same units as output): any supported float.
@@ -1368,6 +1722,10 @@ They do not return `Error`.
 ### Float::sqrt
 
 **In plain words:** Finds a number whose square matches the input. Use it when a calculation needs a square root.
+
+**More detail:** The result squared matches a nonnegative input up to float rounding. The [square-root method](https://en.wikipedia.org/wiki/Square_root) calls `libm` for the selected float type. Negative finite values other than negative zero produce NaN.
+
+**How it fits:** Use [Float::is_finite](#floatis_finite) to reject NaN or infinity after the call.
 
 **Inputs:**
 
@@ -1383,6 +1741,10 @@ They do not return `Error`.
 
 **In plain words:** Separates a number into a small fraction and a power of two. Use it to calculate with very large or small numbers.
 
+**More detail:** The returned pair represents the original value as a fraction times an integer power of two. The [binary split](https://en.wikipedia.org/wiki/Frexp) is exact for finite values, with a nonzero fraction between one-half inclusive and one exclusive in absolute value. Keeping this fraction, or mantissa, separate from the scale helps avoid intermediate overflow.
+
+**How it fits:** Use [Float::ldexp](#floatldexp) to restore the value from the returned fraction and exponent.
+
 **Inputs:**
 
 - `self` (same units as the fraction): any supported float.
@@ -1396,6 +1758,10 @@ They do not return `Error`.
 ### Float::ldexp
 
 **In plain words:** Changes the size of a number by a power of two. Use it to restore a value after a scaled calculation.
+
+**More detail:** The result rescales the input by an integer power of two. [Binary scaling](https://en.wikipedia.org/wiki/C_mathematical_functions) calls `libm` without constructing that power as a separate float. The final result can still overflow to infinity or lose precision at the smallest magnitudes.
+
+**How it fits:** Use [Float::frexp](#floatfrexp) to split a value and [Float::is_finite](#floatis_finite) to check the restored result.
 
 **Inputs:**
 
@@ -1411,6 +1777,10 @@ They do not return `Error`.
 ### Float::is_finite
 
 **In plain words:** Checks whether a float is an ordinary bounded number. Use it before a calculation that cannot accept infinity or an undefined value.
+
+**More detail:** A true result includes ordinary values, very small finite values and both signed zeros. [Floating-point classification](https://en.wikipedia.org/wiki/Floating-point_arithmetic) rejects infinity and NaN without changing the input.
+
+**How it fits:** Use it after [Float::from_f64](#floatfrom_f64) or [Float::ldexp](#floatldexp) when a later calculation requires finite values.
 
 **Inputs:**
 
