@@ -12,7 +12,27 @@ The library takes measurements, such as speed, pipe width and the fluid's resist
 
 Each function has a form for `double` and a form for `float`. The package is `com.ricemath.dimensional`. The class `Dimensional` holds every function as a static method. A call that the library rejects throws `DimensionalException`.
 
-## Install
+## Install from Maven Central
+
+The jar holds the C library for each platform, so you install no C library. Maven:
+
+```xml
+<dependency>
+  <groupId>com.ricemath</groupId>
+  <artifactId>ricemath-dimensional</artifactId>
+  <version>0.1.2</version>
+</dependency>
+```
+
+Gradle:
+
+```groovy
+implementation 'com.ricemath:ricemath-dimensional:0.1.2'
+```
+
+Platforms in the jar (`native/<os>-<arch>/`): `linux-x86_64`, `linux-aarch64`, `macos-x86_64`, `macos-aarch64`, `windows-x86_64`. Run Java with `--enable-native-access=ALL-UNNAMED`. On another platform the loader throws an error that names the platform and the property `ricemath.dimensional.lib`; set that property to your own build of the C library.
+
+## Install from source
 
 The package uses the Foreign Function and Memory API of Java 22. It needs no other package. It calls the C library `ricemath_dimensional_capi`.
 

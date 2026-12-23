@@ -50,7 +50,7 @@ final class Library {
     }
   }
 
-  /** Names the platform of this process as {@code <os>-<arch>}, for example {@code linux-x86_64}. */
+  /** Names the platform of this process as os-arch, for example linux-x86_64. */
   static String platform() {
     return platform(System.getProperty("os.name", ""), System.getProperty("os.arch", ""));
   }
