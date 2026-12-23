@@ -139,7 +139,12 @@ fn build() -> PathBuf {
             .args(["--lib", "--crate-type", "staticlib", "--target-dir"])
             .arg(&lib_target)
             .current_dir(root()));
-        fs::write(dir.join("table.h"), table()).unwrap();
+        let text = table();
+        assert_eq!(
+            fs::read_to_string(root().join(DIR).join("table.h")).unwrap(),
+            text,
+            "table.h is not current"
+        );
         run(Command::new("cc")
             .args([
                 "-std=c99",
@@ -151,8 +156,6 @@ fn build() -> PathBuf {
             ])
             .arg("-I")
             .arg(root().join("capi/include"))
-            .arg("-I")
-            .arg(&dir)
             .arg(root().join(DIR).join("main.c"))
             .arg(lib_target.join("debug/libricemath_dimensional_capi.a"))
             .args(["-ldl", "-lm", "-o"])
