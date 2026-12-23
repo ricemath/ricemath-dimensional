@@ -260,11 +260,18 @@ var smoothCases = []smoothCase{
 		"mass::sherwood", sherwoodProduct, func(v []float64) (float64, error) { return Sherwood(v[0], v[1], v[2]) },
 		func(m []Measured[float64]) Result[float64] { return SherwoodU(m[0], m[1], m[2]) }, SherwoodPropagate[float64],
 	},
-}
-
-// stillToCome lists the reference names ported by row 3 (eckert, hartmann, thiele_modulus).
-var stillToCome = []string{
-	"convection::eckert", "forces::hartmann", "mass::thiele_modulus",
+	{
+		"convection::eckert", eckertProduct, func(v []float64) (float64, error) { return Eckert(v[0], v[1], v[2]) },
+		func(m []Measured[float64]) Result[float64] { return EckertU(m[0], m[1], m[2]) }, EckertPropagate[float64],
+	},
+	{
+		"forces::hartmann", hartmannProduct, func(v []float64) (float64, error) { return Hartmann(v[0], v[1], v[2], v[3]) },
+		func(m []Measured[float64]) Result[float64] { return HartmannU(m[0], m[1], m[2], m[3]) }, HartmannPropagate[float64],
+	},
+	{
+		"mass::thiele_modulus", thieleModulusProduct, func(v []float64) (float64, error) { return ThieleModulus(v[0], v[1], v[2]) },
+		func(m []Measured[float64]) Result[float64] { return ThieleModulusU(m[0], m[1], m[2]) }, ThieleModulusPropagate[float64],
+	},
 }
 
 var smoothByName = func(name string) (smoothCase, bool) {
@@ -332,13 +339,8 @@ func TestSmoothMeasuredCallCompatibility(t *testing.T) {
 			rest[name] = true
 		}
 	}
-	if len(seen) != 39 || len(rest) != len(stillToCome) {
-		t.Fatalf("covered %d, remaining %d: the still-to-come list changed", len(seen), len(rest))
-	}
-	for _, name := range stillToCome {
-		if !rest[name] {
-			t.Fatalf("%s is not an uncovered reference name", name)
-		}
+	if len(seen) != 42 || len(rest) != 0 {
+		t.Fatalf("covered %d, omitted %v: every in-scope function must be covered", len(seen), rest)
 	}
 	// float32 keeps the plain bits and rounds the widened deviation once.
 	m32 := Measured[float32]{1.25, 0.001}
