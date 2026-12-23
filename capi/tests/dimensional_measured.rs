@@ -212,3 +212,41 @@ fn report_warnings() {
 fn report_measured_warnings_concurrently() {
     scenario("threads");
 }
+
+#[test]
+fn explain_optional_uncertainty() {
+    // Given the page and the example, when the example runs, then its output is the page block.
+    let dir = work();
+    let lib = dir.join("lib-target/debug/libricemath_dimensional_capi.a");
+    build();
+    let exe = dir.join("uncertain_example");
+    run(Command::new("cc")
+        .args(["-std=c99", "-Wall", "-Wextra", "-Werror", "-pedantic"])
+        .arg("-I")
+        .arg(root().join("capi/include"))
+        .arg(root().join("capi/examples/uncertain_example.c"))
+        .arg(&lib)
+        .args(["-ldl", "-lpthread", "-lm", "-o"])
+        .arg(&exe));
+    let output = Command::new(&exe).output().unwrap();
+    assert!(output.status.success());
+    let actual = String::from_utf8(output.stdout).unwrap();
+    let page = fs::read_to_string(root().join("docs/c-api.md")).unwrap();
+    let marker = "<!-- expected output of capi/examples/uncertain_example.c -->\n```text\n";
+    let block = page.split(marker).nth(1).expect("no expected block");
+    assert_eq!(block.split("```").next().unwrap(), actual);
+    let head = page.find("## Numbers with an uncertainty").unwrap();
+    assert!(head > page.find("## Functions").unwrap());
+    let section = &page[head..];
+    let note = section.find("note").unwrap();
+    let propagate = section.rfind("rm_dimensional_<name>_propagate").unwrap();
+    assert!(note < propagate, "the lower-level form comes last");
+}
+
+#[test]
+fn ship_the_optional_header() {
+    // Given the release workflow, when it packs the archive, then both headers are copied.
+    let flow = fs::read_to_string(root().join(".github/workflows/c-release.yml")).unwrap();
+    assert!(flow.contains("LIB_HEADER_UNCERTAIN: ricemath_dimensional_uncertain.h"));
+    assert!(flow.contains("\"$LIB_HEADER\" capi/include/\"$LIB_HEADER_UNCERTAIN\""));
+}
