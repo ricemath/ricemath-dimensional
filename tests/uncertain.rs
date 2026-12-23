@@ -47,12 +47,7 @@ fn reference_derivatives_and_variances() {
                 let deviations: [f64; 4] = deviations.try_into().unwrap();
                 let matrix =
                     std::array::from_fn(|i| std::array::from_fn(|j| if i == j { 1.0 } else { r }));
-                let result = ricemath_dimensional::flow::reynolds_propagate(
-                    values,
-                    deviations,
-                    Some(matrix),
-                )
-                .unwrap();
+                let result = flow::reynolds_propagate(values, deviations, Some(matrix)).unwrap();
                 (result.gradient.to_vec(), result.output.std_dev)
             }
             "flow::reynolds_kinematic" => {
@@ -60,12 +55,8 @@ fn reference_derivatives_and_variances() {
                 let deviations: [f64; 3] = deviations.try_into().unwrap();
                 let matrix =
                     std::array::from_fn(|i| std::array::from_fn(|j| if i == j { 1.0 } else { r }));
-                let result = ricemath_dimensional::flow::reynolds_kinematic_propagate(
-                    values,
-                    deviations,
-                    Some(matrix),
-                )
-                .unwrap();
+                let result =
+                    flow::reynolds_kinematic_propagate(values, deviations, Some(matrix)).unwrap();
                 (result.gradient.to_vec(), result.output.std_dev)
             }
             "flow::mach" => {
@@ -73,9 +64,7 @@ fn reference_derivatives_and_variances() {
                 let deviations: [f64; 2] = deviations.try_into().unwrap();
                 let matrix =
                     std::array::from_fn(|i| std::array::from_fn(|j| if i == j { 1.0 } else { r }));
-                let result =
-                    ricemath_dimensional::flow::mach_propagate(values, deviations, Some(matrix))
-                        .unwrap();
+                let result = flow::mach_propagate(values, deviations, Some(matrix)).unwrap();
                 (result.gradient.to_vec(), result.output.std_dev)
             }
             "flow::froude" => {
@@ -83,9 +72,7 @@ fn reference_derivatives_and_variances() {
                 let deviations: [f64; 3] = deviations.try_into().unwrap();
                 let matrix =
                     std::array::from_fn(|i| std::array::from_fn(|j| if i == j { 1.0 } else { r }));
-                let result =
-                    ricemath_dimensional::flow::froude_propagate(values, deviations, Some(matrix))
-                        .unwrap();
+                let result = flow::froude_propagate(values, deviations, Some(matrix)).unwrap();
                 (result.gradient.to_vec(), result.output.std_dev)
             }
             "flow::euler" => {
@@ -93,9 +80,7 @@ fn reference_derivatives_and_variances() {
                 let deviations: [f64; 3] = deviations.try_into().unwrap();
                 let matrix =
                     std::array::from_fn(|i| std::array::from_fn(|j| if i == j { 1.0 } else { r }));
-                let result =
-                    ricemath_dimensional::flow::euler_propagate(values, deviations, Some(matrix))
-                        .unwrap();
+                let result = flow::euler_propagate(values, deviations, Some(matrix)).unwrap();
                 (result.gradient.to_vec(), result.output.std_dev)
             }
             "forces::strouhal" => {
@@ -220,1160 +205,279 @@ fn reference_derivatives_and_variances() {
     assert_eq!(count, 56);
 }
 
-#[test]
-fn reynolds_bits_exact_limits_and_zero_slopes() {
-    // Given each input and its limits, when propagated, then bits, exactness and warnings agree.
-    use ricemath_dimensional::flow::{reynolds, reynolds_propagate, reynolds_u};
-    let values = [1.25_f64; 4];
-    let plain = reynolds(values[0], values[1], values[2], values[3]).unwrap();
-    let exact = reynolds_u(
-        Measured::exact(values[0]),
-        Measured::exact(values[1]),
-        Measured::exact(values[2]),
-        Measured::exact(values[3]),
-    )
-    .unwrap();
-    assert_eq!(plain.to_bits(), exact.value.to_bits());
+// Reuse the same behavioral checks for each paired scalar API.
+fn check_function<const N: usize>(
+    plain: impl Fn([f64; N]) -> f64,
+    measured: impl Fn([Measured<f64>; N]) -> ricemath_dimensional::uncertain::Uncertain<f64>,
+    measured32: impl Fn([Measured<f32>; N]) -> ricemath_dimensional::uncertain::Uncertain<f32>,
+    plain32: impl Fn([f32; N]) -> f32,
+    propagate: impl Fn(
+        [f64; N],
+        [f64; N],
+    ) -> Result<
+        ricemath_dimensional::uncertain::Propagated<f64, N>,
+        ricemath_dimensional::uncertain::UncertainError,
+    >,
+    names: [&str; N],
+    limits: [char; N],
+) {
+    let values = [1.25; N];
+    let exact = measured(values.map(Measured::exact));
+    assert_eq!(plain(values).to_bits(), exact.value.to_bits());
     assert_eq!(exact.std_dev.to_bits(), 0);
-    let uncertain = reynolds_u(
-        Measured::new(values[0], 0.001).unwrap(),
-        Measured::new(values[1], 0.001).unwrap(),
-        Measured::new(values[2], 0.001).unwrap(),
-        Measured::new(values[3], 0.001).unwrap(),
-    )
-    .unwrap();
-    assert_eq!(plain.to_bits(), uncertain.value.to_bits());
-    let values32 = [1.25_f32; 4];
-    let plain32 = reynolds(values32[0], values32[1], values32[2], values32[3]).unwrap();
-    let uncertain32 = reynolds_u(
-        Measured::new(values32[0], 0.001).unwrap(),
-        Measured::new(values32[1], 0.001).unwrap(),
-        Measured::new(values32[2], 0.001).unwrap(),
-        Measured::new(values32[3], 0.001).unwrap(),
-    )
-    .unwrap();
-    assert_eq!(plain32.to_bits(), uncertain32.value.to_bits());
-    let promoted = reynolds_propagate([1.25_f64; 4], [f64::from(0.001_f32); 4], None).unwrap();
+    let output = measured(values.map(|v| Measured::new(v, 0.001).unwrap()));
+    assert_eq!(plain(values).to_bits(), output.value.to_bits());
+    let result32 = measured32([1.25_f32; N].map(|v| Measured::new(v, 0.001).unwrap()));
+    assert_eq!(plain32([1.25; N]).to_bits(), result32.value.to_bits());
     assert_eq!(
-        uncertain32.std_dev.to_bits(),
+        measured32([1.25; N].map(Measured::exact)).std_dev.to_bits(),
+        0
+    );
+    let promoted = propagate(values, [f64::from(0.001_f32); N]).unwrap();
+    assert_eq!(
+        result32.std_dev.to_bits(),
         <f32 as ricemath_dimensional::Float>::from_f64(promoted.output.std_dev).to_bits()
     );
-    let mut near = values;
-    near[0] = 0.001;
-    let mut deviations = [0.0; 4];
-    deviations[0] = 0.001;
-    let output = reynolds_propagate(near, deviations, None).unwrap().output;
-    assert_eq!(output.warning.unwrap().input, "rho");
-    let mut bad = values;
-    bad[0] = -1.0;
-    assert!(matches!(
-        reynolds_propagate(bad, [0.0; 4], None),
-        Err(ricemath_dimensional::uncertain::UncertainError::Plain(_))
-    ));
-    let mut near = values;
-    near[1] = 0.001;
-    let mut deviations = [0.0; 4];
-    deviations[1] = 0.001;
-    let output = reynolds_propagate(near, deviations, None).unwrap().output;
-    assert_eq!(output.warning.unwrap().input, "v");
-    let mut bad = values;
-    bad[1] = -1.0;
-    assert!(matches!(
-        reynolds_propagate(bad, [0.0; 4], None),
-        Err(ricemath_dimensional::uncertain::UncertainError::Plain(_))
-    ));
-    let mut zero = values;
-    zero[1] = 0.0;
-    let result = reynolds_propagate(zero, [0.0001; 4], None).unwrap();
-    assert!(result.gradient.iter().all(|x| x.is_finite()));
-    let direct = reynolds(zero[0], zero[1], zero[2], zero[3]).unwrap();
-    assert_eq!(result.output.value.to_bits(), direct.to_bits());
-    let mut near = values;
-    near[2] = 0.001;
-    let mut deviations = [0.0; 4];
-    deviations[2] = 0.001;
-    let output = reynolds_propagate(near, deviations, None).unwrap().output;
-    assert_eq!(output.warning.unwrap().input, "l");
-    let mut bad = values;
-    bad[2] = -1.0;
-    assert!(matches!(
-        reynolds_propagate(bad, [0.0; 4], None),
-        Err(ricemath_dimensional::uncertain::UncertainError::Plain(_))
-    ));
-    let mut near = values;
-    near[3] = 0.001;
-    let mut deviations = [0.0; 4];
-    deviations[3] = 0.001;
-    let output = reynolds_propagate(near, deviations, None).unwrap().output;
-    assert_eq!(output.warning.unwrap().input, "mu");
-    let mut bad = values;
-    bad[3] = -1.0;
-    assert!(matches!(
-        reynolds_propagate(bad, [0.0; 4], None),
-        Err(ricemath_dimensional::uncertain::UncertainError::Plain(_))
-    ));
+    for (i, (&name, &limit)) in names.iter().zip(&limits).enumerate() {
+        if matches!(limit, 'P' | 'N') {
+            let mut near = values;
+            near[i] = 0.001;
+            let mut deviations = [0.0; N];
+            deviations[i] = 0.001;
+            assert_eq!(
+                propagate(near, deviations)
+                    .unwrap()
+                    .output
+                    .warning
+                    .unwrap()
+                    .input,
+                name
+            );
+            let mut bad = values;
+            bad[i] = -1.0;
+            assert!(matches!(
+                propagate(bad, [0.0; N]),
+                Err(ricemath_dimensional::uncertain::UncertainError::Plain(_))
+            ));
+        }
+        if matches!(limit, 'N' | 'F') {
+            let mut zero = values;
+            zero[i] = 0.0;
+            let result = propagate(zero, [0.0001; N]).unwrap();
+            assert!(result.gradient.iter().all(|x| x.is_finite()));
+            assert_eq!(plain(zero).to_bits(), result.output.value.to_bits());
+        }
+    }
+}
+
+#[test]
+fn reynolds_bits_exact_limits_and_zero_slopes() {
+    // Given both float APIs and every limit, when called, then plain bits and domain behavior are preserved.
+    use flow::{reynolds, reynolds_propagate, reynolds_u};
+    check_function(
+        |v| reynolds(v[0], v[1], v[2], v[3]).unwrap(),
+        |v| reynolds_u(v[0], v[1], v[2], v[3]).unwrap(),
+        |v| reynolds_u(v[0], v[1], v[2], v[3]).unwrap(),
+        |v| reynolds(v[0], v[1], v[2], v[3]).unwrap(),
+        |v, u| reynolds_propagate(v, u, None),
+        ["rho", "v", "l", "mu"],
+        ['P', 'N', 'P', 'P'],
+    );
 }
 
 #[test]
 fn reynolds_kinematic_bits_exact_limits_and_zero_slopes() {
-    // Given each input and its limits, when propagated, then bits, exactness and warnings agree.
-    use ricemath_dimensional::flow::{
-        reynolds_kinematic, reynolds_kinematic_propagate, reynolds_kinematic_u,
-    };
-    let values = [1.25_f64; 3];
-    let plain = reynolds_kinematic(values[0], values[1], values[2]).unwrap();
-    let exact = reynolds_kinematic_u(
-        Measured::exact(values[0]),
-        Measured::exact(values[1]),
-        Measured::exact(values[2]),
-    )
-    .unwrap();
-    assert_eq!(plain.to_bits(), exact.value.to_bits());
-    assert_eq!(exact.std_dev.to_bits(), 0);
-    let uncertain = reynolds_kinematic_u(
-        Measured::new(values[0], 0.001).unwrap(),
-        Measured::new(values[1], 0.001).unwrap(),
-        Measured::new(values[2], 0.001).unwrap(),
-    )
-    .unwrap();
-    assert_eq!(plain.to_bits(), uncertain.value.to_bits());
-    let values32 = [1.25_f32; 3];
-    let plain32 = reynolds_kinematic(values32[0], values32[1], values32[2]).unwrap();
-    let uncertain32 = reynolds_kinematic_u(
-        Measured::new(values32[0], 0.001).unwrap(),
-        Measured::new(values32[1], 0.001).unwrap(),
-        Measured::new(values32[2], 0.001).unwrap(),
-    )
-    .unwrap();
-    assert_eq!(plain32.to_bits(), uncertain32.value.to_bits());
-    let promoted =
-        reynolds_kinematic_propagate([1.25_f64; 3], [f64::from(0.001_f32); 3], None).unwrap();
-    assert_eq!(
-        uncertain32.std_dev.to_bits(),
-        <f32 as ricemath_dimensional::Float>::from_f64(promoted.output.std_dev).to_bits()
+    // Given both float APIs and every limit, when called, then plain bits and domain behavior are preserved.
+    use flow::{reynolds_kinematic, reynolds_kinematic_propagate, reynolds_kinematic_u};
+    check_function(
+        |v| reynolds_kinematic(v[0], v[1], v[2]).unwrap(),
+        |v| reynolds_kinematic_u(v[0], v[1], v[2]).unwrap(),
+        |v| reynolds_kinematic_u(v[0], v[1], v[2]).unwrap(),
+        |v| reynolds_kinematic(v[0], v[1], v[2]).unwrap(),
+        |v, u| reynolds_kinematic_propagate(v, u, None),
+        ["v", "l", "nu"],
+        ['N', 'P', 'P'],
     );
-    let mut near = values;
-    near[0] = 0.001;
-    let mut deviations = [0.0; 3];
-    deviations[0] = 0.001;
-    let output = reynolds_kinematic_propagate(near, deviations, None)
-        .unwrap()
-        .output;
-    assert_eq!(output.warning.unwrap().input, "v");
-    let mut bad = values;
-    bad[0] = -1.0;
-    assert!(matches!(
-        reynolds_kinematic_propagate(bad, [0.0; 3], None),
-        Err(ricemath_dimensional::uncertain::UncertainError::Plain(_))
-    ));
-    let mut zero = values;
-    zero[0] = 0.0;
-    let result = reynolds_kinematic_propagate(zero, [0.0001; 3], None).unwrap();
-    assert!(result.gradient.iter().all(|x| x.is_finite()));
-    let direct = reynolds_kinematic(zero[0], zero[1], zero[2]).unwrap();
-    assert_eq!(result.output.value.to_bits(), direct.to_bits());
-    let mut near = values;
-    near[1] = 0.001;
-    let mut deviations = [0.0; 3];
-    deviations[1] = 0.001;
-    let output = reynolds_kinematic_propagate(near, deviations, None)
-        .unwrap()
-        .output;
-    assert_eq!(output.warning.unwrap().input, "l");
-    let mut bad = values;
-    bad[1] = -1.0;
-    assert!(matches!(
-        reynolds_kinematic_propagate(bad, [0.0; 3], None),
-        Err(ricemath_dimensional::uncertain::UncertainError::Plain(_))
-    ));
-    let mut near = values;
-    near[2] = 0.001;
-    let mut deviations = [0.0; 3];
-    deviations[2] = 0.001;
-    let output = reynolds_kinematic_propagate(near, deviations, None)
-        .unwrap()
-        .output;
-    assert_eq!(output.warning.unwrap().input, "nu");
-    let mut bad = values;
-    bad[2] = -1.0;
-    assert!(matches!(
-        reynolds_kinematic_propagate(bad, [0.0; 3], None),
-        Err(ricemath_dimensional::uncertain::UncertainError::Plain(_))
-    ));
 }
 
 #[test]
 fn mach_bits_exact_limits_and_zero_slopes() {
-    // Given each input and its limits, when propagated, then bits, exactness and warnings agree.
-    use ricemath_dimensional::flow::{mach, mach_propagate, mach_u};
-    let values = [1.25_f64; 2];
-    let plain = mach(values[0], values[1]).unwrap();
-    let exact = mach_u(Measured::exact(values[0]), Measured::exact(values[1])).unwrap();
-    assert_eq!(plain.to_bits(), exact.value.to_bits());
-    assert_eq!(exact.std_dev.to_bits(), 0);
-    let uncertain = mach_u(
-        Measured::new(values[0], 0.001).unwrap(),
-        Measured::new(values[1], 0.001).unwrap(),
-    )
-    .unwrap();
-    assert_eq!(plain.to_bits(), uncertain.value.to_bits());
-    let values32 = [1.25_f32; 2];
-    let plain32 = mach(values32[0], values32[1]).unwrap();
-    let uncertain32 = mach_u(
-        Measured::new(values32[0], 0.001).unwrap(),
-        Measured::new(values32[1], 0.001).unwrap(),
-    )
-    .unwrap();
-    assert_eq!(plain32.to_bits(), uncertain32.value.to_bits());
-    let promoted = mach_propagate([1.25_f64; 2], [f64::from(0.001_f32); 2], None).unwrap();
-    assert_eq!(
-        uncertain32.std_dev.to_bits(),
-        <f32 as ricemath_dimensional::Float>::from_f64(promoted.output.std_dev).to_bits()
+    // Given both float APIs and every limit, when called, then plain bits and domain behavior are preserved.
+    use flow::{mach, mach_propagate, mach_u};
+    check_function(
+        |v| mach(v[0], v[1]).unwrap(),
+        |v| mach_u(v[0], v[1]).unwrap(),
+        |v| mach_u(v[0], v[1]).unwrap(),
+        |v| mach(v[0], v[1]).unwrap(),
+        |v, u| mach_propagate(v, u, None),
+        ["v", "c"],
+        ['N', 'P'],
     );
-    let mut near = values;
-    near[0] = 0.001;
-    let mut deviations = [0.0; 2];
-    deviations[0] = 0.001;
-    let output = mach_propagate(near, deviations, None).unwrap().output;
-    assert_eq!(output.warning.unwrap().input, "v");
-    let mut bad = values;
-    bad[0] = -1.0;
-    assert!(matches!(
-        mach_propagate(bad, [0.0; 2], None),
-        Err(ricemath_dimensional::uncertain::UncertainError::Plain(_))
-    ));
-    let mut zero = values;
-    zero[0] = 0.0;
-    let result = mach_propagate(zero, [0.0001; 2], None).unwrap();
-    assert!(result.gradient.iter().all(|x| x.is_finite()));
-    let direct = mach(zero[0], zero[1]).unwrap();
-    assert_eq!(result.output.value.to_bits(), direct.to_bits());
-    let mut near = values;
-    near[1] = 0.001;
-    let mut deviations = [0.0; 2];
-    deviations[1] = 0.001;
-    let output = mach_propagate(near, deviations, None).unwrap().output;
-    assert_eq!(output.warning.unwrap().input, "c");
-    let mut bad = values;
-    bad[1] = -1.0;
-    assert!(matches!(
-        mach_propagate(bad, [0.0; 2], None),
-        Err(ricemath_dimensional::uncertain::UncertainError::Plain(_))
-    ));
 }
 
 #[test]
 fn froude_bits_exact_limits_and_zero_slopes() {
-    // Given each input and its limits, when propagated, then bits, exactness and warnings agree.
-    use ricemath_dimensional::flow::{froude, froude_propagate, froude_u};
-    let values = [1.25_f64; 3];
-    let plain = froude(values[0], values[1], values[2]).unwrap();
-    let exact = froude_u(
-        Measured::exact(values[0]),
-        Measured::exact(values[1]),
-        Measured::exact(values[2]),
-    )
-    .unwrap();
-    assert_eq!(plain.to_bits(), exact.value.to_bits());
-    assert_eq!(exact.std_dev.to_bits(), 0);
-    let uncertain = froude_u(
-        Measured::new(values[0], 0.001).unwrap(),
-        Measured::new(values[1], 0.001).unwrap(),
-        Measured::new(values[2], 0.001).unwrap(),
-    )
-    .unwrap();
-    assert_eq!(plain.to_bits(), uncertain.value.to_bits());
-    let values32 = [1.25_f32; 3];
-    let plain32 = froude(values32[0], values32[1], values32[2]).unwrap();
-    let uncertain32 = froude_u(
-        Measured::new(values32[0], 0.001).unwrap(),
-        Measured::new(values32[1], 0.001).unwrap(),
-        Measured::new(values32[2], 0.001).unwrap(),
-    )
-    .unwrap();
-    assert_eq!(plain32.to_bits(), uncertain32.value.to_bits());
-    let promoted = froude_propagate([1.25_f64; 3], [f64::from(0.001_f32); 3], None).unwrap();
-    assert_eq!(
-        uncertain32.std_dev.to_bits(),
-        <f32 as ricemath_dimensional::Float>::from_f64(promoted.output.std_dev).to_bits()
+    // Given both float APIs and every limit, when called, then plain bits and domain behavior are preserved.
+    use flow::{froude, froude_propagate, froude_u};
+    check_function(
+        |v| froude(v[0], v[1], v[2]).unwrap(),
+        |v| froude_u(v[0], v[1], v[2]).unwrap(),
+        |v| froude_u(v[0], v[1], v[2]).unwrap(),
+        |v| froude(v[0], v[1], v[2]).unwrap(),
+        |v, u| froude_propagate(v, u, None),
+        ["v", "g", "l"],
+        ['N', 'P', 'P'],
     );
-    let mut near = values;
-    near[0] = 0.001;
-    let mut deviations = [0.0; 3];
-    deviations[0] = 0.001;
-    let output = froude_propagate(near, deviations, None).unwrap().output;
-    assert_eq!(output.warning.unwrap().input, "v");
-    let mut bad = values;
-    bad[0] = -1.0;
-    assert!(matches!(
-        froude_propagate(bad, [0.0; 3], None),
-        Err(ricemath_dimensional::uncertain::UncertainError::Plain(_))
-    ));
-    let mut zero = values;
-    zero[0] = 0.0;
-    let result = froude_propagate(zero, [0.0001; 3], None).unwrap();
-    assert!(result.gradient.iter().all(|x| x.is_finite()));
-    let direct = froude(zero[0], zero[1], zero[2]).unwrap();
-    assert_eq!(result.output.value.to_bits(), direct.to_bits());
-    let mut near = values;
-    near[1] = 0.001;
-    let mut deviations = [0.0; 3];
-    deviations[1] = 0.001;
-    let output = froude_propagate(near, deviations, None).unwrap().output;
-    assert_eq!(output.warning.unwrap().input, "g");
-    let mut bad = values;
-    bad[1] = -1.0;
-    assert!(matches!(
-        froude_propagate(bad, [0.0; 3], None),
-        Err(ricemath_dimensional::uncertain::UncertainError::Plain(_))
-    ));
-    let mut near = values;
-    near[2] = 0.001;
-    let mut deviations = [0.0; 3];
-    deviations[2] = 0.001;
-    let output = froude_propagate(near, deviations, None).unwrap().output;
-    assert_eq!(output.warning.unwrap().input, "l");
-    let mut bad = values;
-    bad[2] = -1.0;
-    assert!(matches!(
-        froude_propagate(bad, [0.0; 3], None),
-        Err(ricemath_dimensional::uncertain::UncertainError::Plain(_))
-    ));
 }
 
 #[test]
 fn euler_bits_exact_limits_and_zero_slopes() {
-    // Given each input and its limits, when propagated, then bits, exactness and warnings agree.
-    use ricemath_dimensional::flow::{euler, euler_propagate, euler_u};
-    let values = [1.25_f64; 3];
-    let plain = euler(values[0], values[1], values[2]).unwrap();
-    let exact = euler_u(
-        Measured::exact(values[0]),
-        Measured::exact(values[1]),
-        Measured::exact(values[2]),
-    )
-    .unwrap();
-    assert_eq!(plain.to_bits(), exact.value.to_bits());
-    assert_eq!(exact.std_dev.to_bits(), 0);
-    let uncertain = euler_u(
-        Measured::new(values[0], 0.001).unwrap(),
-        Measured::new(values[1], 0.001).unwrap(),
-        Measured::new(values[2], 0.001).unwrap(),
-    )
-    .unwrap();
-    assert_eq!(plain.to_bits(), uncertain.value.to_bits());
-    let values32 = [1.25_f32; 3];
-    let plain32 = euler(values32[0], values32[1], values32[2]).unwrap();
-    let uncertain32 = euler_u(
-        Measured::new(values32[0], 0.001).unwrap(),
-        Measured::new(values32[1], 0.001).unwrap(),
-        Measured::new(values32[2], 0.001).unwrap(),
-    )
-    .unwrap();
-    assert_eq!(plain32.to_bits(), uncertain32.value.to_bits());
-    let promoted = euler_propagate([1.25_f64; 3], [f64::from(0.001_f32); 3], None).unwrap();
-    assert_eq!(
-        uncertain32.std_dev.to_bits(),
-        <f32 as ricemath_dimensional::Float>::from_f64(promoted.output.std_dev).to_bits()
+    // Given both float APIs and every limit, when called, then plain bits and domain behavior are preserved.
+    use flow::{euler, euler_propagate, euler_u};
+    check_function(
+        |v| euler(v[0], v[1], v[2]).unwrap(),
+        |v| euler_u(v[0], v[1], v[2]).unwrap(),
+        |v| euler_u(v[0], v[1], v[2]).unwrap(),
+        |v| euler(v[0], v[1], v[2]).unwrap(),
+        |v, u| euler_propagate(v, u, None),
+        ["dp", "rho", "v"],
+        ['F', 'P', 'P'],
     );
-    let mut zero = values;
-    zero[0] = 0.0;
-    let result = euler_propagate(zero, [0.0001; 3], None).unwrap();
-    assert!(result.gradient.iter().all(|x| x.is_finite()));
-    let direct = euler(zero[0], zero[1], zero[2]).unwrap();
-    assert_eq!(result.output.value.to_bits(), direct.to_bits());
-    let mut near = values;
-    near[1] = 0.001;
-    let mut deviations = [0.0; 3];
-    deviations[1] = 0.001;
-    let output = euler_propagate(near, deviations, None).unwrap().output;
-    assert_eq!(output.warning.unwrap().input, "rho");
-    let mut bad = values;
-    bad[1] = -1.0;
-    assert!(matches!(
-        euler_propagate(bad, [0.0; 3], None),
-        Err(ricemath_dimensional::uncertain::UncertainError::Plain(_))
-    ));
-    let mut near = values;
-    near[2] = 0.001;
-    let mut deviations = [0.0; 3];
-    deviations[2] = 0.001;
-    let output = euler_propagate(near, deviations, None).unwrap().output;
-    assert_eq!(output.warning.unwrap().input, "v");
-    let mut bad = values;
-    bad[2] = -1.0;
-    assert!(matches!(
-        euler_propagate(bad, [0.0; 3], None),
-        Err(ricemath_dimensional::uncertain::UncertainError::Plain(_))
-    ));
 }
 
 #[test]
 fn strouhal_bits_exact_limits_and_zero_slopes() {
-    // Given each input and its limits, when propagated, then bits, exactness and warnings agree.
+    // Given both float APIs and every limit, when called, then plain bits and domain behavior are preserved.
     use ricemath_dimensional::forces::{strouhal, strouhal_propagate, strouhal_u};
-    let values = [1.25_f64; 3];
-    let plain = strouhal(values[0], values[1], values[2]).unwrap();
-    let exact = strouhal_u(
-        Measured::exact(values[0]),
-        Measured::exact(values[1]),
-        Measured::exact(values[2]),
-    )
-    .unwrap();
-    assert_eq!(plain.to_bits(), exact.value.to_bits());
-    assert_eq!(exact.std_dev.to_bits(), 0);
-    let uncertain = strouhal_u(
-        Measured::new(values[0], 0.001).unwrap(),
-        Measured::new(values[1], 0.001).unwrap(),
-        Measured::new(values[2], 0.001).unwrap(),
-    )
-    .unwrap();
-    assert_eq!(plain.to_bits(), uncertain.value.to_bits());
-    let values32 = [1.25_f32; 3];
-    let plain32 = strouhal(values32[0], values32[1], values32[2]).unwrap();
-    let uncertain32 = strouhal_u(
-        Measured::new(values32[0], 0.001).unwrap(),
-        Measured::new(values32[1], 0.001).unwrap(),
-        Measured::new(values32[2], 0.001).unwrap(),
-    )
-    .unwrap();
-    assert_eq!(plain32.to_bits(), uncertain32.value.to_bits());
-    let promoted = strouhal_propagate([1.25_f64; 3], [f64::from(0.001_f32); 3], None).unwrap();
-    assert_eq!(
-        uncertain32.std_dev.to_bits(),
-        <f32 as ricemath_dimensional::Float>::from_f64(promoted.output.std_dev).to_bits()
+    check_function(
+        |v| strouhal(v[0], v[1], v[2]).unwrap(),
+        |v| strouhal_u(v[0], v[1], v[2]).unwrap(),
+        |v| strouhal_u(v[0], v[1], v[2]).unwrap(),
+        |v| strouhal(v[0], v[1], v[2]).unwrap(),
+        |v, u| strouhal_propagate(v, u, None),
+        ["f", "l", "v"],
+        ['N', 'P', 'P'],
     );
-    let mut near = values;
-    near[0] = 0.001;
-    let mut deviations = [0.0; 3];
-    deviations[0] = 0.001;
-    let output = strouhal_propagate(near, deviations, None).unwrap().output;
-    assert_eq!(output.warning.unwrap().input, "f");
-    let mut bad = values;
-    bad[0] = -1.0;
-    assert!(matches!(
-        strouhal_propagate(bad, [0.0; 3], None),
-        Err(ricemath_dimensional::uncertain::UncertainError::Plain(_))
-    ));
-    let mut zero = values;
-    zero[0] = 0.0;
-    let result = strouhal_propagate(zero, [0.0001; 3], None).unwrap();
-    assert!(result.gradient.iter().all(|x| x.is_finite()));
-    let direct = strouhal(zero[0], zero[1], zero[2]).unwrap();
-    assert_eq!(result.output.value.to_bits(), direct.to_bits());
-    let mut near = values;
-    near[1] = 0.001;
-    let mut deviations = [0.0; 3];
-    deviations[1] = 0.001;
-    let output = strouhal_propagate(near, deviations, None).unwrap().output;
-    assert_eq!(output.warning.unwrap().input, "l");
-    let mut bad = values;
-    bad[1] = -1.0;
-    assert!(matches!(
-        strouhal_propagate(bad, [0.0; 3], None),
-        Err(ricemath_dimensional::uncertain::UncertainError::Plain(_))
-    ));
-    let mut near = values;
-    near[2] = 0.001;
-    let mut deviations = [0.0; 3];
-    deviations[2] = 0.001;
-    let output = strouhal_propagate(near, deviations, None).unwrap().output;
-    assert_eq!(output.warning.unwrap().input, "v");
-    let mut bad = values;
-    bad[2] = -1.0;
-    assert!(matches!(
-        strouhal_propagate(bad, [0.0; 3], None),
-        Err(ricemath_dimensional::uncertain::UncertainError::Plain(_))
-    ));
 }
 
 #[test]
 fn knudsen_bits_exact_limits_and_zero_slopes() {
-    // Given each input and its limits, when propagated, then bits, exactness and warnings agree.
+    // Given both float APIs and every limit, when called, then plain bits and domain behavior are preserved.
     use ricemath_dimensional::forces::{knudsen, knudsen_propagate, knudsen_u};
-    let values = [1.25_f64; 2];
-    let plain = knudsen(values[0], values[1]).unwrap();
-    let exact = knudsen_u(Measured::exact(values[0]), Measured::exact(values[1])).unwrap();
-    assert_eq!(plain.to_bits(), exact.value.to_bits());
-    assert_eq!(exact.std_dev.to_bits(), 0);
-    let uncertain = knudsen_u(
-        Measured::new(values[0], 0.001).unwrap(),
-        Measured::new(values[1], 0.001).unwrap(),
-    )
-    .unwrap();
-    assert_eq!(plain.to_bits(), uncertain.value.to_bits());
-    let values32 = [1.25_f32; 2];
-    let plain32 = knudsen(values32[0], values32[1]).unwrap();
-    let uncertain32 = knudsen_u(
-        Measured::new(values32[0], 0.001).unwrap(),
-        Measured::new(values32[1], 0.001).unwrap(),
-    )
-    .unwrap();
-    assert_eq!(plain32.to_bits(), uncertain32.value.to_bits());
-    let promoted = knudsen_propagate([1.25_f64; 2], [f64::from(0.001_f32); 2], None).unwrap();
-    assert_eq!(
-        uncertain32.std_dev.to_bits(),
-        <f32 as ricemath_dimensional::Float>::from_f64(promoted.output.std_dev).to_bits()
+    check_function(
+        |v| knudsen(v[0], v[1]).unwrap(),
+        |v| knudsen_u(v[0], v[1]).unwrap(),
+        |v| knudsen_u(v[0], v[1]).unwrap(),
+        |v| knudsen(v[0], v[1]).unwrap(),
+        |v, u| knudsen_propagate(v, u, None),
+        ["lambda", "l"],
+        ['P', 'P'],
     );
-    let mut near = values;
-    near[0] = 0.001;
-    let mut deviations = [0.0; 2];
-    deviations[0] = 0.001;
-    let output = knudsen_propagate(near, deviations, None).unwrap().output;
-    assert_eq!(output.warning.unwrap().input, "lambda");
-    let mut bad = values;
-    bad[0] = -1.0;
-    assert!(matches!(
-        knudsen_propagate(bad, [0.0; 2], None),
-        Err(ricemath_dimensional::uncertain::UncertainError::Plain(_))
-    ));
-    let mut near = values;
-    near[1] = 0.001;
-    let mut deviations = [0.0; 2];
-    deviations[1] = 0.001;
-    let output = knudsen_propagate(near, deviations, None).unwrap().output;
-    assert_eq!(output.warning.unwrap().input, "l");
-    let mut bad = values;
-    bad[1] = -1.0;
-    assert!(matches!(
-        knudsen_propagate(bad, [0.0; 2], None),
-        Err(ricemath_dimensional::uncertain::UncertainError::Plain(_))
-    ));
 }
 
 #[test]
 fn weber_bits_exact_limits_and_zero_slopes() {
-    // Given each input and its limits, when propagated, then bits, exactness and warnings agree.
+    // Given both float APIs and every limit, when called, then plain bits and domain behavior are preserved.
     use ricemath_dimensional::forces::{weber, weber_propagate, weber_u};
-    let values = [1.25_f64; 4];
-    let plain = weber(values[0], values[1], values[2], values[3]).unwrap();
-    let exact = weber_u(
-        Measured::exact(values[0]),
-        Measured::exact(values[1]),
-        Measured::exact(values[2]),
-        Measured::exact(values[3]),
-    )
-    .unwrap();
-    assert_eq!(plain.to_bits(), exact.value.to_bits());
-    assert_eq!(exact.std_dev.to_bits(), 0);
-    let uncertain = weber_u(
-        Measured::new(values[0], 0.001).unwrap(),
-        Measured::new(values[1], 0.001).unwrap(),
-        Measured::new(values[2], 0.001).unwrap(),
-        Measured::new(values[3], 0.001).unwrap(),
-    )
-    .unwrap();
-    assert_eq!(plain.to_bits(), uncertain.value.to_bits());
-    let values32 = [1.25_f32; 4];
-    let plain32 = weber(values32[0], values32[1], values32[2], values32[3]).unwrap();
-    let uncertain32 = weber_u(
-        Measured::new(values32[0], 0.001).unwrap(),
-        Measured::new(values32[1], 0.001).unwrap(),
-        Measured::new(values32[2], 0.001).unwrap(),
-        Measured::new(values32[3], 0.001).unwrap(),
-    )
-    .unwrap();
-    assert_eq!(plain32.to_bits(), uncertain32.value.to_bits());
-    let promoted = weber_propagate([1.25_f64; 4], [f64::from(0.001_f32); 4], None).unwrap();
-    assert_eq!(
-        uncertain32.std_dev.to_bits(),
-        <f32 as ricemath_dimensional::Float>::from_f64(promoted.output.std_dev).to_bits()
+    check_function(
+        |v| weber(v[0], v[1], v[2], v[3]).unwrap(),
+        |v| weber_u(v[0], v[1], v[2], v[3]).unwrap(),
+        |v| weber_u(v[0], v[1], v[2], v[3]).unwrap(),
+        |v| weber(v[0], v[1], v[2], v[3]).unwrap(),
+        |v, u| weber_propagate(v, u, None),
+        ["rho", "v", "l", "sigma"],
+        ['P', 'N', 'P', 'P'],
     );
-    let mut near = values;
-    near[0] = 0.001;
-    let mut deviations = [0.0; 4];
-    deviations[0] = 0.001;
-    let output = weber_propagate(near, deviations, None).unwrap().output;
-    assert_eq!(output.warning.unwrap().input, "rho");
-    let mut bad = values;
-    bad[0] = -1.0;
-    assert!(matches!(
-        weber_propagate(bad, [0.0; 4], None),
-        Err(ricemath_dimensional::uncertain::UncertainError::Plain(_))
-    ));
-    let mut near = values;
-    near[1] = 0.001;
-    let mut deviations = [0.0; 4];
-    deviations[1] = 0.001;
-    let output = weber_propagate(near, deviations, None).unwrap().output;
-    assert_eq!(output.warning.unwrap().input, "v");
-    let mut bad = values;
-    bad[1] = -1.0;
-    assert!(matches!(
-        weber_propagate(bad, [0.0; 4], None),
-        Err(ricemath_dimensional::uncertain::UncertainError::Plain(_))
-    ));
-    let mut zero = values;
-    zero[1] = 0.0;
-    let result = weber_propagate(zero, [0.0001; 4], None).unwrap();
-    assert!(result.gradient.iter().all(|x| x.is_finite()));
-    let direct = weber(zero[0], zero[1], zero[2], zero[3]).unwrap();
-    assert_eq!(result.output.value.to_bits(), direct.to_bits());
-    let mut near = values;
-    near[2] = 0.001;
-    let mut deviations = [0.0; 4];
-    deviations[2] = 0.001;
-    let output = weber_propagate(near, deviations, None).unwrap().output;
-    assert_eq!(output.warning.unwrap().input, "l");
-    let mut bad = values;
-    bad[2] = -1.0;
-    assert!(matches!(
-        weber_propagate(bad, [0.0; 4], None),
-        Err(ricemath_dimensional::uncertain::UncertainError::Plain(_))
-    ));
-    let mut near = values;
-    near[3] = 0.001;
-    let mut deviations = [0.0; 4];
-    deviations[3] = 0.001;
-    let output = weber_propagate(near, deviations, None).unwrap().output;
-    assert_eq!(output.warning.unwrap().input, "sigma");
-    let mut bad = values;
-    bad[3] = -1.0;
-    assert!(matches!(
-        weber_propagate(bad, [0.0; 4], None),
-        Err(ricemath_dimensional::uncertain::UncertainError::Plain(_))
-    ));
 }
 
 #[test]
 fn capillary_bits_exact_limits_and_zero_slopes() {
-    // Given each input and its limits, when propagated, then bits, exactness and warnings agree.
+    // Given both float APIs and every limit, when called, then plain bits and domain behavior are preserved.
     use ricemath_dimensional::forces::{capillary, capillary_propagate, capillary_u};
-    let values = [1.25_f64; 3];
-    let plain = capillary(values[0], values[1], values[2]).unwrap();
-    let exact = capillary_u(
-        Measured::exact(values[0]),
-        Measured::exact(values[1]),
-        Measured::exact(values[2]),
-    )
-    .unwrap();
-    assert_eq!(plain.to_bits(), exact.value.to_bits());
-    assert_eq!(exact.std_dev.to_bits(), 0);
-    let uncertain = capillary_u(
-        Measured::new(values[0], 0.001).unwrap(),
-        Measured::new(values[1], 0.001).unwrap(),
-        Measured::new(values[2], 0.001).unwrap(),
-    )
-    .unwrap();
-    assert_eq!(plain.to_bits(), uncertain.value.to_bits());
-    let values32 = [1.25_f32; 3];
-    let plain32 = capillary(values32[0], values32[1], values32[2]).unwrap();
-    let uncertain32 = capillary_u(
-        Measured::new(values32[0], 0.001).unwrap(),
-        Measured::new(values32[1], 0.001).unwrap(),
-        Measured::new(values32[2], 0.001).unwrap(),
-    )
-    .unwrap();
-    assert_eq!(plain32.to_bits(), uncertain32.value.to_bits());
-    let promoted = capillary_propagate([1.25_f64; 3], [f64::from(0.001_f32); 3], None).unwrap();
-    assert_eq!(
-        uncertain32.std_dev.to_bits(),
-        <f32 as ricemath_dimensional::Float>::from_f64(promoted.output.std_dev).to_bits()
+    check_function(
+        |v| capillary(v[0], v[1], v[2]).unwrap(),
+        |v| capillary_u(v[0], v[1], v[2]).unwrap(),
+        |v| capillary_u(v[0], v[1], v[2]).unwrap(),
+        |v| capillary(v[0], v[1], v[2]).unwrap(),
+        |v, u| capillary_propagate(v, u, None),
+        ["mu", "v", "sigma"],
+        ['P', 'N', 'P'],
     );
-    let mut near = values;
-    near[0] = 0.001;
-    let mut deviations = [0.0; 3];
-    deviations[0] = 0.001;
-    let output = capillary_propagate(near, deviations, None).unwrap().output;
-    assert_eq!(output.warning.unwrap().input, "mu");
-    let mut bad = values;
-    bad[0] = -1.0;
-    assert!(matches!(
-        capillary_propagate(bad, [0.0; 3], None),
-        Err(ricemath_dimensional::uncertain::UncertainError::Plain(_))
-    ));
-    let mut near = values;
-    near[1] = 0.001;
-    let mut deviations = [0.0; 3];
-    deviations[1] = 0.001;
-    let output = capillary_propagate(near, deviations, None).unwrap().output;
-    assert_eq!(output.warning.unwrap().input, "v");
-    let mut bad = values;
-    bad[1] = -1.0;
-    assert!(matches!(
-        capillary_propagate(bad, [0.0; 3], None),
-        Err(ricemath_dimensional::uncertain::UncertainError::Plain(_))
-    ));
-    let mut zero = values;
-    zero[1] = 0.0;
-    let result = capillary_propagate(zero, [0.0001; 3], None).unwrap();
-    assert!(result.gradient.iter().all(|x| x.is_finite()));
-    let direct = capillary(zero[0], zero[1], zero[2]).unwrap();
-    assert_eq!(result.output.value.to_bits(), direct.to_bits());
-    let mut near = values;
-    near[2] = 0.001;
-    let mut deviations = [0.0; 3];
-    deviations[2] = 0.001;
-    let output = capillary_propagate(near, deviations, None).unwrap().output;
-    assert_eq!(output.warning.unwrap().input, "sigma");
-    let mut bad = values;
-    bad[2] = -1.0;
-    assert!(matches!(
-        capillary_propagate(bad, [0.0; 3], None),
-        Err(ricemath_dimensional::uncertain::UncertainError::Plain(_))
-    ));
 }
 
 #[test]
 fn bond_bits_exact_limits_and_zero_slopes() {
-    // Given each input and its limits, when propagated, then bits, exactness and warnings agree.
+    // Given both float APIs and every limit, when called, then plain bits and domain behavior are preserved.
     use ricemath_dimensional::forces::{bond, bond_propagate, bond_u};
-    let values = [1.25_f64; 4];
-    let plain = bond(values[0], values[1], values[2], values[3]).unwrap();
-    let exact = bond_u(
-        Measured::exact(values[0]),
-        Measured::exact(values[1]),
-        Measured::exact(values[2]),
-        Measured::exact(values[3]),
-    )
-    .unwrap();
-    assert_eq!(plain.to_bits(), exact.value.to_bits());
-    assert_eq!(exact.std_dev.to_bits(), 0);
-    let uncertain = bond_u(
-        Measured::new(values[0], 0.001).unwrap(),
-        Measured::new(values[1], 0.001).unwrap(),
-        Measured::new(values[2], 0.001).unwrap(),
-        Measured::new(values[3], 0.001).unwrap(),
-    )
-    .unwrap();
-    assert_eq!(plain.to_bits(), uncertain.value.to_bits());
-    let values32 = [1.25_f32; 4];
-    let plain32 = bond(values32[0], values32[1], values32[2], values32[3]).unwrap();
-    let uncertain32 = bond_u(
-        Measured::new(values32[0], 0.001).unwrap(),
-        Measured::new(values32[1], 0.001).unwrap(),
-        Measured::new(values32[2], 0.001).unwrap(),
-        Measured::new(values32[3], 0.001).unwrap(),
-    )
-    .unwrap();
-    assert_eq!(plain32.to_bits(), uncertain32.value.to_bits());
-    let promoted = bond_propagate([1.25_f64; 4], [f64::from(0.001_f32); 4], None).unwrap();
-    assert_eq!(
-        uncertain32.std_dev.to_bits(),
-        <f32 as ricemath_dimensional::Float>::from_f64(promoted.output.std_dev).to_bits()
+    check_function(
+        |v| bond(v[0], v[1], v[2], v[3]).unwrap(),
+        |v| bond_u(v[0], v[1], v[2], v[3]).unwrap(),
+        |v| bond_u(v[0], v[1], v[2], v[3]).unwrap(),
+        |v| bond(v[0], v[1], v[2], v[3]).unwrap(),
+        |v, u| bond_propagate(v, u, None),
+        ["drho", "g", "l", "sigma"],
+        ['F', 'P', 'P', 'P'],
     );
-    let mut zero = values;
-    zero[0] = 0.0;
-    let result = bond_propagate(zero, [0.0001; 4], None).unwrap();
-    assert!(result.gradient.iter().all(|x| x.is_finite()));
-    let direct = bond(zero[0], zero[1], zero[2], zero[3]).unwrap();
-    assert_eq!(result.output.value.to_bits(), direct.to_bits());
-    let mut near = values;
-    near[1] = 0.001;
-    let mut deviations = [0.0; 4];
-    deviations[1] = 0.001;
-    let output = bond_propagate(near, deviations, None).unwrap().output;
-    assert_eq!(output.warning.unwrap().input, "g");
-    let mut bad = values;
-    bad[1] = -1.0;
-    assert!(matches!(
-        bond_propagate(bad, [0.0; 4], None),
-        Err(ricemath_dimensional::uncertain::UncertainError::Plain(_))
-    ));
-    let mut near = values;
-    near[2] = 0.001;
-    let mut deviations = [0.0; 4];
-    deviations[2] = 0.001;
-    let output = bond_propagate(near, deviations, None).unwrap().output;
-    assert_eq!(output.warning.unwrap().input, "l");
-    let mut bad = values;
-    bad[2] = -1.0;
-    assert!(matches!(
-        bond_propagate(bad, [0.0; 4], None),
-        Err(ricemath_dimensional::uncertain::UncertainError::Plain(_))
-    ));
-    let mut near = values;
-    near[3] = 0.001;
-    let mut deviations = [0.0; 4];
-    deviations[3] = 0.001;
-    let output = bond_propagate(near, deviations, None).unwrap().output;
-    assert_eq!(output.warning.unwrap().input, "sigma");
-    let mut bad = values;
-    bad[3] = -1.0;
-    assert!(matches!(
-        bond_propagate(bad, [0.0; 4], None),
-        Err(ricemath_dimensional::uncertain::UncertainError::Plain(_))
-    ));
 }
 
 #[test]
 fn grashof_bits_exact_limits_and_zero_slopes() {
-    // Given each input and its limits, when propagated, then bits, exactness and warnings agree.
+    // Given both float APIs and every limit, when called, then plain bits and domain behavior are preserved.
     use ricemath_dimensional::convection::{grashof, grashof_propagate, grashof_u};
-    let values = [1.25_f64; 5];
-    let plain = grashof(values[0], values[1], values[2], values[3], values[4]).unwrap();
-    let exact = grashof_u(
-        Measured::exact(values[0]),
-        Measured::exact(values[1]),
-        Measured::exact(values[2]),
-        Measured::exact(values[3]),
-        Measured::exact(values[4]),
-    )
-    .unwrap();
-    assert_eq!(plain.to_bits(), exact.value.to_bits());
-    assert_eq!(exact.std_dev.to_bits(), 0);
-    let uncertain = grashof_u(
-        Measured::new(values[0], 0.001).unwrap(),
-        Measured::new(values[1], 0.001).unwrap(),
-        Measured::new(values[2], 0.001).unwrap(),
-        Measured::new(values[3], 0.001).unwrap(),
-        Measured::new(values[4], 0.001).unwrap(),
-    )
-    .unwrap();
-    assert_eq!(plain.to_bits(), uncertain.value.to_bits());
-    let values32 = [1.25_f32; 5];
-    let plain32 = grashof(
-        values32[0],
-        values32[1],
-        values32[2],
-        values32[3],
-        values32[4],
-    )
-    .unwrap();
-    let uncertain32 = grashof_u(
-        Measured::new(values32[0], 0.001).unwrap(),
-        Measured::new(values32[1], 0.001).unwrap(),
-        Measured::new(values32[2], 0.001).unwrap(),
-        Measured::new(values32[3], 0.001).unwrap(),
-        Measured::new(values32[4], 0.001).unwrap(),
-    )
-    .unwrap();
-    assert_eq!(plain32.to_bits(), uncertain32.value.to_bits());
-    let promoted = grashof_propagate([1.25_f64; 5], [f64::from(0.001_f32); 5], None).unwrap();
-    assert_eq!(
-        uncertain32.std_dev.to_bits(),
-        <f32 as ricemath_dimensional::Float>::from_f64(promoted.output.std_dev).to_bits()
+    check_function(
+        |v| grashof(v[0], v[1], v[2], v[3], v[4]).unwrap(),
+        |v| grashof_u(v[0], v[1], v[2], v[3], v[4]).unwrap(),
+        |v| grashof_u(v[0], v[1], v[2], v[3], v[4]).unwrap(),
+        |v| grashof(v[0], v[1], v[2], v[3], v[4]).unwrap(),
+        |v, u| grashof_propagate(v, u, None),
+        ["g", "beta", "dt", "l", "nu"],
+        ['P', 'F', 'F', 'P', 'P'],
     );
-    let mut near = values;
-    near[0] = 0.001;
-    let mut deviations = [0.0; 5];
-    deviations[0] = 0.001;
-    let output = grashof_propagate(near, deviations, None).unwrap().output;
-    assert_eq!(output.warning.unwrap().input, "g");
-    let mut bad = values;
-    bad[0] = -1.0;
-    assert!(matches!(
-        grashof_propagate(bad, [0.0; 5], None),
-        Err(ricemath_dimensional::uncertain::UncertainError::Plain(_))
-    ));
-    let mut zero = values;
-    zero[1] = 0.0;
-    let result = grashof_propagate(zero, [0.0001; 5], None).unwrap();
-    assert!(result.gradient.iter().all(|x| x.is_finite()));
-    let direct = grashof(zero[0], zero[1], zero[2], zero[3], zero[4]).unwrap();
-    assert_eq!(result.output.value.to_bits(), direct.to_bits());
-    let mut zero = values;
-    zero[2] = 0.0;
-    let result = grashof_propagate(zero, [0.0001; 5], None).unwrap();
-    assert!(result.gradient.iter().all(|x| x.is_finite()));
-    let direct = grashof(zero[0], zero[1], zero[2], zero[3], zero[4]).unwrap();
-    assert_eq!(result.output.value.to_bits(), direct.to_bits());
-    let mut near = values;
-    near[3] = 0.001;
-    let mut deviations = [0.0; 5];
-    deviations[3] = 0.001;
-    let output = grashof_propagate(near, deviations, None).unwrap().output;
-    assert_eq!(output.warning.unwrap().input, "l");
-    let mut bad = values;
-    bad[3] = -1.0;
-    assert!(matches!(
-        grashof_propagate(bad, [0.0; 5], None),
-        Err(ricemath_dimensional::uncertain::UncertainError::Plain(_))
-    ));
-    let mut near = values;
-    near[4] = 0.001;
-    let mut deviations = [0.0; 5];
-    deviations[4] = 0.001;
-    let output = grashof_propagate(near, deviations, None).unwrap().output;
-    assert_eq!(output.warning.unwrap().input, "nu");
-    let mut bad = values;
-    bad[4] = -1.0;
-    assert!(matches!(
-        grashof_propagate(bad, [0.0; 5], None),
-        Err(ricemath_dimensional::uncertain::UncertainError::Plain(_))
-    ));
 }
 
 #[test]
 fn rayleigh_bits_exact_limits_and_zero_slopes() {
-    // Given each input and its limits, when propagated, then bits, exactness and warnings agree.
+    // Given both float APIs and every limit, when called, then plain bits and domain behavior are preserved.
     use ricemath_dimensional::convection::{rayleigh, rayleigh_propagate, rayleigh_u};
-    let values = [1.25_f64; 6];
-    let plain = rayleigh(
-        values[0], values[1], values[2], values[3], values[4], values[5],
-    )
-    .unwrap();
-    let exact = rayleigh_u(
-        Measured::exact(values[0]),
-        Measured::exact(values[1]),
-        Measured::exact(values[2]),
-        Measured::exact(values[3]),
-        Measured::exact(values[4]),
-        Measured::exact(values[5]),
-    )
-    .unwrap();
-    assert_eq!(plain.to_bits(), exact.value.to_bits());
-    assert_eq!(exact.std_dev.to_bits(), 0);
-    let uncertain = rayleigh_u(
-        Measured::new(values[0], 0.001).unwrap(),
-        Measured::new(values[1], 0.001).unwrap(),
-        Measured::new(values[2], 0.001).unwrap(),
-        Measured::new(values[3], 0.001).unwrap(),
-        Measured::new(values[4], 0.001).unwrap(),
-        Measured::new(values[5], 0.001).unwrap(),
-    )
-    .unwrap();
-    assert_eq!(plain.to_bits(), uncertain.value.to_bits());
-    let values32 = [1.25_f32; 6];
-    let plain32 = rayleigh(
-        values32[0],
-        values32[1],
-        values32[2],
-        values32[3],
-        values32[4],
-        values32[5],
-    )
-    .unwrap();
-    let uncertain32 = rayleigh_u(
-        Measured::new(values32[0], 0.001).unwrap(),
-        Measured::new(values32[1], 0.001).unwrap(),
-        Measured::new(values32[2], 0.001).unwrap(),
-        Measured::new(values32[3], 0.001).unwrap(),
-        Measured::new(values32[4], 0.001).unwrap(),
-        Measured::new(values32[5], 0.001).unwrap(),
-    )
-    .unwrap();
-    assert_eq!(plain32.to_bits(), uncertain32.value.to_bits());
-    let promoted = rayleigh_propagate([1.25_f64; 6], [f64::from(0.001_f32); 6], None).unwrap();
-    assert_eq!(
-        uncertain32.std_dev.to_bits(),
-        <f32 as ricemath_dimensional::Float>::from_f64(promoted.output.std_dev).to_bits()
+    check_function(
+        |v| rayleigh(v[0], v[1], v[2], v[3], v[4], v[5]).unwrap(),
+        |v| rayleigh_u(v[0], v[1], v[2], v[3], v[4], v[5]).unwrap(),
+        |v| rayleigh_u(v[0], v[1], v[2], v[3], v[4], v[5]).unwrap(),
+        |v| rayleigh(v[0], v[1], v[2], v[3], v[4], v[5]).unwrap(),
+        |v, u| rayleigh_propagate(v, u, None),
+        ["g", "beta", "dt", "l", "nu", "alpha"],
+        ['P', 'F', 'F', 'P', 'P', 'P'],
     );
-    let mut near = values;
-    near[0] = 0.001;
-    let mut deviations = [0.0; 6];
-    deviations[0] = 0.001;
-    let output = rayleigh_propagate(near, deviations, None).unwrap().output;
-    assert_eq!(output.warning.unwrap().input, "g");
-    let mut bad = values;
-    bad[0] = -1.0;
-    assert!(matches!(
-        rayleigh_propagate(bad, [0.0; 6], None),
-        Err(ricemath_dimensional::uncertain::UncertainError::Plain(_))
-    ));
-    let mut zero = values;
-    zero[1] = 0.0;
-    let result = rayleigh_propagate(zero, [0.0001; 6], None).unwrap();
-    assert!(result.gradient.iter().all(|x| x.is_finite()));
-    let direct = rayleigh(zero[0], zero[1], zero[2], zero[3], zero[4], zero[5]).unwrap();
-    assert_eq!(result.output.value.to_bits(), direct.to_bits());
-    let mut zero = values;
-    zero[2] = 0.0;
-    let result = rayleigh_propagate(zero, [0.0001; 6], None).unwrap();
-    assert!(result.gradient.iter().all(|x| x.is_finite()));
-    let direct = rayleigh(zero[0], zero[1], zero[2], zero[3], zero[4], zero[5]).unwrap();
-    assert_eq!(result.output.value.to_bits(), direct.to_bits());
-    let mut near = values;
-    near[3] = 0.001;
-    let mut deviations = [0.0; 6];
-    deviations[3] = 0.001;
-    let output = rayleigh_propagate(near, deviations, None).unwrap().output;
-    assert_eq!(output.warning.unwrap().input, "l");
-    let mut bad = values;
-    bad[3] = -1.0;
-    assert!(matches!(
-        rayleigh_propagate(bad, [0.0; 6], None),
-        Err(ricemath_dimensional::uncertain::UncertainError::Plain(_))
-    ));
-    let mut near = values;
-    near[4] = 0.001;
-    let mut deviations = [0.0; 6];
-    deviations[4] = 0.001;
-    let output = rayleigh_propagate(near, deviations, None).unwrap().output;
-    assert_eq!(output.warning.unwrap().input, "nu");
-    let mut bad = values;
-    bad[4] = -1.0;
-    assert!(matches!(
-        rayleigh_propagate(bad, [0.0; 6], None),
-        Err(ricemath_dimensional::uncertain::UncertainError::Plain(_))
-    ));
-    let mut near = values;
-    near[5] = 0.001;
-    let mut deviations = [0.0; 6];
-    deviations[5] = 0.001;
-    let output = rayleigh_propagate(near, deviations, None).unwrap().output;
-    assert_eq!(output.warning.unwrap().input, "alpha");
-    let mut bad = values;
-    bad[5] = -1.0;
-    assert!(matches!(
-        rayleigh_propagate(bad, [0.0; 6], None),
-        Err(ricemath_dimensional::uncertain::UncertainError::Plain(_))
-    ));
 }
 
 #[test]
 fn richardson_bits_exact_limits_and_zero_slopes() {
-    // Given each input and its limits, when propagated, then bits, exactness and warnings agree.
+    // Given both float APIs and every limit, when called, then plain bits and domain behavior are preserved.
     use ricemath_dimensional::convection::{richardson, richardson_propagate, richardson_u};
-    let values = [1.25_f64; 5];
-    let plain = richardson(values[0], values[1], values[2], values[3], values[4]).unwrap();
-    let exact = richardson_u(
-        Measured::exact(values[0]),
-        Measured::exact(values[1]),
-        Measured::exact(values[2]),
-        Measured::exact(values[3]),
-        Measured::exact(values[4]),
-    )
-    .unwrap();
-    assert_eq!(plain.to_bits(), exact.value.to_bits());
-    assert_eq!(exact.std_dev.to_bits(), 0);
-    let uncertain = richardson_u(
-        Measured::new(values[0], 0.001).unwrap(),
-        Measured::new(values[1], 0.001).unwrap(),
-        Measured::new(values[2], 0.001).unwrap(),
-        Measured::new(values[3], 0.001).unwrap(),
-        Measured::new(values[4], 0.001).unwrap(),
-    )
-    .unwrap();
-    assert_eq!(plain.to_bits(), uncertain.value.to_bits());
-    let values32 = [1.25_f32; 5];
-    let plain32 = richardson(
-        values32[0],
-        values32[1],
-        values32[2],
-        values32[3],
-        values32[4],
-    )
-    .unwrap();
-    let uncertain32 = richardson_u(
-        Measured::new(values32[0], 0.001).unwrap(),
-        Measured::new(values32[1], 0.001).unwrap(),
-        Measured::new(values32[2], 0.001).unwrap(),
-        Measured::new(values32[3], 0.001).unwrap(),
-        Measured::new(values32[4], 0.001).unwrap(),
-    )
-    .unwrap();
-    assert_eq!(plain32.to_bits(), uncertain32.value.to_bits());
-    let promoted = richardson_propagate([1.25_f64; 5], [f64::from(0.001_f32); 5], None).unwrap();
-    assert_eq!(
-        uncertain32.std_dev.to_bits(),
-        <f32 as ricemath_dimensional::Float>::from_f64(promoted.output.std_dev).to_bits()
+    check_function(
+        |v| richardson(v[0], v[1], v[2], v[3], v[4]).unwrap(),
+        |v| richardson_u(v[0], v[1], v[2], v[3], v[4]).unwrap(),
+        |v| richardson_u(v[0], v[1], v[2], v[3], v[4]).unwrap(),
+        |v| richardson(v[0], v[1], v[2], v[3], v[4]).unwrap(),
+        |v, u| richardson_propagate(v, u, None),
+        ["g", "beta", "dt", "l", "v"],
+        ['P', 'F', 'F', 'P', 'P'],
     );
-    let mut near = values;
-    near[0] = 0.001;
-    let mut deviations = [0.0; 5];
-    deviations[0] = 0.001;
-    let output = richardson_propagate(near, deviations, None).unwrap().output;
-    assert_eq!(output.warning.unwrap().input, "g");
-    let mut bad = values;
-    bad[0] = -1.0;
-    assert!(matches!(
-        richardson_propagate(bad, [0.0; 5], None),
-        Err(ricemath_dimensional::uncertain::UncertainError::Plain(_))
-    ));
-    let mut zero = values;
-    zero[1] = 0.0;
-    let result = richardson_propagate(zero, [0.0001; 5], None).unwrap();
-    assert!(result.gradient.iter().all(|x| x.is_finite()));
-    let direct = richardson(zero[0], zero[1], zero[2], zero[3], zero[4]).unwrap();
-    assert_eq!(result.output.value.to_bits(), direct.to_bits());
-    let mut zero = values;
-    zero[2] = 0.0;
-    let result = richardson_propagate(zero, [0.0001; 5], None).unwrap();
-    assert!(result.gradient.iter().all(|x| x.is_finite()));
-    let direct = richardson(zero[0], zero[1], zero[2], zero[3], zero[4]).unwrap();
-    assert_eq!(result.output.value.to_bits(), direct.to_bits());
-    let mut near = values;
-    near[3] = 0.001;
-    let mut deviations = [0.0; 5];
-    deviations[3] = 0.001;
-    let output = richardson_propagate(near, deviations, None).unwrap().output;
-    assert_eq!(output.warning.unwrap().input, "l");
-    let mut bad = values;
-    bad[3] = -1.0;
-    assert!(matches!(
-        richardson_propagate(bad, [0.0; 5], None),
-        Err(ricemath_dimensional::uncertain::UncertainError::Plain(_))
-    ));
-    let mut near = values;
-    near[4] = 0.001;
-    let mut deviations = [0.0; 5];
-    deviations[4] = 0.001;
-    let output = richardson_propagate(near, deviations, None).unwrap().output;
-    assert_eq!(output.warning.unwrap().input, "v");
-    let mut bad = values;
-    bad[4] = -1.0;
-    assert!(matches!(
-        richardson_propagate(bad, [0.0; 5], None),
-        Err(ricemath_dimensional::uncertain::UncertainError::Plain(_))
-    ));
 }
 
 #[test]
 fn eckert_bits_exact_limits_and_zero_slopes() {
-    // Given each input and its limits, when propagated, then bits, exactness and warnings agree.
+    // Given both float APIs and every limit, when called, then plain bits and domain behavior are preserved.
     use ricemath_dimensional::convection::{eckert, eckert_propagate, eckert_u};
-    let values = [1.25_f64; 3];
-    let plain = eckert(values[0], values[1], values[2]).unwrap();
-    let exact = eckert_u(
-        Measured::exact(values[0]),
-        Measured::exact(values[1]),
-        Measured::exact(values[2]),
-    )
-    .unwrap();
-    assert_eq!(plain.to_bits(), exact.value.to_bits());
-    assert_eq!(exact.std_dev.to_bits(), 0);
-    let uncertain = eckert_u(
-        Measured::new(values[0], 0.001).unwrap(),
-        Measured::new(values[1], 0.001).unwrap(),
-        Measured::new(values[2], 0.001).unwrap(),
-    )
-    .unwrap();
-    assert_eq!(plain.to_bits(), uncertain.value.to_bits());
-    let values32 = [1.25_f32; 3];
-    let plain32 = eckert(values32[0], values32[1], values32[2]).unwrap();
-    let uncertain32 = eckert_u(
-        Measured::new(values32[0], 0.001).unwrap(),
-        Measured::new(values32[1], 0.001).unwrap(),
-        Measured::new(values32[2], 0.001).unwrap(),
-    )
-    .unwrap();
-    assert_eq!(plain32.to_bits(), uncertain32.value.to_bits());
-    let promoted = eckert_propagate([1.25_f64; 3], [f64::from(0.001_f32); 3], None).unwrap();
-    assert_eq!(
-        uncertain32.std_dev.to_bits(),
-        <f32 as ricemath_dimensional::Float>::from_f64(promoted.output.std_dev).to_bits()
+    check_function(
+        |v| eckert(v[0], v[1], v[2]).unwrap(),
+        |v| eckert_u(v[0], v[1], v[2]).unwrap(),
+        |v| eckert_u(v[0], v[1], v[2]).unwrap(),
+        |v| eckert(v[0], v[1], v[2]).unwrap(),
+        |v, u| eckert_propagate(v, u, None),
+        ["v", "cp", "dt"],
+        ['N', 'P', 'Z'],
     );
-    let mut near = values;
-    near[0] = 0.001;
-    let mut deviations = [0.0; 3];
-    deviations[0] = 0.001;
-    let output = eckert_propagate(near, deviations, None).unwrap().output;
-    assert_eq!(output.warning.unwrap().input, "v");
-    let mut bad = values;
-    bad[0] = -1.0;
-    assert!(matches!(
-        eckert_propagate(bad, [0.0; 3], None),
-        Err(ricemath_dimensional::uncertain::UncertainError::Plain(_))
-    ));
-    let mut zero = values;
-    zero[0] = 0.0;
-    let result = eckert_propagate(zero, [0.0001; 3], None).unwrap();
-    assert!(result.gradient.iter().all(|x| x.is_finite()));
-    let direct = eckert(zero[0], zero[1], zero[2]).unwrap();
-    assert_eq!(result.output.value.to_bits(), direct.to_bits());
-    let mut near = values;
-    near[1] = 0.001;
-    let mut deviations = [0.0; 3];
-    deviations[1] = 0.001;
-    let output = eckert_propagate(near, deviations, None).unwrap().output;
-    assert_eq!(output.warning.unwrap().input, "cp");
-    let mut bad = values;
-    bad[1] = -1.0;
-    assert!(matches!(
-        eckert_propagate(bad, [0.0; 3], None),
-        Err(ricemath_dimensional::uncertain::UncertainError::Plain(_))
-    ));
 }
 
 #[test]
@@ -1462,7 +566,7 @@ fn eckert_jump_from_both_sides_and_exact_inputs() {
 
 #[test]
 fn extreme_scaling_and_exact_input_derivatives() {
-    let result = flow::reynolds_propagate([1e200, 1e-200, 1.0, 1.0], [0.0; 4], None).unwrap();
+    let result = flow::reynolds_propagate([1e200_f64, 1e-200, 1.0, 1.0], [0.0; 4], None).unwrap();
     assert!(result.gradient.iter().all(|v| v.is_finite()));
     close(result.gradient[1], 1e200, 1e-14);
     let exact = flow::mach_u(Measured::exact(1e-310_f64), Measured::exact(1e-310)).unwrap();

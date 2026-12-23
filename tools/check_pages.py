@@ -68,7 +68,7 @@ def public_names() -> tuple[set[str], set[str]]:
     """Read explicit public functions, methods and the crate-root re-exports."""
     root = (ROOT / "src/lib.rs").read_text(encoding="utf-8")
     exports = {
-        normalize(n.strip()) for b in re.findall(r"^pub use \w+::(.*?);", root, re.MULTILINE)
+        normalize(n.strip()) for b in re.findall(r"^pub use \w+::(.*?);", root, re.MULTILINE | re.DOTALL)
         for n in b.strip("{}").split(",")
         if n.strip()[:1].islower()
     }
@@ -81,13 +81,15 @@ def public_names() -> tuple[set[str], set[str]]:
         code = re.sub(r"//[^\n]*", "", path.read_text(encoding="utf-8").split("#[cfg(test)]")[0])
         owner = ""
         for line in code.splitlines():
-            if match := re.match(r"impl (\w+) \{|pub trait (\w+)", line):
+            if match := re.match(r"impl(?:<[^>]+>)? (\w+)(?:<[^>]+>)? \{|pub trait (\w+)", line):
                 owner = next(g for g in match.groups() if g)
             if line == "}":
                 owner = ""
             match = re.match(r"\s*(?:pub (?:const )?|(?=fn \w+))fn (\w+)", line)
             if match and ("pub " in line or owner == "Float"):
                 names.add(normalize(f"{owner}::{match[1]}" if owner else match[1]))
+        for invocation in re.findall(r"uncertain_functions!\((\w+), (\w+), (\w+),", code):
+            names.update(normalize(n) for n in invocation[1:])
     return names, exports
 
 

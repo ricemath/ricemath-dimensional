@@ -29,3 +29,27 @@ validation:
     what: "the value rises with its first numerator factor (the column mono); a zero speed gives exact 0; the plain product fails the rows with large or small factors in f32 (tests/replay_guard.rs); Re from rho, mu equals Re from nu = mu / rho within a bound; Fr^2 = v^2 / (g l)"
     test: tests/flow.rs
 types: [f32, f64]
+
+uncertainty:
+  status: implemented
+  reference: tests/data/uncertain_reference.tsv
+  test: tests/uncertain.rs
+  method: analytic product derivatives; covariance quadratic form; f64 arithmetic for f32
+  functions:
+    - name: reynolds_u
+      signature: "pub fn reynolds_u<T: Float>(rho: Measured<T>, v: Measured<T>, l: Measured<T>, mu: Measured<T>) -> Result<Uncertain<T>, UncertainError>"
+      propagation: "pub fn reynolds_propagate<T: Float>(values: [T; 4], std_dev: [T; 4], correlation: Option<[[T; 4]; 4]>) -> Result<Propagated<T, 4>, UncertainError>"
+    - name: reynolds_kinematic_u
+      signature: "pub fn reynolds_kinematic_u<T: Float>(v: Measured<T>, l: Measured<T>, nu: Measured<T>) -> Result<Uncertain<T>, UncertainError>"
+      propagation: "pub fn reynolds_kinematic_propagate<T: Float>(values: [T; 3], std_dev: [T; 3], correlation: Option<[[T; 3]; 3]>) -> Result<Propagated<T, 3>, UncertainError>"
+    - name: mach_u
+      signature: "pub fn mach_u<T: Float>(v: Measured<T>, c: Measured<T>) -> Result<Uncertain<T>, UncertainError>"
+      propagation: "pub fn mach_propagate<T: Float>(values: [T; 2], std_dev: [T; 2], correlation: Option<[[T; 2]; 2]>) -> Result<Propagated<T, 2>, UncertainError>"
+    - name: froude_u
+      signature: "pub fn froude_u<T: Float>(v: Measured<T>, g: Measured<T>, l: Measured<T>) -> Result<Uncertain<T>, UncertainError>"
+      propagation: "pub fn froude_propagate<T: Float>(values: [T; 3], std_dev: [T; 3], correlation: Option<[[T; 3]; 3]>) -> Result<Propagated<T, 3>, UncertainError>"
+    - name: euler_u
+      signature: "pub fn euler_u<T: Float>(dp: Measured<T>, rho: Measured<T>, v: Measured<T>) -> Result<Uncertain<T>, UncertainError>"
+      propagation: "pub fn euler_propagate<T: Float>(values: [T; 3], std_dev: [T; 3], correlation: Option<[[T; 3]; 3]>) -> Result<Propagated<T, 3>, UncertainError>"
+  limits: same as plain; warn when two sigma reaches a domain boundary; Eckert dt zero crossing unavailable
+  routes: O mpmath differentiation; X plain independent fixture replay; P bits, limits and Monte Carlo

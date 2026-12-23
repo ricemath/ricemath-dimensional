@@ -39,7 +39,10 @@ def rows() -> list[str]:
         "# function\tvalues\tstd_dev\tcorrelation(off diagonal)\tgradient\toutput_std_dev\trtol",
     ]
     for module, name, args, method, numerator, denominator in definitions():
-        def formula(*values: mp.mpf) -> mp.mpf:
+        def formula(
+            *values: mp.mpf, args: list[str] = args, method: str = method,
+            numerator: list[str] = numerator, denominator: list[str] = denominator,
+        ) -> mp.mpf:
             lookup = dict(zip(args, values, strict=True))
             value = mp.fprod(lookup[k] for k in numerator) / mp.fprod(
                 lookup[k] for k in denominator

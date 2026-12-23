@@ -28,3 +28,24 @@ validation:
     what: "the value rises with its first numerator factor (the column mono); Ra = Gr Pr within a bound; the sign follows beta dt; eckert with dt = 0 is InvalidInput"
     test: tests/convection.rs
 types: [f32, f64]
+
+uncertainty:
+  status: implemented
+  reference: tests/data/uncertain_reference.tsv
+  test: tests/uncertain.rs
+  method: analytic product derivatives; covariance quadratic form; f64 arithmetic for f32
+  functions:
+    - name: grashof_u
+      signature: "pub fn grashof_u<T: Float>(g: Measured<T>, beta: Measured<T>, dt: Measured<T>, l: Measured<T>, nu: Measured<T>) -> Result<Uncertain<T>, UncertainError>"
+      propagation: "pub fn grashof_propagate<T: Float>(values: [T; 5], std_dev: [T; 5], correlation: Option<[[T; 5]; 5]>) -> Result<Propagated<T, 5>, UncertainError>"
+    - name: rayleigh_u
+      signature: "pub fn rayleigh_u<T: Float>(g: Measured<T>, beta: Measured<T>, dt: Measured<T>, l: Measured<T>, nu: Measured<T>, alpha: Measured<T>) -> Result<Uncertain<T>, UncertainError>"
+      propagation: "pub fn rayleigh_propagate<T: Float>(values: [T; 6], std_dev: [T; 6], correlation: Option<[[T; 6]; 6]>) -> Result<Propagated<T, 6>, UncertainError>"
+    - name: richardson_u
+      signature: "pub fn richardson_u<T: Float>(g: Measured<T>, beta: Measured<T>, dt: Measured<T>, l: Measured<T>, v: Measured<T>) -> Result<Uncertain<T>, UncertainError>"
+      propagation: "pub fn richardson_propagate<T: Float>(values: [T; 5], std_dev: [T; 5], correlation: Option<[[T; 5]; 5]>) -> Result<Propagated<T, 5>, UncertainError>"
+    - name: eckert_u
+      signature: "pub fn eckert_u<T: Float>(v: Measured<T>, cp: Measured<T>, dt: Measured<T>) -> Result<Uncertain<T>, UncertainError>"
+      propagation: "pub fn eckert_propagate<T: Float>(values: [T; 3], std_dev: [T; 3], correlation: Option<[[T; 3]; 3]>) -> Result<Propagated<T, 3>, UncertainError>"
+  limits: same as plain; warn when two sigma reaches a domain boundary; Eckert dt zero crossing unavailable
+  routes: O mpmath differentiation; X plain independent fixture replay; P bits, limits and Monte Carlo
