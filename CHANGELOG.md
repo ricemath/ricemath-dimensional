@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- C# and .NET: the NuGet package `RiceMath.Dimensional` holds the C library for linux-x64, linux-arm64, osx-x64,
+  osx-arm64 and win-x64. A tag `v*` starts its publish workflow.
+
 - Rust: the fluid-force numbers archimedes to hartmann and the heat numbers prandtl, nusselt, biot and peclet
   accept measured numbers with an uncertainty through `_u` and `_propagate` functions. Plain calls do not change.
 - Additional Rust module functions compare reaction with transport, curved-pipe flow,

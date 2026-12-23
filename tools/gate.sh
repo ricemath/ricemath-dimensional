@@ -489,6 +489,77 @@ awk '/^<!-- expected output of csharp\/examples\/Example\/Program.cs -->$/ { mar
 test -s "$CS_OUT/example.expected"
 diff -u "$CS_OUT/example.expected" "$CS_OUT/example.actual"
 
+step "C#: dotnet pack for this platform, then replay the tests from the package alone (no library variable)"
+case "$(uname -s)-$(uname -m)" in
+  Linux-x86_64) CS_RID=linux-x64 ;;
+  Linux-aarch64 | Linux-arm64) CS_RID=linux-arm64 ;;
+  Darwin-x86_64) CS_RID=osx-x64 ;;
+  Darwin-arm64) CS_RID=osx-arm64 ;;
+  *) fail "no C# runtime id for this platform" ;;
+esac
+CS_NATIVE="$PWD/$CS_OUT/native"
+rm -rf "$CS_NATIVE" "$PWD/target/nuget" "$CS_OUT/pkgreplay" "$CS_OUT/pkgreplay-bin" "$CS_OUT/pkg-cache"
+mkdir -p "$CS_NATIVE/$CS_RID"
+cp target/release/libricemath_dimensional_capi.so "$CS_NATIVE/$CS_RID/"
+dotnet pack csharp/src/RiceMath.Dimensional.csproj --no-restore -warnaserror -p:NativeDir="$CS_NATIVE" -o "$PWD/target/nuget"
+python3 -I - "$CS_RID" <<'PY'
+import re
+import sys
+import xml.etree.ElementTree as ET
+import zipfile
+
+cargo = re.search(r'^version = "([^"]*)"', open("Cargo.toml").read(), re.M).group(1)
+pkg = zipfile.ZipFile("target/nuget/RiceMath.Dimensional." + cargo + ".nupkg")
+names = pkg.namelist()
+nuspec = [n for n in names if n.endswith(".nuspec")][0]
+root = ET.fromstring(pkg.read(nuspec))
+ns = {"n": root.tag.split("}")[0].strip("{")}
+meta = root.find("n:metadata", ns)
+assert meta.findtext("n:id", namespaces=ns) == "RiceMath.Dimensional", "package id"
+assert meta.findtext("n:version", namespaces=ns) == cargo, "package version differs from Cargo.toml"
+assert meta.findtext("n:license", namespaces=ns) == "MIT OR Apache-2.0", "package licence"
+assert meta.findtext("n:readme", namespaces=ns) == "README.md", "package readme"
+assert meta.findtext("n:projectUrl", namespaces=ns) in ("https://ricemath.com", "https://ricemath.com/"), "package project url"
+assert meta.find("n:repository", ns).get("url"), "package repository"
+assert not meta.findall(".//n:dependency", ns), "package names a dependency"
+assert "README.md" in names, "readme is not in the package"
+assert "runtimes/" + sys.argv[1] + "/native/libricemath_dimensional_capi.so" in names, "library is not in the package"
+assert any(n.endswith(".xml") and n.startswith("lib/") for n in names), "XML documentation is not in the package"
+text = open(".github/workflows/nuget.yml").read()
+for line in text.splitlines():
+    if "uses:" in line and not line.strip().startswith("#"):
+        ref = line.split("uses:")[1].split("#")[0].strip()
+        assert not ref.startswith("ricemath/"), "uses names another repository workflow"
+        assert re.fullmatch(r"[^@]+@[0-9a-f]{40}", ref), "action without a full commit id: " + ref
+assert text.count("startsWith(github.ref, 'refs/tags/v')") == 1 and "environment: nuget" in text
+assert "NUGET_API_KEY is not set" in text and "already on NuGet" in text
+PY
+CS_PKG_PROJ="$CS_OUT/pkgreplay"
+mkdir -p "$CS_PKG_PROJ"
+CS_VERSION=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
+cat > "$CS_PKG_PROJ/PkgReplay.csproj" <<XML
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>PkgReplay</AssemblyName>
+    <RootNamespace>RiceMath.Dimensional.Tests</RootNamespace>
+    <NuGetAudit>false</NuGetAudit>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$PWD/csharp/tests/*.cs" />
+    <PackageReference Include="RiceMath.Dimensional" Version="$CS_VERSION" />
+  </ItemGroup>
+</Project>
+XML
+export NUGET_PACKAGES="$PWD/$CS_OUT/pkg-cache"
+dotnet restore "$CS_PKG_PROJ/PkgReplay.csproj" --source "$PWD/target/nuget"
+dotnet build "$CS_PKG_PROJ/PkgReplay.csproj" --no-restore -o "$PWD/$CS_OUT/pkgreplay-bin"
+env -u RICEMATH_DIMENSIONAL_LIB dotnet "$CS_OUT/pkgreplay-bin/PkgReplay.dll" "$PWD"
+unset NUGET_PACKAGES
+
 step "Ada: gate regression tests"
 node --test ada/tests/gate.test.mjs
 bash ada/gate.sh
