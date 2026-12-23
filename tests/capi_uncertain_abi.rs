@@ -29,21 +29,49 @@ fn build_and_run(name: &str, cpp: bool, other_first: bool) {
     let dir = work_dir(name);
     let lib = dir.join("other_lib.o");
     run(Command::new("cc")
-        .args(["-std=c99", "-Wall", "-Wextra", "-Werror", "-pedantic", "-I", "capi/include", "-I", DIR, "-c"])
+        .args([
+            "-std=c99",
+            "-Wall",
+            "-Wextra",
+            "-Werror",
+            "-pedantic",
+            "-I",
+            "capi/include",
+            "-I",
+            DIR,
+            "-c",
+        ])
         .arg(format!("{DIR}/other_lib.c"))
         .arg("-o")
         .arg(&lib));
     let exe = dir.join("main");
     let mut compiler = Command::new(if cpp { "c++" } else { "cc" });
-    compiler.args(if cpp { ["-std=c++11", "-x", "c++"] } else { ["-std=c99", "-x", "c"] });
-    compiler.args(["-Wall", "-Wextra", "-Werror", "-I", "capi/include", "-I", DIR]);
+    compiler.args(if cpp {
+        ["-std=c++11", "-x", "c++"]
+    } else {
+        ["-std=c99", "-x", "c"]
+    });
+    compiler.args([
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-I",
+        "capi/include",
+        "-I",
+        DIR,
+    ]);
     if !cpp {
         compiler.arg("-pedantic");
     }
     if other_first {
         compiler.arg("-DORDER_OTHER_FIRST");
     }
-    run(compiler.arg(format!("{DIR}/main.c")).args(["-x", "none"]).arg(&lib).arg("-o").arg(&exe));
+    run(compiler
+        .arg(format!("{DIR}/main.c"))
+        .args(["-x", "none"])
+        .arg(&lib)
+        .arg("-o")
+        .arg(&exe));
     run(&mut Command::new(&exe));
 }
 
@@ -87,7 +115,11 @@ fn existing_error_numbers_are_kept_and_new_ones_are_distinct() {
         assert!(plain.contains(&format!("#define RM_DIMENSIONAL_{name} {number}\n")));
     }
     let optional = fs::read_to_string("capi/include/ricemath_dimensional_uncertain.h").unwrap();
-    for (name, number) in [("BAD_STD_DEV", 6), ("BAD_CORRELATION", 7), ("UNAVAILABLE", 8)] {
+    for (name, number) in [
+        ("BAD_STD_DEV", 6),
+        ("BAD_CORRELATION", 7),
+        ("UNAVAILABLE", 8),
+    ] {
         assert!(optional.contains(&format!("#define RM_DIMENSIONAL_{name} {number}\n")));
     }
 }
