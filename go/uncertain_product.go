@@ -53,31 +53,23 @@ func monomial(values []float64, powers []int, coefficient float64) float64 {
 // positive semidefinite matrix is accepted. A nil matrix means independent inputs.
 func correlationFactor[T Float](m [][]T, n int) ([][]float64, error) {
 	bad := &BadCorrelationError{Reason: "must be finite, symmetric, unit diagonal and positive semidefinite"}
-	if m != nil {
-		if len(m) != n {
-			return nil, bad
-		}
-		for _, row := range m {
-			if len(row) != n {
-				return nil, bad
-			}
-		}
+	if m != nil && len(m) != n {
+		return nil, bad
 	}
 	a := make([][]float64, n)
 	for i := range a {
 		a[i] = make([]float64, n)
-		for j := range a[i] {
-			if m == nil {
-				if i == j {
-					a[i][j] = 1
-				}
-				continue
-			}
-			v := m[i][j]
-			if !isFinite(v) || abs(v) > 1 || (i == j && v != 1) || v != m[j][i] {
+		if m != nil && len(m[i]) != n {
+			return nil, bad
+		}
+		if m == nil {
+			a[i][i] = 1
+		}
+		for j := 0; m != nil && j < n; j++ {
+			if len(m[j]) != n || !isFinite(m[i][j]) || abs(m[i][j]) > 1 || (i == j && m[i][j] != 1) || m[i][j] != m[j][i] {
 				return nil, bad
 			}
-			a[i][j] = float64(v)
+			a[i][j] = float64(m[i][j])
 		}
 	}
 	const tol = 32 * 0x1p-52
@@ -89,21 +81,25 @@ func correlationFactor[T Float](m [][]T, n int) ([][]float64, error) {
 			for k := 0; k < j; k++ {
 				residual -= lower[i][k] * lower[j][k]
 			}
-			pivot := lower[j][j]
-			switch {
-			case i == j:
-				if residual < -tol {
-					return nil, bad
-				}
-				lower[i][j] = math.Sqrt(math.Max(residual, 0))
-			case pivot > 0:
-				lower[i][j] = residual / pivot
-			case math.Abs(residual) > tol:
+			entry, ok := cholesky(residual, lower[j][j], i == j, tol)
+			if !ok {
 				return nil, bad
 			}
+			lower[i][j] = entry
 		}
 	}
 	return lower, nil
+}
+
+// cholesky returns one factor entry; a zero pivot needs a zero residual.
+func cholesky(residual, pivot float64, diagonal bool, tol float64) (float64, bool) {
+	switch {
+	case diagonal:
+		return math.Sqrt(math.Max(residual, 0)), residual >= -tol
+	case pivot > 0:
+		return residual / pivot, true
+	}
+	return 0, math.Abs(residual) <= tol
 }
 
 // evaluate propagates the deviations through the monomial. With full false the
@@ -125,33 +121,17 @@ func evaluate[T Float](p product, value T, values, deviations []T, correlation [
 		wide[i] = float64(v)
 	}
 	var warning *Warning
-	for i, x := range wide {
-		name := p.names[i]
-		if err := checkStdDev(deviations[i], name); err != nil {
+	for i := range wide {
+		w, err := inputSlope(p, i, wide, deviations[i], full)
+		if err != nil {
 			return fail(err)
 		}
-		u := float64(deviations[i])
-		near := u > 0 && math.Abs(x)/2 <= u
-		if near && p.limits[i] == 'Z' {
-			return fail(&UnavailableError{Reason: "dt: uncertainty crosses the excluded zero pole"})
+		if warning == nil {
+			warning = w.warning
 		}
-		if warning == nil && near && p.limits[i] != 'F' {
-			warning = &Warning{Kind: "near_limit", Input: name}
-		}
-		if !full && u == 0 {
-			continue
-		}
-		powers := append([]int(nil), p.powers...)
-		coefficient := float64(powers[i]) / 2
-		powers[i] -= 2
-		slope := monomial(wide, powers, coefficient)
-		gradient[i] = T(slope)
-		if math.IsNaN(slope) || math.IsInf(slope, 0) || (full && !isFinite(gradient[i])) {
-			return fail(&UnavailableError{Reason: name})
-		}
-		weighted[i] = slope * u
-		if math.IsInf(weighted[i], 0) {
-			return fail(&UnavailableError{Reason: "standard deviation exceeds the finite range"})
+		gradient[i], weighted[i] = T(w.slope), w.weight
+		if full && !isFinite(gradient[i]) {
+			return fail(&UnavailableError{Reason: p.names[i]})
 		}
 	}
 	scale := 0.0
@@ -175,6 +155,42 @@ func evaluate[T Float](p product, value T, values, deviations []T, correlation [
 		return fail(&UnavailableError{Reason: "standard deviation exceeds the finite range"})
 	}
 	return Result[T]{Value: value, StdDev: out, Gradient: gradient, Warning: warning}
+}
+
+// slopeOf is the slope and weighted deviation of one input, with its near_limit warning.
+type slopeOf struct {
+	slope, weight float64
+	warning       *Warning
+}
+
+// inputSlope checks the deviation of input i and returns its slope, weight and warning.
+func inputSlope[T Float](p product, i int, wide []float64, deviation T, full bool) (slopeOf, error) {
+	name := p.names[i]
+	if err := checkStdDev(deviation, name); err != nil {
+		return slopeOf{}, err
+	}
+	u := float64(deviation)
+	var out slopeOf
+	if near := u > 0 && math.Abs(wide[i])/2 <= u; near && p.limits[i] == 'Z' {
+		return slopeOf{}, &UnavailableError{Reason: "dt: uncertainty crosses the excluded zero pole"}
+	} else if near && p.limits[i] != 'F' {
+		out.warning = &Warning{Kind: "near_limit", Input: name}
+	}
+	if !full && u == 0 {
+		return out, nil
+	}
+	powers := append([]int(nil), p.powers...)
+	coefficient := float64(powers[i]) / 2
+	powers[i] -= 2
+	out.slope = monomial(wide, powers, coefficient)
+	if math.IsNaN(out.slope) || math.IsInf(out.slope, 0) {
+		return slopeOf{}, &UnavailableError{Reason: name}
+	}
+	out.weight = out.slope * u
+	if math.IsInf(out.weight, 0) {
+		return slopeOf{}, &UnavailableError{Reason: "standard deviation exceeds the finite range"}
+	}
+	return out, nil
 }
 
 // smoothU runs the plain call, then propagates independent deviations.
