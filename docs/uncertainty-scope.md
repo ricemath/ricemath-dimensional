@@ -35,10 +35,10 @@ No universal caller std_dev is assumed outside these illustrative test cases.
 |---|---|---|---|---|
 | `catalog::catalog` | out: takes or returns arrays/slices | — | — | — |
 | `catalog::find` | out: catalog lookup helper | — | — | — |
-| `convection::eckert` | in scope | v >= 0; cp > 0; dt any sign; dt != 0 | `(v * v) / (cp * dt)` | v=0: step 0.0, slopes outside domain/0.0; corner by step rule (smooth slopes); dt=0: excluded pole; limits -inf/+inf, slopes -inf/-inf; jump (no finite step) |
-| `convection::grashof` | in scope | g > 0; beta any sign; dt any sign; l > 0; nu > 0 | `(g * beta * dt * l * l * l) / (nu * nu)` | beta=0: step 0.0, slopes 1.0/1.0; corner by step rule (smooth slopes); dt=0: step 0.0, slopes 1.0/1.0; corner by step rule (smooth slopes) |
-| `convection::rayleigh` | in scope | g > 0; beta any sign; dt any sign; l > 0; nu > 0; alpha > 0 | `(g * beta * dt * l * l * l) / (nu * alpha)` | beta=0: step 0.0, slopes 1.0/1.0; corner by step rule (smooth slopes); dt=0: step 0.0, slopes 1.0/1.0; corner by step rule (smooth slopes) |
-| `convection::richardson` | in scope | g > 0; beta any sign; dt any sign; l > 0; v > 0 | `(g * beta * dt * l) / (v * v)` | beta=0: step 0.0, slopes 1.0/1.0; corner by step rule (smooth slopes); dt=0: step 0.0, slopes 1.0/1.0; corner by step rule (smooth slopes) |
+| `convection::eckert` | in scope | v >= 0; cp > 0; dt any sign; dt != 0 | `(v * v) / (cp * dt)` | v=0: step 0.0, slopes outside domain/0.0; domain boundary; no formula seam; dt=0: excluded pole; limits -inf/+inf, slopes -inf/-inf; jump (no finite step) |
+| `convection::grashof` | in scope | g > 0; beta any sign; dt any sign; l > 0; nu > 0 | `(g * beta * dt * l * l * l) / (nu * nu)` | beta=0: step 0.0, slopes 1.0/1.0; smooth zero crossing; no formula seam; dt=0: step 0.0, slopes 1.0/1.0; smooth zero crossing; no formula seam |
+| `convection::rayleigh` | in scope | g > 0; beta any sign; dt any sign; l > 0; nu > 0; alpha > 0 | `(g * beta * dt * l * l * l) / (nu * alpha)` | beta=0: step 0.0, slopes 1.0/1.0; smooth zero crossing; no formula seam; dt=0: step 0.0, slopes 1.0/1.0; smooth zero crossing; no formula seam |
+| `convection::richardson` | in scope | g > 0; beta any sign; dt any sign; l > 0; v > 0 | `(g * beta * dt * l) / (v * v)` | beta=0: step 0.0, slopes 1.0/1.0; smooth zero crossing; no formula seam; dt=0: step 0.0, slopes 1.0/1.0; smooth zero crossing; no formula seam |
 | `dimension::Dimension::is_dimensionless` | out: exact or integer operation | — | — | — |
 | `dimension::Dimension::new` | out: exact or integer operation | — | — | — |
 | `dimension::Dimension::power` | out: exact or integer operation | — | — | — |
@@ -51,44 +51,44 @@ No universal caller std_dev is assumed outside these illustrative test cases.
 | `float::Float::ldexp` | out: float implementation helper | — | — | — |
 | `float::Float::sqrt` | out: float implementation helper | — | — | — |
 | `float::Float::to_f64` | out: float implementation helper | — | — | — |
-| `flow::euler` | in scope | dp any sign; rho > 0; v > 0 | `(dp) / (rho * v * v)` | dp=0: step 0.0, slopes 1.0/1.0; corner by step rule (smooth slopes) |
-| `flow::froude` | in scope | v >= 0; g > 0; l > 0 | `sqrt((v * v) / (g * l))` | v=0: step 0.0, slopes outside domain/1.0; corner by step rule (smooth slopes) |
-| `flow::mach` | in scope | v >= 0; c > 0 | `(v) / (c)` | v=0: step 0.0, slopes outside domain/1.0; corner by step rule (smooth slopes) |
-| `flow::reynolds` | in scope | rho > 0; v >= 0; l > 0; mu > 0 | `(rho * v * l) / (mu)` | v=0: step 0.0, slopes outside domain/1.0; corner by step rule (smooth slopes) |
-| `flow::reynolds_kinematic` | in scope | v >= 0; l > 0; nu > 0 | `(v * l) / (nu)` | v=0: step 0.0, slopes outside domain/1.0; corner by step rule (smooth slopes) |
-| `forces::archimedes` | in scope | rho > 0; drho any sign; g > 0; l > 0; mu > 0 | `(rho * drho * g * l * l * l) / (mu * mu)` | drho=0: step 0.0, slopes 1.0/1.0; corner by step rule (smooth slopes) |
-| `forces::bond` | in scope | drho any sign; g > 0; l > 0; sigma > 0 | `(drho * g * l * l) / (sigma)` | drho=0: step 0.0, slopes 1.0/1.0; corner by step rule (smooth slopes) |
-| `forces::capillary` | in scope | mu > 0; v >= 0; sigma > 0 | `(mu * v) / (sigma)` | v=0: step 0.0, slopes outside domain/1.0; corner by step rule (smooth slopes) |
-| `forces::cauchy` | in scope | rho > 0; v >= 0; k_bulk > 0 | `(rho * v * v) / (k_bulk)` | v=0: step 0.0, slopes outside domain/0.0; corner by step rule (smooth slopes) |
-| `forces::dean` | in scope | rho > 0; v >= 0; d > 0; mu > 0; dc > 0 | `sqrt((rho * rho * v * v * d * d * d) / (mu * mu * dc))` | v=0: step 0.0, slopes outside domain/1.0; corner by step rule (smooth slopes) |
-| `forces::ekman` | in scope | nu >= 0; f > 0; l > 0 | `(nu) / (f * l * l)` | nu=0: step 0.0, slopes outside domain/1.0; corner by step rule (smooth slopes) |
+| `flow::euler` | in scope | dp any sign; rho > 0; v > 0 | `(dp) / (rho * v * v)` | dp=0: step 0.0, slopes 1.0/1.0; smooth zero crossing; no formula seam |
+| `flow::froude` | in scope | v >= 0; g > 0; l > 0 | `sqrt((v * v) / (g * l))` | v=0: step 0.0, slopes outside domain/1.0; domain boundary; no formula seam |
+| `flow::mach` | in scope | v >= 0; c > 0 | `(v) / (c)` | v=0: step 0.0, slopes outside domain/1.0; domain boundary; no formula seam |
+| `flow::reynolds` | in scope | rho > 0; v >= 0; l > 0; mu > 0 | `(rho * v * l) / (mu)` | v=0: step 0.0, slopes outside domain/1.0; domain boundary; no formula seam |
+| `flow::reynolds_kinematic` | in scope | v >= 0; l > 0; nu > 0 | `(v * l) / (nu)` | v=0: step 0.0, slopes outside domain/1.0; domain boundary; no formula seam |
+| `forces::archimedes` | in scope | rho > 0; drho any sign; g > 0; l > 0; mu > 0 | `(rho * drho * g * l * l * l) / (mu * mu)` | drho=0: step 0.0, slopes 1.0/1.0; smooth zero crossing; no formula seam |
+| `forces::bond` | in scope | drho any sign; g > 0; l > 0; sigma > 0 | `(drho * g * l * l) / (sigma)` | drho=0: step 0.0, slopes 1.0/1.0; smooth zero crossing; no formula seam |
+| `forces::capillary` | in scope | mu > 0; v >= 0; sigma > 0 | `(mu * v) / (sigma)` | v=0: step 0.0, slopes outside domain/1.0; domain boundary; no formula seam |
+| `forces::cauchy` | in scope | rho > 0; v >= 0; k_bulk > 0 | `(rho * v * v) / (k_bulk)` | v=0: step 0.0, slopes outside domain/0.0; domain boundary; no formula seam |
+| `forces::dean` | in scope | rho > 0; v >= 0; d > 0; mu > 0; dc > 0 | `sqrt((rho * rho * v * v * d * d * d) / (mu * mu * dc))` | v=0: step 0.0, slopes outside domain/1.0; domain boundary; no formula seam |
+| `forces::ekman` | in scope | nu >= 0; f > 0; l > 0 | `(nu) / (f * l * l)` | nu=0: step 0.0, slopes outside domain/1.0; domain boundary; no formula seam |
 | `forces::galilei` | in scope | g > 0; l > 0; nu > 0 | `(g * l * l * l) / (nu * nu)` | none in the valid domain |
-| `forces::hartmann` | in scope | b >= 0; l > 0; sigma_e >= 0; mu > 0 | `sqrt((b * b * l * l * sigma_e) / (mu))` | b=0: step 0.0, slopes outside domain/1.0; corner by step rule (smooth slopes); sigma_e=0: step 0.0, slopes outside domain/+inf; corner (vertical tangent; linear propagation fails) |
+| `forces::hartmann` | in scope | b >= 0; l > 0; sigma_e >= 0; mu > 0 | `sqrt((b * b * l * l * sigma_e) / (mu))` | b=0: step 0.0, slopes outside domain/1.0; domain boundary; no formula seam; sigma_e=0: step 0.0, slopes outside domain/+inf; corner (vertical tangent; linear propagation fails) |
 | `forces::knudsen` | in scope | lambda > 0; l > 0 | `(lambda) / (l)` | none in the valid domain |
-| `forces::morton` | in scope | g > 0; mu >= 0; drho any sign; rho > 0; sigma > 0 | `(g * mu * mu * mu * mu * drho) / (rho * rho * sigma * sigma * sigma)` | mu=0: step 0.0, slopes outside domain/0.0; corner by step rule (smooth slopes); drho=0: step 0.0, slopes 1.0/1.0; corner by step rule (smooth slopes) |
-| `forces::ohnesorge` | in scope | mu >= 0; rho > 0; sigma > 0; l > 0 | `sqrt((mu * mu) / (rho * sigma * l))` | mu=0: step 0.0, slopes outside domain/1.0; corner by step rule (smooth slopes) |
-| `forces::rossby` | in scope | v >= 0; f > 0; l > 0 | `(v) / (f * l)` | v=0: step 0.0, slopes outside domain/1.0; corner by step rule (smooth slopes) |
-| `forces::stokes_number` | in scope | tau >= 0; v >= 0; l > 0 | `(tau * v) / (l)` | tau=0: step 0.0, slopes outside domain/1.0; corner by step rule (smooth slopes); v=0: step 0.0, slopes outside domain/1.0; corner by step rule (smooth slopes) |
-| `forces::strouhal` | in scope | f >= 0; l > 0; v > 0 | `(f * l) / (v)` | f=0: step 0.0, slopes outside domain/1.0; corner by step rule (smooth slopes) |
-| `forces::weber` | in scope | rho > 0; v >= 0; l > 0; sigma > 0 | `(rho * v * v * l) / (sigma)` | v=0: step 0.0, slopes outside domain/0.0; corner by step rule (smooth slopes) |
-| `heat::biot` | in scope | h >= 0; l > 0; k > 0 | `(h * l) / (k)` | h=0: step 0.0, slopes outside domain/1.0; corner by step rule (smooth slopes) |
-| `heat::boiling` | in scope | q >= 0; mass_flux > 0; h_fg > 0 | `(q) / (mass_flux * h_fg)` | q=0: step 0.0, slopes outside domain/1.0; corner by step rule (smooth slopes) |
-| `heat::fourier` | in scope | alpha > 0; t >= 0; l > 0 | `(alpha * t) / (l * l)` | t=0: step 0.0, slopes outside domain/1.0; corner by step rule (smooth slopes) |
-| `heat::graetz` | in scope | v >= 0; d > 0; x > 0; alpha > 0 | `(v * d * d) / (x * alpha)` | v=0: step 0.0, slopes outside domain/1.0; corner by step rule (smooth slopes) |
-| `heat::jakob` | in scope | cp > 0; dt any sign; h_fg > 0 | `(cp * dt) / (h_fg)` | dt=0: step 0.0, slopes 1.0/1.0; corner by step rule (smooth slopes) |
-| `heat::nusselt` | in scope | h >= 0; l > 0; k > 0 | `(h * l) / (k)` | h=0: step 0.0, slopes outside domain/1.0; corner by step rule (smooth slopes) |
-| `heat::peclet` | in scope | v >= 0; l > 0; alpha > 0 | `(v * l) / (alpha)` | v=0: step 0.0, slopes outside domain/1.0; corner by step rule (smooth slopes) |
+| `forces::morton` | in scope | g > 0; mu >= 0; drho any sign; rho > 0; sigma > 0 | `(g * mu * mu * mu * mu * drho) / (rho * rho * sigma * sigma * sigma)` | mu=0: step 0.0, slopes outside domain/0.0; domain boundary; no formula seam; drho=0: step 0.0, slopes 1.0/1.0; smooth zero crossing; no formula seam |
+| `forces::ohnesorge` | in scope | mu >= 0; rho > 0; sigma > 0; l > 0 | `sqrt((mu * mu) / (rho * sigma * l))` | mu=0: step 0.0, slopes outside domain/1.0; domain boundary; no formula seam |
+| `forces::rossby` | in scope | v >= 0; f > 0; l > 0 | `(v) / (f * l)` | v=0: step 0.0, slopes outside domain/1.0; domain boundary; no formula seam |
+| `forces::stokes_number` | in scope | tau >= 0; v >= 0; l > 0 | `(tau * v) / (l)` | tau=0: step 0.0, slopes outside domain/1.0; domain boundary; no formula seam; v=0: step 0.0, slopes outside domain/1.0; domain boundary; no formula seam |
+| `forces::strouhal` | in scope | f >= 0; l > 0; v > 0 | `(f * l) / (v)` | f=0: step 0.0, slopes outside domain/1.0; domain boundary; no formula seam |
+| `forces::weber` | in scope | rho > 0; v >= 0; l > 0; sigma > 0 | `(rho * v * v * l) / (sigma)` | v=0: step 0.0, slopes outside domain/0.0; domain boundary; no formula seam |
+| `heat::biot` | in scope | h >= 0; l > 0; k > 0 | `(h * l) / (k)` | h=0: step 0.0, slopes outside domain/1.0; domain boundary; no formula seam |
+| `heat::boiling` | in scope | q >= 0; mass_flux > 0; h_fg > 0 | `(q) / (mass_flux * h_fg)` | q=0: step 0.0, slopes outside domain/1.0; domain boundary; no formula seam |
+| `heat::fourier` | in scope | alpha > 0; t >= 0; l > 0 | `(alpha * t) / (l * l)` | t=0: step 0.0, slopes outside domain/1.0; domain boundary; no formula seam |
+| `heat::graetz` | in scope | v >= 0; d > 0; x > 0; alpha > 0 | `(v * d * d) / (x * alpha)` | v=0: step 0.0, slopes outside domain/1.0; domain boundary; no formula seam |
+| `heat::jakob` | in scope | cp > 0; dt any sign; h_fg > 0 | `(cp * dt) / (h_fg)` | dt=0: step 0.0, slopes 1.0/1.0; smooth zero crossing; no formula seam |
+| `heat::nusselt` | in scope | h >= 0; l > 0; k > 0 | `(h * l) / (k)` | h=0: step 0.0, slopes outside domain/1.0; domain boundary; no formula seam |
+| `heat::peclet` | in scope | v >= 0; l > 0; alpha > 0 | `(v * l) / (alpha)` | v=0: step 0.0, slopes outside domain/1.0; domain boundary; no formula seam |
 | `heat::prandtl` | in scope | cp > 0; mu > 0; k > 0 | `(cp * mu) / (k)` | none in the valid domain |
-| `heat::stanton` | in scope | h >= 0; rho > 0; v > 0; cp > 0 | `(h) / (rho * v * cp)` | h=0: step 0.0, slopes outside domain/1.0; corner by step rule (smooth slopes) |
-| `heat::stefan` | in scope | cp > 0; dt any sign; l_f > 0 | `(cp * dt) / (l_f)` | dt=0: step 0.0, slopes 1.0/1.0; corner by step rule (smooth slopes) |
-| `mass::damkohler` | in scope | k >= 0; l > 0; v > 0 | `(k * l) / (v)` | k=0: step 0.0, slopes outside domain/1.0; corner by step rule (smooth slopes) |
+| `heat::stanton` | in scope | h >= 0; rho > 0; v > 0; cp > 0 | `(h) / (rho * v * cp)` | h=0: step 0.0, slopes outside domain/1.0; domain boundary; no formula seam |
+| `heat::stefan` | in scope | cp > 0; dt any sign; l_f > 0 | `(cp * dt) / (l_f)` | dt=0: step 0.0, slopes 1.0/1.0; smooth zero crossing; no formula seam |
+| `mass::damkohler` | in scope | k >= 0; l > 0; v > 0 | `(k * l) / (v)` | k=0: step 0.0, slopes outside domain/1.0; domain boundary; no formula seam |
 | `mass::lewis` | in scope | alpha > 0; d > 0 | `(alpha) / (d)` | none in the valid domain |
-| `mass::mass_biot` | in scope | hm >= 0; l > 0; d > 0 | `(hm * l) / (d)` | hm=0: step 0.0, slopes outside domain/1.0; corner by step rule (smooth slopes) |
-| `mass::mass_peclet` | in scope | v >= 0; l > 0; d > 0 | `(v * l) / (d)` | v=0: step 0.0, slopes outside domain/1.0; corner by step rule (smooth slopes) |
-| `mass::mass_stanton` | in scope | hm >= 0; v > 0 | `(hm) / (v)` | hm=0: step 0.0, slopes outside domain/1.0; corner by step rule (smooth slopes) |
+| `mass::mass_biot` | in scope | hm >= 0; l > 0; d > 0 | `(hm * l) / (d)` | hm=0: step 0.0, slopes outside domain/1.0; domain boundary; no formula seam |
+| `mass::mass_peclet` | in scope | v >= 0; l > 0; d > 0 | `(v * l) / (d)` | v=0: step 0.0, slopes outside domain/1.0; domain boundary; no formula seam |
+| `mass::mass_stanton` | in scope | hm >= 0; v > 0 | `(hm) / (v)` | hm=0: step 0.0, slopes outside domain/1.0; domain boundary; no formula seam |
 | `mass::schmidt` | in scope | nu > 0; d > 0 | `(nu) / (d)` | none in the valid domain |
-| `mass::sherwood` | in scope | hm >= 0; l > 0; d > 0 | `(hm * l) / (d)` | hm=0: step 0.0, slopes outside domain/1.0; corner by step rule (smooth slopes) |
-| `mass::thiele_modulus` | in scope | l >= 0; k >= 0; d > 0 | `sqrt((l * l * k) / (d))` | l=0: step 0.0, slopes outside domain/1.0; corner by step rule (smooth slopes); k=0: step 0.0, slopes outside domain/+inf; corner (vertical tangent; linear propagation fails) |
+| `mass::sherwood` | in scope | hm >= 0; l > 0; d > 0 | `(hm * l) / (d)` | hm=0: step 0.0, slopes outside domain/1.0; domain boundary; no formula seam |
+| `mass::thiele_modulus` | in scope | l >= 0; k >= 0; d > 0 | `sqrt((l * l * k) / (d))` | l=0: step 0.0, slopes outside domain/1.0; domain boundary; no formula seam; k=0: step 0.0, slopes outside domain/+inf; corner (vertical tangent; linear propagation fails) |
 | `matrix::Echelon::entry` | out: exact or integer operation | — | — | — |
 | `matrix::Echelon::new` | out: takes or returns arrays/slices | — | — | — |
 | `matrix::Echelon::pivots` | out: takes or returns arrays/slices | — | — | — |
@@ -116,6 +116,10 @@ No universal caller std_dev is assumed outside these illustrative test cases.
 | `rational::Rational::is_zero` | out: exact or integer operation | — | — | — |
 | `rational::Rational::new` | out: exact or integer operation | — | — | — |
 | `rational::Rational::numer` | out: exact or integer operation | — | — | — |
+| `uncertain::exact` | out: optional uncertainty value helper | — | — | — |
+| `uncertain::new` | out: optional uncertainty value helper | — | — | — |
+| `uncertain::std_dev` | out: optional uncertainty value helper | — | — | — |
+| `uncertain::value` | out: optional uncertainty value helper | — | — | — |
 
 ## Shared function descriptions
 
@@ -127,9 +131,25 @@ No universal caller std_dev is assumed outside these illustrative test cases.
 
 **In plain words:** Compares the effect of gravity with the force that holds a liquid surface together. Use it to compare the shapes of drops or bubbles.
 
+### bondpropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the bond number.
+
+### bondu
+
+**In plain words:** Calculates the bond number with input standard deviations.
+
 ### capillary
 
 **In plain words:** Compares resistance to flow with the force that holds a liquid surface together. Use it when a moving fluid has a free surface.
+
+### capillarypropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the capillary number.
+
+### capillaryu
+
+**In plain words:** Calculates the capillary number with input standard deviations.
 
 ### catalog
 
@@ -143,9 +163,25 @@ No universal caller std_dev is assumed outside these illustrative test cases.
 
 **In plain words:** Compares energy of flow motion with heat from a temperature difference. Use it to judge the role of flow energy in heating.
 
+### eckertpropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the eckert number.
+
+### eckertu
+
+**In plain words:** Calculates the eckert number with input standard deviations.
+
 ### euler
 
 **In plain words:** Compares a pressure difference with the effect of flow motion. Use it to compare pressure changes in flows of different sizes.
+
+### eulerpropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the euler number.
+
+### euleru
+
+**In plain words:** Calculates the euler number with input standard deviations.
 
 ### find
 
@@ -163,13 +199,37 @@ No universal caller std_dev is assumed outside these illustrative test cases.
 
 **In plain words:** Compares flow motion with the effect of gravity. Use it to compare flows with a free surface.
 
+### froudepropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the froude number.
+
+### froudeu
+
+**In plain words:** Calculates the froude number with input standard deviations.
+
 ### grashof
 
 **In plain words:** Compares motion caused by a temperature-related density change with resistance to flow. Use it for fluid motion caused by heating.
 
+### grashofpropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the grashof number.
+
+### grashofu
+
+**In plain words:** Calculates the grashof number with input standard deviations.
+
 ### knudsen
 
 **In plain words:** Compares the distance a molecule travels between collisions with the size of a passage. Use it to judge whether individual molecular motion matters.
+
+### knudsenpropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the knudsen number.
+
+### knudsenu
+
+**In plain words:** Calculates the knudsen number with input standard deviations.
 
 ### lewis
 
@@ -178,6 +238,14 @@ No universal caller std_dev is assumed outside these illustrative test cases.
 ### mach
 
 **In plain words:** Compares the speed of a flow with the speed of sound. Use it to check how fast the flow is relative to sound.
+
+### machpropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the mach number.
+
+### machu
+
+**In plain words:** Calculates the mach number with input standard deviations.
 
 ### masspeclet
 
@@ -219,6 +287,14 @@ No universal caller std_dev is assumed outside these illustrative test cases.
 
 **In plain words:** Compares motion caused by heating with the spreading of both heat and motion. Use it to compare natural circulation.
 
+### rayleighpropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the rayleigh number.
+
+### rayleighu
+
+**In plain words:** Calculates the rayleigh number with input standard deviations.
+
 ### reynolds
 
 **In plain words:** Compares the tendency of a flow to keep moving with its resistance to flow. Use it to compare flows when you know dynamic viscosity.
@@ -227,9 +303,33 @@ No universal caller std_dev is assumed outside these illustrative test cases.
 
 **In plain words:** Compares the tendency of a flow to keep moving with its resistance to flow. Use it when you know kinematic viscosity.
 
+### reynoldskinematicpropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the reynolds kinematic number.
+
+### reynoldskinematicu
+
+**In plain words:** Calculates the reynolds kinematic number with input standard deviations.
+
+### reynoldspropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the reynolds number.
+
+### reynoldsu
+
+**In plain words:** Calculates the reynolds number with input standard deviations.
+
 ### richardson
 
 **In plain words:** Compares motion caused by heating with motion supplied by a flow. Use it when both effects can move the fluid.
+
+### richardsonpropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the richardson number.
+
+### richardsonu
+
+**In plain words:** Calculates the richardson number with input standard deviations.
 
 ### schmidt
 
@@ -247,9 +347,25 @@ No universal caller std_dev is assumed outside these illustrative test cases.
 
 **In plain words:** Compares the rate of a repeated motion with the time for flow to pass a length. Use it to compare pulsing flows or repeated shedding behind an object.
 
+### strouhalpropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the strouhal number.
+
+### strouhalu
+
+**In plain words:** Calculates the strouhal number with input standard deviations.
+
 ### weber
 
 **In plain words:** Compares flow motion with the force that holds a liquid surface together. Use it to compare drops, bubbles or sprays.
+
+### weberpropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the weber number.
+
+### weberu
+
+**In plain words:** Calculates the weber number with input standard deviations.
 
 
 No batch, SIMD or callback functions are currently public. Array-based

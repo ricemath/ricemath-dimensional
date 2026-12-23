@@ -63,7 +63,8 @@ def zero_seam(name: str, power: int, root: int, rule: str) -> str:
         derivative = mp.diff(lambda x: x ** exponent, mp.mpf(1))
         assert derivative == exponent
         right = mp.nstr(slope, 8)
-        classification = "corner by step rule (smooth slopes)"
+        classification = ("smooth zero crossing; no formula seam" if rule == "Finite"
+                          else "domain boundary; no formula seam")
     left = right if rule == "Finite" else "outside domain"
     return (f"{name}=0: step {mp.nstr(step, 8)}, slopes {left}/{right}; "
             f"{classification}")
@@ -118,6 +119,8 @@ def scope_page(rows: list[str]) -> str:
                 reason = "takes or returns arrays/slices"
             elif key.startswith("notation::"):
                 reason = "text helper"
+            elif key.startswith("uncertain::"):
+                reason = "optional uncertainty value helper"
             elif key.startswith("catalog::"):
                 reason = "catalog lookup helper"
             lines.append(f"| `{key}` | out: {reason} | — | — | — |")

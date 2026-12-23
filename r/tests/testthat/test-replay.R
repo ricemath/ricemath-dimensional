@@ -104,7 +104,8 @@ replay <- function(rows, single = FALSE) {
 }
 
 files <- c("fixtures/values.tsv", "fixtures/values_f32.tsv", "fixtures/exact.tsv",
-           file.path("data", list.files(file.path(repo, "tests", "data"), "\\.tsv$")))
+           file.path("data", setdiff(list.files(file.path(repo, "tests", "data"), "\\.tsv$"),
+                                     "uncertain_reference.tsv")))
 
 for (name in files) {
   test_that(paste("Given", name, "when replayed from R, then every row agrees"), {

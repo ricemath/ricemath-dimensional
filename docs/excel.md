@@ -1893,6 +1893,8 @@ Hover over an error cell to see its message. The message holds the error name, t
 
 The tests run every function through the same binding code as the add-in and compare the results with the results of the native Rust code and with stored reference results. Each stored row states its own tolerance. The example values on this page come from the same replay, so they match the code.
 
+Not in this language: reynolds_u, reynolds_propagate, reynolds_kinematic_u, reynolds_kinematic_propagate, mach_u, mach_propagate, froude_u, froude_propagate, euler_u, euler_propagate, strouhal_u, strouhal_propagate, knudsen_u, knudsen_propagate, weber_u, weber_propagate, capillary_u, capillary_propagate, bond_u, bond_propagate, grashof_u, grashof_propagate, rayleigh_u, rayleigh_propagate, richardson_u, richardson_propagate, eckert_u, eckert_propagate
+
 ## Release notes
 
 This interface is in this repository only. It has no release in a package registry.

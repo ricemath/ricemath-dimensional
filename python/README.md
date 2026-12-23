@@ -2075,6 +2075,8 @@ These are measured errors on test rows, not general guarantees of relative error
 Exact results compare without rounding.
 Read the [Python document](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/python.md) for more data.
 
+Not in this language: reynolds_u, reynolds_propagate, reynolds_kinematic_u, reynolds_kinematic_propagate, mach_u, mach_propagate, froude_u, froude_propagate, euler_u, euler_propagate, strouhal_u, strouhal_propagate, knudsen_u, knudsen_propagate, weber_u, weber_propagate, capillary_u, capillary_propagate, bond_u, bond_propagate, grashof_u, grashof_propagate, rayleigh_u, rayleigh_propagate, richardson_u, richardson_propagate, eckert_u, eckert_propagate
+
 ## Release notes
 
 **0.1.2** (2026-12-14, PyPI)

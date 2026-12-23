@@ -2534,6 +2534,8 @@ The test results come from the packages mpmath, numpy, scipy and fluids, used as
 [NOTICE](https://github.com/ricemath/ricemath-dimensional/blob/main/NOTICE) records the validation packages and their licences.
 This page states no equation, page or standard number beyond the recorded citations.
 
+Not in this language: reynolds_u, reynolds_propagate, reynolds_kinematic_u, reynolds_kinematic_propagate, mach_u, mach_propagate, froude_u, froude_propagate, euler_u, euler_propagate, strouhal_u, strouhal_propagate, knudsen_u, knudsen_propagate, weber_u, weber_propagate, capillary_u, capillary_propagate, bond_u, bond_propagate, grashof_u, grashof_propagate, rayleigh_u, rayleigh_propagate, richardson_u, richardson_propagate, eckert_u, eckert_propagate
+
 ## Release notes
 
 The newest release is first. [CHANGELOG.md](https://github.com/ricemath/ricemath-dimensional/blob/main/CHANGELOG.md) has the full list, with the notes of the other languages.

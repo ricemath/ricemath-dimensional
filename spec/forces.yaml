@@ -29,3 +29,27 @@ validation:
     what: "the value rises with its first numerator factor (the column mono); a zero numerator factor gives exact 0; the sign follows drho; a scale of all lengths by 2 changes Bo by 4 and We by 2 (exact)"
     test: tests/forces.rs
 types: [f32, f64]
+
+uncertainty:
+  status: implemented
+  reference: tests/data/uncertain_reference.tsv
+  tests: tests/uncertain.rs
+  method: analytic product derivatives; covariance quadratic form; f64 arithmetic for f32
+  functions:
+    - name: strouhal_u
+      signature: "pub fn strouhal_u<T: Float>(f: Measured<T>, l: Measured<T>, v: Measured<T>) -> Result<Uncertain<T>, UncertainError>"
+      propagation: "pub fn strouhal_propagate<T: Float>(values: [T; 3], std_dev: [T; 3], correlation: Option<[[T; 3]; 3]>) -> Result<Propagated<T, 3>, UncertainError>"
+    - name: knudsen_u
+      signature: "pub fn knudsen_u<T: Float>(lambda: Measured<T>, l: Measured<T>) -> Result<Uncertain<T>, UncertainError>"
+      propagation: "pub fn knudsen_propagate<T: Float>(values: [T; 2], std_dev: [T; 2], correlation: Option<[[T; 2]; 2]>) -> Result<Propagated<T, 2>, UncertainError>"
+    - name: weber_u
+      signature: "pub fn weber_u<T: Float>(rho: Measured<T>, v: Measured<T>, l: Measured<T>, sigma: Measured<T>) -> Result<Uncertain<T>, UncertainError>"
+      propagation: "pub fn weber_propagate<T: Float>(values: [T; 4], std_dev: [T; 4], correlation: Option<[[T; 4]; 4]>) -> Result<Propagated<T, 4>, UncertainError>"
+    - name: capillary_u
+      signature: "pub fn capillary_u<T: Float>(mu: Measured<T>, v: Measured<T>, sigma: Measured<T>) -> Result<Uncertain<T>, UncertainError>"
+      propagation: "pub fn capillary_propagate<T: Float>(values: [T; 3], std_dev: [T; 3], correlation: Option<[[T; 3]; 3]>) -> Result<Propagated<T, 3>, UncertainError>"
+    - name: bond_u
+      signature: "pub fn bond_u<T: Float>(drho: Measured<T>, g: Measured<T>, l: Measured<T>, sigma: Measured<T>) -> Result<Uncertain<T>, UncertainError>"
+      propagation: "pub fn bond_propagate<T: Float>(values: [T; 4], std_dev: [T; 4], correlation: Option<[[T; 4]; 4]>) -> Result<Propagated<T, 4>, UncertainError>"
+  limits: same as plain; warn when two sigma reaches a domain boundary; Eckert dt zero crossing unavailable
+  routes: O mpmath differentiation; X plain independent fixture replay; P bits, limits and Monte Carlo

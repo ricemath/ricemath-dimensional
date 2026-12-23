@@ -2176,6 +2176,8 @@ The library was compared with independent calculations. For float results, the c
 
 The largest error found is 0.8936 for `f64` and 1.022 for `f32`. The unit of this error is `eps * |correct result| + tiny`, where `eps` is the smallest step of the float type. These are measured errors for the rows that were compared, not a promise for all inputs. Exact results are compared without rounding.
 
+Not in this language: reynolds_u, reynolds_propagate, reynolds_kinematic_u, reynolds_kinematic_propagate, mach_u, mach_propagate, froude_u, froude_propagate, euler_u, euler_propagate, strouhal_u, strouhal_propagate, knudsen_u, knudsen_propagate, weber_u, weber_propagate, capillary_u, capillary_propagate, bond_u, bond_propagate, grashof_u, grashof_propagate, rayleigh_u, rayleigh_propagate, richardson_u, richardson_propagate, eckert_u, eckert_propagate
+
 ## Release notes
 
 Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-dimensional/blob/main/CHANGELOG.md).

@@ -68,6 +68,7 @@ pub mod matrix;
 pub mod notation;
 pub mod nullspace;
 pub mod pi;
+pub mod uncertain;
 
 pub use dimension::{BASE_COUNT, BASE_SYMBOLS, Dimension};
 pub use error::Error;
@@ -89,6 +90,20 @@ pub use pi::{default_repeating, pi_groups};
 
 /// The crate version, from `Cargo.toml`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
+
+// Optional uncertainty forms.
+pub use convection::{
+    eckert_propagate, eckert_u, grashof_propagate, grashof_u, rayleigh_propagate, rayleigh_u,
+    richardson_propagate, richardson_u,
+};
+pub use flow::{
+    euler_propagate, euler_u, froude_propagate, froude_u, mach_propagate, mach_u,
+    reynolds_kinematic_propagate, reynolds_kinematic_u, reynolds_propagate, reynolds_u,
+};
+pub use forces::{
+    bond_propagate, bond_u, capillary_propagate, capillary_u, knudsen_propagate, knudsen_u,
+    strouhal_propagate, strouhal_u, weber_propagate, weber_u,
+};
 
 #[cfg(test)]
 mod tests {
