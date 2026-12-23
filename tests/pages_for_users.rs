@@ -54,14 +54,30 @@ fn introduction_gives_a_concrete_use_before_the_technical_terms() {
         .split("## In plain words\n")
         .nth(1)
         .unwrap()
-        .split("## Words to know")
+        .split("**What you can do with it:**")
         .next()
         .unwrap();
     assert!(intro.contains("small test pipe"));
-    assert!(intro.contains("Engineers, scientists and students"));
-    assert!((3..=8).contains(&intro.matches('.').count()));
+    assert!((1..=2).contains(&intro.matches('.').count()));
     assert!(!intro.contains("rational"));
     assert!(!intro.contains("dimensionless"));
+    let audience = page
+        .split("**Who uses it:**")
+        .nth(1)
+        .unwrap()
+        .split("**Main topics:**")
+        .next()
+        .unwrap();
+    assert!(
+        (2..=5).contains(
+            &audience
+                .lines()
+                .filter(|line| line.starts_with("- "))
+                .count()
+        )
+    );
+    assert!(audience.contains("engineer"));
+    assert!(audience.contains("students"));
 }
 
 #[test]

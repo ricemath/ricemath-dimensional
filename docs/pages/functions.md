@@ -4,64 +4,107 @@
 ## In plain words
 
 This library helps you compare measurements in a calculation.
-It finds combinations that give the same answer when you change the units.
 For example, you can compare flow in a small test pipe with flow in a larger pipe.
-You supply measurements such as speed, pipe width and the fluid's resistance to flow.
-The library gives you numbers that help you compare the two flows.
-Engineers, scientists and students can use it in their own programs.
+
+**What you can do with it:**
+
+- Compare flow in a test pipe with flow in a full-size pipe: [reynolds](#reynolds) and [prototype_value](#prototype_value).
+- Compare how well a fluid carries heat away from a surface: [nusselt](#nusselt) and [prandtl](#prandtl).
+- Find combinations of measurements whose <abbr title="Units give the scale of a measurement, such as metres or seconds.">units</abbr> cancel: [pi_groups](#pi_groups).
+- Check that your chosen measurements are <abbr title="Independent measurements have dimension columns that cannot be made from the other chosen columns.">independent</abbr>: [rank](#rank).
+- Calculate the value of a combination that you chose: [pi_value](#pi_value).
+- Read and write the kind of a measurement as text: [parse_dimension](#parse_dimension) and [format_dimension](#format_dimension).
+
+**Who uses it:**
+
+- A pipeline engineer checks that a small test rig behaves like the real pipe.
+- A naval architect tests a ship model in a tank and wants to know the speed that matches the full-size ship.
+- A chemical engineer compares how fast a substance moves through a liquid at two sizes of vessel.
+- A teacher shows students why two flows with the same <abbr title="A dimensionless number has units that cancel.">dimensionless number</abbr> behave alike.
+
+**Main topics:**
+
+- **Flow** ([fluid dynamics](https://en.wikipedia.org/wiki/Fluid_dynamics)): numbers for how a fluid moves and how it resists moving. See [Flow](#flow).
+- **Forces and motion** ([dimensionless numbers in fluid mechanics](https://en.wikipedia.org/wiki/Dimensionless_numbers_in_fluid_mechanics)): numbers that compare one force with another. See [Forces and motion](#forces-and-motion).
+- **Substance transfer and reaction** ([mass transfer](https://en.wikipedia.org/wiki/Mass_transfer)): numbers for how a substance spreads and reacts. See [Substance transfer and reaction](#substance-transfer-and-reaction).
+- **Heat transfer** ([heat transfer](https://en.wikipedia.org/wiki/Heat_transfer)): numbers for how heat moves into or out of a fluid. See [Heat transfer](#heat-transfer).
+- **Motion caused by heating** ([natural convection](https://en.wikipedia.org/wiki/Natural_convection)): numbers for flow that heat itself drives. See [Motion caused by heating](#motion-caused-by-heating).
+- **Dimensions** ([dimensional analysis](https://en.wikipedia.org/wiki/Dimensional_analysis)): a record of the kind of a measurement. See [Dimensions](#dimensions).
+- **Exact fractions** ([rational numbers](https://en.wikipedia.org/wiki/Rational_number)): fractions that stay exact in a calculation. See [Exact fractions](#exact-fractions).
+- **Matrices and groups** ([Buckingham pi theorem](https://en.wikipedia.org/wiki/Buckingham_%CF%80_theorem)): tools that build groups whose units cancel. See [Matrices and groups](#matrices-and-groups).
+- **Dimension text and definitions** ([International System of Units](https://en.wikipedia.org/wiki/International_System_of_Units)): text forms and a list of named numbers. See [Dimension text and definitions](#dimension-text-and-definitions).
+- **Float operations** ([floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic)): safe arithmetic on decimal numbers. See [Float operations](#float-operations).
+
+**Worked example:** A test pipe carries water with <abbr title="Density is mass per volume.">density</abbr> 1000 kg/m³ at 2 m/s.
+The pipe is 0.05 m wide and the dynamic <abbr title="Viscosity measures resistance to flow.">viscosity</abbr> is 0.001 Pa s.
+[reynolds](#reynolds) gives 1000 × 2 × 0.05 / 0.001 = 100000, with unit 1.
+These numbers are test numbers, not property data.
+
+![Four measurements go into reynolds and give 100000, unit 1.](../images/worked-example-reynolds.svg)
 
 ## Words to know
 
-- **Dimension:** the kind of measurement, such as length or time.
-- **Unit:** the scale for a measurement, such as a metre or a second.
-- **SI:** the measurement system that uses kilograms, metres, seconds, amperes, kelvins, moles and candelas.
-- **Coherent units:** units that fit together without extra scale factors, such as metres, seconds and metres per second.
-- **Dimensionless number:** a number whose units cancel, also called unit 1.
-- **Exponent or power:** a number that says how many times to multiply a factor, or divide by it if negative.
-- **Rational number:** an exact fraction of two whole numbers.
-- **Numerator:** the top number in a fraction.
-- **Denominator:** the bottom number in a fraction.
-- **Matrix:** a table with rows and columns.
-- **Rank:** the count of independent columns in a matrix.
-- **Independent:** a column that cannot be made from the other chosen columns.
-- **Pivot:** a leading entry used to reduce a matrix.
-- **Echelon form:** a reduced matrix that shows which columns are independent.
-- **Nullspace basis:** independent lists of powers whose products have no units.
-- **Pi group:** a product of measured values raised to powers whose units cancel.
-- **Repeating variables:** measurements chosen to cancel the units of the other measurements in each pi group.
-- **Index:** a position in a list, with the first position numbered zero.
-- **Slice:** a view of a list that the caller supplies.
-- **Buffer:** space that the caller supplies for output.
-- **Finite:** a number that is neither infinity nor NaN, the marker for an undefined number.
-- **Float:** a number type with a limited range and precision, here `f32` or `f64`.
-- **Overflow:** a result outside the range of its number type.
-- **Scaled arithmetic:** calculation that keeps a size factor separate to avoid intermediate overflow.
-- **Density:** mass per volume.
-- **Viscosity:** resistance to flow; dynamic viscosity measures this resistance, and kinematic viscosity divides it by density.
-- **Diffusion:** spreading caused by small random motions.
-- **Diffusivity:** a measure of how fast heat, motion or a substance spreads.
-- **Inertia:** the tendency of moving matter to keep moving.
-- **Buoyancy:** the force caused by a density difference in a gravity field.
-- **Surface tension:** the force that resists stretching a liquid surface.
-- **Conduction:** heat transfer through material without bulk movement.
-- **Convection:** heat transfer between a surface and a moving fluid.
-- **Transfer coefficient:** a measure of how easily heat or a substance crosses a boundary.
-- **Specific heat capacity:** heat needed per unit mass for a unit temperature rise.
-- **Thermal conductivity:** a measure of how easily a material conducts heat.
-- **Thermal expansion coefficient:** fractional volume change per unit temperature rise.
-- **Latent heat:** energy per unit mass needed for a change of phase.
-- **Coriolis parameter:** a measure of how rotation turns a moving flow.
-- **Bulk modulus:** a measure of resistance to compression.
-- **Magnetic flux density:** a measure of magnetic field strength.
-- **Electrical conductivity:** a measure of how easily electric current flows.
-- **Particle relaxation time:** the time scale on which a particle adjusts its speed to the flow.
-- **First-order reaction:** a reaction whose rate is proportional to the amount present.
-- **Whole-number storage:** `i32` holds -2147483648 to 2147483647, and `i64` holds -9223372036854775808 to 9223372036854775807.
-- **Position storage:** `usize` holds nonnegative positions up to the largest address-sized integer on the target.
-- **Primitive integer vector:** a list of whole-number powers with no common divisor greater than one.
-- **Heat flux:** heat flow per unit surface area.
-- **Vaporization:** a change from liquid to gas; condensation is the reverse change.
-- **UTF-8:** the byte encoding used here for text, including the temperature symbol Θ.
+- **Dimension:** the kind of measurement, such as length or time. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Dimensional_analysis).
+- **Unit:** the scale for a measurement, such as a metre or a second. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Unit_of_measurement).
+- **SI:** the measurement system that uses kilograms, metres, seconds, amperes, kelvins, moles and candelas. Read more: [Wikipedia](https://en.wikipedia.org/wiki/International_System_of_Units).
+- **Coherent units:** units that fit together without extra scale factors, such as metres, seconds and metres per second. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Coherence_(units_of_measurement)).
+- **Dimensionless number:** a number whose units cancel, also called unit 1. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Dimensionless_quantity).
+- **Exponent or power:** a number that says how many times to multiply a factor, or divide by it if negative. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Exponentiation).
+- **Rational number:** an exact fraction of two whole numbers. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Rational_number).
+- **Numerator:** the top number in a fraction. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Fraction).
+- **Denominator:** the bottom number in a fraction. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Fraction).
+- **Matrix:** a table with rows and columns. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Matrix_(mathematics)).
+- **Rank:** the count of independent columns in a matrix. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Rank_(linear_algebra)).
+- **Independent:** a column that cannot be made from the other chosen columns. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Linear_independence).
+- **Pivot:** a leading entry used to reduce a matrix. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Pivot_element).
+- **Echelon form:** a reduced matrix that shows which columns are independent. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Row_echelon_form).
+- **Nullspace basis:** independent lists of powers whose products have no units. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Kernel_(linear_algebra)).
+- **Pi group:** a product of measured values raised to powers whose units cancel. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Buckingham_%CF%80_theorem).
+- **Repeating variables:** measurements chosen to cancel the units of the other measurements in each pi group. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Buckingham_%CF%80_theorem).
+- **Index:** a position in a list, with the first position numbered zero. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Zero-based_numbering).
+- **Slice:** a view of a list that the caller supplies. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Array_slicing).
+- **Buffer:** space that the caller supplies for output. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Data_buffer).
+- **Finite:** a number that is neither infinity nor NaN, the marker for an undefined number. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Floating-point_arithmetic).
+- **Float:** a number type with a limited range and precision, here `f32` or `f64`. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Floating-point_arithmetic).
+- **Overflow:** a result outside the range of its number type. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Arithmetic_overflow).
+- **Scaled arithmetic:** calculation that keeps a size factor separate to avoid intermediate overflow. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Floating-point_arithmetic).
+- **Density:** mass per volume. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Density).
+- **Viscosity:** resistance to flow; dynamic viscosity measures this resistance, and kinematic viscosity divides it by density. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Viscosity).
+- **Diffusion:** spreading caused by small random motions. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Diffusion).
+- **Diffusivity:** a measure of how fast heat, motion or a substance spreads. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Diffusion).
+- **Inertia:** the tendency of moving matter to keep moving. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Inertia).
+- **Buoyancy:** the force caused by a density difference in a gravity field. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Buoyancy).
+- **Surface tension:** the force that resists stretching a liquid surface. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Surface_tension).
+- **Conduction:** heat transfer through material without bulk movement. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Thermal_conduction).
+- **Convection:** heat transfer between a surface and a moving fluid. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Convection).
+- **Transfer coefficient:** a measure of how easily heat or a substance crosses a boundary. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Heat_transfer_coefficient).
+- **Specific heat capacity:** heat needed per unit mass for a unit temperature rise. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Specific_heat_capacity).
+- **Thermal conductivity:** a measure of how easily a material conducts heat. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Thermal_conductivity).
+- **Thermal expansion coefficient:** fractional volume change per unit temperature rise. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Thermal_expansion).
+- **Latent heat:** energy per unit mass needed for a change of phase. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Latent_heat).
+- **Coriolis parameter:** a measure of how rotation turns a moving flow. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Coriolis_force).
+- **Bulk modulus:** a measure of resistance to compression. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Bulk_modulus).
+- **Magnetic flux density:** a measure of magnetic field strength. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Magnetic_field).
+- **Electrical conductivity:** a measure of how easily electric current flows. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Electrical_resistivity_and_conductivity).
+- **Particle relaxation time:** the time scale on which a particle adjusts its speed to the flow. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Stokes_number).
+- **First-order reaction:** a reaction whose rate is proportional to the amount present. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Rate_equation).
+- **Whole-number storage:** `i32` holds -2147483648 to 2147483647, and `i64` holds -9223372036854775808 to 9223372036854775807. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Integer_(computer_science)).
+- **Position storage:** `usize` holds nonnegative positions up to the largest address-sized integer on the target. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Integer_(computer_science)).
+- **Primitive integer vector:** a list of whole-number powers with no common divisor greater than one. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Coprime_integers).
+- **Heat flux:** heat flow per unit surface area. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Heat_flux).
+- **Vaporization:** a change from liquid to gas; condensation is the reverse change. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Vaporization).
+- **UTF-8:** the byte encoding used here for text, including the temperature symbol Θ. Read more: [Wikipedia](https://en.wikipedia.org/wiki/UTF-8).
+
+## How the parts fit together
+
+- **Groups:** the ten sections above, from Flow to Float operations, hold one function for each named number or tool.
+- **Named numbers:** each function in Flow, Forces and motion, Substance transfer and reaction, Heat transfer and Motion caused by heating takes measurements in one coherent set of units and gives one number with unit 1.
+- **Call order:** write each measurement as a dimension with [parse_dimension](#parse_dimension), check independence with [rank](#rank), build groups with [pi_groups](#pi_groups), then evaluate them with [pi_value](#pi_value) or use them to solve for a full-size measurement with [prototype_value](#prototype_value).
+- **Outputs used as inputs:** [pi_groups](#pi_groups) writes the rational powers that [pi_value](#pi_value) and [prototype_value](#prototype_value) read as `group`. Both also need measured values in the same variable order. The full-size calculation additionally needs the model values, the known full-size values and the index of the unknown value.
+- **Dimensions as inputs:** [Dimension::product](#dimensionproduct) and [product_dimension](#product_dimension) give a dimension that [format_dimension](#format_dimension) can write as text.
+- **Alternatives:** use [reynolds](#reynolds) with dynamic viscosity and [reynolds_kinematic](#reynolds_kinematic) with kinematic viscosity; use a named function when the number is known and [pi_groups](#pi_groups) when it is not.
+
+![Boxes from dimension text through dimensions and matrices to pi groups, a group value and a full-size value.](../images/function-groups-call-order.svg)
 
 Use one coherent set of units for all measured inputs.
 The input lists below give SI units as examples.
