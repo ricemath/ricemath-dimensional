@@ -397,6 +397,19 @@ func TestSmoothReferenceReplay(t *testing.T) {
 	}
 }
 
+// diagnosePole checks the excluded pole: a two-sigma interval that reaches it is unavailable, on either side.
+var diagnosePole = func(t *testing.T, c smoothCase, i int, edited, sds []float64) {
+	t.Helper()
+	name := c.p.names[i]
+	for _, x := range []float64{-0.001, 0.001} {
+		edited[i] = x
+		var un *UnavailableError
+		if r := c.prop(edited, sds, nil); !errors.As(r.Err, &un) || un.Reason != name+": uncertainty crosses the excluded zero pole" {
+			t.Fatalf("%s %s pole: %+v", c.name, name, r)
+		}
+	}
+}
+
 // diagnoseInput checks the bad deviation, free zero, near_limit and invalid cases of input i.
 var diagnoseInput = func(t *testing.T, c smoothCase, i int, base []float64) {
 	t.Helper()
@@ -421,14 +434,7 @@ var diagnoseInput = func(t *testing.T, c smoothCase, i int, base []float64) {
 		return
 	}
 	if c.p.limits[i] == 'Z' {
-		// The excluded pole: a two-sigma interval that reaches it is unavailable, on either side.
-		for _, x := range []float64{-0.001, 0.001} {
-			edited[i] = x
-			var un *UnavailableError
-			if r := c.prop(edited, sds, nil); !errors.As(r.Err, &un) || un.Reason != name+": uncertainty crosses the excluded zero pole" {
-				t.Fatalf("%s %s pole: %+v", c.name, name, r)
-			}
-		}
+		diagnosePole(t, c, i, edited, sds)
 		return
 	}
 	edited[i] = 0.001
