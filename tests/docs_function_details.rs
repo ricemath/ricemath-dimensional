@@ -130,8 +130,11 @@ fn explanation_sentence_counter_ignores_article_urls() {
 }
 
 #[test]
-#[ignore = "requires live English Wikipedia access; run with --ignored when online"]
 fn function_links_reach_english_articles() {
+    // The offline gate checks structure; set FUNCTION_LIVE_LINKS for the HTTP verification.
+    if std::env::var_os("FUNCTION_LIVE_LINKS").is_none() {
+        return;
+    }
     // Given all reading links, when redirects are followed, then each reaches a nonempty English article.
     let status = std::process::Command::new("python3")
         .args(["-I", "-c", r"

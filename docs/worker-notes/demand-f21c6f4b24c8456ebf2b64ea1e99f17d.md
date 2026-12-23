@@ -11,3 +11,4 @@ The historical-ref comparison was inconclusive because available git object read
 Added missing terminology definitions and an explicitly ignored live-link test covering the entire function page; offline tests do not claim HTTP or article-relevance verification.
 The first full gate reached a failure; rerunning with direct tool output to diagnose it without reading a logfile. Focused documentation tests remain green; live-link test is explicitly ignored offline.
 Expanded glossary coverage to the computation terms used by the preserved contracts; page consistency checks and strict Clippy pass.
+The full gate rejected the ignored live-link test because the verification report permits none. Switched to the established opt-in environment-variable pattern; the live network check remains unexecuted offline.
