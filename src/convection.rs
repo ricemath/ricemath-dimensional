@@ -49,6 +49,8 @@ use crate::error::{Error, Rule, check, invalid};
 use crate::float::Float;
 use crate::scaled::ratio;
 
+/// Compares motion caused by a temperature-related density change with resistance to flow. Use it for fluid motion caused by heating.
+///
 /// The Grashof number `Gr = g beta dt l^3 / nu^2`, computed by the scaled method.
 ///
 /// # Usage
@@ -74,6 +76,10 @@ use crate::scaled::ratio;
 ///
 /// # See also
 /// [`rayleigh`] includes thermal diffusivity; [`richardson`] compares buoyancy with flow inertia.
+///
+/// # How it fits
+/// Use [`rayleigh`](crate::rayleigh) when heat spreading must also enter the comparison.
+/// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
 pub fn grashof<T: Float>(g: T, beta: T, dt: T, l: T, nu: T) -> Result<T, Error> {
     let g = check("g", g, Rule::Positive)?;
     let beta = check("beta", beta, Rule::Finite)?;
@@ -83,6 +89,8 @@ pub fn grashof<T: Float>(g: T, beta: T, dt: T, l: T, nu: T) -> Result<T, Error> 
     ratio(&[g, beta, dt, l, l, l], &[nu, nu])
 }
 
+/// Compares motion caused by heating with the spreading of both heat and motion. Use it to compare natural circulation.
+///
 /// The Rayleigh number `Ra = g beta dt l^3 / (nu alpha)`, computed by the scaled method.
 ///
 /// # Usage
@@ -108,6 +116,10 @@ pub fn grashof<T: Float>(g: T, beta: T, dt: T, l: T, nu: T) -> Result<T, Error> 
 ///
 /// # See also
 /// [`grashof`] omits thermal diffusion; [`crate::prandtl`] gives the ratio relating Ra to Gr.
+///
+/// # How it fits
+/// Compare [`grashof`](crate::grashof) and [`prandtl`](crate::prandtl), whose product gives this definition when the material inputs agree.
+/// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
 pub fn rayleigh<T: Float>(g: T, beta: T, dt: T, l: T, nu: T, alpha: T) -> Result<T, Error> {
     let g = check("g", g, Rule::Positive)?;
     let beta = check("beta", beta, Rule::Finite)?;
@@ -118,6 +130,8 @@ pub fn rayleigh<T: Float>(g: T, beta: T, dt: T, l: T, nu: T, alpha: T) -> Result
     ratio(&[g, beta, dt, l, l, l], &[nu, alpha])
 }
 
+/// Compares motion caused by heating with motion supplied by a flow. Use it when both effects can move the fluid.
+///
 /// The Richardson number `Ri = g beta dt l / v^2`, computed by the scaled method.
 ///
 /// # Usage
@@ -143,6 +157,10 @@ pub fn rayleigh<T: Float>(g: T, beta: T, dt: T, l: T, nu: T, alpha: T) -> Result
 ///
 /// # See also
 /// [`grashof`] compares buoyancy with viscosity; [`crate::froude`] uses gravity without thermal expansion.
+///
+/// # How it fits
+/// Use [`grashof`](crate::grashof) to compare the same buoyancy with viscosity instead.
+/// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
 pub fn richardson<T: Float>(g: T, beta: T, dt: T, l: T, v: T) -> Result<T, Error> {
     let g = check("g", g, Rule::Positive)?;
     let beta = check("beta", beta, Rule::Finite)?;
@@ -152,6 +170,8 @@ pub fn richardson<T: Float>(g: T, beta: T, dt: T, l: T, v: T) -> Result<T, Error
     ratio(&[g, beta, dt, l], &[v, v])
 }
 
+/// Compares energy of flow motion with heat from a temperature difference. Use it to judge the role of flow energy in heating.
+///
 /// The Eckert number `Ec = v^2 / (cp dt)`, computed by the scaled method.
 ///
 /// # Usage
@@ -177,6 +197,10 @@ pub fn richardson<T: Float>(g: T, beta: T, dt: T, l: T, v: T) -> Result<T, Error
 ///
 /// # See also
 /// [`richardson`] measures thermal buoyancy; [`crate::stanton`] measures heat transfer relative to flow.
+///
+/// # How it fits
+/// Use [`prandtl`](crate::prandtl) for a separate comparison of momentum and heat spreading.
+/// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
 pub fn eckert<T: Float>(v: T, cp: T, dt: T) -> Result<T, Error> {
     let v = check("v", v, Rule::NonNegative)?;
     let cp = check("cp", cp, Rule::Positive)?;

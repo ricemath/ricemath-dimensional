@@ -42,33 +42,35 @@ use crate::error::{Error, invalid, too_large};
 use crate::matrix::{Echelon, MAX_VARIABLES, check_variables};
 use crate::rational::Rational;
 
-/// /// A basis of the dimensionless groups of `vars`: one primitive integer exponent vector
-/// /// for each free column of the reduced row echelon form.
-/// ///
-/// /// `k = vars.len() - rank` vectors are written in `out[0..k]`. Vector `g` holds the
-/// /// exponents of the variables in entries `0..n` (entries `n..`[`MAX_VARIABLES`] are 0) of
-/// /// one dimensionless group `prod vars[j]^out[g][j]`. The rows of `out` from `k` on are not
-/// /// changed.
-/// ///
-/// /// For each free column `j` in increasing order, `v[j] = 1` and `v[pivots[i]] = -R[i][j]`
-/// /// (every other entry is 0). That rational vector is multiplied by the least common
-/// /// multiple of the denominators of its entries, then divided by the greatest common divisor
-/// /// of the integers. The free entry stays greater than 0.
+/// Finds independent ways to combine measurements so their units cancel. Use it when you need whole-number powers.
+///
+/// A basis of the dimensionless groups of `vars`: one primitive integer exponent vector
+/// for each free column of the reduced row echelon form.
+///
+/// `k = vars.len() - rank` vectors are written in `out[0..k]`. Vector `g` holds the
+/// exponents of the variables in entries `0..n` (entries `n..`[`MAX_VARIABLES`] are 0) of
+/// one dimensionless group `prod vars[j]^out[g][j]`. The rows of `out` from `k` on are not
+/// changed.
+///
+/// For each free column `j` in increasing order, `v[j] = 1` and `v[pivots[i]] = -R[i][j]`
+/// (every other entry is 0). That rational vector is multiplied by the least common
+/// multiple of the denominators of its entries, then divided by the greatest common divisor
+/// of the integers. The free entry stays greater than 0.
 ///
 /// # Usage
 ///
-/// /// Use it to find integer powers `k` with `prod vars[j]^k[j]` dimensionless. For exact
-/// /// rational groups with a repeating set you choose, call [`crate::pi::pi_groups`].
-/// /// `vars` holds 1 to 16 dimensions, each exponent at most 16 in magnitude. `out` needs
-/// /// `vars.len() - rank` rows; call [`crate::matrix::rank`] first to size it.
-/// /// Common mistake: reading `out` rows beyond the returned count; they are not written.
+/// Use it to find integer powers `k` with `prod vars[j]^k[j]` dimensionless. For exact
+/// rational groups with a repeating set you choose, call [`crate::pi::pi_groups`].
+/// `vars` holds 1 to 16 dimensions, each exponent at most 16 in magnitude. `out` needs
+/// `vars.len() - rank` rows; call [`crate::matrix::rank`] first to size it.
+/// Common mistake: reading `out` rows beyond the returned count; they are not written.
 ///
 /// # Errors
 ///
-/// /// [`Error::InvalidInput`] (`vars`) when `vars` breaks the input rule of [`crate::matrix`]
-/// /// (1 to 16 variables, each exponent at most 16 in magnitude); (`out`) when `out` holds
-/// /// fewer than `vars.len() - rank` vectors. [`Error::NoValue`] when an entry does not fit in
-/// /// `i64`.
+/// [`Error::InvalidInput`] (`vars`) when `vars` breaks the input rule of [`crate::matrix`]
+/// (1 to 16 variables, each exponent at most 16 in magnitude); (`out`) when `out` holds
+/// fewer than `vars.len() - rank` vectors. [`Error::NoValue`] when an entry does not fit in
+/// `i64`.
 ///
 /// # Examples
 ///
@@ -78,10 +80,10 @@ use crate::rational::Rational;
 /// use ricemath_dimensional::nullspace::nullspace_basis;
 /// // Period, length, mass and the acceleration of gravity: T^2 * L^-1 * g.
 /// let vars = [
-///     Dimension::TIME,
-///     Dimension::LENGTH,
-///     Dimension::MASS,
-///     Dimension::ACCELERATION,
+/// Dimension::TIME,
+/// Dimension::LENGTH,
+/// Dimension::MASS,
+/// Dimension::ACCELERATION,
 /// ];
 /// let mut out = [[0_i64; MAX_VARIABLES]; 4];
 /// assert_eq!(nullspace_basis(&vars, &mut out), Ok(1));
@@ -90,9 +92,13 @@ use crate::rational::Rational;
 ///
 /// # See also
 ///
-/// /// - [`crate::pi::pi_groups`]: groups with exact rational exponents for a chosen repeating set.
-/// /// - [`crate::matrix::rank`]: the count of rows to expect is `vars.len() - rank`.
-/// /// - [`crate::matrix::product_dimension`]: checks a vector from this basis.
+/// - [`crate::pi::pi_groups`]: groups with exact rational exponents for a chosen repeating set.
+/// - [`crate::matrix::rank`]: the count of rows to expect is `vars.len() - rank`.
+/// - [`crate::matrix::product_dimension`]: checks a vector from this basis.
+///
+/// # How it fits
+/// Use [`product_dimension`](crate::product_dimension) to check a row, or [`pi_groups`](crate::pi_groups) for rational powers tied to chosen repeating variables.
+/// Read about [Gauss–Jordan elimination](https://en.wikipedia.org/wiki/Gaussian_elimination) on Wikipedia.
 pub fn nullspace_basis(
     vars: &[Dimension],
     out: &mut [[i64; MAX_VARIABLES]],

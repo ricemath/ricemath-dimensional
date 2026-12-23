@@ -44,26 +44,68 @@ pub trait Float:
     /// The number of significand bits, the hidden bit included (24 or 53).
     const MANTISSA_DIGITS: u32;
 
+    /// Changes a number to the float type you chose. Use it in code that supports both float types.
+    ///
     /// The value nearest to `v`.
+    ///
+    /// # How it fits
+    /// Use [`Float::is_finite`](crate::Float::is_finite) to check the converted value and [`Float::to_f64`](crate::Float::to_f64) to widen it again.
+    /// Read about [floating-point conversion](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
     #[must_use]
     fn from_f64(v: f64) -> Self;
+    /// Reads a float as a wider number. Use it when you need an exact conversion to `f64`.
+    ///
     /// The value as `f64` (exact).
+    ///
+    /// # How it fits
+    /// Use [`Float::from_f64`](crate::Float::from_f64) for conversion in the other direction.
+    /// Read about [Floating-point conversion](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
     #[must_use]
     fn to_f64(self) -> f64;
+    /// Removes the sign from a number. Use it when only the size matters.
+    ///
     /// The absolute value.
+    ///
+    /// # How it fits
+    /// Use [`Float::is_finite`](crate::Float::is_finite) if the result must exclude infinity and NaN.
+    /// Read about [sign bit](https://en.wikipedia.org/wiki/Sign_bit) on Wikipedia.
     #[must_use]
     fn abs(self) -> Self;
+    /// Finds a number whose square matches the input. Use it when a calculation needs a square root.
+    ///
     /// The square root (libm).
+    ///
+    /// # How it fits
+    /// Use [`Float::is_finite`](crate::Float::is_finite) to reject NaN or infinity after the call.
+    /// Read about [square-root method](https://en.wikipedia.org/wiki/Square_root) on Wikipedia.
     #[must_use]
     fn sqrt(self) -> Self;
+    /// Separates a number into a small fraction and a power of two. Use it to calculate with very large or small numbers.
+    ///
     /// The mantissa `m` and the exponent `e` with `self = m * 2^e`, `0.5 <= |m| < 1` (libm
     /// `frexp`); `(0, 0)` for 0. Exact.
+    ///
+    /// # How it fits
+    /// Use [`Float::ldexp`](crate::Float::ldexp) to restore the value from the returned fraction and exponent.
+    /// Read about [binary split](https://en.wikipedia.org/wiki/Frexp) on Wikipedia.
     #[must_use]
     fn frexp(self) -> (Self, i32);
+    /// Changes the size of a number by a power of two. Use it to restore a value after a scaled calculation.
+    ///
     /// `self * 2^e` (libm `ldexp`): exact unless the result overflows or is subnormal.
+    ///
+    /// # How it fits
+    /// Use [`Float::frexp`](crate::Float::frexp) to split a value and [`Float::is_finite`](crate::Float::is_finite) to check the restored result.
+    /// Read about [Binary scaling](https://en.wikipedia.org/wiki/C_mathematical_functions) on Wikipedia.
     #[must_use]
     fn ldexp(self, e: i32) -> Self;
+    /// Checks whether a float is an ordinary bounded number. Use it before a calculation that cannot accept infinity or an undefined value.
+    ///
     /// True when the value is neither infinite nor NaN.
+    ///
+    /// # How it fits
+    /// Use it after [`Float::from_f64`](crate::Float::from_f64) or [`Float::ldexp`](crate::Float::ldexp) when a later calculation requires finite values.
+    /// Read about [Floating-point classification](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
     #[must_use]
     fn is_finite(self) -> bool;
 }

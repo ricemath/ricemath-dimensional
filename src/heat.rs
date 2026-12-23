@@ -55,6 +55,8 @@ use crate::error::{Error, Rule, check};
 use crate::float::Float;
 use crate::scaled::ratio;
 
+/// Compares how fast motion spreads with how fast heat spreads. Use it to compare heat transfer in different fluids.
+///
 /// The Prandtl number `Pr = cp mu / k`, computed by the scaled method.
 ///
 /// # Usage
@@ -83,6 +85,10 @@ use crate::scaled::ratio;
 /// # See also
 ///
 /// [`crate::schmidt`] uses mass diffusivity; [`peclet`] includes flow speed and length.
+///
+/// # How it fits
+/// Use [`schmidt`](crate::schmidt) for the analogous substance comparison and [`peclet`](crate::peclet) to include flow speed.
+/// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
 pub fn prandtl<T: Float>(cp: T, mu: T, k: T) -> Result<T, Error> {
     let cp = check("cp", cp, Rule::Positive)?;
     let mu = check("mu", mu, Rule::Positive)?;
@@ -90,6 +96,8 @@ pub fn prandtl<T: Float>(cp: T, mu: T, k: T) -> Result<T, Error> {
     ratio(&[cp, mu], &[k])
 }
 
+/// Compares heat transfer at a surface with conduction through the fluid. Use it to compare cooling or heating by fluid motion.
+///
 /// The Nusselt number `Nu = h l / k`, computed by the scaled method.
 ///
 /// # Usage
@@ -118,6 +126,10 @@ pub fn prandtl<T: Float>(cp: T, mu: T, k: T) -> Result<T, Error> {
 /// # See also
 ///
 /// [`biot`] uses solid conductivity; [`stanton`] normalizes by heat capacity flow.
+///
+/// # How it fits
+/// Use [`biot`](crate::biot) with solid properties for the comparison with conduction inside a body.
+/// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
 pub fn nusselt<T: Float>(h: T, l: T, k: T) -> Result<T, Error> {
     let h = check("h", h, Rule::NonNegative)?;
     let l = check("l", l, Rule::Positive)?;
@@ -125,6 +137,8 @@ pub fn nusselt<T: Float>(h: T, l: T, k: T) -> Result<T, Error> {
     ratio(&[h, l], &[k])
 }
 
+/// Compares heat transfer at a surface with conduction inside a solid. Use it to judge how strongly the temperature can vary inside the solid.
+///
 /// The Biot number `Bi = h l / k`, computed by the scaled method.
 ///
 /// # Usage
@@ -153,6 +167,10 @@ pub fn nusselt<T: Float>(h: T, l: T, k: T) -> Result<T, Error> {
 /// # See also
 ///
 /// [`nusselt`] uses fluid conductivity; [`fourier`] measures diffusion over time.
+///
+/// # How it fits
+/// Use [`nusselt`](crate::nusselt) when length and conductivity describe the fluid-side comparison instead.
+/// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
 pub fn biot<T: Float>(h: T, l: T, k: T) -> Result<T, Error> {
     let h = check("h", h, Rule::NonNegative)?;
     let l = check("l", l, Rule::Positive)?;
@@ -160,6 +178,8 @@ pub fn biot<T: Float>(h: T, l: T, k: T) -> Result<T, Error> {
     ratio(&[h, l], &[k])
 }
 
+/// Compares heat carried by moving fluid with heat spreading by diffusion. Use it to compare heat transport along a flow.
+///
 /// The Peclet number `Pe = v l / alpha`, computed by the scaled method.
 ///
 /// # Usage
@@ -188,6 +208,10 @@ pub fn biot<T: Float>(h: T, l: T, k: T) -> Result<T, Error> {
 /// # See also
 ///
 /// [`crate::mass_peclet`] uses mass diffusivity; [`fourier`] uses elapsed time instead of speed.
+///
+/// # How it fits
+/// Use [`mass_peclet`](crate::mass_peclet) for substance transport instead.
+/// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
 pub fn peclet<T: Float>(v: T, l: T, alpha: T) -> Result<T, Error> {
     let v = check("v", v, Rule::NonNegative)?;
     let l = check("l", l, Rule::Positive)?;
@@ -195,6 +219,8 @@ pub fn peclet<T: Float>(v: T, l: T, alpha: T) -> Result<T, Error> {
     ratio(&[v, l], &[alpha])
 }
 
+/// Compares heat transfer at a surface with the heat carried by a flow. Use it to compare heating or cooling at different flow speeds.
+///
 /// The Stanton number `St = h / (rho v cp)`, computed by the scaled method.
 ///
 /// # Usage
@@ -223,6 +249,10 @@ pub fn peclet<T: Float>(v: T, l: T, alpha: T) -> Result<T, Error> {
 /// # See also
 ///
 /// [`nusselt`] scales with conductivity; [`peclet`] compares advection with diffusion.
+///
+/// # How it fits
+/// Use [`nusselt`](crate::nusselt) to compare the surface coefficient with conduction instead.
+/// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
 pub fn stanton<T: Float>(h: T, rho: T, v: T, cp: T) -> Result<T, Error> {
     let h = check("h", h, Rule::NonNegative)?;
     let rho = check("rho", rho, Rule::Positive)?;
@@ -231,6 +261,8 @@ pub fn stanton<T: Float>(h: T, rho: T, v: T, cp: T) -> Result<T, Error> {
     ratio(&[h], &[rho, v, cp])
 }
 
+/// Compares elapsed time with the time for heat to spread across a length. Use it to compare heating or cooling at different times.
+///
 /// The Fourier number `Fo = alpha t / l^2`, computed by the scaled method.
 ///
 /// # Usage
@@ -259,6 +291,10 @@ pub fn stanton<T: Float>(h: T, rho: T, v: T, cp: T) -> Result<T, Error> {
 /// # See also
 ///
 /// [`peclet`] uses speed instead of time; [`biot`] compares surface transfer with solid conduction.
+///
+/// # How it fits
+/// Use [`biot`](crate::biot) alongside it to describe the boundary transfer resistance in a heating problem.
+/// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
 pub fn fourier<T: Float>(alpha: T, t: T, l: T) -> Result<T, Error> {
     let alpha = check("alpha", alpha, Rule::Positive)?;
     let t = check("t", t, Rule::NonNegative)?;
@@ -266,6 +302,8 @@ pub fn fourier<T: Float>(alpha: T, t: T, l: T) -> Result<T, Error> {
     ratio(&[alpha, t], &[l, l])
 }
 
+/// Compares heat from a temperature change with heat needed for vaporization. Use it for boiling or condensation calculations.
+///
 /// The Jakob number `Ja = cp dt / h_fg`, computed by the scaled method.
 /// # Usage
 /// Compare sensible heat with latent heat of vaporization. `cp` is specific heat,
@@ -281,6 +319,10 @@ pub fn fourier<T: Float>(alpha: T, t: T, l: T) -> Result<T, Error> {
 /// ```
 /// # See also
 /// [`stefan`] is a related heat transfer number.
+///
+/// # How it fits
+/// Use [`stefan`](crate::stefan) for the corresponding comparison with latent heat of fusion.
+/// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
 pub fn jakob<T: Float>(cp: T, dt: T, h_fg: T) -> Result<T, Error> {
     let cp = check("cp", cp, Rule::Positive)?;
     let dt = check("dt", dt, Rule::Finite)?;
@@ -288,6 +330,8 @@ pub fn jakob<T: Float>(cp: T, dt: T, h_fg: T) -> Result<T, Error> {
     ratio(&[cp, dt], &[h_fg])
 }
 
+/// Compares heat from a temperature change with heat needed for melting. Use it for melting or freezing calculations.
+///
 /// The Stefan number `Ste = cp dt / l_f`, computed by the scaled method.
 /// # Usage
 /// Compare sensible heat with latent heat of melting. `cp` is specific heat,
@@ -303,6 +347,10 @@ pub fn jakob<T: Float>(cp: T, dt: T, h_fg: T) -> Result<T, Error> {
 /// ```
 /// # See also
 /// [`jakob`] is a related heat transfer number.
+///
+/// # How it fits
+/// Use [`jakob`](crate::jakob) when the phase change is vaporization instead.
+/// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
 pub fn stefan<T: Float>(cp: T, dt: T, l_f: T) -> Result<T, Error> {
     let cp = check("cp", cp, Rule::Positive)?;
     let dt = check("dt", dt, Rule::Finite)?;
@@ -310,6 +358,8 @@ pub fn stefan<T: Float>(cp: T, dt: T, l_f: T) -> Result<T, Error> {
     ratio(&[cp, dt], &[l_f])
 }
 
+/// Compares heat carried along a passage with heat spreading across it. Use it when the distance from the entrance matters.
+///
 /// The Graetz number `Gz = v d^2 / (x alpha)`, computed by the scaled method.
 /// # Usage
 /// Measure thermal entrance development. `v` is speed, `d` is diameter,
@@ -325,6 +375,10 @@ pub fn stefan<T: Float>(cp: T, dt: T, l_f: T) -> Result<T, Error> {
 /// ```
 /// # See also
 /// [`peclet`] is a related heat transfer number.
+///
+/// # How it fits
+/// Use [`peclet`](crate::peclet) with diameter as length for the comparison before including axial distance.
+/// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
 pub fn graetz<T: Float>(v: T, d: T, x: T, alpha: T) -> Result<T, Error> {
     let v = check("v", v, Rule::NonNegative)?;
     let d = check("d", d, Rule::Positive)?;
@@ -333,6 +387,8 @@ pub fn graetz<T: Float>(v: T, d: T, x: T, alpha: T) -> Result<T, Error> {
     ratio(&[v, d, d], &[x, alpha])
 }
 
+/// Compares heat supplied at a surface with heat needed to vaporize the flowing mass. Use it to compare boiling conditions.
+///
 /// The Boiling number `Bg = q / (mass_flux h_fg)`, computed by the scaled method.
 /// # Usage
 /// Compare heat flux `q` with `mass_flux` times latent heat of vaporization `h_fg`.
@@ -347,6 +403,10 @@ pub fn graetz<T: Float>(v: T, d: T, x: T, alpha: T) -> Result<T, Error> {
 /// ```
 /// # See also
 /// [`jakob`] is a related heat transfer number.
+///
+/// # How it fits
+/// Use [`jakob`](crate::jakob) for a temperature-based comparison with vaporization energy.
+/// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
 pub fn boiling<T: Float>(q: T, mass_flux: T, h_fg: T) -> Result<T, Error> {
     let q = check("q", q, Rule::NonNegative)?;
     let mass_flux = check("mass_flux", mass_flux, Rule::Positive)?;
