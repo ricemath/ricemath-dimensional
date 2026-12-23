@@ -23,3 +23,5 @@ The final gate passed no_std, strict documentation, R, and WebAssembly checks an
 Go formatting, static analysis, race tests, and benchmark smoke checks passed; the gate is cross-building the supported Go targets. The documentation change remains finalized.
 Go cross-target and standalone-module tests passed. Java compilation, replay, error/thread tests, packaged-library tests, and Javadoc passed. The gate has reached Ada and the remaining bindings without new failures.
 Ada build, formatting, and gate regression checks passed; optional gnatcheck was skipped by the existing gate. Ada proof analysis is running. I have not read any tool log files.
+Ada proof analysis is still running with no new output or failure. The final documentation, live-link, source-preservation, and importing-code checks remain passed; waiting for the required gate completion.
+The gate remains in Ada proof analysis. Checking only prover process activity to distinguish active proof work from a stalled command; no logs or source changes are involved.
