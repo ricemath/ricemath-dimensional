@@ -30,3 +30,24 @@ validation:
     what: "the value rises with its first numerator factor (the column mono); Nusselt and Biot give the same value for the same arguments; St = Nu / (Re Pr) within a bound; Pe = Re Pr within a bound"
     test: tests/heat.rs
 types: [f32, f64]
+
+uncertainty:
+  status: implemented
+  reference: tests/data/uncertain_reference.tsv
+  tests: tests/uncertain.rs
+  method: analytic product derivatives; covariance quadratic form; f64 arithmetic for f32
+  functions:
+    - name: prandtl_u
+      signature: "pub fn prandtl_u<T: Float>(cp: Measured<T>, mu: Measured<T>, k: Measured<T>) -> Result<Uncertain<T>, UncertainError>"
+      propagation: "pub fn prandtl_propagate<T: Float>(values: [T; 3], std_dev: [T; 3], correlation: Option<[[T; 3]; 3]>) -> Result<Propagated<T, 3>, UncertainError>"
+    - name: nusselt_u
+      signature: "pub fn nusselt_u<T: Float>(h: Measured<T>, l: Measured<T>, k: Measured<T>) -> Result<Uncertain<T>, UncertainError>"
+      propagation: "pub fn nusselt_propagate<T: Float>(values: [T; 3], std_dev: [T; 3], correlation: Option<[[T; 3]; 3]>) -> Result<Propagated<T, 3>, UncertainError>"
+    - name: biot_u
+      signature: "pub fn biot_u<T: Float>(h: Measured<T>, l: Measured<T>, k: Measured<T>) -> Result<Uncertain<T>, UncertainError>"
+      propagation: "pub fn biot_propagate<T: Float>(values: [T; 3], std_dev: [T; 3], correlation: Option<[[T; 3]; 3]>) -> Result<Propagated<T, 3>, UncertainError>"
+    - name: peclet_u
+      signature: "pub fn peclet_u<T: Float>(v: Measured<T>, l: Measured<T>, alpha: Measured<T>) -> Result<Uncertain<T>, UncertainError>"
+      propagation: "pub fn peclet_propagate<T: Float>(values: [T; 3], std_dev: [T; 3], correlation: Option<[[T; 3]; 3]>) -> Result<Propagated<T, 3>, UncertainError>"
+  limits: same as plain; warn when two sigma reaches a domain boundary; a zero input under a root with a deviation is unavailable
+  routes: O mpmath differentiation; X plain independent fixture replay; P bits, limits and Monte Carlo

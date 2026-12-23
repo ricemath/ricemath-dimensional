@@ -159,6 +159,118 @@ No universal caller std_dev is assumed outside these illustrative test cases.
 
 **In plain words:** Chooses measurements that can cancel the units of the others. Use it when you have no preferred choice.
 
+### archimedespropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the archimedes number.
+
+### archimedesu
+
+**In plain words:** Calculates the archimedes number with input standard deviations.
+
+### galileipropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the galilei number.
+
+### galileiu
+
+**In plain words:** Calculates the galilei number with input standard deviations.
+
+### mortonpropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the morton number.
+
+### mortonu
+
+**In plain words:** Calculates the morton number with input standard deviations.
+
+### ohnesorgepropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the ohnesorge number.
+
+### ohnesorgeu
+
+**In plain words:** Calculates the ohnesorge number with input standard deviations.
+
+### deanpropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the dean number.
+
+### deanu
+
+**In plain words:** Calculates the dean number with input standard deviations.
+
+### rossbypropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the rossby number.
+
+### rossbyu
+
+**In plain words:** Calculates the rossby number with input standard deviations.
+
+### ekmanpropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the ekman number.
+
+### ekmanu
+
+**In plain words:** Calculates the ekman number with input standard deviations.
+
+### cauchypropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the cauchy number.
+
+### cauchyu
+
+**In plain words:** Calculates the cauchy number with input standard deviations.
+
+### stokesnumberpropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the stokes number number.
+
+### stokesnumberu
+
+**In plain words:** Calculates the stokes number number with input standard deviations.
+
+### hartmannpropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the hartmann number.
+
+### hartmannu
+
+**In plain words:** Calculates the hartmann number with input standard deviations.
+
+### prandtlpropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the prandtl number.
+
+### prandtlu
+
+**In plain words:** Calculates the prandtl number with input standard deviations.
+
+### nusseltpropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the nusselt number.
+
+### nusseltu
+
+**In plain words:** Calculates the nusselt number with input standard deviations.
+
+### biotpropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the biot number.
+
+### biotu
+
+**In plain words:** Calculates the biot number with input standard deviations.
+
+### pecletpropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the peclet number.
+
+### pecletu
+
+**In plain words:** Calculates the peclet number with input standard deviations.
+
 ### eckert
 
 **In plain words:** Compares energy of flow motion with heat from a temperature difference. Use it to judge the role of flow energy in heating.
