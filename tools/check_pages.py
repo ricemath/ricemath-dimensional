@@ -20,7 +20,7 @@ LANGUAGES = "**Languages:** " + " | ".join(
         ("Kotlin (under construction)", "docs/pages/under-construction.md#kotlin"),
         ("Fortran (under construction)", "docs/pages/under-construction.md#fortran"),
         ("MATLAB and Octave", "docs/matlab.md"),
-        ("C# and .NET (under construction)", "docs/pages/under-construction.md#csharp"),
+        ("C# and .NET", "csharp/README.md"),
         ("Excel", "docs/excel.md"),
         ("PHP (under construction)", "docs/pages/under-construction.md#php"),
         ("Swift (under construction)", "docs/pages/under-construction.md#swift"),
@@ -189,7 +189,7 @@ def main() -> int:
         ROOT / p
         for p in (
             "README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md",
-            "java/README.md",
+            "java/README.md", "csharp/README.md",
         )
     ]
     paths.extend(p for d in ("docs", "docs/pages") for p in (ROOT / d).glob("*.md"))

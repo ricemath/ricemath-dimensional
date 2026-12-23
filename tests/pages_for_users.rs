@@ -87,7 +87,6 @@ fn missing_languages_have_anchors_status_and_no_dates() {
     for (key, language) in [
         ("kotlin", "Kotlin"),
         ("fortran", "Fortran"),
-        ("csharp", "C# and .NET"),
         ("php", "PHP"),
         ("swift", "Swift"),
         ("vb", "Visual Basic"),
