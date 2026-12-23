@@ -62,4 +62,61 @@ static inline const char *rm_dimensional_note_text(int32_t note)
     default: return "unknown";
     }
 }
+/* Propagation. Each function reads the n plain inputs of its plain twin from
+ * value and std_dev (plain order), and corr: NULL for independent inputs, or an
+ * n by n row-major correlation matrix (unit diagonal, symmetric, positive
+ * semidefinite). It writes the nominal result (the plain bits), its standard
+ * deviation and a note. out_grad may be NULL; else it receives the n partial
+ * derivatives in plain order, also for exact inputs. A failed call writes no
+ * result buffer. The error detail is last and may be NULL. A deviation error is
+ * code 6 at std_dev, a matrix error code 7 at corr, an unavailable slope code 8,
+ * and a plain error keeps its plain code. Pointers must not overlap. */
+#ifdef __cplusplus
+extern "C" {
+#endif
+int32_t rm_dimensional_reynolds_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_reynolds_kinematic_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_mach_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_froude_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_euler_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_strouhal_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_knudsen_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_weber_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_capillary_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_bond_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_prandtl_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_nusselt_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_biot_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_peclet_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_stanton_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_fourier_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_schmidt_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_sherwood_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_lewis_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_mass_peclet_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_grashof_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_rayleigh_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_richardson_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_eckert_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_archimedes_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_galilei_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_morton_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_ohnesorge_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_dean_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_rossby_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_ekman_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_cauchy_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_stokes_number_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_hartmann_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_jakob_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_stefan_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_graetz_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_boiling_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_damkohler_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_thiele_modulus_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_mass_stanton_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_mass_biot_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_dimensional_error_detail *detail);
+#ifdef __cplusplus
+}
+#endif
 #endif

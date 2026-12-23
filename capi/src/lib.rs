@@ -12,7 +12,7 @@
 use core::ffi::c_char;
 use ricemath_dimensional::{
     Dimension, Echelon, Error, Float, Rational, catalog, convection, flow, forces, heat, mass,
-    matrix, notation, nullspace, pi,
+    matrix, notation, nullspace, pi, uncertain::UncertainError,
 };
 
 // The core functions return errors and do not panic. A static library is the last Rust artifact of
@@ -72,6 +72,8 @@ enum Fail {
     In(Error, &'static str),
     /// A kind at the C parameter with this name, and the reason.
     At(i32, &'static str, &'static str),
+    /// A fault that is already complete.
+    Ready(Fault),
 }
 
 /// The reason of a panic.
@@ -183,6 +185,7 @@ fn fail_fault(fail: &Fail, names: &[&str]) -> Fault {
             fault.code = at(fault.code & 255, names.iter().position(|n| n == name));
             fault
         }
+        Fail::Ready(fault) => *fault,
         Fail::At(kind, name, reason) => Fault {
             code: at(*kind, names.iter().position(|n| n == name)),
             field: name,
@@ -367,6 +370,486 @@ export!("The Grashof number `g beta dt l^3 / nu^2`.", rm_dimensional_grashof, rm
 export!("The Rayleigh number `g beta dt l^3 / (nu alpha)`.", rm_dimensional_rayleigh, rm_dimensional_rayleigh_f32, rayleigh, (g: value, beta: value, dt: value, l: value, nu: value, alpha: value, out: out));
 export!("The Richardson number `g beta dt l / v^2`.", rm_dimensional_richardson, rm_dimensional_richardson_f32, richardson, (g: value, beta: value, dt: value, l: value, v: value, out: out));
 export!("The Eckert number `v^2 / (cp dt)`.", rm_dimensional_eckert, rm_dimensional_eckert_f32, eckert, (v: value, cp: value, dt: value, out: out));
+
+/// The C parameter names of every propagation export, in order.
+const PROPAGATE_NAMES: &[&str] = &[
+    "value",
+    "std_dev",
+    "corr",
+    "out_value",
+    "out_std_dev",
+    "out_note",
+    "out_grad",
+];
+
+/// The position of a name in `PROPAGATE_NAMES`.
+fn propagate_position(name: &str) -> Option<usize> {
+    PROPAGATE_NAMES.iter().position(|n| *n == name)
+}
+
+/// A fault at a propagation parameter.
+fn propagate_fault(kind: i32, name: &'static str, reason: &'static str) -> Fault {
+    Fault {
+        code: at(kind, propagate_position(name)),
+        field: name,
+        reason,
+    }
+}
+
+/// The result of a propagation, held until every check has passed.
+struct Staged<const N: usize> {
+    value: f64,
+    std_dev: f64,
+    note: i32,
+    gradient: [f64; N],
+}
+
+/// The fault of an uncertainty error; `inputs` are the plain input names in order.
+fn uncertain_fault(e: &UncertainError, inputs: &[&str]) -> Fault {
+    match e {
+        UncertainError::BadStdDev { .. } => propagate_fault(
+            RM_DIMENSIONAL_BAD_STD_DEV,
+            "std_dev",
+            "a standard deviation is negative, infinite or NaN",
+        ),
+        UncertainError::BadCorrelation { .. } => propagate_fault(
+            RM_DIMENSIONAL_BAD_CORRELATION,
+            "corr",
+            "the correlation matrix is not valid",
+        ),
+        UncertainError::Unavailable(u) => Fault {
+            code: RM_DIMENSIONAL_UNAVAILABLE,
+            field: "",
+            reason: u.reason,
+        },
+        UncertainError::Plain(plain) => fault_of(plain, inputs),
+        _ => Fault {
+            code: RM_DIMENSIONAL_UNKNOWN_ERROR,
+            field: "",
+            reason: "",
+        },
+    }
+}
+
+/// The core propagation function of `N` inputs, at `f64`.
+type Core<const N: usize> =
+    fn(
+        [f64; N],
+        [f64; N],
+        Option<[[f64; N]; N]>,
+    ) -> Result<ricemath_dimensional::uncertain::Propagated<f64, N>, UncertainError>;
+
+/// The output pointers of a propagation: value, deviation, note and gradient (null if absent).
+type Outputs = (*mut f64, *mut f64, *mut i32, *mut f64);
+
+/// The body of a propagation export with `N` inputs: reads, computes, stages and then writes.
+///
+/// # Safety
+///
+/// `value` and `std_dev` hold `N` doubles, `matrix` is null or holds `N * N` doubles,
+/// `out.3` is null or has room for `N` doubles, and the other outputs are valid for one write.
+/// No pointer is null except `matrix` and `out.3`.
+unsafe fn propagate_body<const N: usize>(
+    inputs: &[&str],
+    function: Core<N>,
+    value: *const f64,
+    std_dev: *const f64,
+    matrix: *const f64,
+    out: Outputs,
+) -> Result<(), Fail> {
+    // SAFETY: the caller gives `N` readable doubles at `value`; `[f64; N]` has the alignment of `f64`.
+    let values = unsafe { value.cast::<[f64; N]>().read() };
+    // SAFETY: the caller gives `N` readable doubles at `std_dev`.
+    let deviations = unsafe { std_dev.cast::<[f64; N]>().read() };
+    let correlation = if matrix.is_null() {
+        None
+    } else {
+        // SAFETY: a non-null `matrix` holds `N * N` readable doubles in row-major order.
+        Some(unsafe { matrix.cast::<[[f64; N]; N]>().read() })
+    };
+    let result = function(values, deviations, correlation)
+        .map_err(|e| Fail::Ready(uncertain_fault(&e, inputs)))?;
+    let note = result.output.warning.map_or(0, |w| {
+        let place = inputs.iter().position(|n| *n == w.input).unwrap_or(0);
+        RM_DIMENSIONAL_NOTE_NEAR_LIMIT + 256 * i32::try_from(place + 1).unwrap_or(0)
+    });
+    let staged = Staged::<N> {
+        value: result.output.value,
+        std_dev: result.output.std_dev,
+        note,
+        gradient: result.gradient,
+    };
+    // SAFETY: nothing fails after this point; the caller gives valid output pointers.
+    unsafe { out.0.write(staged.value) };
+    // SAFETY: as above.
+    unsafe { out.1.write(staged.std_dev) };
+    // SAFETY: as above.
+    unsafe { out.2.write(staged.note) };
+    if !out.3.is_null() {
+        // SAFETY: a non-null `out.3` has room for `N` doubles.
+        unsafe { out.3.cast::<[f64; N]>().write(staged.gradient) };
+    }
+    Ok(())
+}
+
+/// The kind of a near-limit note.
+const RM_DIMENSIONAL_NOTE_NEAR_LIMIT: i32 = 1;
+/// A standard deviation is negative, infinite or NaN.
+const RM_DIMENSIONAL_BAD_STD_DEV: i32 = 6;
+/// The correlation matrix is not valid.
+const RM_DIMENSIONAL_BAD_CORRELATION: i32 = 7;
+/// No valid linear uncertainty exists.
+const RM_DIMENSIONAL_UNAVAILABLE: i32 = 8;
+
+/// One exported propagation function.
+macro_rules! propagate_export {
+    ($doc:literal, $name:ident, $core:path, $n:literal, [$($input:literal),+]) => {
+        #[doc = $doc]
+        ///
+        /// `value` and `std_dev` hold the inputs in plain order. `corr` is null (independent
+        /// inputs) or a row-major matrix. `out_grad` is null or receives the gradient.
+        ///
+        /// # Safety
+        ///
+        /// `value` and `std_dev` are valid for reads of the input count, `corr` is null or valid
+        /// for reads of its square, `out_grad` is null or valid for writes of the input count,
+        /// the other outputs are valid for one write, and `detail` is null or valid for one write.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name(
+            value: *const f64,
+            std_dev: *const f64,
+            corr: *const f64,
+            out_value: *mut f64,
+            out_std_dev: *mut f64,
+            out_note: *mut i32,
+            out_grad: *mut f64,
+            detail: *mut RmDimensionalErrorDetail,
+        ) -> i32 {
+            let required = [
+                value.is_null(),
+                std_dev.is_null(),
+                false,
+                out_value.is_null(),
+                out_std_dev.is_null(),
+                out_note.is_null(),
+                false,
+            ];
+            if let Some(i) = required.iter().position(|null| *null) {
+                let name = PROPAGATE_NAMES.get(i).copied().unwrap_or("");
+                let fault = propagate_fault(RM_DIMENSIONAL_NULL_POINTER, name, "the pointer is null");
+                return finish(Err(fault), detail);
+            }
+            let inputs: &[&str] = &[$($input),+];
+            // SAFETY: no required pointer is null, and the caller keeps the rules of `# Safety`.
+            let result = run(PROPAGATE_NAMES, || unsafe {
+                propagate_body::<$n>(
+                    inputs,
+                    $core,
+                    value,
+                    std_dev,
+                    corr,
+                    (out_value, out_std_dev, out_note, out_grad),
+                )
+            });
+            finish(result, detail)
+        }
+    };
+}
+
+propagate_export!(
+    "Propagates input uncertainty through `reynolds`.",
+    rm_dimensional_reynolds_propagate,
+    flow::reynolds_propagate::<f64>,
+    4,
+    ["rho", "v", "l", "mu"]
+);
+propagate_export!(
+    "Propagates input uncertainty through `reynolds_kinematic`.",
+    rm_dimensional_reynolds_kinematic_propagate,
+    flow::reynolds_kinematic_propagate::<f64>,
+    3,
+    ["v", "l", "nu"]
+);
+propagate_export!(
+    "Propagates input uncertainty through `mach`.",
+    rm_dimensional_mach_propagate,
+    flow::mach_propagate::<f64>,
+    2,
+    ["v", "c"]
+);
+propagate_export!(
+    "Propagates input uncertainty through `froude`.",
+    rm_dimensional_froude_propagate,
+    flow::froude_propagate::<f64>,
+    3,
+    ["v", "g", "l"]
+);
+propagate_export!(
+    "Propagates input uncertainty through `euler`.",
+    rm_dimensional_euler_propagate,
+    flow::euler_propagate::<f64>,
+    3,
+    ["dp", "rho", "v"]
+);
+propagate_export!(
+    "Propagates input uncertainty through `strouhal`.",
+    rm_dimensional_strouhal_propagate,
+    forces::strouhal_propagate::<f64>,
+    3,
+    ["f", "l", "v"]
+);
+propagate_export!(
+    "Propagates input uncertainty through `knudsen`.",
+    rm_dimensional_knudsen_propagate,
+    forces::knudsen_propagate::<f64>,
+    2,
+    ["lambda", "l"]
+);
+propagate_export!(
+    "Propagates input uncertainty through `weber`.",
+    rm_dimensional_weber_propagate,
+    forces::weber_propagate::<f64>,
+    4,
+    ["rho", "v", "l", "sigma"]
+);
+propagate_export!(
+    "Propagates input uncertainty through `capillary`.",
+    rm_dimensional_capillary_propagate,
+    forces::capillary_propagate::<f64>,
+    3,
+    ["mu", "v", "sigma"]
+);
+propagate_export!(
+    "Propagates input uncertainty through `bond`.",
+    rm_dimensional_bond_propagate,
+    forces::bond_propagate::<f64>,
+    4,
+    ["drho", "g", "l", "sigma"]
+);
+propagate_export!(
+    "Propagates input uncertainty through `prandtl`.",
+    rm_dimensional_prandtl_propagate,
+    heat::prandtl_propagate::<f64>,
+    3,
+    ["cp", "mu", "k"]
+);
+propagate_export!(
+    "Propagates input uncertainty through `nusselt`.",
+    rm_dimensional_nusselt_propagate,
+    heat::nusselt_propagate::<f64>,
+    3,
+    ["h", "l", "k"]
+);
+propagate_export!(
+    "Propagates input uncertainty through `biot`.",
+    rm_dimensional_biot_propagate,
+    heat::biot_propagate::<f64>,
+    3,
+    ["h", "l", "k"]
+);
+propagate_export!(
+    "Propagates input uncertainty through `peclet`.",
+    rm_dimensional_peclet_propagate,
+    heat::peclet_propagate::<f64>,
+    3,
+    ["v", "l", "alpha"]
+);
+propagate_export!(
+    "Propagates input uncertainty through `stanton`.",
+    rm_dimensional_stanton_propagate,
+    heat::stanton_propagate::<f64>,
+    4,
+    ["h", "rho", "v", "cp"]
+);
+propagate_export!(
+    "Propagates input uncertainty through `fourier`.",
+    rm_dimensional_fourier_propagate,
+    heat::fourier_propagate::<f64>,
+    3,
+    ["alpha", "t", "l"]
+);
+propagate_export!(
+    "Propagates input uncertainty through `schmidt`.",
+    rm_dimensional_schmidt_propagate,
+    mass::schmidt_propagate::<f64>,
+    2,
+    ["nu", "d"]
+);
+propagate_export!(
+    "Propagates input uncertainty through `sherwood`.",
+    rm_dimensional_sherwood_propagate,
+    mass::sherwood_propagate::<f64>,
+    3,
+    ["hm", "l", "d"]
+);
+propagate_export!(
+    "Propagates input uncertainty through `lewis`.",
+    rm_dimensional_lewis_propagate,
+    mass::lewis_propagate::<f64>,
+    2,
+    ["alpha", "d"]
+);
+propagate_export!(
+    "Propagates input uncertainty through `mass_peclet`.",
+    rm_dimensional_mass_peclet_propagate,
+    mass::mass_peclet_propagate::<f64>,
+    3,
+    ["v", "l", "d"]
+);
+propagate_export!(
+    "Propagates input uncertainty through `grashof`.",
+    rm_dimensional_grashof_propagate,
+    convection::grashof_propagate::<f64>,
+    5,
+    ["g", "beta", "dt", "l", "nu"]
+);
+propagate_export!(
+    "Propagates input uncertainty through `rayleigh`.",
+    rm_dimensional_rayleigh_propagate,
+    convection::rayleigh_propagate::<f64>,
+    6,
+    ["g", "beta", "dt", "l", "nu", "alpha"]
+);
+propagate_export!(
+    "Propagates input uncertainty through `richardson`.",
+    rm_dimensional_richardson_propagate,
+    convection::richardson_propagate::<f64>,
+    5,
+    ["g", "beta", "dt", "l", "v"]
+);
+propagate_export!(
+    "Propagates input uncertainty through `eckert`.",
+    rm_dimensional_eckert_propagate,
+    convection::eckert_propagate::<f64>,
+    3,
+    ["v", "cp", "dt"]
+);
+propagate_export!(
+    "Propagates input uncertainty through `archimedes`.",
+    rm_dimensional_archimedes_propagate,
+    forces::archimedes_propagate::<f64>,
+    5,
+    ["rho", "drho", "g", "l", "mu"]
+);
+propagate_export!(
+    "Propagates input uncertainty through `galilei`.",
+    rm_dimensional_galilei_propagate,
+    forces::galilei_propagate::<f64>,
+    3,
+    ["g", "l", "nu"]
+);
+propagate_export!(
+    "Propagates input uncertainty through `morton`.",
+    rm_dimensional_morton_propagate,
+    forces::morton_propagate::<f64>,
+    5,
+    ["g", "mu", "drho", "rho", "sigma"]
+);
+propagate_export!(
+    "Propagates input uncertainty through `ohnesorge`.",
+    rm_dimensional_ohnesorge_propagate,
+    forces::ohnesorge_propagate::<f64>,
+    4,
+    ["mu", "rho", "sigma", "l"]
+);
+propagate_export!(
+    "Propagates input uncertainty through `dean`.",
+    rm_dimensional_dean_propagate,
+    forces::dean_propagate::<f64>,
+    5,
+    ["rho", "v", "d", "mu", "dc"]
+);
+propagate_export!(
+    "Propagates input uncertainty through `rossby`.",
+    rm_dimensional_rossby_propagate,
+    forces::rossby_propagate::<f64>,
+    3,
+    ["v", "f", "l"]
+);
+propagate_export!(
+    "Propagates input uncertainty through `ekman`.",
+    rm_dimensional_ekman_propagate,
+    forces::ekman_propagate::<f64>,
+    3,
+    ["nu", "f", "l"]
+);
+propagate_export!(
+    "Propagates input uncertainty through `cauchy`.",
+    rm_dimensional_cauchy_propagate,
+    forces::cauchy_propagate::<f64>,
+    3,
+    ["rho", "v", "k_bulk"]
+);
+propagate_export!(
+    "Propagates input uncertainty through `stokes_number`.",
+    rm_dimensional_stokes_number_propagate,
+    forces::stokes_number_propagate::<f64>,
+    3,
+    ["tau", "v", "l"]
+);
+propagate_export!(
+    "Propagates input uncertainty through `hartmann`.",
+    rm_dimensional_hartmann_propagate,
+    forces::hartmann_propagate::<f64>,
+    4,
+    ["b", "l", "sigma_e", "mu"]
+);
+propagate_export!(
+    "Propagates input uncertainty through `jakob`.",
+    rm_dimensional_jakob_propagate,
+    heat::jakob_propagate::<f64>,
+    3,
+    ["cp", "dt", "h_fg"]
+);
+propagate_export!(
+    "Propagates input uncertainty through `stefan`.",
+    rm_dimensional_stefan_propagate,
+    heat::stefan_propagate::<f64>,
+    3,
+    ["cp", "dt", "l_f"]
+);
+propagate_export!(
+    "Propagates input uncertainty through `graetz`.",
+    rm_dimensional_graetz_propagate,
+    heat::graetz_propagate::<f64>,
+    4,
+    ["v", "d", "x", "alpha"]
+);
+propagate_export!(
+    "Propagates input uncertainty through `boiling`.",
+    rm_dimensional_boiling_propagate,
+    heat::boiling_propagate::<f64>,
+    3,
+    ["q", "mass_flux", "h_fg"]
+);
+propagate_export!(
+    "Propagates input uncertainty through `damkohler`.",
+    rm_dimensional_damkohler_propagate,
+    mass::damkohler_propagate::<f64>,
+    3,
+    ["k", "l", "v"]
+);
+propagate_export!(
+    "Propagates input uncertainty through `thiele_modulus`.",
+    rm_dimensional_thiele_modulus_propagate,
+    mass::thiele_modulus_propagate::<f64>,
+    3,
+    ["l", "k", "d"]
+);
+propagate_export!(
+    "Propagates input uncertainty through `mass_stanton`.",
+    rm_dimensional_mass_stanton_propagate,
+    mass::mass_stanton_propagate::<f64>,
+    2,
+    ["hm", "v"]
+);
+propagate_export!(
+    "Propagates input uncertainty through `mass_biot`.",
+    rm_dimensional_mass_biot_propagate,
+    mass::mass_biot_propagate::<f64>,
+    3,
+    ["hm", "l", "d"]
+);
 
 /// The count of base quantities.
 pub const RM_DIMENSIONAL_BASE_COUNT: usize = ricemath_dimensional::BASE_COUNT;
