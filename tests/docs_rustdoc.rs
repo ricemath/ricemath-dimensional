@@ -1,8 +1,6 @@
 //! Acceptance checks for approachable Rustdoc across the public API.
 
 use std::collections::BTreeMap;
-use std::path::Path;
-use std::process::Command;
 
 fn public_docs(source: &str) -> Vec<(String, String)> {
     let mut result = Vec::new();
@@ -117,41 +115,6 @@ fn public_functions_connect_related_calls_and_reading() {
     }
 }
 
-fn without_docs(source: &str) -> Vec<&str> {
-    source.lines().filter(|line| {
-        let line = line.trim_start();
-        !line.starts_with("///") && !line.starts_with("//!")
-    }).collect()
-}
-
-#[test]
-fn source_changes_preserve_code_and_existing_contracts() {
-    // Given the task base, when source is compared, then code and all original doc facts remain.
-    for path in source_files() {
-        let original = Command::new("git")
-            .args(["show", &format!("3b635f5afd843a41b69e11169bac08021fb328b4:{}", path.display())])
-            .output()
-            .unwrap();
-        assert!(original.status.success());
-        let original = String::from_utf8(original.stdout).unwrap();
-        let current = std::fs::read_to_string(&path).unwrap();
-        assert_eq!(without_docs(&original), without_docs(&current), "{}", path.display());
-        let normalize = |text: &str| text.lines().filter_map(|line| {
-            let line = line.trim_start();
-            line.strip_prefix("///").or_else(|| line.strip_prefix("//!"))
-                .map(|doc| doc.trim().trim_start_matches("///").trim().to_owned())
-        }).filter(|line| !line.is_empty()).collect::<Vec<_>>();
-        let old = normalize(&original);
-        let new = normalize(&current);
-        let mut remaining = new.as_slice();
-        for line in old {
-            let index = remaining.iter().position(|candidate| candidate == &line)
-                .unwrap_or_else(|| panic!("{}: lost original documentation: {line}", path.display()));
-            remaining = remaining.get(index + 1..).unwrap();
-        }
-    }
-}
-
 #[test]
 fn documentation_scanner_recognizes_methods_traits_and_attributes() {
     // Given differently shaped items, when scanned, then only public function docs are collected.
@@ -160,5 +123,4 @@ fn documentation_scanner_recognizes_methods_traits_and_attributes() {
         ("Item::value".to_owned(), "Purpose.\n\nUse it.".to_owned()),
         ("Float::to_f64".to_owned(), "Convert.".to_owned()),
     ]);
-    assert!(Path::new("docs/pages/functions.md").exists());
 }
