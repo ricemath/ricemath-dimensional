@@ -525,6 +525,14 @@ assert not meta.findall(".//n:dependency", ns), "package names a dependency"
 assert "README.md" in names, "readme is not in the package"
 assert "runtimes/" + sys.argv[1] + "/native/libricemath_dimensional_capi.so" in names, "library is not in the package"
 assert any(n.endswith(".xml") and n.startswith("lib/") for n in names), "XML documentation is not in the package"
+text = open(".github/workflows/nuget.yml").read()
+for line in text.splitlines():
+    if "uses:" in line and not line.strip().startswith("#"):
+        ref = line.split("uses:")[1].split("#")[0].strip()
+        assert not ref.startswith("ricemath/"), "uses names another repository workflow"
+        assert re.fullmatch(r"[^@]+@[0-9a-f]{40}", ref), "action without a full commit id: " + ref
+assert text.count("startsWith(github.ref, 'refs/tags/v')") == 1 and "environment: nuget" in text
+assert "NUGET_API_KEY is not set" in text and "already on NuGet" in text
 PY
 CS_PKG_PROJ="$CS_OUT/pkgreplay"
 mkdir -p "$CS_PKG_PROJ"
