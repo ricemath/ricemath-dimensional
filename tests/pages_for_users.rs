@@ -68,7 +68,14 @@ fn introduction_gives_a_concrete_use_before_the_technical_terms() {
         .split("**Main topics:**")
         .next()
         .unwrap();
-    assert!((2..=5).contains(&audience.lines().filter(|line| line.starts_with("- ")).count()));
+    assert!(
+        (2..=5).contains(
+            &audience
+                .lines()
+                .filter(|line| line.starts_with("- "))
+                .count()
+        )
+    );
     assert!(audience.contains("engineer"));
     assert!(audience.contains("students"));
 }

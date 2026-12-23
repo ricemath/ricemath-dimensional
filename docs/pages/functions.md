@@ -10,8 +10,8 @@ For example, you can compare flow in a small test pipe with flow in a larger pip
 
 - Compare flow in a test pipe with flow in a full-size pipe: [reynolds](#reynolds) and [prototype_value](#prototype_value).
 - Compare how well a fluid carries heat away from a surface: [nusselt](#nusselt) and [prandtl](#prandtl).
-- Find combinations of measurements whose units cancel: [pi_groups](#pi_groups).
-- Check that your chosen measurements are independent: [rank](#rank).
+- Find combinations of measurements whose <abbr title="Units give the scale of a measurement, such as metres or seconds.">units</abbr> cancel: [pi_groups](#pi_groups).
+- Check that your chosen measurements are <abbr title="Independent measurements have dimension columns that cannot be made from the other chosen columns.">independent</abbr>: [rank](#rank).
 - Calculate the value of a combination that you chose: [pi_value](#pi_value).
 - Read and write the kind of a measurement as text: [parse_dimension](#parse_dimension) and [format_dimension](#format_dimension).
 
@@ -20,7 +20,7 @@ For example, you can compare flow in a small test pipe with flow in a larger pip
 - A pipeline engineer checks that a small test rig behaves like the real pipe.
 - A naval architect tests a ship model in a tank and wants to know the speed that matches the full-size ship.
 - A chemical engineer compares how fast a substance moves through a liquid at two sizes of vessel.
-- A teacher shows students why two flows with the same <abbr title="a number whose units cancel">dimensionless number</abbr> behave alike.
+- A teacher shows students why two flows with the same <abbr title="A dimensionless number has units that cancel.">dimensionless number</abbr> behave alike.
 
 **Main topics:**
 
@@ -35,8 +35,8 @@ For example, you can compare flow in a small test pipe with flow in a larger pip
 - **Dimension text and definitions** ([International System of Units](https://en.wikipedia.org/wiki/International_System_of_Units)): text forms and a list of named numbers. See [Dimension text and definitions](#dimension-text-and-definitions).
 - **Float operations** ([floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic)): safe arithmetic on decimal numbers. See [Float operations](#float-operations).
 
-**Worked example:** A test pipe carries water with density 1000 kg/m³ at 2 m/s.
-The pipe is 0.05 m wide and the dynamic <abbr title="resistance to flow">viscosity</abbr> is 0.001 Pa s.
+**Worked example:** A test pipe carries water with <abbr title="Density is mass per volume.">density</abbr> 1000 kg/m³ at 2 m/s.
+The pipe is 0.05 m wide and the dynamic <abbr title="Viscosity measures resistance to flow.">viscosity</abbr> is 0.001 Pa s.
 [reynolds](#reynolds) gives 1000 × 2 × 0.05 / 0.001 = 100000, with unit 1.
 These numbers are test numbers, not property data.
 
@@ -99,8 +99,8 @@ These numbers are test numbers, not property data.
 
 - **Groups:** the ten sections above, from Flow to Float operations, hold one function for each named number or tool.
 - **Named numbers:** each function in Flow, Forces and motion, Substance transfer and reaction, Heat transfer and Motion caused by heating takes measurements in one coherent set of units and gives one number with unit 1.
-- **Call order:** write each measurement as a dimension with [parse_dimension](#parse_dimension), check independence with [rank](#rank), build groups with [pi_groups](#pi_groups), then evaluate them with [pi_value](#pi_value) or [prototype_value](#prototype_value).
-- **Outputs used as inputs:** [pi_groups](#pi_groups) writes the rational powers that [pi_value](#pi_value) and [prototype_value](#prototype_value) read as `group`.
+- **Call order:** write each measurement as a dimension with [parse_dimension](#parse_dimension), check independence with [rank](#rank), build groups with [pi_groups](#pi_groups), then evaluate them with [pi_value](#pi_value) or use them to solve for a full-size measurement with [prototype_value](#prototype_value).
+- **Outputs used as inputs:** [pi_groups](#pi_groups) writes the rational powers that [pi_value](#pi_value) and [prototype_value](#prototype_value) read as `group`. Both also need measured values in the same variable order. The full-size calculation additionally needs the model values, the known full-size values and the index of the unknown value.
 - **Dimensions as inputs:** [Dimension::product](#dimensionproduct) and [product_dimension](#product_dimension) give a dimension that [format_dimension](#format_dimension) can write as text.
 - **Alternatives:** use [reynolds](#reynolds) with dynamic viscosity and [reynolds_kinematic](#reynolds_kinematic) with kinematic viscosity; use a named function when the number is known and [pi_groups](#pi_groups) when it is not.
 
