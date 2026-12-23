@@ -18,8 +18,18 @@ fn worked_example_agrees_with_the_library() {
 fn overview_labels_and_anchors_are_present() {
     // Given the page, when the overview is read, then labels exist and task anchors resolve.
     let page = page();
-    let intro = page.split("## In plain words\n").nth(1).unwrap().split("## Words to know").next().unwrap();
-    for label in ["**What you can do with it:**", "**Who uses it:**", "**Main topics:**"] {
+    let intro = page
+        .split("## In plain words\n")
+        .nth(1)
+        .unwrap()
+        .split("## Words to know")
+        .next()
+        .unwrap();
+    for label in [
+        "**What you can do with it:**",
+        "**Who uses it:**",
+        "**Main topics:**",
+    ] {
         assert!(intro.contains(label), "missing {label}");
     }
     let tasks = intro.split("**Who uses it:**").next().unwrap();
@@ -44,8 +54,20 @@ fn drawings_are_small_and_safe() {
         let text = std::fs::read_to_string(&path).unwrap();
         assert!(text.len() <= 40 * 1024);
         assert!(text.contains("<title>") && text.contains("<desc>"));
-        for bad in ["<script", "onload", "onclick", "href", "<image", "@font-face", "http://", "https://"] {
-            assert!(!text.contains(bad) || bad == "http://" && text.matches("http://").count() == 1, "{bad}");
+        for bad in [
+            "<script",
+            "onload",
+            "onclick",
+            "href",
+            "<image",
+            "@font-face",
+            "http://",
+            "https://",
+        ] {
+            assert!(
+                !text.contains(bad) || bad == "http://" && text.matches("http://").count() == 1,
+                "{bad}"
+            );
         }
         for size in text.split("font-size=\"").skip(1) {
             let n: u32 = size.split('"').next().unwrap().parse().unwrap();
