@@ -654,5 +654,29 @@ fn monte_carlo_five_functions_and_linked_inputs() {
     for ((sum, square), expected) in sums.into_iter().zip(squares).zip(expected) {
         let deviation = libm::sqrt((square - sum * sum / 40000.0) / 39999.0);
         close(deviation, expected, 0.02);
+        assert!(
+            expected >= 0.99 * deviation,
+            "linear uncertainty below Monte Carlo: {expected} < {deviation}"
+        );
     }
+}
+
+#[test]
+fn zero_speed_froude_has_a_finite_one_sided_slope() {
+    let result = flow::froude_propagate([0.0_f64, 4.0, 9.0], [0.01, 0.0, 0.0], None).unwrap();
+    close(result.gradient[0], 1.0 / 6.0, 1e-14);
+    close(result.output.std_dev, 0.01 / 6.0, 1e-14);
+    assert_eq!(result.output.warning.unwrap().input, "v");
+}
+
+#[test]
+fn f32_widens_slope_before_weighting_uncertainty() {
+    let result = flow::mach_u(
+        Measured::new(1e-30_f32, 1e-40).unwrap(),
+        Measured::exact(1e-39),
+    )
+    .unwrap();
+    assert!(result.std_dev.is_finite());
+    assert!(result.std_dev > 0.09 && result.std_dev < 0.11);
+    assert!(flow::mach_propagate([1e-30_f32, 1e-39], [1e-40, 0.0], None).is_err());
 }

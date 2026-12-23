@@ -91,14 +91,6 @@ pub use pi::{default_repeating, pi_groups};
 /// The crate version, from `Cargo.toml`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
-#[cfg(test)]
-mod tests {
-    #[test]
-    fn version_is_set() {
-        assert_ne!(super::VERSION, "");
-    }
-}
-
 // Optional uncertainty forms.
 pub use convection::{
     eckert_propagate, eckert_u, grashof_propagate, grashof_u, rayleigh_propagate, rayleigh_u,
@@ -112,3 +104,11 @@ pub use forces::{
     bond_propagate, bond_u, capillary_propagate, capillary_u, knudsen_propagate, knudsen_u,
     strouhal_propagate, strouhal_u, weber_propagate, weber_u,
 };
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn version_is_set() {
+        assert_ne!(super::VERSION, "");
+    }
+}
