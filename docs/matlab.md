@@ -2297,6 +2297,8 @@ A wrong argument count, type or shape always throws `ricemath:dimensional:invali
 
 The tests compare every float result with the result of the native Rust code. The comparison is bit for bit, including extreme inputs and error codes. The largest difference is 0. Integer and rational results keep their exact types.
 
+Not in this language: reynolds_u, reynolds_propagate, reynolds_kinematic_u, reynolds_kinematic_propagate, mach_u, mach_propagate, froude_u, froude_propagate, euler_u, euler_propagate, strouhal_u, strouhal_propagate, knudsen_u, knudsen_propagate, weber_u, weber_propagate, capillary_u, capillary_propagate, bond_u, bond_propagate, grashof_u, grashof_propagate, rayleigh_u, rayleigh_propagate, richardson_u, richardson_propagate, eckert_u, eckert_propagate
+
 ## Release notes
 
 This interface is in this repository only. It has no release in a package registry.

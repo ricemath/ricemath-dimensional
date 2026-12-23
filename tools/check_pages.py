@@ -68,7 +68,9 @@ def public_names() -> tuple[set[str], set[str]]:
     """Read explicit public functions, methods and the crate-root re-exports."""
     root = (ROOT / "src/lib.rs").read_text(encoding="utf-8")
     exports = {
-        normalize(n.strip()) for b in re.findall(r"^pub use \w+::(.*?);", root, re.MULTILINE | re.DOTALL)
+        normalize(n.strip()) for b in re.findall(
+            r"^pub use \w+::(.*?);", root, re.MULTILINE | re.DOTALL,
+        )
         for n in b.strip("{}").split(",")
         if n.strip()[:1].islower()
     }

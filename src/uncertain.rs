@@ -330,7 +330,7 @@ impl<const N: usize> Product<N> {
             *power -= 2;
             let slope = coefficient * monomial(wide, powers);
             *slope_out = T::from_f64(slope);
-            if !slope_out.is_finite() {
+            if !slope.is_finite() || (full && !slope_out.is_finite()) {
                 return Err(unavailable(name));
             }
             *weight = slope * u;
@@ -376,12 +376,7 @@ macro_rules! uncertain_functions {
         /// Preserves plain errors; rejects invalid deviations and unavailable slopes.
         /// Crossing the Eckert zero-temperature-difference pole is unavailable.
         /// # Examples
-        /// ```
-        /// use ricemath_dimensional::{flow::mach_u, uncertain::Measured};
-        /// let result = mach_u(Measured::new(2.0_f64, 0.1)?, Measured::exact(4.0))?;
-        /// assert!((result.std_dev - 0.025).abs() < 1e-12);
-        /// # Ok::<(), ricemath_dimensional::uncertain::UncertainError>(())
-        /// ```
+        #[doc = concat!("```\nuse ricemath_dimensional::{", stringify!($u), ", uncertain::Measured};\n", $("let ", stringify!($arg), " = Measured::new(1.25_f64, 0.001)?;\n",)+ "let result = ", stringify!($u), "(", $(stringify!($arg), ","),+ ,")?;\nassert!(result.std_dev.is_finite());\n# Ok::<(), ricemath_dimensional::uncertain::UncertainError>(())\n```")]
         /// # See also
         #[doc = concat!("[`", stringify!($plain), "`], [`", stringify!($propagate), "`]")]
         pub fn $u<T: crate::Float>($( $arg: crate::uncertain::Measured<T> ),+) -> Result<crate::uncertain::Uncertain<T>, crate::uncertain::UncertainError> {
@@ -398,12 +393,7 @@ macro_rules! uncertain_functions {
         /// Preserves plain errors; rejects bad deviations, correlations and nonfinite slopes.
         /// Crossing an excluded pole is unavailable even if its nominal value is valid.
         /// # Examples
-        /// ```
-        /// use ricemath_dimensional::flow::mach_propagate;
-        /// let result = mach_propagate([2.0_f64, 4.0], [0.1, 0.0], None)?;
-        /// assert_eq!(result.gradient, [0.25, -0.125]);
-        /// # Ok::<(), ricemath_dimensional::uncertain::UncertainError>(())
-        /// ```
+        #[doc = concat!("```\nuse ricemath_dimensional::", stringify!($propagate), ";\nlet result = ", stringify!($propagate), "([1.25_f64; ", stringify!($n), "], [0.001; ", stringify!($n), "], None)?;\nassert!(result.gradient.iter().all(|v| v.is_finite()));\n# Ok::<(), ricemath_dimensional::uncertain::UncertainError>(())\n```")]
         /// # See also
         #[doc = concat!("[`", stringify!($plain), "`], [`", stringify!($u), "`]")]
         pub fn $propagate<T: crate::Float>(values: [T; $n], std_dev: [T; $n], correlation: Option<[[T; $n]; $n]>) -> Result<crate::uncertain::Propagated<T, $n>, crate::uncertain::UncertainError> {

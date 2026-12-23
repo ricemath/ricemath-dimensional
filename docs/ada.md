@@ -1859,7 +1859,7 @@ Found : constant Catalog.Result := Catalog.Find ("Re");
 ```
 
 
-Not in this language: Dimension::new, Dimension::is_dimensionless, Dimension::product, Dimension::quotient, Dimension::power, Rational::from_int, Rational::new, Rational::numer, Rational::denom, Rational::is_zero, Rational::is_integer, Rational::checked_add, Rational::checked_sub, Rational::checked_mul, Rational::checked_div, Rational::checked_neg, pi_value, prototype_value, Float::from_f64, Float::to_f64, Float::abs, Float::sqrt, Float::frexp, Float::ldexp, Float::is_finite
+Not in this language: Dimension::new, Dimension::is_dimensionless, Dimension::product, Dimension::quotient, Dimension::power, Rational::from_int, Rational::new, Rational::numer, Rational::denom, Rational::is_zero, Rational::is_integer, Rational::checked_add, Rational::checked_sub, Rational::checked_mul, Rational::checked_div, Rational::checked_neg, pi_value, prototype_value, Float::from_f64, Float::to_f64, Float::abs, Float::sqrt, Float::frexp, Float::ldexp, Float::is_finite, reynolds_u, reynolds_propagate, reynolds_kinematic_u, reynolds_kinematic_propagate, mach_u, mach_propagate, froude_u, froude_propagate, euler_u, euler_propagate, strouhal_u, strouhal_propagate, knudsen_u, knudsen_propagate, weber_u, weber_propagate, capillary_u, capillary_propagate, bond_u, bond_propagate, grashof_u, grashof_propagate, rayleigh_u, rayleigh_propagate, richardson_u, richardson_propagate, eckert_u, eckert_propagate
 
 ## Example
 

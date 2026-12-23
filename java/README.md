@@ -959,6 +959,8 @@ Every method is safe to call from more than one thread. Each call uses its own m
 
 **It fails when:** An input breaks a rule, or the result does not fit its type. Java throws `DimensionalException`.
 
+Not in this language: reynolds_u, reynolds_propagate, reynolds_kinematic_u, reynolds_kinematic_propagate, mach_u, mach_propagate, froude_u, froude_propagate, euler_u, euler_propagate, strouhal_u, strouhal_propagate, knudsen_u, knudsen_propagate, weber_u, weber_propagate, capillary_u, capillary_propagate, bond_u, bond_propagate, grashof_u, grashof_propagate, rayleigh_u, rayleigh_propagate, richardson_u, richardson_propagate, eckert_u, eckert_propagate
+
 ## Release notes
 
 - 0.1.2: first release of the Java package. It has a method for every function of the C library, except the two that are named above.

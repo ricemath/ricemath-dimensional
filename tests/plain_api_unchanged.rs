@@ -18,7 +18,7 @@ fn signatures() -> BTreeMap<String, String> {
         let mut pending = String::new();
         for line in source.split("#[cfg(test)]").next().unwrap().lines() {
             let clean = line.trim();
-            if clean.starts_with("//") {
+            if clean.starts_with("//") || clean.starts_with("pub fn $") {
                 continue;
             }
             if let Some(name) = clean
