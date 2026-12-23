@@ -530,27 +530,27 @@ No universal caller std_dev is assumed outside these illustrative test cases.
 
 ### massbiotpropagate
 
-**In plain words:** Returns the full gradient and correlated uncertainty of the massbiot number.
+**In plain words:** Returns the full gradient and correlated uncertainty of the mass biot number.
 
 ### massbiotu
 
-**In plain words:** Calculates the massbiot number with input standard deviations.
+**In plain words:** Calculates the mass biot number with input standard deviations.
 
 ### masspecletpropagate
 
-**In plain words:** Returns the full gradient and correlated uncertainty of the masspeclet number.
+**In plain words:** Returns the full gradient and correlated uncertainty of the mass peclet number.
 
 ### masspecletu
 
-**In plain words:** Calculates the masspeclet number with input standard deviations.
+**In plain words:** Calculates the mass peclet number with input standard deviations.
 
 ### massstantonpropagate
 
-**In plain words:** Returns the full gradient and correlated uncertainty of the massstanton number.
+**In plain words:** Returns the full gradient and correlated uncertainty of the mass stanton number.
 
 ### massstantonu
 
-**In plain words:** Calculates the massstanton number with input standard deviations.
+**In plain words:** Calculates the mass stanton number with input standard deviations.
 
 ### schmidtpropagate
 
@@ -586,11 +586,11 @@ No universal caller std_dev is assumed outside these illustrative test cases.
 
 ### thielemoduluspropagate
 
-**In plain words:** Returns the full gradient and correlated uncertainty of the thielemodulus number.
+**In plain words:** Returns the full gradient and correlated uncertainty of the thiele modulus number.
 
 ### thielemodulusu
 
-**In plain words:** Calculates the thielemodulus number with input standard deviations.
+**In plain words:** Calculates the thiele modulus number with input standard deviations.
 
 No batch, SIMD or callback functions are currently public. Array-based
 pi_value and prototype_value remain excluded despite their scalar results.
