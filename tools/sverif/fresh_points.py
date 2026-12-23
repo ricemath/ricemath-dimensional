@@ -131,6 +131,7 @@ def load_seen() -> Seen:
     files.extend(
         (32 if d.stem.endswith("_f32") else 64, f"tests/data/{d.name}")
         for d in (ROOT / "tests" / "data").glob("*.tsv")
+        if d.name != "uncertain_reference.tsv"  # tests/uncertain.rs replays it
     )
     for bits, rel in files:
         for line in (ROOT / rel).read_text(encoding="utf-8").splitlines():

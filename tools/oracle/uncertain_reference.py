@@ -12,10 +12,28 @@ import mpmath as mp
 ROOT = Path(__file__).resolve().parents[2]
 
 
+# Heat functions that have an uncertain form so far.
+HEAT_PART_2 = {"prandtl", "nusselt", "biot", "peclet"}
+
+# Defining products written from the formula lines of spec/forces2.yaml and spec/forces3.yaml.
+EXTRA = [
+    ("forces2.yaml", "archimedes", "ratio", "rho drho g l l l", "mu mu"),
+    ("forces2.yaml", "galilei", "ratio", "g l l l", "nu nu"),
+    ("forces2.yaml", "morton", "ratio", "g mu mu mu mu drho", "rho rho sigma sigma sigma"),
+    ("forces2.yaml", "ohnesorge", "sqrt_ratio", "mu mu", "rho sigma l"),
+    ("forces2.yaml", "dean", "sqrt_ratio", "rho rho v v d d d", "mu mu dc"),
+    ("forces3.yaml", "rossby", "ratio", "v", "f l"),
+    ("forces3.yaml", "ekman", "ratio", "nu", "f l l"),
+    ("forces3.yaml", "cauchy", "ratio", "rho v v", "k_bulk"),
+    ("forces3.yaml", "stokes_number", "ratio", "tau v", "l"),
+    ("forces3.yaml", "hartmann", "sqrt_ratio", "b b l l sigma_e", "mu"),
+]
+
+
 def definitions() -> list[tuple[str, str, list[str], str, list[str], list[str]]]:
     """Read argument order and defining numerator/denominator from specs."""
     result = []
-    for module in ("flow", "forces", "convection"):
+    for module in ("flow", "forces", "convection", "heat"):
         text = (ROOT / "spec" / f"{module}.yaml").read_text(encoding="utf-8")
         formula = next(line for line in text.splitlines() if line.startswith("formula:"))
         for name, method, numerator, denominator in re.findall(
@@ -26,8 +44,18 @@ def definitions() -> list[tuple[str, str, list[str], str, list[str], list[str]]]
                 msg = f"Missing signature: {name}"
                 raise ValueError(msg)
             args = [arg.split(":")[0].strip() for arg in signature[1].split(",")]
+            if module == "heat" and name not in HEAT_PART_2:
+                continue
             result.append((module, name, args, method, numerator.split(", "),
                            denominator.split(", ")))
+    for file, name, method, numerator, denominator in EXTRA:
+        text = (ROOT / "spec" / file).read_text(encoding="utf-8")
+        signature = re.search(rf"pub fn {name}<T: Float>\(([^)]*)\)", text)
+        if signature is None:
+            msg = f"Missing signature: {name}"
+            raise ValueError(msg)
+        args = [arg.split(":")[0].strip() for arg in signature[1].split(",")]
+        result.append(("forces", name, args, method, numerator.split(), denominator.split()))
     return result
 
 

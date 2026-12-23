@@ -23,3 +23,27 @@ validation:
     what: "Given monotone rows and test numbers, when both replay tests run, then monotonicity, zero factors, signed drho and exact 64-fold Galilei length scaling hold."
     test: tests/forces2.rs
 types: [f32, f64]
+
+uncertainty:
+  status: implemented
+  reference: tests/data/uncertain_reference.tsv
+  tests: tests/uncertain.rs
+  method: analytic product derivatives; covariance quadratic form; f64 arithmetic for f32
+  functions:
+    - name: archimedes_u
+      signature: "pub fn archimedes_u<T: Float>(rho: Measured<T>, drho: Measured<T>, g: Measured<T>, l: Measured<T>, mu: Measured<T>) -> Result<Uncertain<T>, UncertainError>"
+      propagation: "pub fn archimedes_propagate<T: Float>(values: [T; 5], std_dev: [T; 5], correlation: Option<[[T; 5]; 5]>) -> Result<Propagated<T, 5>, UncertainError>"
+    - name: galilei_u
+      signature: "pub fn galilei_u<T: Float>(g: Measured<T>, l: Measured<T>, nu: Measured<T>) -> Result<Uncertain<T>, UncertainError>"
+      propagation: "pub fn galilei_propagate<T: Float>(values: [T; 3], std_dev: [T; 3], correlation: Option<[[T; 3]; 3]>) -> Result<Propagated<T, 3>, UncertainError>"
+    - name: morton_u
+      signature: "pub fn morton_u<T: Float>(g: Measured<T>, mu: Measured<T>, drho: Measured<T>, rho: Measured<T>, sigma: Measured<T>) -> Result<Uncertain<T>, UncertainError>"
+      propagation: "pub fn morton_propagate<T: Float>(values: [T; 5], std_dev: [T; 5], correlation: Option<[[T; 5]; 5]>) -> Result<Propagated<T, 5>, UncertainError>"
+    - name: ohnesorge_u
+      signature: "pub fn ohnesorge_u<T: Float>(mu: Measured<T>, rho: Measured<T>, sigma: Measured<T>, l: Measured<T>) -> Result<Uncertain<T>, UncertainError>"
+      propagation: "pub fn ohnesorge_propagate<T: Float>(values: [T; 4], std_dev: [T; 4], correlation: Option<[[T; 4]; 4]>) -> Result<Propagated<T, 4>, UncertainError>"
+    - name: dean_u
+      signature: "pub fn dean_u<T: Float>(rho: Measured<T>, v: Measured<T>, d: Measured<T>, mu: Measured<T>, dc: Measured<T>) -> Result<Uncertain<T>, UncertainError>"
+      propagation: "pub fn dean_propagate<T: Float>(values: [T; 5], std_dev: [T; 5], correlation: Option<[[T; 5]; 5]>) -> Result<Propagated<T, 5>, UncertainError>"
+  limits: same as plain; warn when two sigma reaches a domain boundary; a zero input under a root with a deviation is unavailable
+  routes: O mpmath differentiation; X plain independent fixture replay; P bits, limits and Monte Carlo

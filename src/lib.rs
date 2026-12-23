@@ -101,8 +101,16 @@ pub use flow::{
     reynolds_kinematic_propagate, reynolds_kinematic_u, reynolds_propagate, reynolds_u,
 };
 pub use forces::{
-    bond_propagate, bond_u, capillary_propagate, capillary_u, knudsen_propagate, knudsen_u,
-    strouhal_propagate, strouhal_u, weber_propagate, weber_u,
+    archimedes_propagate, archimedes_u, bond_propagate, bond_u, capillary_propagate, capillary_u,
+    cauchy_propagate, cauchy_u, dean_propagate, dean_u, ekman_propagate, ekman_u,
+    galilei_propagate, galilei_u, hartmann_propagate, hartmann_u, knudsen_propagate, knudsen_u,
+    morton_propagate, morton_u, ohnesorge_propagate, ohnesorge_u, rossby_propagate, rossby_u,
+    stokes_number_propagate, stokes_number_u, strouhal_propagate, strouhal_u, weber_propagate,
+    weber_u,
+};
+pub use heat::{
+    biot_propagate, biot_u, nusselt_propagate, nusselt_u, peclet_propagate, peclet_u,
+    prandtl_propagate, prandtl_u,
 };
 
 #[cfg(test)]
