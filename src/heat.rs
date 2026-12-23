@@ -423,3 +423,9 @@ pub fn boiling<T: Float>(q: T, mass_flux: T, h_fg: T) -> Result<T, Error> {
     let h_fg = check("h_fg", h_fg, Rule::Positive)?;
     ratio(&[q], &[mass_flux, h_fg])
 }
+
+// Analytic uncertainty forms; powers are doubled for half-integer exponents.
+crate::uncertain::uncertain_functions!(prandtl, prandtl_u, prandtl_propagate, 3; cp: 2, 'P'; mu: 2, 'P'; k: -2, 'P');
+crate::uncertain::uncertain_functions!(nusselt, nusselt_u, nusselt_propagate, 3; h: 2, 'N'; l: 2, 'P'; k: -2, 'P');
+crate::uncertain::uncertain_functions!(biot, biot_u, biot_propagate, 3; h: 2, 'N'; l: 2, 'P'; k: -2, 'P');
+crate::uncertain::uncertain_functions!(peclet, peclet_u, peclet_propagate, 3; v: 2, 'N'; l: 2, 'P'; alpha: -2, 'P');
