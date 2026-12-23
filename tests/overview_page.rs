@@ -50,6 +50,36 @@ fn overview_labels_and_anchors_are_present() {
                 .count()
         )
     );
+    let topics = intro
+        .split("**Main topics:**")
+        .nth(1)
+        .unwrap()
+        .split("**Worked example:**")
+        .next()
+        .unwrap();
+    let topics: Vec<_> = topics
+        .lines()
+        .filter(|line| line.starts_with("- "))
+        .collect();
+    assert_eq!(topics.len(), 10);
+    for topic in topics {
+        assert_eq!(topic.matches("https://en.wikipedia.org/wiki/").count(), 1);
+        let anchor = topic
+            .split("](#")
+            .nth(1)
+            .unwrap()
+            .split(')')
+            .next()
+            .unwrap();
+        assert!(page.lines().any(|line| {
+            line.starts_with("## ")
+                && line
+                    .trim_start_matches("## ")
+                    .to_lowercase()
+                    .replace(' ', "-")
+                    == anchor
+        }));
+    }
     let fit = page.find("## How the parts fit together").unwrap();
     assert!(page.find("## Words to know").unwrap() < fit);
 }
@@ -74,6 +104,19 @@ fn glossary_terms_have_first_use_definitions() {
             "{term}"
         );
         assert!(overview.get(first..).unwrap().contains("</abbr>"));
+    }
+    let glossary = page
+        .split("## Words to know\n")
+        .nth(1)
+        .unwrap()
+        .split("## How the parts fit together")
+        .next()
+        .unwrap();
+    for definition in glossary.lines().filter(|line| line.starts_with("- **")) {
+        assert!(
+            definition.contains("https://en.wikipedia.org/wiki/"),
+            "{definition}"
+        );
     }
 }
 
@@ -159,7 +202,7 @@ fn drawings_are_small_and_safe() {
 fn drawings_have_valid_xml_and_readable_contrast() {
     // Given both backgrounds, when SVG elements are inspected, then labels and lines stay legible.
     let status = Command::new("python3")
-        .args(["-I", "-c", r##"
+        .args(["-I", "-c", r"
 import re
 from pathlib import Path
 from xml.etree import ElementTree as ET
@@ -201,7 +244,7 @@ for path in Path('docs/images').glob('*.svg'):
     if path.name == 'worked-example-reynolds.svg':
         assert '100000, unit 1' in ''.join(root.itertext())
         assert 'illustration not to scale' in root.find(namespace + 'desc').text
-"##])
+"])
         .status()
         .expect("inspect SVG XML and contrast");
     assert!(status.success());
@@ -212,7 +255,7 @@ for path in Path('docs/images').glob('*.svg'):
 fn overview_links_reach_relevant_articles() {
     // Given the reading links, when fetched with redirects, then English articles match their topics.
     let status = Command::new("python3")
-        .args(["-I", "-c", r#"
+        .args(["-I", "-c", r"
 import concurrent.futures
 import html
 import re
@@ -238,7 +281,7 @@ def check(url):
 
 with concurrent.futures.ThreadPoolExecutor(max_workers=16) as pool:
     list(pool.map(check, links))
-"#])
+"])
         .status()
         .expect("check Wikipedia reading links");
     assert!(status.success());
