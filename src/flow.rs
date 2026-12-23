@@ -163,7 +163,7 @@ pub fn mach<T: Float>(v: T, c: T) -> Result<T, Error> {
 /// ```
 ///
 /// # See also
-/// [`mach`] uses sound speed; [`crate::convection::richardson`] includes thermal buoyancy.
+/// [`mach`] uses sound speed; [`crate::richardson`] includes thermal buoyancy.
 ///
 /// # How it fits
 /// Use [`crate::pi::prototype_value`] with matching Froude group powers to find a corresponding model or full-size speed.
@@ -207,7 +207,7 @@ pub fn froude<T: Float>(v: T, g: T, l: T) -> Result<T, Error> {
 /// # How it fits
 /// Use [`crate::flow::reynolds`] alongside this pressure comparison to describe viscous effects.
 /// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
-/// For the physical comparison, see the [Euler number](https://en.wikipedia.org/wiki/Euler_number).
+/// For the physical comparison, see the [Euler number](https://en.wikipedia.org/wiki/Euler_number_(physics)).
 pub fn euler<T: Float>(dp: T, rho: T, v: T) -> Result<T, Error> {
     let dp = check("dp", dp, Rule::Finite)?;
     let rho = check("rho", rho, Rule::Positive)?;

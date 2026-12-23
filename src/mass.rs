@@ -59,7 +59,7 @@ use crate::scaled::{ratio, sqrt_ratio};
 ///
 /// # See also
 ///
-/// [`lewis`] uses thermal diffusivity; [`crate::heat::prandtl`] compares momentum and heat diffusion.
+/// [`lewis`] uses thermal diffusivity; [`crate::prandtl`] compares momentum and heat diffusion.
 ///
 /// # How it fits
 /// Combine this comparison with [`crate::flow::reynolds_kinematic`] to interpret [`crate::mass::mass_peclet`].
@@ -101,7 +101,7 @@ pub fn schmidt<T: Float>(nu: T, d: T) -> Result<T, Error> {
 ///
 /// # See also
 ///
-/// [`mass_peclet`] uses bulk speed; [`crate::heat::nusselt`] is the heat transfer analogue.
+/// [`mass_peclet`] uses bulk speed; [`crate::nusselt`] is the heat transfer analogue.
 ///
 /// # How it fits
 /// Use [`crate::mass::mass_biot`] with internal material diffusivity for the corresponding internal resistance comparison.
@@ -143,7 +143,7 @@ pub fn sherwood<T: Float>(hm: T, l: T, d: T) -> Result<T, Error> {
 ///
 /// # See also
 ///
-/// [`schmidt`] uses kinematic viscosity; [`crate::heat::prandtl`] compares momentum and heat diffusion.
+/// [`schmidt`] uses kinematic viscosity; [`crate::prandtl`] compares momentum and heat diffusion.
 ///
 /// # How it fits
 /// Compare [`crate::heat::prandtl`] and [`crate::mass::schmidt`] to relate both spreading rates to momentum.
@@ -162,7 +162,7 @@ pub fn lewis<T: Float>(alpha: T, d: T) -> Result<T, Error> {
 ///
 /// # Usage
 ///
-/// Compare mass advection with diffusion; use [`crate::heat::peclet`] for heat transport.
+/// Compare mass advection with diffusion; use [`crate::peclet`] for heat transport.
 /// In SI, `v` is in m/s, `l` in m, and mass diffusivity `d` in m²/s.
 /// All inputs must be finite: `v >= 0`, `l > 0`, `d > 0`.
 /// Do not substitute thermal diffusivity for `d`; zero speed gives zero.
@@ -185,7 +185,7 @@ pub fn lewis<T: Float>(alpha: T, d: T) -> Result<T, Error> {
 ///
 /// # See also
 ///
-/// [`crate::heat::peclet`] uses thermal diffusivity; [`sherwood`] uses a boundary transfer coefficient.
+/// [`crate::peclet`] uses thermal diffusivity; [`sherwood`] uses a boundary transfer coefficient.
 ///
 /// # How it fits
 /// Use [`crate::heat::peclet`] for the heat-transfer version with thermal diffusivity.

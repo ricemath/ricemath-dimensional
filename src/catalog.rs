@@ -178,7 +178,7 @@ static NUMBERS: [Number; 23] = [
 /// ```
 ///
 /// # See also
-/// [`find`] looks up one exact symbol; [`crate::flow::reynolds`] computes a cataloged number.
+/// [`find`] looks up one exact symbol; [`crate::reynolds`] computes a cataloged number.
 ///
 /// # How it fits
 /// Use [`crate::catalog::find`] to look up one symbol or [`crate::flow::reynolds`] to calculate a named value.
@@ -210,7 +210,7 @@ pub fn catalog() -> &'static [Number] {
 /// ```
 ///
 /// # See also
-/// [`catalog`] returns all definitions; [`crate::flow::reynolds`] computes the value for `Re`.
+/// [`catalog`] returns all definitions; [`crate::reynolds`] computes the value for `Re`.
 ///
 /// # How it fits
 /// Use [`crate::catalog::catalog()`] to list the symbols accepted by this lookup.

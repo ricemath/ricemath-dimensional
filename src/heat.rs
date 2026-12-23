@@ -61,7 +61,7 @@ use crate::scaled::ratio;
 ///
 /// # Usage
 ///
-/// Compare momentum diffusivity with thermal diffusivity; use [`crate::mass::schmidt`]
+/// Compare momentum diffusivity with thermal diffusivity; use [`crate::schmidt`]
 /// for mass diffusion instead. In SI, `cp` is in J/(kg·K), `mu` in Pa·s, `k` in W/(m·K).
 /// All inputs must be finite and strictly positive.
 /// Use dynamic viscosity, not kinematic viscosity; zero conductivity is invalid.
@@ -84,7 +84,7 @@ use crate::scaled::ratio;
 ///
 /// # See also
 ///
-/// [`crate::mass::schmidt`] uses mass diffusivity; [`peclet`] includes flow speed and length.
+/// [`crate::schmidt`] uses mass diffusivity; [`peclet`] includes flow speed and length.
 ///
 /// # How it fits
 /// Use [`crate::mass::schmidt`] for the analogous substance comparison and [`crate::heat::peclet`] to include flow speed.
@@ -187,7 +187,7 @@ pub fn biot<T: Float>(h: T, l: T, k: T) -> Result<T, Error> {
 ///
 /// # Usage
 ///
-/// Compare heat advection with thermal diffusion; use [`crate::mass::mass_peclet`]
+/// Compare heat advection with thermal diffusion; use [`crate::mass_peclet`]
 /// for mass transport instead. In SI, `v` is in m/s, `l` in m, `alpha` in m²/s.
 /// All inputs must be finite: `v >= 0`, `l > 0`, `alpha > 0`.
 /// Use thermal diffusivity, not conductivity; zero speed gives zero.
@@ -210,7 +210,7 @@ pub fn biot<T: Float>(h: T, l: T, k: T) -> Result<T, Error> {
 ///
 /// # See also
 ///
-/// [`crate::mass::mass_peclet`] uses mass diffusivity; [`fourier`] uses elapsed time instead of speed.
+/// [`crate::mass_peclet`] uses mass diffusivity; [`fourier`] uses elapsed time instead of speed.
 ///
 /// # How it fits
 /// Use [`crate::mass::mass_peclet`] for substance transport instead.

@@ -57,7 +57,7 @@ use crate::scaled::{ratio, sqrt_ratio};
 ///
 /// # Usage
 ///
-/// Compare an oscillation frequency with the flow transit rate; use [`crate::forces::weber`]
+/// Compare an oscillation frequency with the flow transit rate; use [`crate::weber`]
 /// for inertia versus surface tension instead. In SI, `f` is in Hz, `l` in m, `v` in m/s.
 /// All inputs must be finite: `f >= 0`, `l > 0`, `v > 0`.
 /// Use frequency in cycles per second, not angular frequency; zero speed is invalid.
@@ -80,7 +80,7 @@ use crate::scaled::{ratio, sqrt_ratio};
 ///
 /// # See also
 ///
-/// [`crate::forces::weber`] compares inertia with surface tension; [`crate::flow::reynolds`] with viscosity.
+/// [`crate::weber`] compares inertia with surface tension; [`crate::reynolds`] with viscosity.
 ///
 /// # How it fits
 /// Use [`crate::flow::reynolds`] to compare the flow conditions that accompany this repeated motion.
@@ -99,7 +99,7 @@ pub fn strouhal<T: Float>(f: T, l: T, v: T) -> Result<T, Error> {
 ///
 /// # Usage
 ///
-/// Compare a molecular mean free path with a characteristic length; use [`crate::flow::reynolds`]
+/// Compare a molecular mean free path with a characteristic length; use [`crate::reynolds`]
 /// for inertia versus viscosity instead. In SI, `lambda` and `l` are in m.
 /// Both inputs must be finite and strictly positive.
 /// Do not mix length units or pass zero mean free path.
@@ -122,7 +122,7 @@ pub fn strouhal<T: Float>(f: T, l: T, v: T) -> Result<T, Error> {
 ///
 /// # See also
 ///
-/// [`crate::flow::reynolds`] compares inertial and viscous effects.
+/// [`crate::reynolds`] compares inertial and viscous effects.
 ///
 /// # How it fits
 /// Use [`crate::flow::reynolds`] for a separate comparison of flow motion and viscosity.

@@ -116,7 +116,7 @@ pub fn grashof<T: Float>(g: T, beta: T, dt: T, l: T, nu: T) -> Result<T, Error> 
 /// ```
 ///
 /// # See also
-/// [`grashof`] omits thermal diffusion; [`crate::heat::prandtl`] gives the ratio relating Ra to Gr.
+/// [`grashof`] omits thermal diffusion; [`crate::prandtl`] gives the ratio relating Ra to Gr.
 ///
 /// # How it fits
 /// Compare [`crate::convection::grashof`] and [`crate::heat::prandtl`], whose product gives this definition when the material inputs agree.
@@ -158,7 +158,7 @@ pub fn rayleigh<T: Float>(g: T, beta: T, dt: T, l: T, nu: T, alpha: T) -> Result
 /// ```
 ///
 /// # See also
-/// [`grashof`] compares buoyancy with viscosity; [`crate::flow::froude`] uses gravity without thermal expansion.
+/// [`grashof`] compares buoyancy with viscosity; [`crate::froude`] uses gravity without thermal expansion.
 ///
 /// # How it fits
 /// Use [`crate::convection::grashof`] to compare the same buoyancy with viscosity instead.
@@ -199,7 +199,7 @@ pub fn richardson<T: Float>(g: T, beta: T, dt: T, l: T, v: T) -> Result<T, Error
 /// ```
 ///
 /// # See also
-/// [`richardson`] measures thermal buoyancy; [`crate::heat::stanton`] measures heat transfer relative to flow.
+/// [`richardson`] measures thermal buoyancy; [`crate::stanton`] measures heat transfer relative to flow.
 ///
 /// # How it fits
 /// Use [`crate::heat::prandtl`] for a separate comparison of momentum and heat spreading.

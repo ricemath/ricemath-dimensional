@@ -151,6 +151,7 @@ links = sorted(set(re.findall(r'https://en\.wikipedia\.org/wiki/(?:[^\s()]|\([^(
 assert links
 
 def check(url):
+    print('Checking', url, flush=True)
     request = urllib.request.Request(url, headers={'User-Agent': 'ricemath-dimensional-doc-check/0.1'})
     with urllib.request.urlopen(request, timeout=3) as response:
         assert response.status == 200, url
