@@ -13,7 +13,12 @@ fn public_docs(source: &str) -> Vec<(String, String)> {
             continue;
         }
         if line.starts_with("impl ") {
-            owner = line.strip_prefix("impl ").unwrap().split_whitespace().next().unwrap();
+            owner = line
+                .strip_prefix("impl ")
+                .unwrap()
+                .split_whitespace()
+                .next()
+                .unwrap();
         } else if line.starts_with("pub trait Float:") {
             owner = "Float";
         } else if line == "}" {
@@ -25,7 +30,11 @@ fn public_docs(source: &str) -> Vec<(String, String)> {
         let signature = text
             .strip_prefix("pub const fn ")
             .or_else(|| text.strip_prefix("pub fn "))
-            .or_else(|| (owner == "Float").then(|| text.strip_prefix("fn ")).flatten());
+            .or_else(|| {
+                (owner == "Float")
+                    .then(|| text.strip_prefix("fn "))
+                    .flatten()
+            });
         if let Some(signature) = signature {
             let name = signature.split(['(', '<']).next().unwrap();
             let name = if owner.is_empty() {
@@ -73,7 +82,9 @@ fn public_functions_open_with_the_page_purpose_and_use() {
     let mut count = 0;
     for path in source_files() {
         for (name, docs) in public_docs(&std::fs::read_to_string(path).unwrap()) {
-            let section = sections.get(name.as_str()).unwrap_or_else(|| panic!("{name}"));
+            let section = sections
+                .get(name.as_str())
+                .unwrap_or_else(|| panic!("{name}"));
             let opening = docs.split("\n\n").next().unwrap();
             assert_eq!(opening, field(section, "In plain words"), "{name}");
             assert!(opening.contains("Use "), "{name}: needs a use case");
@@ -104,13 +115,22 @@ fn public_functions_connect_related_calls_and_reading() {
                     .keys()
                     .find(|other| other.to_lowercase().replace(':', "") == anchor)
                     .unwrap();
-                assert!(related.contains(&format!("crate::{target}")), "{name}: {target}");
+                assert!(
+                    related.contains(&format!("crate::{target}")),
+                    "{name}: {target}"
+                );
                 remaining = tail;
             }
             let detail = field(section, "More detail");
-            let article = detail.split("https://en.wikipedia.org/wiki/").nth(1).unwrap();
+            let article = detail
+                .split("https://en.wikipedia.org/wiki/")
+                .nth(1)
+                .unwrap();
             let slug = article.split([')', ' ', '\n']).next().unwrap();
-            assert!(related.contains(&format!("https://en.wikipedia.org/wiki/{slug}")), "{name}");
+            assert!(
+                related.contains(&format!("https://en.wikipedia.org/wiki/{slug}")),
+                "{name}"
+            );
         }
     }
 }
@@ -119,8 +139,11 @@ fn public_functions_connect_related_calls_and_reading() {
 fn documentation_scanner_recognizes_methods_traits_and_attributes() {
     // Given differently shaped items, when scanned, then only public function docs are collected.
     let source = "/// Ignore a type.\nstruct Item;\nimpl Item {\n/// Purpose.\n///\n/// Use it.\n#[must_use]\npub const fn value() -> u8 { 0 }\n}\n/// Private.\nfn hidden() {}\npub trait Float:\n{\n/// Convert.\n#[must_use]\nfn to_f64(self) -> f64;\n}\n";
-    assert_eq!(public_docs(source), vec![
-        ("Item::value".to_owned(), "Purpose.\n\nUse it.".to_owned()),
-        ("Float::to_f64".to_owned(), "Convert.".to_owned()),
-    ]);
+    assert_eq!(
+        public_docs(source),
+        vec![
+            ("Item::value".to_owned(), "Purpose.\n\nUse it.".to_owned()),
+            ("Float::to_f64".to_owned(), "Convert.".to_owned()),
+        ]
+    );
 }

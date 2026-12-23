@@ -49,7 +49,7 @@ pub trait Float:
     /// The value nearest to `v`.
     ///
     /// # How it fits
-    /// Use [`Float::is_finite`](crate::Float::is_finite) to check the converted value and [`Float::to_f64`](crate::Float::to_f64) to widen it again.
+    /// Use [`crate::Float::is_finite`] to check the converted value and [`crate::Float::to_f64`] to widen it again.
     /// Read about [floating-point conversion](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
     #[must_use]
     fn from_f64(v: f64) -> Self;
@@ -58,7 +58,7 @@ pub trait Float:
     /// The value as `f64` (exact).
     ///
     /// # How it fits
-    /// Use [`Float::from_f64`](crate::Float::from_f64) for conversion in the other direction.
+    /// Use [`crate::Float::from_f64`] for conversion in the other direction.
     /// Read about [Floating-point conversion](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
     #[must_use]
     fn to_f64(self) -> f64;
@@ -67,7 +67,7 @@ pub trait Float:
     /// The absolute value.
     ///
     /// # How it fits
-    /// Use [`Float::is_finite`](crate::Float::is_finite) if the result must exclude infinity and NaN.
+    /// Use [`crate::Float::is_finite`] if the result must exclude infinity and NaN.
     /// Read about [sign bit](https://en.wikipedia.org/wiki/Sign_bit) on Wikipedia.
     #[must_use]
     fn abs(self) -> Self;
@@ -76,7 +76,7 @@ pub trait Float:
     /// The square root (libm).
     ///
     /// # How it fits
-    /// Use [`Float::is_finite`](crate::Float::is_finite) to reject NaN or infinity after the call.
+    /// Use [`crate::Float::is_finite`] to reject NaN or infinity after the call.
     /// Read about [square-root method](https://en.wikipedia.org/wiki/Square_root) on Wikipedia.
     #[must_use]
     fn sqrt(self) -> Self;
@@ -86,7 +86,7 @@ pub trait Float:
     /// `frexp`); `(0, 0)` for 0. Exact.
     ///
     /// # How it fits
-    /// Use [`Float::ldexp`](crate::Float::ldexp) to restore the value from the returned fraction and exponent.
+    /// Use [`crate::Float::ldexp`] to restore the value from the returned fraction and exponent.
     /// Read about [binary split](https://en.wikipedia.org/wiki/Frexp) on Wikipedia.
     #[must_use]
     fn frexp(self) -> (Self, i32);
@@ -95,7 +95,7 @@ pub trait Float:
     /// `self * 2^e` (libm `ldexp`): exact unless the result overflows or is subnormal.
     ///
     /// # How it fits
-    /// Use [`Float::frexp`](crate::Float::frexp) to split a value and [`Float::is_finite`](crate::Float::is_finite) to check the restored result.
+    /// Use [`crate::Float::frexp`] to split a value and [`crate::Float::is_finite`] to check the restored result.
     /// Read about [Binary scaling](https://en.wikipedia.org/wiki/C_mathematical_functions) on Wikipedia.
     #[must_use]
     fn ldexp(self, e: i32) -> Self;
@@ -104,7 +104,7 @@ pub trait Float:
     /// True when the value is neither infinite nor NaN.
     ///
     /// # How it fits
-    /// Use it after [`Float::from_f64`](crate::Float::from_f64) or [`Float::ldexp`](crate::Float::ldexp) when a later calculation requires finite values.
+    /// Use it after [`crate::Float::from_f64`] or [`crate::Float::ldexp`] when a later calculation requires finite values.
     /// Read about [Floating-point classification](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
     #[must_use]
     fn is_finite(self) -> bool;

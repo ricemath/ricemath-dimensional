@@ -91,7 +91,7 @@ use crate::rational::Rational;
 /// - [`crate::matrix::Echelon::pivots`]: the same indices as a borrowed slice.
 ///
 /// # How it fits
-/// Pass the written positions to [`pi_groups`](crate::pi_groups), or use [`repeating_by_preference`](crate::repeating_by_preference) to control selection order.
+/// Pass the written positions to [`crate::pi_groups`], or use [`crate::repeating_by_preference`] to control selection order.
 /// Read about [Gauss–Jordan elimination](https://en.wikipedia.org/wiki/Gaussian_elimination) on Wikipedia.
 pub fn default_repeating(vars: &[Dimension], out: &mut [usize]) -> Result<usize, Error> {
     check_variables(vars)?;
@@ -131,7 +131,7 @@ pub fn default_repeating(vars: &[Dimension], out: &mut [usize]) -> Result<usize,
 /// [`default_repeating`] uses index order; [`is_repeating_set`] checks a chosen set.
 ///
 /// # How it fits
-/// Pass its selected positions to [`pi_groups`](crate::pi_groups), or use [`default_repeating`](crate::default_repeating) for input order.
+/// Pass its selected positions to [`crate::pi_groups`], or use [`crate::default_repeating`] for input order.
 /// Read about [Gauss–Jordan elimination](https://en.wikipedia.org/wiki/Gaussian_elimination) on Wikipedia.
 pub fn repeating_by_preference(
     vars: &[Dimension],
@@ -185,7 +185,7 @@ pub fn repeating_by_preference(
 /// [`repeating_by_preference`] selects a set; [`pi_groups`] builds its groups.
 ///
 /// # How it fits
-/// Call it before [`pi_groups`](crate::pi_groups) when checking a user-selected set, or let [`default_repeating`](crate::default_repeating) choose one.
+/// Call it before [`crate::pi_groups`] when checking a user-selected set, or let [`crate::default_repeating`] choose one.
 /// Read about [Gauss–Jordan elimination](https://en.wikipedia.org/wiki/Gaussian_elimination) on Wikipedia.
 pub fn is_repeating_set(vars: &[Dimension], repeating: &[usize]) -> Result<bool, Error> {
     check_variables(vars)?;
@@ -267,7 +267,7 @@ fn check_indices(vars: &[Dimension], indices: &[usize], name: &'static str) -> R
 /// - [`crate::matrix::product_dimension`]: checks that a group is dimensionless.
 ///
 /// # How it fits
-/// Choose positions with [`default_repeating`](crate::default_repeating), then pass a written row to [`pi_value`](crate::pi_value) if its powers meet that function's limits.
+/// Choose positions with [`crate::default_repeating`], then pass a written row to [`crate::pi_value`] if its powers meet that function's limits.
 /// Read about [Gauss–Jordan elimination](https://en.wikipedia.org/wiki/Gaussian_elimination) on Wikipedia.
 pub fn pi_groups(
     vars: &[Dimension],
@@ -418,7 +418,7 @@ fn fill_row(
 /// [`pi_groups`] constructs groups; [`prototype_value`] preserves their values.
 ///
 /// # How it fits
-/// Use [`pi_groups`](crate::pi_groups) to derive dimension-canceling powers, or [`prototype_value`](crate::prototype_value) to match a group between two systems.
+/// Use [`crate::pi_groups`] to derive dimension-canceling powers, or [`crate::prototype_value`] to match a group between two systems.
 /// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
 pub fn pi_value<T: Float>(group: &[Rational], values: &[T]) -> Result<T, Error> {
     let powers = half_powers(group)?;
@@ -445,7 +445,7 @@ pub fn pi_value<T: Float>(group: &[Rational], values: &[T]) -> Result<T, Error> 
 /// [`pi_value`] evaluates the preserved product; [`pi_groups`] constructs groups.
 ///
 /// # How it fits
-/// Use [`pi_value`](crate::pi_value) to compare group values and [`pi_groups`](crate::pi_groups) to derive the group powers.
+/// Use [`crate::pi_value`] to compare group values and [`crate::pi_groups`] to derive the group powers.
 /// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
 pub fn prototype_value<T: Float>(
     group: &[Rational],

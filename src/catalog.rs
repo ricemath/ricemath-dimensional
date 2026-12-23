@@ -181,7 +181,7 @@ static NUMBERS: [Number; 23] = [
 /// [`find`] looks up one exact symbol; [`crate::reynolds`] computes a cataloged number.
 ///
 /// # How it fits
-/// Use [`find`](crate::find) to look up one symbol or [`reynolds`](crate::reynolds) to calculate a named value.
+/// Use [`crate::find`] to look up one symbol or [`crate::reynolds`] to calculate a named value.
 /// Read about [dimensionless quantities](https://en.wikipedia.org/wiki/Dimensionless_quantity) on Wikipedia.
 #[must_use]
 pub fn catalog() -> &'static [Number] {
@@ -213,7 +213,7 @@ pub fn catalog() -> &'static [Number] {
 /// [`catalog`] returns all definitions; [`crate::reynolds`] computes the value for `Re`.
 ///
 /// # How it fits
-/// Use [`catalog`](crate::catalog) to list the symbols accepted by this lookup.
+/// Use [`crate::catalog()`] to list the symbols accepted by this lookup.
 /// Read about [linear search](https://en.wikipedia.org/wiki/Linear_search) on Wikipedia.
 pub fn find(symbol: &str) -> Result<&'static Number, Error> {
     catalog()

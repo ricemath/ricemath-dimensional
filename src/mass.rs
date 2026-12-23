@@ -62,7 +62,7 @@ use crate::scaled::{ratio, sqrt_ratio};
 /// [`lewis`] uses thermal diffusivity; [`crate::prandtl`] compares momentum and heat diffusion.
 ///
 /// # How it fits
-/// Combine this comparison with [`reynolds_kinematic`](crate::reynolds_kinematic) to interpret [`mass_peclet`](crate::mass_peclet).
+/// Combine this comparison with [`crate::reynolds_kinematic`] to interpret [`crate::mass_peclet`].
 /// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
 pub fn schmidt<T: Float>(nu: T, d: T) -> Result<T, Error> {
     let nu = check("nu", nu, Rule::Positive)?;
@@ -103,7 +103,7 @@ pub fn schmidt<T: Float>(nu: T, d: T) -> Result<T, Error> {
 /// [`mass_peclet`] uses bulk speed; [`crate::nusselt`] is the heat transfer analogue.
 ///
 /// # How it fits
-/// Use [`mass_biot`](crate::mass_biot) with internal material diffusivity for the corresponding internal resistance comparison.
+/// Use [`crate::mass_biot`] with internal material diffusivity for the corresponding internal resistance comparison.
 /// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
 pub fn sherwood<T: Float>(hm: T, l: T, d: T) -> Result<T, Error> {
     let hm = check("hm", hm, Rule::NonNegative)?;
@@ -144,7 +144,7 @@ pub fn sherwood<T: Float>(hm: T, l: T, d: T) -> Result<T, Error> {
 /// [`schmidt`] uses kinematic viscosity; [`crate::prandtl`] compares momentum and heat diffusion.
 ///
 /// # How it fits
-/// Compare [`prandtl`](crate::prandtl) and [`schmidt`](crate::schmidt) to relate both spreading rates to momentum.
+/// Compare [`crate::prandtl`] and [`crate::schmidt`] to relate both spreading rates to momentum.
 /// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
 pub fn lewis<T: Float>(alpha: T, d: T) -> Result<T, Error> {
     let alpha = check("alpha", alpha, Rule::Positive)?;
@@ -185,7 +185,7 @@ pub fn lewis<T: Float>(alpha: T, d: T) -> Result<T, Error> {
 /// [`crate::peclet`] uses thermal diffusivity; [`sherwood`] uses a boundary transfer coefficient.
 ///
 /// # How it fits
-/// Use [`peclet`](crate::peclet) for the heat-transfer version with thermal diffusivity.
+/// Use [`crate::peclet`] for the heat-transfer version with thermal diffusivity.
 /// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
 pub fn mass_peclet<T: Float>(v: T, l: T, d: T) -> Result<T, Error> {
     let v = check("v", v, Rule::NonNegative)?;
@@ -213,7 +213,7 @@ pub fn mass_peclet<T: Float>(v: T, l: T, d: T) -> Result<T, Error> {
 /// [`thiele_modulus`] compares first-order reaction with diffusion.
 ///
 /// # How it fits
-/// Compare [`thiele_modulus`](crate::thiele_modulus) when diffusion sets the transport time instead of flow.
+/// Compare [`crate::thiele_modulus`] when diffusion sets the transport time instead of flow.
 /// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
 pub fn damkohler<T: Float>(k: T, l: T, v: T) -> Result<T, Error> {
     let k = check("k", k, Rule::NonNegative)?;
@@ -242,7 +242,7 @@ pub fn damkohler<T: Float>(k: T, l: T, v: T) -> Result<T, Error> {
 /// [`damkohler`] compares first-order reaction with advection.
 ///
 /// # How it fits
-/// Use [`damkohler`](crate::damkohler) for a reaction comparison based on flow speed.
+/// Use [`crate::damkohler`] for a reaction comparison based on flow speed.
 /// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
 pub fn thiele_modulus<T: Float>(l: T, k: T, d: T) -> Result<T, Error> {
     let l = check("l", l, Rule::NonNegative)?;
@@ -270,7 +270,7 @@ pub fn thiele_modulus<T: Float>(l: T, k: T, d: T) -> Result<T, Error> {
 /// [`sherwood`] compares boundary transfer with diffusion.
 ///
 /// # How it fits
-/// Use [`sherwood`](crate::sherwood) to compare the same transfer coefficient with diffusion instead.
+/// Use [`crate::sherwood`] to compare the same transfer coefficient with diffusion instead.
 /// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
 pub fn mass_stanton<T: Float>(hm: T, v: T) -> Result<T, Error> {
     let hm = check("hm", hm, Rule::NonNegative)?;
@@ -298,7 +298,7 @@ pub fn mass_stanton<T: Float>(hm: T, v: T) -> Result<T, Error> {
 /// [`sherwood`] has the same formula with the boundary mass diffusivity convention.
 ///
 /// # How it fits
-/// Use [`sherwood`](crate::sherwood) when the length and diffusivity describe the fluid-side comparison instead.
+/// Use [`crate::sherwood`] when the length and diffusivity describe the fluid-side comparison instead.
 /// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
 pub fn mass_biot<T: Float>(hm: T, l: T, d: T) -> Result<T, Error> {
     let hm = check("hm", hm, Rule::NonNegative)?;

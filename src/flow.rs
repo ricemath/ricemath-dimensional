@@ -50,7 +50,7 @@ use crate::scaled::{ratio, sqrt_ratio};
 /// [`reynolds_kinematic`] uses kinematic viscosity; [`mach`] compares speed with sound.
 ///
 /// # How it fits
-/// Use [`reynolds_kinematic`](crate::reynolds_kinematic) instead when viscosity is already divided by density.
+/// Use [`crate::reynolds_kinematic`] instead when viscosity is already divided by density.
 /// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
 pub fn reynolds<T: Float>(rho: T, v: T, l: T, mu: T) -> Result<T, Error> {
     let rho = check("rho", rho, Rule::Positive)?;
@@ -89,7 +89,7 @@ pub fn reynolds<T: Float>(rho: T, v: T, l: T, mu: T) -> Result<T, Error> {
 /// [`reynolds`] uses dynamic viscosity and density; [`froude`] compares inertia with gravity.
 ///
 /// # How it fits
-/// Use [`reynolds`](crate::reynolds) instead when you have density and dynamic viscosity.
+/// Use [`crate::reynolds`] instead when you have density and dynamic viscosity.
 /// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
 pub fn reynolds_kinematic<T: Float>(v: T, l: T, nu: T) -> Result<T, Error> {
     let v = check("v", v, Rule::NonNegative)?;
@@ -126,7 +126,7 @@ pub fn reynolds_kinematic<T: Float>(v: T, l: T, nu: T) -> Result<T, Error> {
 /// [`froude`] uses gravity and length; [`reynolds`] measures viscous effects.
 ///
 /// # How it fits
-/// Compare [`cauchy`](crate::cauchy) when pressure-induced compression is expressed through a bulk modulus.
+/// Compare [`crate::cauchy`] when pressure-induced compression is expressed through a bulk modulus.
 /// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
 pub fn mach<T: Float>(v: T, c: T) -> Result<T, Error> {
     let v = check("v", v, Rule::NonNegative)?;
@@ -163,7 +163,7 @@ pub fn mach<T: Float>(v: T, c: T) -> Result<T, Error> {
 /// [`mach`] uses sound speed; [`crate::richardson`] includes thermal buoyancy.
 ///
 /// # How it fits
-/// Use [`prototype_value`](crate::prototype_value) with matching Froude group powers to find a corresponding model or full-size speed.
+/// Use [`crate::prototype_value`] with matching Froude group powers to find a corresponding model or full-size speed.
 /// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
 pub fn froude<T: Float>(v: T, g: T, l: T) -> Result<T, Error> {
     let v = check("v", v, Rule::NonNegative)?;
@@ -201,7 +201,7 @@ pub fn froude<T: Float>(v: T, g: T, l: T) -> Result<T, Error> {
 /// [`reynolds`] compares inertia with viscosity; [`froude`] compares inertia with gravity.
 ///
 /// # How it fits
-/// Use [`reynolds`](crate::reynolds) alongside this pressure comparison to describe viscous effects.
+/// Use [`crate::reynolds`] alongside this pressure comparison to describe viscous effects.
 /// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
 pub fn euler<T: Float>(dp: T, rho: T, v: T) -> Result<T, Error> {
     let dp = check("dp", dp, Rule::Finite)?;

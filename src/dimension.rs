@@ -93,7 +93,7 @@ impl Dimension {
     /// [`Self::product`] adds exponents; [`Self::power`] multiplies exponents by an integer.
     ///
     /// # How it fits
-    /// Pass the result to [`Dimension::product`](crate::Dimension::product) to combine kinds or [`format_dimension`](crate::format_dimension) to display them.
+    /// Pass the result to [`crate::Dimension::product`] to combine kinds or [`crate::format_dimension`] to display them.
     /// Read about [exponent rules](https://en.wikipedia.org/wiki/Exponentiation) on Wikipedia.
     #[must_use]
     pub const fn new(m: i32, l: i32, t: i32, i: i32, theta: i32, n: i32, j: i32) -> Self {
@@ -122,7 +122,7 @@ impl Dimension {
     /// [`Self::quotient`] forms a ratio's dimension; [`Self::power`] scales exponents.
     ///
     /// # How it fits
-    /// Use it on the output of [`product_dimension`](crate::product_dimension) to check whole-number group powers.
+    /// Use it on the output of [`crate::product_dimension`] to check whole-number group powers.
     /// Read about [exponents](https://en.wikipedia.org/wiki/Exponentiation) on Wikipedia.
     #[must_use]
     pub fn is_dimensionless(self) -> bool {
@@ -167,7 +167,7 @@ impl Dimension {
     /// [`Self::quotient`] subtracts exponents; [`Self::power`] repeats a product.
     ///
     /// # How it fits
-    /// Use [`Dimension::quotient`](crate::Dimension::quotient) for division or [`product_dimension`](crate::product_dimension) for a list of powered quantities.
+    /// Use [`crate::Dimension::quotient`] for division or [`crate::product_dimension`] for a list of powered quantities.
     /// Read about [product rule for powers](https://en.wikipedia.org/wiki/Exponentiation) on Wikipedia.
     pub fn product(self, other: Self) -> Result<Self, Error> {
         self.zip_with(other, i32::checked_add)
@@ -197,7 +197,7 @@ impl Dimension {
     /// [`Self::product`] adds exponents; [`Self::is_dimensionless`] checks a resulting ratio.
     ///
     /// # How it fits
-    /// Use [`Dimension::product`](crate::Dimension::product) for multiplication and [`Dimension::is_dimensionless`](crate::Dimension::is_dimensionless) to test cancellation.
+    /// Use [`crate::Dimension::product`] for multiplication and [`crate::Dimension::is_dimensionless`] to test cancellation.
     /// Read about [quotient rule for powers](https://en.wikipedia.org/wiki/Exponentiation) on Wikipedia.
     pub fn quotient(self, other: Self) -> Result<Self, Error> {
         self.zip_with(other, i32::checked_sub)
@@ -227,7 +227,7 @@ impl Dimension {
     /// [`Self::product`] combines two dimensions; [`Self::quotient`] divides them.
     ///
     /// # How it fits
-    /// Use [`product_dimension`](crate::product_dimension) when several dimensions each need a different power.
+    /// Use [`crate::product_dimension`] when several dimensions each need a different power.
     /// Read about [power rule](https://en.wikipedia.org/wiki/Exponentiation) on Wikipedia.
     pub fn power(self, k: i32) -> Result<Self, Error> {
         self.zip_with(Self::DIMENSIONLESS, |a, _| a.checked_mul(k))

@@ -98,7 +98,7 @@ impl Echelon {
     /// - [`crate::pi::pi_groups`]: dimensionless groups built from this form.
     ///
     /// # How it fits
-    /// Read the result with [`Echelon::rank`](crate::Echelon::rank), [`Echelon::pivots`](crate::Echelon::pivots) and [`Echelon::entry`](crate::Echelon::entry).
+    /// Read the result with [`crate::Echelon::rank`], [`crate::Echelon::pivots`] and [`crate::Echelon::entry`].
     /// Read about [Gauss–Jordan elimination](https://en.wikipedia.org/wiki/Gaussian_elimination) on Wikipedia.
     pub fn new(vars: &[Dimension]) -> Result<Self, Error> {
         check_variables(vars)?;
@@ -174,7 +174,7 @@ impl Echelon {
     /// [`Self::variables`] counts all columns; [`Self::pivots`] identifies independent columns.
     ///
     /// # How it fits
-    /// Subtract it from [`Echelon::variables`](crate::Echelon::variables) to find the number of independent groups.
+    /// Subtract it from [`crate::Echelon::variables`] to find the number of independent groups.
     /// Read about [matrix rank](https://en.wikipedia.org/wiki/Rank_(linear_algebra)) on Wikipedia.
     #[must_use]
     pub const fn rank(&self) -> usize {
@@ -199,7 +199,7 @@ impl Echelon {
     /// [`Self::rank`] counts independent columns; [`Self::new`] builds the matrix.
     ///
     /// # How it fits
-    /// Use this count to bound column positions passed to [`Echelon::entry`](crate::Echelon::entry).
+    /// Use this count to bound column positions passed to [`crate::Echelon::entry`].
     /// Read about [matrix](https://en.wikipedia.org/wiki/Matrix_(mathematics)) on Wikipedia.
     #[must_use]
     pub const fn variables(&self) -> usize {
@@ -234,7 +234,7 @@ impl Echelon {
     /// - [`Echelon::entry`]: the values of the reduced matrix.
     ///
     /// # How it fits
-    /// Use [`default_repeating`](crate::default_repeating) to copy these positions into a caller-supplied output list.
+    /// Use [`crate::default_repeating`] to copy these positions into a caller-supplied output list.
     /// Read about [pivot](https://en.wikipedia.org/wiki/Pivot_element) on Wikipedia.
     #[must_use]
     pub fn pivots(&self) -> &[usize] {
@@ -269,7 +269,7 @@ impl Echelon {
     /// - [`Echelon::new`]: builds the matrix this reads.
     ///
     /// # How it fits
-    /// Use [`Echelon::variables`](crate::Echelon::variables) for the active width and [`Rational::numer`](crate::Rational::numer) to inspect the result.
+    /// Use [`crate::Echelon::variables`] for the active width and [`crate::Rational::numer`] to inspect the result.
     /// Read about [matrix](https://en.wikipedia.org/wiki/Matrix_(mathematics)) on Wikipedia.
     #[must_use]
     pub fn entry(&self, row: usize, column: usize) -> Rational {
@@ -322,7 +322,7 @@ impl Echelon {
 /// - [`crate::pi::pi_groups`]: the groups, `vars.len() - rank` of them.
 ///
 /// # How it fits
-/// Use [`Echelon::new`](crate::Echelon::new) instead when you also need to inspect the reduced entries.
+/// Use [`crate::Echelon::new`] instead when you also need to inspect the reduced entries.
 /// Read about [Gauss–Jordan reduction](https://en.wikipedia.org/wiki/Gaussian_elimination) on Wikipedia.
 pub fn rank(vars: &[Dimension]) -> Result<usize, Error> {
     Echelon::new(vars).map(|e| e.rank())
@@ -369,7 +369,7 @@ pub fn rank(vars: &[Dimension]) -> Result<usize, Error> {
 /// - [`rank`]: how many independent products exist.
 ///
 /// # How it fits
-/// Apply [`Dimension::is_dimensionless`](crate::Dimension::is_dimensionless) to test whether the resulting units cancel.
+/// Apply [`crate::Dimension::is_dimensionless`] to test whether the resulting units cancel.
 /// Read about [exponent rules](https://en.wikipedia.org/wiki/Exponentiation) on Wikipedia.
 pub fn product_dimension(vars: &[Dimension], exponents: &[i64]) -> Result<Dimension, Error> {
     check_variables(vars)?;

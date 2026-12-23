@@ -51,7 +51,7 @@ impl Rational {
     /// [`Self::new`] constructs a fraction with a chosen denominator.
     ///
     /// # How it fits
-    /// Use [`Rational::new`](crate::Rational::new) when the denominator differs from one.
+    /// Use [`crate::Rational::new`] when the denominator differs from one.
     /// Read about [rational number](https://en.wikipedia.org/wiki/Rational_number) on Wikipedia.
     #[must_use]
     pub const fn from_int(n: i64) -> Self {
@@ -88,7 +88,7 @@ impl Rational {
     /// - [`Self::checked_div`]: divides two existing fractions.
     ///
     /// # How it fits
-    /// Read its parts with [`Rational::numer`](crate::Rational::numer) and [`Rational::denom`](crate::Rational::denom).
+    /// Read its parts with [`crate::Rational::numer`] and [`crate::Rational::denom`].
     /// Read about [greatest common divisor](https://en.wikipedia.org/wiki/Greatest_common_divisor) on Wikipedia.
     pub fn new(num: i64, den: i64) -> Result<Self, Error> {
         Self::reduce(i128::from(num), i128::from(den))
@@ -128,7 +128,7 @@ impl Rational {
     /// [`Self::denom`] reads the positive denominator.
     ///
     /// # How it fits
-    /// Read [`Rational::denom`](crate::Rational::denom) too when displaying the fraction.
+    /// Read [`crate::Rational::denom`] too when displaying the fraction.
     /// Read about [rational number](https://en.wikipedia.org/wiki/Rational_number) on Wikipedia.
     #[must_use]
     pub const fn numer(self) -> i64 {
@@ -152,7 +152,7 @@ impl Rational {
     /// [`Self::numer`] reads the signed numerator.
     ///
     /// # How it fits
-    /// Pair it with [`Rational::numer`](crate::Rational::numer) to reconstruct the fraction.
+    /// Pair it with [`crate::Rational::numer`] to reconstruct the fraction.
     /// Read about [rational number](https://en.wikipedia.org/wiki/Rational_number) on Wikipedia.
     #[must_use]
     pub const fn denom(self) -> i64 {
@@ -177,7 +177,7 @@ impl Rational {
     /// [`Self::is_integer`] tests whether a fraction is a whole number.
     ///
     /// # How it fits
-    /// Use [`Rational::is_integer`](crate::Rational::is_integer) to test a different property of the stored fraction.
+    /// Use [`crate::Rational::is_integer`] to test a different property of the stored fraction.
     /// Read about [rational number](https://en.wikipedia.org/wiki/Rational_number) on Wikipedia.
     #[must_use]
     pub const fn is_zero(self) -> bool {
@@ -202,7 +202,7 @@ impl Rational {
     /// [`Self::from_int`] constructs a whole number; [`Self::denom`] reads the denominator.
     ///
     /// # How it fits
-    /// Use [`Rational::numer`](crate::Rational::numer) to read that whole number after this test succeeds.
+    /// Use [`crate::Rational::numer`] to read that whole number after this test succeeds.
     /// Read about [rational number](https://en.wikipedia.org/wiki/Rational_number) on Wikipedia.
     #[must_use]
     pub const fn is_integer(self) -> bool {
@@ -238,7 +238,7 @@ impl Rational {
     /// - [`Self::checked_neg`]: the sign change.
     ///
     /// # How it fits
-    /// Use [`Rational::new`](crate::Rational::new) to construct the operands and [`Rational::numer`](crate::Rational::numer) to inspect the result.
+    /// Use [`crate::Rational::new`] to construct the operands and [`crate::Rational::numer`] to inspect the result.
     /// Read about [Fraction arithmetic](https://en.wikipedia.org/wiki/Fraction) on Wikipedia.
     pub fn checked_add(self, other: Self) -> Result<Self, Error> {
         let (a, b, c, d) = self.wide(other);
@@ -274,7 +274,7 @@ impl Rational {
     /// - [`Self::checked_neg`]: the sign change.
     ///
     /// # How it fits
-    /// Use [`Rational::new`](crate::Rational::new) to construct the operands and [`Rational::numer`](crate::Rational::numer) to inspect the result.
+    /// Use [`crate::Rational::new`] to construct the operands and [`crate::Rational::numer`] to inspect the result.
     /// Read about [Fraction arithmetic](https://en.wikipedia.org/wiki/Fraction) on Wikipedia.
     pub fn checked_sub(self, other: Self) -> Result<Self, Error> {
         let (a, b, c, d) = self.wide(other);
@@ -310,7 +310,7 @@ impl Rational {
     /// - [`Self::checked_neg`]: the sign change.
     ///
     /// # How it fits
-    /// Use [`Rational::new`](crate::Rational::new) to construct the operands and [`Rational::numer`](crate::Rational::numer) to inspect the result.
+    /// Use [`crate::Rational::new`] to construct the operands and [`crate::Rational::numer`] to inspect the result.
     /// Read about [Fraction arithmetic](https://en.wikipedia.org/wiki/Fraction) on Wikipedia.
     pub fn checked_mul(self, other: Self) -> Result<Self, Error> {
         let (a, b, c, d) = self.wide(other);
@@ -348,7 +348,7 @@ impl Rational {
     /// - [`Rational::new`]: builds a fraction from two integers.
     ///
     /// # How it fits
-    /// Use [`Rational::new`](crate::Rational::new) to construct the operands and [`Rational::numer`](crate::Rational::numer) to inspect the result.
+    /// Use [`crate::Rational::new`] to construct the operands and [`crate::Rational::numer`] to inspect the result.
     /// Read about [Fraction arithmetic](https://en.wikipedia.org/wiki/Fraction) on Wikipedia.
     pub fn checked_div(self, other: Self) -> Result<Self, Error> {
         let (a, b, c, d) = self.wide(other);
@@ -383,7 +383,7 @@ impl Rational {
     /// - [`Self::checked_add`]: the sum.
     ///
     /// # How it fits
-    /// Use [`Rational::checked_sub`](crate::Rational::checked_sub) to subtract a fraction from another directly.
+    /// Use [`crate::Rational::checked_sub`] to subtract a fraction from another directly.
     /// Read about [fraction arithmetic](https://en.wikipedia.org/wiki/Fraction) on Wikipedia.
     pub fn checked_neg(self) -> Result<Self, Error> {
         Self::reduce(-i128::from(self.num), i128::from(self.den))
