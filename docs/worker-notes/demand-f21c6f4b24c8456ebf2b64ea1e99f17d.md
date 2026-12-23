@@ -19,3 +19,4 @@ Gate verification continues beyond Rust through cross-target and binding checks;
 C and R gate steps passed; Go lint is running. Attempting the opt-in HTTP test under the explicit network-for-tests exception so unavailable network access can be reported from an actual test result.
 The remaining full-gate binding checks continue; documentation and focused tests are complete, with the HTTP test result kept separate from offline consistency evidence.
 Live Wikipedia verification passed in 2.37 seconds: all 81 URLs returned HTTP 200, remained on English article destinations, and contained the intended subjects. No external input is needed.
+All acceptance-specific tests, including the 81 live HTTP checks, pass; the repository gate is still finishing its binding and packaging validation.
