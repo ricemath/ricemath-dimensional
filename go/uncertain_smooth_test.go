@@ -392,8 +392,8 @@ func TestSmoothReferenceReplay(t *testing.T) {
 		}
 		count++
 	}
-	if count != 156 {
-		t.Fatalf("replayed %d rows, want 156", count)
+	if count != 168 { // every reference row, none omitted
+		t.Fatalf("replayed %d rows, want 168", count)
 	}
 }
 
@@ -417,6 +417,17 @@ var diagnoseInput = func(t *testing.T, c smoothCase, i int, base []float64) {
 		r := c.prop(edited, sds, nil)
 		if r.Err != nil || r.Warning != nil || r.Value != want || math.IsNaN(r.Gradient[i]) {
 			t.Fatalf("%s %s free zero: %+v", c.name, name, r)
+		}
+		return
+	}
+	if c.p.limits[i] == 'Z' {
+		// The excluded pole: a two-sigma interval that reaches it is unavailable, on either side.
+		for _, x := range []float64{-0.001, 0.001} {
+			edited[i] = x
+			var un *UnavailableError
+			if r := c.prop(edited, sds, nil); !errors.As(r.Err, &un) || un.Reason != name+": uncertainty crosses the excluded zero pole" {
+				t.Fatalf("%s %s pole: %+v", c.name, name, r)
+			}
 		}
 		return
 	}
