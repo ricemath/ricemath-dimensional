@@ -1,6 +1,7 @@
 //! Overview page checks: worked example, anchors, drawings.
 
 use ricemath_dimensional::reynolds;
+use std::process::Command;
 
 fn page() -> String {
     std::fs::read_to_string("docs/pages/functions.md").unwrap()
@@ -152,4 +153,95 @@ fn drawings_are_small_and_safe() {
         found += 1;
     }
     assert!((1..=4).contains(&found));
+}
+
+#[test]
+fn drawings_have_valid_xml_and_readable_contrast() {
+    // Given both backgrounds, when SVG elements are inspected, then labels and lines stay legible.
+    let status = Command::new("python3")
+        .args(["-I", "-c", r##"
+import re
+from pathlib import Path
+from xml.etree import ElementTree as ET
+
+def luminance(color):
+    channels = [int(color[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+    linear = [x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in channels]
+    return sum(x * weight for x, weight in zip(linear, (0.2126, 0.7152, 0.0722)))
+
+def contrast(a, b):
+    hi, lo = sorted((luminance(a), luminance(b)), reverse=True)
+    return (hi + 0.05) / (lo + 0.05)
+
+page = Path('docs/pages/functions.md').read_text()
+namespace = '{http://www.w3.org/2000/svg}'
+for path in Path('docs/images').glob('*.svg'):
+    data = path.read_bytes()
+    assert b'<!DOCTYPE' not in data and b'<!ENTITY' not in data
+    root = ET.fromstring(data)
+    assert root.tag == namespace + 'svg'
+    for tag in ('title', 'desc'):
+        assert root.find(namespace + tag).text.strip()
+    assert re.search(r'!\[[^\]\n]+\]\(\.\./images/' + re.escape(path.name) + r'\)', page)
+    for element in root.iter():
+        tag = element.tag.removeprefix(namespace)
+        assert tag in ('svg', 'title', 'desc', 'defs', 'marker', 'path', 'rect', 'text', 'line')
+        for key, value in element.attrib.items():
+            assert not key.lower().startswith('on') and 'href' not in key.lower()
+            assert not any(token in value.lower() for token in ('javascript:', 'data:', 'http:', 'https:', '@font-face'))
+            if 'url(' in value:
+                assert re.fullmatch(r'url\(#[A-Za-z][\w-]*\)', value)
+        if tag == 'text':
+            assert float(element.attrib['font-size']) >= 12
+            assert contrast(element.attrib['fill'], '#eef4fb') >= 4.5
+        if tag in ('line', 'rect'):
+            assert float(element.attrib['stroke-width']) >= 2
+            for background in ('#ffffff', '#111111', '#eef4fb'):
+                assert contrast(element.attrib['stroke'], background) >= 3
+    if path.name == 'worked-example-reynolds.svg':
+        assert '100000, unit 1' in ''.join(root.itertext())
+        assert 'illustration not to scale' in root.find(namespace + 'desc').text
+"##])
+        .status()
+        .expect("inspect SVG XML and contrast");
+    assert!(status.success());
+}
+
+#[test]
+#[ignore = "requires live Wikipedia access; the project gate is offline"]
+fn overview_links_reach_relevant_articles() {
+    // Given the reading links, when fetched with redirects, then English articles match their topics.
+    let status = Command::new("python3")
+        .args(["-I", "-c", r#"
+import concurrent.futures
+import html
+import re
+import urllib.parse
+import urllib.request
+from pathlib import Path
+
+page = Path('docs/pages/functions.md').read_text().split('## Flow\n')[0]
+links = sorted(set(re.findall(r'https://en\.wikipedia\.org/wiki/[^\s]+', page)))
+# Markdown's closing delimiter follows any balanced parentheses in an article name.
+links = [url[:-1] for url in links]
+assert links
+
+def check(url):
+    request = urllib.request.Request(url, headers={'User-Agent': 'ricemath-dimensional-doc-check/0.1'})
+    with urllib.request.urlopen(request, timeout=5) as response:
+        assert response.status == 200, url
+        final = urllib.parse.urlsplit(response.url)
+        assert final.hostname == 'en.wikipedia.org' and final.path.startswith('/wiki/'), url
+        body = response.read(4 * 1024 * 1024).decode('utf-8')
+    title = re.search(r'<title>(.*?)</title>', body, re.S).group(1)
+    expected = urllib.parse.unquote(urllib.parse.urlsplit(url).path.removeprefix('/wiki/')).replace('_', ' ')
+    assert expected.casefold() in html.unescape(title).casefold(), (url, title)
+    print(url, '->', response.url, ':', html.unescape(title))
+
+with concurrent.futures.ThreadPoolExecutor(max_workers=16) as pool:
+    list(pool.map(check, links))
+"#])
+        .status()
+        .expect("check Wikipedia reading links");
+    assert!(status.success());
 }
