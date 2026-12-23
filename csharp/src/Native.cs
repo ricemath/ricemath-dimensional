@@ -94,9 +94,12 @@ internal static unsafe partial class Native
     internal static NativeDimension[] Pack(ReadOnlySpan<Dimension> v)
     {
         var r = new NativeDimension[Math.Max(1, v.Length)];
-        for (int i = 0; i < v.Length; i++)
+        fixed (NativeDimension* p = r)
         {
-            Set(&r[i], v[i]);
+            for (int i = 0; i < v.Length; i++)
+            {
+                Set(&p[i], v[i]);
+            }
         }
 
         return r;

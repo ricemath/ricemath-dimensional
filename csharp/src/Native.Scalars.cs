@@ -1,3 +1,5 @@
+using System.Runtime.InteropServices;
+
 namespace RiceMath.Dimensional;
 
 internal static unsafe partial class Native
