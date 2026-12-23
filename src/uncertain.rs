@@ -4,6 +4,11 @@ use crate::{Error, Float};
 use core::fmt;
 
 /// A value and its standard deviation, in the same units.
+/// # Examples
+/// ```
+/// use ricemath_dimensional::uncertain::Measured;
+/// assert_eq!(Measured::new(2.0_f64, 0.5).unwrap().value(), 2.0);
+/// ```
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Measured<T> {
     value: T,
@@ -73,6 +78,11 @@ impl<T: Float> Measured<T> {
     }
 }
 /// Classification of a successful result's warning.
+/// # Examples
+/// ```
+/// use ricemath_dimensional::uncertain::WarningKind;
+/// assert_eq!(WarningKind::NearLimit, WarningKind::NearLimit);
+/// ```
 #[non_exhaustive]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum WarningKind {
@@ -80,6 +90,12 @@ pub enum WarningKind {
     NearLimit,
 }
 /// A warning naming the affected input.
+/// # Examples
+/// ```
+/// use ricemath_dimensional::uncertain::{Warning, WarningKind};
+/// let w = Warning { kind: WarningKind::NearLimit, input: "v" };
+/// assert_eq!(w.to_string(), "near_limit: v");
+/// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Warning {
     /// Classification.
@@ -93,6 +109,12 @@ impl fmt::Display for Warning {
     }
 }
 /// A nominal result and its first-order standard deviation.
+/// # Examples
+/// ```
+/// use ricemath_dimensional::uncertain::Uncertain;
+/// let u = Uncertain { value: 1.0_f64, std_dev: 0.5, warning: None };
+/// assert_eq!(u.to_string(), "1 +/- 0.5");
+/// ```
 #[must_use]
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Uncertain<T> {
@@ -113,6 +135,11 @@ impl<T: fmt::Display> fmt::Display for Uncertain<T> {
     }
 }
 /// A field for which linear uncertainty cannot be supplied.
+/// # Examples
+/// ```
+/// use ricemath_dimensional::uncertain::Unavailable;
+/// assert_eq!(Unavailable { reason: "x" }.to_string(), "unavailable: x");
+/// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Unavailable {
     /// Explanation, naming the input when a slope is unavailable.
@@ -125,8 +152,20 @@ impl fmt::Display for Unavailable {
 }
 impl core::error::Error for Unavailable {}
 /// One output in an operation with multiple outputs.
+/// # Examples
+/// ```
+/// use ricemath_dimensional::uncertain::{Field, Unavailable};
+/// let f: Field<f64> = Err(Unavailable { reason: "jump" });
+/// assert!(f.is_err());
+/// ```
 pub type Field<T> = Result<Uncertain<T>, Unavailable>;
 /// Failure of an uncertainty calculation; plain errors are preserved.
+/// # Examples
+/// ```
+/// use ricemath_dimensional::uncertain::{Measured, UncertainError};
+/// let e = Measured::new(1.0_f64, -1.0).unwrap_err();
+/// assert!(matches!(e, UncertainError::BadStdDev { .. }));
+/// ```
 #[non_exhaustive]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum UncertainError {
@@ -165,6 +204,13 @@ impl From<Error> for UncertainError {
     }
 }
 /// A propagated output and the full gradient in plain argument order.
+/// # Examples
+/// ```
+/// use ricemath_dimensional::{mach_propagate};
+/// let p = mach_propagate([6.0_f64, 3.0], [0.0, 0.0], None).unwrap();
+/// assert_eq!(p.output.value, 2.0);
+/// assert_eq!(p.gradient.len(), 2);
+/// ```
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Propagated<T, const N: usize> {
     /// Nominal value, standard deviation and warning.
