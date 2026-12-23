@@ -11,6 +11,7 @@
 
 - Rust: the fluid-force numbers archimedes to hartmann and the heat numbers prandtl, nusselt, biot and peclet
   accept measured numbers with an uncertainty through `_u` and `_propagate` functions. Plain calls do not change.
+- Go: the forces and mass functions, except hartmann and thiele_modulus, have `U` and `Propagate` forms. Plain calls do not change.
 - Additional Rust module functions compare reaction with transport, curved-pipe flow,
   rotation, magnetic effects, boiling and melting.
 - Rust module functions let you choose repeating variables by preference, check a chosen

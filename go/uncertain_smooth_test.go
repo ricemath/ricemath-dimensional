@@ -92,16 +92,179 @@ var smoothCases = []smoothCase{
 		"heat::stefan", stefanProduct, func(v []float64) (float64, error) { return Stefan(v[0], v[1], v[2]) },
 		func(m []Measured[float64]) Result[float64] { return StefanU(m[0], m[1], m[2]) }, StefanPropagate[float64],
 	},
+	{
+		"forces::archimedes", archimedesProduct, func(v []float64) (float64, error) { return Archimedes(v[0], v[1], v[2], v[3], v[4]) },
+		func(m []Measured[float64]) Result[float64] { return ArchimedesU(m[0], m[1], m[2], m[3], m[4]) }, ArchimedesPropagate[float64],
+	},
+	{
+		"forces::bond", bondProduct, func(v []float64) (float64, error) { return Bond(v[0], v[1], v[2], v[3]) },
+		func(m []Measured[float64]) Result[float64] { return BondU(m[0], m[1], m[2], m[3]) }, BondPropagate[float64],
+	},
+	{
+		"forces::capillary", capillaryProduct, func(v []float64) (float64, error) { return Capillary(v[0], v[1], v[2]) },
+		func(m []Measured[float64]) Result[float64] { return CapillaryU(m[0], m[1], m[2]) }, CapillaryPropagate[float64],
+	},
+	{
+		"forces::cauchy", cauchyProduct, func(v []float64) (float64, error) { return Cauchy(v[0], v[1], v[2]) },
+		func(m []Measured[float64]) Result[float64] { return CauchyU(m[0], m[1], m[2]) }, CauchyPropagate[float64],
+	},
+	{
+		"forces::dean", deanProduct, func(v []float64) (float64, error) { return Dean(v[0], v[1], v[2], v[3], v[4]) },
+		func(m []Measured[float64]) Result[float64] { return DeanU(m[0], m[1], m[2], m[3], m[4]) }, DeanPropagate[float64],
+	},
+	{
+		"forces::ekman", ekmanProduct, func(v []float64) (float64, error) { return Ekman(v[0], v[1], v[2]) },
+		func(m []Measured[float64]) Result[float64] { return EkmanU(m[0], m[1], m[2]) }, EkmanPropagate[float64],
+	},
+	{
+		"forces::galilei", galileiProduct, func(v []float64) (float64, error) { return Galilei(v[0], v[1], v[2]) },
+		func(m []Measured[float64]) Result[float64] { return GalileiU(m[0], m[1], m[2]) }, GalileiPropagate[float64],
+	},
+	{
+		"forces::knudsen", knudsenProduct, func(v []float64) (float64, error) { return Knudsen(v[0], v[1]) },
+		func(m []Measured[float64]) Result[float64] { return KnudsenU(m[0], m[1]) }, KnudsenPropagate[float64],
+	},
+	{
+		"forces::morton", mortonProduct, func(v []float64) (float64, error) { return Morton(v[0], v[1], v[2], v[3], v[4]) },
+		func(m []Measured[float64]) Result[float64] { return MortonU(m[0], m[1], m[2], m[3], m[4]) }, MortonPropagate[float64],
+	},
+	{
+		"forces::ohnesorge", ohnesorgeProduct, func(v []float64) (float64, error) { return Ohnesorge(v[0], v[1], v[2], v[3]) },
+		func(m []Measured[float64]) Result[float64] { return OhnesorgeU(m[0], m[1], m[2], m[3]) }, OhnesorgePropagate[float64],
+	},
+	{
+		"forces::rossby", rossbyProduct, func(v []float64) (float64, error) { return Rossby(v[0], v[1], v[2]) },
+		func(m []Measured[float64]) Result[float64] { return RossbyU(m[0], m[1], m[2]) }, RossbyPropagate[float64],
+	},
+	{
+		"forces::stokes_number", stokesNumberProduct, func(v []float64) (float64, error) { return StokesNumber(v[0], v[1], v[2]) },
+		func(m []Measured[float64]) Result[float64] { return StokesNumberU(m[0], m[1], m[2]) }, StokesNumberPropagate[float64],
+	},
+	{
+		"forces::strouhal", strouhalProduct, func(v []float64) (float64, error) { return Strouhal(v[0], v[1], v[2]) },
+		func(m []Measured[float64]) Result[float64] { return StrouhalU(m[0], m[1], m[2]) }, StrouhalPropagate[float64],
+	},
+	{
+		"forces::weber", weberProduct, func(v []float64) (float64, error) { return Weber(v[0], v[1], v[2], v[3]) },
+		func(m []Measured[float64]) Result[float64] { return WeberU(m[0], m[1], m[2], m[3]) }, WeberPropagate[float64],
+	},
+	{
+		"mass::damkohler", damkohlerProduct, func(v []float64) (float64, error) { return Damkohler(v[0], v[1], v[2]) },
+		func(m []Measured[float64]) Result[float64] { return DamkohlerU(m[0], m[1], m[2]) }, DamkohlerPropagate[float64],
+	},
+	{
+		"mass::lewis", lewisProduct, func(v []float64) (float64, error) { return Lewis(v[0], v[1]) },
+		func(m []Measured[float64]) Result[float64] { return LewisU(m[0], m[1]) }, LewisPropagate[float64],
+	},
+	{
+		"mass::mass_biot", massBiotProduct, func(v []float64) (float64, error) { return MassBiot(v[0], v[1], v[2]) },
+		func(m []Measured[float64]) Result[float64] { return MassBiotU(m[0], m[1], m[2]) }, MassBiotPropagate[float64],
+	},
+	{
+		"mass::mass_peclet", massPecletProduct, func(v []float64) (float64, error) { return MassPeclet(v[0], v[1], v[2]) },
+		func(m []Measured[float64]) Result[float64] { return MassPecletU(m[0], m[1], m[2]) }, MassPecletPropagate[float64],
+	},
+	{
+		"mass::mass_stanton", massStantonProduct, func(v []float64) (float64, error) { return MassStanton(v[0], v[1]) },
+		func(m []Measured[float64]) Result[float64] { return MassStantonU(m[0], m[1]) }, MassStantonPropagate[float64],
+	},
+	{
+		"mass::schmidt", schmidtProduct, func(v []float64) (float64, error) { return Schmidt(v[0], v[1]) },
+		func(m []Measured[float64]) Result[float64] { return SchmidtU(m[0], m[1]) }, SchmidtPropagate[float64],
+	},
+	{
+		"mass::sherwood", sherwoodProduct, func(v []float64) (float64, error) { return Sherwood(v[0], v[1], v[2]) },
+		func(m []Measured[float64]) Result[float64] { return SherwoodU(m[0], m[1], m[2]) }, SherwoodPropagate[float64],
+	},
+	{
+		"forces::archimedes", archimedesProduct, func(v []float64) (float64, error) { return Archimedes(v[0], v[1], v[2], v[3], v[4]) },
+		func(m []Measured[float64]) Result[float64] { return ArchimedesU(m[0], m[1], m[2], m[3], m[4]) }, ArchimedesPropagate[float64],
+	},
+	{
+		"forces::bond", bondProduct, func(v []float64) (float64, error) { return Bond(v[0], v[1], v[2], v[3]) },
+		func(m []Measured[float64]) Result[float64] { return BondU(m[0], m[1], m[2], m[3]) }, BondPropagate[float64],
+	},
+	{
+		"forces::capillary", capillaryProduct, func(v []float64) (float64, error) { return Capillary(v[0], v[1], v[2]) },
+		func(m []Measured[float64]) Result[float64] { return CapillaryU(m[0], m[1], m[2]) }, CapillaryPropagate[float64],
+	},
+	{
+		"forces::cauchy", cauchyProduct, func(v []float64) (float64, error) { return Cauchy(v[0], v[1], v[2]) },
+		func(m []Measured[float64]) Result[float64] { return CauchyU(m[0], m[1], m[2]) }, CauchyPropagate[float64],
+	},
+	{
+		"forces::dean", deanProduct, func(v []float64) (float64, error) { return Dean(v[0], v[1], v[2], v[3], v[4]) },
+		func(m []Measured[float64]) Result[float64] { return DeanU(m[0], m[1], m[2], m[3], m[4]) }, DeanPropagate[float64],
+	},
+	{
+		"forces::ekman", ekmanProduct, func(v []float64) (float64, error) { return Ekman(v[0], v[1], v[2]) },
+		func(m []Measured[float64]) Result[float64] { return EkmanU(m[0], m[1], m[2]) }, EkmanPropagate[float64],
+	},
+	{
+		"forces::galilei", galileiProduct, func(v []float64) (float64, error) { return Galilei(v[0], v[1], v[2]) },
+		func(m []Measured[float64]) Result[float64] { return GalileiU(m[0], m[1], m[2]) }, GalileiPropagate[float64],
+	},
+	{
+		"forces::knudsen", knudsenProduct, func(v []float64) (float64, error) { return Knudsen(v[0], v[1]) },
+		func(m []Measured[float64]) Result[float64] { return KnudsenU(m[0], m[1]) }, KnudsenPropagate[float64],
+	},
+	{
+		"forces::morton", mortonProduct, func(v []float64) (float64, error) { return Morton(v[0], v[1], v[2], v[3], v[4]) },
+		func(m []Measured[float64]) Result[float64] { return MortonU(m[0], m[1], m[2], m[3], m[4]) }, MortonPropagate[float64],
+	},
+	{
+		"forces::ohnesorge", ohnesorgeProduct, func(v []float64) (float64, error) { return Ohnesorge(v[0], v[1], v[2], v[3]) },
+		func(m []Measured[float64]) Result[float64] { return OhnesorgeU(m[0], m[1], m[2], m[3]) }, OhnesorgePropagate[float64],
+	},
+	{
+		"forces::rossby", rossbyProduct, func(v []float64) (float64, error) { return Rossby(v[0], v[1], v[2]) },
+		func(m []Measured[float64]) Result[float64] { return RossbyU(m[0], m[1], m[2]) }, RossbyPropagate[float64],
+	},
+	{
+		"forces::stokes_number", stokesNumberProduct, func(v []float64) (float64, error) { return StokesNumber(v[0], v[1], v[2]) },
+		func(m []Measured[float64]) Result[float64] { return StokesNumberU(m[0], m[1], m[2]) }, StokesNumberPropagate[float64],
+	},
+	{
+		"forces::strouhal", strouhalProduct, func(v []float64) (float64, error) { return Strouhal(v[0], v[1], v[2]) },
+		func(m []Measured[float64]) Result[float64] { return StrouhalU(m[0], m[1], m[2]) }, StrouhalPropagate[float64],
+	},
+	{
+		"forces::weber", weberProduct, func(v []float64) (float64, error) { return Weber(v[0], v[1], v[2], v[3]) },
+		func(m []Measured[float64]) Result[float64] { return WeberU(m[0], m[1], m[2], m[3]) }, WeberPropagate[float64],
+	},
+	{
+		"mass::damkohler", damkohlerProduct, func(v []float64) (float64, error) { return Damkohler(v[0], v[1], v[2]) },
+		func(m []Measured[float64]) Result[float64] { return DamkohlerU(m[0], m[1], m[2]) }, DamkohlerPropagate[float64],
+	},
+	{
+		"mass::lewis", lewisProduct, func(v []float64) (float64, error) { return Lewis(v[0], v[1]) },
+		func(m []Measured[float64]) Result[float64] { return LewisU(m[0], m[1]) }, LewisPropagate[float64],
+	},
+	{
+		"mass::mass_biot", massBiotProduct, func(v []float64) (float64, error) { return MassBiot(v[0], v[1], v[2]) },
+		func(m []Measured[float64]) Result[float64] { return MassBiotU(m[0], m[1], m[2]) }, MassBiotPropagate[float64],
+	},
+	{
+		"mass::mass_peclet", massPecletProduct, func(v []float64) (float64, error) { return MassPeclet(v[0], v[1], v[2]) },
+		func(m []Measured[float64]) Result[float64] { return MassPecletU(m[0], m[1], m[2]) }, MassPecletPropagate[float64],
+	},
+	{
+		"mass::mass_stanton", massStantonProduct, func(v []float64) (float64, error) { return MassStanton(v[0], v[1]) },
+		func(m []Measured[float64]) Result[float64] { return MassStantonU(m[0], m[1]) }, MassStantonPropagate[float64],
+	},
+	{
+		"mass::schmidt", schmidtProduct, func(v []float64) (float64, error) { return Schmidt(v[0], v[1]) },
+		func(m []Measured[float64]) Result[float64] { return SchmidtU(m[0], m[1]) }, SchmidtPropagate[float64],
+	},
+	{
+		"mass::sherwood", sherwoodProduct, func(v []float64) (float64, error) { return Sherwood(v[0], v[1], v[2]) },
+		func(m []Measured[float64]) Result[float64] { return SherwoodU(m[0], m[1], m[2]) }, SherwoodPropagate[float64],
+	},
 }
 
-// stillToCome lists the reference names ported by rows 2B (forces and mass) and 3 (eckert, hartmann, thiele_modulus).
+// stillToCome lists the reference names ported by row 3 (eckert, hartmann, thiele_modulus).
 var stillToCome = []string{
 	"convection::eckert", "forces::hartmann", "mass::thiele_modulus",
-	"forces::archimedes", "forces::bond", "forces::capillary", "forces::cauchy", "forces::dean", "forces::ekman",
-	"forces::galilei", "forces::knudsen", "forces::morton", "forces::ohnesorge", "forces::rossby",
-	"forces::stokes_number", "forces::strouhal", "forces::weber",
-	"mass::damkohler", "mass::lewis", "mass::mass_biot", "mass::mass_peclet", "mass::mass_stanton",
-	"mass::schmidt", "mass::sherwood",
 }
 
 var smoothByName = func(name string) (smoothCase, bool) {
@@ -169,7 +332,7 @@ func TestSmoothMeasuredCallCompatibility(t *testing.T) {
 			rest[name] = true
 		}
 	}
-	if len(seen) != 18 || len(rest) != len(stillToCome) {
+	if len(seen) != 39 || len(rest) != len(stillToCome) {
 		t.Fatalf("covered %d, remaining %d: the still-to-come list changed", len(seen), len(rest))
 	}
 	for _, name := range stillToCome {
@@ -227,8 +390,8 @@ func TestSmoothReferenceReplay(t *testing.T) {
 		}
 		count++
 	}
-	if count != 72 {
-		t.Fatalf("replayed %d rows, want 72", count)
+	if count != 156 {
+		t.Fatalf("replayed %d rows, want 156", count)
 	}
 }
 
