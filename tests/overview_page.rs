@@ -10,7 +10,7 @@ fn page() -> String {
 fn worked_example_agrees_with_the_library() {
     // Given the worked example, when reynolds runs on its inputs, then it gives 100000.
     let value = reynolds(1000.0_f64, 2.0, 0.05, 0.001).unwrap();
-    assert!((value - 100000.0).abs() <= 1e-9 * 100000.0);
+    assert!((value - 100_000.0).abs() <= 1e-9 * 100_000.0);
     assert!(page().contains("= 100000, with unit 1"));
 }
 
