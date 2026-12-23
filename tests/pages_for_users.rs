@@ -54,12 +54,11 @@ fn introduction_gives_a_concrete_use_before_the_technical_terms() {
         .split("## In plain words\n")
         .nth(1)
         .unwrap()
-        .split("## Words to know")
+        .split("**What you can do with it:**")
         .next()
         .unwrap();
     assert!(intro.contains("small test pipe"));
-    assert!(intro.contains("Engineers, scientists and students"));
-    assert!((3..=8).contains(&intro.matches('.').count()));
+    assert!((1..=2).contains(&intro.matches('.').count()));
     assert!(!intro.contains("rational"));
     assert!(!intro.contains("dimensionless"));
 }
