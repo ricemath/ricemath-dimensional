@@ -189,8 +189,8 @@ fn cover_every_scoped_function() {
             assert!(line.ends_with("rm_dimensional_error_detail *detail);"), "{line}");
         }
     }
-    assert_eq!(header.matches("_u(rm_measured").count(), 42);
-    assert_eq!(header.matches("_f32_u(rm_measured_f32").count(), 42);
+    assert_eq!(header.matches("_u(rm_measured ").count(), 42);
+    assert_eq!(header.matches("_f32_u(rm_measured_f32 ").count(), 42);
 }
 
 #[test]
