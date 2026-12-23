@@ -20,6 +20,6 @@
   </ItemGroup>
   <!-- NativeDir holds <rid>/<file> folders; each file goes to runtimes/<rid>/native/ in the package. -->
   <ItemGroup Condition="'$(NativeDir)' != ''">
-    <None Include="$(NativeDir)/**/*" Pack="true" PackagePath="runtimes/%(RecursiveDir)native/" Link="native/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="Never" />
+    <None Include="$(NativeDir)/**/*" Pack="true" PackagePath="runtimes/%(RecursiveDir)native/%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>
