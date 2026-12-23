@@ -42,3 +42,80 @@ func Froude[T Float](v, g, l T) (T, error) {
 func Euler[T Float](dp, rho, v T) (T, error) {
 	return flowForce([]T{dp, rho, v}, []string{"dp", "rho", "v"}, []rule{finiteRule, positive, positive}, []T{dp}, []T{rho, v, v}, false)
 }
+
+// Uncertainty forms (U and Propagate) share the engine in uncertain_product.go.
+
+var reynoldsProduct = product{names: []string{"rho", "v", "l", "mu"}, powers: []int{2, 2, 2, -2}, limits: "PNPP"}
+
+// ReynoldsU propagates independent input standard deviations through Reynolds; one Measured per input in plain-call order.
+// The nominal value is the plain result; plain errors are returned in Err.
+func ReynoldsU[T Float](rho, v, l, mu Measured[T]) Result[T] {
+	vs := []T{rho.Value, v.Value, l.Value, mu.Value}
+	return smoothU(reynoldsProduct, func() (T, error) { return Reynolds(vs[0], vs[1], vs[2], vs[3]) }, vs, []T{rho.StdDev, v.StdDev, l.StdDev, mu.StdDev})
+}
+
+// ReynoldsPropagate propagates correlated deviations through Reynolds; slices follow plain-call order and a nil correlation means independent inputs.
+// The gradient in the result is complete, including exact inputs.
+func ReynoldsPropagate[T Float](values, stdDev []T, correlation [][]T) Result[T] {
+	return smoothPropagate(reynoldsProduct, func() (T, error) { return Reynolds(values[0], values[1], values[2], values[3]) }, values, stdDev, correlation)
+}
+
+var reynoldsKinematicProduct = product{names: []string{"v", "l", "nu"}, powers: []int{2, 2, -2}, limits: "NPP"}
+
+// ReynoldsKinematicU propagates independent input standard deviations through ReynoldsKinematic; one Measured per input in plain-call order.
+// The nominal value is the plain result; plain errors are returned in Err.
+func ReynoldsKinematicU[T Float](v, l, nu Measured[T]) Result[T] {
+	vs := []T{v.Value, l.Value, nu.Value}
+	return smoothU(reynoldsKinematicProduct, func() (T, error) { return ReynoldsKinematic(vs[0], vs[1], vs[2]) }, vs, []T{v.StdDev, l.StdDev, nu.StdDev})
+}
+
+// ReynoldsKinematicPropagate propagates correlated deviations through ReynoldsKinematic; slices follow plain-call order and a nil correlation means independent inputs.
+// The gradient in the result is complete, including exact inputs.
+func ReynoldsKinematicPropagate[T Float](values, stdDev []T, correlation [][]T) Result[T] {
+	return smoothPropagate(reynoldsKinematicProduct, func() (T, error) { return ReynoldsKinematic(values[0], values[1], values[2]) }, values, stdDev, correlation)
+}
+
+var machProduct = product{names: []string{"v", "c"}, powers: []int{2, -2}, limits: "NP"}
+
+// MachU propagates independent input standard deviations through Mach; one Measured per input in plain-call order.
+// The nominal value is the plain result; plain errors are returned in Err.
+func MachU[T Float](v, c Measured[T]) Result[T] {
+	vs := []T{v.Value, c.Value}
+	return smoothU(machProduct, func() (T, error) { return Mach(vs[0], vs[1]) }, vs, []T{v.StdDev, c.StdDev})
+}
+
+// MachPropagate propagates correlated deviations through Mach; slices follow plain-call order and a nil correlation means independent inputs.
+// The gradient in the result is complete, including exact inputs.
+func MachPropagate[T Float](values, stdDev []T, correlation [][]T) Result[T] {
+	return smoothPropagate(machProduct, func() (T, error) { return Mach(values[0], values[1]) }, values, stdDev, correlation)
+}
+
+var froudeProduct = product{names: []string{"v", "g", "l"}, powers: []int{2, -1, -1}, limits: "NPP"}
+
+// FroudeU propagates independent input standard deviations through Froude; one Measured per input in plain-call order.
+// The nominal value is the plain result; plain errors are returned in Err.
+func FroudeU[T Float](v, g, l Measured[T]) Result[T] {
+	vs := []T{v.Value, g.Value, l.Value}
+	return smoothU(froudeProduct, func() (T, error) { return Froude(vs[0], vs[1], vs[2]) }, vs, []T{v.StdDev, g.StdDev, l.StdDev})
+}
+
+// FroudePropagate propagates correlated deviations through Froude; slices follow plain-call order and a nil correlation means independent inputs.
+// The gradient in the result is complete, including exact inputs.
+func FroudePropagate[T Float](values, stdDev []T, correlation [][]T) Result[T] {
+	return smoothPropagate(froudeProduct, func() (T, error) { return Froude(values[0], values[1], values[2]) }, values, stdDev, correlation)
+}
+
+var eulerProduct = product{names: []string{"dp", "rho", "v"}, powers: []int{2, -2, -4}, limits: "FPP"}
+
+// EulerU propagates independent input standard deviations through Euler; one Measured per input in plain-call order.
+// The nominal value is the plain result; plain errors are returned in Err.
+func EulerU[T Float](dp, rho, v Measured[T]) Result[T] {
+	vs := []T{dp.Value, rho.Value, v.Value}
+	return smoothU(eulerProduct, func() (T, error) { return Euler(vs[0], vs[1], vs[2]) }, vs, []T{dp.StdDev, rho.StdDev, v.StdDev})
+}
+
+// EulerPropagate propagates correlated deviations through Euler; slices follow plain-call order and a nil correlation means independent inputs.
+// The gradient in the result is complete, including exact inputs.
+func EulerPropagate[T Float](values, stdDev []T, correlation [][]T) Result[T] {
+	return smoothPropagate(eulerProduct, func() (T, error) { return Euler(values[0], values[1], values[2]) }, values, stdDev, correlation)
+}
