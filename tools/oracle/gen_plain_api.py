@@ -97,8 +97,8 @@ def scope_page(rows: list[str]) -> str:
         "The excluded Eckert pole has no finite step and cannot be propagated across.",
         "No universal caller std_dev is assumed outside these illustrative test cases.", "",
         "## Public function decisions", "",
-        "| Function | Decision | Input limits | Defining product | "
-        "Seams: step, slopes and result |",
+        ("| Function | Decision | Input limits | Defining product | "
+         "Seams: step, slopes and result |"),
         "|---|---|---|---|---|",
     ]
     for row in rows:
@@ -125,7 +125,8 @@ def scope_page(rows: list[str]) -> str:
     sections = shared["sections"](canonical)
     _, required = shared["public_names"]()
     for name in sorted(required):
-        lines += [f"### {name}", "", f"**In plain words:** {shared['words'](sections[name][0])}", ""]
+        description = shared["words"](sections[name][0])
+        lines += [f"### {name}", "", f"**In plain words:** {description}", ""]
     lines += [
         "", "No batch, SIMD or callback functions are currently public. Array-based",
         "pi_value and prototype_value remain excluded despite their scalar results.", "",
