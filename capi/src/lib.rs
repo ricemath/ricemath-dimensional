@@ -1244,7 +1244,7 @@ unsafe fn find(symbol: *const c_char, len: usize, out: *mut RmDimensionalNumber)
     unsafe { emit_number(n, out) }
 }
 /// A measured input of `double`: nominal value and standard deviation.
-#[repr(C)]
+#[repr(C)] // C layout; the optional header is written by hand
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct RmMeasured {
     /// The nominal value.
@@ -1254,7 +1254,7 @@ pub struct RmMeasured {
 }
 
 /// A measured output of `double`: value, standard deviation and note (last).
-#[repr(C)]
+#[repr(C)] // C layout; the optional header is written by hand
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct RmMeasuredOut {
     /// The plain result.
@@ -1266,7 +1266,7 @@ pub struct RmMeasuredOut {
 }
 
 /// A measured input of `float`.
-#[repr(C)]
+#[repr(C)] // C layout; the optional header is written by hand
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct RmMeasuredF32 {
     /// The nominal value.
@@ -1276,7 +1276,7 @@ pub struct RmMeasuredF32 {
 }
 
 /// A measured output of `float`.
-#[repr(C)]
+#[repr(C)] // C layout; the optional header is written by hand
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct RmMeasuredOutF32 {
     /// The plain result.
