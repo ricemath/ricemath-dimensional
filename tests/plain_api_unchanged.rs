@@ -21,14 +21,18 @@ fn signatures() -> BTreeMap<String, String> {
             if clean.starts_with("//") {
                 continue;
             }
-            if let Some(name) = clean.strip_prefix("impl ").and_then(|s| s.strip_suffix(" {")) {
+            if let Some(name) = clean
+                .strip_prefix("impl ")
+                .and_then(|s| s.strip_suffix(" {"))
+            {
                 owner = name.to_owned();
             } else if clean.starts_with("pub trait Float") {
                 owner = "Float".to_owned();
             } else if line == "}" {
                 owner.clear();
             }
-            if clean.starts_with("pub fn ") || clean.starts_with("pub const fn ")
+            if clean.starts_with("pub fn ")
+                || clean.starts_with("pub const fn ")
                 || (owner == "Float" && clean.starts_with("fn "))
             {
                 pending = clean.to_owned();
@@ -37,21 +41,47 @@ fn signatures() -> BTreeMap<String, String> {
                 pending.push_str(clean);
             }
             if !pending.is_empty() && (pending.contains('{') || pending.ends_with(';')) {
-                let signature = pending.split('{').next().unwrap().trim().trim_end_matches(';');
-                let name = signature.split("fn ").nth(1).unwrap()
-                    .split(['<', '(']).next().unwrap();
-                let key = if owner.is_empty() { format!("{module}::{name}") }
-                    else { format!("{module}::{owner}::{name}") };
-                result.insert(format!("rust {key}"), signature.split_whitespace().collect::<Vec<_>>().join(" "));
+                let signature = pending
+                    .split('{')
+                    .next()
+                    .unwrap()
+                    .trim()
+                    .trim_end_matches(';');
+                let name = signature
+                    .split("fn ")
+                    .nth(1)
+                    .unwrap()
+                    .split(['<', '('])
+                    .next()
+                    .unwrap();
+                let key = if owner.is_empty() {
+                    format!("{module}::{name}")
+                } else {
+                    format!("{module}::{owner}::{name}")
+                };
+                result.insert(
+                    format!("rust {key}"),
+                    signature.split_whitespace().collect::<Vec<_>>().join(" "),
+                );
                 pending.clear();
             }
         }
     }
-    for line in fs::read_to_string("capi/include/ricemath_dimensional.h").unwrap().lines() {
+    for line in fs::read_to_string("capi/include/ricemath_dimensional.h")
+        .unwrap()
+        .lines()
+    {
         if line.contains("rm_dimensional_") && line.ends_with(");") {
             let before = line.split('(').next().unwrap();
-            let name = before.split_whitespace().last().unwrap().trim_start_matches('*');
-            result.insert(format!("c {name}"), line.split_whitespace().collect::<Vec<_>>().join(" "));
+            let name = before
+                .split_whitespace()
+                .last()
+                .unwrap()
+                .trim_start_matches('*');
+            result.insert(
+                format!("c {name}"),
+                line.split_whitespace().collect::<Vec<_>>().join(" "),
+            );
         }
     }
     result
@@ -123,10 +153,14 @@ fn snapshot() -> BTreeMap<String, String> {
 }
 
 fn differences(baseline: &str, actual: &BTreeMap<String, String>) -> Vec<String> {
-    baseline.lines().filter(|s| !s.starts_with('#') && !s.is_empty()).filter_map(|line| {
-        let (key, value) = line.split_once('\t').unwrap();
-        (actual.get(key).map(String::as_str) != Some(value)).then(|| key.to_owned())
-    }).collect()
+    baseline
+        .lines()
+        .filter(|s| !s.starts_with('#') && !s.is_empty())
+        .filter_map(|line| {
+            let (key, value) = line.split_once('\t').unwrap();
+            (actual.get(key).map(String::as_str) != Some(value)).then(|| key.to_owned())
+        })
+        .collect()
 }
 
 #[test]
@@ -135,7 +169,10 @@ fn pinned_signatures_and_bits() {
     let baseline = fs::read_to_string("tests/data/plain_api.txt").unwrap();
     assert!(!baseline.is_empty());
     let changed = differences(&baseline, &snapshot());
-    assert!(changed.is_empty(), "plain API changed or missing: {changed:?}");
+    assert!(
+        changed.is_empty(),
+        "plain API changed or missing: {changed:?}"
+    );
 }
 
 #[test]
@@ -147,7 +184,10 @@ fn changed_or_missing_pins_name_the_function() {
         ("bits mach f64 0".to_owned(), "new bits".to_owned()),
         ("rust new_function".to_owned(), "allowed".to_owned()),
     ]);
-    assert_eq!(differences(baseline, &actual), ["rust flow::mach", "bits mach f64 0", "c missing"]);
+    assert_eq!(
+        differences(baseline, &actual),
+        ["rust flow::mach", "bits mach f64 0", "c missing"]
+    );
     assert!(differences("rust new_function\tallowed\n", &actual).is_empty());
 }
 
@@ -155,11 +195,20 @@ fn changed_or_missing_pins_name_the_function() {
 fn scope_covers_public_functions() {
     // Given the scope page, when compared with source declarations, then each has one decision.
     let page = fs::read_to_string("docs/uncertainty-scope.md").unwrap();
-    for key in signatures().keys().filter_map(|key| key.strip_prefix("rust ")) {
+    for key in signatures()
+        .keys()
+        .filter_map(|key| key.strip_prefix("rust "))
+    {
         let marker = format!("| `{key}` | ");
-        let rows: Vec<_> = page.lines().filter(|line| line.starts_with(&marker)).collect();
+        let rows: Vec<_> = page
+            .lines()
+            .filter(|line| line.starts_with(&marker))
+            .collect();
         assert_eq!(rows.len(), 1, "scope row for {key}");
-        assert!(rows[0].contains("| in scope |") || rows[0].contains("| out: "), "decision for {key}");
+        assert!(
+            rows[0].contains("| in scope |") || rows[0].contains("| out: "),
+            "decision for {key}"
+        );
     }
 }
 
