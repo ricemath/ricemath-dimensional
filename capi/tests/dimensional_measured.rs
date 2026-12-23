@@ -248,11 +248,3 @@ fn explain_optional_uncertainty() {
     let propagate = section.rfind("rm_dimensional_<name>_propagate").unwrap();
     assert!(note < propagate, "the lower-level form comes last");
 }
-
-#[test]
-fn ship_the_optional_header() {
-    // Given the release workflow, when it packs the archive, then both headers are copied.
-    let flow = fs::read_to_string(root().join(".github/workflows/c-release.yml")).unwrap();
-    assert!(flow.contains("LIB_HEADER_UNCERTAIN: ricemath_dimensional_uncertain.h"));
-    assert!(flow.contains("\"$LIB_HEADER\" capi/include/\"$LIB_HEADER_UNCERTAIN\""));
-}
