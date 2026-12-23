@@ -257,3 +257,10 @@ mod tests {
         ));
     }
 }
+
+// Analytic uncertainty forms; powers are doubled for half-integer exponents.
+crate::uncertain::uncertain_functions!(reynolds, reynolds_u, reynolds_propagate, 4; rho: 2, 'P'; v: 2, 'N'; l: 2, 'P'; mu: -2, 'P');
+crate::uncertain::uncertain_functions!(reynolds_kinematic, reynolds_kinematic_u, reynolds_kinematic_propagate, 3; v: 2, 'N'; l: 2, 'P'; nu: -2, 'P');
+crate::uncertain::uncertain_functions!(mach, mach_u, mach_propagate, 2; v: 2, 'N'; c: -2, 'P');
+crate::uncertain::uncertain_functions!(froude, froude_u, froude_propagate, 3; v: 2, 'N'; g: -1, 'P'; l: -1, 'P');
+crate::uncertain::uncertain_functions!(euler, euler_u, euler_propagate, 3; dp: 2, 'F'; rho: -2, 'P'; v: -4, 'P');

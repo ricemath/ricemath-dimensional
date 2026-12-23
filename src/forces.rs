@@ -530,3 +530,10 @@ pub fn hartmann<T: Float>(b: T, l: T, sigma_e: T, mu: T) -> Result<T, Error> {
     let mu = check("mu", mu, Rule::Positive)?;
     sqrt_ratio(&[b, b, l, l, sigma_e], &[mu])
 }
+
+// Analytic uncertainty forms; powers are doubled for half-integer exponents.
+crate::uncertain::uncertain_functions!(strouhal, strouhal_u, strouhal_propagate, 3; f: 2, 'N'; l: 2, 'P'; v: -2, 'P');
+crate::uncertain::uncertain_functions!(knudsen, knudsen_u, knudsen_propagate, 2; lambda: 2, 'P'; l: -2, 'P');
+crate::uncertain::uncertain_functions!(weber, weber_u, weber_propagate, 4; rho: 2, 'P'; v: 4, 'N'; l: 2, 'P'; sigma: -2, 'P');
+crate::uncertain::uncertain_functions!(capillary, capillary_u, capillary_propagate, 3; mu: 2, 'P'; v: 2, 'N'; sigma: -2, 'P');
+crate::uncertain::uncertain_functions!(bond, bond_u, bond_propagate, 4; drho: 2, 'F'; g: 2, 'P'; l: 4, 'P'; sigma: -2, 'P');

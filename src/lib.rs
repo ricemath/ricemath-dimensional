@@ -68,6 +68,7 @@ pub mod matrix;
 pub mod notation;
 pub mod nullspace;
 pub mod pi;
+pub mod uncertain;
 
 pub use dimension::{BASE_COUNT, BASE_SYMBOLS, Dimension};
 pub use error::Error;
