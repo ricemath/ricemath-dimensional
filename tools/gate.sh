@@ -456,7 +456,7 @@ assert root.findtext("m:artifactId", namespaces=ns) == "ricemath-dimensional"
 assert len(root.findall("m:licenses/m:license", ns)) == 2, "pom.xml needs both licences"
 assert root.find("m:developers/m:developer", ns) is not None, "pom.xml lacks a developer"
 assert root.findtext("m:scm/m:url", namespaces=ns), "pom.xml lacks scm"
-assert not root.findall("m:dependencies/m:dependency", ns), "pom.xml must have no dependency"
+assert not root.findall("m:dependencies/m:dependency", ns), "pom.xml names a dependency"
 cargo = re.search(r'^version = "([^"]*)"', open("Cargo.toml").read(), re.M).group(1)
 assert root.findtext("m:version", namespaces=ns) == cargo, "pom.xml version differs from Cargo.toml"
 text = open(".github/workflows/maven.yml").read()
