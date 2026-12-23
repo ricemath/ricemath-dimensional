@@ -1,5 +1,5 @@
 //! Pin plain calls. Regenerate deliberately with:
-//! `python3 -I tools/oracle/gen_plain_api.py`
+//! `cargo test --offline --locked -j 2 --test plain_api_unchanged dump_plain_snapshot -- --ignored --nocapture | python3 -I tools/oracle/gen_plain_api.py`
 //! Tests only read the baseline; the generator owns writing it.
 
 use std::collections::BTreeMap;
