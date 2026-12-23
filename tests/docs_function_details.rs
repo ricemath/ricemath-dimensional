@@ -139,6 +139,7 @@ fn function_links_reach_english_articles() {
     let status = std::process::Command::new("python3")
         .args(["-I", "-c", r"
 import concurrent.futures
+import html
 import re
 import urllib.parse
 import urllib.request
@@ -158,6 +159,10 @@ def check(url):
     assert re.search(r'<title>.+?</title>', body, re.S), url
     assert 'Wikipedia does not have an article with this exact name' not in body, url
     assert 'mw-parser-output' in body, url
+    visible = html.unescape(re.sub(r'<[^>]+>', ' ', body)).casefold()
+    subject = urllib.parse.unquote(urllib.parse.urlsplit(url).path.removeprefix('/wiki/'))
+    terms = [term.casefold() for term in re.findall(r'[^\W_]+', subject) if len(term) > 2]
+    assert terms and all(term in visible for term in terms), (url, 'topic absent from article')
     print(url, '->', response.url, ': HTTP 200')
 
 with concurrent.futures.ThreadPoolExecutor(max_workers=16) as pool:
