@@ -71,9 +71,12 @@ fn every_function_explains_its_result_method_and_related_calls() {
             .collect();
         assert!(!anchors.is_empty(), "{name}: no related function");
         for anchor in anchors {
-            assert!(sections.iter().any(|(other, _)| {
-                other != name && other.to_lowercase().replace(':', "") == anchor
-            }), "{name}: invalid related function #{anchor}");
+            assert!(
+                sections.iter().any(|(other, _)| {
+                    other != name && other.to_lowercase().replace(':', "") == anchor
+                }),
+                "{name}: invalid related function #{anchor}"
+            );
         }
     }
 }
@@ -82,16 +85,35 @@ fn every_function_explains_its_result_method_and_related_calls() {
 fn explanation_terms_have_glossary_definitions_and_links() {
     // Given computation terms, when the glossary is read first, then each has a definition and article.
     let page = std::fs::read_to_string("docs/pages/functions.md").unwrap();
-    let glossary = page.split("## Words to know\n").nth(1).unwrap()
-        .split("\n## ").next().unwrap();
+    let glossary = page
+        .split("## Words to know\n")
+        .nth(1)
+        .unwrap()
+        .split("\n## ")
+        .next()
+        .unwrap();
     for term in [
-        "Gauss–Jordan elimination", "Greatest common divisor", "Least common multiple",
-        "Mantissa", "Half-integer", "Underflow", "Rounding", "Square root",
-        "Linear search", "Token", "Sign bit", "Free column",
+        "Gauss–Jordan elimination",
+        "Greatest common divisor",
+        "Least common multiple",
+        "Mantissa",
+        "Half-integer",
+        "Underflow",
+        "Rounding",
+        "Square root",
+        "Linear search",
+        "Token",
+        "Sign bit",
+        "Free column",
     ] {
-        let definition = glossary.lines().find(|line| line.starts_with(&format!("- **{term}:**")))
+        let definition = glossary
+            .lines()
+            .find(|line| line.starts_with(&format!("- **{term}:**")))
             .unwrap_or_else(|| panic!("missing glossary term {term}"));
-        assert!(definition.contains("https://en.wikipedia.org/wiki/"), "{term}");
+        assert!(
+            definition.contains("https://en.wikipedia.org/wiki/"),
+            "{term}"
+        );
         assert!(definition.contains(". Read more:"), "{term}");
     }
 }
@@ -99,7 +121,10 @@ fn explanation_terms_have_glossary_definitions_and_links() {
 #[test]
 fn explanation_sentence_counter_ignores_article_urls() {
     // Given article URLs and invalid lengths, when counted, then only visible sentences count.
-    assert_eq!(sentences("Read [this](https://en.wikipedia.org/wiki/Fraction). Then add."), 2);
+    assert_eq!(
+        sentences("Read [this](https://en.wikipedia.org/wiki/Fraction). Then add."),
+        2
+    );
     assert_eq!(sentences("One sentence."), 1);
     assert_eq!(sentences("No final stop"), 0);
 }
