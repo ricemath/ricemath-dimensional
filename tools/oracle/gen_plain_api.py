@@ -1,7 +1,7 @@
 """Generate plain-call compatibility data and the uncertainty scope page.
 
 Run: cargo test --offline --locked -j 2 --test plain_api_unchanged \
-    dump_plain_snapshot -- --ignored --nocapture | python3 -I tools/oracle/gen_plain_api.py
+    dump_plain_snapshot -- --nocapture | python3 -I tools/oracle/gen_plain_api.py
 The Rust command prints actual calls and source declarations; it never writes data.
 This is a compatibility snapshot, not an independent numerical oracle.
 """
@@ -53,8 +53,8 @@ def scalar_details(key: str) -> tuple[str, str, str]:
 def zero_seam(name: str, power: int, root: int, rule: str) -> str:
     """Compute the zero limits with other arguments one, using 50-digit arithmetic."""
     exponent = mp.mpf(power) / root
-    step = mp.mpf(0)
-    slope = mp.mpf(1) if exponent == 1 else mp.mpf(0)
+    step = mp.power(mp.mpf(0), exponent)
+    slope = exponent * mp.power(mp.mpf(0), exponent - 1) if exponent >= 1 else mp.inf
     if exponent < 1:
         right = "+inf"
         classification = "corner (vertical tangent; linear propagation fails)"

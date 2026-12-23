@@ -1,5 +1,5 @@
 //! Pin plain calls. Regenerate deliberately with:
-//! `cargo test --offline --locked -j 2 --test plain_api_unchanged dump_plain_snapshot -- --ignored --nocapture | python3 -I tools/oracle/gen_plain_api.py`
+//! `cargo test --offline --locked -j 2 --test plain_api_unchanged dump_plain_snapshot -- --nocapture | python3 -I tools/oracle/gen_plain_api.py`
 //! Tests only read the baseline; the generator owns writing it.
 
 use std::collections::BTreeMap;
@@ -278,25 +278,45 @@ fn changed_or_missing_pins_name_the_function() {
 fn scope_covers_public_functions() {
     // Given the scope page, when compared with source declarations, then each has one decision.
     let page = fs::read_to_string("docs/uncertainty-scope.md").unwrap();
-    for key in signatures()
-        .keys()
-        .filter_map(|key| key.strip_prefix("rust "))
-    {
+    for (declaration, signature) in signatures() {
+        let Some(key) = declaration.strip_prefix("rust ") else {
+            continue;
+        };
         let marker = format!("| `{key}` | ");
         let rows: Vec<_> = page
             .lines()
             .filter(|line| line.starts_with(&marker))
             .collect();
         assert_eq!(rows.len(), 1, "scope row for {key}");
-        assert!(
-            rows[0].contains("| in scope |") || rows[0].contains("| out: "),
-            "decision for {key}"
-        );
+        let decision = rows[0].split('|').nth(2).unwrap().trim();
+        if signature.contains("<T: Float>") && !signature.contains('[') {
+            assert_eq!(decision, "in scope", "real scalar {key}");
+            let args = signature
+                .split('(')
+                .nth(1)
+                .unwrap()
+                .split(')')
+                .next()
+                .unwrap();
+            for arg in args.split(',').filter(|a| !a.trim().is_empty()) {
+                let name = arg.split(':').next().unwrap().trim();
+                assert!(
+                    rows[0].contains(&format!("{name} ")),
+                    "input limit for {key}::{name}"
+                );
+            }
+        } else {
+            assert!(
+                decision
+                    .strip_prefix("out: ")
+                    .is_some_and(|r| !r.is_empty()),
+                "reason for {key}"
+            );
+        }
     }
 }
 
 #[test]
-#[ignore = "prints regeneration input; never writes files"]
 fn dump_plain_snapshot() {
     println!("BEGIN PLAIN SNAPSHOT");
     for (key, value) in snapshot() {
