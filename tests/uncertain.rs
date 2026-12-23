@@ -1,6 +1,6 @@
 //! Uncertainty propagation: independent references, domain limits and covariance.
 use ricemath_dimensional::{
-    convection, flow, forces,
+    convection, flow, forces, heat,
     uncertain::{Measured, WarningKind},
 };
 
@@ -63,6 +63,20 @@ fn reference_derivatives_and_variances() {
             "forces::weber" => replay!(forces::weber_propagate, 4),
             "forces::capillary" => replay!(forces::capillary_propagate, 3),
             "forces::bond" => replay!(forces::bond_propagate, 4),
+            "forces::archimedes" => replay!(forces::archimedes_propagate, 5),
+            "forces::galilei" => replay!(forces::galilei_propagate, 3),
+            "forces::morton" => replay!(forces::morton_propagate, 5),
+            "forces::ohnesorge" => replay!(forces::ohnesorge_propagate, 4),
+            "forces::dean" => replay!(forces::dean_propagate, 5),
+            "forces::rossby" => replay!(forces::rossby_propagate, 3),
+            "forces::ekman" => replay!(forces::ekman_propagate, 3),
+            "forces::cauchy" => replay!(forces::cauchy_propagate, 3),
+            "forces::stokes_number" => replay!(forces::stokes_number_propagate, 3),
+            "forces::hartmann" => replay!(forces::hartmann_propagate, 4),
+            "heat::prandtl" => replay!(heat::prandtl_propagate, 3),
+            "heat::nusselt" => replay!(heat::nusselt_propagate, 3),
+            "heat::biot" => replay!(heat::biot_propagate, 3),
+            "heat::peclet" => replay!(heat::peclet_propagate, 3),
             "convection::grashof" => replay!(convection::grashof_propagate, 5),
             "convection::rayleigh" => replay!(convection::rayleigh_propagate, 6),
             "convection::richardson" => replay!(convection::richardson_propagate, 5),
@@ -75,7 +89,7 @@ fn reference_derivatives_and_variances() {
         close(output, deviation, tolerance);
         count += 1;
     }
-    assert_eq!(count, 56);
+    assert_eq!(count, 112);
 }
 
 // Reuse the same behavioral checks for each paired scalar API.
@@ -559,4 +573,214 @@ fn smooth_representation_seams_from_both_sides() {
             }
         }
     }
+}
+
+#[test]
+fn archimedes_bits_exact_limits_and_zero_slopes() {
+    // Given both float APIs and every limit, when called, then plain bits and domain behavior are preserved.
+    use forces::{archimedes, archimedes_propagate, archimedes_u};
+    check_function(
+        |v| archimedes(v[0], v[1], v[2], v[3], v[4]).unwrap(),
+        |v| archimedes_u(v[0], v[1], v[2], v[3], v[4]).unwrap(),
+        |v| archimedes_u(v[0], v[1], v[2], v[3], v[4]).unwrap(),
+        |v| archimedes(v[0], v[1], v[2], v[3], v[4]).unwrap(),
+        |v, u| archimedes_propagate(v, u, None),
+        ["rho", "drho", "g", "l", "mu"],
+        ['P', 'F', 'P', 'P', 'P'],
+    );
+}
+
+#[test]
+fn galilei_bits_exact_limits_and_zero_slopes() {
+    // Given both float APIs and every limit, when called, then plain bits and domain behavior are preserved.
+    use forces::{galilei, galilei_propagate, galilei_u};
+    check_function(
+        |v| galilei(v[0], v[1], v[2]).unwrap(),
+        |v| galilei_u(v[0], v[1], v[2]).unwrap(),
+        |v| galilei_u(v[0], v[1], v[2]).unwrap(),
+        |v| galilei(v[0], v[1], v[2]).unwrap(),
+        |v, u| galilei_propagate(v, u, None),
+        ["g", "l", "nu"],
+        ['P', 'P', 'P'],
+    );
+}
+
+#[test]
+fn morton_bits_exact_limits_and_zero_slopes() {
+    // Given both float APIs and every limit, when called, then plain bits and domain behavior are preserved.
+    use forces::{morton, morton_propagate, morton_u};
+    check_function(
+        |v| morton(v[0], v[1], v[2], v[3], v[4]).unwrap(),
+        |v| morton_u(v[0], v[1], v[2], v[3], v[4]).unwrap(),
+        |v| morton_u(v[0], v[1], v[2], v[3], v[4]).unwrap(),
+        |v| morton(v[0], v[1], v[2], v[3], v[4]).unwrap(),
+        |v, u| morton_propagate(v, u, None),
+        ["g", "mu", "drho", "rho", "sigma"],
+        ['P', 'N', 'F', 'P', 'P'],
+    );
+}
+
+#[test]
+fn ohnesorge_bits_exact_limits_and_zero_slopes() {
+    // Given both float APIs and every limit, when called, then plain bits and domain behavior are preserved.
+    use forces::{ohnesorge, ohnesorge_propagate, ohnesorge_u};
+    check_function(
+        |v| ohnesorge(v[0], v[1], v[2], v[3]).unwrap(),
+        |v| ohnesorge_u(v[0], v[1], v[2], v[3]).unwrap(),
+        |v| ohnesorge_u(v[0], v[1], v[2], v[3]).unwrap(),
+        |v| ohnesorge(v[0], v[1], v[2], v[3]).unwrap(),
+        |v, u| ohnesorge_propagate(v, u, None),
+        ["mu", "rho", "sigma", "l"],
+        ['N', 'P', 'P', 'P'],
+    );
+}
+
+#[test]
+fn dean_bits_exact_limits_and_zero_slopes() {
+    // Given both float APIs and every limit, when called, then plain bits and domain behavior are preserved.
+    use forces::{dean, dean_propagate, dean_u};
+    check_function(
+        |v| dean(v[0], v[1], v[2], v[3], v[4]).unwrap(),
+        |v| dean_u(v[0], v[1], v[2], v[3], v[4]).unwrap(),
+        |v| dean_u(v[0], v[1], v[2], v[3], v[4]).unwrap(),
+        |v| dean(v[0], v[1], v[2], v[3], v[4]).unwrap(),
+        |v, u| dean_propagate(v, u, None),
+        ["rho", "v", "d", "mu", "dc"],
+        ['P', 'N', 'P', 'P', 'P'],
+    );
+}
+
+#[test]
+fn rossby_bits_exact_limits_and_zero_slopes() {
+    // Given both float APIs and every limit, when called, then plain bits and domain behavior are preserved.
+    use forces::{rossby, rossby_propagate, rossby_u};
+    check_function(
+        |v| rossby(v[0], v[1], v[2]).unwrap(),
+        |v| rossby_u(v[0], v[1], v[2]).unwrap(),
+        |v| rossby_u(v[0], v[1], v[2]).unwrap(),
+        |v| rossby(v[0], v[1], v[2]).unwrap(),
+        |v, u| rossby_propagate(v, u, None),
+        ["v", "f", "l"],
+        ['N', 'P', 'P'],
+    );
+}
+
+#[test]
+fn ekman_bits_exact_limits_and_zero_slopes() {
+    // Given both float APIs and every limit, when called, then plain bits and domain behavior are preserved.
+    use forces::{ekman, ekman_propagate, ekman_u};
+    check_function(
+        |v| ekman(v[0], v[1], v[2]).unwrap(),
+        |v| ekman_u(v[0], v[1], v[2]).unwrap(),
+        |v| ekman_u(v[0], v[1], v[2]).unwrap(),
+        |v| ekman(v[0], v[1], v[2]).unwrap(),
+        |v, u| ekman_propagate(v, u, None),
+        ["nu", "f", "l"],
+        ['N', 'P', 'P'],
+    );
+}
+
+#[test]
+fn cauchy_bits_exact_limits_and_zero_slopes() {
+    // Given both float APIs and every limit, when called, then plain bits and domain behavior are preserved.
+    use forces::{cauchy, cauchy_propagate, cauchy_u};
+    check_function(
+        |v| cauchy(v[0], v[1], v[2]).unwrap(),
+        |v| cauchy_u(v[0], v[1], v[2]).unwrap(),
+        |v| cauchy_u(v[0], v[1], v[2]).unwrap(),
+        |v| cauchy(v[0], v[1], v[2]).unwrap(),
+        |v, u| cauchy_propagate(v, u, None),
+        ["rho", "v", "k_bulk"],
+        ['P', 'N', 'P'],
+    );
+}
+
+#[test]
+fn stokes_number_bits_exact_limits_and_zero_slopes() {
+    // Given both float APIs and every limit, when called, then plain bits and domain behavior are preserved.
+    use forces::{stokes_number, stokes_number_propagate, stokes_number_u};
+    check_function(
+        |v| stokes_number(v[0], v[1], v[2]).unwrap(),
+        |v| stokes_number_u(v[0], v[1], v[2]).unwrap(),
+        |v| stokes_number_u(v[0], v[1], v[2]).unwrap(),
+        |v| stokes_number(v[0], v[1], v[2]).unwrap(),
+        |v, u| stokes_number_propagate(v, u, None),
+        ["tau", "v", "l"],
+        ['N', 'N', 'P'],
+    );
+}
+
+#[test]
+fn hartmann_bits_exact_limits_and_zero_slopes() {
+    // Given both float APIs and every limit, when called, then plain bits and domain behavior are preserved.
+    use forces::{hartmann, hartmann_propagate, hartmann_u};
+    check_function(
+        |v| hartmann(v[0], v[1], v[2], v[3]).unwrap(),
+        |v| hartmann_u(v[0], v[1], v[2], v[3]).unwrap(),
+        |v| hartmann_u(v[0], v[1], v[2], v[3]).unwrap(),
+        |v| hartmann(v[0], v[1], v[2], v[3]).unwrap(),
+        |v, u| hartmann_propagate(v, u, None),
+        ["b", "l", "sigma_e", "mu"],
+        ['N', 'P', 'N', 'P'],
+    );
+}
+
+#[test]
+fn prandtl_bits_exact_limits_and_zero_slopes() {
+    // Given both float APIs and every limit, when called, then plain bits and domain behavior are preserved.
+    use heat::{prandtl, prandtl_propagate, prandtl_u};
+    check_function(
+        |v| prandtl(v[0], v[1], v[2]).unwrap(),
+        |v| prandtl_u(v[0], v[1], v[2]).unwrap(),
+        |v| prandtl_u(v[0], v[1], v[2]).unwrap(),
+        |v| prandtl(v[0], v[1], v[2]).unwrap(),
+        |v, u| prandtl_propagate(v, u, None),
+        ["cp", "mu", "k"],
+        ['P', 'P', 'P'],
+    );
+}
+
+#[test]
+fn nusselt_bits_exact_limits_and_zero_slopes() {
+    // Given both float APIs and every limit, when called, then plain bits and domain behavior are preserved.
+    use heat::{nusselt, nusselt_propagate, nusselt_u};
+    check_function(
+        |v| nusselt(v[0], v[1], v[2]).unwrap(),
+        |v| nusselt_u(v[0], v[1], v[2]).unwrap(),
+        |v| nusselt_u(v[0], v[1], v[2]).unwrap(),
+        |v| nusselt(v[0], v[1], v[2]).unwrap(),
+        |v, u| nusselt_propagate(v, u, None),
+        ["h", "l", "k"],
+        ['N', 'P', 'P'],
+    );
+}
+
+#[test]
+fn biot_bits_exact_limits_and_zero_slopes() {
+    // Given both float APIs and every limit, when called, then plain bits and domain behavior are preserved.
+    use heat::{biot, biot_propagate, biot_u};
+    check_function(
+        |v| biot(v[0], v[1], v[2]).unwrap(),
+        |v| biot_u(v[0], v[1], v[2]).unwrap(),
+        |v| biot_u(v[0], v[1], v[2]).unwrap(),
+        |v| biot(v[0], v[1], v[2]).unwrap(),
+        |v, u| biot_propagate(v, u, None),
+        ["h", "l", "k"],
+        ['N', 'P', 'P'],
+    );
+}
+
+#[test]
+fn peclet_bits_exact_limits_and_zero_slopes() {
+    // Given both float APIs and every limit, when called, then plain bits and domain behavior are preserved.
+    use heat::{peclet, peclet_propagate, peclet_u};
+    check_function(
+        |v| peclet(v[0], v[1], v[2]).unwrap(),
+        |v| peclet_u(v[0], v[1], v[2]).unwrap(),
+        |v| peclet_u(v[0], v[1], v[2]).unwrap(),
+        |v| peclet(v[0], v[1], v[2]).unwrap(),
+        |v, u| peclet_propagate(v, u, None),
+        ["v", "l", "alpha"],
+        ['N', 'P', 'P'],
+    );
 }
