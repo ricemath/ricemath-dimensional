@@ -431,52 +431,44 @@ fn uncertain_fault(e: &UncertainError, inputs: &[&str]) -> Fault {
     }
 }
 
+/// The core propagation function of `N` inputs, at `f64`.
+type Core<const N: usize> =
+    fn(
+        [f64; N],
+        [f64; N],
+        Option<[[f64; N]; N]>,
+    ) -> Result<ricemath_dimensional::uncertain::Propagated<f64, N>, UncertainError>;
+
+/// The output pointers of a propagation: value, deviation, note and gradient (null if absent).
+type Outputs = (*mut f64, *mut f64, *mut i32, *mut f64);
+
 /// The body of a propagation export with `N` inputs: reads, computes, stages and then writes.
 ///
 /// # Safety
 ///
-/// `value` and `std_dev` hold `N` doubles, `corr` is null or holds `N * N` doubles,
-/// `out_grad` is null or has room for `N` doubles, and the other outputs are valid for one write.
-/// No pointer is null except `corr` and `out_grad`.
-#[expect(
-    clippy::too_many_arguments,
-    reason = "the C ABI of the propagation exports has this fixed parameter list"
-)]
+/// `value` and `std_dev` hold `N` doubles, `matrix` is null or holds `N * N` doubles,
+/// `out.3` is null or has room for `N` doubles, and the other outputs are valid for one write.
+/// No pointer is null except `matrix` and `out.3`.
 unsafe fn propagate_body<const N: usize>(
     inputs: &[&str],
-    core: fn(
-        [f64; N],
-        [f64; N],
-        Option<[[f64; N]; N]>,
-    ) -> Result<ricemath_dimensional::uncertain::Propagated<f64, N>, UncertainError>,
+    function: Core<N>,
     value: *const f64,
     std_dev: *const f64,
-    corr: *const f64,
-    out: (*mut f64, *mut f64, *mut i32, *mut f64),
+    matrix: *const f64,
+    out: Outputs,
 ) -> Result<(), Fail> {
-    let mut values = [0.0; N];
-    let mut deviations = [0.0; N];
-    for (i, (v, d)) in values.iter_mut().zip(&mut deviations).enumerate() {
-        // SAFETY: the caller gives `N` readable doubles at each pointer.
-        unsafe {
-            *v = value.add(i).read();
-            *d = std_dev.add(i).read();
-        }
-    }
-    let matrix = if corr.is_null() {
+    // SAFETY: the caller gives `N` readable doubles at `value`; `[f64; N]` has the alignment of `f64`.
+    let values = unsafe { value.cast::<[f64; N]>().read() };
+    // SAFETY: the caller gives `N` readable doubles at `std_dev`.
+    let deviations = unsafe { std_dev.cast::<[f64; N]>().read() };
+    let correlation = if matrix.is_null() {
         None
     } else {
-        let mut m = [[0.0; N]; N];
-        for (i, row) in m.iter_mut().enumerate() {
-            for (j, cell) in row.iter_mut().enumerate() {
-                // SAFETY: a non-null `corr` holds `N * N` readable doubles.
-                *cell = unsafe { corr.add(i * N + j).read() };
-            }
-        }
-        Some(m)
+        // SAFETY: a non-null `matrix` holds `N * N` readable doubles in row-major order.
+        Some(unsafe { matrix.cast::<[[f64; N]; N]>().read() })
     };
-    let result =
-        core(values, deviations, matrix).map_err(|e| Fail::Ready(uncertain_fault(&e, inputs)))?;
+    let result = function(values, deviations, correlation)
+        .map_err(|e| Fail::Ready(uncertain_fault(&e, inputs)))?;
     let note = result.output.warning.map_or(0, |w| {
         let place = inputs.iter().position(|n| *n == w.input).unwrap_or(0);
         RM_DIMENSIONAL_NOTE_NEAR_LIMIT + 256 * i32::try_from(place + 1).unwrap_or(0)
@@ -487,16 +479,15 @@ unsafe fn propagate_body<const N: usize>(
         note,
         gradient: result.gradient,
     };
-    // SAFETY: every output pointer is valid for its write, and nothing failed after this point.
-    unsafe {
-        out.0.write(staged.value);
-        out.1.write(staged.std_dev);
-        out.2.write(staged.note);
-        if !out.3.is_null() {
-            for (i, g) in staged.gradient.iter().enumerate() {
-                out.3.add(i).write(*g);
-            }
-        }
+    // SAFETY: nothing fails after this point; the caller gives valid output pointers.
+    unsafe { out.0.write(staged.value) };
+    // SAFETY: as above.
+    unsafe { out.1.write(staged.std_dev) };
+    // SAFETY: as above.
+    unsafe { out.2.write(staged.note) };
+    if !out.3.is_null() {
+        // SAFETY: a non-null `out.3` has room for `N` doubles.
+        unsafe { out.3.cast::<[f64; N]>().write(staged.gradient) };
     }
     Ok(())
 }
@@ -504,11 +495,11 @@ unsafe fn propagate_body<const N: usize>(
 /// The kind of a near-limit note.
 const RM_DIMENSIONAL_NOTE_NEAR_LIMIT: i32 = 1;
 /// A standard deviation is negative, infinite or NaN.
-pub const RM_DIMENSIONAL_BAD_STD_DEV: i32 = 6;
+const RM_DIMENSIONAL_BAD_STD_DEV: i32 = 6;
 /// The correlation matrix is not valid.
-pub const RM_DIMENSIONAL_BAD_CORRELATION: i32 = 7;
+const RM_DIMENSIONAL_BAD_CORRELATION: i32 = 7;
 /// No valid linear uncertainty exists.
-pub const RM_DIMENSIONAL_UNAVAILABLE: i32 = 8;
+const RM_DIMENSIONAL_UNAVAILABLE: i32 = 8;
 
 /// One exported propagation function.
 macro_rules! propagate_export {
@@ -524,10 +515,6 @@ macro_rules! propagate_export {
         /// for reads of its square, `out_grad` is null or valid for writes of the input count,
         /// the other outputs are valid for one write, and `detail` is null or valid for one write.
         #[unsafe(no_mangle)]
-        #[expect(
-            clippy::too_many_arguments,
-            reason = "the C ABI of the propagation exports has this fixed parameter list"
-        )]
         pub unsafe extern "C" fn $name(
             value: *const f64,
             std_dev: *const f64,

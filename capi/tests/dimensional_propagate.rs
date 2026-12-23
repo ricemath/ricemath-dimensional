@@ -2,7 +2,7 @@
 //! `capi/tests/dimensional_propagate/`. The Rust side builds the static library, writes the
 //! export table from the reference rows and the header, compiles the C program and runs a scenario.
 #![cfg(test)]
-use std::fmt::Write as _;
+use core::fmt::Write as _;
 use std::fs;
 use std::path::PathBuf;
 use std::process::Command;
@@ -67,7 +67,11 @@ fn table() -> String {
         )
         .unwrap();
     }
-    write!(out, "static const struct entry TABLE[] = {{\n{entries}}};\n").unwrap();
+    write!(
+        out,
+        "static const struct entry TABLE[] = {{\n{entries}}};\n"
+    )
+    .unwrap();
     out
 }
 
