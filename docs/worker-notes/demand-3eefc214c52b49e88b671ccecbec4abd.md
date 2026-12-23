@@ -30,3 +30,4 @@ The gate session is still running in Ada proof analysis. Process inspection from
 Ada proved all 273 checks and passed all 24 AUnit tests. The gate has moved on to Perl checks and tests with no failures.
 - 2026-12-23T08:10:54Z launcher: no commit for 60 s; 1193 s elapsed. Files changed so far: docs/worker-notes/demand-3eefc214c52b49e88b671ccecbec4abd.md, src/catalog.rs, src/convection.rs, src/dimension.rs, src/float.rs, src/flow.rs, src/forces.rs, src/heat.rs, src/mass.rs, src/matrix.rs, src/notation.rs, src/nullspace.rs.
 Perl passed all 185 tests and its syntax, documentation, lint, and format checks. Python lint passed; the gate is compiling and checking the Python extension before the remaining platform wrappers.
+Python extension checks passed; package tests reported 191 passed and 3 existing skips, and wheel-installation replay reported 12 passed. MATLAB generated-file and lint checks passed; Octave tests and the final platform checks are running.
