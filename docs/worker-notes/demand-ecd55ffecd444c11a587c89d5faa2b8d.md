@@ -1,1 +1,2 @@
 Merge brought only Go files (no conflict). Plan: audit what C ABI-3 still lacks (exports, tests, docs, release archive), fill gaps, run gate.
+- 2026-12-23T23:49:32Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: .github/workflows/c-release.yml, CHANGELOG.md, docs/worker-notes/demand-ecd55ffecd444c11a587c89d5faa2b8d.md, go/uncertain_forces_mass.go, go/uncertain_smooth_test.go, tests/wheels_manylinux.rs.
