@@ -87,24 +87,41 @@ fn signatures() -> BTreeMap<String, String> {
     result
 }
 
+fn pin_values(
+    rows: &mut BTreeMap<String, String>,
+    name: &str,
+    call64: impl Fn(f64) -> u64,
+    call32: impl Fn(f32) -> u32,
+) {
+    for (point, base) in [1.125_f64, 2.75, 7.375].into_iter().enumerate() {
+        rows.insert(
+            format!("bits {name} f64 {point}"),
+            format!("{:016x}", call64(base)),
+        );
+    }
+    for (point, base) in [1.125_f32, 2.75, 7.375].into_iter().enumerate() {
+        rows.insert(
+            format!("bits {name} f32 {point}"),
+            format!("{:08x}", call32(base)),
+        );
+    }
+}
+
 fn snapshot() -> BTreeMap<String, String> {
     let mut rows = signatures();
     macro_rules! pin {
         ($module:ident::$name:ident, $($arg:ident),+) => {
-            for (point, base) in [1.125_f64, 2.75, 7.375].into_iter().enumerate() {
+            pin_values(&mut rows, stringify!($name), |base: f64| {
                 let mut offset = 0.0;
                 $(let $arg = { offset += 0.125; base + offset };)+
                 let _ = offset;
-                let value = ricemath_dimensional::$module::$name($($arg),+).unwrap();
-                rows.insert(format!("bits {} f64 {point}", stringify!($name)), format!("{:016x}", value.to_bits()));
-            }
-            for (point, base) in [1.125_f32, 2.75, 7.375].into_iter().enumerate() {
+                ricemath_dimensional::$module::$name($($arg),+).unwrap().to_bits()
+            }, |base: f32| {
                 let mut offset = 0.0;
                 $(let $arg = { offset += 0.125; base + offset };)+
                 let _ = offset;
-                let value = ricemath_dimensional::$module::$name($($arg),+).unwrap();
-                rows.insert(format!("bits {} f32 {point}", stringify!($name)), format!("{:08x}", value.to_bits()));
-            }
+                ricemath_dimensional::$module::$name($($arg),+).unwrap().to_bits()
+            });
         };
     }
     pin!(flow::reynolds, rho, v, l, mu);
@@ -167,7 +184,7 @@ fn differences(baseline: &str, actual: &BTreeMap<String, String>) -> Vec<String>
 fn pinned_signatures_and_bits() {
     // Given the plain baseline, when signatures and calls are read, then every pin still matches.
     let baseline = fs::read_to_string("tests/data/plain_api.txt").unwrap();
-    assert!(!baseline.is_empty());
+    assert_ne!(baseline, "");
     let changed = differences(&baseline, &snapshot());
     assert!(
         changed.is_empty(),
@@ -188,7 +205,10 @@ fn changed_or_missing_pins_name_the_function() {
         differences(baseline, &actual),
         ["rust flow::mach", "bits mach f64 0", "c missing"]
     );
-    assert!(differences("rust new_function\tallowed\n", &actual).is_empty());
+    assert_eq!(
+        differences("rust new_function\tallowed\n", &actual).len(),
+        0
+    );
 }
 
 #[test]

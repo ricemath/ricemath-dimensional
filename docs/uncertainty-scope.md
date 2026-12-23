@@ -34,10 +34,10 @@ No universal caller std_dev is assumed outside these illustrative test cases.
 |---|---|---|---|---|
 | `catalog::catalog` | out: takes or returns arrays/slices | — | — | — |
 | `catalog::find` | out: catalog lookup helper | — | — | — |
-| `convection::eckert` | in scope | g > 0; beta any sign; dt any sign; l > 0; nu > 0; dt != 0 | `(g * beta * dt * l * l * l) / (nu * nu)` | beta=0: step 0.0, slopes 1.0/1.0; smooth; dt=0: excluded pole; limits -inf/+inf, slopes -inf/-inf; jump (no finite step) |
+| `convection::eckert` | in scope | v >= 0; cp > 0; dt any sign; dt != 0 | `(v * v) / (cp * dt)` | v=0: step 0.0, slopes outside domain/0.0; smooth; dt=0: excluded pole; limits -inf/+inf, slopes -inf/-inf; jump (no finite step) |
 | `convection::grashof` | in scope | g > 0; beta any sign; dt any sign; l > 0; nu > 0 | `(g * beta * dt * l * l * l) / (nu * nu)` | beta=0: step 0.0, slopes 1.0/1.0; smooth; dt=0: step 0.0, slopes 1.0/1.0; smooth |
-| `convection::rayleigh` | in scope | g > 0; beta any sign; dt any sign; l > 0; nu > 0 | `(g * beta * dt * l * l * l) / (nu * nu)` | beta=0: step 0.0, slopes 1.0/1.0; smooth; dt=0: step 0.0, slopes 1.0/1.0; smooth |
-| `convection::richardson` | in scope | g > 0; beta any sign; dt any sign; l > 0; nu > 0 | `(g * beta * dt * l * l * l) / (nu * nu)` | beta=0: step 0.0, slopes 1.0/1.0; smooth; dt=0: step 0.0, slopes 1.0/1.0; smooth |
+| `convection::rayleigh` | in scope | g > 0; beta any sign; dt any sign; l > 0; nu > 0; alpha > 0 | `(g * beta * dt * l * l * l) / (nu * alpha)` | beta=0: step 0.0, slopes 1.0/1.0; smooth; dt=0: step 0.0, slopes 1.0/1.0; smooth |
+| `convection::richardson` | in scope | g > 0; beta any sign; dt any sign; l > 0; v > 0 | `(g * beta * dt * l) / (v * v)` | beta=0: step 0.0, slopes 1.0/1.0; smooth; dt=0: step 0.0, slopes 1.0/1.0; smooth |
 | `dimension::Dimension::is_dimensionless` | out: exact or integer operation | — | — | — |
 | `dimension::Dimension::new` | out: exact or integer operation | — | — | — |
 | `dimension::Dimension::power` | out: exact or integer operation | — | — | — |
@@ -56,29 +56,29 @@ No universal caller std_dev is assumed outside these illustrative test cases.
 | `flow::reynolds` | in scope | rho > 0; v >= 0; l > 0; mu > 0 | `(rho * v * l) / (mu)` | v=0: step 0.0, slopes outside domain/1.0; smooth |
 | `flow::reynolds_kinematic` | in scope | v >= 0; l > 0; nu > 0 | `(v * l) / (nu)` | v=0: step 0.0, slopes outside domain/1.0; smooth |
 | `forces::archimedes` | in scope | rho > 0; drho any sign; g > 0; l > 0; mu > 0 | `(rho * drho * g * l * l * l) / (mu * mu)` | drho=0: step 0.0, slopes 1.0/1.0; smooth |
-| `forces::bond` | in scope | f >= 0; l > 0; v > 0 | `(f * l) / (v)` | f=0: step 0.0, slopes outside domain/1.0; smooth |
-| `forces::capillary` | in scope | f >= 0; l > 0; v > 0 | `(f * l) / (v)` | f=0: step 0.0, slopes outside domain/1.0; smooth |
+| `forces::bond` | in scope | drho any sign; g > 0; l > 0; sigma > 0 | `(drho * g * l * l) / (sigma)` | drho=0: step 0.0, slopes 1.0/1.0; smooth |
+| `forces::capillary` | in scope | mu > 0; v >= 0; sigma > 0 | `(mu * v) / (sigma)` | v=0: step 0.0, slopes outside domain/1.0; smooth |
 | `forces::cauchy` | in scope | rho > 0; v >= 0; k_bulk > 0 | `(rho * v * v) / (k_bulk)` | v=0: step 0.0, slopes outside domain/0.0; smooth |
 | `forces::dean` | in scope | rho > 0; v >= 0; d > 0; mu > 0; dc > 0 | `sqrt((rho * rho * v * v * d * d * d) / (mu * mu * dc))` | v=0: step 0.0, slopes outside domain/1.0; smooth |
 | `forces::ekman` | in scope | nu >= 0; f > 0; l > 0 | `(nu) / (f * l * l)` | nu=0: step 0.0, slopes outside domain/1.0; smooth |
 | `forces::galilei` | in scope | g > 0; l > 0; nu > 0 | `(g * l * l * l) / (nu * nu)` | none in the valid domain |
 | `forces::hartmann` | in scope | b >= 0; l > 0; sigma_e >= 0; mu > 0 | `sqrt((b * b * l * l * sigma_e) / (mu))` | b=0: step 0.0, slopes outside domain/1.0; smooth; sigma_e=0: step 0.0, slopes outside domain/+inf; corner (vertical tangent; linear propagation fails) |
-| `forces::knudsen` | in scope | f >= 0; l > 0; v > 0 | `(f * l) / (v)` | f=0: step 0.0, slopes outside domain/1.0; smooth |
+| `forces::knudsen` | in scope | lambda > 0; l > 0 | `(lambda) / (l)` | none in the valid domain |
 | `forces::morton` | in scope | g > 0; mu >= 0; drho any sign; rho > 0; sigma > 0 | `(g * mu * mu * mu * mu * drho) / (rho * rho * sigma * sigma * sigma)` | mu=0: step 0.0, slopes outside domain/0.0; smooth; drho=0: step 0.0, slopes 1.0/1.0; smooth |
 | `forces::ohnesorge` | in scope | mu >= 0; rho > 0; sigma > 0; l > 0 | `sqrt((mu * mu) / (rho * sigma * l))` | mu=0: step 0.0, slopes outside domain/1.0; smooth |
 | `forces::rossby` | in scope | v >= 0; f > 0; l > 0 | `(v) / (f * l)` | v=0: step 0.0, slopes outside domain/1.0; smooth |
 | `forces::stokes_number` | in scope | tau >= 0; v >= 0; l > 0 | `(tau * v) / (l)` | tau=0: step 0.0, slopes outside domain/1.0; smooth; v=0: step 0.0, slopes outside domain/1.0; smooth |
 | `forces::strouhal` | in scope | f >= 0; l > 0; v > 0 | `(f * l) / (v)` | f=0: step 0.0, slopes outside domain/1.0; smooth |
-| `forces::weber` | in scope | f >= 0; l > 0; v > 0 | `(f * l) / (v)` | f=0: step 0.0, slopes outside domain/1.0; smooth |
-| `heat::biot` | in scope | cp > 0; mu > 0; k > 0 | `(cp * mu) / (k)` | none in the valid domain |
+| `forces::weber` | in scope | rho > 0; v >= 0; l > 0; sigma > 0 | `(rho * v * v * l) / (sigma)` | v=0: step 0.0, slopes outside domain/0.0; smooth |
+| `heat::biot` | in scope | h >= 0; l > 0; k > 0 | `(h * l) / (k)` | h=0: step 0.0, slopes outside domain/1.0; smooth |
 | `heat::boiling` | in scope | q >= 0; mass_flux > 0; h_fg > 0 | `(q) / (mass_flux * h_fg)` | q=0: step 0.0, slopes outside domain/1.0; smooth |
-| `heat::fourier` | in scope | cp > 0; mu > 0; k > 0 | `(cp * mu) / (k)` | none in the valid domain |
+| `heat::fourier` | in scope | alpha > 0; t >= 0; l > 0 | `(alpha * t) / (l * l)` | t=0: step 0.0, slopes outside domain/1.0; smooth |
 | `heat::graetz` | in scope | v >= 0; d > 0; x > 0; alpha > 0 | `(v * d * d) / (x * alpha)` | v=0: step 0.0, slopes outside domain/1.0; smooth |
 | `heat::jakob` | in scope | cp > 0; dt any sign; h_fg > 0 | `(cp * dt) / (h_fg)` | dt=0: step 0.0, slopes 1.0/1.0; smooth |
-| `heat::nusselt` | in scope | cp > 0; mu > 0; k > 0 | `(cp * mu) / (k)` | none in the valid domain |
-| `heat::peclet` | in scope | cp > 0; mu > 0; k > 0 | `(cp * mu) / (k)` | none in the valid domain |
+| `heat::nusselt` | in scope | h >= 0; l > 0; k > 0 | `(h * l) / (k)` | h=0: step 0.0, slopes outside domain/1.0; smooth |
+| `heat::peclet` | in scope | v >= 0; l > 0; alpha > 0 | `(v * l) / (alpha)` | v=0: step 0.0, slopes outside domain/1.0; smooth |
 | `heat::prandtl` | in scope | cp > 0; mu > 0; k > 0 | `(cp * mu) / (k)` | none in the valid domain |
-| `heat::stanton` | in scope | cp > 0; mu > 0; k > 0 | `(cp * mu) / (k)` | none in the valid domain |
+| `heat::stanton` | in scope | h >= 0; rho > 0; v > 0; cp > 0 | `(h) / (rho * v * cp)` | h=0: step 0.0, slopes outside domain/1.0; smooth |
 | `heat::stefan` | in scope | cp > 0; dt any sign; l_f > 0 | `(cp * dt) / (l_f)` | dt=0: step 0.0, slopes 1.0/1.0; smooth |
 | `mass::damkohler` | in scope | k >= 0; l > 0; v > 0 | `(k * l) / (v)` | k=0: step 0.0, slopes outside domain/1.0; smooth |
 | `mass::lewis` | in scope | alpha > 0; d > 0 | `(alpha) / (d)` | none in the valid domain |
@@ -115,6 +115,141 @@ No universal caller std_dev is assumed outside these illustrative test cases.
 | `rational::Rational::is_zero` | out: exact or integer operation | — | — | — |
 | `rational::Rational::new` | out: exact or integer operation | — | — | — |
 | `rational::Rational::numer` | out: exact or integer operation | — | — | — |
+
+## Shared function descriptions
+
+### biot
+
+**In plain words:** Compares heat transfer at a surface with conduction inside a solid. Use it to judge how strongly the temperature can vary inside the solid.
+
+### bond
+
+**In plain words:** Compares the effect of gravity with the force that holds a liquid surface together. Use it to compare the shapes of drops or bubbles.
+
+### capillary
+
+**In plain words:** Compares resistance to flow with the force that holds a liquid surface together. Use it when a moving fluid has a free surface.
+
+### catalog
+
+**In plain words:** Lists the named comparison numbers that have stored definitions. Use it to browse the meanings of symbols and inputs.
+
+### defaultrepeating
+
+**In plain words:** Chooses measurements that can cancel the units of the others. Use it when you have no preferred choice.
+
+### eckert
+
+**In plain words:** Compares energy of flow motion with heat from a temperature difference. Use it to judge the role of flow energy in heating.
+
+### euler
+
+**In plain words:** Compares a pressure difference with the effect of flow motion. Use it to compare pressure changes in flows of different sizes.
+
+### find
+
+**In plain words:** Looks up the meaning of a named comparison number. Use it when you know its exact symbol.
+
+### formatdimension
+
+**In plain words:** Writes the kind of measurement as short text. Use it to display a dimension without storing a measured value.
+
+### fourier
+
+**In plain words:** Compares elapsed time with the time for heat to spread across a length. Use it to compare heating or cooling at different times.
+
+### froude
+
+**In plain words:** Compares flow motion with the effect of gravity. Use it to compare flows with a free surface.
+
+### grashof
+
+**In plain words:** Compares motion caused by a temperature-related density change with resistance to flow. Use it for fluid motion caused by heating.
+
+### knudsen
+
+**In plain words:** Compares the distance a molecule travels between collisions with the size of a passage. Use it to judge whether individual molecular motion matters.
+
+### lewis
+
+**In plain words:** Compares how fast heat spreads with how fast a substance spreads. Use it when heat and mixing occur together.
+
+### mach
+
+**In plain words:** Compares the speed of a flow with the speed of sound. Use it to check how fast the flow is relative to sound.
+
+### masspeclet
+
+**In plain words:** Compares transport by moving fluid with spreading of a substance by diffusion. Use it to compare mixing along a flow.
+
+### nullspacebasis
+
+**In plain words:** Finds independent ways to combine measurements so their units cancel. Use it when you need whole-number powers.
+
+### nusselt
+
+**In plain words:** Compares heat transfer at a surface with conduction through the fluid. Use it to compare cooling or heating by fluid motion.
+
+### parsedimension
+
+**In plain words:** Reads a kind of measurement from short text. Use it when a user or file supplies a dimension.
+
+### peclet
+
+**In plain words:** Compares heat carried by moving fluid with heat spreading by diffusion. Use it to compare heat transport along a flow.
+
+### pigroups
+
+**In plain words:** Builds combinations of measurements whose units cancel. Use it when you want each remaining measurement to have its own comparison group.
+
+### prandtl
+
+**In plain words:** Compares how fast motion spreads with how fast heat spreads. Use it to compare heat transfer in different fluids.
+
+### productdimension
+
+**In plain words:** Finds which units remain in a product of powered quantities. Use it to check whether a proposed combination has no units.
+
+### rank
+
+**In plain words:** Counts the independent measurement kinds in a list. Use it to find how many combinations can have their units cancel.
+
+### rayleigh
+
+**In plain words:** Compares motion caused by heating with the spreading of both heat and motion. Use it to compare natural circulation.
+
+### reynolds
+
+**In plain words:** Compares the tendency of a flow to keep moving with its resistance to flow. Use it to compare flows when you know dynamic viscosity.
+
+### reynoldskinematic
+
+**In plain words:** Compares the tendency of a flow to keep moving with its resistance to flow. Use it when you know kinematic viscosity.
+
+### richardson
+
+**In plain words:** Compares motion caused by heating with motion supplied by a flow. Use it when both effects can move the fluid.
+
+### schmidt
+
+**In plain words:** Compares how fast motion spreads with how fast a substance spreads. Use it to compare mixing processes.
+
+### sherwood
+
+**In plain words:** Compares substance transfer at a boundary with spreading by diffusion. Use it to compare transfer between a surface and a fluid.
+
+### stanton
+
+**In plain words:** Compares heat transfer at a surface with the heat carried by a flow. Use it to compare heating or cooling at different flow speeds.
+
+### strouhal
+
+**In plain words:** Compares the rate of a repeated motion with the time for flow to pass a length. Use it to compare pulsing flows or repeated shedding behind an object.
+
+### weber
+
+**In plain words:** Compares flow motion with the force that holds a liquid surface together. Use it to compare drops, bubbles or sprays.
+
 
 No batch, SIMD or callback functions are currently public. Array-based
 pi_value and prototype_value remain excluded despite their scalar results.

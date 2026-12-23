@@ -21,7 +21,11 @@ def scalar_details(key: str) -> tuple[str, str, str]:
     """Read validation and product factors directly from a scalar implementation."""
     module, name = key.split("::")
     source = (ROOT / "src" / f"{module}.rs").read_text(encoding="utf-8")
-    body = source.split(f"pub fn {name}<", 1)[1].split("\n}", 1)[0]
+    declaration = re.search(rf"^pub fn {name}<", source, re.MULTILINE)
+    if declaration is None:
+        msg = f"Missing scalar declaration: {key}"
+        raise ValueError(msg)
+    body = source[declaration.start():].split("\n}", 1)[0]
     rules = re.findall(r'check\("(\w+)", \w+, Rule::(\w+)\)', body)
     labels = {"Positive": "> 0", "NonNegative": ">= 0", "Finite": "any sign"}
     limits = "; ".join(f"{n} {labels[r]}" for n, r in rules)
@@ -41,7 +45,8 @@ def scalar_details(key: str) -> tuple[str, str, str]:
     seams = [zero_seam(n, powers[n], root, r) for n, r in rules if r != "Positive"]
     if name == "eckert":
         seams = [s for s in seams if not s.startswith("dt=0:")]
-        seams.append("dt=0: excluded pole; limits -inf/+inf, slopes -inf/-inf; jump (no finite step)")
+        seams.append("dt=0: excluded pole; limits -inf/+inf, slopes -inf/-inf; "
+                     "jump (no finite step)")
     return limits, formula, "; ".join(seams) or "none in the valid domain"
 
 
@@ -92,7 +97,8 @@ def scope_page(rows: list[str]) -> str:
         "The excluded Eckert pole has no finite step and cannot be propagated across.",
         "No universal caller std_dev is assumed outside these illustrative test cases.", "",
         "## Public function decisions", "",
-        "| Function | Decision | Input limits | Defining product | Seams: step, slopes and result |",
+        "| Function | Decision | Input limits | Defining product | "
+        "Seams: step, slopes and result |",
         "|---|---|---|---|---|",
     ]
     for row in rows:
@@ -114,10 +120,17 @@ def scope_page(rows: list[str]) -> str:
             elif key.startswith("catalog::"):
                 reason = "catalog lookup helper"
             lines.append(f"| `{key}` | out: {reason} | — | — | — |")
+    lines += ["", "## Shared function descriptions", ""]
+    canonical = (ROOT / "docs/pages/functions.md").read_text(encoding="utf-8")
+    sections = shared["sections"](canonical)
+    _, required = shared["public_names"]()
+    for name in sorted(required):
+        lines += [f"### {name}", "", f"**In plain words:** {shared['words'](sections[name][0])}", ""]
     lines += [
         "", "No batch, SIMD or callback functions are currently public. Array-based",
         "pi_value and prototype_value remain excluded despite their scalar results.", "",
-        "## Release notes", "", "This inventory records the plain API before uncertainty support.", "",
+        "## Release notes", "",
+        "This inventory records the plain API before uncertainty support.", "",
         "## Technical notes", "",
         f"Generated with mpmath {mp.__version__}, mp.dps=50, from src/ validation and factors.",
         "Regenerate with the command in tests/plain_api_unchanged.rs. The scope coverage",
