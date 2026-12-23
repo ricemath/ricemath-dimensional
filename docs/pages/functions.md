@@ -116,6 +116,20 @@ These numbers are test numbers, not property data.
 - **Borrowed data:** Data read through a reference while its owner keeps the original storage. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Reference_(computer_science)).
 - **Checked arithmetic:** Calculation that reports an error if a result cannot fit in its number type. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Integer_overflow).
 
+- **Axial distance:** Distance measured along the length of a passage. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Coordinate_system).
+- **Characteristic length:** A length chosen to represent the size of the object or passage being compared. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Characteristic_length).
+- **Frequency:** The number of repeated cycles per unit time. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Frequency).
+- **Stress:** Force per unit area. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Stress_(mechanics)).
+- **Permutation:** An ordering that uses every item in a list exactly once. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Permutation).
+- **Metadata:** Stored information about a table, such as its width and pivot count. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Metadata).
+- **Binary:** A representation that uses base two. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Binary_number).
+- **Round-to-nearest, ties-to-even:** Rounding to the closest representable number and choosing an even final binary digit when two are equally close. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Rounding).
+- **Substance amount:** A count of elementary particles expressed in moles. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Amount_of_substance).
+- **Luminous intensity:** Light power in a given direction weighted for human vision. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Luminous_intensity).
+- **Fusion:** The change from a solid to a liquid, also called melting. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Melting).
+- **Rate constant:** The factor that relates reaction speed to the amount present in a reaction law. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Reaction_rate_constant).
+- **Numerical range:** The smallest and largest values a number type can represent. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Floating-point_arithmetic).
+
 ## How the parts fit together
 
 - **Groups:** the ten sections above, from Flow to Float operations, hold one function for each named number or tool.

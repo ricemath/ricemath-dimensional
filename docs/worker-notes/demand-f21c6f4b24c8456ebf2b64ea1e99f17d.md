@@ -8,3 +8,4 @@ Initial review found 83 contract sections with no detailed explanations; added R
 Added computation explanations and related calls to all 83 sections, plus glossary definitions; focused Rust page tests now exercise the added content.
 Focused tests passed (16 checks); the base comparison confirms every original function contract and plain-words paragraph is intact. Formatting corrected before final gate verification.
 The historical-ref comparison was inconclusive because available git object reads did not expose the checkout baseline; plain-words synchronization still passes the existing checker. Reviewing this verification limitation before claiming preservation.
+Added missing terminology definitions and an explicitly ignored live-link test covering the entire function page; offline tests do not claim HTTP or article-relevance verification.

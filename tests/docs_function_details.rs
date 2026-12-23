@@ -128,3 +128,39 @@ fn explanation_sentence_counter_ignores_article_urls() {
     assert_eq!(sentences("One sentence."), 1);
     assert_eq!(sentences("No final stop"), 0);
 }
+
+#[test]
+#[ignore = "requires live English Wikipedia access; run with --ignored when online"]
+fn function_links_reach_english_articles() {
+    // Given all reading links, when redirects are followed, then each reaches a nonempty English article.
+    let status = std::process::Command::new("python3")
+        .args(["-I", "-c", r"
+import concurrent.futures
+import re
+import urllib.parse
+import urllib.request
+from pathlib import Path
+
+page = Path('docs/pages/functions.md').read_text()
+links = sorted(set(re.findall(r'https://en\.wikipedia\.org/wiki/(?:[^\s()]|\([^()\s]*\))+', page)))
+assert links
+
+def check(url):
+    request = urllib.request.Request(url, headers={'User-Agent': 'ricemath-dimensional-doc-check/0.1'})
+    with urllib.request.urlopen(request, timeout=3) as response:
+        assert response.status == 200, url
+        final = urllib.parse.urlsplit(response.url)
+        assert final.hostname == 'en.wikipedia.org' and final.path.startswith('/wiki/'), url
+        body = response.read(2 * 1024 * 1024).decode('utf-8')
+    assert re.search(r'<title>.+?</title>', body, re.S), url
+    assert 'Wikipedia does not have an article with this exact name' not in body, url
+    assert 'mw-parser-output' in body, url
+    print(url, '->', response.url, ': HTTP 200')
+
+with concurrent.futures.ThreadPoolExecutor(max_workers=16) as pool:
+    list(pool.map(check, links))
+"])
+        .status()
+        .unwrap();
+    assert!(status.success());
+}
