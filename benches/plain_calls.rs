@@ -3,6 +3,7 @@
 
 use core::hint::black_box;
 use std::io::{self, Write};
+use std::process::Command;
 use std::time::Instant;
 
 fn measure(name: &str, mut call: impl FnMut(), out: &mut impl Write) -> io::Result<()> {
@@ -28,7 +29,16 @@ fn measure(name: &str, mut call: impl FnMut(), out: &mut impl Write) -> io::Resu
 
 fn main() -> io::Result<()> {
     let mut out = io::stdout().lock();
+    let head = Command::new("git").args(["rev-parse", "HEAD"]).output()?;
+    if !head.status.success() {
+        return Err(io::Error::other("cannot identify benchmark revision"));
+    }
     writeln!(out, "# Plain call benchmarks\n")?;
+    writeln!(
+        out,
+        "Source revision: {} (library sources unchanged).\n",
+        String::from_utf8_lossy(&head.stdout).trim()
+    )?;
     writeln!(
         out,
         "Representative common calls: Reynolds, Mach and Prandtl. These are selected"

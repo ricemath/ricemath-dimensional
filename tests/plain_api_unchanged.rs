@@ -107,8 +107,71 @@ fn pin_values(
     }
 }
 
+fn helper_snapshot(rows: &mut BTreeMap<String, String>) {
+    macro_rules! helpers {
+        ($t:ty, $base:expr) => {
+            for (point, value) in [$base, 2.75, 7.375].into_iter().enumerate() {
+                let base: $t = value;
+                let (mantissa, exponent) = <$t as ricemath_dimensional::Float>::frexp(base);
+                let outputs = [
+                    (
+                        "abs",
+                        format!(
+                            "{:x}",
+                            <$t as ricemath_dimensional::Float>::abs(base).to_bits()
+                        ),
+                    ),
+                    (
+                        "sqrt",
+                        format!(
+                            "{:x}",
+                            <$t as ricemath_dimensional::Float>::sqrt(base).to_bits()
+                        ),
+                    ),
+                    ("frexp", format!("{:x},{exponent}", mantissa.to_bits())),
+                    (
+                        "ldexp",
+                        format!(
+                            "{:x}",
+                            <$t as ricemath_dimensional::Float>::ldexp(base, 3).to_bits()
+                        ),
+                    ),
+                    (
+                        "from_f64",
+                        format!(
+                            "{:x}",
+                            <$t as ricemath_dimensional::Float>::from_f64(f64::from(base))
+                                .to_bits()
+                        ),
+                    ),
+                    (
+                        "to_f64",
+                        format!(
+                            "{:x}",
+                            <$t as ricemath_dimensional::Float>::to_f64(base).to_bits()
+                        ),
+                    ),
+                    (
+                        "is_finite",
+                        <$t as ricemath_dimensional::Float>::is_finite(base).to_string(),
+                    ),
+                ];
+                for (name, bits) in outputs {
+                    rows.insert(
+                        format!("bits Float::{name} {} {point}", stringify!($t)),
+                        bits,
+                    );
+                }
+            }
+        };
+    }
+    helpers!(f64, 1.125_f64);
+    helpers!(f32, 1.125_f32);
+}
+
 fn snapshot() -> BTreeMap<String, String> {
     let mut rows = signatures();
+    helper_snapshot(&mut rows);
     macro_rules! pin {
         ($module:ident::$name:ident, $($arg:ident),+) => {
             pin_values(&mut rows, stringify!($name), |base: f64| {
