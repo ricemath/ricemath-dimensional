@@ -51,5 +51,5 @@ internal static class ErrorTest
         throw new InvalidOperationException("no exception was thrown");
     }
 
-    private static DimensionalException Expect(Func<object> call) => Expect(() => _ = call());
+    private static DimensionalException Expect(Func<object> call) => Expect((Action)(() => _ = call()));
 }
