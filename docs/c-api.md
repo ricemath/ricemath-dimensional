@@ -2621,7 +2621,7 @@ These targets are supported:
 - `aarch64-apple-darwin`
 - `x86_64-pc-windows-msvc`
 
-Each archive has the header, the shared and static libraries, and the license files.
+Each archive has the header, the optional header `ricemath_dimensional_uncertain.h`, the shared and static libraries, and the license files.
 
 Download `SHA256SUMS.txt` with the archives. Then verify them with this command:
 
