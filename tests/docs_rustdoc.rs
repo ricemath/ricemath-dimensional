@@ -53,6 +53,12 @@ fn page_sections(page: &str) -> BTreeMap<&str, &str> {
     page.split("\n### ")
         .skip(1)
         .map(|section| section.split_once('\n').unwrap())
+        // Uncertainty forms are documented in src/uncertain.rs and their own page sections.
+        .filter(|(name, _)| {
+            !name.ends_with("_u")
+                && !name.ends_with("_propagate")
+                && !name.starts_with("Measured::")
+        })
         .collect()
 }
 
@@ -71,6 +77,7 @@ fn source_files() -> Vec<std::path::PathBuf> {
         .unwrap()
         .map(|entry| entry.unwrap().path())
         .filter(|path| path.extension().is_some_and(|extension| extension == "rs"))
+        .filter(|path| !path.ends_with("uncertain.rs"))
         .collect()
 }
 
