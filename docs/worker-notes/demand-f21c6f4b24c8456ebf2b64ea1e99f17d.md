@@ -15,3 +15,4 @@ The full gate rejected the ignored live-link test because the verification repor
 All focused checks now pass: 4 function-detail tests, 7 overview tests, 6 shared-page tests, and 58 verification tests. The full gate is rerunning after removal of the unsupported ignore annotation.
 The optional live check now verifies that the intended article subject appears in the destination content, in addition to HTTP 200 and English-article redirects. No external article content has been read in this offline run.
 The full gate passed the standard Rust suite, doctests, and validation-report comparison and is continuing through no_std and binding checks. All 83 explanations and 81 unique Wikipedia links are structurally covered.
+Gate verification continues beyond Rust through cross-target and binding checks; no content changes are pending, and live Wikipedia checks still require network access.
