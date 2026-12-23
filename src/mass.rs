@@ -64,6 +64,7 @@ use crate::scaled::{ratio, sqrt_ratio};
 /// # How it fits
 /// Combine this comparison with [`crate::flow::reynolds_kinematic`] to interpret [`crate::mass::mass_peclet`].
 /// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
+/// For the physical comparison, see the [Schmidt number](https://en.wikipedia.org/wiki/Schmidt_number).
 pub fn schmidt<T: Float>(nu: T, d: T) -> Result<T, Error> {
     let nu = check("nu", nu, Rule::Positive)?;
     let d = check("d", d, Rule::Positive)?;
@@ -105,6 +106,7 @@ pub fn schmidt<T: Float>(nu: T, d: T) -> Result<T, Error> {
 /// # How it fits
 /// Use [`crate::mass::mass_biot`] with internal material diffusivity for the corresponding internal resistance comparison.
 /// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
+/// For the physical comparison, see the [Sherwood number](https://en.wikipedia.org/wiki/Sherwood_number).
 pub fn sherwood<T: Float>(hm: T, l: T, d: T) -> Result<T, Error> {
     let hm = check("hm", hm, Rule::NonNegative)?;
     let l = check("l", l, Rule::Positive)?;
@@ -146,6 +148,7 @@ pub fn sherwood<T: Float>(hm: T, l: T, d: T) -> Result<T, Error> {
 /// # How it fits
 /// Compare [`crate::heat::prandtl`] and [`crate::mass::schmidt`] to relate both spreading rates to momentum.
 /// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
+/// For the physical comparison, see the [Lewis number](https://en.wikipedia.org/wiki/Lewis_number).
 pub fn lewis<T: Float>(alpha: T, d: T) -> Result<T, Error> {
     let alpha = check("alpha", alpha, Rule::Positive)?;
     let d = check("d", d, Rule::Positive)?;
@@ -187,6 +190,7 @@ pub fn lewis<T: Float>(alpha: T, d: T) -> Result<T, Error> {
 /// # How it fits
 /// Use [`crate::heat::peclet`] for the heat-transfer version with thermal diffusivity.
 /// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
+/// For the physical comparison, see the [Péclet number](https://en.wikipedia.org/wiki/P%C3%A9clet_number).
 pub fn mass_peclet<T: Float>(v: T, l: T, d: T) -> Result<T, Error> {
     let v = check("v", v, Rule::NonNegative)?;
     let l = check("l", l, Rule::Positive)?;
@@ -215,6 +219,7 @@ pub fn mass_peclet<T: Float>(v: T, l: T, d: T) -> Result<T, Error> {
 /// # How it fits
 /// Compare [`crate::mass::thiele_modulus`] when diffusion sets the transport time instead of flow.
 /// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
+/// For the physical comparison, see the [Damköhler numbers](https://en.wikipedia.org/wiki/Damk%C3%B6hler_numbers).
 pub fn damkohler<T: Float>(k: T, l: T, v: T) -> Result<T, Error> {
     let k = check("k", k, Rule::NonNegative)?;
     let l = check("l", l, Rule::Positive)?;
@@ -244,6 +249,7 @@ pub fn damkohler<T: Float>(k: T, l: T, v: T) -> Result<T, Error> {
 /// # How it fits
 /// Use [`crate::mass::damkohler`] for a reaction comparison based on flow speed.
 /// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
+/// For the physical comparison, see the [Thiele modulus](https://en.wikipedia.org/wiki/Thiele_modulus).
 pub fn thiele_modulus<T: Float>(l: T, k: T, d: T) -> Result<T, Error> {
     let l = check("l", l, Rule::NonNegative)?;
     let k = check("k", k, Rule::NonNegative)?;
@@ -272,6 +278,7 @@ pub fn thiele_modulus<T: Float>(l: T, k: T, d: T) -> Result<T, Error> {
 /// # How it fits
 /// Use [`crate::mass::sherwood`] to compare the same transfer coefficient with diffusion instead.
 /// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
+/// For the physical comparison, see the [Stanton number](https://en.wikipedia.org/wiki/Stanton_number).
 pub fn mass_stanton<T: Float>(hm: T, v: T) -> Result<T, Error> {
     let hm = check("hm", hm, Rule::NonNegative)?;
     let v = check("v", v, Rule::Positive)?;
@@ -300,6 +307,7 @@ pub fn mass_stanton<T: Float>(hm: T, v: T) -> Result<T, Error> {
 /// # How it fits
 /// Use [`crate::mass::sherwood`] when the length and diffusivity describe the fluid-side comparison instead.
 /// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
+/// For the physical comparison, see the [Biot number](https://en.wikipedia.org/wiki/Biot_number).
 pub fn mass_biot<T: Float>(hm: T, l: T, d: T) -> Result<T, Error> {
     let hm = check("hm", hm, Rule::NonNegative)?;
     let l = check("l", l, Rule::Positive)?;

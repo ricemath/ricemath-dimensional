@@ -52,6 +52,7 @@ use crate::scaled::{ratio, sqrt_ratio};
 /// # How it fits
 /// Use [`crate::flow::reynolds_kinematic`] instead when viscosity is already divided by density.
 /// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
+/// For the physical comparison, see the [Reynolds number](https://en.wikipedia.org/wiki/Reynolds_number).
 pub fn reynolds<T: Float>(rho: T, v: T, l: T, mu: T) -> Result<T, Error> {
     let rho = check("rho", rho, Rule::Positive)?;
     let v = check("v", v, Rule::NonNegative)?;
@@ -91,6 +92,7 @@ pub fn reynolds<T: Float>(rho: T, v: T, l: T, mu: T) -> Result<T, Error> {
 /// # How it fits
 /// Use [`crate::flow::reynolds`] instead when you have density and dynamic viscosity.
 /// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
+/// For the physical comparison, see the [Reynolds number](https://en.wikipedia.org/wiki/Reynolds_number).
 pub fn reynolds_kinematic<T: Float>(v: T, l: T, nu: T) -> Result<T, Error> {
     let v = check("v", v, Rule::NonNegative)?;
     let l = check("l", l, Rule::Positive)?;
@@ -128,6 +130,7 @@ pub fn reynolds_kinematic<T: Float>(v: T, l: T, nu: T) -> Result<T, Error> {
 /// # How it fits
 /// Compare [`crate::forces::cauchy`] when pressure-induced compression is expressed through a bulk modulus.
 /// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
+/// For the physical comparison, see the [Mach number](https://en.wikipedia.org/wiki/Mach_number).
 pub fn mach<T: Float>(v: T, c: T) -> Result<T, Error> {
     let v = check("v", v, Rule::NonNegative)?;
     let c = check("c", c, Rule::Positive)?;
@@ -165,6 +168,7 @@ pub fn mach<T: Float>(v: T, c: T) -> Result<T, Error> {
 /// # How it fits
 /// Use [`crate::pi::prototype_value`] with matching Froude group powers to find a corresponding model or full-size speed.
 /// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
+/// For the physical comparison, see the [Froude number](https://en.wikipedia.org/wiki/Froude_number).
 pub fn froude<T: Float>(v: T, g: T, l: T) -> Result<T, Error> {
     let v = check("v", v, Rule::NonNegative)?;
     let g = check("g", g, Rule::Positive)?;
@@ -203,6 +207,7 @@ pub fn froude<T: Float>(v: T, g: T, l: T) -> Result<T, Error> {
 /// # How it fits
 /// Use [`crate::flow::reynolds`] alongside this pressure comparison to describe viscous effects.
 /// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
+/// For the physical comparison, see the [Euler number](https://en.wikipedia.org/wiki/Euler_number).
 pub fn euler<T: Float>(dp: T, rho: T, v: T) -> Result<T, Error> {
     let dp = check("dp", dp, Rule::Finite)?;
     let rho = check("rho", rho, Rule::Positive)?;

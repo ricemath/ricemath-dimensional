@@ -85,6 +85,7 @@ use crate::scaled::{ratio, sqrt_ratio};
 /// # How it fits
 /// Use [`crate::flow::reynolds`] to compare the flow conditions that accompany this repeated motion.
 /// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
+/// For the physical comparison, see the [Strouhal number](https://en.wikipedia.org/wiki/Strouhal_number).
 pub fn strouhal<T: Float>(f: T, l: T, v: T) -> Result<T, Error> {
     let f = check("f", f, Rule::NonNegative)?;
     let l = check("l", l, Rule::Positive)?;
@@ -126,6 +127,7 @@ pub fn strouhal<T: Float>(f: T, l: T, v: T) -> Result<T, Error> {
 /// # How it fits
 /// Use [`crate::flow::reynolds`] for a separate comparison of flow motion and viscosity.
 /// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
+/// For the physical comparison, see the [Knudsen number](https://en.wikipedia.org/wiki/Knudsen_number).
 pub fn knudsen<T: Float>(lambda: T, l: T) -> Result<T, Error> {
     let lambda = check("lambda", lambda, Rule::Positive)?;
     let l = check("l", l, Rule::Positive)?;
@@ -166,6 +168,7 @@ pub fn knudsen<T: Float>(lambda: T, l: T) -> Result<T, Error> {
 /// # How it fits
 /// Compare [`crate::forces::capillary`] for viscous effects and [`crate::forces::bond`] for gravity effects on the same surface.
 /// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
+/// For the physical comparison, see the [Weber number](https://en.wikipedia.org/wiki/Weber_number).
 pub fn weber<T: Float>(rho: T, v: T, l: T, sigma: T) -> Result<T, Error> {
     let rho = check("rho", rho, Rule::Positive)?;
     let v = check("v", v, Rule::NonNegative)?;
@@ -208,6 +211,7 @@ pub fn weber<T: Float>(rho: T, v: T, l: T, sigma: T) -> Result<T, Error> {
 /// # How it fits
 /// Use [`crate::forces::weber`] when inertia supplies the competing effect instead.
 /// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
+/// For the physical comparison, see the [Capillary number](https://en.wikipedia.org/wiki/Capillary_number).
 pub fn capillary<T: Float>(mu: T, v: T, sigma: T) -> Result<T, Error> {
     let mu = check("mu", mu, Rule::Positive)?;
     let v = check("v", v, Rule::NonNegative)?;
@@ -249,6 +253,7 @@ pub fn capillary<T: Float>(mu: T, v: T, sigma: T) -> Result<T, Error> {
 /// # How it fits
 /// Compare [`crate::forces::weber`] for motion-driven surface deformation.
 /// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
+/// For the physical comparison, see the [Bond number](https://en.wikipedia.org/wiki/Bond_number).
 pub fn bond<T: Float>(drho: T, g: T, l: T, sigma: T) -> Result<T, Error> {
     let drho = check("drho", drho, Rule::Finite)?;
     let g = check("g", g, Rule::Positive)?;
@@ -276,6 +281,7 @@ pub fn bond<T: Float>(drho: T, g: T, l: T, sigma: T) -> Result<T, Error> {
 /// # How it fits
 /// Compare [`crate::forces::galilei`] when your inputs use kinematic viscosity and no density difference.
 /// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
+/// For the physical comparison, see the [Archimedes number](https://en.wikipedia.org/wiki/Archimedes_number).
 pub fn archimedes<T: Float>(rho: T, drho: T, g: T, l: T, mu: T) -> Result<T, Error> {
     let rho = check("rho", rho, Rule::Positive)?;
     let drho = check("drho", drho, Rule::Finite)?;
@@ -303,6 +309,7 @@ pub fn archimedes<T: Float>(rho: T, drho: T, g: T, l: T, mu: T) -> Result<T, Err
 /// # How it fits
 /// Compare [`crate::forces::archimedes`] for a definition that also includes a signed density difference.
 /// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
+/// For the physical comparison, see the [Galilei number](https://en.wikipedia.org/wiki/Galilei_number).
 pub fn galilei<T: Float>(g: T, l: T, nu: T) -> Result<T, Error> {
     let g = check("g", g, Rule::Positive)?;
     let l = check("l", l, Rule::Positive)?;
@@ -328,6 +335,7 @@ pub fn galilei<T: Float>(g: T, l: T, nu: T) -> Result<T, Error> {
 /// # How it fits
 /// Use [`crate::forces::bond`] to include a chosen drop length and [`crate::forces::weber`] to include speed.
 /// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
+/// For the physical comparison, see the [Morton number](https://en.wikipedia.org/wiki/Morton_number).
 pub fn morton<T: Float>(g: T, mu: T, drho: T, rho: T, sigma: T) -> Result<T, Error> {
     let g = check("g", g, Rule::Positive)?;
     let mu = check("mu", mu, Rule::NonNegative)?;
@@ -355,6 +363,7 @@ pub fn morton<T: Float>(g: T, mu: T, drho: T, rho: T, sigma: T) -> Result<T, Err
 /// # How it fits
 /// Compare [`crate::forces::weber`] and [`crate::flow::reynolds`] when speed is also known.
 /// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
+/// For the physical comparison, see the [Ohnesorge number](https://en.wikipedia.org/wiki/Ohnesorge_number).
 pub fn ohnesorge<T: Float>(mu: T, rho: T, sigma: T, l: T) -> Result<T, Error> {
     let mu = check("mu", mu, Rule::NonNegative)?;
     let rho = check("rho", rho, Rule::Positive)?;
@@ -381,6 +390,7 @@ pub fn ohnesorge<T: Float>(mu: T, rho: T, sigma: T, l: T) -> Result<T, Error> {
 /// # How it fits
 /// Use [`crate::flow::reynolds`] with length equal to passage diameter for the corresponding comparison without curvature.
 /// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
+/// For the physical comparison, see the [Dean number](https://en.wikipedia.org/wiki/Dean_number).
 pub fn dean<T: Float>(rho: T, v: T, d: T, mu: T, dc: T) -> Result<T, Error> {
     let rho = check("rho", rho, Rule::Positive)?;
     let v = check("v", v, Rule::NonNegative)?;
@@ -408,6 +418,7 @@ pub fn dean<T: Float>(rho: T, v: T, d: T, mu: T, dc: T) -> Result<T, Error> {
 /// # How it fits
 /// Use [`crate::forces::ekman`] to compare viscosity with rotation at the same length.
 /// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
+/// For the physical comparison, see the [Rossby number](https://en.wikipedia.org/wiki/Rossby_number).
 pub fn rossby<T: Float>(v: T, f: T, l: T) -> Result<T, Error> {
     let v = check("v", v, Rule::NonNegative)?;
     let f = check("f", f, Rule::Positive)?;
@@ -433,6 +444,7 @@ pub fn rossby<T: Float>(v: T, f: T, l: T) -> Result<T, Error> {
 /// # How it fits
 /// Use [`crate::forces::rossby`] alongside it when flow speed is available.
 /// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
+/// For the physical comparison, see the [Ekman number](https://en.wikipedia.org/wiki/Ekman_number).
 pub fn ekman<T: Float>(nu: T, f: T, l: T) -> Result<T, Error> {
     let nu = check("nu", nu, Rule::NonNegative)?;
     let f = check("f", f, Rule::Positive)?;
@@ -458,6 +470,7 @@ pub fn ekman<T: Float>(nu: T, f: T, l: T) -> Result<T, Error> {
 /// # How it fits
 /// Compare [`crate::flow::mach`] when you know sound speed rather than bulk modulus.
 /// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
+/// For the physical comparison, see the [Cauchy number](https://en.wikipedia.org/wiki/Cauchy_number).
 pub fn cauchy<T: Float>(rho: T, v: T, k_bulk: T) -> Result<T, Error> {
     let rho = check("rho", rho, Rule::Positive)?;
     let v = check("v", v, Rule::NonNegative)?;
@@ -483,6 +496,7 @@ pub fn cauchy<T: Float>(rho: T, v: T, k_bulk: T) -> Result<T, Error> {
 /// # How it fits
 /// Use [`crate::flow::reynolds`] for the surrounding flow's separate viscosity comparison.
 /// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
+/// For the physical comparison, see the [Stokes number](https://en.wikipedia.org/wiki/Stokes_number).
 pub fn stokes_number<T: Float>(tau: T, v: T, l: T) -> Result<T, Error> {
     let tau = check("tau", tau, Rule::NonNegative)?;
     let v = check("v", v, Rule::NonNegative)?;
@@ -508,6 +522,7 @@ pub fn stokes_number<T: Float>(tau: T, v: T, l: T) -> Result<T, Error> {
 /// # How it fits
 /// Use [`crate::flow::reynolds`] to describe the motion and viscosity comparison in the same flow.
 /// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
+/// For the physical comparison, see the [Hartmann number](https://en.wikipedia.org/wiki/Hartmann_number).
 pub fn hartmann<T: Float>(b: T, l: T, sigma_e: T, mu: T) -> Result<T, Error> {
     let b = check("b", b, Rule::NonNegative)?;
     let l = check("l", l, Rule::Positive)?;

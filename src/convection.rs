@@ -80,6 +80,7 @@ use crate::scaled::ratio;
 /// # How it fits
 /// Use [`crate::convection::rayleigh`] when heat spreading must also enter the comparison.
 /// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
+/// For the physical comparison, see the [Grashof number](https://en.wikipedia.org/wiki/Grashof_number).
 pub fn grashof<T: Float>(g: T, beta: T, dt: T, l: T, nu: T) -> Result<T, Error> {
     let g = check("g", g, Rule::Positive)?;
     let beta = check("beta", beta, Rule::Finite)?;
@@ -120,6 +121,7 @@ pub fn grashof<T: Float>(g: T, beta: T, dt: T, l: T, nu: T) -> Result<T, Error> 
 /// # How it fits
 /// Compare [`crate::convection::grashof`] and [`crate::heat::prandtl`], whose product gives this definition when the material inputs agree.
 /// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
+/// For the physical comparison, see the [Rayleigh number](https://en.wikipedia.org/wiki/Rayleigh_number).
 pub fn rayleigh<T: Float>(g: T, beta: T, dt: T, l: T, nu: T, alpha: T) -> Result<T, Error> {
     let g = check("g", g, Rule::Positive)?;
     let beta = check("beta", beta, Rule::Finite)?;
@@ -161,6 +163,7 @@ pub fn rayleigh<T: Float>(g: T, beta: T, dt: T, l: T, nu: T, alpha: T) -> Result
 /// # How it fits
 /// Use [`crate::convection::grashof`] to compare the same buoyancy with viscosity instead.
 /// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
+/// For the physical comparison, see the [Richardson number](https://en.wikipedia.org/wiki/Richardson_number).
 pub fn richardson<T: Float>(g: T, beta: T, dt: T, l: T, v: T) -> Result<T, Error> {
     let g = check("g", g, Rule::Positive)?;
     let beta = check("beta", beta, Rule::Finite)?;
@@ -201,6 +204,7 @@ pub fn richardson<T: Float>(g: T, beta: T, dt: T, l: T, v: T) -> Result<T, Error
 /// # How it fits
 /// Use [`crate::heat::prandtl`] for a separate comparison of momentum and heat spreading.
 /// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
+/// For the physical comparison, see the [Eckert number](https://en.wikipedia.org/wiki/Eckert_number).
 pub fn eckert<T: Float>(v: T, cp: T, dt: T) -> Result<T, Error> {
     let v = check("v", v, Rule::NonNegative)?;
     let cp = check("cp", cp, Rule::Positive)?;
