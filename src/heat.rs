@@ -329,7 +329,7 @@ pub fn fourier<T: Float>(alpha: T, t: T, l: T) -> Result<T, Error> {
 /// # How it fits
 /// Use [`crate::heat::stefan`] for the corresponding comparison with latent heat of fusion.
 /// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
-/// For the physical comparison, see the [Jakob number](https://en.wikipedia.org/wiki/Jakob_number).
+/// For the physical comparison, read about [latent heat](https://en.wikipedia.org/wiki/Latent_heat).
 pub fn jakob<T: Float>(cp: T, dt: T, h_fg: T) -> Result<T, Error> {
     let cp = check("cp", cp, Rule::Positive)?;
     let dt = check("dt", dt, Rule::Finite)?;
@@ -416,7 +416,7 @@ pub fn graetz<T: Float>(v: T, d: T, x: T, alpha: T) -> Result<T, Error> {
 /// # How it fits
 /// Use [`crate::heat::jakob`] for a temperature-based comparison with vaporization energy.
 /// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
-/// For the physical comparison, see the [Boiling number](https://en.wikipedia.org/wiki/Boiling_number).
+/// For the physical comparison, read about [heat flux](https://en.wikipedia.org/wiki/Heat_flux).
 pub fn boiling<T: Float>(q: T, mass_flux: T, h_fg: T) -> Result<T, Error> {
     let q = check("q", q, Rule::NonNegative)?;
     let mass_flux = check("mass_flux", mass_flux, Rule::Positive)?;
