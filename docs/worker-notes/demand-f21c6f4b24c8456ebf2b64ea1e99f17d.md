@@ -28,3 +28,4 @@ Waiting for the full gate after the Ada-stage output; all requested page content
 Ada verification completed successfully: 273 proof checks and 24 AUnit tests passed. The full gate has advanced to Perl checks; documentation and live-link checks remain green.
 Continued waiting for the declared gate through the remaining bindings; no task content or test changes remain.
 Perl replay tests are passing while the gate finishes its standalone-package and remaining binding checks. All task-specific documentation and HTTP checks already passed.
+Perl gate completed with 185 passing tests. Python lint, pyo3 builds, and parity checks passed; the gate is moving through the remaining front ends.
