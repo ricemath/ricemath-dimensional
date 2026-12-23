@@ -480,6 +480,118 @@ No universal caller std_dev is assumed outside these illustrative test cases.
 **In plain words:** Calculates the weber number with input standard deviations.
 
 
+### boilingpropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the boiling number.
+
+### boilingu
+
+**In plain words:** Calculates the boiling number with input standard deviations.
+
+### damkohlerpropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the damkohler number.
+
+### damkohleru
+
+**In plain words:** Calculates the damkohler number with input standard deviations.
+
+### fourierpropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the fourier number.
+
+### fourieru
+
+**In plain words:** Calculates the fourier number with input standard deviations.
+
+### graetzpropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the graetz number.
+
+### graetzu
+
+**In plain words:** Calculates the graetz number with input standard deviations.
+
+### jakobpropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the jakob number.
+
+### jakobu
+
+**In plain words:** Calculates the jakob number with input standard deviations.
+
+### lewispropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the lewis number.
+
+### lewisu
+
+**In plain words:** Calculates the lewis number with input standard deviations.
+
+### massbiotpropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the mass biot number.
+
+### massbiotu
+
+**In plain words:** Calculates the mass biot number with input standard deviations.
+
+### masspecletpropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the mass peclet number.
+
+### masspecletu
+
+**In plain words:** Calculates the mass peclet number with input standard deviations.
+
+### massstantonpropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the mass stanton number.
+
+### massstantonu
+
+**In plain words:** Calculates the mass stanton number with input standard deviations.
+
+### schmidtpropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the schmidt number.
+
+### schmidtu
+
+**In plain words:** Calculates the schmidt number with input standard deviations.
+
+### sherwoodpropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the sherwood number.
+
+### sherwoodu
+
+**In plain words:** Calculates the sherwood number with input standard deviations.
+
+### stantonpropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the stanton number.
+
+### stantonu
+
+**In plain words:** Calculates the stanton number with input standard deviations.
+
+### stefanpropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the stefan number.
+
+### stefanu
+
+**In plain words:** Calculates the stefan number with input standard deviations.
+
+### thielemoduluspropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the thiele modulus number.
+
+### thielemodulusu
+
+**In plain words:** Calculates the thiele modulus number with input standard deviations.
+
 No batch, SIMD or callback functions are currently public. Array-based
 pi_value and prototype_value remain excluded despite their scalar results.
 

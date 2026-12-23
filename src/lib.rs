@@ -109,8 +109,16 @@ pub use forces::{
     weber_u,
 };
 pub use heat::{
-    biot_propagate, biot_u, nusselt_propagate, nusselt_u, peclet_propagate, peclet_u,
-    prandtl_propagate, prandtl_u,
+    biot_propagate, biot_u, boiling_propagate, boiling_u, fourier_propagate, fourier_u,
+    graetz_propagate, graetz_u, jakob_propagate, jakob_u, nusselt_propagate, nusselt_u,
+    peclet_propagate, peclet_u, prandtl_propagate, prandtl_u, stanton_propagate, stanton_u,
+    stefan_propagate, stefan_u,
+};
+pub use mass::{
+    damkohler_propagate, damkohler_u, lewis_propagate, lewis_u, mass_biot_propagate, mass_biot_u,
+    mass_peclet_propagate, mass_peclet_u, mass_stanton_propagate, mass_stanton_u,
+    schmidt_propagate, schmidt_u, sherwood_propagate, sherwood_u, thiele_modulus_propagate,
+    thiele_modulus_u,
 };
 
 #[cfg(test)]
