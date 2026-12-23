@@ -1,0 +1,1 @@
+- Plan: only Eckert, Hartmann, ThieleModulus lack Go U/Propagate (others done). Port them via product machinery, extend tests with complete-coverage check, add docs/go.md uncertainty section.
