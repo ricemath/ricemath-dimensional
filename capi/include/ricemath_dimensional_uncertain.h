@@ -116,6 +116,98 @@ int32_t rm_dimensional_damkohler_propagate(const double *value, const double *st
 int32_t rm_dimensional_thiele_modulus_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_dimensional_error_detail *detail);
 int32_t rm_dimensional_mass_stanton_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_dimensional_error_detail *detail);
 int32_t rm_dimensional_mass_biot_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_dimensional_error_detail *detail);
+/* Measured calls. Each function replaces every real input of its plain twin
+ * with a measured struct (by value, in plain order) and writes one measured
+ * output struct; the error detail is last and may be NULL. The _u form takes
+ * double, the _f32_u form float. The output nominal value has the plain bits.
+ * Inspect note after every call. A failed call leaves out unchanged: a bad
+ * deviation is code 6 at the input's position (field std_dev), a plain error
+ * keeps its plain code, and a jump of the only output is code 8. out must not
+ * be NULL (code 3). */
+int32_t rm_dimensional_reynolds_u(rm_measured rho, rm_measured v, rm_measured l, rm_measured mu, rm_measured_out *out, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_reynolds_f32_u(rm_measured_f32 rho, rm_measured_f32 v, rm_measured_f32 l, rm_measured_f32 mu, rm_measured_out_f32 *out, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_reynolds_kinematic_u(rm_measured v, rm_measured l, rm_measured nu, rm_measured_out *out, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_reynolds_kinematic_f32_u(rm_measured_f32 v, rm_measured_f32 l, rm_measured_f32 nu, rm_measured_out_f32 *out, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_mach_u(rm_measured v, rm_measured c, rm_measured_out *out, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_mach_f32_u(rm_measured_f32 v, rm_measured_f32 c, rm_measured_out_f32 *out, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_froude_u(rm_measured v, rm_measured g, rm_measured l, rm_measured_out *out, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_froude_f32_u(rm_measured_f32 v, rm_measured_f32 g, rm_measured_f32 l, rm_measured_out_f32 *out, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_euler_u(rm_measured dp, rm_measured rho, rm_measured v, rm_measured_out *out, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_euler_f32_u(rm_measured_f32 dp, rm_measured_f32 rho, rm_measured_f32 v, rm_measured_out_f32 *out, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_strouhal_u(rm_measured f, rm_measured l, rm_measured v, rm_measured_out *out, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_strouhal_f32_u(rm_measured_f32 f, rm_measured_f32 l, rm_measured_f32 v, rm_measured_out_f32 *out, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_knudsen_u(rm_measured lambda, rm_measured l, rm_measured_out *out, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_knudsen_f32_u(rm_measured_f32 lambda, rm_measured_f32 l, rm_measured_out_f32 *out, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_weber_u(rm_measured rho, rm_measured v, rm_measured l, rm_measured sigma, rm_measured_out *out, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_weber_f32_u(rm_measured_f32 rho, rm_measured_f32 v, rm_measured_f32 l, rm_measured_f32 sigma, rm_measured_out_f32 *out, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_capillary_u(rm_measured mu, rm_measured v, rm_measured sigma, rm_measured_out *out, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_capillary_f32_u(rm_measured_f32 mu, rm_measured_f32 v, rm_measured_f32 sigma, rm_measured_out_f32 *out, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_bond_u(rm_measured drho, rm_measured g, rm_measured l, rm_measured sigma, rm_measured_out *out, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_bond_f32_u(rm_measured_f32 drho, rm_measured_f32 g, rm_measured_f32 l, rm_measured_f32 sigma, rm_measured_out_f32 *out, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_prandtl_u(rm_measured cp, rm_measured mu, rm_measured k, rm_measured_out *out, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_prandtl_f32_u(rm_measured_f32 cp, rm_measured_f32 mu, rm_measured_f32 k, rm_measured_out_f32 *out, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_nusselt_u(rm_measured h, rm_measured l, rm_measured k, rm_measured_out *out, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_nusselt_f32_u(rm_measured_f32 h, rm_measured_f32 l, rm_measured_f32 k, rm_measured_out_f32 *out, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_biot_u(rm_measured h, rm_measured l, rm_measured k, rm_measured_out *out, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_biot_f32_u(rm_measured_f32 h, rm_measured_f32 l, rm_measured_f32 k, rm_measured_out_f32 *out, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_peclet_u(rm_measured v, rm_measured l, rm_measured alpha, rm_measured_out *out, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_peclet_f32_u(rm_measured_f32 v, rm_measured_f32 l, rm_measured_f32 alpha, rm_measured_out_f32 *out, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_stanton_u(rm_measured h, rm_measured rho, rm_measured v, rm_measured cp, rm_measured_out *out, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_stanton_f32_u(rm_measured_f32 h, rm_measured_f32 rho, rm_measured_f32 v, rm_measured_f32 cp, rm_measured_out_f32 *out, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_fourier_u(rm_measured alpha, rm_measured t, rm_measured l, rm_measured_out *out, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_fourier_f32_u(rm_measured_f32 alpha, rm_measured_f32 t, rm_measured_f32 l, rm_measured_out_f32 *out, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_schmidt_u(rm_measured nu, rm_measured d, rm_measured_out *out, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_schmidt_f32_u(rm_measured_f32 nu, rm_measured_f32 d, rm_measured_out_f32 *out, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_sherwood_u(rm_measured hm, rm_measured l, rm_measured d, rm_measured_out *out, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_sherwood_f32_u(rm_measured_f32 hm, rm_measured_f32 l, rm_measured_f32 d, rm_measured_out_f32 *out, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_lewis_u(rm_measured alpha, rm_measured d, rm_measured_out *out, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_lewis_f32_u(rm_measured_f32 alpha, rm_measured_f32 d, rm_measured_out_f32 *out, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_mass_peclet_u(rm_measured v, rm_measured l, rm_measured d, rm_measured_out *out, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_mass_peclet_f32_u(rm_measured_f32 v, rm_measured_f32 l, rm_measured_f32 d, rm_measured_out_f32 *out, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_grashof_u(rm_measured g, rm_measured beta, rm_measured dt, rm_measured l, rm_measured nu, rm_measured_out *out, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_grashof_f32_u(rm_measured_f32 g, rm_measured_f32 beta, rm_measured_f32 dt, rm_measured_f32 l, rm_measured_f32 nu, rm_measured_out_f32 *out, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_rayleigh_u(rm_measured g, rm_measured beta, rm_measured dt, rm_measured l, rm_measured nu, rm_measured alpha, rm_measured_out *out, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_rayleigh_f32_u(rm_measured_f32 g, rm_measured_f32 beta, rm_measured_f32 dt, rm_measured_f32 l, rm_measured_f32 nu, rm_measured_f32 alpha, rm_measured_out_f32 *out, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_richardson_u(rm_measured g, rm_measured beta, rm_measured dt, rm_measured l, rm_measured v, rm_measured_out *out, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_richardson_f32_u(rm_measured_f32 g, rm_measured_f32 beta, rm_measured_f32 dt, rm_measured_f32 l, rm_measured_f32 v, rm_measured_out_f32 *out, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_eckert_u(rm_measured v, rm_measured cp, rm_measured dt, rm_measured_out *out, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_eckert_f32_u(rm_measured_f32 v, rm_measured_f32 cp, rm_measured_f32 dt, rm_measured_out_f32 *out, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_archimedes_u(rm_measured rho, rm_measured drho, rm_measured g, rm_measured l, rm_measured mu, rm_measured_out *out, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_archimedes_f32_u(rm_measured_f32 rho, rm_measured_f32 drho, rm_measured_f32 g, rm_measured_f32 l, rm_measured_f32 mu, rm_measured_out_f32 *out, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_galilei_u(rm_measured g, rm_measured l, rm_measured nu, rm_measured_out *out, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_galilei_f32_u(rm_measured_f32 g, rm_measured_f32 l, rm_measured_f32 nu, rm_measured_out_f32 *out, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_morton_u(rm_measured g, rm_measured mu, rm_measured drho, rm_measured rho, rm_measured sigma, rm_measured_out *out, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_morton_f32_u(rm_measured_f32 g, rm_measured_f32 mu, rm_measured_f32 drho, rm_measured_f32 rho, rm_measured_f32 sigma, rm_measured_out_f32 *out, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_ohnesorge_u(rm_measured mu, rm_measured rho, rm_measured sigma, rm_measured l, rm_measured_out *out, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_ohnesorge_f32_u(rm_measured_f32 mu, rm_measured_f32 rho, rm_measured_f32 sigma, rm_measured_f32 l, rm_measured_out_f32 *out, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_dean_u(rm_measured rho, rm_measured v, rm_measured d, rm_measured mu, rm_measured dc, rm_measured_out *out, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_dean_f32_u(rm_measured_f32 rho, rm_measured_f32 v, rm_measured_f32 d, rm_measured_f32 mu, rm_measured_f32 dc, rm_measured_out_f32 *out, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_rossby_u(rm_measured v, rm_measured f, rm_measured l, rm_measured_out *out, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_rossby_f32_u(rm_measured_f32 v, rm_measured_f32 f, rm_measured_f32 l, rm_measured_out_f32 *out, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_ekman_u(rm_measured nu, rm_measured f, rm_measured l, rm_measured_out *out, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_ekman_f32_u(rm_measured_f32 nu, rm_measured_f32 f, rm_measured_f32 l, rm_measured_out_f32 *out, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_cauchy_u(rm_measured rho, rm_measured v, rm_measured k_bulk, rm_measured_out *out, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_cauchy_f32_u(rm_measured_f32 rho, rm_measured_f32 v, rm_measured_f32 k_bulk, rm_measured_out_f32 *out, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_stokes_number_u(rm_measured tau, rm_measured v, rm_measured l, rm_measured_out *out, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_stokes_number_f32_u(rm_measured_f32 tau, rm_measured_f32 v, rm_measured_f32 l, rm_measured_out_f32 *out, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_hartmann_u(rm_measured b, rm_measured l, rm_measured sigma_e, rm_measured mu, rm_measured_out *out, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_hartmann_f32_u(rm_measured_f32 b, rm_measured_f32 l, rm_measured_f32 sigma_e, rm_measured_f32 mu, rm_measured_out_f32 *out, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_jakob_u(rm_measured cp, rm_measured dt, rm_measured h_fg, rm_measured_out *out, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_jakob_f32_u(rm_measured_f32 cp, rm_measured_f32 dt, rm_measured_f32 h_fg, rm_measured_out_f32 *out, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_stefan_u(rm_measured cp, rm_measured dt, rm_measured l_f, rm_measured_out *out, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_stefan_f32_u(rm_measured_f32 cp, rm_measured_f32 dt, rm_measured_f32 l_f, rm_measured_out_f32 *out, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_graetz_u(rm_measured v, rm_measured d, rm_measured x, rm_measured alpha, rm_measured_out *out, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_graetz_f32_u(rm_measured_f32 v, rm_measured_f32 d, rm_measured_f32 x, rm_measured_f32 alpha, rm_measured_out_f32 *out, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_boiling_u(rm_measured q, rm_measured mass_flux, rm_measured h_fg, rm_measured_out *out, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_boiling_f32_u(rm_measured_f32 q, rm_measured_f32 mass_flux, rm_measured_f32 h_fg, rm_measured_out_f32 *out, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_damkohler_u(rm_measured k, rm_measured l, rm_measured v, rm_measured_out *out, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_damkohler_f32_u(rm_measured_f32 k, rm_measured_f32 l, rm_measured_f32 v, rm_measured_out_f32 *out, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_thiele_modulus_u(rm_measured l, rm_measured k, rm_measured d, rm_measured_out *out, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_thiele_modulus_f32_u(rm_measured_f32 l, rm_measured_f32 k, rm_measured_f32 d, rm_measured_out_f32 *out, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_mass_stanton_u(rm_measured hm, rm_measured v, rm_measured_out *out, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_mass_stanton_f32_u(rm_measured_f32 hm, rm_measured_f32 v, rm_measured_out_f32 *out, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_mass_biot_u(rm_measured hm, rm_measured l, rm_measured d, rm_measured_out *out, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_mass_biot_f32_u(rm_measured_f32 hm, rm_measured_f32 l, rm_measured_f32 d, rm_measured_out_f32 *out, rm_dimensional_error_detail *detail);
 #ifdef __cplusplus
 }
 #endif
