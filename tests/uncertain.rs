@@ -1,6 +1,6 @@
 //! Uncertainty propagation: independent references, domain limits and covariance.
 use ricemath_dimensional::{
-    convection, flow, forces, heat,
+    convection, flow, forces, heat, mass,
     uncertain::{Measured, WarningKind},
 };
 
@@ -81,6 +81,20 @@ fn reference_derivatives_and_variances() {
             "convection::rayleigh" => replay!(convection::rayleigh_propagate, 6),
             "convection::richardson" => replay!(convection::richardson_propagate, 5),
             "convection::eckert" => replay!(convection::eckert_propagate, 3),
+            "heat::stanton" => replay!(heat::stanton_propagate, 4),
+            "heat::fourier" => replay!(heat::fourier_propagate, 3),
+            "heat::jakob" => replay!(heat::jakob_propagate, 3),
+            "heat::stefan" => replay!(heat::stefan_propagate, 3),
+            "heat::graetz" => replay!(heat::graetz_propagate, 4),
+            "heat::boiling" => replay!(heat::boiling_propagate, 3),
+            "mass::schmidt" => replay!(mass::schmidt_propagate, 2),
+            "mass::sherwood" => replay!(mass::sherwood_propagate, 3),
+            "mass::lewis" => replay!(mass::lewis_propagate, 2),
+            "mass::mass_peclet" => replay!(mass::mass_peclet_propagate, 3),
+            "mass::damkohler" => replay!(mass::damkohler_propagate, 3),
+            "mass::thiele_modulus" => replay!(mass::thiele_modulus_propagate, 3),
+            "mass::mass_stanton" => replay!(mass::mass_stanton_propagate, 2),
+            "mass::mass_biot" => replay!(mass::mass_biot_propagate, 3),
             name => panic!("unexpected reference {name}"),
         };
         for (actual, expected) in gradient.into_iter().zip(expected) {
@@ -89,7 +103,7 @@ fn reference_derivatives_and_variances() {
         close(output, deviation, tolerance);
         count += 1;
     }
-    assert_eq!(count, 112);
+    assert_eq!(count, 168);
 }
 
 // Reuse the same behavioral checks for each paired scalar API.
@@ -806,4 +820,249 @@ fn hartmann_zero_conductivity_has_no_slope() {
     );
     assert!(matches!(uncertain, Err(e) if e.to_string().contains("sigma_e")));
     assert!(hartmann_propagate([1.0_f64, 2.0, 0.0, 3.0], [0.0; 4], None).is_err());
+}
+
+#[test]
+fn stanton_bits_exact_limits_and_zero_slopes() {
+    // Given both float APIs and every limit, when called, then plain bits and domain behavior are preserved.
+    use heat::{stanton, stanton_propagate, stanton_u};
+    check_function(
+        |v| stanton(v[0], v[1], v[2], v[3]).unwrap(),
+        |v| stanton_u(v[0], v[1], v[2], v[3]).unwrap(),
+        |v| stanton_u(v[0], v[1], v[2], v[3]).unwrap(),
+        |v| stanton(v[0], v[1], v[2], v[3]).unwrap(),
+        |v, u| stanton_propagate(v, u, None),
+        ["h", "rho", "v", "cp"],
+        ['N', 'P', 'P', 'P'],
+    );
+}
+
+#[test]
+fn fourier_bits_exact_limits_and_zero_slopes() {
+    // Given both float APIs and every limit, when called, then plain bits and domain behavior are preserved.
+    use heat::{fourier, fourier_propagate, fourier_u};
+    check_function(
+        |v| fourier(v[0], v[1], v[2]).unwrap(),
+        |v| fourier_u(v[0], v[1], v[2]).unwrap(),
+        |v| fourier_u(v[0], v[1], v[2]).unwrap(),
+        |v| fourier(v[0], v[1], v[2]).unwrap(),
+        |v, u| fourier_propagate(v, u, None),
+        ["alpha", "t", "l"],
+        ['P', 'N', 'P'],
+    );
+}
+
+#[test]
+fn jakob_bits_exact_limits_and_zero_slopes() {
+    // Given both float APIs and every limit, when called, then plain bits and domain behavior are preserved.
+    use heat::{jakob, jakob_propagate, jakob_u};
+    check_function(
+        |v| jakob(v[0], v[1], v[2]).unwrap(),
+        |v| jakob_u(v[0], v[1], v[2]).unwrap(),
+        |v| jakob_u(v[0], v[1], v[2]).unwrap(),
+        |v| jakob(v[0], v[1], v[2]).unwrap(),
+        |v, u| jakob_propagate(v, u, None),
+        ["cp", "dt", "h_fg"],
+        ['P', 'F', 'P'],
+    );
+}
+
+#[test]
+fn stefan_bits_exact_limits_and_zero_slopes() {
+    // Given both float APIs and every limit, when called, then plain bits and domain behavior are preserved.
+    use heat::{stefan, stefan_propagate, stefan_u};
+    check_function(
+        |v| stefan(v[0], v[1], v[2]).unwrap(),
+        |v| stefan_u(v[0], v[1], v[2]).unwrap(),
+        |v| stefan_u(v[0], v[1], v[2]).unwrap(),
+        |v| stefan(v[0], v[1], v[2]).unwrap(),
+        |v, u| stefan_propagate(v, u, None),
+        ["cp", "dt", "l_f"],
+        ['P', 'F', 'P'],
+    );
+}
+
+#[test]
+fn graetz_bits_exact_limits_and_zero_slopes() {
+    // Given both float APIs and every limit, when called, then plain bits and domain behavior are preserved.
+    use heat::{graetz, graetz_propagate, graetz_u};
+    check_function(
+        |v| graetz(v[0], v[1], v[2], v[3]).unwrap(),
+        |v| graetz_u(v[0], v[1], v[2], v[3]).unwrap(),
+        |v| graetz_u(v[0], v[1], v[2], v[3]).unwrap(),
+        |v| graetz(v[0], v[1], v[2], v[3]).unwrap(),
+        |v, u| graetz_propagate(v, u, None),
+        ["v", "d", "x", "alpha"],
+        ['N', 'P', 'P', 'P'],
+    );
+}
+
+#[test]
+fn boiling_bits_exact_limits_and_zero_slopes() {
+    // Given both float APIs and every limit, when called, then plain bits and domain behavior are preserved.
+    use heat::{boiling, boiling_propagate, boiling_u};
+    check_function(
+        |v| boiling(v[0], v[1], v[2]).unwrap(),
+        |v| boiling_u(v[0], v[1], v[2]).unwrap(),
+        |v| boiling_u(v[0], v[1], v[2]).unwrap(),
+        |v| boiling(v[0], v[1], v[2]).unwrap(),
+        |v, u| boiling_propagate(v, u, None),
+        ["q", "mass_flux", "h_fg"],
+        ['N', 'P', 'P'],
+    );
+}
+
+#[test]
+fn schmidt_bits_exact_limits_and_zero_slopes() {
+    // Given both float APIs and every limit, when called, then plain bits and domain behavior are preserved.
+    use mass::{schmidt, schmidt_propagate, schmidt_u};
+    check_function(
+        |v| schmidt(v[0], v[1]).unwrap(),
+        |v| schmidt_u(v[0], v[1]).unwrap(),
+        |v| schmidt_u(v[0], v[1]).unwrap(),
+        |v| schmidt(v[0], v[1]).unwrap(),
+        |v, u| schmidt_propagate(v, u, None),
+        ["nu", "d"],
+        ['P', 'P'],
+    );
+}
+
+#[test]
+fn sherwood_bits_exact_limits_and_zero_slopes() {
+    // Given both float APIs and every limit, when called, then plain bits and domain behavior are preserved.
+    use mass::{sherwood, sherwood_propagate, sherwood_u};
+    check_function(
+        |v| sherwood(v[0], v[1], v[2]).unwrap(),
+        |v| sherwood_u(v[0], v[1], v[2]).unwrap(),
+        |v| sherwood_u(v[0], v[1], v[2]).unwrap(),
+        |v| sherwood(v[0], v[1], v[2]).unwrap(),
+        |v, u| sherwood_propagate(v, u, None),
+        ["hm", "l", "d"],
+        ['N', 'P', 'P'],
+    );
+}
+
+#[test]
+fn lewis_bits_exact_limits_and_zero_slopes() {
+    // Given both float APIs and every limit, when called, then plain bits and domain behavior are preserved.
+    use mass::{lewis, lewis_propagate, lewis_u};
+    check_function(
+        |v| lewis(v[0], v[1]).unwrap(),
+        |v| lewis_u(v[0], v[1]).unwrap(),
+        |v| lewis_u(v[0], v[1]).unwrap(),
+        |v| lewis(v[0], v[1]).unwrap(),
+        |v, u| lewis_propagate(v, u, None),
+        ["alpha", "d"],
+        ['P', 'P'],
+    );
+}
+
+#[test]
+fn mass_peclet_bits_exact_limits_and_zero_slopes() {
+    // Given both float APIs and every limit, when called, then plain bits and domain behavior are preserved.
+    use mass::{mass_peclet, mass_peclet_propagate, mass_peclet_u};
+    check_function(
+        |v| mass_peclet(v[0], v[1], v[2]).unwrap(),
+        |v| mass_peclet_u(v[0], v[1], v[2]).unwrap(),
+        |v| mass_peclet_u(v[0], v[1], v[2]).unwrap(),
+        |v| mass_peclet(v[0], v[1], v[2]).unwrap(),
+        |v, u| mass_peclet_propagate(v, u, None),
+        ["v", "l", "d"],
+        ['N', 'P', 'P'],
+    );
+}
+
+#[test]
+fn damkohler_bits_exact_limits_and_zero_slopes() {
+    // Given both float APIs and every limit, when called, then plain bits and domain behavior are preserved.
+    use mass::{damkohler, damkohler_propagate, damkohler_u};
+    check_function(
+        |v| damkohler(v[0], v[1], v[2]).unwrap(),
+        |v| damkohler_u(v[0], v[1], v[2]).unwrap(),
+        |v| damkohler_u(v[0], v[1], v[2]).unwrap(),
+        |v| damkohler(v[0], v[1], v[2]).unwrap(),
+        |v, u| damkohler_propagate(v, u, None),
+        ["k", "l", "v"],
+        ['N', 'P', 'P'],
+    );
+}
+
+#[test]
+fn thiele_modulus_bits_exact_limits_and_zero_slopes() {
+    // Given both float APIs and every limit, when called, then plain bits and domain behavior are preserved.
+    use mass::{thiele_modulus, thiele_modulus_propagate, thiele_modulus_u};
+    check_function(
+        |v| thiele_modulus(v[0], v[1], v[2]).unwrap(),
+        |v| thiele_modulus_u(v[0], v[1], v[2]).unwrap(),
+        |v| thiele_modulus_u(v[0], v[1], v[2]).unwrap(),
+        |v| thiele_modulus(v[0], v[1], v[2]).unwrap(),
+        |v, u| thiele_modulus_propagate(v, u, None),
+        ["l", "k", "d"],
+        ['N', 'P', 'P'],
+    );
+}
+
+#[test]
+fn mass_stanton_bits_exact_limits_and_zero_slopes() {
+    // Given both float APIs and every limit, when called, then plain bits and domain behavior are preserved.
+    use mass::{mass_stanton, mass_stanton_propagate, mass_stanton_u};
+    check_function(
+        |v| mass_stanton(v[0], v[1]).unwrap(),
+        |v| mass_stanton_u(v[0], v[1]).unwrap(),
+        |v| mass_stanton_u(v[0], v[1]).unwrap(),
+        |v| mass_stanton(v[0], v[1]).unwrap(),
+        |v, u| mass_stanton_propagate(v, u, None),
+        ["hm", "v"],
+        ['N', 'P'],
+    );
+}
+
+#[test]
+fn mass_biot_bits_exact_limits_and_zero_slopes() {
+    // Given both float APIs and every limit, when called, then plain bits and domain behavior are preserved.
+    use mass::{mass_biot, mass_biot_propagate, mass_biot_u};
+    check_function(
+        |v| mass_biot(v[0], v[1], v[2]).unwrap(),
+        |v| mass_biot_u(v[0], v[1], v[2]).unwrap(),
+        |v| mass_biot_u(v[0], v[1], v[2]).unwrap(),
+        |v| mass_biot(v[0], v[1], v[2]).unwrap(),
+        |v, u| mass_biot_propagate(v, u, None),
+        ["hm", "l", "d"],
+        ['N', 'P', 'P'],
+    );
+}
+
+#[test]
+fn thiele_zero_rate_has_no_slope() {
+    // Given k = 0 (vertical tangent), when k has a deviation, then the output is unavailable and names k.
+    use mass::{thiele_modulus_propagate, thiele_modulus_u};
+    let exact = thiele_modulus_u(
+        Measured::exact(1.0_f64),
+        Measured::exact(0.0),
+        Measured::exact(3.0),
+    )
+    .unwrap();
+    assert_eq!(exact.value.to_bits(), 0);
+    assert_eq!(exact.std_dev.to_bits(), 0);
+    let uncertain = thiele_modulus_u(
+        Measured::exact(1.0_f64),
+        Measured::new(0.0, 0.1).unwrap(),
+        Measured::exact(3.0),
+    );
+    assert!(matches!(uncertain, Err(e) if e.to_string().contains('k')));
+    assert!(thiele_modulus_propagate([1.0_f64, 0.0, 3.0], [0.0; 3], None).is_err());
+}
+
+#[test]
+fn signed_temperature_difference_crosses_zero_smoothly() {
+    // Given dt = 0 with a deviation, when jakob_u runs, then the slope is finite and no warning is given.
+    let result = heat::jakob_u(
+        Measured::exact(2.0_f64),
+        Measured::new(0.0, 0.5).unwrap(),
+        Measured::exact(4.0),
+    )
+    .unwrap();
+    assert_eq!(result.value.to_bits(), 0);
+    assert!((result.std_dev - 0.25).abs() < 1e-15);
+    assert!(result.warning.is_none());
 }

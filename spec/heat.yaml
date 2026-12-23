@@ -49,5 +49,11 @@ uncertainty:
     - name: peclet_u
       signature: "pub fn peclet_u<T: Float>(v: Measured<T>, l: Measured<T>, alpha: Measured<T>) -> Result<Uncertain<T>, UncertainError>"
       propagation: "pub fn peclet_propagate<T: Float>(values: [T; 3], std_dev: [T; 3], correlation: Option<[[T; 3]; 3]>) -> Result<Propagated<T, 3>, UncertainError>"
+    - name: stanton_u
+      signature: "pub fn stanton_u<T: Float>(h: Measured<T>, rho: Measured<T>, v: Measured<T>, cp: Measured<T>) -> Result<Uncertain<T>, UncertainError>"
+      propagation: "pub fn stanton_propagate<T: Float>(values: [T; 4], std_dev: [T; 4], correlation: Option<[[T; 4]; 4]>) -> Result<Propagated<T, 4>, UncertainError>"
+    - name: fourier_u
+      signature: "pub fn fourier_u<T: Float>(alpha: Measured<T>, t: Measured<T>, l: Measured<T>) -> Result<Uncertain<T>, UncertainError>"
+      propagation: "pub fn fourier_propagate<T: Float>(values: [T; 3], std_dev: [T; 3], correlation: Option<[[T; 3]; 3]>) -> Result<Propagated<T, 3>, UncertainError>"
   limits: same as plain; warn when two sigma reaches a domain boundary; a zero input under a root with a deviation is unavailable
   routes: O mpmath differentiation; X plain independent fixture replay; P bits, limits and Monte Carlo
