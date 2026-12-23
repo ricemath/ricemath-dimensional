@@ -13,12 +13,14 @@ static int failures = 0;
 #define CHECK(cond) do { if (!(cond)) { failures++; \
     fprintf(stderr, "%s:%d: check failed: %s\n", __FILE__, __LINE__, #cond); } } while (0)
 
+/* The entry of a function; a missing name stops the test. */
 static const struct entry *find(const char *name)
 {
     size_t i;
     for (i = 0; i < sizeof TABLE / sizeof TABLE[0]; i++)
         if (strcmp(TABLE[i].name, name) == 0) return &TABLE[i];
-    return NULL;
+    fprintf(stderr, "no export for %s\n", name);
+    exit(2);
 }
 
 static int near(double a, double e, double rtol)
@@ -69,7 +71,6 @@ static void replay(const char *path)
         while (*p && k < 8) { if (*p == '\t') { *p = 0; field[k++] = p + 1; } p++; }
         if (k < 7) continue;
         e = find(field[0]);
-        if (!e) { fprintf(stderr, "no export for %s\n", field[0]); failures++; continue; }
         n = parse_list(field[1], v, 8);
         parse_list(field[2], u, 8);
         r = strtod(field[3], NULL);
@@ -101,7 +102,6 @@ static void covariance(void)
     double id[16], val, sd, sd_null, sd_id, grad[4], var = 0;
     int32_t note;
     int i, j;
-    CHECK(e != NULL);
     CHECK(call(e, v, u, r, &val, &sd, &note, grad) == 0);
     for (i = 0; i < 4; i++) for (j = 0; j < 4; j++) var += grad[i] * grad[j] * u[i] * u[j] * r[i * 4 + j];
     CHECK(near(sd * sd, var, 1e-12));
@@ -118,7 +118,7 @@ static void covariance(void)
     {   /* a temperature difference: the dt gradient is -v^2 / (cp dt^2) */
         const struct entry *k = find("convection::eckert");
         double w[3] = {2.0, 4.0, 0.5}, s[3] = {0, 0, 0.01};
-        CHECK(k != NULL && call(k, w, s, NULL, &val, &sd, &note, grad) == 0);
+        CHECK(call(k, w, s, NULL, &val, &sd, &note, grad) == 0);
         CHECK(near(grad[2], -w[0] * w[0] / (w[1] * w[2] * w[2]), 1e-12));
         CHECK(near(sd, fabs(grad[2]) * 0.01, 1e-12));
     }
@@ -129,7 +129,6 @@ static void limits(void)
     const struct entry *e = find("mass::schmidt");
     double v[2] = {1.0, 3.0}, u[2] = {0.6, 0.0}, val, sd, grad[2];
     int32_t note = -1;
-    CHECK(e != NULL);
     CHECK(call(e, v, u, NULL, &val, &sd, &note, grad) == 0);
     CHECK(note == RM_DIMENSIONAL_NOTE_NEAR_LIMIT + 256 * 1);
     CHECK(RM_DIMENSIONAL_NOTE_INPUT(note) == 0);
@@ -149,7 +148,6 @@ static void corners(void)
     const struct entry *e = find("flow::reynolds");
     double v[4] = {1.0, 1.0, 1.0, 1.0}, u[4] = {0.6, 0.0, 0.7, 0.0}, val, sd, grad[4];
     int32_t note = -1;
-    CHECK(e != NULL);
     CHECK(call(e, v, u, NULL, &val, &sd, &note, grad) == 0);
     CHECK(RM_DIMENSIONAL_NOTE_KIND(note) == RM_DIMENSIONAL_NOTE_NEAR_LIMIT);
     CHECK(RM_DIMENSIONAL_NOTE_INPUT(note) == 0);
@@ -177,7 +175,6 @@ static void invalid(void)
     double bad[3] = {-1.0, INFINITY, NAN};
     int i;
 #define UNTOUCHED() (val == 7 && sd == 8 && note == 10 && grad[0] == 9 && grad[1] == 9)
-    CHECK(e != NULL);
     for (i = 0; i < 3; i++) {
         u[1] = bad[i];
         memset(&d, 0, sizeof d);
@@ -233,7 +230,6 @@ static void threads(void)
     int i, k;
     for (i = 0; i < 4; i++) {
         jobs[i].e = find(names[i]);
-        CHECK(jobs[i].e != NULL);
         for (k = 0; k < 8; k++) { jobs[i].v[k] = 1.5 + 0.25 * (double)(i + k); jobs[i].u[k] = 0.01 * (double)(i + 1); }
         jobs[i].bad = 0;
         CHECK(call(jobs[i].e, jobs[i].v, jobs[i].u, NULL, &jobs[i].val, &jobs[i].sd, &jobs[i].note, jobs[i].grad) == 0);
