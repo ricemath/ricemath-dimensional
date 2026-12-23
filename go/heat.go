@@ -59,3 +59,155 @@ func Graetz[T Float](v, d, x, alpha T) (T, error) {
 func Boiling[T Float](q, massFlux, hFg T) (T, error) {
 	return flowForce([]T{q, massFlux, hFg}, []string{"q", "mass_flux", "h_fg"}, []rule{nonNegative, positive, positive}, []T{q}, []T{massFlux, hFg}, false)
 }
+
+// Uncertainty forms (U and Propagate) share the engine in uncertain_product.go.
+
+var prandtlProduct = product{names: []string{"cp", "mu", "k"}, powers: []int{2, 2, -2}, limits: "PPP"}
+
+// PrandtlU propagates independent input standard deviations through Prandtl; one Measured per input in plain-call order.
+// The nominal value is the plain result; plain errors are returned in Err.
+func PrandtlU[T Float](cp, mu, k Measured[T]) Result[T] {
+	vs := []T{cp.Value, mu.Value, k.Value}
+	return smoothU(prandtlProduct, func() (T, error) { return Prandtl(vs[0], vs[1], vs[2]) }, vs, []T{cp.StdDev, mu.StdDev, k.StdDev})
+}
+
+// PrandtlPropagate propagates correlated deviations through Prandtl; slices follow plain-call order and a nil correlation means independent inputs.
+// The gradient in the result is complete, including exact inputs.
+func PrandtlPropagate[T Float](values, stdDev []T, correlation [][]T) Result[T] {
+	return smoothPropagate(prandtlProduct, func() (T, error) { return Prandtl(values[0], values[1], values[2]) }, values, stdDev, correlation)
+}
+
+var nusseltProduct = product{names: []string{"h", "l", "k"}, powers: []int{2, 2, -2}, limits: "NPP"}
+
+// NusseltU propagates independent input standard deviations through Nusselt; one Measured per input in plain-call order.
+// The nominal value is the plain result; plain errors are returned in Err.
+func NusseltU[T Float](h, l, k Measured[T]) Result[T] {
+	vs := []T{h.Value, l.Value, k.Value}
+	return smoothU(nusseltProduct, func() (T, error) { return Nusselt(vs[0], vs[1], vs[2]) }, vs, []T{h.StdDev, l.StdDev, k.StdDev})
+}
+
+// NusseltPropagate propagates correlated deviations through Nusselt; slices follow plain-call order and a nil correlation means independent inputs.
+// The gradient in the result is complete, including exact inputs.
+func NusseltPropagate[T Float](values, stdDev []T, correlation [][]T) Result[T] {
+	return smoothPropagate(nusseltProduct, func() (T, error) { return Nusselt(values[0], values[1], values[2]) }, values, stdDev, correlation)
+}
+
+var biotProduct = product{names: []string{"h", "l", "k"}, powers: []int{2, 2, -2}, limits: "NPP"}
+
+// BiotU propagates independent input standard deviations through Biot; one Measured per input in plain-call order.
+// The nominal value is the plain result; plain errors are returned in Err.
+func BiotU[T Float](h, l, k Measured[T]) Result[T] {
+	vs := []T{h.Value, l.Value, k.Value}
+	return smoothU(biotProduct, func() (T, error) { return Biot(vs[0], vs[1], vs[2]) }, vs, []T{h.StdDev, l.StdDev, k.StdDev})
+}
+
+// BiotPropagate propagates correlated deviations through Biot; slices follow plain-call order and a nil correlation means independent inputs.
+// The gradient in the result is complete, including exact inputs.
+func BiotPropagate[T Float](values, stdDev []T, correlation [][]T) Result[T] {
+	return smoothPropagate(biotProduct, func() (T, error) { return Biot(values[0], values[1], values[2]) }, values, stdDev, correlation)
+}
+
+var pecletProduct = product{names: []string{"v", "l", "alpha"}, powers: []int{2, 2, -2}, limits: "NPP"}
+
+// PecletU propagates independent input standard deviations through Peclet; one Measured per input in plain-call order.
+// The nominal value is the plain result; plain errors are returned in Err.
+func PecletU[T Float](v, l, alpha Measured[T]) Result[T] {
+	vs := []T{v.Value, l.Value, alpha.Value}
+	return smoothU(pecletProduct, func() (T, error) { return Peclet(vs[0], vs[1], vs[2]) }, vs, []T{v.StdDev, l.StdDev, alpha.StdDev})
+}
+
+// PecletPropagate propagates correlated deviations through Peclet; slices follow plain-call order and a nil correlation means independent inputs.
+// The gradient in the result is complete, including exact inputs.
+func PecletPropagate[T Float](values, stdDev []T, correlation [][]T) Result[T] {
+	return smoothPropagate(pecletProduct, func() (T, error) { return Peclet(values[0], values[1], values[2]) }, values, stdDev, correlation)
+}
+
+var stantonProduct = product{names: []string{"h", "rho", "v", "cp"}, powers: []int{2, -2, -2, -2}, limits: "NPPP"}
+
+// StantonU propagates independent input standard deviations through Stanton; one Measured per input in plain-call order.
+// The nominal value is the plain result; plain errors are returned in Err.
+func StantonU[T Float](h, rho, v, cp Measured[T]) Result[T] {
+	vs := []T{h.Value, rho.Value, v.Value, cp.Value}
+	return smoothU(stantonProduct, func() (T, error) { return Stanton(vs[0], vs[1], vs[2], vs[3]) }, vs, []T{h.StdDev, rho.StdDev, v.StdDev, cp.StdDev})
+}
+
+// StantonPropagate propagates correlated deviations through Stanton; slices follow plain-call order and a nil correlation means independent inputs.
+// The gradient in the result is complete, including exact inputs.
+func StantonPropagate[T Float](values, stdDev []T, correlation [][]T) Result[T] {
+	return smoothPropagate(stantonProduct, func() (T, error) { return Stanton(values[0], values[1], values[2], values[3]) }, values, stdDev, correlation)
+}
+
+var fourierProduct = product{names: []string{"alpha", "t", "l"}, powers: []int{2, 2, -4}, limits: "PNP"}
+
+// FourierU propagates independent input standard deviations through Fourier; one Measured per input in plain-call order.
+// The nominal value is the plain result; plain errors are returned in Err.
+func FourierU[T Float](alpha, t, l Measured[T]) Result[T] {
+	vs := []T{alpha.Value, t.Value, l.Value}
+	return smoothU(fourierProduct, func() (T, error) { return Fourier(vs[0], vs[1], vs[2]) }, vs, []T{alpha.StdDev, t.StdDev, l.StdDev})
+}
+
+// FourierPropagate propagates correlated deviations through Fourier; slices follow plain-call order and a nil correlation means independent inputs.
+// The gradient in the result is complete, including exact inputs.
+func FourierPropagate[T Float](values, stdDev []T, correlation [][]T) Result[T] {
+	return smoothPropagate(fourierProduct, func() (T, error) { return Fourier(values[0], values[1], values[2]) }, values, stdDev, correlation)
+}
+
+var jakobProduct = product{names: []string{"cp", "dt", "h_fg"}, powers: []int{2, 2, -2}, limits: "PFP"}
+
+// JakobU propagates independent input standard deviations through Jakob; one Measured per input in plain-call order.
+// The nominal value is the plain result; plain errors are returned in Err.
+func JakobU[T Float](cp, dt, hFg Measured[T]) Result[T] {
+	vs := []T{cp.Value, dt.Value, hFg.Value}
+	return smoothU(jakobProduct, func() (T, error) { return Jakob(vs[0], vs[1], vs[2]) }, vs, []T{cp.StdDev, dt.StdDev, hFg.StdDev})
+}
+
+// JakobPropagate propagates correlated deviations through Jakob; slices follow plain-call order and a nil correlation means independent inputs.
+// The gradient in the result is complete, including exact inputs.
+func JakobPropagate[T Float](values, stdDev []T, correlation [][]T) Result[T] {
+	return smoothPropagate(jakobProduct, func() (T, error) { return Jakob(values[0], values[1], values[2]) }, values, stdDev, correlation)
+}
+
+var stefanProduct = product{names: []string{"cp", "dt", "l_f"}, powers: []int{2, 2, -2}, limits: "PFP"}
+
+// StefanU propagates independent input standard deviations through Stefan; one Measured per input in plain-call order.
+// The nominal value is the plain result; plain errors are returned in Err.
+func StefanU[T Float](cp, dt, lF Measured[T]) Result[T] {
+	vs := []T{cp.Value, dt.Value, lF.Value}
+	return smoothU(stefanProduct, func() (T, error) { return Stefan(vs[0], vs[1], vs[2]) }, vs, []T{cp.StdDev, dt.StdDev, lF.StdDev})
+}
+
+// StefanPropagate propagates correlated deviations through Stefan; slices follow plain-call order and a nil correlation means independent inputs.
+// The gradient in the result is complete, including exact inputs.
+func StefanPropagate[T Float](values, stdDev []T, correlation [][]T) Result[T] {
+	return smoothPropagate(stefanProduct, func() (T, error) { return Stefan(values[0], values[1], values[2]) }, values, stdDev, correlation)
+}
+
+var graetzProduct = product{names: []string{"v", "d", "x", "alpha"}, powers: []int{2, 4, -2, -2}, limits: "NPPP"}
+
+// GraetzU propagates independent input standard deviations through Graetz; one Measured per input in plain-call order.
+// The nominal value is the plain result; plain errors are returned in Err.
+func GraetzU[T Float](v, d, x, alpha Measured[T]) Result[T] {
+	vs := []T{v.Value, d.Value, x.Value, alpha.Value}
+	return smoothU(graetzProduct, func() (T, error) { return Graetz(vs[0], vs[1], vs[2], vs[3]) }, vs, []T{v.StdDev, d.StdDev, x.StdDev, alpha.StdDev})
+}
+
+// GraetzPropagate propagates correlated deviations through Graetz; slices follow plain-call order and a nil correlation means independent inputs.
+// The gradient in the result is complete, including exact inputs.
+func GraetzPropagate[T Float](values, stdDev []T, correlation [][]T) Result[T] {
+	return smoothPropagate(graetzProduct, func() (T, error) { return Graetz(values[0], values[1], values[2], values[3]) }, values, stdDev, correlation)
+}
+
+var boilingProduct = product{names: []string{"q", "mass_flux", "h_fg"}, powers: []int{2, -2, -2}, limits: "NPP"}
+
+// BoilingU propagates independent input standard deviations through Boiling; one Measured per input in plain-call order.
+// The nominal value is the plain result; plain errors are returned in Err.
+func BoilingU[T Float](q, massFlux, hFg Measured[T]) Result[T] {
+	vs := []T{q.Value, massFlux.Value, hFg.Value}
+	return smoothU(boilingProduct, func() (T, error) { return Boiling(vs[0], vs[1], vs[2]) }, vs, []T{q.StdDev, massFlux.StdDev, hFg.StdDev})
+}
+
+// BoilingPropagate propagates correlated deviations through Boiling; slices follow plain-call order and a nil correlation means independent inputs.
+// The gradient in the result is complete, including exact inputs.
+func BoilingPropagate[T Float](values, stdDev []T, correlation [][]T) Result[T] {
+	return smoothPropagate(boilingProduct, func() (T, error) { return Boiling(values[0], values[1], values[2]) }, values, stdDev, correlation)
+}
