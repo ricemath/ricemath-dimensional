@@ -1,5 +1,7 @@
 # Plain call benchmarks
 
+Source revision: 14b627f487785f97dc5b05456dcd61d768692fe5 (library sources unchanged).
+
 Representative common calls: Reynolds, Mach and Prandtl. These are selected
 for flow, compressibility and heat transfer; no usage telemetry is available.
 
@@ -15,9 +17,9 @@ Reproduce with the command above; stdout is the complete generated report.
 
 | Function and type | Median ns/call |
 |---|---:|
-| reynolds (1.25_f64, 2.5, 0.75, 0.125) | 49.58 |
-| mach (1.25_f64, 2.5) | 29.92 |
-| prandtl (1.25_f64, 2.5, 0.75) | 39.53 |
-| reynolds (1.25_f32, 2.5, 0.75, 0.125) | 39.96 |
-| mach (1.25_f32, 2.5) | 29.46 |
-| prandtl (1.25_f32, 2.5, 0.75) | 31.32 |
+| reynolds (1.25_f64, 2.5, 0.75, 0.125) | 57.87 |
+| mach (1.25_f64, 2.5) | 38.36 |
+| prandtl (1.25_f64, 2.5, 0.75) | 49.67 |
+| reynolds (1.25_f32, 2.5, 0.75, 0.125) | 43.62 |
+| mach (1.25_f32, 2.5) | 27.70 |
+| prandtl (1.25_f32, 2.5, 0.75) | 35.99 |
