@@ -14,3 +14,4 @@ Added scope-page sections for 28 new names; check_pages clean. Running gate.
 - 2026-12-23T16:57:47Z launcher: no commit for 60 s; 816 s elapsed. Files changed so far: docs/uncertainty-scope.md, docs/worker-notes/demand-7c91d7cb19bc431f8a613af0bf3c6f77.md, tools/oracle/uncertain_reference.py.
 - 2026-12-23T16:58:47Z launcher: no commit for 60 s; 876 s elapsed. Files changed so far: docs/uncertainty-scope.md, docs/worker-notes/demand-7c91d7cb19bc431f8a613af0bf3c6f77.md, tools/oracle/uncertain_reference.py.
 - 2026-12-23T16:59:48Z launcher: no commit for 60 s; 937 s elapsed. Files changed so far: docs/uncertainty-scope.md, docs/worker-notes/demand-7c91d7cb19bc431f8a613af0bf3c6f77.md, tools/oracle/uncertain_reference.py.
+- 2026-12-23T17:00:49Z launcher: no commit for 60 s; 998 s elapsed. Files changed so far: docs/uncertainty-scope.md, docs/worker-notes/demand-7c91d7cb19bc431f8a613af0bf3c6f77.md, tools/oracle/uncertain_reference.py.
