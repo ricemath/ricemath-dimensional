@@ -146,6 +146,7 @@ import urllib.request
 from pathlib import Path
 
 page = Path('docs/pages/functions.md').read_text()
+page += '\n'.join(path.read_text() for path in Path('src').rglob('*.rs'))
 links = sorted(set(re.findall(r'https://en\.wikipedia\.org/wiki/(?:[^\s()]|\([^()\s]*\))+', page)))
 assert links
 
