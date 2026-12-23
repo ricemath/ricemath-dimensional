@@ -721,7 +721,7 @@ fn hartmann_bits_exact_limits_and_zero_slopes() {
         |v| hartmann(v[0], v[1], v[2], v[3]).unwrap(),
         |v, u| hartmann_propagate(v, u, None),
         ["b", "l", "sigma_e", "mu"],
-        ['N', 'P', 'N', 'P'],
+        ['N', 'P', 'P', 'P'],
     );
 }
 
@@ -783,4 +783,27 @@ fn peclet_bits_exact_limits_and_zero_slopes() {
         ["v", "l", "alpha"],
         ['N', 'P', 'P'],
     );
+}
+
+#[test]
+fn hartmann_zero_conductivity_has_no_slope() {
+    // Given sigma_e = 0 (vertical tangent), when it has a deviation, then the output is unavailable and names sigma_e.
+    use forces::{hartmann_propagate, hartmann_u};
+    let exact = hartmann_u(
+        Measured::exact(1.0_f64),
+        Measured::exact(2.0),
+        Measured::exact(0.0),
+        Measured::exact(3.0),
+    )
+    .unwrap();
+    assert_eq!(exact.value.to_bits(), 0);
+    assert_eq!(exact.std_dev.to_bits(), 0);
+    let uncertain = hartmann_u(
+        Measured::exact(1.0_f64),
+        Measured::exact(2.0),
+        Measured::new(0.0, 0.1).unwrap(),
+        Measured::exact(3.0),
+    );
+    assert!(matches!(uncertain, Err(e) if e.to_string().contains("sigma_e")));
+    assert!(hartmann_propagate([1.0_f64, 2.0, 0.0, 3.0], [0.0; 4], None).is_err());
 }
