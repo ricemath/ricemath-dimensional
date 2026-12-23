@@ -5,3 +5,4 @@ Run focused Rust documentation checks, the page checker, and the project gate; r
 Initial review found 83 contract sections with no detailed explanations; added Rust acceptance checks and ran them to establish the missing-content failure.
 - 2026-12-23T05:38:49Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: docs/worker-notes/demand-f21c6f4b24c8456ebf2b64ea1e99f17d.md, tests/docs_function_details.rs.
 - 2026-12-23T05:39:49Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: docs/worker-notes/demand-f21c6f4b24c8456ebf2b64ea1e99f17d.md, tests/docs_function_details.rs.
+Added computation explanations and related calls to all 83 sections, plus glossary definitions; focused Rust page tests now exercise the added content.
