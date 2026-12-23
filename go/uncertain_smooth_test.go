@@ -104,7 +104,7 @@ var stillToCome = []string{
 	"mass::schmidt", "mass::sherwood",
 }
 
-func smoothByName(name string) (smoothCase, bool) {
+var smoothByName = func(name string) (smoothCase, bool) {
 	for _, c := range smoothCases {
 		if c.name == name {
 			return c, true
@@ -113,10 +113,11 @@ func smoothByName(name string) (smoothCase, bool) {
 	return smoothCase{}, false
 }
 
-func floats(t *testing.T, text string) []float64 {
+var floats = func(t *testing.T, text string) []float64 {
 	t.Helper()
-	var out []float64
-	for _, s := range strings.Split(text, ",") {
+	parts := strings.Split(text, ",")
+	out := make([]float64, 0, len(parts))
+	for _, s := range parts {
 		v, err := strconv.ParseFloat(s, 64)
 		if err != nil {
 			t.Fatal(err)
@@ -126,7 +127,7 @@ func floats(t *testing.T, text string) []float64 {
 	return out
 }
 
-func near(actual, want, tol float64) bool {
+var near = func(actual, want, tol float64) bool {
 	return math.Abs(actual-want) <= tol*math.Max(math.Abs(want), 1e-300)
 }
 
@@ -192,11 +193,11 @@ func TestSmoothReferenceReplay(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if source, ok := repoRoot(); ok {
-		if want, err := os.ReadFile(source + "/tests/data/uncertain_reference.tsv"); err == nil && !bytes.Equal(want, data) {
+	t.Run("copy", func(t *testing.T) {
+		if want := repoFile(t, "tests/data/uncertain_reference.tsv"); !bytes.Equal(want, data) {
 			t.Fatal("testdata copy differs from tests/data/uncertain_reference.tsv")
 		}
-	}
+	})
 	count := 0
 	for _, line := range strings.Split(string(data), "\n") {
 		f := strings.Split(line, "\t")
@@ -231,6 +232,41 @@ func TestSmoothReferenceReplay(t *testing.T) {
 	}
 }
 
+// diagnoseInput checks the bad deviation, free zero, near_limit and invalid cases of input i.
+var diagnoseInput = func(t *testing.T, c smoothCase, i int, base []float64) {
+	t.Helper()
+	name := c.p.names[i]
+	sds := make([]float64, len(base))
+	for _, s := range []float64{-1, math.Inf(1), math.NaN()} {
+		sds[i] = s
+		var bs *BadStdDevError
+		if r := c.prop(base, sds, nil); !errors.As(r.Err, &bs) || bs.Input != name {
+			t.Fatalf("%s %s: %v", c.name, name, r.Err)
+		}
+	}
+	sds[i] = 0.001
+	edited := append([]float64(nil), base...)
+	if c.p.limits[i] == 'F' {
+		edited[i] = 0
+		want, _ := c.plain(edited)
+		r := c.prop(edited, sds, nil)
+		if r.Err != nil || r.Warning != nil || r.Value != want || math.IsNaN(r.Gradient[i]) {
+			t.Fatalf("%s %s free zero: %+v", c.name, name, r)
+		}
+		return
+	}
+	edited[i] = 0.001
+	want, _ := c.plain(edited)
+	if r := c.prop(edited, sds, nil); r.Err != nil || r.Warning == nil || r.Warning.Input != name || r.Warning.String() != "near_limit: "+name || r.Value != want {
+		t.Fatalf("%s %s near_limit: %+v", c.name, name, r)
+	}
+	edited[i] = -1
+	var in *InvalidInputError
+	if r := c.prop(edited, sds, nil); !errors.As(r.Err, &in) || in.Name != name || !errors.Is(r.Err, ErrInvalidInput) {
+		t.Fatalf("%s %s invalid: %v", c.name, name, r.Err)
+	}
+}
+
 func TestSmoothDiagnostics(t *testing.T) {
 	// Scenario: Smooth function diagnostics. Errors name the input and reason; near_limit keeps the result.
 	for _, c := range smoothCases {
@@ -239,38 +275,8 @@ func TestSmoothDiagnostics(t *testing.T) {
 		for i := range base {
 			base[i] = 1.25
 		}
-		for i, name := range c.p.names {
-			sds := make([]float64, n)
-			for _, s := range []float64{-1, math.Inf(1), math.NaN()} {
-				sds[i] = s
-				var bs *BadStdDevError
-				if r := c.prop(base, sds, nil); !errors.As(r.Err, &bs) || bs.Input != name {
-					t.Fatalf("%s %s: %v", c.name, name, r.Err)
-				}
-			}
-			sds[i] = 0.001
-			if limit := c.p.limits[i]; limit == 'F' {
-				zero := append([]float64(nil), base...)
-				zero[i] = 0
-				want, _ := c.plain(zero)
-				r := c.prop(zero, sds, nil)
-				if r.Err != nil || r.Warning != nil || r.Value != want || math.IsNaN(r.Gradient[i]) {
-					t.Fatalf("%s %s free zero: %+v", c.name, name, r)
-				}
-				continue
-			}
-			low := append([]float64(nil), base...)
-			low[i] = 0.001
-			want, _ := c.plain(low)
-			if r := c.prop(low, sds, nil); r.Err != nil || r.Warning == nil || r.Warning.Input != name || r.Warning.String() != "near_limit: "+name || r.Value != want {
-				t.Fatalf("%s %s near_limit: %+v", c.name, name, r)
-			}
-			bad := append([]float64(nil), base...)
-			bad[i] = -1
-			var in *InvalidInputError
-			if r := c.prop(bad, sds, nil); !errors.As(r.Err, &in) || in.Name != name || !errors.Is(r.Err, ErrInvalidInput) {
-				t.Fatalf("%s %s invalid: %v", c.name, name, r.Err)
-			}
+		for i := range c.p.names {
+			diagnoseInput(t, c, i, base)
 		}
 		bad := make([][]float64, n)
 		for i := range bad {
