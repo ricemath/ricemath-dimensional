@@ -42,9 +42,9 @@ def scalar_details(key: str) -> tuple[str, str, str]:
     formula = f"({num.replace(', ', ' * ')}) / ({den.replace(', ', ' * ')})"
     if root == 2:
         formula = f"sqrt({formula})"
-    seams = [zero_seam(n, powers[n], root, r) for n, r in rules if r != "Positive"]
+    seams = [zero_seam(n, powers[n], root, r) for n, r in rules
+             if r != "Positive" and not (name == "eckert" and n == "dt")]
     if name == "eckert":
-        seams = [s for s in seams if not s.startswith("dt=0:")]
         seams.append("dt=0: excluded pole; limits -inf/+inf, slopes -inf/-inf; "
                      "jump (no finite step)")
     return limits, formula, "; ".join(seams) or "none in the valid domain"
