@@ -33,7 +33,7 @@ types: [f32, f64]
 uncertainty:
   status: implemented
   reference: tests/data/uncertain_reference.tsv
-  test: tests/uncertain.rs
+  tests: tests/uncertain.rs
   method: analytic product derivatives; covariance quadratic form; f64 arithmetic for f32
   functions:
     - name: strouhal_u
