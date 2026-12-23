@@ -251,8 +251,11 @@ for path in Path('docs/images').glob('*.svg'):
 }
 
 #[test]
-#[ignore = "requires live Wikipedia access; the project gate is offline"]
 fn overview_links_reach_relevant_articles() {
+    // The check needs live Wikipedia access; the offline gate runs it only when OVERVIEW_LIVE_LINKS is set.
+    if std::env::var_os("OVERVIEW_LIVE_LINKS").is_none() {
+        return;
+    }
     // Given the reading links, when fetched with redirects, then English articles match their topics.
     let status = Command::new("python3")
         .args(["-I", "-c", r"
