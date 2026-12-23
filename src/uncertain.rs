@@ -1,11 +1,14 @@
 //! Optional first-order uncertainty for independent or correlated real inputs.
 //! Nominal values always come from the corresponding plain call.
-use core::fmt;
 use crate::{Error, Float};
+use core::fmt;
 
 /// A value and its standard deviation, in the same units.
 #[derive(Debug, Clone, Copy, PartialEq)]
-pub struct Measured<T> { value: T, std_dev: T }
+pub struct Measured<T> {
+    value: T,
+    std_dev: T,
+}
 impl<T: Float> Measured<T> {
     /// Checks a standard deviation; the receiving function checks the value.
     /// # Usage
@@ -34,7 +37,12 @@ impl<T: Float> Measured<T> {
     /// # See also
     /// [`Self::new`]
     #[must_use]
-    pub fn exact(value: T) -> Self { Self { value, std_dev: T::ZERO } }
+    pub fn exact(value: T) -> Self {
+        Self {
+            value,
+            std_dev: T::ZERO,
+        }
+    }
     /// Reads the nominal value.
     /// # Usage
     /// Pass it to a plain function for the nominal calculation.
@@ -46,7 +54,9 @@ impl<T: Float> Measured<T> {
     /// # See also
     /// [`Self::std_dev`]
     #[must_use]
-    pub fn value(self) -> T { self.value }
+    pub fn value(self) -> T {
+        self.value
+    }
     /// Reads the standard deviation.
     /// # Usage
     /// It has the same unit as the nominal value.
@@ -58,7 +68,9 @@ impl<T: Float> Measured<T> {
     /// # See also
     /// [`Self::value`]
     #[must_use]
-    pub fn std_dev(self) -> T { self.std_dev }
+    pub fn std_dev(self) -> T {
+        self.std_dev
+    }
 }
 /// Classification of a successful result's warning.
 #[non_exhaustive]
@@ -76,7 +88,9 @@ pub struct Warning {
     pub input: &'static str,
 }
 impl fmt::Display for Warning {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result { write!(f, "near_limit: {}", self.input) }
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "near_limit: {}", self.input)
+    }
 }
 /// A nominal result and its first-order standard deviation.
 #[must_use]
@@ -92,7 +106,9 @@ pub struct Uncertain<T> {
 impl<T: fmt::Display> fmt::Display for Uncertain<T> {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         write!(f, "{} +/- {}", self.value, self.std_dev)?;
-        if let Some(warning) = self.warning { write!(f, " (warning: {warning})")?; }
+        if let Some(warning) = self.warning {
+            write!(f, " (warning: {warning})")?;
+        }
         Ok(())
     }
 }
@@ -103,7 +119,9 @@ pub struct Unavailable {
     pub reason: &'static str,
 }
 impl fmt::Display for Unavailable {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result { write!(f, "unavailable: {}", self.reason) }
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "unavailable: {}", self.reason)
+    }
 }
 impl core::error::Error for Unavailable {}
 /// One output in an operation with multiple outputs.
@@ -113,11 +131,15 @@ pub type Field<T> = Result<Uncertain<T>, Unavailable>;
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum UncertainError {
     /// A standard deviation is negative or nonfinite.
-    BadStdDev { /// Input name, or empty for the constructor.
-        input: &'static str },
+    BadStdDev {
+        /// Input name, or empty for the constructor.
+        input: &'static str,
+    },
     /// Invalid correlation matrix.
-    BadCorrelation { /// Explanation.
-        reason: &'static str },
+    BadCorrelation {
+        /// Explanation.
+        reason: &'static str,
+    },
     /// No valid linear uncertainty exists.
     Unavailable(Unavailable),
     /// The nominal plain call failed.
@@ -127,7 +149,9 @@ impl fmt::Display for UncertainError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::BadStdDev { input: "" } => f.write_str("std_dev is negative, infinite or NaN"),
-            Self::BadStdDev { input } => write!(f, "std_dev of input `{input}` is negative, infinite or NaN"),
+            Self::BadStdDev { input } => {
+                write!(f, "std_dev of input `{input}` is negative, infinite or NaN")
+            }
             Self::BadCorrelation { reason } => write!(f, "correlation matrix {reason}"),
             Self::Unavailable(value) => value.fmt(f),
             Self::Plain(value) => value.fmt(f),
@@ -136,7 +160,9 @@ impl fmt::Display for UncertainError {
 }
 impl core::error::Error for UncertainError {}
 impl From<Error> for UncertainError {
-    fn from(value: Error) -> Self { Self::Plain(value) }
+    fn from(value: Error) -> Self {
+        Self::Plain(value)
+    }
 }
 /// A propagated output and the full gradient in plain argument order.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -147,9 +173,15 @@ pub struct Propagated<T, const N: usize> {
     pub gradient: [T; N],
 }
 fn check_std_dev<T: Float>(value: T, input: &'static str) -> Result<(), UncertainError> {
-    if !value.is_finite() || value < T::ZERO { Err(UncertainError::BadStdDev { input }) } else { Ok(()) }
+    if !value.is_finite() || value < T::ZERO {
+        Err(UncertainError::BadStdDev { input })
+    } else {
+        Ok(())
+    }
 }
-fn unavailable(reason: &'static str) -> UncertainError { UncertainError::Unavailable(Unavailable { reason }) }
+fn unavailable(reason: &'static str) -> UncertainError {
+    UncertainError::Unavailable(Unavailable { reason })
+}
 
 // Powers are twice the mathematical exponents, allowing Froude's half powers.
 // Scaling each factor avoids intermediate overflow, also for zero nominal inputs.
@@ -157,36 +189,83 @@ fn monomial<const N: usize>(values: [f64; N], powers: [i32; N]) -> f64 {
     let mut mantissa = 1.0;
     let mut exponent = 0;
     for (value, power) in values.into_iter().zip(powers) {
-        if power == 0 { continue; }
-        if value == 0.0 && power > 0 { return 0.0; }
+        if power == 0 {
+            continue;
+        }
+        if value == 0.0 && power > 0 {
+            return 0.0;
+        }
         let (fraction, binary) = libm::frexp(value);
         mantissa *= libm::pow(fraction.abs(), f64::from(power) / 2.0);
-        if value < 0.0 && power % 4 != 0 { mantissa = -mantissa; }
+        if value < 0.0 && power % 4 != 0 {
+            mantissa = -mantissa;
+        }
         let (fraction, shift) = libm::frexp(mantissa);
         mantissa = fraction;
         exponent += binary * power + 2 * shift;
     }
-    if exponent % 2 != 0 { mantissa *= libm::sqrt(2.0); }
+    if exponent % 2 != 0 {
+        mantissa *= libm::sqrt(2.0);
+    }
     libm::ldexp(mantissa, exponent.div_euclid(2))
 }
 
 // Cholesky with a roundoff allowance accepts singular PSD matrices. A zero
 // pivot requires a zero residual column; it never discards a linked input.
-fn correlation_factor<T: Float, const N: usize>(matrix: Option<[[T; N]; N]>) -> Result<[[f64; N]; N], UncertainError> {
+fn correlation_factor<T: Float, const N: usize>(
+    matrix: Option<[[T; N]; N]>,
+) -> Result<[[f64; N]; N], UncertainError> {
     let mut lower = [[0.0; N]; N];
-    let bad = || UncertainError::BadCorrelation { reason: "must be finite, symmetric, unit diagonal and positive semidefinite" };
-    for i in 0..N {
-        for j in 0..=i {
-            let value = matrix.map_or(if i == j { T::ONE } else { T::ZERO }, |r| r[i][j]);
-            if !value.is_finite() || value.abs() > T::ONE || (i == j && value != T::ONE)
-                || matrix.is_some_and(|r| r[i][j] != r[j][i]) { return Err(bad()); }
-            let mut residual = value.to_f64();
-            for k in 0..j { residual -= lower[i][k] * lower[j][k]; }
-            if i == j {
-                if residual < -32.0 * f64::EPSILON { return Err(bad()); }
-                lower[i][j] = libm::sqrt(residual.max(0.0));
-            } else if lower[j][j] > 0.0 { lower[i][j] = residual / lower[j][j]; }
-            else if residual.abs() > 32.0 * f64::EPSILON { return Err(bad()); }
+    let bad = || UncertainError::BadCorrelation {
+        reason: "must be finite, symmetric, unit diagonal and positive semidefinite",
+    };
+    let mut matrix64 = [[0.0; N]; N];
+    for (i, row) in matrix64.iter_mut().enumerate() {
+        for (j, cell) in row.iter_mut().enumerate() {
+            *cell = if let Some(r) = &matrix {
+                let value = *r.get(i).and_then(|row| row.get(j)).ok_or_else(bad)?;
+                let transpose = *r.get(j).and_then(|row| row.get(i)).ok_or_else(bad)?;
+                if !value.is_finite()
+                    || value.abs() > T::ONE
+                    || (i == j && value != T::ONE)
+                    || value != transpose
+                {
+                    return Err(bad());
+                }
+                value.to_f64()
+            } else if i == j {
+                1.0
+            } else {
+                0.0
+            };
+        }
+    }
+    for (i, row) in matrix64.iter().enumerate() {
+        for (j, value) in row.iter().enumerate().take(i + 1) {
+            let left = lower.get(i).ok_or_else(bad)?;
+            let right = lower.get(j).ok_or_else(bad)?;
+            let mut residual = *value;
+            for (a, b) in left.iter().zip(right).take(j) {
+                residual -= a * b;
+            }
+            let pivot = *right.get(j).ok_or_else(bad)?;
+            let entry = if i == j {
+                if residual < -32.0 * f64::EPSILON {
+                    return Err(bad());
+                }
+                libm::sqrt(residual.max(0.0))
+            } else if pivot > 0.0 {
+                residual / pivot
+            } else {
+                if residual.abs() > 32.0 * f64::EPSILON {
+                    return Err(bad());
+                }
+                0.0
+            };
+            *lower
+                .get_mut(i)
+                .and_then(|row| row.get_mut(j))
+                .ok_or_else(bad)? = entry;
         }
     }
     Ok(lower)
@@ -199,39 +278,88 @@ pub(crate) struct Product<const N: usize> {
     pub(crate) limits: [char; N],
 }
 impl<const N: usize> Product<N> {
-    pub(crate) fn evaluate<T: Float>(&self, value: T, values: [T; N], deviations: [T; N], correlation: Option<[[T; N]; N]>, full: bool) -> Result<Propagated<T, N>, UncertainError> {
+    pub(crate) fn evaluate<T: Float>(
+        &self,
+        value: T,
+        values: [T; N],
+        deviations: [T; N],
+        correlation: Option<[[T; N]; N]>,
+        full: bool,
+    ) -> Result<Propagated<T, N>, UncertainError> {
         let lower = correlation_factor(correlation)?;
         let mut gradient = [T::ZERO; N];
         let mut weighted = [0.0; N];
         let mut warning = None;
         let wide = values.map(Float::to_f64);
-        for i in 0..N {
-            check_std_dev(deviations[i], self.names[i])?;
-            let x = wide[i];
-            let u = deviations[i].to_f64();
+        for (i, ((slope_out, weight), (&x, deviation))) in gradient
+            .iter_mut()
+            .zip(&mut weighted)
+            .zip(wide.iter().zip(deviations))
+            .enumerate()
+        {
+            let name = *self
+                .names
+                .get(i)
+                .ok_or_else(|| unavailable("input layout"))?;
+            let limit = *self
+                .limits
+                .get(i)
+                .ok_or_else(|| unavailable("input layout"))?;
+            check_std_dev(deviation, name)?;
+            let u = deviation.to_f64();
             let close = u > 0.0 && x.abs() / 2.0 <= u;
-            if close && self.limits[i] == 'Z' { return Err(unavailable("dt: uncertainty crosses the excluded zero pole")); }
-            if warning.is_none() && close && self.limits[i] != 'F' {
-                warning = Some(Warning { kind: WarningKind::NearLimit, input: self.names[i] });
+            if close && limit == 'Z' {
+                return Err(unavailable(
+                    "dt: uncertainty crosses the excluded zero pole",
+                ));
             }
-            if !full && u == 0.0 { continue; }
+            if warning.is_none() && close && limit != 'F' {
+                warning = Some(Warning {
+                    kind: WarningKind::NearLimit,
+                    input: name,
+                });
+            }
+            if !full && u == 0.0 {
+                continue;
+            }
             let mut powers = self.powers;
-            powers[i] -= 2;
-            let slope = f64::from(self.powers[i]) / 2.0 * monomial(wide, powers);
-            gradient[i] = T::from_f64(slope);
-            if !gradient[i].is_finite() { return Err(unavailable(self.names[i])); }
-            weighted[i] = slope * u;
-            if !weighted[i].is_finite() { return Err(unavailable("standard deviation exceeds the finite range")); }
+            let power = powers
+                .get_mut(i)
+                .ok_or_else(|| unavailable("input layout"))?;
+            let coefficient = f64::from(*power) / 2.0;
+            *power -= 2;
+            let slope = coefficient * monomial(wide, powers);
+            *slope_out = T::from_f64(slope);
+            if !slope_out.is_finite() {
+                return Err(unavailable(name));
+            }
+            *weight = slope * u;
+            if !weight.is_finite() {
+                return Err(unavailable("standard deviation exceeds the finite range"));
+            }
+        }
+        let mut projections = [0.0; N];
+        for (row, weight) in lower.iter().zip(weighted) {
+            for (projection, coefficient) in projections.iter_mut().zip(row) {
+                *projection += coefficient * weight;
+            }
         }
         let mut std_dev = 0.0;
-        for j in 0..N {
-            let mut projection = 0.0;
-            for i in j..N { projection += lower[i][j] * weighted[i]; }
+        for projection in projections {
             std_dev = libm::hypot(std_dev, projection);
         }
         let std_dev = T::from_f64(std_dev);
-        if !std_dev.is_finite() { return Err(unavailable("standard deviation exceeds the finite range")); }
-        Ok(Propagated { output: Uncertain { value, std_dev, warning }, gradient })
+        if !std_dev.is_finite() {
+            return Err(unavailable("standard deviation exceeds the finite range"));
+        }
+        Ok(Propagated {
+            output: Uncertain {
+                value,
+                std_dev,
+                warning,
+            },
+            gradient,
+        })
     }
 }
 
