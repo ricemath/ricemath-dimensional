@@ -31,3 +31,4 @@ Perl replay tests are passing while the gate finishes its standalone-package and
 Perl gate completed with 185 passing tests. Python lint, pyo3 builds, and parity checks passed; the gate is moving through the remaining front ends.
 Full-gate monitoring continues; no failures require a documentation change, and all seven acceptance areas have passing focused evidence.
 Completed glossary coverage for the newly mentioned i128 intermediate storage and derived SI symbols. Focused checks and the page checker were rerun; these definitions reuse already-verified Wikipedia destinations.
+MATLAB replay passed 2240 rows across 65 functions, and all 27 Excel tests passed. The full gate is now checking the XLL build; the page checks were rerun after the final glossary definitions.
