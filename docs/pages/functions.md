@@ -2481,6 +2481,342 @@ keep their plain errors. All-exact `_u` inputs give zero standard deviation.
 
 **Method:** Exact partial derivatives of the defining product and the covariance quadratic form. f32 uncertainty arithmetic uses f64 and rounds once.
 
+### stanton_u
+
+**In plain words:** Calculates the stanton number with input standard deviations.
+
+**Inputs:** Measured inputs h, rho, v, cp in plain argument order and coherent units.
+
+**Result:** Plain nominal value and propagated standard deviation. NearLimit names the first input whose two-sigma interval reaches its domain boundary: h, rho, v, cp. There are no formula jumps or corners in the valid domain.
+
+**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite.
+
+**Method:** Exact partial derivatives of the defining product and the covariance quadratic form. f32 uncertainty arithmetic uses f64 and rounds once.
+
+### stanton_propagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the stanton number.
+
+**Inputs:** Arrays of 4 values and standard deviations in plain argument order; optional correlation matrix.
+
+**Result:** Plain nominal value and propagated standard deviation, plus the full gradient. NearLimit names the first input whose two-sigma interval reaches its domain boundary: h, rho, v, cp. There are no formula jumps or corners in the valid domain.
+
+**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite. Correlations must be finite, symmetric, positive semidefinite and have diagonal 1.
+
+**Method:** Exact partial derivatives of the defining product and the covariance quadratic form. f32 uncertainty arithmetic uses f64 and rounds once.
+
+### fourier_u
+
+**In plain words:** Calculates the fourier number with input standard deviations.
+
+**Inputs:** Measured inputs alpha, t, l in plain argument order and coherent units.
+
+**Result:** Plain nominal value and propagated standard deviation. NearLimit names the first input whose two-sigma interval reaches its domain boundary: alpha, t, l. There are no formula jumps or corners in the valid domain.
+
+**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite.
+
+**Method:** Exact partial derivatives of the defining product and the covariance quadratic form. f32 uncertainty arithmetic uses f64 and rounds once.
+
+### fourier_propagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the fourier number.
+
+**Inputs:** Arrays of 3 values and standard deviations in plain argument order; optional correlation matrix.
+
+**Result:** Plain nominal value and propagated standard deviation, plus the full gradient. NearLimit names the first input whose two-sigma interval reaches its domain boundary: alpha, t, l. There are no formula jumps or corners in the valid domain.
+
+**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite. Correlations must be finite, symmetric, positive semidefinite and have diagonal 1.
+
+**Method:** Exact partial derivatives of the defining product and the covariance quadratic form. f32 uncertainty arithmetic uses f64 and rounds once.
+
+### jakob_u
+
+**In plain words:** Calculates the jakob number with input standard deviations.
+
+**Inputs:** Measured inputs cp, dt, h_fg in plain argument order and coherent units.
+
+**Result:** Plain nominal value and propagated standard deviation. NearLimit names the first input whose two-sigma interval reaches its domain boundary: cp, h_fg. Smooth zero crossings of signed inputs need no warning. There are no formula jumps or corners in the valid domain.
+
+**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite.
+
+**Method:** Exact partial derivatives of the defining product and the covariance quadratic form. f32 uncertainty arithmetic uses f64 and rounds once.
+
+### jakob_propagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the jakob number.
+
+**Inputs:** Arrays of 3 values and standard deviations in plain argument order; optional correlation matrix.
+
+**Result:** Plain nominal value and propagated standard deviation, plus the full gradient. NearLimit names the first input whose two-sigma interval reaches its domain boundary: cp, h_fg. Smooth zero crossings of signed inputs need no warning. There are no formula jumps or corners in the valid domain.
+
+**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite. Correlations must be finite, symmetric, positive semidefinite and have diagonal 1.
+
+**Method:** Exact partial derivatives of the defining product and the covariance quadratic form. f32 uncertainty arithmetic uses f64 and rounds once.
+
+### stefan_u
+
+**In plain words:** Calculates the stefan number with input standard deviations.
+
+**Inputs:** Measured inputs cp, dt, l_f in plain argument order and coherent units.
+
+**Result:** Plain nominal value and propagated standard deviation. NearLimit names the first input whose two-sigma interval reaches its domain boundary: cp, l_f. Smooth zero crossings of signed inputs need no warning. There are no formula jumps or corners in the valid domain.
+
+**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite.
+
+**Method:** Exact partial derivatives of the defining product and the covariance quadratic form. f32 uncertainty arithmetic uses f64 and rounds once.
+
+### stefan_propagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the stefan number.
+
+**Inputs:** Arrays of 3 values and standard deviations in plain argument order; optional correlation matrix.
+
+**Result:** Plain nominal value and propagated standard deviation, plus the full gradient. NearLimit names the first input whose two-sigma interval reaches its domain boundary: cp, l_f. Smooth zero crossings of signed inputs need no warning. There are no formula jumps or corners in the valid domain.
+
+**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite. Correlations must be finite, symmetric, positive semidefinite and have diagonal 1.
+
+**Method:** Exact partial derivatives of the defining product and the covariance quadratic form. f32 uncertainty arithmetic uses f64 and rounds once.
+
+### graetz_u
+
+**In plain words:** Calculates the graetz number with input standard deviations.
+
+**Inputs:** Measured inputs v, d, x, alpha in plain argument order and coherent units.
+
+**Result:** Plain nominal value and propagated standard deviation. NearLimit names the first input whose two-sigma interval reaches its domain boundary: v, d, x, alpha. There are no formula jumps or corners in the valid domain.
+
+**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite.
+
+**Method:** Exact partial derivatives of the defining product and the covariance quadratic form. f32 uncertainty arithmetic uses f64 and rounds once.
+
+### graetz_propagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the graetz number.
+
+**Inputs:** Arrays of 4 values and standard deviations in plain argument order; optional correlation matrix.
+
+**Result:** Plain nominal value and propagated standard deviation, plus the full gradient. NearLimit names the first input whose two-sigma interval reaches its domain boundary: v, d, x, alpha. There are no formula jumps or corners in the valid domain.
+
+**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite. Correlations must be finite, symmetric, positive semidefinite and have diagonal 1.
+
+**Method:** Exact partial derivatives of the defining product and the covariance quadratic form. f32 uncertainty arithmetic uses f64 and rounds once.
+
+### boiling_u
+
+**In plain words:** Calculates the boiling number with input standard deviations.
+
+**Inputs:** Measured inputs q, mass_flux, h_fg in plain argument order and coherent units.
+
+**Result:** Plain nominal value and propagated standard deviation. NearLimit names the first input whose two-sigma interval reaches its domain boundary: q, mass_flux, h_fg. There are no formula jumps or corners in the valid domain.
+
+**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite.
+
+**Method:** Exact partial derivatives of the defining product and the covariance quadratic form. f32 uncertainty arithmetic uses f64 and rounds once.
+
+### boiling_propagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the boiling number.
+
+**Inputs:** Arrays of 3 values and standard deviations in plain argument order; optional correlation matrix.
+
+**Result:** Plain nominal value and propagated standard deviation, plus the full gradient. NearLimit names the first input whose two-sigma interval reaches its domain boundary: q, mass_flux, h_fg. There are no formula jumps or corners in the valid domain.
+
+**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite. Correlations must be finite, symmetric, positive semidefinite and have diagonal 1.
+
+**Method:** Exact partial derivatives of the defining product and the covariance quadratic form. f32 uncertainty arithmetic uses f64 and rounds once.
+
+### schmidt_u
+
+**In plain words:** Calculates the schmidt number with input standard deviations.
+
+**Inputs:** Measured inputs nu, d in plain argument order and coherent units.
+
+**Result:** Plain nominal value and propagated standard deviation. NearLimit names the first input whose two-sigma interval reaches its domain boundary: nu, d. There are no formula jumps or corners in the valid domain.
+
+**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite.
+
+**Method:** Exact partial derivatives of the defining product and the covariance quadratic form. f32 uncertainty arithmetic uses f64 and rounds once.
+
+### schmidt_propagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the schmidt number.
+
+**Inputs:** Arrays of 2 values and standard deviations in plain argument order; optional correlation matrix.
+
+**Result:** Plain nominal value and propagated standard deviation, plus the full gradient. NearLimit names the first input whose two-sigma interval reaches its domain boundary: nu, d. There are no formula jumps or corners in the valid domain.
+
+**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite. Correlations must be finite, symmetric, positive semidefinite and have diagonal 1.
+
+**Method:** Exact partial derivatives of the defining product and the covariance quadratic form. f32 uncertainty arithmetic uses f64 and rounds once.
+
+### sherwood_u
+
+**In plain words:** Calculates the sherwood number with input standard deviations.
+
+**Inputs:** Measured inputs hm, l, d in plain argument order and coherent units.
+
+**Result:** Plain nominal value and propagated standard deviation. NearLimit names the first input whose two-sigma interval reaches its domain boundary: hm, l, d. There are no formula jumps or corners in the valid domain.
+
+**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite.
+
+**Method:** Exact partial derivatives of the defining product and the covariance quadratic form. f32 uncertainty arithmetic uses f64 and rounds once.
+
+### sherwood_propagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the sherwood number.
+
+**Inputs:** Arrays of 3 values and standard deviations in plain argument order; optional correlation matrix.
+
+**Result:** Plain nominal value and propagated standard deviation, plus the full gradient. NearLimit names the first input whose two-sigma interval reaches its domain boundary: hm, l, d. There are no formula jumps or corners in the valid domain.
+
+**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite. Correlations must be finite, symmetric, positive semidefinite and have diagonal 1.
+
+**Method:** Exact partial derivatives of the defining product and the covariance quadratic form. f32 uncertainty arithmetic uses f64 and rounds once.
+
+### lewis_u
+
+**In plain words:** Calculates the lewis number with input standard deviations.
+
+**Inputs:** Measured inputs alpha, d in plain argument order and coherent units.
+
+**Result:** Plain nominal value and propagated standard deviation. NearLimit names the first input whose two-sigma interval reaches its domain boundary: alpha, d. There are no formula jumps or corners in the valid domain.
+
+**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite.
+
+**Method:** Exact partial derivatives of the defining product and the covariance quadratic form. f32 uncertainty arithmetic uses f64 and rounds once.
+
+### lewis_propagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the lewis number.
+
+**Inputs:** Arrays of 2 values and standard deviations in plain argument order; optional correlation matrix.
+
+**Result:** Plain nominal value and propagated standard deviation, plus the full gradient. NearLimit names the first input whose two-sigma interval reaches its domain boundary: alpha, d. There are no formula jumps or corners in the valid domain.
+
+**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite. Correlations must be finite, symmetric, positive semidefinite and have diagonal 1.
+
+**Method:** Exact partial derivatives of the defining product and the covariance quadratic form. f32 uncertainty arithmetic uses f64 and rounds once.
+
+### mass_peclet_u
+
+**In plain words:** Calculates the mass peclet number with input standard deviations.
+
+**Inputs:** Measured inputs v, l, d in plain argument order and coherent units.
+
+**Result:** Plain nominal value and propagated standard deviation. NearLimit names the first input whose two-sigma interval reaches its domain boundary: v, l, d. There are no formula jumps or corners in the valid domain.
+
+**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite.
+
+**Method:** Exact partial derivatives of the defining product and the covariance quadratic form. f32 uncertainty arithmetic uses f64 and rounds once.
+
+### mass_peclet_propagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the mass peclet number.
+
+**Inputs:** Arrays of 3 values and standard deviations in plain argument order; optional correlation matrix.
+
+**Result:** Plain nominal value and propagated standard deviation, plus the full gradient. NearLimit names the first input whose two-sigma interval reaches its domain boundary: v, l, d. There are no formula jumps or corners in the valid domain.
+
+**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite. Correlations must be finite, symmetric, positive semidefinite and have diagonal 1.
+
+**Method:** Exact partial derivatives of the defining product and the covariance quadratic form. f32 uncertainty arithmetic uses f64 and rounds once.
+
+### damkohler_u
+
+**In plain words:** Calculates the damkohler number with input standard deviations.
+
+**Inputs:** Measured inputs k, l, v in plain argument order and coherent units.
+
+**Result:** Plain nominal value and propagated standard deviation. NearLimit names the first input whose two-sigma interval reaches its domain boundary: k, l, v. There are no formula jumps or corners in the valid domain.
+
+**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite.
+
+**Method:** Exact partial derivatives of the defining product and the covariance quadratic form. f32 uncertainty arithmetic uses f64 and rounds once.
+
+### damkohler_propagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the damkohler number.
+
+**Inputs:** Arrays of 3 values and standard deviations in plain argument order; optional correlation matrix.
+
+**Result:** Plain nominal value and propagated standard deviation, plus the full gradient. NearLimit names the first input whose two-sigma interval reaches its domain boundary: k, l, v. There are no formula jumps or corners in the valid domain.
+
+**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite. Correlations must be finite, symmetric, positive semidefinite and have diagonal 1.
+
+**Method:** Exact partial derivatives of the defining product and the covariance quadratic form. f32 uncertainty arithmetic uses f64 and rounds once.
+
+### thiele_modulus_u
+
+**In plain words:** Calculates the thiele modulus number with input standard deviations.
+
+**Inputs:** Measured inputs l, k, d in plain argument order and coherent units.
+
+**Result:** Plain nominal value and propagated standard deviation. NearLimit names the first input whose two-sigma interval reaches its domain boundary: l, k, d. At k = 0 the slope is infinite: the output is unavailable when k has a standard deviation above 0, and the reason names k. There are no formula jumps in the valid domain.
+
+**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite.
+
+**Method:** Exact partial derivatives of the defining product and the covariance quadratic form. f32 uncertainty arithmetic uses f64 and rounds once.
+
+### thiele_modulus_propagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the thiele modulus number.
+
+**Inputs:** Arrays of 3 values and standard deviations in plain argument order; optional correlation matrix.
+
+**Result:** Plain nominal value and propagated standard deviation, plus the full gradient. NearLimit names the first input whose two-sigma interval reaches its domain boundary: l, k, d. At k = 0 the slope is infinite: the output is unavailable when k has a standard deviation above 0, and the reason names k. There are no formula jumps in the valid domain.
+
+**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite. Correlations must be finite, symmetric, positive semidefinite and have diagonal 1.
+
+**Method:** Exact partial derivatives of the defining product and the covariance quadratic form. f32 uncertainty arithmetic uses f64 and rounds once.
+
+### mass_stanton_u
+
+**In plain words:** Calculates the mass stanton number with input standard deviations.
+
+**Inputs:** Measured inputs hm, v in plain argument order and coherent units.
+
+**Result:** Plain nominal value and propagated standard deviation. NearLimit names the first input whose two-sigma interval reaches its domain boundary: hm, v. There are no formula jumps or corners in the valid domain.
+
+**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite.
+
+**Method:** Exact partial derivatives of the defining product and the covariance quadratic form. f32 uncertainty arithmetic uses f64 and rounds once.
+
+### mass_stanton_propagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the mass stanton number.
+
+**Inputs:** Arrays of 2 values and standard deviations in plain argument order; optional correlation matrix.
+
+**Result:** Plain nominal value and propagated standard deviation, plus the full gradient. NearLimit names the first input whose two-sigma interval reaches its domain boundary: hm, v. There are no formula jumps or corners in the valid domain.
+
+**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite. Correlations must be finite, symmetric, positive semidefinite and have diagonal 1.
+
+**Method:** Exact partial derivatives of the defining product and the covariance quadratic form. f32 uncertainty arithmetic uses f64 and rounds once.
+
+### mass_biot_u
+
+**In plain words:** Calculates the mass biot number with input standard deviations.
+
+**Inputs:** Measured inputs hm, l, d in plain argument order and coherent units.
+
+**Result:** Plain nominal value and propagated standard deviation. NearLimit names the first input whose two-sigma interval reaches its domain boundary: hm, l, d. There are no formula jumps or corners in the valid domain.
+
+**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite.
+
+**Method:** Exact partial derivatives of the defining product and the covariance quadratic form. f32 uncertainty arithmetic uses f64 and rounds once.
+
+### mass_biot_propagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the mass biot number.
+
+**Inputs:** Arrays of 3 values and standard deviations in plain argument order; optional correlation matrix.
+
+**Result:** Plain nominal value and propagated standard deviation, plus the full gradient. NearLimit names the first input whose two-sigma interval reaches its domain boundary: hm, l, d. There are no formula jumps or corners in the valid domain.
+
+**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite. Correlations must be finite, symmetric, positive semidefinite and have diagonal 1.
+
+**Method:** Exact partial derivatives of the defining product and the covariance quadratic form. f32 uncertainty arithmetic uses f64 and rounds once.
+
 ### Measured::new
 
 **In plain words:** Checks a standard deviation and stores it with a nominal value.
