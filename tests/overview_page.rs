@@ -221,9 +221,7 @@ import urllib.request
 from pathlib import Path
 
 page = Path('docs/pages/functions.md').read_text().split('## Flow\n')[0]
-links = sorted(set(re.findall(r'https://en\.wikipedia\.org/wiki/[^\s]+', page)))
-# Markdown's closing delimiter follows any balanced parentheses in an article name.
-links = [url[:-1] for url in links]
+links = sorted(set(re.findall(r'https://en\.wikipedia\.org/wiki/(?:[^\s()]|\([^()\s]*\))+', page)))
 assert links
 
 def check(url):

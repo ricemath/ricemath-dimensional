@@ -55,23 +55,23 @@ These numbers are test numbers, not property data.
 - **Denominator:** the bottom number in a fraction. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Fraction).
 - **Matrix:** a table with rows and columns. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Matrix_(mathematics)).
 - **Rank:** the count of independent columns in a matrix. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Rank_(linear_algebra)).
-- **Independent:** a column that cannot be made from the other chosen columns.
+- **Independent:** a column that cannot be made from the other chosen columns. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Linear_independence).
 - **Pivot:** a leading entry used to reduce a matrix. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Pivot_element).
 - **Echelon form:** a reduced matrix that shows which columns are independent. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Row_echelon_form).
 - **Nullspace basis:** independent lists of powers whose products have no units. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Kernel_(linear_algebra)).
 - **Pi group:** a product of measured values raised to powers whose units cancel. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Buckingham_%CF%80_theorem).
-- **Repeating variables:** measurements chosen to cancel the units of the other measurements in each pi group.
-- **Index:** a position in a list, with the first position numbered zero.
-- **Slice:** a view of a list that the caller supplies.
+- **Repeating variables:** measurements chosen to cancel the units of the other measurements in each pi group. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Buckingham_%CF%80_theorem).
+- **Index:** a position in a list, with the first position numbered zero. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Zero-based_numbering).
+- **Slice:** a view of a list that the caller supplies. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Array_slicing).
 - **Buffer:** space that the caller supplies for output. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Data_buffer).
-- **Finite:** a number that is neither infinity nor NaN, the marker for an undefined number.
+- **Finite:** a number that is neither infinity nor NaN, the marker for an undefined number. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Floating-point_arithmetic).
 - **Float:** a number type with a limited range and precision, here `f32` or `f64`. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Floating-point_arithmetic).
 - **Overflow:** a result outside the range of its number type. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Arithmetic_overflow).
-- **Scaled arithmetic:** calculation that keeps a size factor separate to avoid intermediate overflow.
+- **Scaled arithmetic:** calculation that keeps a size factor separate to avoid intermediate overflow. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Floating-point_arithmetic).
 - **Density:** mass per volume. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Density).
 - **Viscosity:** resistance to flow; dynamic viscosity measures this resistance, and kinematic viscosity divides it by density. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Viscosity).
 - **Diffusion:** spreading caused by small random motions. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Diffusion).
-- **Diffusivity:** a measure of how fast heat, motion or a substance spreads.
+- **Diffusivity:** a measure of how fast heat, motion or a substance spreads. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Diffusion).
 - **Inertia:** the tendency of moving matter to keep moving. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Inertia).
 - **Buoyancy:** the force caused by a density difference in a gravity field. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Buoyancy).
 - **Surface tension:** the force that resists stretching a liquid surface. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Surface_tension).
@@ -86,11 +86,11 @@ These numbers are test numbers, not property data.
 - **Bulk modulus:** a measure of resistance to compression. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Bulk_modulus).
 - **Magnetic flux density:** a measure of magnetic field strength. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Magnetic_field).
 - **Electrical conductivity:** a measure of how easily electric current flows. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Electrical_resistivity_and_conductivity).
-- **Particle relaxation time:** the time scale on which a particle adjusts its speed to the flow.
+- **Particle relaxation time:** the time scale on which a particle adjusts its speed to the flow. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Stokes_number).
 - **First-order reaction:** a reaction whose rate is proportional to the amount present. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Rate_equation).
-- **Whole-number storage:** `i32` holds -2147483648 to 2147483647, and `i64` holds -9223372036854775808 to 9223372036854775807.
-- **Position storage:** `usize` holds nonnegative positions up to the largest address-sized integer on the target.
-- **Primitive integer vector:** a list of whole-number powers with no common divisor greater than one.
+- **Whole-number storage:** `i32` holds -2147483648 to 2147483647, and `i64` holds -9223372036854775808 to 9223372036854775807. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Integer_(computer_science)).
+- **Position storage:** `usize` holds nonnegative positions up to the largest address-sized integer on the target. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Integer_(computer_science)).
+- **Primitive integer vector:** a list of whole-number powers with no common divisor greater than one. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Coprime_integers).
 - **Heat flux:** heat flow per unit surface area. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Heat_flux).
 - **Vaporization:** a change from liquid to gas; condensation is the reverse change. Read more: [Wikipedia](https://en.wikipedia.org/wiki/Vaporization).
 - **UTF-8:** the byte encoding used here for text, including the temperature symbol Θ. Read more: [Wikipedia](https://en.wikipedia.org/wiki/UTF-8).
