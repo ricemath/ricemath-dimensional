@@ -151,7 +151,6 @@ links = sorted(set(re.findall(r'https://en\.wikipedia\.org/wiki/(?:[^\s()]|\([^(
 assert links
 
 def check(url):
-    print('Checking', url, flush=True)
     request = urllib.request.Request(url, headers={'User-Agent': 'ricemath-dimensional-doc-check/0.1'})
     with urllib.request.urlopen(request, timeout=3) as response:
         assert response.status == 200, url
@@ -167,8 +166,18 @@ def check(url):
     assert terms and all(term in visible for term in terms), (url, 'topic absent from article')
     print(url, '->', response.url, ': HTTP 200')
 
+def checked(url):
+    try:
+        check(url)
+    except (AssertionError, OSError, ValueError) as error:
+        print(url, ': FAILED:', error, flush=True)
+        return False
+    return True
+
 with concurrent.futures.ThreadPoolExecutor(max_workers=16) as pool:
-    list(pool.map(check, links))
+    results = list(pool.map(checked, links))
+assert all(results), 'one or more reading links failed'
+
 "])
         .status()
         .unwrap();
