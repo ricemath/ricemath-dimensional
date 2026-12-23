@@ -61,7 +61,7 @@ use crate::scaled::ratio;
 ///
 /// # Usage
 ///
-/// Compare momentum diffusivity with thermal diffusivity; use [`crate::schmidt`]
+/// Compare momentum diffusivity with thermal diffusivity; use [`crate::mass::schmidt`]
 /// for mass diffusion instead. In SI, `cp` is in J/(kg·K), `mu` in Pa·s, `k` in W/(m·K).
 /// All inputs must be finite and strictly positive.
 /// Use dynamic viscosity, not kinematic viscosity; zero conductivity is invalid.
@@ -84,10 +84,10 @@ use crate::scaled::ratio;
 ///
 /// # See also
 ///
-/// [`crate::schmidt`] uses mass diffusivity; [`peclet`] includes flow speed and length.
+/// [`crate::mass::schmidt`] uses mass diffusivity; [`peclet`] includes flow speed and length.
 ///
 /// # How it fits
-/// Use [`crate::schmidt`] for the analogous substance comparison and [`crate::peclet`] to include flow speed.
+/// Use [`crate::mass::schmidt`] for the analogous substance comparison and [`crate::heat::peclet`] to include flow speed.
 /// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
 pub fn prandtl<T: Float>(cp: T, mu: T, k: T) -> Result<T, Error> {
     let cp = check("cp", cp, Rule::Positive)?;
@@ -128,7 +128,7 @@ pub fn prandtl<T: Float>(cp: T, mu: T, k: T) -> Result<T, Error> {
 /// [`biot`] uses solid conductivity; [`stanton`] normalizes by heat capacity flow.
 ///
 /// # How it fits
-/// Use [`crate::biot`] with solid properties for the comparison with conduction inside a body.
+/// Use [`crate::heat::biot`] with solid properties for the comparison with conduction inside a body.
 /// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
 pub fn nusselt<T: Float>(h: T, l: T, k: T) -> Result<T, Error> {
     let h = check("h", h, Rule::NonNegative)?;
@@ -169,7 +169,7 @@ pub fn nusselt<T: Float>(h: T, l: T, k: T) -> Result<T, Error> {
 /// [`nusselt`] uses fluid conductivity; [`fourier`] measures diffusion over time.
 ///
 /// # How it fits
-/// Use [`crate::nusselt`] when length and conductivity describe the fluid-side comparison instead.
+/// Use [`crate::heat::nusselt`] when length and conductivity describe the fluid-side comparison instead.
 /// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
 pub fn biot<T: Float>(h: T, l: T, k: T) -> Result<T, Error> {
     let h = check("h", h, Rule::NonNegative)?;
@@ -184,7 +184,7 @@ pub fn biot<T: Float>(h: T, l: T, k: T) -> Result<T, Error> {
 ///
 /// # Usage
 ///
-/// Compare heat advection with thermal diffusion; use [`crate::mass_peclet`]
+/// Compare heat advection with thermal diffusion; use [`crate::mass::mass_peclet`]
 /// for mass transport instead. In SI, `v` is in m/s, `l` in m, `alpha` in m²/s.
 /// All inputs must be finite: `v >= 0`, `l > 0`, `alpha > 0`.
 /// Use thermal diffusivity, not conductivity; zero speed gives zero.
@@ -207,10 +207,10 @@ pub fn biot<T: Float>(h: T, l: T, k: T) -> Result<T, Error> {
 ///
 /// # See also
 ///
-/// [`crate::mass_peclet`] uses mass diffusivity; [`fourier`] uses elapsed time instead of speed.
+/// [`crate::mass::mass_peclet`] uses mass diffusivity; [`fourier`] uses elapsed time instead of speed.
 ///
 /// # How it fits
-/// Use [`crate::mass_peclet`] for substance transport instead.
+/// Use [`crate::mass::mass_peclet`] for substance transport instead.
 /// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
 pub fn peclet<T: Float>(v: T, l: T, alpha: T) -> Result<T, Error> {
     let v = check("v", v, Rule::NonNegative)?;
@@ -251,7 +251,7 @@ pub fn peclet<T: Float>(v: T, l: T, alpha: T) -> Result<T, Error> {
 /// [`nusselt`] scales with conductivity; [`peclet`] compares advection with diffusion.
 ///
 /// # How it fits
-/// Use [`crate::nusselt`] to compare the surface coefficient with conduction instead.
+/// Use [`crate::heat::nusselt`] to compare the surface coefficient with conduction instead.
 /// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
 pub fn stanton<T: Float>(h: T, rho: T, v: T, cp: T) -> Result<T, Error> {
     let h = check("h", h, Rule::NonNegative)?;
@@ -293,7 +293,7 @@ pub fn stanton<T: Float>(h: T, rho: T, v: T, cp: T) -> Result<T, Error> {
 /// [`peclet`] uses speed instead of time; [`biot`] compares surface transfer with solid conduction.
 ///
 /// # How it fits
-/// Use [`crate::biot`] alongside it to describe the boundary transfer resistance in a heating problem.
+/// Use [`crate::heat::biot`] alongside it to describe the boundary transfer resistance in a heating problem.
 /// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
 pub fn fourier<T: Float>(alpha: T, t: T, l: T) -> Result<T, Error> {
     let alpha = check("alpha", alpha, Rule::Positive)?;
@@ -321,7 +321,7 @@ pub fn fourier<T: Float>(alpha: T, t: T, l: T) -> Result<T, Error> {
 /// [`stefan`] is a related heat transfer number.
 ///
 /// # How it fits
-/// Use [`crate::stefan`] for the corresponding comparison with latent heat of fusion.
+/// Use [`crate::heat::stefan`] for the corresponding comparison with latent heat of fusion.
 /// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
 pub fn jakob<T: Float>(cp: T, dt: T, h_fg: T) -> Result<T, Error> {
     let cp = check("cp", cp, Rule::Positive)?;
@@ -349,7 +349,7 @@ pub fn jakob<T: Float>(cp: T, dt: T, h_fg: T) -> Result<T, Error> {
 /// [`jakob`] is a related heat transfer number.
 ///
 /// # How it fits
-/// Use [`crate::jakob`] when the phase change is vaporization instead.
+/// Use [`crate::heat::jakob`] when the phase change is vaporization instead.
 /// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
 pub fn stefan<T: Float>(cp: T, dt: T, l_f: T) -> Result<T, Error> {
     let cp = check("cp", cp, Rule::Positive)?;
@@ -377,7 +377,7 @@ pub fn stefan<T: Float>(cp: T, dt: T, l_f: T) -> Result<T, Error> {
 /// [`peclet`] is a related heat transfer number.
 ///
 /// # How it fits
-/// Use [`crate::peclet`] with diameter as length for the comparison before including axial distance.
+/// Use [`crate::heat::peclet`] with diameter as length for the comparison before including axial distance.
 /// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
 pub fn graetz<T: Float>(v: T, d: T, x: T, alpha: T) -> Result<T, Error> {
     let v = check("v", v, Rule::NonNegative)?;
@@ -405,7 +405,7 @@ pub fn graetz<T: Float>(v: T, d: T, x: T, alpha: T) -> Result<T, Error> {
 /// [`jakob`] is a related heat transfer number.
 ///
 /// # How it fits
-/// Use [`crate::jakob`] for a temperature-based comparison with vaporization energy.
+/// Use [`crate::heat::jakob`] for a temperature-based comparison with vaporization energy.
 /// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
 pub fn boiling<T: Float>(q: T, mass_flux: T, h_fg: T) -> Result<T, Error> {
     let q = check("q", q, Rule::NonNegative)?;

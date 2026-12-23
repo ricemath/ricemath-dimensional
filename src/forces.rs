@@ -57,7 +57,7 @@ use crate::scaled::{ratio, sqrt_ratio};
 ///
 /// # Usage
 ///
-/// Compare an oscillation frequency with the flow transit rate; use [`crate::weber`]
+/// Compare an oscillation frequency with the flow transit rate; use [`crate::forces::weber`]
 /// for inertia versus surface tension instead. In SI, `f` is in Hz, `l` in m, `v` in m/s.
 /// All inputs must be finite: `f >= 0`, `l > 0`, `v > 0`.
 /// Use frequency in cycles per second, not angular frequency; zero speed is invalid.
@@ -80,10 +80,10 @@ use crate::scaled::{ratio, sqrt_ratio};
 ///
 /// # See also
 ///
-/// [`crate::weber`] compares inertia with surface tension; [`crate::reynolds`] with viscosity.
+/// [`crate::forces::weber`] compares inertia with surface tension; [`crate::flow::reynolds`] with viscosity.
 ///
 /// # How it fits
-/// Use [`crate::reynolds`] to compare the flow conditions that accompany this repeated motion.
+/// Use [`crate::flow::reynolds`] to compare the flow conditions that accompany this repeated motion.
 /// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
 pub fn strouhal<T: Float>(f: T, l: T, v: T) -> Result<T, Error> {
     let f = check("f", f, Rule::NonNegative)?;
@@ -98,7 +98,7 @@ pub fn strouhal<T: Float>(f: T, l: T, v: T) -> Result<T, Error> {
 ///
 /// # Usage
 ///
-/// Compare a molecular mean free path with a characteristic length; use [`crate::reynolds`]
+/// Compare a molecular mean free path with a characteristic length; use [`crate::flow::reynolds`]
 /// for inertia versus viscosity instead. In SI, `lambda` and `l` are in m.
 /// Both inputs must be finite and strictly positive.
 /// Do not mix length units or pass zero mean free path.
@@ -121,10 +121,10 @@ pub fn strouhal<T: Float>(f: T, l: T, v: T) -> Result<T, Error> {
 ///
 /// # See also
 ///
-/// [`crate::reynolds`] compares inertial and viscous effects.
+/// [`crate::flow::reynolds`] compares inertial and viscous effects.
 ///
 /// # How it fits
-/// Use [`crate::reynolds`] for a separate comparison of flow motion and viscosity.
+/// Use [`crate::flow::reynolds`] for a separate comparison of flow motion and viscosity.
 /// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
 pub fn knudsen<T: Float>(lambda: T, l: T) -> Result<T, Error> {
     let lambda = check("lambda", lambda, Rule::Positive)?;
@@ -164,7 +164,7 @@ pub fn knudsen<T: Float>(lambda: T, l: T) -> Result<T, Error> {
 /// [`capillary`] uses viscosity; [`bond`] uses gravity rather than inertia.
 ///
 /// # How it fits
-/// Compare [`crate::capillary`] for viscous effects and [`crate::bond`] for gravity effects on the same surface.
+/// Compare [`crate::forces::capillary`] for viscous effects and [`crate::forces::bond`] for gravity effects on the same surface.
 /// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
 pub fn weber<T: Float>(rho: T, v: T, l: T, sigma: T) -> Result<T, Error> {
     let rho = check("rho", rho, Rule::Positive)?;
@@ -206,7 +206,7 @@ pub fn weber<T: Float>(rho: T, v: T, l: T, sigma: T) -> Result<T, Error> {
 /// [`weber`] uses inertia; [`bond`] uses gravity rather than viscosity.
 ///
 /// # How it fits
-/// Use [`crate::weber`] when inertia supplies the competing effect instead.
+/// Use [`crate::forces::weber`] when inertia supplies the competing effect instead.
 /// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
 pub fn capillary<T: Float>(mu: T, v: T, sigma: T) -> Result<T, Error> {
     let mu = check("mu", mu, Rule::Positive)?;
@@ -247,7 +247,7 @@ pub fn capillary<T: Float>(mu: T, v: T, sigma: T) -> Result<T, Error> {
 /// [`weber`] compares inertia with surface tension; [`capillary`] compares viscosity.
 ///
 /// # How it fits
-/// Compare [`crate::weber`] for motion-driven surface deformation.
+/// Compare [`crate::forces::weber`] for motion-driven surface deformation.
 /// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
 pub fn bond<T: Float>(drho: T, g: T, l: T, sigma: T) -> Result<T, Error> {
     let drho = check("drho", drho, Rule::Finite)?;
@@ -274,7 +274,7 @@ pub fn bond<T: Float>(drho: T, g: T, l: T, sigma: T) -> Result<T, Error> {
 /// [`galilei`] compares related effects.
 ///
 /// # How it fits
-/// Compare [`crate::galilei`] when your inputs use kinematic viscosity and no density difference.
+/// Compare [`crate::forces::galilei`] when your inputs use kinematic viscosity and no density difference.
 /// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
 pub fn archimedes<T: Float>(rho: T, drho: T, g: T, l: T, mu: T) -> Result<T, Error> {
     let rho = check("rho", rho, Rule::Positive)?;
@@ -301,7 +301,7 @@ pub fn archimedes<T: Float>(rho: T, drho: T, g: T, l: T, mu: T) -> Result<T, Err
 /// [`archimedes`] compares related effects.
 ///
 /// # How it fits
-/// Compare [`crate::archimedes`] for a definition that also includes a signed density difference.
+/// Compare [`crate::forces::archimedes`] for a definition that also includes a signed density difference.
 /// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
 pub fn galilei<T: Float>(g: T, l: T, nu: T) -> Result<T, Error> {
     let g = check("g", g, Rule::Positive)?;
@@ -326,7 +326,7 @@ pub fn galilei<T: Float>(g: T, l: T, nu: T) -> Result<T, Error> {
 /// [`bond`] compares related effects.
 ///
 /// # How it fits
-/// Use [`crate::bond`] to include a chosen drop length and [`crate::weber`] to include speed.
+/// Use [`crate::forces::bond`] to include a chosen drop length and [`crate::forces::weber`] to include speed.
 /// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
 pub fn morton<T: Float>(g: T, mu: T, drho: T, rho: T, sigma: T) -> Result<T, Error> {
     let g = check("g", g, Rule::Positive)?;
@@ -353,7 +353,7 @@ pub fn morton<T: Float>(g: T, mu: T, drho: T, rho: T, sigma: T) -> Result<T, Err
 /// [`morton`] compares related effects.
 ///
 /// # How it fits
-/// Compare [`crate::weber`] and [`crate::reynolds`] when speed is also known.
+/// Compare [`crate::forces::weber`] and [`crate::flow::reynolds`] when speed is also known.
 /// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
 pub fn ohnesorge<T: Float>(mu: T, rho: T, sigma: T, l: T) -> Result<T, Error> {
     let mu = check("mu", mu, Rule::NonNegative)?;
@@ -379,7 +379,7 @@ pub fn ohnesorge<T: Float>(mu: T, rho: T, sigma: T, l: T) -> Result<T, Error> {
 /// [`crate::flow::reynolds`] compares related effects.
 ///
 /// # How it fits
-/// Use [`crate::reynolds`] with length equal to passage diameter for the corresponding comparison without curvature.
+/// Use [`crate::flow::reynolds`] with length equal to passage diameter for the corresponding comparison without curvature.
 /// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
 pub fn dean<T: Float>(rho: T, v: T, d: T, mu: T, dc: T) -> Result<T, Error> {
     let rho = check("rho", rho, Rule::Positive)?;
@@ -406,7 +406,7 @@ pub fn dean<T: Float>(rho: T, v: T, d: T, mu: T, dc: T) -> Result<T, Error> {
 /// [`ekman`] compares viscous effects with rotation.
 ///
 /// # How it fits
-/// Use [`crate::ekman`] to compare viscosity with rotation at the same length.
+/// Use [`crate::forces::ekman`] to compare viscosity with rotation at the same length.
 /// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
 pub fn rossby<T: Float>(v: T, f: T, l: T) -> Result<T, Error> {
     let v = check("v", v, Rule::NonNegative)?;
@@ -431,7 +431,7 @@ pub fn rossby<T: Float>(v: T, f: T, l: T) -> Result<T, Error> {
 /// [`rossby`] compares inertia with rotation.
 ///
 /// # How it fits
-/// Use [`crate::rossby`] alongside it when flow speed is available.
+/// Use [`crate::forces::rossby`] alongside it when flow speed is available.
 /// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
 pub fn ekman<T: Float>(nu: T, f: T, l: T) -> Result<T, Error> {
     let nu = check("nu", nu, Rule::NonNegative)?;
@@ -456,7 +456,7 @@ pub fn ekman<T: Float>(nu: T, f: T, l: T) -> Result<T, Error> {
 /// [`weber`] compares inertia with surface tension.
 ///
 /// # How it fits
-/// Compare [`crate::mach`] when you know sound speed rather than bulk modulus.
+/// Compare [`crate::flow::mach`] when you know sound speed rather than bulk modulus.
 /// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
 pub fn cauchy<T: Float>(rho: T, v: T, k_bulk: T) -> Result<T, Error> {
     let rho = check("rho", rho, Rule::Positive)?;
@@ -481,7 +481,7 @@ pub fn cauchy<T: Float>(rho: T, v: T, k_bulk: T) -> Result<T, Error> {
 /// [`rossby`] compares inertia with rotation.
 ///
 /// # How it fits
-/// Use [`crate::reynolds`] for the surrounding flow's separate viscosity comparison.
+/// Use [`crate::flow::reynolds`] for the surrounding flow's separate viscosity comparison.
 /// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
 pub fn stokes_number<T: Float>(tau: T, v: T, l: T) -> Result<T, Error> {
     let tau = check("tau", tau, Rule::NonNegative)?;
@@ -506,7 +506,7 @@ pub fn stokes_number<T: Float>(tau: T, v: T, l: T) -> Result<T, Error> {
 /// [`ohnesorge`] compares related effects.
 ///
 /// # How it fits
-/// Use [`crate::reynolds`] to describe the motion and viscosity comparison in the same flow.
+/// Use [`crate::flow::reynolds`] to describe the motion and viscosity comparison in the same flow.
 /// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
 pub fn hartmann<T: Float>(b: T, l: T, sigma_e: T, mu: T) -> Result<T, Error> {
     let b = check("b", b, Rule::NonNegative)?;

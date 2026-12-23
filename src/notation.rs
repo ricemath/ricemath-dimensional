@@ -80,7 +80,7 @@ use crate::error::{Error, invalid, too_large};
 /// - [`parse_dimension`]: the inverse; it reads this text back.
 ///
 /// # How it fits
-/// Use [`crate::parse_dimension`] to read this text back into a dimension.
+/// Use [`crate::notation::parse_dimension`] to read this text back into a dimension.
 /// Read about [UTF-8](https://en.wikipedia.org/wiki/UTF-8) on Wikipedia.
 pub fn format_dimension(d: Dimension, buf: &mut [u8]) -> Result<&str, Error> {
     let mut written = 0;
@@ -165,7 +165,7 @@ fn append(buf: &mut [u8], written: &mut usize, text: &[u8]) -> Result<(), Error>
 /// - [`format_dimension`]: the inverse; it writes this text.
 ///
 /// # How it fits
-/// Use [`crate::format_dimension`] to write a consistent spelling of the result, then [`crate::rank`] to compare it with other dimensions.
+/// Use [`crate::notation::format_dimension`] to write a consistent spelling of the result, then [`crate::matrix::rank`] to compare it with other dimensions.
 /// Read about [token](https://en.wikipedia.org/wiki/Lexical_analysis) on Wikipedia.
 pub fn parse_dimension(text: &str) -> Result<Dimension, Error> {
     let mut tokens = text

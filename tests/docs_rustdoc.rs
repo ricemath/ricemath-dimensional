@@ -99,6 +99,24 @@ fn public_functions_connect_related_calls_and_reading() {
     // Given each function, when its relationship section is read, then links match the page.
     let page = std::fs::read_to_string("docs/pages/functions.md").unwrap();
     let sections = page_sections(&page);
+    let targets: BTreeMap<_, _> = source_files()
+        .into_iter()
+        .flat_map(|path| {
+            public_docs(&std::fs::read_to_string(&path).unwrap())
+                .into_iter()
+                .map(move |(name, _)| {
+                    let target = if name.contains("::") {
+                        format!("crate::{name}")
+                    } else {
+                        format!(
+                            "crate::{}::{name}",
+                            path.file_stem().unwrap().to_str().unwrap()
+                        )
+                    };
+                    (name, target)
+                })
+        })
+        .collect();
     for path in source_files() {
         for (name, docs) in public_docs(&std::fs::read_to_string(path).unwrap()) {
             let related = docs
@@ -116,7 +134,7 @@ fn public_functions_connect_related_calls_and_reading() {
                     .find(|other| other.to_lowercase().replace(':', "") == anchor)
                     .unwrap();
                 assert!(
-                    related.contains(&format!("crate::{target}")),
+                    related.contains(targets.get(*target).unwrap()),
                     "{name}: {target}"
                 );
                 remaining = tail;

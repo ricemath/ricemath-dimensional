@@ -97,7 +97,7 @@ use crate::rational::Rational;
 /// - [`crate::matrix::product_dimension`]: checks a vector from this basis.
 ///
 /// # How it fits
-/// Use [`crate::product_dimension`] to check a row, or [`crate::pi_groups`] for rational powers tied to chosen repeating variables.
+/// Use [`crate::matrix::product_dimension`] to check a row, or [`crate::pi::pi_groups`] for rational powers tied to chosen repeating variables.
 /// Read about [Gauss–Jordan elimination](https://en.wikipedia.org/wiki/Gaussian_elimination) on Wikipedia.
 pub fn nullspace_basis(
     vars: &[Dimension],

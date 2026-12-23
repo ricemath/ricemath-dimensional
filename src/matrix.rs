@@ -234,7 +234,7 @@ impl Echelon {
     /// - [`Echelon::entry`]: the values of the reduced matrix.
     ///
     /// # How it fits
-    /// Use [`crate::default_repeating`] to copy these positions into a caller-supplied output list.
+    /// Use [`crate::pi::default_repeating`] to copy these positions into a caller-supplied output list.
     /// Read about [pivot](https://en.wikipedia.org/wiki/Pivot_element) on Wikipedia.
     #[must_use]
     pub fn pivots(&self) -> &[usize] {

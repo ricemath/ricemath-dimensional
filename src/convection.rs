@@ -78,7 +78,7 @@ use crate::scaled::ratio;
 /// [`rayleigh`] includes thermal diffusivity; [`richardson`] compares buoyancy with flow inertia.
 ///
 /// # How it fits
-/// Use [`crate::rayleigh`] when heat spreading must also enter the comparison.
+/// Use [`crate::convection::rayleigh`] when heat spreading must also enter the comparison.
 /// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
 pub fn grashof<T: Float>(g: T, beta: T, dt: T, l: T, nu: T) -> Result<T, Error> {
     let g = check("g", g, Rule::Positive)?;
@@ -115,10 +115,10 @@ pub fn grashof<T: Float>(g: T, beta: T, dt: T, l: T, nu: T) -> Result<T, Error> 
 /// ```
 ///
 /// # See also
-/// [`grashof`] omits thermal diffusion; [`crate::prandtl`] gives the ratio relating Ra to Gr.
+/// [`grashof`] omits thermal diffusion; [`crate::heat::prandtl`] gives the ratio relating Ra to Gr.
 ///
 /// # How it fits
-/// Compare [`crate::grashof`] and [`crate::prandtl`], whose product gives this definition when the material inputs agree.
+/// Compare [`crate::convection::grashof`] and [`crate::heat::prandtl`], whose product gives this definition when the material inputs agree.
 /// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
 pub fn rayleigh<T: Float>(g: T, beta: T, dt: T, l: T, nu: T, alpha: T) -> Result<T, Error> {
     let g = check("g", g, Rule::Positive)?;
@@ -156,10 +156,10 @@ pub fn rayleigh<T: Float>(g: T, beta: T, dt: T, l: T, nu: T, alpha: T) -> Result
 /// ```
 ///
 /// # See also
-/// [`grashof`] compares buoyancy with viscosity; [`crate::froude`] uses gravity without thermal expansion.
+/// [`grashof`] compares buoyancy with viscosity; [`crate::flow::froude`] uses gravity without thermal expansion.
 ///
 /// # How it fits
-/// Use [`crate::grashof`] to compare the same buoyancy with viscosity instead.
+/// Use [`crate::convection::grashof`] to compare the same buoyancy with viscosity instead.
 /// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
 pub fn richardson<T: Float>(g: T, beta: T, dt: T, l: T, v: T) -> Result<T, Error> {
     let g = check("g", g, Rule::Positive)?;
@@ -196,10 +196,10 @@ pub fn richardson<T: Float>(g: T, beta: T, dt: T, l: T, v: T) -> Result<T, Error
 /// ```
 ///
 /// # See also
-/// [`richardson`] measures thermal buoyancy; [`crate::stanton`] measures heat transfer relative to flow.
+/// [`richardson`] measures thermal buoyancy; [`crate::heat::stanton`] measures heat transfer relative to flow.
 ///
 /// # How it fits
-/// Use [`crate::prandtl`] for a separate comparison of momentum and heat spreading.
+/// Use [`crate::heat::prandtl`] for a separate comparison of momentum and heat spreading.
 /// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
 pub fn eckert<T: Float>(v: T, cp: T, dt: T) -> Result<T, Error> {
     let v = check("v", v, Rule::NonNegative)?;
