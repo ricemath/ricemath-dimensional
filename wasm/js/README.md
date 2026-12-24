@@ -2170,6 +2170,23 @@ Ten functions are reserved: `echelonForm`, `dimensionProduct`, `dimensionQuotien
 - A dimension is an object with `exponents`: seven integers in the order M L T I Theta N J.
 - A list has at most 16777216 values.
 
+## Measured inputs
+
+The scalar functions also take `{ value, stdDev }` records in place of numbers. The argument order is the same:
+
+```js
+import {load} from "@ricemath/dimensional";
+
+const m = await load();
+console.log(m.f64.mach(6, 2));
+const r = m.f64.mach({value: 6, stdDev: 0.3}, {value: 2, stdDev: 0.1});
+console.log(r.value, r.stdDev, r.gradient);
+```
+
+Plain calls do not change: their signatures, types, errors, result bits and speed stay as they are, and a plain call never looks at a record.
+
+The inputs are independent: the variance is the sum of the squared gradient entries times the squared deviations. A deviation of 0 means an exact input. For correlated inputs, take `gradient` from the result and apply your own covariance matrix. The result has `value`, `stdDev`, `gradient` and `warnings`. A `near_limit` warning also goes to `console.warn`. An output that has no linear uncertainty is `null` and its reason is in `unavailable`. A negative, infinite or NaN `stdDev` throws a `DimensionalError`, and so does an Uncertain object, because passing it would risk losing its correlations.
+
 ## Accuracy
 
 The library was compared with independent calculations. For float results, the check used the Python package mpmath at high precision, and a second check used logarithmic products. A third check used the Python packages fluids, numpy and scipy. Exact results were compared with Python fractions and integer determinants. The comparison has 660 rows for each float type and 501 exact rows. The text notation and the catalog have no independent package check.

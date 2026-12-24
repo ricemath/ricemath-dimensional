@@ -374,6 +374,7 @@ test -s target/wasm-example/example.expected
 node wasm/js/example.mjs target/wasm32-unknown-unknown/release/ricemath_dimensional_wasm.wasm > target/wasm-example/example.actual
 diff -u target/wasm-example/example.expected target/wasm-example/example.actual
 node --test wasm/tests/readme.mjs
+node --test wasm/tests/uncertain.mjs
 
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath
 export RICEMATH_REPO_TESTS=1
