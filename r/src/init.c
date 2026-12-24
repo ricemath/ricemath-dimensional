@@ -5,6 +5,9 @@
 #define FN(name, n) SEXP r_##name(SEXP, SEXP);
 #include "floats.h"
 #undef FN
+#define FN(name, n) SEXP r_##name##_propagate(SEXP, SEXP, SEXP);
+#include "floats.h"
+#undef FN
 
 SEXP r_dimension_product(SEXP, SEXP);
 SEXP r_dimension_quotient(SEXP, SEXP);
@@ -32,6 +35,9 @@ SEXP r_error_kind_name(SEXP);
 #define E(f, n) {#f, (DL_FUNC)&f, n}
 static const R_CallMethodDef entries[] = {
 #define FN(name, n) E(r_##name, 2),
+#include "floats.h"
+#undef FN
+#define FN(name, n) E(r_##name##_propagate, 3),
 #include "floats.h"
 #undef FN
     E(r_dimension_product, 2), E(r_dimension_quotient, 2), E(r_dimension_power, 2),
