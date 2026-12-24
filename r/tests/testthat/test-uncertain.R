@@ -52,7 +52,9 @@ test_that("Given one input reused in two calls, when subtracted, then correlatio
 
 test_that("Given invalid measurements, when evaluated, then named errors are raised", {
   for (bad in list(-0.1, Inf, NaN)) {
-    e <- tryCatch(mach(make_uncertain(1, bad, "a"), 2), error = function(e) e)
+    raw <- unclass(make_uncertain(1, 0.1, "a"))
+    raw$std_dev <- bad
+    e <- tryCatch(mach(structure(raw, class = "uncertain"), 2), error = function(e) e)
     expect_s3_class(e, "ricemath_bad_std_dev")
     expect_identical(e$field, "std_dev")
     expect_identical(e$input, "v")
