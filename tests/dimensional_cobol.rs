@@ -67,7 +67,14 @@ fn compile(source: &str, name: &str) -> PathBuf {
         .arg(&exe)
         .arg(source)
         .arg(library())
-        .args(["-fstatic-call", "-ldl", "-lpthread", "-lm", "-Q", "-Wl,--export-dynamic"]));
+        .args([
+            "-fstatic-call",
+            "-ldl",
+            "-lpthread",
+            "-lm",
+            "-Q",
+            "-Wl,--export-dynamic",
+        ]));
     exe
 }
 
@@ -132,11 +139,7 @@ fn driver() -> String {
         .unwrap();
         // The gradient of the call with the correlation is the same as without it for the
         // reference rows only when rho is 0, so the gradient is read from the first call.
-        writeln!(
-            body,
-            "    MOVE 1 TO UNC-USE-CORR\n    PERFORM {paragraph}"
-        )
-        .unwrap();
+        writeln!(body, "    MOVE 1 TO UNC-USE-CORR\n    PERFORM {paragraph}").unwrap();
         for i in 1..=n {
             writeln!(
                 body,
@@ -158,7 +161,10 @@ fn checks_run() {
         eprintln!("SKIPPED: cobc not installed");
         return;
     }
-    let exe = compile(root().join("cobol/tests/measured.cob").to_str().unwrap(), "measured");
+    let exe = compile(
+        root().join("cobol/tests/measured.cob").to_str().unwrap(),
+        "measured",
+    );
     let out = timed(&exe);
     assert!(out.contains("+0000000000 failures"), "{out}");
 }
@@ -170,7 +176,10 @@ fn example_shows_note_text() {
         eprintln!("SKIPPED: cobc not installed");
         return;
     }
-    let exe = compile(root().join("cobol/examples/notes.cob").to_str().unwrap(), "notes");
+    let exe = compile(
+        root().join("cobol/examples/notes.cob").to_str().unwrap(),
+        "notes",
+    );
     let out = timed(&exe);
     assert!(out.contains("status +0000000000"), "{out}");
     assert!(out.contains("note near_limit: nu"), "{out}");
