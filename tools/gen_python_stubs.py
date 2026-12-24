@@ -1,0 +1,80 @@
+"""Write the plain-first uncertain overloads of python/pyrmathdimensional/__init__.pyi.
+
+Usage: python3 -I tools/gen_python_stubs.py [--check]
+
+Each scalar function `def f(a: float, ...) -> float` keeps its plain overload first; an
+overload that takes `float | _Measured` and returns `_Measured` follows it. The run is
+idempotent. `--check` exits 1 when the file differs from the generated text.
+"""
+
+import re
+import sys
+from pathlib import Path
+
+STUB = Path(__file__).resolve().parents[1] / "python/pyrmathdimensional/__init__.pyi"
+PLAIN = re.compile(r"^def (\w+)\((.*)\) -> float: \.\.\.$")
+HEADER = "from typing import Protocol, TypeAlias, overload"
+PROTOCOL = '''
+class _Measured(Protocol):
+    """A number with a nominal value and a standard deviation."""
+
+    @property
+    def nominal(self) -> float: ...
+    @property
+    def std_dev(self) -> float: ...
+
+_Input: TypeAlias = float | _Measured
+
+class NearLimitWarning(UserWarning): ...
+class BindingError(DimensionalError): ...
+class BadStdDevError(BindingError, ValueError): ...
+class BadCorrelationError(BindingError, ValueError): ...
+class UnavailableOutputError(BindingError, ArithmeticError): ...
+
+class UncertainResult:
+    value: object | None
+    std_dev: float | None
+    unavailable: dict[str, str]
+'''
+
+
+def generate(text: str) -> str:
+    """Return the stub text with the overload pairs."""
+    lines = [
+        line
+        for line in text.splitlines()
+        if not line.startswith("@overload") and "_Input" not in line
+    ]
+    out: list[str] = []
+    skip = False
+    for line in lines:
+        if line.startswith("from typing import"):
+            out.append(HEADER)
+        elif line.startswith("class ") or skip:
+            skip = not line.startswith("__version__")
+            if not skip:
+                out.append(line)
+        elif (found := PLAIN.match(line)) and "_Measured" not in line:
+            name, params = found.groups()
+            wide = re.sub(r": float\b", ": _Input", params)
+            out += ["@overload", line, "@overload", f"def {name}({wide}) -> _Measured: ..."]
+        else:
+            out.append(line)
+    body = "\n".join(out) + "\n"
+    if "class _Measured" not in body:
+        body = body.replace("\n__version__: str\n", PROTOCOL + "\n__version__: str\n", 1)
+    return body
+
+
+def main() -> int:
+    """Write or check the stub file."""
+    current = STUB.read_text()
+    wanted = generate(current)
+    if "--check" in sys.argv:
+        return 0 if wanted == current else 1
+    STUB.write_text(wanted)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
