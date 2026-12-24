@@ -8,8 +8,9 @@ out=target/cobol
 mkdir -p "$out"
 python3 -I cobol/tools/make_cases.py f64 "$out/cases_f64.txt"
 python3 -I cobol/tools/make_cases.py f32 "$out/cases_f32.txt"
+python3 -I cobol/tools/make_array_cases.py "$out/cases_array.txt"
 static_lib=target/release/libricemath_dimensional_capi.a
-for test in replay api; do
+for test in replay api arrays; do
   cobc -x -free -Wall -I cobol/copy -o "$out/$test-static" "cobol/tests/$test.cob" \
     "$static_lib" -ldl -lpthread -lm -Wl,--export-dynamic
   cobc -x -free -Wall -I cobol/copy -o "$out/$test-shared" "cobol/tests/$test.cob" \
@@ -25,5 +26,6 @@ for link in static shared; do
   "$out/replay-$link" f64 "$out/cases_f64.txt"
   "$out/replay-$link" f32 "$out/cases_f32.txt"
   "$out/api-$link"
+  "$out/arrays-$link" "$out/cases_array.txt"
 done
 echo "COBOL tests passed"
