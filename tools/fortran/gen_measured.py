@@ -74,11 +74,13 @@ def main() -> None:
         funcs.append((name, names))
     funcs = [f for f in funcs if not f[0].endswith("_f32")]
     assert len(funcs) == 42, len(funcs)
-    o = [PROLOGUE.replace("""    function c_propagate_probe() bind(C, name="rm_dimensional_library_version")
-      import :: c_ptr
-      type(c_ptr) :: c_propagate_probe
-    end function c_propagate_probe
-""", "")]
+    probe = (
+        '    function c_propagate_probe() bind(C, name="rm_dimensional_library_version")\n'
+        "      import :: c_ptr\n"
+        "      type(c_ptr) :: c_propagate_probe\n"
+        "    end function c_propagate_probe\n"
+    )
+    o = [PROLOGUE.replace(probe, "")]
     for name, _ in funcs:
         o.append(f"""    function c_{name}_propagate(value, std_dev, corr, out_value, &
         out_std_dev, out_note, out_grad, detail) &
@@ -173,6 +175,14 @@ def main() -> None:
         namelist = ", ".join(f"'{a}'" for a in names)
         vals = ", ".join(f"{a}%value" for a in names)
         sds = ", ".join(f"{a}%std_dev" for a in names)
+        call = (
+            f"c_{name}_propagate([{vals}], [{sds}], zz_corr, "
+            "zz_value, zz_sd, zz_note, zz_grad, detail)"
+        )
+        store = (
+            f"store(status, {n}, [character(len=16) :: {namelist}], "
+            "zz_value, zz_grad, zz_nominal, zz_sd, zz_note, out)"
+        )
         o.append(f"""
   function {name}_measured({args}, out, corr, detail) result(status)
     type(measured), intent(in) :: {args}
@@ -190,8 +200,8 @@ def main() -> None:
       status = rm_bad_correlation
       return
     end if
-    status = c_{name}_propagate([{vals}], [{sds}], zz_corr, zz_value, zz_sd, &
-{LONG}
+    status = {call}
+    status = {store}
   end function {name}_measured
 """)
     o.append("\nend module ricemath_dimensional_measured\n")
