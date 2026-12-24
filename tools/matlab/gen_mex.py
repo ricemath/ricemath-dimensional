@@ -254,18 +254,18 @@ def measured_bindings(header: str) -> tuple[list[str], list[str]]:
             continue
         count = len(re.findall(r"rm_measured \w+", params))
         names.append(name)
-        code += [f"static mxArray *call_{name}_u(int nrhs, const mxArray *args[],"
-                 " mxArray **fault) {",
+        code += [(f"static mxArray *call_{name}_u(int nrhs, const mxArray *args[],"
+                  " mxArray **fault) {"),
                  f"require_count(nrhs, {count});",
                  f"double value[{count}]; double deviation[{count}]; double grad[{count}];",
                  (f"for (int i = 0; i < {count}; ++i) {{"
                   " read_measured(args[i], &value[i], &deviation[i]); }"),
                  "double result; double spread; int32_t note;",
                  "rm_dimensional_error_detail detail;",
-                 f"int32_t status = rm_dimensional_{name}_propagate(value, deviation, NULL,"
-                 " &result, &spread, &note, grad, &detail);",
-                 "if (check_status(status, &detail, fault)) {"
-                 " return mxCreateDoubleMatrix(0, 0, mxREAL); }",
+                 (f"int32_t status = rm_dimensional_{name}_propagate(value, deviation, NULL,"
+                  " &result, &spread, &note, grad, &detail);"),
+                 ("if (check_status(status, &detail, fault)) {"
+                  " return mxCreateDoubleMatrix(0, 0, mxREAL); }"),
                  f"return pack_measured(result, spread, note, grad, {count}); }}"]
     return code, names
 
@@ -310,7 +310,8 @@ def generate() -> tuple[dict[Path, str], list[str], list[str]]:
             code += [(f'if (strcmp(name, "{name}_f32") == 0) {{'
                       f" return call_{name}_f32(nrhs, args, fault); }}")]
     for name in measured_names:
-        code += [f'if (strcmp(name, "{name}_u") == 0) {{ return call_{name}_u(nrhs, args, fault); }}']
+        code += [(f'if (strcmp(name, "{name}_u") == 0) {{'
+                  f" return call_{name}_u(nrhs, args, fault); }}")]
     code += [('mexErrMsgIdAndTxt("ricemath:dimensional:invalid_input",'
               ' "Unknown function: %s", name);'),
              "return NULL; }"]
