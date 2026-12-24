@@ -98,14 +98,22 @@ fn propagated<T: Float, const N: usize>(
     f: impl FnOnce([T; N], [T; N], Option<[[T; N]; N]>) -> Result<Propagated<T, N>, UncertainError>,
 ) -> Result<(), Fault> {
     let (left, right) = args.split_at_checked(N).ok_or(COUNT)?;
-    let values = <[f64; N]>::try_from(left).map_err(|_| COUNT)?.map(T::from_f64);
-    let spread = <[f64; N]>::try_from(right).map_err(|_| COUNT)?.map(T::from_f64);
+    let values = <[f64; N]>::try_from(left)
+        .map_err(|_| COUNT)?
+        .map(T::from_f64);
+    let spread = <[f64; N]>::try_from(right)
+        .map_err(|_| COUNT)?
+        .map(T::from_f64);
     let r = f(values, spread, None).map_err(|e| match e {
         UncertainError::Plain(plain) => Fault::Core(fault_of(&plain, names)),
         UncertainError::BadStdDev { input } => {
             let place = names.iter().position(|n| *n == input).map_or(0, |p| p + 1);
             let at = i32::try_from(place).unwrap_or(0);
-            Fault::Uncertain(6 + 256 * at, input, "a standard deviation is negative, infinite or NaN")
+            Fault::Uncertain(
+                6 + 256 * at,
+                input,
+                "a standard deviation is negative, infinite or NaN",
+            )
         }
         UncertainError::Unavailable(u) => Fault::Uncertain(8, "", u.reason),
         _ => Fault::Uncertain(7, "corr", "the correlation matrix is not valid"),
@@ -445,12 +453,52 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
         b"thiele_modulus" => s!(args, out, mass::thiele_modulus, l, k, d),
         b"mass_stanton" => s!(args, out, mass::mass_stanton, hm, v),
         b"mass_biot" => s!(args, out, mass::mass_biot, hm, l, d),
+        b"rayleigh_propagate" => u!(
+            args,
+            out,
+            convection::rayleigh_propagate,
+            g,
+            beta,
+            dt,
+            l,
+            nu,
+            alpha
+        ),
+        b"richardson_propagate" => u!(
+            args,
+            out,
+            convection::richardson_propagate,
+            g,
+            beta,
+            dt,
+            l,
+            v
+        ),
+        b"reynolds_kinematic_propagate" => {
+            u!(args, out, flow::reynolds_kinematic_propagate, v, l, nu)
+        }
+        n if n.ends_with(b"_propagate") => propagate_call::<T>(name, args, out),
+        b"pi_value" | b"prototype_value" => value_call::<T>(name, args, out),
+        b"rank"
+        | b"product_dimension"
+        | b"format_dimension"
+        | b"parse_dimension"
+        | b"nullspace_basis"
+        | b"default_repeating"
+        | b"repeating_by_preference"
+        | b"is_repeating_set"
+        | b"pi_groups" => list_call(name, args, out),
+        _ => Err(Fault::BadCall("the function is added by a later part")),
+    }
+}
+
+/// The propagation calls: the values and the deviations in, the value, the deviation, the
+/// warning place and the gradient out.
+fn propagate_call<T: Float>(name: &[u8], args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
+    match name {
         b"grashof_propagate" => u!(args, out, convection::grashof_propagate, g, beta, dt, l, nu),
-        b"rayleigh_propagate" => u!(args, out, convection::rayleigh_propagate, g, beta, dt, l, nu, alpha),
-        b"richardson_propagate" => u!(args, out, convection::richardson_propagate, g, beta, dt, l, v),
         b"eckert_propagate" => u!(args, out, convection::eckert_propagate, v, cp, dt),
         b"reynolds_propagate" => u!(args, out, flow::reynolds_propagate, rho, v, l, mu),
-        b"reynolds_kinematic_propagate" => u!(args, out, flow::reynolds_kinematic_propagate, v, l, nu),
         b"mach_propagate" => u!(args, out, flow::mach_propagate, v, c),
         b"froude_propagate" => u!(args, out, flow::froude_propagate, v, g, l),
         b"euler_propagate" => u!(args, out, flow::euler_propagate, dp, rho, v),
@@ -487,16 +535,6 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
         b"thiele_modulus_propagate" => u!(args, out, mass::thiele_modulus_propagate, l, k, d),
         b"mass_stanton_propagate" => u!(args, out, mass::mass_stanton_propagate, hm, v),
         b"mass_biot_propagate" => u!(args, out, mass::mass_biot_propagate, hm, l, d),
-        b"pi_value" | b"prototype_value" => value_call::<T>(name, args, out),
-        b"rank"
-        | b"product_dimension"
-        | b"format_dimension"
-        | b"parse_dimension"
-        | b"nullspace_basis"
-        | b"default_repeating"
-        | b"repeating_by_preference"
-        | b"is_repeating_set"
-        | b"pi_groups" => list_call(name, args, out),
         _ => Err(Fault::BadCall("the function is added by a later part")),
     }
 }

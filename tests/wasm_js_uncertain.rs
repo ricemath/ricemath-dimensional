@@ -12,7 +12,13 @@ fn measured_inputs_of_the_wrapper_match_the_reference() {
         return;
     }
     let build = Command::new("cargo")
-        .args(["build", "--release", "--offline", "--target", "wasm32-unknown-unknown"])
+        .args([
+            "build",
+            "--release",
+            "--offline",
+            "--target",
+            "wasm32-unknown-unknown",
+        ])
         .args(["-p", "ricemath-dimensional-wasm"])
         .current_dir(root)
         .output()
@@ -26,5 +32,9 @@ fn measured_inputs_of_the_wrapper_match_the_reference() {
         .current_dir(root)
         .output()
         .expect("run node");
-    assert!(run.status.success(), "{}", String::from_utf8_lossy(&run.stdout));
+    assert!(
+        run.status.success(),
+        "{}",
+        String::from_utf8_lossy(&run.stdout)
+    );
 }

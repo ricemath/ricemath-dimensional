@@ -247,7 +247,9 @@ fn row(
     let (status, field) = match done {
         Ok(()) => (0, String::new()),
         Err(Fault::BadCall(reason)) => return Err(format!("{case}: bad call: {reason}")),
-        Err(Fault::Uncertain(_, _, reason)) => return Err(format!("{case}: uncertainty: {reason}")),
+        Err(Fault::Uncertain(_, _, reason)) => {
+            return Err(format!("{case}: uncertainty: {reason}"));
+        }
         Err(Fault::Core(fault)) => {
             let d = fault.detail();
             (d.code, field_text(&d.field))
