@@ -10,6 +10,7 @@ homepage = "https://github.com/ricemath/ricemath-dimensional/tree/main/fortran"
 auto-executables = false
 auto-tests = true
 auto-examples = false
+link = ["ricemath_dimensional_capi"]
 
 [library]
 source-dir = "src"

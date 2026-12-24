@@ -565,6 +565,23 @@ step "Ada: gate regression tests"
 node --test ada/tests/gate.test.mjs
 bash ada/gate.sh
 
+step "Fortran: fpm tests of fortran/ replay the fixtures against the C library"
+export PATH="$HOME/.local/rlang/bin:$PATH"
+require_tool fpm
+require_tool gfortran
+cargo build --offline --locked --release -p ricemath-dimensional-capi
+(
+  cd fortran
+  RICEMATH_FIXTURES="$PWD/../tests/fixtures" \
+    LIBRARY_PATH="$PWD/../target/release" \
+    LD_LIBRARY_PATH="$PWD/../target/release" \
+    fpm test --profile release
+)
+
+step "COBOL: cobc tests of cobol/ (replay, api, arrays, measured) against the C library"
+require_tool cobc
+sh cobol/tests/run.sh
+
 step "Perl: perl -c and podchecker (perl/)"
 mapfile -t PERL_FILES < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)
 for f in "${PERL_FILES[@]}"; do
