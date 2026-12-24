@@ -317,4 +317,4 @@ CHECK-REJECTION.
 FAIL-CASE.
     ADD 1 TO N-FAIL
     DISPLAY "FAIL " FUNCTION TRIM(WORD(1)) " want kind " WANT-KIND " got status "
-        STATUS-CODE " field " FUNCTION TRIM(RM-D-FIELD).
+        STATUS-CODE " field " FUNCTION TRIM(RM-D-FIELD) " got " GOT " want " WANT.
