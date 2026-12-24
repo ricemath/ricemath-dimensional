@@ -12,7 +12,7 @@ python3 -I cobol/tools/make_array_cases.py "$out/cases_array.txt"
 static_lib=target/release/libricemath_dimensional_capi.a
 for test in replay api arrays; do
   cobc -x -free -Wall -I cobol/copy -o "$out/$test-static" "cobol/tests/$test.cob" \
-    "$static_lib" -ldl -lpthread -lm -Wl,--export-dynamic
+    "$static_lib" -ldl -lpthread -lm -Q -Wl,--export-dynamic
   cobc -x -free -Wall -I cobol/copy -o "$out/$test-shared" "cobol/tests/$test.cob" \
     -L target/release -lricemath_dimensional_capi -lm
 done
