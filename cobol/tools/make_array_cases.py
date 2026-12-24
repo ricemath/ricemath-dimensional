@@ -62,7 +62,7 @@ def similarity(lines: list[str]) -> None:
         tail = parts[1 + extra * n :]
         want = hexd(f[3]) if f[2] == "-" else "0" * 16
         k = f[5] if f[2] == "-" else "0"
-        lines.append(" ".join(words + [str(n)] + group + reals + tail + [want, k]))
+        lines.append(" ".join([*words, str(n), *group, *reals, *tail, want, k]))
 
 
 def exact(lines: list[str]) -> None:
@@ -76,7 +76,7 @@ def exact(lines: list[str]) -> None:
         want = f[3].split(",") if f[2] == "-" else ["0"] * 7
         if f[2] == "-" and len(want) != 7:
             continue
-        lines.append(" ".join(head(f[0], f[2]) + [parts[0], str(len(rest))] + parts[1:] + want))
+        lines.append(" ".join([*head(f[0], f[2]), parts[0], str(len(rest)), *parts[1:], *want]))
 
 
 def repeating(lines: list[str]) -> None:
@@ -87,7 +87,7 @@ def repeating(lines: list[str]) -> None:
         if integers(parts) is None or len(parts) != 2 + 8 * n:
             continue
         want = f[3].split(",") if f[2] == "-" else ["0"]
-        lines.append(" ".join(head(f[0], f[2]) + [parts[0]] + parts[1:] + want))
+        lines.append(" ".join([*head(f[0], f[2]), parts[0], *parts[1:], *want]))
 
 
 def main() -> int:
