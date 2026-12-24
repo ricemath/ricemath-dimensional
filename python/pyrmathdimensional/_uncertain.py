@@ -94,7 +94,7 @@ def correlations(inputs: Sequence) -> ct.Array | None:
 
 
 def _std(x: object) -> float:
-    return float(getattr(x, "std_dev")) if is_measured(x) else 0.0
+    return float(getattr(x, "std_dev", 0.0)) if is_measured(x) else 0.0
 
 
 def _covariance(a: object, b: object) -> float:
