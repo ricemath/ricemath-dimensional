@@ -32,6 +32,11 @@ function runGate({ missing = [], fail = "", noAunit = false } = {}) {
   const runner = join(root, "target/ada/tests/test_runner");
   writeFileSync(runner, `#!/bin/bash\nexit ${fail === "aunit" ? 9 : 0}\n`);
   chmodSync(runner, 0o755);
+  for (const extra of ["literal_calls", "measured_tests"]) {
+    const path = join(root, "target/ada/tests", extra);
+    writeFileSync(path, "#!/bin/bash\nexit 0\n");
+    chmodSync(path, 0o755);
+  }
   return spawnSync("/bin/bash", [gate], {
     cwd: root,
     env: { PATH: bin },
