@@ -47,7 +47,7 @@ class Aff:
 
     def __sub__(self, other: object) -> "Aff":
         """Subtract a number or a measured number."""
-        return self + (-other if isinstance(other, Aff) else -other)
+        return self + -other
 
     def __rmul__(self, factor: float) -> "Aff":
         """Scale by a number."""
@@ -83,7 +83,7 @@ def correlated(values: list[float], sds: list[float], rho: float) -> list[Aff]:
 
 
 def bits(x: float) -> bytes:
-    """The bits of a double."""
+    """Pack a double."""
     return struct.pack("<d", x)
 
 
@@ -191,7 +191,7 @@ def test_stubs_and_batch() -> None:
     defs = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "mach"]
     assert len(defs) == 2
     assert ast.unparse(defs[0].args.args[0].annotation) == "float"
-    assert "_Input" in ast.unparse(defs[1].args.args[0].annotation)
+    assert "_Num" in ast.unparse(defs[1].args.args[0].annotation)
     for node in defs:
         assert [ast.unparse(d) for d in node.decorator_list] == ["overload"]
     with pytest.raises(TypeError, match="uncertain array elements"):

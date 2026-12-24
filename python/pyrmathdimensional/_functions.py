@@ -232,7 +232,13 @@ globals().update(
     ERRORS
     | {n: getattr(_uncertain, n) for n in _UNCERTAIN_NAMES}
     | {name: factory(name, params) for name, params in FUNCTIONS.items()},
-    __all__=[*FUNCTIONS, *ERRORS, *_UNCERTAIN_NAMES, *(t.__name__ for t in _public_types), "__version__"],
+    __all__=[
+        *FUNCTIONS,
+        *ERRORS,
+        *_UNCERTAIN_NAMES,
+        *(t.__name__ for t in _public_types),
+        "__version__",
+    ],
 )
 _ENTRY = factory("entry", "index")
 __version__ = LIB.rm_dimensional_version().decode()

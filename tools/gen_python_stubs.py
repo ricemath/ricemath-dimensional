@@ -14,24 +14,22 @@ from pathlib import Path
 STUB = Path(__file__).resolve().parents[1] / "python/pyrmathdimensional/__init__.pyi"
 PLAIN = re.compile(r"^def (\w+)\(((?:\w+: float(?:, )?)+)\) -> float: \.\.\.$")
 HEADER = "from typing import Protocol, TypeAlias, overload"
-PROTOCOL = '''
+PROTOCOL = """
 class _Measured(Protocol):
-    """A number with a nominal value and a standard deviation."""
-
     @property
     def nominal(self) -> float: ...
     @property
     def std_dev(self) -> float: ...
 
-_Input: TypeAlias = float | _Measured
-'''
+_Num: TypeAlias = float | _Measured
+"""
 
 IMPORTS = """from ._uncertain import BadCorrelationError as BadCorrelationError
 from ._uncertain import BadStdDevError as BadStdDevError
 from ._uncertain import BindingError as BindingError
 from ._uncertain import NearLimitWarning as NearLimitWarning
-from ._uncertain import UncertainResult as UncertainResult
 from ._uncertain import UnavailableOutputError as UnavailableOutputError
+from ._uncertain import UncertainResult as UncertainResult
 """
 
 
@@ -41,7 +39,7 @@ def generate(text: str) -> str:
         line
         for line in text.splitlines()
         if not line.startswith("@overload")
-        and "_Input" not in line
+        and "_Num" not in line
         and not line.startswith("from ._uncertain")
     ]
     out: list[str] = []
@@ -57,7 +55,7 @@ def generate(text: str) -> str:
                 out.append(line)
         elif (found := PLAIN.match(line)) and "_Measured" not in line:
             name, params = found.groups()
-            wide = re.sub(r": float\b", ": _Input", params)
+            wide = re.sub(r": float\b", ": _Num", params)
             out += ["@overload", line, "@overload", f"def {name}({wide}) -> _Measured: ..."]
         else:
             out.append(line)
