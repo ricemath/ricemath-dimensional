@@ -113,6 +113,13 @@ is
       Pw : Powers;
       C  : Wide;
       Y  : out Wide;
+      Ok : out Boolean);
+
+   procedure Monomial
+     (X  : Wide_Values;
+      Pw : Powers;
+      C  : Wide;
+      Y  : out Wide;
       Ok : out Boolean)
    is
       M    : Wide := C;
@@ -306,7 +313,9 @@ is
           [2, 2, 2, 6, -2, -2],
           [+"g", +"beta", +"dt", +"l", +"nu", +"alpha"],
           [P, F, F, P, P, P],
-          Rayleigh (G.Value, Beta.Value, Dt.Value, L.Value, Nu.Value, Alpha.Value),
+          Rayleigh
+            (G.Value, Beta.Value, Dt.Value, L.Value, Nu.Value,
+             Alpha.Value),
           Corr));
 
    function Richardson
