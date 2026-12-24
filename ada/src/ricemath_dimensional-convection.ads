@@ -34,6 +34,7 @@ is
    end record;
    type Measured_Array is array (Positive range <>) of Measured;
    --  Twice the exponent of each input in the defining product.
+   type Wide_Values is array (Positive range <>) of Long_Long_Float;
    type Powers is array (Positive range <>) of Integer;
    --  Rows and columns beyond the number of inputs are ignored.
    type Correlation_Matrix is array (1 .. Max_Inputs, 1 .. Max_Inputs) of Real;
