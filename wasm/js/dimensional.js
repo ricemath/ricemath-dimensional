@@ -63,6 +63,43 @@ const encoder = new TextEncoder();
 const decoder = new TextDecoder();
 /** @param {string} reason */
 function bad(reason) { return new DimensionalError(STATUS.BAD_CALL, "bad_call", "", reason); }
+/** The reason of the error that flatten gives for a value that is not plain numeric data. */
+const UNSUPPORTED = "unsupported argument";
+/** @param {any} value @returns {boolean} */
+function isUncertainObject(value) {
+  // An Uncertain object of another RiceMath binding carries correlations that a record cannot hold.
+  const proto = Object.getPrototypeOf(value);
+  const named = proto && proto.constructor && proto.constructor.name === "Uncertain";
+  return named || "correlation" in value || "correlations" in value || "covariance" in value;
+}
+/** Read the arguments of a call that has a measured input.
+ * @param {string[]} parameters @param {any[]} args
+ * @returns {{values: number[], spreads: number[]}} */
+function measuredArguments(parameters, args) {
+  const values = [];
+  const spreads = [];
+  args.forEach((arg, i) => {
+    const input = parameters[i];
+    if (typeof arg === "number") {
+      values.push(arg);
+      spreads.push(0);
+      return;
+    }
+    if (typeof arg !== "object" || arg === null || Array.isArray(arg) || ArrayBuffer.isView(arg)) throw bad(UNSUPPORTED);
+    if (isUncertainObject(arg)) {
+      throw bad(`input ${input} is an Uncertain object: passing it would risk losing its correlations; pass { value, stdDev } records or use the gradient`);
+    }
+    const spread = "stdDev" in arg ? arg.stdDev : arg.std_dev;
+    if (typeof arg.value !== "number") throw bad(UNSUPPORTED);
+    if (typeof spread !== "number" || !Number.isFinite(spread) || spread < 0) {
+      throw new DimensionalError(6 + 256 * (i + 1), "bad_std_dev", input,
+        `stdDev (std_dev) of input ${input} is negative, infinite or NaN`);
+    }
+    values.push(arg.value);
+    spreads.push(spread);
+  });
+  return {values, spreads};
+}
 /** @param {any} value @returns {number[]} */
 function flatten(value) {
   if (typeof value === "string") return Array.from(encoder.encode(value));
@@ -74,7 +111,7 @@ function flatten(value) {
   if (typeof value === "object" && value && "exponents" in value) return flatten(value.exponents);
   if (typeof value === "object" && value && "num" in value && "den" in value) return [...flatten(value.num), ...flatten(value.den)];
   if (Array.isArray(value) || ArrayBuffer.isView(value)) return Array.from(/** @type {ArrayLike<any>} */ (value)).flatMap(flatten);
-  throw bad("unsupported argument");
+  throw bad(UNSUPPORTED);
 }
 /** File name of the module that the npm package ships next to this file. */
 const PACKAGED_WASM = "dimensional.wasm";
@@ -147,13 +184,43 @@ export async function load(given) {
       const length = invoke("result_len");
       return Object.freeze(Array.from(new Float64Array(memory.buffer, resultPtr, length)));
     };
+    /** Propagate the deviations of a call with a measured input.
+     * @param {string} name @param {string[]} parameters @param {any[]} args */
+    const measured = (name, parameters, args) => {
+      const {values, spreads} = measuredArguments(parameters, args);
+      try {
+        const [value = NaN, stdDev = NaN, place = 0, ...gradient] = call(`${name}_propagate`, [...values, ...spreads]);
+        /** @type {{kind: "near_limit", input: string}[]} */
+        const warnings = [];
+        if (place > 0) {
+          const warning = Object.freeze({kind: /** @type {"near_limit"} */ ("near_limit"), input: parameters[place - 1] ?? ""});
+          warnings.push(warning);
+          console.warn(`${warning.kind}: ${warning.input}`);
+        }
+        return Object.freeze({value, stdDev, gradient: Object.freeze(gradient), warnings: Object.freeze(warnings)});
+      } catch (e) {
+        if (!(e instanceof DimensionalError) || (e.status & 255) !== 8) throw e;
+        // Only the outputs without a linear uncertainty are null; the nominal value stays.
+        const value = call(name, values)[0];
+        return Object.freeze({value, stdDev: null, gradient: null, warnings: Object.freeze([]),
+          unavailable: Object.freeze({stdDev: e.reason, gradient: e.reason})});
+      }
+    };
     /** @type {Functions} */
     const functions = {call};
     for (const [member, name, parameters] of members) {
       functions[member] = (...args) => {
         if (args.length !== (parameters ? parameters.split(" ").length : 0)) throw bad("wrong member argument count");
+        /** @type {number[]} */
+        let values;
+        try {
+          values = args.flatMap(flatten);
+        } catch (e) {
+          // Records are inspected only after the plain numeric path has failed.
+          if (!(e instanceof DimensionalError && e.reason === UNSUPPORTED) || !functionNames.includes(`${name}_propagate`)) throw e;
+          return measured(name, parameters.split(" "), args);
+        }
         const counted = ["product_dimension", "pi_groups", "repeating_by_preference", "is_repeating_set", "pi_value", "prototype_value"];
-        const values = args.flatMap(flatten);
         if (counted.includes(name)) values.unshift(args[0].length);
         const result = call(name, values);
         if (["parse_dimension", "product_dimension", "dimension_product", "dimension_quotient", "dimension_power"].includes(name)) {
