@@ -778,6 +778,15 @@ centered inputs), `std_dev` and `unavailable` (field names mapped to reasons). A
 the only output raises `ricemath_unavailable`. An uncertain element in `pi_value` or `prototype_value`
 arrays raises `ricemath_type_error`. Plain numbers take the unchanged path.
 
+Plain and measured calls, side by side (`speed` is an `uncertain` object with nominal 1.5):
+
+```r
+plain <- reynolds(998.2, 1.5, 0.05, 0.001002)
+measured <- reynolds(998.2, speed, 0.05, 0.001002)
+```
+
+Plain calls do not change: a call with plain numbers gives the same type and the same bits as before.
+
 ## Technical notes
 
 - The source folder is https://github.com/ricemath/ricemath-dimensional/tree/main/r .

@@ -2065,6 +2065,37 @@ mu must be finite and greater than 0 3
 - Matrix functions accept 1 to 16 variables.
 - Each base exponent has a magnitude of at most 16.
 
+## Uncertain inputs
+
+A measured number is any object that has the attributes `nominal` and `std_dev`.
+The package imports no library for it.
+This pair of calls uses the same function with a plain number and with a measured number:
+
+```python
+import pyrmathdimensional as dim
+
+
+class Speed:
+    """A measured speed: the attributes `nominal` and `std_dev` and the operators the package uses."""
+
+    nominal = 3.0
+    std_dev = 0.1
+
+    def __sub__(self, other):
+        return self.nominal - other
+
+
+speed = Speed()
+plain = dim.reynolds(2.0, 3.0, 4.0, 2.0)          # a float
+measured = dim.reynolds(2.0, speed, 4.0, 2.0)     # speed has nominal 3.0 and a std_dev
+```
+
+The first call is a plain call. The second call is a measured call.
+The result of a measured call is an `UncertainResult` with the fields `value` and `std_dev`.
+Plain calls do not change: a call with plain numbers has the same type and the same bits as before.
+If one measured number is used in two calls, the library keeps the link, so the difference of the results has the deviation of the combined derivative.
+A call near a corner or an input limit gives the result with a `NearLimitWarning`.
+
 ## Accuracy
 
 The [validation report](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/validation-report.json) compares the results of the library with reference values that were calculated in a different way.
