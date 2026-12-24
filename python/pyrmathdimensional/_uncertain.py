@@ -93,8 +93,8 @@ def correlations(inputs: Sequence) -> ct.Array | None:
     return (ct.c_double * (n * n))(*chain.from_iterable(matrix)) if found else None
 
 
-def _std(x: Any) -> float:
-    return float(x.std_dev) if is_measured(x) else 0.0
+def _std(x: object) -> float:
+    return float(getattr(x, "std_dev")) if is_measured(x) else 0.0
 
 
 def _covariance(a: object, b: object) -> float:
