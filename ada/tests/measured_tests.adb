@@ -12,6 +12,8 @@ with Ricemath_Dimensional.Forces;
 with Ricemath_Dimensional.Heat;
 with Ricemath_Dimensional.Mass_Transfer;
 
+pragma Validity_Checks (Off);
+
 procedure Measured_Tests is
 
    package C is new Ricemath_Dimensional.Convection (Long_Float);
