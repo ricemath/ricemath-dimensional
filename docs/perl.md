@@ -2479,6 +2479,22 @@ The second quick start program shows how to catch an error.
 - A `Math::RiceMath::Dimensional::Matrix::Echelon` object is an exact reduced row echelon form.
 - A catalog `Number` is a hash with the keys `symbol`, `name`, `function`, `definition`, `denominator` and `factors`. `factors` is an array reference of hashes with the keys `name`, `exponent` and `dimension`.
 
+## Measured inputs
+
+The number functions of Flow, Forces, Convection, Heat and Mass also take `{ value => ..., std_dev => ... }` records in place of numbers. The argument order is the same, and plain numbers can be mixed with records:
+
+```perl
+use Math::RiceMath::Dimensional::Flow qw(mach);
+
+print mach( 6, 2 ), "\n";
+my $r = mach( { value => 6, std_dev => 0.3 }, { value => 2, std_dev => 0.1 } );
+print "$r->{value} $r->{std_dev} @{ $r->{gradient} }\n";
+```
+
+Plain calls do not change: their signatures, types, errors, result bits and speed stay as they are, and a plain call never looks at a record.
+
+The inputs are independent: the variance is the sum of the squared gradient entries times the squared deviations. A deviation of 0 means an exact input, and a temperature deviation is a difference. For correlated inputs, take `gradient` from the result and apply your own covariance matrix. The result is a hash reference with `value`, `std_dev`, `gradient`, `warning` and `unavailable`. A deviation that is negative, infinite or NaN dies with `Math::RiceMath::Dimensional::Error::BadStdDev`, and an object that already holds correlations dies with `Math::RiceMath::Dimensional::Error::BadCorrelation`. Other errors are the errors of the plain call. When two deviations from a value reach the edge of its range, `carp` writes `near_limit: <input>` and the result still comes back in full. When a slope does not exist, only that gradient entry and the `std_dev` are `undef`, and `unavailable` gives the reason.
+
 ## Accuracy
 
 The tests compare every function with reference values from independent calculations. A result must be inside the allowed error of its reference row. Exact fraction and dimension results must be equal. The largest difference that the Rust validation report shows is 0.894 for `float64` and 1.02 for `float32`. These numbers are in units of the machine epsilon times the size of the reference value, plus the smallest normal value of the type. These tests cover the reference rows only. They do not set a bound for every input. Perl uses its own number type. Equal bits across Perl builds are not guaranteed. The tests replay the same reference rows as the other languages.
