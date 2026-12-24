@@ -4,6 +4,7 @@ use strict;
 use warnings;
 use Exporter qw(import);
 use Math::RiceMath::Dimensional::Error;
+use Math::RiceMath::Dimensional::Uncertain;
 use POSIX qw(frexp ldexp isfinite);
 our $VERSION   = 'v0.1.2';
 our @EXPORT_OK = qw(reynolds reynolds_kinematic mach froude euler);
@@ -19,7 +20,10 @@ sub evaluate {
         'must be finite'
     );
     for my $i ( 0 .. $#names ) {
-        my $x    = $values->[$i];
+        my $x = $values->[$i];
+        return Math::RiceMath::Dimensional::Uncertain::measured( \&evaluate, $rules, $names,
+            $values, $factors )
+            if ref $x;
         my $rule = substr $rules, $i, 1;
         my $kind = $rule eq 'P' ? 0 : $rule eq 'N' ? 1 : 2;
         Math::RiceMath::Dimensional::Error::InvalidInput->throw(

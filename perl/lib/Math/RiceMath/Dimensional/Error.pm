@@ -44,6 +44,32 @@ sub new {
     return $class->SUPER::new( %f, kind => 'NoValue', message => "no value: $f{reason}" );
 }
 
+package Math::RiceMath::Dimensional::Error::BadStdDev;    ## no critic (Modules::ProhibitMultiplePackages) -- Keep the variants in the named error module.
+
+use parent -norequire, 'Math::RiceMath::Dimensional::Error';
+
+sub new {
+    my ( $class, %f ) = @_;
+    return $class->SUPER::new(
+        %f,
+        kind    => 'BadStdDev',
+        message => "std_dev of input `$f{name}` is negative, infinite or NaN"
+    );
+}
+
+package Math::RiceMath::Dimensional::Error::BadCorrelation;    ## no critic (Modules::ProhibitMultiplePackages) -- Keep the variants in the named error module.
+
+use parent -norequire, 'Math::RiceMath::Dimensional::Error';
+
+sub new {
+    my ( $class, %f ) = @_;
+    return $class->SUPER::new(
+        %f,
+        kind    => 'BadCorrelation',
+        message => "correlation of input $f{name}: $f{reason}"
+    );
+}
+
 1;
 
 __END__
