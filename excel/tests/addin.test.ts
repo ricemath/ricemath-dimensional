@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import * as functions from "../src/functions.ts";
+import * as uncertainFunctions from "../src/uncertain_functions.ts";
 const root = new URL("../", import.meta.url);
 function sandbox(): string {
   const dir = mkdtempSync(join(tmpdir(), "dimensional-addin-"));
@@ -115,7 +116,8 @@ await test("Given metadata, when registering, then the map contains every id exa
     assert.throws((): number => functions.reynolds(1, 2, 3, 0), /#NUM!/);
   }
   for (const [id, member] of Object.entries(registrations)) {
-    assert.equal(member, functions[id.toLowerCase() as keyof typeof functions]);
+    const known = { ...functions, ...uncertainFunctions };
+    assert.equal(member, known[id.toLowerCase() as keyof typeof known]);
   }
 });
 await test(
