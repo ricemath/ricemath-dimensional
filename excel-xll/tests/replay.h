@@ -52,7 +52,7 @@ static XLOPER12 *invoke_similarity(HMODULE dll, const char *proc, const char *na
 static XLOPER12 *invoke_list(HMODULE dll, const char *proc, const char *name, const double *a, size_t n) {
     static XLOPER12 storage[3][1024]; static XLOPER12 v[3]; XCHAR text[1025] = {0};
     if (strcmp(name, "parse_dimension") == 0 || strcmp(name, "find") == 0) {
-        char bytes[1024]; if (n > sizeof(bytes)) { return NULL; }
+        char bytes[1024] = {0}; if (n > sizeof(bytes)) { return NULL; }
         for (size_t i = 0; i < n; ++i) { bytes[i] = (char)(unsigned char)a[i]; }
         int chars = MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, bytes, (int)n, (wchar_t *)(text+1), 1024);
         if (chars == 0 && n != 0) { return NULL; }
