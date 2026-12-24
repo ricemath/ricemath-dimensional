@@ -1,7 +1,12 @@
 # A small offline S3 uncertain class: a linear combination of independent base variables.
 # Fields: nominal, std_dev, terms (named coefficients of the base variables), sds (their std_devs).
-make_uncertain <- function(nominal, std_dev, id = paste0("v", sample.int(1e9, 1))) {
-  build_uncertain(nominal, setNames(1, id), setNames(std_dev, id))
+make_uncertain <- function(nominal, std_dev, id = paste0("v", sample.int(1e9, 1)), rho = 0) {
+  x <- build_uncertain(nominal, setNames(1, id), setNames(std_dev, id))
+  if (rho == 0) return(x)
+  # Distinct inputs share the correlation rho; the same object has its own variance.
+  self <- unclass(x)
+  self$covariance <- function(other) rho * std_dev * unclass(other)$std_dev
+  structure(self, class = "uncertain")
 }
 
 build_uncertain <- function(nominal, terms, sds) {

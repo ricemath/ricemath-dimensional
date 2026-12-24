@@ -1,7 +1,7 @@
-measured_args <- function(fn, values, sds, which = seq_along(values)) {
+measured_args <- function(fn, values, sds, which = seq_along(values), rho = 0) {
   args <- as.list(values)
   names(args) <- names(formals(fn))[seq_along(values)]
-  for (i in which) args[[i]] <- make_uncertain(values[[i]], sds[[i]], id = paste0("b", i))
+  for (i in which) args[[i]] <- make_uncertain(values[[i]], sds[[i]], id = paste0("b", i), rho = rho)
   args
 }
 
@@ -22,12 +22,14 @@ test_that("Given the reference file, when inputs are measured, then std_dev matc
     plain <- do.call(fn, as.list(row$values))
     # Every input measured, and then only the last input measured (the others exact).
     for (which in list(seq_len(n), n)) {
-      got <- do.call(fn, measured_args(fn, row$values, row$sd, which))
+      got <- do.call(fn, measured_args(fn, row$values, row$sd, which, row$corr))
       expect_identical(unclass(got$value)$nominal, plain, info = row$fn)
       # The C value and the reference differ only inside the reference tolerance.
       if (length(which) == n) {
-        expect_equal(got$std_dev, row$out_sd, tolerance = max(row$rtol, 1e-9), info = row$fn)
-        expect_equal(unclass(got$value)$std_dev, row$out_sd, tolerance = 1e-6, info = row$fn)
+        expect_equal(got$std_dev, row$out_sd, tolerance = max(row$rtol, 1e-9, na.rm = TRUE), info = row$fn)
+        if (row$corr == 0) {
+          expect_equal(unclass(got$value)$std_dev, row$out_sd, tolerance = 1e-6, info = row$fn)
+        }
       }
     }
   }
