@@ -453,30 +453,6 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
         b"thiele_modulus" => s!(args, out, mass::thiele_modulus, l, k, d),
         b"mass_stanton" => s!(args, out, mass::mass_stanton, hm, v),
         b"mass_biot" => s!(args, out, mass::mass_biot, hm, l, d),
-        b"rayleigh_propagate" => u!(
-            args,
-            out,
-            convection::rayleigh_propagate,
-            g,
-            beta,
-            dt,
-            l,
-            nu,
-            alpha
-        ),
-        b"richardson_propagate" => u!(
-            args,
-            out,
-            convection::richardson_propagate,
-            g,
-            beta,
-            dt,
-            l,
-            v
-        ),
-        b"reynolds_kinematic_propagate" => {
-            u!(args, out, flow::reynolds_kinematic_propagate, v, l, nu)
-        }
         n if n.ends_with(b"_propagate") => propagate_call::<T>(name, args, out),
         b"pi_value" | b"prototype_value" => value_call::<T>(name, args, out),
         b"rank"
@@ -517,6 +493,13 @@ fn propagate_call<T: Float>(name: &[u8], args: &[f64], out: &mut Vec<f64>) -> Re
         b"cauchy_propagate" => u!(args, out, forces::cauchy_propagate, rho, v, k_bulk),
         b"stokes_number_propagate" => u!(args, out, forces::stokes_number_propagate, tau, v, l),
         b"hartmann_propagate" => u!(args, out, forces::hartmann_propagate, b, l, sigma_e, mu),
+        _ => propagate_more::<T>(name, args, out),
+    }
+}
+
+/// The propagation calls of the second half of the functions.
+fn propagate_more<T: Float>(name: &[u8], args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
+    match name {
         b"prandtl_propagate" => u!(args, out, heat::prandtl_propagate, cp, mu, k),
         b"nusselt_propagate" => u!(args, out, heat::nusselt_propagate, h, l, k),
         b"biot_propagate" => u!(args, out, heat::biot_propagate, h, l, k),
@@ -535,6 +518,30 @@ fn propagate_call<T: Float>(name: &[u8], args: &[f64], out: &mut Vec<f64>) -> Re
         b"thiele_modulus_propagate" => u!(args, out, mass::thiele_modulus_propagate, l, k, d),
         b"mass_stanton_propagate" => u!(args, out, mass::mass_stanton_propagate, hm, v),
         b"mass_biot_propagate" => u!(args, out, mass::mass_biot_propagate, hm, l, d),
+        b"rayleigh_propagate" => u!(
+            args,
+            out,
+            convection::rayleigh_propagate,
+            g,
+            beta,
+            dt,
+            l,
+            nu,
+            alpha
+        ),
+        b"richardson_propagate" => u!(
+            args,
+            out,
+            convection::richardson_propagate,
+            g,
+            beta,
+            dt,
+            l,
+            v
+        ),
+        b"reynolds_kinematic_propagate" => {
+            u!(args, out, flow::reynolds_kinematic_propagate, v, l, nu)
+        }
         _ => Err(Fault::BadCall("the function is added by a later part")),
     }
 }
