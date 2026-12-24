@@ -17,7 +17,7 @@ for test in replay api arrays; do
   cobc -x -free -Wall -I cobol/copy -I cobol/tests -o "$out/$test-shared" "cobol/tests/$test.cob" \
     -fstatic-call -L target/release -lricemath_dimensional_capi -lm
 done
-for program in cobol/tests/measured.cob cobol/examples/notes.cob; do
+for program in cobol/tests/measured.cob cobol/examples/notes.cob cobol/examples/pigroup.cob; do
   cobc -x -free -Wall -I cobol/copy -I cobol/tests -o "$out/$(basename "$program" .cob)" "$program" \
     "$static_lib" -fstatic-call -ldl -lpthread -lm -Q -Wl,--export-dynamic
   "$out/$(basename "$program" .cob)"
