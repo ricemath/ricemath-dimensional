@@ -49,6 +49,6 @@ fn ada_programs_are_built_and_run_by_the_gate() {
 fn reference_data_is_read_by_the_ada_tests() {
     let ada = read("ada/tests/measured_tests.adb");
     assert!(ada.contains("uncertain_reference.tsv"));
-    assert!(!read("tests/data/uncertain_reference.tsv").is_empty());
+    assert_ne!(read("tests/data/uncertain_reference.tsv"), "");
     assert!(read("tests/features/dimensional_ada.feature").contains("Ada handles jumps"));
 }
