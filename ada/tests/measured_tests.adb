@@ -267,284 +267,275 @@ procedure Measured_Tests is
    --  The plain call by name.
    function Call_Plain (Name : String; V : Vector) return Outcome is
    begin
-      case Name is
-         when "convection::grashof" =>
-            return Conv (C.Grashof (V (1), V (2), V (3), V (4), V (5)));
-         when "convection::rayleigh" =>
-            return Conv (C.Rayleigh (V (1), V (2), V (3), V (4), V (5), V (6)));
-         when "convection::richardson" =>
-            return Conv (C.Richardson (V (1), V (2), V (3), V (4), V (5)));
-         when "convection::eckert" =>
-            return Conv (C.Eckert (V (1), V (2), V (3)));
-         when "flow::reynolds" =>
-            return Conv (Fl.Reynolds (V (1), V (2), V (3), V (4)));
-         when "flow::reynolds_kinematic" =>
-            return Conv (Fl.Reynolds_Kinematic (V (1), V (2), V (3)));
-         when "flow::mach" =>
-            return Conv (Fl.Mach (V (1), V (2)));
-         when "flow::froude" =>
-            return Conv (Fl.Froude (V (1), V (2), V (3)));
-         when "flow::euler" =>
-            return Conv (Fl.Euler (V (1), V (2), V (3)));
-         when "forces::strouhal" =>
-            return Conv (Fo.Strouhal (V (1), V (2), V (3)));
-         when "forces::knudsen" =>
-            return Conv (Fo.Knudsen (V (1), V (2)));
-         when "forces::weber" =>
-            return Conv (Fo.Weber (V (1), V (2), V (3), V (4)));
-         when "forces::capillary" =>
-            return Conv (Fo.Capillary (V (1), V (2), V (3)));
-         when "forces::bond" =>
-            return Conv (Fo.Bond (V (1), V (2), V (3), V (4)));
-         when "forces::archimedes" =>
-            return Conv (Fo.Archimedes (V (1), V (2), V (3), V (4), V (5)));
-         when "forces::galilei" =>
-            return Conv (Fo.Galilei (V (1), V (2), V (3)));
-         when "forces::morton" =>
-            return Conv (Fo.Morton (V (1), V (2), V (3), V (4), V (5)));
-         when "forces::ohnesorge" =>
-            return Conv (Fo.Ohnesorge (V (1), V (2), V (3), V (4)));
-         when "forces::dean" =>
-            return Conv (Fo.Dean (V (1), V (2), V (3), V (4), V (5)));
-         when "forces::rossby" =>
-            return Conv (Fo.Rossby (V (1), V (2), V (3)));
-         when "forces::ekman" =>
-            return Conv (Fo.Ekman (V (1), V (2), V (3)));
-         when "forces::cauchy" =>
-            return Conv (Fo.Cauchy (V (1), V (2), V (3)));
-         when "forces::stokes_number" =>
-            return Conv (Fo.Stokes_Number (V (1), V (2), V (3)));
-         when "forces::hartmann" =>
-            return Conv (Fo.Hartmann (V (1), V (2), V (3), V (4)));
-         when "heat::prandtl" =>
-            return Conv (H.Prandtl (V (1), V (2), V (3)));
-         when "heat::nusselt" =>
-            return Conv (H.Nusselt (V (1), V (2), V (3)));
-         when "heat::biot" =>
-            return Conv (H.Biot (V (1), V (2), V (3)));
-         when "heat::peclet" =>
-            return Conv (H.Peclet (V (1), V (2), V (3)));
-         when "heat::stanton" =>
-            return Conv (H.Stanton (V (1), V (2), V (3), V (4)));
-         when "heat::fourier" =>
-            return Conv (H.Fourier (V (1), V (2), V (3)));
-         when "heat::jakob" =>
-            return Conv (H.Jakob (V (1), V (2), V (3)));
-         when "heat::stefan" =>
-            return Conv (H.Stefan (V (1), V (2), V (3)));
-         when "heat::graetz" =>
-            return Conv (H.Graetz (V (1), V (2), V (3), V (4)));
-         when "heat::boiling" =>
-            return Conv (H.Boiling (V (1), V (2), V (3)));
-         when "mass::schmidt" =>
-            return Conv (MT.Schmidt (V (1), V (2)));
-         when "mass::sherwood" =>
-            return Conv (MT.Sherwood (V (1), V (2), V (3)));
-         when "mass::lewis" =>
-            return Conv (MT.Lewis (V (1), V (2)));
-         when "mass::mass_peclet" =>
-            return Conv (MT.Mass_Peclet (V (1), V (2), V (3)));
-         when "mass::damkohler" =>
-            return Conv (MT.Damkohler (V (1), V (2), V (3)));
-         when "mass::thiele_modulus" =>
-            return Conv (MT.Thiele_Modulus (V (1), V (2), V (3)));
-         when "mass::mass_stanton" =>
-            return Conv (MT.Mass_Stanton (V (1), V (2)));
-         when "mass::mass_biot" =>
-            return Conv (MT.Mass_Biot (V (1), V (2), V (3)));
+         if Name = "convection::grashof" then
+            return Conv (C.Grashof (V (1), V (2), V (3), V (4), V (5))); end if;
+         if Name = "convection::rayleigh" then
+            return Conv (C.Rayleigh (V (1), V (2), V (3), V (4), V (5), V (6))); end if;
+         if Name = "convection::richardson" then
+            return Conv (C.Richardson (V (1), V (2), V (3), V (4), V (5))); end if;
+         if Name = "convection::eckert" then
+            return Conv (C.Eckert (V (1), V (2), V (3))); end if;
+         if Name = "flow::reynolds" then
+            return Conv (Fl.Reynolds (V (1), V (2), V (3), V (4))); end if;
+         if Name = "flow::reynolds_kinematic" then
+            return Conv (Fl.Reynolds_Kinematic (V (1), V (2), V (3))); end if;
+         if Name = "flow::mach" then
+            return Conv (Fl.Mach (V (1), V (2))); end if;
+         if Name = "flow::froude" then
+            return Conv (Fl.Froude (V (1), V (2), V (3))); end if;
+         if Name = "flow::euler" then
+            return Conv (Fl.Euler (V (1), V (2), V (3))); end if;
+         if Name = "forces::strouhal" then
+            return Conv (Fo.Strouhal (V (1), V (2), V (3))); end if;
+         if Name = "forces::knudsen" then
+            return Conv (Fo.Knudsen (V (1), V (2))); end if;
+         if Name = "forces::weber" then
+            return Conv (Fo.Weber (V (1), V (2), V (3), V (4))); end if;
+         if Name = "forces::capillary" then
+            return Conv (Fo.Capillary (V (1), V (2), V (3))); end if;
+         if Name = "forces::bond" then
+            return Conv (Fo.Bond (V (1), V (2), V (3), V (4))); end if;
+         if Name = "forces::archimedes" then
+            return Conv (Fo.Archimedes (V (1), V (2), V (3), V (4), V (5))); end if;
+         if Name = "forces::galilei" then
+            return Conv (Fo.Galilei (V (1), V (2), V (3))); end if;
+         if Name = "forces::morton" then
+            return Conv (Fo.Morton (V (1), V (2), V (3), V (4), V (5))); end if;
+         if Name = "forces::ohnesorge" then
+            return Conv (Fo.Ohnesorge (V (1), V (2), V (3), V (4))); end if;
+         if Name = "forces::dean" then
+            return Conv (Fo.Dean (V (1), V (2), V (3), V (4), V (5))); end if;
+         if Name = "forces::rossby" then
+            return Conv (Fo.Rossby (V (1), V (2), V (3))); end if;
+         if Name = "forces::ekman" then
+            return Conv (Fo.Ekman (V (1), V (2), V (3))); end if;
+         if Name = "forces::cauchy" then
+            return Conv (Fo.Cauchy (V (1), V (2), V (3))); end if;
+         if Name = "forces::stokes_number" then
+            return Conv (Fo.Stokes_Number (V (1), V (2), V (3))); end if;
+         if Name = "forces::hartmann" then
+            return Conv (Fo.Hartmann (V (1), V (2), V (3), V (4))); end if;
+         if Name = "heat::prandtl" then
+            return Conv (H.Prandtl (V (1), V (2), V (3))); end if;
+         if Name = "heat::nusselt" then
+            return Conv (H.Nusselt (V (1), V (2), V (3))); end if;
+         if Name = "heat::biot" then
+            return Conv (H.Biot (V (1), V (2), V (3))); end if;
+         if Name = "heat::peclet" then
+            return Conv (H.Peclet (V (1), V (2), V (3))); end if;
+         if Name = "heat::stanton" then
+            return Conv (H.Stanton (V (1), V (2), V (3), V (4))); end if;
+         if Name = "heat::fourier" then
+            return Conv (H.Fourier (V (1), V (2), V (3))); end if;
+         if Name = "heat::jakob" then
+            return Conv (H.Jakob (V (1), V (2), V (3))); end if;
+         if Name = "heat::stefan" then
+            return Conv (H.Stefan (V (1), V (2), V (3))); end if;
+         if Name = "heat::graetz" then
+            return Conv (H.Graetz (V (1), V (2), V (3), V (4))); end if;
+         if Name = "heat::boiling" then
+            return Conv (H.Boiling (V (1), V (2), V (3))); end if;
+         if Name = "mass::schmidt" then
+            return Conv (MT.Schmidt (V (1), V (2))); end if;
+         if Name = "mass::sherwood" then
+            return Conv (MT.Sherwood (V (1), V (2), V (3))); end if;
+         if Name = "mass::lewis" then
+            return Conv (MT.Lewis (V (1), V (2))); end if;
+         if Name = "mass::mass_peclet" then
+            return Conv (MT.Mass_Peclet (V (1), V (2), V (3))); end if;
+         if Name = "mass::damkohler" then
+            return Conv (MT.Damkohler (V (1), V (2), V (3))); end if;
+         if Name = "mass::thiele_modulus" then
+            return Conv (MT.Thiele_Modulus (V (1), V (2), V (3))); end if;
+         if Name = "mass::mass_stanton" then
+            return Conv (MT.Mass_Stanton (V (1), V (2))); end if;
+         if Name = "mass::mass_biot" then
+            return Conv (MT.Mass_Biot (V (1), V (2), V (3))); end if;
 
-         when others =>
-            raise Program_Error with "unknown function " & Name;
-      end case;
+      raise Program_Error with "unknown function " & Name;
    end Call_Plain;
 
    --  The measured call with correlation R off the diagonal.
    function Call_Measured
      (Name : String; V, S : Vector; R : Long_Float) return Outcome is
    begin
-      case Name is
-         when "convection::grashof" =>
-            return Conv (C.Grashof ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)), (V (4), S (4)), (V (5), S (5)), Corr_C (R)));
-         when "convection::rayleigh" =>
-            return Conv (C.Rayleigh ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)), (V (4), S (4)), (V (5), S (5)), (V (6), S (6)), Corr_C (R)));
-         when "convection::richardson" =>
-            return Conv (C.Richardson ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)), (V (4), S (4)), (V (5), S (5)), Corr_C (R)));
-         when "convection::eckert" =>
-            return Conv (C.Eckert ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)), Corr_C (R)));
-         when "flow::reynolds" =>
-            return Conv (Fl.Reynolds ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)), (V (4), S (4)), Corr_Fl (R)));
-         when "flow::reynolds_kinematic" =>
-            return Conv (Fl.Reynolds_Kinematic ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)), Corr_Fl (R)));
-         when "flow::mach" =>
-            return Conv (Fl.Mach ((V (1), S (1)), (V (2), S (2)), Corr_Fl (R)));
-         when "flow::froude" =>
-            return Conv (Fl.Froude ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)), Corr_Fl (R)));
-         when "flow::euler" =>
-            return Conv (Fl.Euler ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)), Corr_Fl (R)));
-         when "forces::strouhal" =>
-            return Conv (Fo.Strouhal ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)), Corr_Fo (R)));
-         when "forces::knudsen" =>
-            return Conv (Fo.Knudsen ((V (1), S (1)), (V (2), S (2)), Corr_Fo (R)));
-         when "forces::weber" =>
-            return Conv (Fo.Weber ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)), (V (4), S (4)), Corr_Fo (R)));
-         when "forces::capillary" =>
-            return Conv (Fo.Capillary ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)), Corr_Fo (R)));
-         when "forces::bond" =>
-            return Conv (Fo.Bond ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)), (V (4), S (4)), Corr_Fo (R)));
-         when "forces::archimedes" =>
-            return Conv (Fo.Archimedes ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)), (V (4), S (4)), (V (5), S (5)), Corr_Fo (R)));
-         when "forces::galilei" =>
-            return Conv (Fo.Galilei ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)), Corr_Fo (R)));
-         when "forces::morton" =>
-            return Conv (Fo.Morton ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)), (V (4), S (4)), (V (5), S (5)), Corr_Fo (R)));
-         when "forces::ohnesorge" =>
-            return Conv (Fo.Ohnesorge ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)), (V (4), S (4)), Corr_Fo (R)));
-         when "forces::dean" =>
-            return Conv (Fo.Dean ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)), (V (4), S (4)), (V (5), S (5)), Corr_Fo (R)));
-         when "forces::rossby" =>
-            return Conv (Fo.Rossby ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)), Corr_Fo (R)));
-         when "forces::ekman" =>
-            return Conv (Fo.Ekman ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)), Corr_Fo (R)));
-         when "forces::cauchy" =>
-            return Conv (Fo.Cauchy ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)), Corr_Fo (R)));
-         when "forces::stokes_number" =>
-            return Conv (Fo.Stokes_Number ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)), Corr_Fo (R)));
-         when "forces::hartmann" =>
-            return Conv (Fo.Hartmann ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)), (V (4), S (4)), Corr_Fo (R)));
-         when "heat::prandtl" =>
-            return Conv (H.Prandtl ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)), Corr_H (R)));
-         when "heat::nusselt" =>
-            return Conv (H.Nusselt ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)), Corr_H (R)));
-         when "heat::biot" =>
-            return Conv (H.Biot ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)), Corr_H (R)));
-         when "heat::peclet" =>
-            return Conv (H.Peclet ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)), Corr_H (R)));
-         when "heat::stanton" =>
-            return Conv (H.Stanton ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)), (V (4), S (4)), Corr_H (R)));
-         when "heat::fourier" =>
-            return Conv (H.Fourier ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)), Corr_H (R)));
-         when "heat::jakob" =>
-            return Conv (H.Jakob ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)), Corr_H (R)));
-         when "heat::stefan" =>
-            return Conv (H.Stefan ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)), Corr_H (R)));
-         when "heat::graetz" =>
-            return Conv (H.Graetz ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)), (V (4), S (4)), Corr_H (R)));
-         when "heat::boiling" =>
-            return Conv (H.Boiling ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)), Corr_H (R)));
-         when "mass::schmidt" =>
-            return Conv (MT.Schmidt ((V (1), S (1)), (V (2), S (2)), Corr_MT (R)));
-         when "mass::sherwood" =>
-            return Conv (MT.Sherwood ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)), Corr_MT (R)));
-         when "mass::lewis" =>
-            return Conv (MT.Lewis ((V (1), S (1)), (V (2), S (2)), Corr_MT (R)));
-         when "mass::mass_peclet" =>
-            return Conv (MT.Mass_Peclet ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)), Corr_MT (R)));
-         when "mass::damkohler" =>
-            return Conv (MT.Damkohler ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)), Corr_MT (R)));
-         when "mass::thiele_modulus" =>
-            return Conv (MT.Thiele_Modulus ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)), Corr_MT (R)));
-         when "mass::mass_stanton" =>
-            return Conv (MT.Mass_Stanton ((V (1), S (1)), (V (2), S (2)), Corr_MT (R)));
-         when "mass::mass_biot" =>
-            return Conv (MT.Mass_Biot ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)), Corr_MT (R)));
+         if Name = "convection::grashof" then
+            return Conv (C.Grashof ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)), (V (4), S (4)), (V (5), S (5)), Corr_C (R))); end if;
+         if Name = "convection::rayleigh" then
+            return Conv (C.Rayleigh ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)), (V (4), S (4)), (V (5), S (5)), (V (6), S (6)), Corr_C (R))); end if;
+         if Name = "convection::richardson" then
+            return Conv (C.Richardson ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)), (V (4), S (4)), (V (5), S (5)), Corr_C (R))); end if;
+         if Name = "convection::eckert" then
+            return Conv (C.Eckert ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)), Corr_C (R))); end if;
+         if Name = "flow::reynolds" then
+            return Conv (Fl.Reynolds ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)), (V (4), S (4)), Corr_Fl (R))); end if;
+         if Name = "flow::reynolds_kinematic" then
+            return Conv (Fl.Reynolds_Kinematic ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)), Corr_Fl (R))); end if;
+         if Name = "flow::mach" then
+            return Conv (Fl.Mach ((V (1), S (1)), (V (2), S (2)), Corr_Fl (R))); end if;
+         if Name = "flow::froude" then
+            return Conv (Fl.Froude ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)), Corr_Fl (R))); end if;
+         if Name = "flow::euler" then
+            return Conv (Fl.Euler ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)), Corr_Fl (R))); end if;
+         if Name = "forces::strouhal" then
+            return Conv (Fo.Strouhal ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)), Corr_Fo (R))); end if;
+         if Name = "forces::knudsen" then
+            return Conv (Fo.Knudsen ((V (1), S (1)), (V (2), S (2)), Corr_Fo (R))); end if;
+         if Name = "forces::weber" then
+            return Conv (Fo.Weber ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)), (V (4), S (4)), Corr_Fo (R))); end if;
+         if Name = "forces::capillary" then
+            return Conv (Fo.Capillary ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)), Corr_Fo (R))); end if;
+         if Name = "forces::bond" then
+            return Conv (Fo.Bond ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)), (V (4), S (4)), Corr_Fo (R))); end if;
+         if Name = "forces::archimedes" then
+            return Conv (Fo.Archimedes ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)), (V (4), S (4)), (V (5), S (5)), Corr_Fo (R))); end if;
+         if Name = "forces::galilei" then
+            return Conv (Fo.Galilei ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)), Corr_Fo (R))); end if;
+         if Name = "forces::morton" then
+            return Conv (Fo.Morton ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)), (V (4), S (4)), (V (5), S (5)), Corr_Fo (R))); end if;
+         if Name = "forces::ohnesorge" then
+            return Conv (Fo.Ohnesorge ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)), (V (4), S (4)), Corr_Fo (R))); end if;
+         if Name = "forces::dean" then
+            return Conv (Fo.Dean ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)), (V (4), S (4)), (V (5), S (5)), Corr_Fo (R))); end if;
+         if Name = "forces::rossby" then
+            return Conv (Fo.Rossby ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)), Corr_Fo (R))); end if;
+         if Name = "forces::ekman" then
+            return Conv (Fo.Ekman ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)), Corr_Fo (R))); end if;
+         if Name = "forces::cauchy" then
+            return Conv (Fo.Cauchy ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)), Corr_Fo (R))); end if;
+         if Name = "forces::stokes_number" then
+            return Conv (Fo.Stokes_Number ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)), Corr_Fo (R))); end if;
+         if Name = "forces::hartmann" then
+            return Conv (Fo.Hartmann ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)), (V (4), S (4)), Corr_Fo (R))); end if;
+         if Name = "heat::prandtl" then
+            return Conv (H.Prandtl ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)), Corr_H (R))); end if;
+         if Name = "heat::nusselt" then
+            return Conv (H.Nusselt ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)), Corr_H (R))); end if;
+         if Name = "heat::biot" then
+            return Conv (H.Biot ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)), Corr_H (R))); end if;
+         if Name = "heat::peclet" then
+            return Conv (H.Peclet ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)), Corr_H (R))); end if;
+         if Name = "heat::stanton" then
+            return Conv (H.Stanton ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)), (V (4), S (4)), Corr_H (R))); end if;
+         if Name = "heat::fourier" then
+            return Conv (H.Fourier ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)), Corr_H (R))); end if;
+         if Name = "heat::jakob" then
+            return Conv (H.Jakob ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)), Corr_H (R))); end if;
+         if Name = "heat::stefan" then
+            return Conv (H.Stefan ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)), Corr_H (R))); end if;
+         if Name = "heat::graetz" then
+            return Conv (H.Graetz ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)), (V (4), S (4)), Corr_H (R))); end if;
+         if Name = "heat::boiling" then
+            return Conv (H.Boiling ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)), Corr_H (R))); end if;
+         if Name = "mass::schmidt" then
+            return Conv (MT.Schmidt ((V (1), S (1)), (V (2), S (2)), Corr_MT (R))); end if;
+         if Name = "mass::sherwood" then
+            return Conv (MT.Sherwood ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)), Corr_MT (R))); end if;
+         if Name = "mass::lewis" then
+            return Conv (MT.Lewis ((V (1), S (1)), (V (2), S (2)), Corr_MT (R))); end if;
+         if Name = "mass::mass_peclet" then
+            return Conv (MT.Mass_Peclet ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)), Corr_MT (R))); end if;
+         if Name = "mass::damkohler" then
+            return Conv (MT.Damkohler ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)), Corr_MT (R))); end if;
+         if Name = "mass::thiele_modulus" then
+            return Conv (MT.Thiele_Modulus ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)), Corr_MT (R))); end if;
+         if Name = "mass::mass_stanton" then
+            return Conv (MT.Mass_Stanton ((V (1), S (1)), (V (2), S (2)), Corr_MT (R))); end if;
+         if Name = "mass::mass_biot" then
+            return Conv (MT.Mass_Biot ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)), Corr_MT (R))); end if;
 
-         when others =>
-            raise Program_Error with "unknown function " & Name;
-      end case;
+      raise Program_Error with "unknown function " & Name;
    end Call_Measured;
 
    --  The measured call with the correlation omitted.
    function Call_Default (Name : String; V, S : Vector) return Outcome is
    begin
-      case Name is
-         when "convection::grashof" =>
-            return Conv (C.Grashof ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)), (V (4), S (4)), (V (5), S (5))));
-         when "convection::rayleigh" =>
-            return Conv (C.Rayleigh ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)), (V (4), S (4)), (V (5), S (5)), (V (6), S (6))));
-         when "convection::richardson" =>
-            return Conv (C.Richardson ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)), (V (4), S (4)), (V (5), S (5))));
-         when "convection::eckert" =>
-            return Conv (C.Eckert ((V (1), S (1)), (V (2), S (2)), (V (3), S (3))));
-         when "flow::reynolds" =>
-            return Conv (Fl.Reynolds ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)), (V (4), S (4))));
-         when "flow::reynolds_kinematic" =>
-            return Conv (Fl.Reynolds_Kinematic ((V (1), S (1)), (V (2), S (2)), (V (3), S (3))));
-         when "flow::mach" =>
-            return Conv (Fl.Mach ((V (1), S (1)), (V (2), S (2))));
-         when "flow::froude" =>
-            return Conv (Fl.Froude ((V (1), S (1)), (V (2), S (2)), (V (3), S (3))));
-         when "flow::euler" =>
-            return Conv (Fl.Euler ((V (1), S (1)), (V (2), S (2)), (V (3), S (3))));
-         when "forces::strouhal" =>
-            return Conv (Fo.Strouhal ((V (1), S (1)), (V (2), S (2)), (V (3), S (3))));
-         when "forces::knudsen" =>
-            return Conv (Fo.Knudsen ((V (1), S (1)), (V (2), S (2))));
-         when "forces::weber" =>
-            return Conv (Fo.Weber ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)), (V (4), S (4))));
-         when "forces::capillary" =>
-            return Conv (Fo.Capillary ((V (1), S (1)), (V (2), S (2)), (V (3), S (3))));
-         when "forces::bond" =>
-            return Conv (Fo.Bond ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)), (V (4), S (4))));
-         when "forces::archimedes" =>
-            return Conv (Fo.Archimedes ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)), (V (4), S (4)), (V (5), S (5))));
-         when "forces::galilei" =>
-            return Conv (Fo.Galilei ((V (1), S (1)), (V (2), S (2)), (V (3), S (3))));
-         when "forces::morton" =>
-            return Conv (Fo.Morton ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)), (V (4), S (4)), (V (5), S (5))));
-         when "forces::ohnesorge" =>
-            return Conv (Fo.Ohnesorge ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)), (V (4), S (4))));
-         when "forces::dean" =>
-            return Conv (Fo.Dean ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)), (V (4), S (4)), (V (5), S (5))));
-         when "forces::rossby" =>
-            return Conv (Fo.Rossby ((V (1), S (1)), (V (2), S (2)), (V (3), S (3))));
-         when "forces::ekman" =>
-            return Conv (Fo.Ekman ((V (1), S (1)), (V (2), S (2)), (V (3), S (3))));
-         when "forces::cauchy" =>
-            return Conv (Fo.Cauchy ((V (1), S (1)), (V (2), S (2)), (V (3), S (3))));
-         when "forces::stokes_number" =>
-            return Conv (Fo.Stokes_Number ((V (1), S (1)), (V (2), S (2)), (V (3), S (3))));
-         when "forces::hartmann" =>
-            return Conv (Fo.Hartmann ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)), (V (4), S (4))));
-         when "heat::prandtl" =>
-            return Conv (H.Prandtl ((V (1), S (1)), (V (2), S (2)), (V (3), S (3))));
-         when "heat::nusselt" =>
-            return Conv (H.Nusselt ((V (1), S (1)), (V (2), S (2)), (V (3), S (3))));
-         when "heat::biot" =>
-            return Conv (H.Biot ((V (1), S (1)), (V (2), S (2)), (V (3), S (3))));
-         when "heat::peclet" =>
-            return Conv (H.Peclet ((V (1), S (1)), (V (2), S (2)), (V (3), S (3))));
-         when "heat::stanton" =>
-            return Conv (H.Stanton ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)), (V (4), S (4))));
-         when "heat::fourier" =>
-            return Conv (H.Fourier ((V (1), S (1)), (V (2), S (2)), (V (3), S (3))));
-         when "heat::jakob" =>
-            return Conv (H.Jakob ((V (1), S (1)), (V (2), S (2)), (V (3), S (3))));
-         when "heat::stefan" =>
-            return Conv (H.Stefan ((V (1), S (1)), (V (2), S (2)), (V (3), S (3))));
-         when "heat::graetz" =>
-            return Conv (H.Graetz ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)), (V (4), S (4))));
-         when "heat::boiling" =>
-            return Conv (H.Boiling ((V (1), S (1)), (V (2), S (2)), (V (3), S (3))));
-         when "mass::schmidt" =>
-            return Conv (MT.Schmidt ((V (1), S (1)), (V (2), S (2))));
-         when "mass::sherwood" =>
-            return Conv (MT.Sherwood ((V (1), S (1)), (V (2), S (2)), (V (3), S (3))));
-         when "mass::lewis" =>
-            return Conv (MT.Lewis ((V (1), S (1)), (V (2), S (2))));
-         when "mass::mass_peclet" =>
-            return Conv (MT.Mass_Peclet ((V (1), S (1)), (V (2), S (2)), (V (3), S (3))));
-         when "mass::damkohler" =>
-            return Conv (MT.Damkohler ((V (1), S (1)), (V (2), S (2)), (V (3), S (3))));
-         when "mass::thiele_modulus" =>
-            return Conv (MT.Thiele_Modulus ((V (1), S (1)), (V (2), S (2)), (V (3), S (3))));
-         when "mass::mass_stanton" =>
-            return Conv (MT.Mass_Stanton ((V (1), S (1)), (V (2), S (2))));
-         when "mass::mass_biot" =>
-            return Conv (MT.Mass_Biot ((V (1), S (1)), (V (2), S (2)), (V (3), S (3))));
+         if Name = "convection::grashof" then
+            return Conv (C.Grashof ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)), (V (4), S (4)), (V (5), S (5)))); end if;
+         if Name = "convection::rayleigh" then
+            return Conv (C.Rayleigh ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)), (V (4), S (4)), (V (5), S (5)), (V (6), S (6)))); end if;
+         if Name = "convection::richardson" then
+            return Conv (C.Richardson ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)), (V (4), S (4)), (V (5), S (5)))); end if;
+         if Name = "convection::eckert" then
+            return Conv (C.Eckert ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)))); end if;
+         if Name = "flow::reynolds" then
+            return Conv (Fl.Reynolds ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)), (V (4), S (4)))); end if;
+         if Name = "flow::reynolds_kinematic" then
+            return Conv (Fl.Reynolds_Kinematic ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)))); end if;
+         if Name = "flow::mach" then
+            return Conv (Fl.Mach ((V (1), S (1)), (V (2), S (2)))); end if;
+         if Name = "flow::froude" then
+            return Conv (Fl.Froude ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)))); end if;
+         if Name = "flow::euler" then
+            return Conv (Fl.Euler ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)))); end if;
+         if Name = "forces::strouhal" then
+            return Conv (Fo.Strouhal ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)))); end if;
+         if Name = "forces::knudsen" then
+            return Conv (Fo.Knudsen ((V (1), S (1)), (V (2), S (2)))); end if;
+         if Name = "forces::weber" then
+            return Conv (Fo.Weber ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)), (V (4), S (4)))); end if;
+         if Name = "forces::capillary" then
+            return Conv (Fo.Capillary ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)))); end if;
+         if Name = "forces::bond" then
+            return Conv (Fo.Bond ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)), (V (4), S (4)))); end if;
+         if Name = "forces::archimedes" then
+            return Conv (Fo.Archimedes ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)), (V (4), S (4)), (V (5), S (5)))); end if;
+         if Name = "forces::galilei" then
+            return Conv (Fo.Galilei ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)))); end if;
+         if Name = "forces::morton" then
+            return Conv (Fo.Morton ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)), (V (4), S (4)), (V (5), S (5)))); end if;
+         if Name = "forces::ohnesorge" then
+            return Conv (Fo.Ohnesorge ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)), (V (4), S (4)))); end if;
+         if Name = "forces::dean" then
+            return Conv (Fo.Dean ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)), (V (4), S (4)), (V (5), S (5)))); end if;
+         if Name = "forces::rossby" then
+            return Conv (Fo.Rossby ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)))); end if;
+         if Name = "forces::ekman" then
+            return Conv (Fo.Ekman ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)))); end if;
+         if Name = "forces::cauchy" then
+            return Conv (Fo.Cauchy ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)))); end if;
+         if Name = "forces::stokes_number" then
+            return Conv (Fo.Stokes_Number ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)))); end if;
+         if Name = "forces::hartmann" then
+            return Conv (Fo.Hartmann ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)), (V (4), S (4)))); end if;
+         if Name = "heat::prandtl" then
+            return Conv (H.Prandtl ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)))); end if;
+         if Name = "heat::nusselt" then
+            return Conv (H.Nusselt ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)))); end if;
+         if Name = "heat::biot" then
+            return Conv (H.Biot ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)))); end if;
+         if Name = "heat::peclet" then
+            return Conv (H.Peclet ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)))); end if;
+         if Name = "heat::stanton" then
+            return Conv (H.Stanton ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)), (V (4), S (4)))); end if;
+         if Name = "heat::fourier" then
+            return Conv (H.Fourier ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)))); end if;
+         if Name = "heat::jakob" then
+            return Conv (H.Jakob ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)))); end if;
+         if Name = "heat::stefan" then
+            return Conv (H.Stefan ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)))); end if;
+         if Name = "heat::graetz" then
+            return Conv (H.Graetz ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)), (V (4), S (4)))); end if;
+         if Name = "heat::boiling" then
+            return Conv (H.Boiling ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)))); end if;
+         if Name = "mass::schmidt" then
+            return Conv (MT.Schmidt ((V (1), S (1)), (V (2), S (2)))); end if;
+         if Name = "mass::sherwood" then
+            return Conv (MT.Sherwood ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)))); end if;
+         if Name = "mass::lewis" then
+            return Conv (MT.Lewis ((V (1), S (1)), (V (2), S (2)))); end if;
+         if Name = "mass::mass_peclet" then
+            return Conv (MT.Mass_Peclet ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)))); end if;
+         if Name = "mass::damkohler" then
+            return Conv (MT.Damkohler ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)))); end if;
+         if Name = "mass::thiele_modulus" then
+            return Conv (MT.Thiele_Modulus ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)))); end if;
+         if Name = "mass::mass_stanton" then
+            return Conv (MT.Mass_Stanton ((V (1), S (1)), (V (2), S (2)))); end if;
+         if Name = "mass::mass_biot" then
+            return Conv (MT.Mass_Biot ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)))); end if;
 
-         when others =>
-            raise Program_Error with "unknown function " & Name;
-      end case;
+      raise Program_Error with "unknown function " & Name;
    end Call_Default;
 
    --  Split a comma separated list of numbers.
@@ -567,7 +558,11 @@ procedure Measured_Tests is
    function Near (A, B, Tol : Long_Float) return Boolean
    is (abs (A - B) <= Tol * Long_Float'Max (abs B, 1.0e-300));
 
-   Zero : Long_Float := 0.0;
+   function Vec
+     (A, B, C, D, E : Long_Float := 0.0) return Vector
+   is ([A, B, C, D, E, 0.0, 0.0, 0.0]);
+
+   Zero : constant Long_Float := 0.0;
 
    procedure Reference is
       File  : Ada.Text_IO.File_Type;
@@ -640,25 +635,26 @@ procedure Measured_Tests is
       A : Outcome;
       Inf : constant Long_Float := 1.0 / Zero;
       Nan : constant Long_Float := Zero / Zero;
-      One : constant Vector := [1 .. 4 => 1.0, others => 0.0];
+      One : constant Vector := Vec (1.0, 1.0, 1.0, 1.0);
+      Bads : constant array (1 .. 3) of Long_Float := [-1.0, Inf, Nan];
    begin
       --  Invalid deviations are named; invalid nominal values keep the
       --  plain reason.
-      for Bad of [-1.0, Inf, Nan] loop
+      for Bad of Bads loop
          A := Call_Measured ("flow::reynolds", One, [others => Bad], 0.0);
          Check (not A.Ok and then Has (A.Fault, "Std_Dev"), "bad Std_Dev");
       end loop;
-      A := Call_Measured ("flow::reynolds", [-1.0, 1.0, 1.0, 1.0],
-                          [others => 0.0], 0.0);
+      A := Call_Measured ("flow::reynolds", Vec (-1.0, 1.0, 1.0, 1.0),
+                          Vec (), 0.0);
       Check
         (not A.Ok and then Has (A.Fault, "invalid input rho"), "plain reason");
       --  A deviation that reaches the limit of a range is a note only.
-      A := Call_Measured ("flow::reynolds", One, [0.0, 0.6, 0.0, 0.0], 0.0);
+      A := Call_Measured ("flow::reynolds", One, Vec (0.0, 0.6), 0.0);
       Check (A.Ok and then Has (A.Note, "near_limit: v"), "near_limit note");
       Check (A.Ok and then A.Count = 4, "near_limit keeps the full result");
       --  A deviation across the pole of Eckert makes the output unavailable.
-      A := Call_Measured ("convection::eckert", [1.0, 1.0, 0.1],
-                          [0.0, 0.0, 0.1], 0.0);
+      A := Call_Measured ("convection::eckert", Vec (1.0, 1.0, 0.1),
+                          Vec (0.0, 0.0, 0.1), 0.0);
       Check (not A.Ok and then Has (A.Fault, "unavailable"), "pole");
       declare
          R : constant C.Measured_Result :=
@@ -676,8 +672,7 @@ procedure Measured_Tests is
          Check (Raised and then X = 0.0, "reading raises the binding error");
       end;
       --  An exact input has a gradient but adds no deviation.
-      A := Call_Default ("flow::mach", [3.0, 2.0, 0.0, 0.0],
-                         [0.0, 0.0, 0.0, 0.0]);
+      A := Call_Default ("flow::mach", Vec (3.0, 2.0), Vec ());
       Check (A.Ok and then A.Std = 0.0 and then A.Gradient (1) = 0.5,
              "exact inputs");
    end Scenarios;
