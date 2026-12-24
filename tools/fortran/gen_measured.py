@@ -101,8 +101,10 @@ def main() -> None:
             f"  end interface {name}\n"
         )
     o.extend((
-        "  interface note_text\n    module procedure note_text_of\n"
-        "  end interface note_text\n",
+        (
+            "  interface note_text\n    module procedure note_text_of\n"
+            "  end interface note_text\n"
+        ),
         "\ncontains\n",
     ))
     o.append("""
