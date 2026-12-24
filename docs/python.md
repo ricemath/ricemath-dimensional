@@ -192,6 +192,16 @@ C kinds. `ErrorKind` is an `IntEnum` of the kinds. Each exception has the fields
 `None`). The fields `expected`, `found`, `index`, `expected_value` and `found_value` exist only when the
 C detail sets them. `Factor`, `Number`, `LibraryNotFoundError` and `__version__` complete `__all__`.
 
+Uncertain inputs: a scalar function also takes numbers that have the attributes `nominal` and `std_dev`
+(any package; none is imported). The plain call is tried first and keeps its errors. The result is
+`value + sum(g[i] * (x[i] - x[i].nominal))` built with the operators of the caller's type, where `g` are
+the gradients of the C `_propagate` function. An input with a `covariance(other)` method, or one object
+used twice, gives the correlation matrix. `NearLimitWarning` (a `UserWarning`) names an input near a
+limit or corner. `BindingError` is the base of `BadStdDevError` (names `std_dev`), `BadCorrelationError`
+and `UnavailableOutputError`; each has `input`. `UncertainResult` holds `value`, `std_dev` and the
+`unavailable` map of reasons (a field that is not available is `None`). A measured array element raises
+`TypeError`. The overloads in `__init__.pyi` come from `tools/gen_python_stubs.py`.
+
 ## Threads
 
 Functions may be called from many threads at the same time. The C library has no state, each call makes
