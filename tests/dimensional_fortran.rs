@@ -192,7 +192,7 @@ fn plain_module_is_unchanged() {
     assert!(!plain.contains("measured"));
     assert!(!plain.contains("propagate"));
     let measured = read("fortran/src/ricemath_dimensional_measured.f90");
-    assert_eq!(measured.matches("_propagate(").count(), 42);
+    assert_eq!(measured.matches("bind(C, name=\"rm_dimensional_").count(), 42);
     assert!(read("fortran/fpm.toml").contains("source-dir = \"src\""));
 }
 
