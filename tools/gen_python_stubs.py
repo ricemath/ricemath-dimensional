@@ -3,7 +3,7 @@
 Usage: python3 -I tools/gen_python_stubs.py [--check]
 
 Each scalar function `def f(a: float, ...) -> float` keeps its plain overload first; an
-overload that takes `float | _Measured` and returns `_Measured` follows it. The run is
+overload that takes `float | _Measured` and returns `_Num` follows it. The run is
 idempotent. `--check` exits 1 when the file differs from the generated text.
 """
 
@@ -56,7 +56,7 @@ def generate(text: str) -> str:
         elif (found := PLAIN.match(line)) and "_Measured" not in line:
             name, params = found.groups()
             wide = re.sub(r": float\b", ": _Num", params)
-            out += ["@overload", line, "@overload", f"def {name}({wide}) -> _Measured: ..."]
+            out += ["@overload", line, "@overload", f"def {name}({wide}) -> _Num: ..."]
         else:
             out.append(line)
     body = re.sub(r"\n{3,}", "\n\n", "\n".join(out)) + "\n"
