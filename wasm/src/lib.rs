@@ -27,7 +27,7 @@ macro_rules! names {
 /// The function names; the index is the function number. The first 61 follow the export lines of
 /// the C library; the last four are repeating-set and pi functions that the C library does not
 /// export.
-pub const FUNCTION_NAMES: [&CStr; 65] = names! {
+pub const FUNCTION_NAMES: [&CStr; 107] = names! {
     c"reynolds" c"reynolds_kinematic" c"mach" c"froude" c"euler" c"strouhal" c"knudsen" c"weber"
     c"capillary" c"bond" c"prandtl" c"nusselt" c"biot" c"peclet" c"stanton" c"fourier" c"schmidt"
     c"sherwood" c"lewis" c"mass_peclet" c"grashof" c"rayleigh" c"richardson" c"eckert"
@@ -39,6 +39,17 @@ pub const FUNCTION_NAMES: [&CStr; 65] = names! {
     c"cauchy" c"stokes_number" c"hartmann" c"jakob" c"stefan" c"graetz" c"boiling" c"damkohler"
     c"thiele_modulus" c"mass_stanton" c"mass_biot" c"repeating_by_preference"
     c"is_repeating_set" c"pi_value" c"prototype_value"
+    c"grashof_propagate" c"rayleigh_propagate" c"richardson_propagate" c"eckert_propagate"
+    c"reynolds_propagate" c"reynolds_kinematic_propagate" c"mach_propagate" c"froude_propagate"
+    c"euler_propagate" c"strouhal_propagate" c"knudsen_propagate" c"weber_propagate"
+    c"capillary_propagate" c"bond_propagate" c"archimedes_propagate" c"galilei_propagate"
+    c"morton_propagate" c"ohnesorge_propagate" c"dean_propagate" c"rossby_propagate"
+    c"ekman_propagate" c"cauchy_propagate" c"stokes_number_propagate" c"hartmann_propagate"
+    c"prandtl_propagate" c"nusselt_propagate" c"biot_propagate" c"peclet_propagate"
+    c"stanton_propagate" c"fourier_propagate" c"jakob_propagate" c"stefan_propagate"
+    c"graetz_propagate" c"boiling_propagate" c"schmidt_propagate" c"sherwood_propagate"
+    c"lewis_propagate" c"mass_peclet_propagate" c"damkohler_propagate" c"thiele_modulus_propagate"
+    c"mass_stanton_propagate" c"mass_biot_propagate"
 };
 
 /// Why a call failed.
@@ -388,6 +399,48 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
         b"thiele_modulus" => s!(args, out, mass::thiele_modulus, l, k, d),
         b"mass_stanton" => s!(args, out, mass::mass_stanton, hm, v),
         b"mass_biot" => s!(args, out, mass::mass_biot, hm, l, d),
+        b"grashof_propagate" => u!(args, out, convection::grashof_propagate, g, beta, dt, l, nu),
+        b"rayleigh_propagate" => u!(args, out, convection::rayleigh_propagate, g, beta, dt, l, nu, alpha),
+        b"richardson_propagate" => u!(args, out, convection::richardson_propagate, g, beta, dt, l, v),
+        b"eckert_propagate" => u!(args, out, convection::eckert_propagate, v, cp, dt),
+        b"reynolds_propagate" => u!(args, out, flow::reynolds_propagate, rho, v, l, mu),
+        b"reynolds_kinematic_propagate" => u!(args, out, flow::reynolds_kinematic_propagate, v, l, nu),
+        b"mach_propagate" => u!(args, out, flow::mach_propagate, v, c),
+        b"froude_propagate" => u!(args, out, flow::froude_propagate, v, g, l),
+        b"euler_propagate" => u!(args, out, flow::euler_propagate, dp, rho, v),
+        b"strouhal_propagate" => u!(args, out, forces::strouhal_propagate, f, l, v),
+        b"knudsen_propagate" => u!(args, out, forces::knudsen_propagate, lambda, l),
+        b"weber_propagate" => u!(args, out, forces::weber_propagate, rho, v, l, sigma),
+        b"capillary_propagate" => u!(args, out, forces::capillary_propagate, mu, v, sigma),
+        b"bond_propagate" => u!(args, out, forces::bond_propagate, drho, g, l, sigma),
+        b"archimedes_propagate" => u!(args, out, forces::archimedes_propagate, rho, drho, g, l, mu),
+        b"galilei_propagate" => u!(args, out, forces::galilei_propagate, g, l, nu),
+        b"morton_propagate" => u!(args, out, forces::morton_propagate, g, mu, drho, rho, sigma),
+        b"ohnesorge_propagate" => u!(args, out, forces::ohnesorge_propagate, mu, rho, sigma, l),
+        b"dean_propagate" => u!(args, out, forces::dean_propagate, rho, v, d, mu, dc),
+        b"rossby_propagate" => u!(args, out, forces::rossby_propagate, v, f, l),
+        b"ekman_propagate" => u!(args, out, forces::ekman_propagate, nu, f, l),
+        b"cauchy_propagate" => u!(args, out, forces::cauchy_propagate, rho, v, k_bulk),
+        b"stokes_number_propagate" => u!(args, out, forces::stokes_number_propagate, tau, v, l),
+        b"hartmann_propagate" => u!(args, out, forces::hartmann_propagate, b, l, sigma_e, mu),
+        b"prandtl_propagate" => u!(args, out, heat::prandtl_propagate, cp, mu, k),
+        b"nusselt_propagate" => u!(args, out, heat::nusselt_propagate, h, l, k),
+        b"biot_propagate" => u!(args, out, heat::biot_propagate, h, l, k),
+        b"peclet_propagate" => u!(args, out, heat::peclet_propagate, v, l, alpha),
+        b"stanton_propagate" => u!(args, out, heat::stanton_propagate, h, rho, v, cp),
+        b"fourier_propagate" => u!(args, out, heat::fourier_propagate, alpha, t, l),
+        b"jakob_propagate" => u!(args, out, heat::jakob_propagate, cp, dt, h_fg),
+        b"stefan_propagate" => u!(args, out, heat::stefan_propagate, cp, dt, l_f),
+        b"graetz_propagate" => u!(args, out, heat::graetz_propagate, v, d, x, alpha),
+        b"boiling_propagate" => u!(args, out, heat::boiling_propagate, q, mass_flux, h_fg),
+        b"schmidt_propagate" => u!(args, out, mass::schmidt_propagate, nu, d),
+        b"sherwood_propagate" => u!(args, out, mass::sherwood_propagate, hm, l, d),
+        b"lewis_propagate" => u!(args, out, mass::lewis_propagate, alpha, d),
+        b"mass_peclet_propagate" => u!(args, out, mass::mass_peclet_propagate, v, l, d),
+        b"damkohler_propagate" => u!(args, out, mass::damkohler_propagate, k, l, v),
+        b"thiele_modulus_propagate" => u!(args, out, mass::thiele_modulus_propagate, l, k, d),
+        b"mass_stanton_propagate" => u!(args, out, mass::mass_stanton_propagate, hm, v),
+        b"mass_biot_propagate" => u!(args, out, mass::mass_biot_propagate, hm, l, d),
         b"pi_value" | b"prototype_value" => value_call::<T>(name, args, out),
         b"rank"
         | b"product_dimension"
