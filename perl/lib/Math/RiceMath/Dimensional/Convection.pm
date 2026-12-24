@@ -55,7 +55,8 @@ sub _args {
 # Measured inputs: the plain call runs on the nominal values and keeps its core errors.
 sub _measured {
     my ( $rules, $names, $factors, $value ) = @_;
-    return Math::RiceMath::Dimensional::Uncertain::measured( \&_plain, $rules, $names, $value, $factors );
+    return Math::RiceMath::Dimensional::Uncertain::measured( \&_plain, $rules, $names, $value,
+        $factors );
 }
 
 sub _plain {
@@ -70,7 +71,7 @@ sub _plain {
 
 sub _has_record {
     my @value = @_;
-    return scalar grep { ref } @value;
+    return scalar grep {ref} @value;
 }
 
 sub grashof {
@@ -83,8 +84,11 @@ sub grashof {
 
 sub rayleigh {
     my @value = @_;
-    return _measured( 'PFFPPP', 'g beta dt l nu alpha', [ [ 0, 1, 2, 3, 3, 3 ], [ 4, 5 ], 0 ], \@value )
-        if _has_record(@value);
+    return _measured(
+        'PFFPPP',
+        'g beta dt l nu alpha',
+        [ [ 0, 1, 2, 3, 3, 3 ], [ 4, 5 ], 0 ], \@value
+    ) if _has_record(@value);
     my ( $g, $beta, $dt, $l, $nu, $alpha ) = _args( 'PFFPPP', 'g beta dt l nu alpha', @value );
     return _ratio( [ $g, $beta, $dt, $l, $l, $l ], [ $nu, $alpha ] );
 }

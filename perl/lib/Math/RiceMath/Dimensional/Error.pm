@@ -63,7 +63,11 @@ use parent -norequire, 'Math::RiceMath::Dimensional::Error';
 
 sub new {
     my ( $class, %f ) = @_;
-    return $class->SUPER::new( %f, kind => 'BadCorrelation', message => "correlation of input $f{name}: $f{reason}" );
+    return $class->SUPER::new(
+        %f,
+        kind    => 'BadCorrelation',
+        message => "correlation of input $f{name}: $f{reason}"
+    );
 }
 
 1;

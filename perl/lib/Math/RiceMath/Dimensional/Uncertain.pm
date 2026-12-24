@@ -3,9 +3,9 @@ package Math::RiceMath::Dimensional::Uncertain;
 use 5.020;
 use strict;
 use warnings;
-use Carp qw(carp);
+use Carp         qw(carp);
 use Scalar::Util qw(blessed);
-use POSIX qw(frexp ldexp isfinite);
+use POSIX        qw(frexp ldexp isfinite);
 use Math::RiceMath::Dimensional::Error;
 
 our $VERSION = 'v0.1.2';
@@ -28,7 +28,7 @@ sub _monomial {
     my ( $mantissa, $exponent ) = ( $coefficient, 0 );
     for my $i ( 0 .. $#{$values} ) {
         my ( $x, $p ) = ( $values->[$i], $powers->[$i] );
-        next if $p == 0;
+        next     if $p == 0;
         return 0 if $x == 0 && $p > 0;
         my ( $fraction, $binary ) = frexp($x);
         $mantissa *= abs($fraction)**( $p / 2 );
@@ -99,6 +99,7 @@ sub measured {
     my @power = powers( $factors, scalar @names );
     my ( @gradient, %unavailable, @weight, $warning );
     my $std_dev_reason;
+
     for my $i ( 0 .. $#names ) {
         my ( $x, $u, $rule ) = ( $nominal->[$i], $sd->[$i], substr $rules, $i, 1 );
         my $close = $u > 0 && abs($x) / 2 <= $u;
@@ -106,7 +107,7 @@ sub measured {
             $std_dev_reason //= "$names[$i]: uncertainty crosses the excluded zero pole";
         }
         $warning //= $names[$i] if $close && $rule ne 'F' && $rule ne 'Z';
-        my @p = @power;
+        my @p           = @power;
         my $coefficient = $p[$i] / 2;
         $p[$i] -= 2;
         my $slope = _monomial( $nominal, \@p, $coefficient );

@@ -20,8 +20,9 @@ sub evaluate {
         'must be finite'
     );
     for my $i ( 0 .. $#names ) {
-        my $x    = $values->[$i];
-        return Math::RiceMath::Dimensional::Uncertain::measured( \&evaluate, $rules, $names, $values, $factors )
+        my $x = $values->[$i];
+        return Math::RiceMath::Dimensional::Uncertain::measured( \&evaluate, $rules, $names,
+            $values, $factors )
             if ref $x;
         my $rule = substr $rules, $i, 1;
         my $kind = $rule eq 'P' ? 0 : $rule eq 'N' ? 1 : 2;

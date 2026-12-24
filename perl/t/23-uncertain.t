@@ -14,11 +14,16 @@ use Math::RiceMath::Dimensional::Mass;
 use Math::RiceMath::Dimensional::Convection;
 use Math::RiceMath::Dimensional::Uncertain;
 
-my $E    = 'Math::RiceMath::Dimensional::Error';
-my $U    = 'Math::RiceMath::Dimensional::Uncertain';
-my $path = "$Bin/../../tests/data/uncertain_reference.tsv";
-my %module
-    = ( flow => 'Flow', forces => 'Forces', heat => 'Heat', mass => 'Mass', convection => 'Convection' );
+my $E      = 'Math::RiceMath::Dimensional::Error';
+my $U      = 'Math::RiceMath::Dimensional::Uncertain';
+my $path   = "$Bin/../../tests/data/uncertain_reference.tsv";
+my %module = (
+    flow       => 'Flow',
+    forces     => 'Forces',
+    heat       => 'Heat',
+    mass       => 'Mass',
+    convection => 'Convection'
+);
 
 # Run a code block and return its warnings, then its result.
 sub warned {
@@ -76,7 +81,7 @@ SKIP: {
     subtest 'Given the reference rows, when measured inputs run, then they match' => sub {
         ok( scalar @row, 'rows found' );
         for my $r (@row) {
-            my $f = code( $r->{name} ) or croak "no function $r->{name}";
+            my $f     = code( $r->{name} ) or croak "no function $r->{name}";
             my @x     = @{ $r->{x} };
             my $plain = $f->(@x);
             my @all   = map { { value => $x[$_], std_dev => $r->{u}[$_] } } 0 .. $#x;
@@ -85,8 +90,10 @@ SKIP: {
             ok( close_to( $got->{std_dev}, $r->{s}, $r->{rtol} ), "$label std_dev" )
                 or diag "$got->{std_dev} vs $r->{s}";
             is( $got->{value}, $plain, "$label nominal bits" );
+
             for my $i ( 0 .. $#x ) {
-                ok( close_to( $got->{gradient}[$i], $r->{g}[$i], $r->{rtol} ), "$label gradient $i" );
+                ok( close_to( $got->{gradient}[$i], $r->{g}[$i], $r->{rtol} ),
+                    "$label gradient $i" );
                 my @one = @x;
                 $one[$i] = { value => $x[$i], std_dev => $r->{u}[$i] };
                 my ( $w1, $mixed ) = warned( sub { $f->(@one) } );
@@ -99,19 +106,23 @@ SKIP: {
         }
     };
     subtest 'Given independent inputs with a temperature difference, then variance adds' => sub {
-        my $r = Math::RiceMath::Dimensional::Heat::jakob( 4, { value => 10, std_dev => 0.5 },
-            { value => 2, std_dev => 0.1 } );
+        my $r = Math::RiceMath::Dimensional::Heat::jakob(
+            4,
+            { value => 10, std_dev => 0.5 },
+            { value => 2,  std_dev => 0.1 }
+        );
         my @g   = @{ $r->{gradient} };
         my $var = ( $g[1] * 0.5 )**2 + ( $g[2] * 0.1 )**2;
         ok( close_to( $r->{std_dev}**2, $var, 1e-12 ), 'sum of squares in order' );
-        ok( defined $g[0], 'gradient includes exact inputs' );
+        ok( defined $g[0],                             'gradient includes exact inputs' );
     };
 }
 
 subtest 'Given invalid inputs, when run, then the error names the cause' => sub {
     my $inf = 9**9**9;
     for my $bad ( -1, $inf, $inf - $inf ) {
-        my $e = dies { Math::RiceMath::Dimensional::Flow::mach( { value => 1, std_dev => $bad }, 2 ) };
+        my $e
+            = dies { Math::RiceMath::Dimensional::Flow::mach( { value => 1, std_dev => $bad }, 2 ) };
         isa_ok( $e, ["${E}::BadStdDev"], 'bad std_dev' );
         like( "$e", qr{std_dev}x, 'message names std_dev' );
     }
@@ -123,7 +134,9 @@ subtest 'Given invalid inputs, when run, then the error names the cause' => sub 
 };
 
 subtest 'Given a two-deviation interval past a range, when run, then carp says near_limit' => sub {
-    my ( $w, $r ) = warned( sub { Math::RiceMath::Dimensional::Flow::mach( { value => 0.1, std_dev => 0.1 }, 2 ) } );
+    my ( $w, $r )
+        = warned(
+        sub { Math::RiceMath::Dimensional::Flow::mach( { value => 0.1, std_dev => 0.1 }, 2 ) } );
     is( scalar @{$w}, 1, 'one warning' );
     like( $w->[0], qr{near_limit:[ ]v}x, 'names the input' );
     is( $r->{warning}, 'near_limit: v', 'in the result' );
@@ -131,11 +144,11 @@ subtest 'Given a two-deviation interval past a range, when run, then carp says n
 };
 
 subtest 'Given seam steps, when scaled, then corners are finite and jumps are marked' => sub {
-    is( $U->can('seam_class')->( 1, 0 ),     'smooth', 'zero step' );
-    is( $U->can('seam_class')->( 1, 0.01 ),  'corner', 'at threshold' );
-    is( $U->can('seam_class')->( 1, 0.011 ), 'jump',   'above threshold' );
-    is( $U->can('corner_scale')->( 2, 0.02 ), 1.01, 'scale (u+s)/u' );
-    is( $U->can('corner_scale')->( 0, 0 ),    1,    'finite for u=s=0' );
+    is( $U->can('seam_class')->( 1, 0 ),      'smooth', 'zero step' );
+    is( $U->can('seam_class')->( 1, 0.01 ),   'corner', 'at threshold' );
+    is( $U->can('seam_class')->( 1, 0.011 ),  'jump',   'above threshold' );
+    is( $U->can('corner_scale')->( 2, 0.02 ), 1.01,     'scale (u+s)/u' );
+    is( $U->can('corner_scale')->( 0, 0 ),    1,        'finite for u=s=0' );
 };
 
 subtest 'Given a vertical tangent, when run, then only affected outputs are undef' => sub {
