@@ -2,3 +2,4 @@ Plan: check gate.sh for fortran/cobol steps; check missing COBOL fns; add gate s
 - read gate/cobol run.sh; next: add 4 COBOL fn checks to api.cob, gate steps, fortran tests
 - wrote make_array_cases.py; next arrays.cob + run.sh + gate
 - arrays.cob written; fixing run.sh -Q flag, running
+- 2026-12-24T21:25:15Z launcher: no commit for 60 s; 308 s elapsed. Files changed so far: cobol/tests/arrays.cob, cobol/tests/run.sh, cobol/tools/make_array_cases.py, docs/worker-notes/demand-8fe5ded4ca074c8b85fe6ec754ca9e99.md.
