@@ -7,6 +7,7 @@ from fractions import Fraction
 from inspect import Parameter, Signature
 from operator import attrgetter
 
+from . import _uncertain
 from ._errors import ERRORS, check
 from ._native import LIB, PROTOTYPES, SCALARS, TYPES, LibraryNotFoundError, ctype
 
@@ -56,7 +57,7 @@ def factory(name: str, parameters: str) -> Callable:
     def call(*args: float, **kwargs: float) -> object:
         bound = signature.bind(*args, **kwargs)
         if name in _RETURNS:
-            return exact(name, list(bound.arguments.values()))
+            return _batch(name, list(bound.arguments.values()))
         detail = TYPES["ErrorDetail"]()
         if name == "catalog":
             return tuple(_ENTRY(i) for i in range(LIB.rm_dimensional_catalog_len()))
@@ -66,7 +67,13 @@ def factory(name: str, parameters: str) -> Callable:
         if name == "find":
             text = values[0].encode("utf-8")
             values = [ct.c_char_p(text), len(text)]
-        check(native(*values, ct.byref(result), ct.byref(detail)), detail)
+        try:
+            code = native(*values, ct.byref(result), ct.byref(detail))
+        except ct.ArgumentError:
+            if name.removesuffix("_f32") in SCALARS and any(map(_uncertain.is_measured, values)):
+                return _uncertain.propagate(name, list(params), values)
+            raise
+        check(code, detail)
         if not isinstance(result, ct.Structure):
             return result.value
         return Number(
@@ -176,6 +183,17 @@ def exact_arguments(name: str, values: list, count: ct.c_size_t) -> tuple[list, 
     return args, result
 
 
+def _batch(name: str, values: list) -> object:
+    """Call the exact path; an uncertain array element is a clear TypeError."""
+    try:
+        return exact(name, values)
+    except (TypeError, ct.ArgumentError):
+        for value in values:
+            if isinstance(value, Sequence):
+                _uncertain.reject_batch(name, value)
+        raise
+
+
 def exact(name: str, values: list) -> object:
     """Call C and return an independent immutable result."""
     detail, count = TYPES["ErrorDetail"](), ct.c_size_t()
@@ -199,11 +217,28 @@ def exact(name: str, values: list) -> object:
 _selected = list(SCALARS)
 FUNCTIONS = {name + suffix: SCALARS[name] for name in _selected for suffix in ("", "_f32")}
 FUNCTIONS.update(_EXACT, catalog="", find="symbol")
+_UNCERTAIN_NAMES = (
+    "NearLimitWarning",
+    "BindingError",
+    "BadStdDevError",
+    "BadCorrelationError",
+    "UnavailableOutputError",
+    "UncertainResult",
+)
+UNCERTAIN_SCALARS = frozenset(FUNCTIONS) - frozenset(_EXACT) - {"catalog", "find"}
 __all__: list[str]
 _public_types = (Factor, LibraryNotFoundError, Number)
 globals().update(
-    ERRORS | {name: factory(name, params) for name, params in FUNCTIONS.items()},
-    __all__=[*FUNCTIONS, *ERRORS, *(t.__name__ for t in _public_types), "__version__"],
+    ERRORS
+    | {n: getattr(_uncertain, n) for n in _UNCERTAIN_NAMES}
+    | {name: factory(name, params) for name, params in FUNCTIONS.items()},
+    __all__=[
+        *FUNCTIONS,
+        *ERRORS,
+        *_UNCERTAIN_NAMES,
+        *(t.__name__ for t in _public_types),
+        "__version__",
+    ],
 )
 _ENTRY = factory("entry", "index")
 __version__ = LIB.rm_dimensional_version().decode()
