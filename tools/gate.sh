@@ -766,6 +766,6 @@ XLL_START=$SECONDS
 cargo run --offline --locked $J --quiet -p ricemath-dimensional-wasm --example fixture_results > target/xll/fixture_results.tsv
 mkdir -p target/xll/runtime
 chmod 700 target/xll/runtime
-XDG_RUNTIME_DIR="$PWD/target/xll/runtime" WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_dimensional.xll target/xll/fixture_results.tsv tests/fixtures
+XDG_RUNTIME_DIR="$PWD/target/xll/runtime" WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_dimensional.xll target/xll/fixture_results.tsv tests/data/uncertain_reference.tsv
 echo "XLL wine harness: $((SECONDS - XLL_START)) seconds"
 printf '\nGATE GREEN\n'

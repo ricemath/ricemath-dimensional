@@ -12,6 +12,8 @@
 #include <stdio.h>
 #include <string.h>
 #include <float.h>
+#include <math.h>
+#include "ricemath_dimensional_uncertain.h"
 #include <stdlib.h>
 #define ROW(fn, id, shape, help) {"xll_" #fn, "DIMENSIONAL." #id, TYPE_##shape, help, 0},
 static struct { const char *proc, *name, *type, *help; int seen; } rows[] = {
@@ -50,6 +52,14 @@ int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *out) {
             ++rows[i].seen; ++matched;
         }
     }
+    for (size_t i = 0; i < sizeof(urows) / sizeof(urows[0]); ++i) {
+        if (same(args[1], urows[i].proc)) {
+            check(same(args[0], "test") && same(args[2], urows[i].type) && same(args[3], urows[i].name));
+            check(same(args[6], "ricemath dimensional") && same(args[9], urows[i].help));
+            check(args[5]->xltype == xltypeNum && args[5]->val.num == 1);
+            ++urows[i].seen; ++matched;
+        }
+    }
     if (reject_registration != 0) { return 1; }
     check(matched == 1); out->xltype = xltypeNum; out->val.num = 1; return xlretSuccess;
 }
@@ -80,6 +90,7 @@ static void error(const XLOPER12 *v) { check(v != NULL && v->xltype == xltypeErr
 /* The gate compiles one translation unit, so the replay is included here. */
 #include "replay.h"
 #include "docs.h"
+#include "uncertain.h"
 int main(int argc, char **argv) {
     if (argc < 2) { return 1; }
     wchar_t path[MAX_PATH];
@@ -91,6 +102,9 @@ int main(int argc, char **argv) {
     LOAD(Five, grashof, "xll_grashof"); LOAD(Six, rayleigh, "xll_rayleigh");
     check(open_xll() == 1);
     for (size_t i = 0; i < sizeof(rows) / sizeof(rows[0]); ++i) { check(rows[i].seen == 1); }
+    for (size_t i = 0; i < sizeof(urows) / sizeof(urows[0]); ++i) { check(urows[i].seen == 1); }
+    failures += uncertain_reference(dll, argc > 3 ? argv[3] : "");
+    uncertain_edges(dll);
     failures += coverage(dll);
     failures += docs_check(dll);
     check(frees == 1); numeric(catalog(), (double)rm_dimensional_catalog_len());
