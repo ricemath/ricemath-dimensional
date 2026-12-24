@@ -7,6 +7,11 @@ package Ricemath_Dimensional.Forces with
 is
    package Arithmetic is new Ricemath_Dimensional.Convection (Real);
    subtype Result is Arithmetic.Result;
+   subtype Measured is Arithmetic.Measured;
+   subtype Measured_Result is Arithmetic.Measured_Result;
+   subtype Correlation_Matrix is Arithmetic.Correlation_Matrix;
+   function Independent return Correlation_Matrix
+   renames Arithmetic.Independent;
    use Arithmetic;
    function "+" (S : String) return Text renames To_Text;
    function "+" (X : Real) return Values
@@ -113,4 +118,172 @@ is
           [+"b", +"l", +"sigma_e", +"mu"],
           [N, P, N, P],
           True));
+   --  Measured forms: same names, one Measured per input in plain order.
+   --  Corr defaults to independent inputs. Plain calls do not change.
+   function Strouhal
+     (F, L, V : Measured; Corr : Correlation_Matrix := Independent)
+      return Measured_Result
+   is (Propagate
+         ([F, L, V],
+          [2, 2, -2],
+          [+"f", +"l", +"v"],
+          [N, P, P],
+          Strouhal (F.Value, L.Value, V.Value),
+          Corr));
+
+   function Knudsen
+     (Lambda, L : Measured; Corr : Correlation_Matrix := Independent)
+      return Measured_Result
+   is (Propagate
+         ([Lambda, L],
+          [2, -2],
+          [+"lambda", +"l"],
+          [P, P],
+          Knudsen (Lambda.Value, L.Value),
+          Corr));
+
+   function Weber
+     (Rho, V, L, Sigma : Measured; Corr : Correlation_Matrix := Independent)
+      return Measured_Result
+   is (Propagate
+         ([Rho, V, L, Sigma],
+          [2, 4, 2, -2],
+          [+"rho", +"v", +"l", +"sigma"],
+          [P, N, P, P],
+          Weber (Rho.Value, V.Value, L.Value, Sigma.Value),
+          Corr));
+
+   function Capillary
+     (Mu, V, Sigma : Measured; Corr : Correlation_Matrix := Independent)
+      return Measured_Result
+   is (Propagate
+         ([Mu, V, Sigma],
+          [2, 2, -2],
+          [+"mu", +"v", +"sigma"],
+          [P, N, P],
+          Capillary (Mu.Value, V.Value, Sigma.Value),
+          Corr));
+
+   function Bond
+     (Drho, G, L, Sigma : Measured; Corr : Correlation_Matrix := Independent)
+      return Measured_Result
+   is (Propagate
+         ([Drho, G, L, Sigma],
+          [2, 2, 4, -2],
+          [+"drho", +"g", +"l", +"sigma"],
+          [F, P, P, P],
+          Bond (Drho.Value, G.Value, L.Value, Sigma.Value),
+          Corr));
+
+   function Archimedes
+     (Rho, Drho, G, L, Mu : Measured; Corr : Correlation_Matrix := Independent)
+      return Measured_Result
+   is (Propagate
+         ([Rho, Drho, G, L, Mu],
+          [2, 2, 2, 6, -4],
+          [+"rho", +"drho", +"g", +"l", +"mu"],
+          [P, F, P, P, P],
+          Archimedes (Rho.Value, Drho.Value, G.Value, L.Value, Mu.Value),
+          Corr));
+
+   function Galilei
+     (G, L, Nu : Measured; Corr : Correlation_Matrix := Independent)
+      return Measured_Result
+   is (Propagate
+         ([G, L, Nu],
+          [2, 6, -4],
+          [+"g", +"l", +"nu"],
+          [P, P, P],
+          Galilei (G.Value, L.Value, Nu.Value),
+          Corr));
+
+   function Morton
+     (G, Mu, Drho, Rho, Sigma : Measured;
+      Corr                    : Correlation_Matrix := Independent)
+      return Measured_Result
+   is (Propagate
+         ([G, Mu, Drho, Rho, Sigma],
+          [2, 8, 2, -4, -6],
+          [+"g", +"mu", +"drho", +"rho", +"sigma"],
+          [P, N, F, P, P],
+          Morton (G.Value, Mu.Value, Drho.Value, Rho.Value, Sigma.Value),
+          Corr));
+
+   function Ohnesorge
+     (Mu, Rho, Sigma, L : Measured; Corr : Correlation_Matrix := Independent)
+      return Measured_Result
+   is (Propagate
+         ([Mu, Rho, Sigma, L],
+          [2, -1, -1, -1],
+          [+"mu", +"rho", +"sigma", +"l"],
+          [N, P, P, P],
+          Ohnesorge (Mu.Value, Rho.Value, Sigma.Value, L.Value),
+          Corr));
+
+   function Dean
+     (Rho, V, D, Mu, Dc : Measured; Corr : Correlation_Matrix := Independent)
+      return Measured_Result
+   is (Propagate
+         ([Rho, V, D, Mu, Dc],
+          [2, 2, 3, -2, -1],
+          [+"rho", +"v", +"d", +"mu", +"dc"],
+          [P, N, P, P, P],
+          Dean (Rho.Value, V.Value, D.Value, Mu.Value, Dc.Value),
+          Corr));
+
+   function Rossby
+     (V, F, L : Measured; Corr : Correlation_Matrix := Independent)
+      return Measured_Result
+   is (Propagate
+         ([V, F, L],
+          [2, -2, -2],
+          [+"v", +"f", +"l"],
+          [N, P, P],
+          Rossby (V.Value, F.Value, L.Value),
+          Corr));
+
+   function Ekman
+     (Nu, F, L : Measured; Corr : Correlation_Matrix := Independent)
+      return Measured_Result
+   is (Propagate
+         ([Nu, F, L],
+          [2, -2, -4],
+          [+"nu", +"f", +"l"],
+          [N, P, P],
+          Ekman (Nu.Value, F.Value, L.Value),
+          Corr));
+
+   function Cauchy
+     (Rho, V, K_Bulk : Measured; Corr : Correlation_Matrix := Independent)
+      return Measured_Result
+   is (Propagate
+         ([Rho, V, K_Bulk],
+          [2, 4, -2],
+          [+"rho", +"v", +"k_bulk"],
+          [P, N, P],
+          Cauchy (Rho.Value, V.Value, K_Bulk.Value),
+          Corr));
+
+   function Stokes_Number
+     (Tau, V, L : Measured; Corr : Correlation_Matrix := Independent)
+      return Measured_Result
+   is (Propagate
+         ([Tau, V, L],
+          [2, 2, -2],
+          [+"tau", +"v", +"l"],
+          [N, N, P],
+          Stokes_Number (Tau.Value, V.Value, L.Value),
+          Corr));
+
+   function Hartmann
+     (B, L, Sigma_E, Mu : Measured; Corr : Correlation_Matrix := Independent)
+      return Measured_Result
+   is (Propagate
+         ([B, L, Sigma_E, Mu],
+          [2, 2, 1, -1],
+          [+"b", +"l", +"sigma_e", +"mu"],
+          [N, P, N, P],
+          Hartmann (B.Value, L.Value, Sigma_E.Value, Mu.Value),
+          Corr));
+
 end Ricemath_Dimensional.Forces;

@@ -9,12 +9,17 @@ project Ricemath_Dimensional_Tests is
    for Source_Dirs use (".");
    for Object_Dir use Build_Root & "/tests";
    for Exec_Dir use Build_Root & "/tests";
-   for Main use ("test_runner.adb");
+   for Main use ("test_runner.adb", "measured_tests.adb", "literal_calls.adb");
 
    package Compiler is
       for Default_Switches ("Ada") use
         ("-gnat2022", "-gnatwa", "-gnatwe", "-gnata", "-gnatVa", "-gnatVF",
          "-gnatW8", "-ffp-contract=off", "-O1", "-gnaty", "-gnaty-s");
+
+      --  The generated dispatch tables have long lines.
+      for Switches ("measured_tests.adb") use
+        ("-gnat2022", "-gnatwa", "-gnatwe", "-gnata", "-gnatVa", "-gnatVF",
+         "-gnatW8", "-ffp-contract=off", "-O1");
    end Compiler;
 
 end Ricemath_Dimensional_Tests;

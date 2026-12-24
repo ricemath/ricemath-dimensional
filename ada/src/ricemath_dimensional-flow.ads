@@ -6,6 +6,11 @@ package Ricemath_Dimensional.Flow with SPARK_Mode => Off  --  float arithmetic
 is
    package Arithmetic is new Ricemath_Dimensional.Convection (Real);
    subtype Result is Arithmetic.Result;
+   subtype Measured is Arithmetic.Measured;
+   subtype Measured_Result is Arithmetic.Measured_Result;
+   subtype Correlation_Matrix is Arithmetic.Correlation_Matrix;
+   function Independent return Correlation_Matrix
+   renames Arithmetic.Independent;
    use Arithmetic;
    function "+" (S : String) return Text renames To_Text;
    function "+" (X : Real) return Values
@@ -35,4 +40,61 @@ is
    function Euler (Dp, Rho, V : Real) return Result
    is (Compute
          ([Dp, Rho, V], +Dp, [Rho, V, V], [+"dp", +"rho", +"v"], [F, P, P]));
+   --  Measured forms: same names, one Measured per input in plain order.
+   --  Corr defaults to independent inputs. Plain calls do not change.
+   function Reynolds
+     (Rho, V, L, Mu : Measured; Corr : Correlation_Matrix := Independent)
+      return Measured_Result
+   is (Propagate
+         ([Rho, V, L, Mu],
+          [2, 2, 2, -2],
+          [+"rho", +"v", +"l", +"mu"],
+          [P, N, P, P],
+          Reynolds (Rho.Value, V.Value, L.Value, Mu.Value),
+          Corr));
+
+   function Reynolds_Kinematic
+     (V, L, Nu : Measured; Corr : Correlation_Matrix := Independent)
+      return Measured_Result
+   is (Propagate
+         ([V, L, Nu],
+          [2, 2, -2],
+          [+"v", +"l", +"nu"],
+          [N, P, P],
+          Reynolds_Kinematic (V.Value, L.Value, Nu.Value),
+          Corr));
+
+   function Mach
+     (V, C : Measured; Corr : Correlation_Matrix := Independent)
+      return Measured_Result
+   is (Propagate
+         ([V, C],
+          [2, -2],
+          [+"v", +"c"],
+          [N, P],
+          Mach (V.Value, C.Value),
+          Corr));
+
+   function Froude
+     (V, G, L : Measured; Corr : Correlation_Matrix := Independent)
+      return Measured_Result
+   is (Propagate
+         ([V, G, L],
+          [2, -1, -1],
+          [+"v", +"g", +"l"],
+          [N, P, P],
+          Froude (V.Value, G.Value, L.Value),
+          Corr));
+
+   function Euler
+     (Dp, Rho, V : Measured; Corr : Correlation_Matrix := Independent)
+      return Measured_Result
+   is (Propagate
+         ([Dp, Rho, V],
+          [2, -2, -4],
+          [+"dp", +"rho", +"v"],
+          [F, P, P],
+          Euler (Dp.Value, Rho.Value, V.Value),
+          Corr));
+
 end Ricemath_Dimensional.Flow;

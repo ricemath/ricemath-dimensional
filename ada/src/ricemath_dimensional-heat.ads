@@ -6,6 +6,11 @@ package Ricemath_Dimensional.Heat with SPARK_Mode => Off  --  float arithmetic
 is
    package Arithmetic is new Ricemath_Dimensional.Convection (Real);
    subtype Result is Arithmetic.Result;
+   subtype Measured is Arithmetic.Measured;
+   subtype Measured_Result is Arithmetic.Measured_Result;
+   subtype Correlation_Matrix is Arithmetic.Correlation_Matrix;
+   function Independent return Correlation_Matrix
+   renames Arithmetic.Independent;
    use Arithmetic;
    function "+" (S : String) return Text renames To_Text;
    function "+" (X : Real) return Values
@@ -78,4 +83,116 @@ is
           [Mass_Flux, H_Fg],
           [+"q", +"mass_flux", +"h_fg"],
           [N, P, P]));
+   --  Measured forms: same names, one Measured per input in plain order.
+   --  Corr defaults to independent inputs. Plain calls do not change.
+   function Prandtl
+     (Cp, Mu, K : Measured; Corr : Correlation_Matrix := Independent)
+      return Measured_Result
+   is (Propagate
+         ([Cp, Mu, K],
+          [2, 2, -2],
+          [+"cp", +"mu", +"k"],
+          [P, P, P],
+          Prandtl (Cp.Value, Mu.Value, K.Value),
+          Corr));
+
+   function Nusselt
+     (H, L, K : Measured; Corr : Correlation_Matrix := Independent)
+      return Measured_Result
+   is (Propagate
+         ([H, L, K],
+          [2, 2, -2],
+          [+"h", +"l", +"k"],
+          [N, P, P],
+          Nusselt (H.Value, L.Value, K.Value),
+          Corr));
+
+   function Biot
+     (H, L, K : Measured; Corr : Correlation_Matrix := Independent)
+      return Measured_Result
+   is (Propagate
+         ([H, L, K],
+          [2, 2, -2],
+          [+"h", +"l", +"k"],
+          [N, P, P],
+          Biot (H.Value, L.Value, K.Value),
+          Corr));
+
+   function Peclet
+     (V, L, Alpha : Measured; Corr : Correlation_Matrix := Independent)
+      return Measured_Result
+   is (Propagate
+         ([V, L, Alpha],
+          [2, 2, -2],
+          [+"v", +"l", +"alpha"],
+          [N, P, P],
+          Peclet (V.Value, L.Value, Alpha.Value),
+          Corr));
+
+   function Stanton
+     (H, Rho, V, Cp : Measured; Corr : Correlation_Matrix := Independent)
+      return Measured_Result
+   is (Propagate
+         ([H, Rho, V, Cp],
+          [2, -2, -2, -2],
+          [+"h", +"rho", +"v", +"cp"],
+          [N, P, P, P],
+          Stanton (H.Value, Rho.Value, V.Value, Cp.Value),
+          Corr));
+
+   function Fourier
+     (Alpha, T, L : Measured; Corr : Correlation_Matrix := Independent)
+      return Measured_Result
+   is (Propagate
+         ([Alpha, T, L],
+          [2, 2, -4],
+          [+"alpha", +"t", +"l"],
+          [P, N, P],
+          Fourier (Alpha.Value, T.Value, L.Value),
+          Corr));
+
+   function Jakob
+     (Cp, Dt, H_Fg : Measured; Corr : Correlation_Matrix := Independent)
+      return Measured_Result
+   is (Propagate
+         ([Cp, Dt, H_Fg],
+          [2, 2, -2],
+          [+"cp", +"dt", +"h_fg"],
+          [P, F, P],
+          Jakob (Cp.Value, Dt.Value, H_Fg.Value),
+          Corr));
+
+   function Stefan
+     (Cp, Dt, L_F : Measured; Corr : Correlation_Matrix := Independent)
+      return Measured_Result
+   is (Propagate
+         ([Cp, Dt, L_F],
+          [2, 2, -2],
+          [+"cp", +"dt", +"l_f"],
+          [P, F, P],
+          Stefan (Cp.Value, Dt.Value, L_F.Value),
+          Corr));
+
+   function Graetz
+     (V, D, X, Alpha : Measured; Corr : Correlation_Matrix := Independent)
+      return Measured_Result
+   is (Propagate
+         ([V, D, X, Alpha],
+          [2, 4, -2, -2],
+          [+"v", +"d", +"x", +"alpha"],
+          [N, P, P, P],
+          Graetz (V.Value, D.Value, X.Value, Alpha.Value),
+          Corr));
+
+   function Boiling
+     (Q, Mass_Flux, H_Fg : Measured; Corr : Correlation_Matrix := Independent)
+      return Measured_Result
+   is (Propagate
+         ([Q, Mass_Flux, H_Fg],
+          [2, -2, -2],
+          [+"q", +"mass_flux", +"h_fg"],
+          [N, P, P],
+          Boiling (Q.Value, Mass_Flux.Value, H_Fg.Value),
+          Corr));
+
 end Ricemath_Dimensional.Heat;
