@@ -424,7 +424,7 @@ javac --release 22 -Xlint:all -Werror -cp "$JAVA_OUT/classes" -d "$JAVA_OUT/exam
 
 step "Java: tests (coverage of the header, replay, errors, 4 threads) and the example of java/README.md"
 JAVA_RUN="java --enable-native-access=ALL-UNNAMED -Dricemath.dimensional.lib=$PWD/target/release/libricemath_dimensional_capi.so"
-for t in CoverageTest ReplayTest ErrorTest ThreadTest; do
+for t in CoverageTest ReplayTest ErrorTest ThreadTest UncertainTypesTest; do
   $JAVA_RUN -cp "$JAVA_OUT/classes:$JAVA_OUT/test-classes" "com.ricemath.dimensional.$t"
 done
 $JAVA_RUN -cp "$JAVA_OUT/classes:$JAVA_OUT/examples" Example > "$JAVA_OUT/example.actual"
@@ -439,7 +439,7 @@ platform=$(java -cp "$JAVA_OUT/classes:$JAVA_OUT/test-classes" com.ricemath.dime
 mkdir -p "$JAR_ROOT/native/$platform"
 cp target/release/libricemath_dimensional_capi.so "$JAR_ROOT/native/$platform/"
 jar --create --file "$JAVA_OUT/ricemath-dimensional.jar" -C "$JAVA_OUT/classes" . -C "$JAR_ROOT" native
-for t in CoverageTest ReplayTest ErrorTest ThreadTest; do
+for t in CoverageTest ReplayTest ErrorTest ThreadTest UncertainTypesTest; do
   env -u RICEMATH_DIMENSIONAL_LIB java --enable-native-access=ALL-UNNAMED \
     -cp "$JAVA_OUT/ricemath-dimensional.jar:$JAVA_OUT/test-classes" "com.ricemath.dimensional.$t"
 done

@@ -93,6 +93,9 @@ final class Native {
           case 2 -> DimensionalException.Kind.NO_VALUE;
           case 3 -> DimensionalException.Kind.NULL_POINTER;
           case 4 -> DimensionalException.Kind.PANIC;
+          case 6 -> DimensionalException.Kind.BAD_STD_DEV;
+          case 7 -> DimensionalException.Kind.BAD_CORRELATION;
+          case 8 -> DimensionalException.Kind.UNAVAILABLE;
           default -> DimensionalException.Kind.UNKNOWN_ERROR;
         };
     int parameter = (code >>> 8) - 1;

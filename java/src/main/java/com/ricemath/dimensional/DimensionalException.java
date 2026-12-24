@@ -19,6 +19,12 @@ public final class DimensionalException extends RuntimeException {
     NULL_POINTER,
     /** The library stopped a panic before it reached the caller. */
     PANIC,
+    /** A standard deviation is negative, infinite or not a number. */
+    BAD_STD_DEV,
+    /** A correlation matrix breaks its rules. */
+    BAD_CORRELATION,
+    /** An output has no usable uncertainty, so it cannot be read. */
+    UNAVAILABLE,
     /** The library gave a code that this binding does not know. */
     UNKNOWN_ERROR
   }
@@ -43,6 +49,11 @@ public final class DimensionalException extends RuntimeException {
   private final double expectedValue;
   /** The found number with a fraction. */
   private final double foundValue;
+
+  /** Builds the error of one named input without C detail fields. */
+  static DimensionalException of(Kind kind, String field, String reason) {
+    return new DimensionalException(kind, -1, field, reason, 0, 0, 0, 0, 0.0, 0.0);
+  }
 
   DimensionalException(
       Kind kind,
