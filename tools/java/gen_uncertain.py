@@ -12,14 +12,20 @@ HEADER = "capi/include/ricemath_dimensional_uncertain.h"
 TARGET = "java/src/main/java/com/ricemath/dimensional/Dimensional.java"
 BEGIN = "  // ---- generated uncertainty overloads: begin ----"
 END = "  // ---- generated uncertainty overloads: end ----"
+THROWS = (
+    "   * @throws DimensionalException when an input breaks its rule "
+    "or the C library rejects the call"
+)
 
 
-def camel(snake):
+def camel(snake: str) -> str:
+    """Return the lower camel case form of a snake case name."""
     parts = snake.split("_")
     return parts[0] + "".join(p[:1].upper() + p[1:] for p in parts[1:])
 
 
-def functions(text):
+def functions(text: str) -> list[tuple[str, list[str]]]:
+    """Return the name and the input names of each double precision _u declaration."""
     pattern = re.compile(r"^int32_t rm_dimensional_([a-z0-9_]+)_u\(([^)]*)\);", re.MULTILINE)
     found = []
     for m in pattern.finditer(text):
@@ -32,21 +38,23 @@ def functions(text):
     return found
 
 
-def render(name, inputs):
+def render(name: str, inputs: list[str]) -> list[str]:
+    """Return the source lines of the two overloads of one function."""
     method = camel(name)
     n = len(inputs)
     args = ", ".join("Measured " + camel(i) for i in inputs)
     names = ", ".join(camel(i) for i in inputs)
     out = [
         "  /**",
-        f"   * Propagates the uncertainty of the inputs of {{@link #{method}}} through it.",
+        (f"   * Propagates the uncertainty of the inputs of {{@link #{method}}}"
+        " through it."),
         f"   * The inputs are independent. Inputs are in the order of the plain call: {names}.",
         "   *",
     ]
     out.extend(f"   * @param {camel(i)} the measured input" for i in inputs)
     out += [
         "   * @return the value, the standard deviation, the gradient and the notes",
-        "   * @throws DimensionalException when an input breaks its rule or the C library rejects the call",
+        THROWS,
         "   */",
         f"  public static UncertainResult {method}({args}) {{",
         f"    return {method}Propagate(",
@@ -54,24 +62,28 @@ def render(name, inputs):
         "  }",
         "",
         "  /**",
-        f"   * Propagates uncertainty through {{@link #{method}}} with arrays and a correlation matrix.",
+        (f"   * Propagates uncertainty through {{@link #{method}}} with arrays"
+        " and a correlation matrix."),
         "   *",
         f"   * @param value the {n} values in plain order",
         f"   * @param stdDev the {n} standard deviations in plain order",
-        f"   * @param corr null for independent inputs, else a symmetric {n} by {n} correlation matrix",
+        ("   * @param corr null for independent inputs, else a symmetric "
+        f"{n} by {n} correlation matrix"),
         "   * @return the value, the standard deviation, the gradient and the notes",
-        "   * @throws DimensionalException when an input breaks its rule or the C library rejects the call",
+        THROWS,
         "   */",
         f"  public static UncertainResult {method}Propagate(",
         "      double[] value, double[] stdDev, double[][] corr) {",
-        f'    return Uncertain.propagate("rm_dimensional_{name}_propagate", {n}, value, stdDev, corr);',
+        (f'    return Uncertain.propagate("rm_dimensional_{name}_propagate", {n},'
+        " value, stdDev, corr);"),
         "  }",
         "",
     ]
     return out
 
 
-def main():
+def main() -> int:
+    """Rewrite the generated region of the target file."""
     funcs = functions(Path(HEADER).read_text(encoding="utf-8"))
     source = Path(TARGET).read_text(encoding="utf-8")
     region = [BEGIN]
