@@ -19,11 +19,20 @@ one_number <- function(x, name) {
 }
 
 numbers_of <- function(x, name) {
+  if (is.list(x) && any(vapply(x, is_uncertain, NA)) || is_uncertain(x)) {
+    stop(structure(class = c("ricemath_type_error", "error", "condition"),
+      list(message = paste0(name, ": uncertain array elements are not supported; pass plain numbers"),
+           call = NULL)))
+  }
   if (!is.numeric(x) && length(x) > 0L) stop(name, " must be numbers", call. = FALSE)
   as.double(x)
 }
 
-float_call <- function(entry, args, single) {
+float_call <- function(entry, propagate_entry, args, single) {
+  # An object carries a class attribute; a plain number never does.
+  if (any(vapply(args, is.object, NA)) && any(vapply(args, is_uncertain, NA))) {
+    return(propagate(entry, propagate_entry, args, single))
+  }
   values <- unlist(Map(one_number, args, names(args)), use.names = FALSE)
   check(.Call(entry, values, isTRUE(single)))
 }
