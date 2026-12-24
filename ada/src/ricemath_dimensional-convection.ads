@@ -100,4 +100,22 @@ is
    --  Invalid_Input: first nonfinite input, v < 0, cp <= 0 or dt = 0.
    --  No_Value: result overflow. Signed nonzero dt is valid.
    function Eckert (V, Cp, Dt : Real) return Result;
+   --  Measured forms: same names, one Measured per input in plain order.
+   --  Corr defaults to independent inputs. Plain calls do not change.
+   function Grashof
+     (G, Beta, Dt, L, Nu : Measured;
+      Corr : Correlation_Matrix := Independent)
+      return Measured_Result;
+   function Rayleigh
+     (G, Beta, Dt, L, Nu, Alpha : Measured;
+      Corr : Correlation_Matrix := Independent)
+      return Measured_Result;
+   function Richardson
+     (G, Beta, Dt, L, V : Measured;
+      Corr : Correlation_Matrix := Independent)
+      return Measured_Result;
+   function Eckert
+     (V, Cp, Dt : Measured;
+      Corr : Correlation_Matrix := Independent)
+      return Measured_Result;
 end Ricemath_Dimensional.Convection;

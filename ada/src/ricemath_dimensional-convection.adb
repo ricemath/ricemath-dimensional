@@ -284,4 +284,53 @@ is
           [+"v", +"cp", +"dt"],
           [N, P, F],
           Nonzero_Last => True));
+
+   function Grashof
+     (G, Beta, Dt, L, Nu : Measured;
+      Corr : Correlation_Matrix := Independent)
+      return Measured_Result
+   is (Propagate
+         ([G, Beta, Dt, L, Nu],
+          [2, 2, 2, 6, -4],
+          [+"g", +"beta", +"dt", +"l", +"nu"],
+          [P, F, F, P, P],
+          Grashof (G.Value, Beta.Value, Dt.Value, L.Value, Nu.Value),
+          Corr));
+
+   function Rayleigh
+     (G, Beta, Dt, L, Nu, Alpha : Measured;
+      Corr : Correlation_Matrix := Independent)
+      return Measured_Result
+   is (Propagate
+         ([G, Beta, Dt, L, Nu, Alpha],
+          [2, 2, 2, 6, -2, -2],
+          [+"g", +"beta", +"dt", +"l", +"nu", +"alpha"],
+          [P, F, F, P, P, P],
+          Rayleigh (G.Value, Beta.Value, Dt.Value, L.Value, Nu.Value, Alpha.Value),
+          Corr));
+
+   function Richardson
+     (G, Beta, Dt, L, V : Measured;
+      Corr : Correlation_Matrix := Independent)
+      return Measured_Result
+   is (Propagate
+         ([G, Beta, Dt, L, V],
+          [2, 2, 2, 2, -4],
+          [+"g", +"beta", +"dt", +"l", +"v"],
+          [P, F, F, P, P],
+          Richardson (G.Value, Beta.Value, Dt.Value, L.Value, V.Value),
+          Corr));
+
+   function Eckert
+     (V, Cp, Dt : Measured;
+      Corr : Correlation_Matrix := Independent)
+      return Measured_Result
+   is (Propagate
+         ([V, Cp, Dt],
+          [4, -2, -2],
+          [+"v", +"cp", +"dt"],
+          [N, P, F],
+          Eckert (V.Value, Cp.Value, Dt.Value),
+          Corr, Pole => True));
+
 end Ricemath_Dimensional.Convection;
