@@ -7,6 +7,7 @@ Only used after the plain call rejected a non-number. A measured input is any ob
 import ctypes as ct
 import math
 import warnings
+from itertools import chain
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from typing import Any
@@ -89,7 +90,7 @@ def correlations(inputs: Sequence) -> ct.Array | None:
                 if cov:
                     matrix[i][j] = matrix[j][i] = cov / (sa * sb)
                     found = True
-    return (ct.c_double * (n * n))(*(x for row in matrix for x in row)) if found else None
+    return (ct.c_double * (n * n))(*chain.from_iterable(matrix)) if found else None
 
 
 def _std(x: Any) -> float:
@@ -97,7 +98,7 @@ def _std(x: Any) -> float:
 
 
 def _covariance(a: object, b: object) -> float:
-    covariance = getattr(a, "covariance", None)
+    covariance: Any = getattr(a, "covariance", None)
     return float(covariance(b)) if callable(covariance) else 0.0
 
 
