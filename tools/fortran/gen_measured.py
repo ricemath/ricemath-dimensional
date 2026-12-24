@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Generate fortran/src/ricemath_dimensional_measured.f90 from the C header.
 
 Reads the _u declarations of capi/include/ricemath_dimensional_uncertain.h
@@ -61,10 +60,12 @@ module ricemath_dimensional_measured
     end function c_propagate_probe
 """
 
-def split_args(text):
+def split_args(text: str) -> list[str]:
+    """Split a C argument list on commas."""
     return [a.strip() for a in text.split(",")]
 
-def main():
+def main() -> None:
+    """Write or check the generated module."""
     header = HEADER.read_text()
     funcs = []
     for m in re.finditer(r"int32_t rm_dimensional_(\w+?)_u\(([^)]*)\)", header):
@@ -93,8 +94,14 @@ def main():
 """)
     o.append("  end interface\n")
     for name, _ in funcs:
-        o.append(f"  interface {name}\n    module procedure {name}_measured\n  end interface {name}\n")
-    o.append("  interface note_text\n    module procedure note_text_of\n  end interface note_text\n")
+        o.append(
+            f"  interface {name}\n    module procedure {name}_measured\n"
+            f"  end interface {name}\n"
+        )
+    o.append(
+        "  interface note_text\n    module procedure note_text_of\n"
+        "  end interface note_text\n"
+    )
     o.append("\ncontains\n")
     o.append("""
   ! The text of a note: none, or near_limit followed by the input name.
@@ -183,8 +190,8 @@ def main():
       status = rm_bad_correlation
       return
     end if
-    status = c_{name}_propagate([{vals}], [{sds}], zz_corr, zz_value, zz_sd, zz_note, zz_grad, detail)
-    status = store(status, {n}, [character(len=16) :: {namelist}], zz_value, zz_grad, zz_nominal, zz_sd, zz_note, out)
+    status = c_{name}_propagate([{vals}], [{sds}], zz_corr, zz_value, zz_sd, &
+{LONG}
   end function {name}_measured
 """)
     o.append("\nend module ricemath_dimensional_measured\n")
