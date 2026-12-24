@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Excel (add-in and XLL): a `_U` twin for each of the 42 functions with measured inputs (for example
+  `DIMENSIONAL.REYNOLDS_U`). It takes the inputs, then one standard deviation for each, and gives a row of
+  value, std_dev and note. The plain functions do not change.
+
 - COBOL: the copybooks `RMUNC.cpy` and `RMUNCALL.cpy` add a `-U` paragraph for each of the 42 named
   numbers (for example `REYNOLDS-U`) and `NOTE-TEXT-U`. They pass measured values and standard deviations by
   reference to the C `_propagate` functions. The plain copybooks and calls do not change.

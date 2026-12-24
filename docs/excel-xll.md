@@ -203,7 +203,7 @@ root with a private Wine prefix at `target/xll/wine`, a runtime directory at
 
 ```sh
 cargo run --offline --locked -j 2 --quiet -p ricemath-dimensional-wasm --example fixture_results > target/xll/fixture_results.tsv
-XDG_RUNTIME_DIR="$PWD/target/xll/runtime" WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_dimensional.xll target/xll/fixture_results.tsv tests/fixtures
+XDG_RUNTIME_DIR="$PWD/target/xll/runtime" WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_dimensional.xll target/xll/fixture_results.tsv tests/data/uncertain_reference.tsv
 ```
 
 ## Example
@@ -219,3 +219,23 @@ The formulas use test numbers in coherent SI units, not property data.
 =DIMENSIONAL.SCHMIDT(2,3) | 0.666666666667
 =DIMENSIONAL.REYNOLDS(2,3,4,0) | #NUM!
 ```
+
+## Uncertainty
+
+Existing formulas do not change. Each of the 42 functions that take measured numbers has a twin with `_U`
+at the end of its name, for example `=DIMENSIONAL.REYNOLDS_U(2,3,4,2,0.01,0.01,0.01,0.01)`. The same name
+cannot work, because one cell holds one number.
+
+| Plain | With standard deviations |
+|---|---|
+| `=DIMENSIONAL.REYNOLDS(2,3,4,2)` | `=DIMENSIONAL.REYNOLDS_U(2,3,4,2,0.01,0.01,0.01,0.01)` |
+
+- The arguments are the inputs in the order of the plain function, then one standard deviation for each input
+  in the same order. An empty standard deviation cell counts as 0.
+- The result is a row of three cells: value, std_dev, note. The value is the number that the plain formula gives.
+- The note cell is empty, or it reads `near_limit: <input>`.
+- An output without a linear uncertainty gives `#N/A` in the first two cells and the reason in the note cell.
+- A standard deviation that is negative, infinite or not a number gives `#NUM!`, the error of a bad input.
+  An XLL error cell cannot carry text, so the reason is not shown.
+
+The harness compares each `_U` function with `tests/data/uncertain_reference.tsv`.
