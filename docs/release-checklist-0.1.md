@@ -169,8 +169,8 @@ The gate still builds and runs all of them in the repository.
    GitHub publisher: repository `ricemath/ricemath-dimensional-rust`, workflow `release.yml`, environment
    `crates-io`.
 2. GitHub: in the repository settings, add the environment `crates-io` with required reviewers.
-3. `.github/workflows/release.yml` runs on a pushed tag `v*`. It runs the gate, checks that the tag is
-   `v` plus the version of `Cargo.toml`, and runs `cargo publish --dry-run --locked`. Then the job
+3. `.github/workflows/release.yml` runs on a pushed tag `v*`. It runs a light check: the tests, a check that the tag is
+   `v` plus the version of `Cargo.toml`, and `cargo package --locked`. Then the trusted publishing job
    `publish-crate` gets a short-lived token from crates.io and runs `cargo publish --locked`. It
    publishes nothing when the version is on crates.io already. No token is stored.
 

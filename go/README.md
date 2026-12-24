@@ -10,7 +10,7 @@ This package is the Go version of the library. It is pure Go. It defines no unit
 
 ## Install
 
-`go get` does not work yet, because this package has no release. Build it from a checkout of the repository:
+Install the release v0.1.2 with `go get ricemath.com/dimensional@v0.1.2`. Or build it from a checkout of the repository:
 
 ```sh
 git clone https://github.com/ricemath/ricemath-dimensional.git
@@ -2384,7 +2384,7 @@ The tests compare every function with reference values from independent calculat
 
 Newest first. This page lists only what a Go user can see.
 
-- **Unreleased:** The Go package is available in this repository. It has no release yet, and `go get` does not work yet. Build it from a checkout, as the Install section shows.
+- **v0.1.2:** The Go module is released. Install it with `go get ricemath.com/dimensional@v0.1.2`, or build it from a checkout, as the Install section shows.
   - It has the named flow, force, heat transfer, mass transfer and convection numbers, with `Catalog` and `Find`.
   - It has `Rank`, `ProductDimension`, `NullspaceBasis`, `FormatDimension` and `ParseDimension`.
   - It has `DefaultRepeating`, `RepeatingByPreference`, `IsRepeatingSet`, `PiGroups`, `PiValue` and `PrototypeValue`.

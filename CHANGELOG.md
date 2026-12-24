@@ -22,7 +22,7 @@
   set, calculate a pi group value and match a measurement between a model and a prototype.
 - Go, C, Perl, MATLAB and Octave, and Excel interfaces are available in this repository.
   Build them from a checkout with the instructions in the corresponding language page.
-  Go has no release yet; `go get` does not work yet.
+  Go: install with `go get ricemath.com/dimensional@v0.1.2`, or build from a checkout.
 - The shared function reference explains each function in plain words and gives its input limits.
 
 ## Rust 0.1.2 and Python 0.1.2 — 2026-12-14

@@ -1,6 +1,6 @@
 # Go library
 
-`go/` is the pure Go port of the Rust crate, with package name `dimensional`. It uses the standard library only. Nothing is published. All example and test numbers are test numbers, not fluid or material property data.
+`go/` is the pure Go port of the Rust crate, with package name `dimensional`. It uses the standard library only. Version v0.1.2 is on proxy.golang.org: install it with `go get ricemath.com/dimensional@v0.1.2`, or build it from a checkout. All example and test numbers are test numbers, not fluid or material property data.
 
 ## Status
 
