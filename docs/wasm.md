@@ -278,7 +278,7 @@ for (const f of [m.f64, m.f32]) {
 }
 const types = readFileSync('wasm/js/dimensional.d.ts', 'utf8');
 const body = types.match(/export interface Functions \{([\s\S]*?)\n\}/)[1];
-const members = [...body.matchAll(/^  (\w+)\(/gm)].map(x => x[1]).sort();
+const members = [...new Set([...body.matchAll(/^  (\w+)\(/gm)].map(x => x[1]))].sort();
 assert.deepEqual(members, Object.keys(m.f64).sort());
 assert.deepEqual(Object.keys(m.f32).sort(), members);
 assert.equal(members.length, 66);
@@ -288,6 +288,12 @@ console.log('declarations: 66 members match; frozen records and memory growth pa
 ```
 
 The final criterion is `nice -n 10 tools/gate.sh`: exit 0, last line `GATE GREEN`.
+
+## Measured inputs
+
+Each of the 42 scalar members also accepts `{value, stdDev}` records in place of numbers, in the original argument order. The wrapper tries the plain numeric path first and inspects records only when that path fails, so plain calls keep their signatures, result bits, errors and speed. The module exports one `<name>_propagate` function for each scalar function; its arguments are the `N` values and then the `N` deviations, and its results are the value, the deviation, the place of the first `near_limit` input (0 for none) and the `N` gradient entries. Status 6 is a bad deviation (the high bits name the input) and status 8 means that no linear uncertainty exists.
+
+The result is `{value, stdDev, gradient, warnings}`. The inputs are independent, with identity correlation: the variance is the sum of the squared gradient entries times the squared deviations, in input order. A zero deviation means an exact input; a temperature deviation is the deviation of a difference. For correlated inputs, use the gradient with your own covariance. A warning `near_limit` is in `warnings` and goes to `console.warn`. An output without a linear uncertainty is `null` and its reason is in `unavailable`. An Uncertain object of another binding is rejected, because passing it would risk losing its correlations.
 
 ## Example
 
