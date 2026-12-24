@@ -7,9 +7,9 @@ Only used after the plain call rejected a non-number. A measured input is any ob
 import ctypes as ct
 import math
 import warnings
-from itertools import chain
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
+from itertools import chain
 from typing import Any
 
 from ._errors import DimensionalError, check
