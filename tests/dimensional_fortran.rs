@@ -64,7 +64,7 @@ fn compile(main: &str, name: &str) -> PathBuf {
     let exe = dir.join("main");
     let src = root().join("fortran/src");
     run(Command::new("gfortran")
-        .args(["-Wall", "-Werror", "-J"])
+        .args(["-Wall", "-Werror", "-ffree-line-length-none", "-J"])
         .arg(&dir)
         .arg(src.join("ricemath_dimensional.f90"))
         .arg(src.join("ricemath_dimensional_measured.f90"))
