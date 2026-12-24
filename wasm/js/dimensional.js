@@ -76,7 +76,9 @@ function isUncertainObject(value) {
  * @param {string[]} parameters @param {any[]} args
  * @returns {{values: number[], spreads: number[]}} */
 function measuredArguments(parameters, args) {
+  /** @type {number[]} */
   const values = [];
+  /** @type {number[]} */
   const spreads = [];
   args.forEach((arg, i) => {
     const input = parameters[i];
