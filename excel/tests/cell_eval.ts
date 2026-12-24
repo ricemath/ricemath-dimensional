@@ -45,7 +45,11 @@ function show(value: unknown): string {
   if (typeof value === "string") return value;
   if (Array.isArray(value))
     return (value as unknown[][])
-      .map((row): string => row.map((cell): string => show(cell)).join(", "))
+      .map((row): string =>
+        row
+          .map((cell): string => (typeof cell === "number" ? String(cell) : show(cell)))
+          .join(", "),
+      )
       .join("; ");
   return String(value);
 }
