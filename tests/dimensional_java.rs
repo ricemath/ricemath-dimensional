@@ -16,7 +16,10 @@ fn plain_example_comes_first_without_uncertainty_words() {
     let head = page[..at].to_lowercase();
     assert!(head.contains("dimensional.reynolds(998.2, 1.5, 0.05, 0.001002)"));
     for word in ["uncertain", "measured", "stddev", "std_dev", "near_limit"] {
-        assert!(!head.contains(word), "{word} before the uncertainty section");
+        assert!(
+            !head.contains(word),
+            "{word} before the uncertainty section"
+        );
     }
 }
 
