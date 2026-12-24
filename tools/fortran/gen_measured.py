@@ -64,7 +64,8 @@ def split_args(text: str) -> list[str]:
     """Split a C argument list on commas."""
     return [a.strip() for a in text.split(",")]
 
-def wrap(text, width=100):
+def wrap(text: str, width: int = 100) -> str:
+    """Split a Fortran statement at commas into lines of at most about width columns."""
     parts = text.split(", ")
     lines = []
     cur = ""
