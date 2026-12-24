@@ -145,10 +145,10 @@ RUN-CASE.
     END-IF.
 
 LOAD-GROUP.
-    *> Group exponents are words 5 to 4+N, integers with the denominator 1.
+    *> Group exponents are words 5 to 4+N: the reference file gives halves, so the denominator is 2.
     PERFORM VARYING IDX FROM 1 BY 1 UNTIL IDX > N
         MOVE FUNCTION NUMVAL(WORD(4 + IDX)) TO G-NUM(IDX)
-        MOVE 1 TO G-DEN(IDX)
+        MOVE 2 TO G-DEN(IDX)
     END-PERFORM.
 
 RUN-PI.
