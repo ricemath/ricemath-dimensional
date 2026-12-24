@@ -43,7 +43,7 @@ fn measured_inputs_of_the_matlab_functions_match_the_reference() {
     assert!(mex.status.success(), "{}", String::from_utf8_lossy(&mex.stderr));
     let script = format!(
         "addpath('matlab/src', 'matlab/generated', '{}'); \
-         [passed, total] = test('matlab/tests/test_uncertain.m', 'verbose'); \
+         [passed, total] = test('matlab/tests/test_uncertain.m', 'quiet'); \
          exit(passed ~= total);",
         out_dir.display()
     );

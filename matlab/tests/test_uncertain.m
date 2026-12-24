@@ -112,8 +112,13 @@
 %! assert(out.value, 3);
 
 %!test
-%! % Given a pole inside the interval, the output is NaN with a reason and no error.
-%! out = ricemath.dimensional.eckert(1, 1, struct('value', 0.001, 'std_dev', 0.01));
-%! assert(out.value, 1000);
-%! assert(isnan(out.std_dev) || isfinite(out.std_dev));
-%! assert(ischar(out.unavailable));
+%! % Given a pole inside the interval, the only output is unavailable and the reason is kept.
+%! [out, err] = ricemath.dimensional.eckert(1, 1, struct('value', 0.001, 'std_dev', 0.01));
+%! assert(isempty(out));
+%! assert(~isempty(strfind(err.reason, 'zero pole')));
+
+%!test
+%! % Given all-exact struct inputs, std_dev is zero and finite.
+%! out = ricemath.dimensional.eckert(struct('value', 1, 'std_dev', 0), 2, 3);
+%! assert(out.std_dev, 0);
+%! assert(out.value, ricemath.dimensional.eckert(1, 2, 3));
