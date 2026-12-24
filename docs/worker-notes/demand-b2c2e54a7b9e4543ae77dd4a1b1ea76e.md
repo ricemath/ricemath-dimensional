@@ -1,0 +1,1 @@
+Plan: generate cobol/copy/RMUNC.cpy (data) and RMUNCALL.cpy (one -U paragraph per propagate function) from the C header with cobol/tools/gen_measured.py; add example cobol/examples/notes.cob, checks cobol/tests/measured.cob, Rust test tests/dimensional_cobol.rs, feature file, cobol/README.md. Same pattern as the Fortran row.
