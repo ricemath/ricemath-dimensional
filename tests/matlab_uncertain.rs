@@ -13,7 +13,7 @@ fn tool_present(name: &str) -> bool {
     Command::new(name)
         .arg("--version")
         .output()
-        .map_or(false, |out| out.status.success())
+        .is_ok_and(|out| out.status.success())
 }
 
 #[test]
