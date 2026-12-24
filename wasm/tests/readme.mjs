@@ -16,7 +16,7 @@ after(() => rmSync(work, {recursive: true, force: true}));
 
 const sections = [
   "# @ricemath/dimensional, for JavaScript and TypeScript", "## Install", "## Quick start", "## Functions",
-  "## Errors", "## Number types", "## Accuracy", "## Release notes", "## Help", "## Technical notes",
+  "## Errors", "## Number types", "## Measured inputs", "## Accuracy", "## Release notes", "## Help", "## Technical notes",
 ];
 const oldName = "ricemath-dimensional-rust";
 

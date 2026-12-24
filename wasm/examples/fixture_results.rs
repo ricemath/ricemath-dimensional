@@ -247,6 +247,7 @@ fn row(
     let (status, field) = match done {
         Ok(()) => (0, String::new()),
         Err(Fault::BadCall(reason)) => return Err(format!("{case}: bad call: {reason}")),
+        Err(Fault::Uncertain(_, _, reason)) => return Err(format!("{case}: uncertainty: {reason}")),
         Err(Fault::Core(fault)) => {
             let d = fault.detail();
             (d.code, field_text(&d.field))
@@ -315,6 +316,9 @@ fn binding_rows(out: &mut String) -> Result<(), String> {
     .map_err(|e| e.to_string())
 }
 
+/// The functions that the fixtures cover: the C export lines; the propagate entries follow them.
+const PLAIN_FUNCTIONS: usize = 65;
+
 /// Replays every file; the output text and the row count.
 fn replay() -> Result<(String, usize), String> {
     let mut out = String::new();
@@ -327,7 +331,7 @@ fn replay() -> Result<(String, usize), String> {
             count += 1;
         }
     }
-    for (name, hit) in FUNCTION_NAMES.iter().zip(seen) {
+    for (name, hit) in FUNCTION_NAMES.iter().zip(seen).take(PLAIN_FUNCTIONS) {
         if !hit {
             writeln!(out, "U\t{}", name.to_string_lossy()).map_err(|e| e.to_string())?;
         }
