@@ -154,14 +154,14 @@ jobs:
           rustc --edition 2021 tests/c-archives/cpu.rs -o cpu-check
           status=0
           ./cpu-check "$LEVEL" || status=$?
-          mkdir -p notes
+          mkdir -p dist
           if [ "$status" -eq 0 ]; then echo "RUN_LEVEL=yes" >> "$GITHUB_ENV"
           elif [ "$status" -eq 3 ]; then
             echo "RUN_LEVEL=no" >> "$GITHUB_ENV"
-            echo "$TARGET $LEVEL: built and not run" > "notes/not-run-${TARGET}-${LEVEL}.txt"
+            echo "$TARGET $LEVEL: built and not run" > "dist/not-run-${TARGET}-${LEVEL}.txt"
           else echo "ERROR: this runner lacks x86-64-v3" >&2; exit 1; fi
       - name: Replay the fixtures with the library of the archive
-        if: matrix.level == 'baseline' && matrix.target != 'x86_64-apple-darwin' || env.RUN_LEVEL == 'yes'
+        if: matrix.level == 'baseline' || env.RUN_LEVEL == 'yes'
         env:
           RUSTFLAGS: ''
           RICEMATH_DIMENSIONAL_BACKEND: ctypes
@@ -208,7 +208,8 @@ jobs:
       - name: Test the archive and check its size
         run: |
           limit=$((2 * 1024 * 1024 * 1024))
-          for f in dist/*; do
+          for f in dist/*.tar.gz dist/*.zip; do
+            [ -e "$f" ] || continue
             size=$(wc -c < "$f")
             [ "$size" -lt "$limit" ] || { echo "ERROR: $f is 2 GiB or more" >&2; exit 1; }
             case "$f" in
@@ -224,9 +225,7 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: c-archive-${{ matrix.target }}-${{ matrix.level }}
-          path: |
-            dist/*
-            notes/*
+          path: dist/*
           if-no-files-found: error
 
   release:

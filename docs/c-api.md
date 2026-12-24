@@ -2620,6 +2620,18 @@ These targets are supported:
 - `x86_64-apple-darwin`
 - `aarch64-apple-darwin`
 - `x86_64-pc-windows-msvc`
+- `aarch64-pc-windows-msvc`
+
+| Archive | Name ends with | Use |
+| --- | --- | --- |
+| Normal (recommended) | `<target>` | Runs on every processor of the target. |
+| x86-64-v3 | `<target>-x86-64-v3` | Linux and Windows on x86-64 only. Needs AVX2 and BMI2. |
+| x86-64-v4 | `<target>-x86-64-v4` | Linux and Windows on x86-64 only. Needs AVX-512. |
+
+The level builds do not use fused multiply-add, so the results are bit for bit the same as the normal archive.
+To see the level of a processor on Linux, run `/lib64/ld-linux-x86-64.so.2 --help`. It lists the levels that
+the processor supports. A program stops on a processor below the level of its archive. If a release text says
+that a level archive was "built and not run", the build runner had no processor of that level, so the archive was not tested.
 
 Each archive has the header, the shared and static libraries, and the license files.
 
