@@ -258,8 +258,8 @@ def measured_bindings(header: str) -> tuple[list[str], list[str]]:
                  " mxArray **fault) {",
                  f"require_count(nrhs, {count});",
                  f"double value[{count}]; double deviation[{count}]; double grad[{count}];",
-                 f"for (int i = 0; i < {count}; ++i) {{"
-                 " read_measured(args[i], &value[i], &deviation[i]); }",
+                 (f"for (int i = 0; i < {count}; ++i) {{"
+                  " read_measured(args[i], &value[i], &deviation[i]); }"),
                  "double result; double spread; int32_t note;",
                  "rm_dimensional_error_detail detail;",
                  f"int32_t status = rm_dimensional_{name}_propagate(value, deviation, NULL,"
