@@ -15,6 +15,11 @@ for test in replay api; do
   cobc -x -free -Wall -I cobol/copy -o "$out/$test-shared" "cobol/tests/$test.cob" \
     -L target/release -lricemath_dimensional_capi -lm
 done
+for program in cobol/tests/measured.cob cobol/examples/notes.cob; do
+  cobc -x -free -Wall -I cobol/copy -o "$out/$(basename "$program" .cob)" "$program" \
+    "$static_lib" -fstatic-call -ldl -lpthread -lm -Q -Wl,--export-dynamic
+  "$out/$(basename "$program" .cob)"
+done
 for link in static shared; do
   export LD_LIBRARY_PATH=target/release
   "$out/replay-$link" f64 "$out/cases_f64.txt"
