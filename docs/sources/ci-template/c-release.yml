@@ -15,7 +15,7 @@ env:
   LIB_HEADER: ricemath_roots.h
   LIB_WASM_PACKAGE: ricemath-roots-wasm
   LIB_PYTHON_PACKAGE: pyrmathroots
-  LIB_RESULTS_VARIABLE: RICEMATH_ROOTS_RESULTS
+  LIB_RESULTS_VARIABLE: RICEMATH_DIMENSIONAL_RESULTS
   LIB_REPLAY_EXAMPLE: catalog_results
   CARGO_BUILD_JOBS: '2'
   # LF line ends on every runner: git reads these before the checkout step.
@@ -167,11 +167,11 @@ jobs:
         if: matrix.level == 'baseline' || env.RUN_LEVEL == 'yes'
         env:
           RUSTFLAGS: ''
-          RICEMATH_ROOTS_BACKEND: ctypes
+          RICEMATH_DIMENSIONAL_BACKEND: ctypes
         run: |
           cargo run --locked --quiet --target "$TARGET" -p "$LIB_WASM_PACKAGE" --example "$LIB_REPLAY_EXAMPLE" > fixture_results.tsv
           export "$LIB_RESULTS_VARIABLE=$PWD/fixture_results.tsv"
-          export RICEMATH_ROOTS_LIB="$PWD/$PACKAGE/lib/$SHARED"
+          export RICEMATH_DIMENSIONAL_LIB="$PWD/$PACKAGE/lib/$SHARED"
           python -m pip install pytest
           export PYTHONPATH="$PWD/python"
           python -c "import $LIB_PYTHON_PACKAGE as m; assert m.BACKEND == 'ctypes'"
