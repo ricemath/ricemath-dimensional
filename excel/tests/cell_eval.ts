@@ -47,7 +47,9 @@ function show(value: unknown): string {
     return (value as unknown[][])
       .map((row): string =>
         row
-          .map((cell): string => (typeof cell === "number" ? String(cell) : show(cell)))
+          .map((cell): string =>
+            typeof cell === "number" ? String(Number(cell.toPrecision(12))) : show(cell),
+          )
           .join(", "),
       )
       .join("; ");
