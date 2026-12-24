@@ -17,7 +17,7 @@ COPY RMCODES.
 COPY RMDETAIL.
 01 CASE-PATH            PIC X(256).
 01 WORDS-TABLE.
-   05 WORD              PIC X(16) OCCURS 160 TIMES.
+   05 WORD              PIC X(24) OCCURS 160 TIMES.
 01 PTR                  BINARY-LONG.
 01 NWORDS               BINARY-LONG.
 01 N                    BINARY-LONG.
@@ -74,7 +74,6 @@ COPY RMDETAIL.
 01 WANT-KIND            BINARY-LONG.
 01 KIND                 BINARY-LONG.
 01 FIELD-LEN            BINARY-LONG.
-01 SAME                 PIC X VALUE "Y".
 01 N-CASES              BINARY-LONG VALUE 0.
 01 N-VALUES             BINARY-LONG VALUE 0.
 01 N-ERRORS             BINARY-LONG VALUE 0.
