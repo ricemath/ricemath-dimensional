@@ -2077,7 +2077,7 @@ measured = dim.reynolds(2.0, speed, 4.0, 2.0)     # speed has nominal 3.0 and a 
 ```
 
 The first call is a plain call. The second call is a measured call.
-The result of a measured call has the type of your number class, and its `std_dev` is `UncertainResult.std_dev`.
+The result of a measured call is an `UncertainResult` with the fields `value` and `std_dev`.
 Plain calls do not change: a call with plain numbers has the same type and the same bits as before.
 If one measured number is used in two calls, the library keeps the link, so the difference of the results has the deviation of the combined derivative.
 A call near a corner or an input limit gives the result with a `NearLimitWarning`.
