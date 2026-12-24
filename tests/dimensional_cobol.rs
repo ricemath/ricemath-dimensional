@@ -126,7 +126,7 @@ fn driver() -> String {
         let paragraph = format!("{}-U", name.replace('_', "-").to_uppercase());
         writeln!(
             body,
-            "    CALL \"rm_dimensional_{name}\" USING {} BY REFERENCE PLAIN-OUT\n        BY REFERENCE RM-DETAIL RETURNING PLAIN-STATUS\n    MOVE 1 TO UNC-USE-CORR\n    PERFORM {paragraph}\n    MOVE UNC-STATUS TO SAVED-STATUS\n    MOVE UNC-OUT-VALUE TO UNC-OUT\n    MOVE UNC-OUT-SD TO SAVED-SD\n    MOVE 0 TO UNC-USE-CORR\n    PERFORM {paragraph}\n    IF UNC-BITS = PLAIN-BITS MOVE 1 TO BITS-EQ ELSE MOVE 0 TO BITS-EQ END-IF\n    DISPLAY {index} \" \" PLAIN-STATUS \" \" SAVED-STATUS \" \" UNC-STATUS \" \" SAME WITH NO ADVANCING\n    MOVE SAVED-SD TO SPECIAL-VALUE\n    DISPLAY \" \" SPECIAL-BITS WITH NO ADVANCING",
+            "    CALL \"rm_dimensional_{name}\" USING {} BY REFERENCE PLAIN-OUT\n        BY REFERENCE RM-DETAIL RETURNING PLAIN-STATUS\n    MOVE 1 TO UNC-USE-CORR\n    PERFORM {paragraph}\n    MOVE UNC-STATUS TO SAVED-STATUS\n    MOVE UNC-OUT-VALUE TO UNC-OUT\n    MOVE UNC-OUT-SD TO SAVED-SD\n    MOVE 0 TO UNC-USE-CORR\n    PERFORM {paragraph}\n    IF UNC-BITS = PLAIN-BITS MOVE 1 TO BITS-EQ ELSE MOVE 0 TO BITS-EQ END-IF\n    DISPLAY {index} \" \" PLAIN-STATUS \" \" SAVED-STATUS \" \" UNC-STATUS \" \" BITS-EQ WITH NO ADVANCING\n    MOVE SAVED-SD TO SPECIAL-VALUE\n    DISPLAY \" \" SPECIAL-BITS WITH NO ADVANCING",
             args.join(" ")
         )
         .unwrap();
@@ -160,7 +160,7 @@ fn checks_run() {
     }
     let exe = compile(root().join("cobol/tests/measured.cob").to_str().unwrap(), "measured");
     let out = timed(&exe);
-    assert!(out.contains(" 0 failures"), "{out}");
+    assert!(out.contains("+0000000000 failures"), "{out}");
 }
 
 #[test]
@@ -207,7 +207,7 @@ fn reference_rows_match() {
         assert_eq!(status(got[1]), 0, "{row}");
         assert_eq!(status(got[2]), 0, "{row}");
         assert_eq!(status(got[3]), 0, "{row}");
-        assert_eq!(status(got[4]), 1, "nominal bits: {row}");
+        assert_eq!(status(got[4]), 1, "nominal bits: {row} {line}");
         let rtol: f64 = f[6].parse().unwrap();
         close(got[5].parse().unwrap(), f[5], rtol, "sd", row);
         for (g, w) in got[6..].iter().zip(f[4].split(',')) {
