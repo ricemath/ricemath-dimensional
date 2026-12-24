@@ -1872,6 +1872,7 @@ TRUE
 
 - **Method:** Solves the equal group values with scaled products and a square root.
 
+
 <!-- uncertain-start -->
 ## Uncertainty
 
@@ -1896,6 +1897,8 @@ Every function of the table above has a `_U` twin. All of them are in scope, so 
 
 ### `grashof_u`
 
+- **In plain words:** Calculates the grashof number with input standard deviations.
+
 - **Name:** `DIMENSIONAL.GRASHOF_U`
 
 - **Call:** `=DIMENSIONAL.GRASHOF_U(g, beta, dt, l, nu, g_sd, beta_sd, dt_sd, l_sd, nu_sd)`
@@ -1912,6 +1915,8 @@ Every function of the table above has a `_U` twin. All of them are in scope, so 
 ```
 
 ### `rayleigh_u`
+
+- **In plain words:** Calculates the rayleigh number with input standard deviations.
 
 - **Name:** `DIMENSIONAL.RAYLEIGH_U`
 
@@ -1930,6 +1935,8 @@ Every function of the table above has a `_U` twin. All of them are in scope, so 
 
 ### `richardson_u`
 
+- **In plain words:** Calculates the richardson number with input standard deviations.
+
 - **Name:** `DIMENSIONAL.RICHARDSON_U`
 
 - **Call:** `=DIMENSIONAL.RICHARDSON_U(g, beta, dt, l, v, g_sd, beta_sd, dt_sd, l_sd, v_sd)`
@@ -1946,6 +1953,8 @@ Every function of the table above has a `_U` twin. All of them are in scope, so 
 ```
 
 ### `eckert_u`
+
+- **In plain words:** Calculates the eckert number with input standard deviations.
 
 - **Name:** `DIMENSIONAL.ECKERT_U`
 
@@ -1964,6 +1973,8 @@ Every function of the table above has a `_U` twin. All of them are in scope, so 
 
 ### `reynolds_u`
 
+- **In plain words:** Calculates the reynolds number with input standard deviations.
+
 - **Name:** `DIMENSIONAL.REYNOLDS_U`
 
 - **Call:** `=DIMENSIONAL.REYNOLDS_U(rho, v, l, mu, rho_sd, v_sd, l_sd, mu_sd)`
@@ -1980,6 +1991,8 @@ Every function of the table above has a `_U` twin. All of them are in scope, so 
 ```
 
 ### `reynolds_kinematic_u`
+
+- **In plain words:** Calculates the reynolds kinematic number with input standard deviations.
 
 - **Name:** `DIMENSIONAL.REYNOLDS_KINEMATIC_U`
 
@@ -1998,6 +2011,8 @@ Every function of the table above has a `_U` twin. All of them are in scope, so 
 
 ### `mach_u`
 
+- **In plain words:** Calculates the mach number with input standard deviations.
+
 - **Name:** `DIMENSIONAL.MACH_U`
 
 - **Call:** `=DIMENSIONAL.MACH_U(v, c, v_sd, c_sd)`
@@ -2014,6 +2029,8 @@ Every function of the table above has a `_U` twin. All of them are in scope, so 
 ```
 
 ### `froude_u`
+
+- **In plain words:** Calculates the froude number with input standard deviations.
 
 - **Name:** `DIMENSIONAL.FROUDE_U`
 
@@ -2032,6 +2049,8 @@ Every function of the table above has a `_U` twin. All of them are in scope, so 
 
 ### `euler_u`
 
+- **In plain words:** Calculates the euler number with input standard deviations.
+
 - **Name:** `DIMENSIONAL.EULER_U`
 
 - **Call:** `=DIMENSIONAL.EULER_U(dp, rho, v, dp_sd, rho_sd, v_sd)`
@@ -2048,6 +2067,8 @@ Every function of the table above has a `_U` twin. All of them are in scope, so 
 ```
 
 ### `strouhal_u`
+
+- **In plain words:** Calculates the strouhal number with input standard deviations.
 
 - **Name:** `DIMENSIONAL.STROUHAL_U`
 
@@ -2066,6 +2087,8 @@ Every function of the table above has a `_U` twin. All of them are in scope, so 
 
 ### `knudsen_u`
 
+- **In plain words:** Calculates the knudsen number with input standard deviations.
+
 - **Name:** `DIMENSIONAL.KNUDSEN_U`
 
 - **Call:** `=DIMENSIONAL.KNUDSEN_U(lambda, l, lambda_sd, l_sd)`
@@ -2082,6 +2105,8 @@ Every function of the table above has a `_U` twin. All of them are in scope, so 
 ```
 
 ### `weber_u`
+
+- **In plain words:** Calculates the weber number with input standard deviations.
 
 - **Name:** `DIMENSIONAL.WEBER_U`
 
@@ -2100,6 +2125,8 @@ Every function of the table above has a `_U` twin. All of them are in scope, so 
 
 ### `capillary_u`
 
+- **In plain words:** Calculates the capillary number with input standard deviations.
+
 - **Name:** `DIMENSIONAL.CAPILLARY_U`
 
 - **Call:** `=DIMENSIONAL.CAPILLARY_U(mu, v, sigma, mu_sd, v_sd, sigma_sd)`
@@ -2116,6 +2143,8 @@ Every function of the table above has a `_U` twin. All of them are in scope, so 
 ```
 
 ### `bond_u`
+
+- **In plain words:** Calculates the bond number with input standard deviations.
 
 - **Name:** `DIMENSIONAL.BOND_U`
 
@@ -2134,6 +2163,8 @@ Every function of the table above has a `_U` twin. All of them are in scope, so 
 
 ### `archimedes_u`
 
+- **In plain words:** Calculates the archimedes number with input standard deviations.
+
 - **Name:** `DIMENSIONAL.ARCHIMEDES_U`
 
 - **Call:** `=DIMENSIONAL.ARCHIMEDES_U(rho, drho, g, l, mu, rho_sd, drho_sd, g_sd, l_sd, mu_sd)`
@@ -2150,6 +2181,8 @@ Every function of the table above has a `_U` twin. All of them are in scope, so 
 ```
 
 ### `galilei_u`
+
+- **In plain words:** Calculates the galilei number with input standard deviations.
 
 - **Name:** `DIMENSIONAL.GALILEI_U`
 
@@ -2168,6 +2201,8 @@ Every function of the table above has a `_U` twin. All of them are in scope, so 
 
 ### `morton_u`
 
+- **In plain words:** Calculates the morton number with input standard deviations.
+
 - **Name:** `DIMENSIONAL.MORTON_U`
 
 - **Call:** `=DIMENSIONAL.MORTON_U(g, mu, drho, rho, sigma, g_sd, mu_sd, drho_sd, rho_sd, sigma_sd)`
@@ -2184,6 +2219,8 @@ Every function of the table above has a `_U` twin. All of them are in scope, so 
 ```
 
 ### `ohnesorge_u`
+
+- **In plain words:** Calculates the ohnesorge number with input standard deviations.
 
 - **Name:** `DIMENSIONAL.OHNESORGE_U`
 
@@ -2202,6 +2239,8 @@ Every function of the table above has a `_U` twin. All of them are in scope, so 
 
 ### `dean_u`
 
+- **In plain words:** Calculates the dean number with input standard deviations.
+
 - **Name:** `DIMENSIONAL.DEAN_U`
 
 - **Call:** `=DIMENSIONAL.DEAN_U(rho, v, d, mu, dc, rho_sd, v_sd, d_sd, mu_sd, dc_sd)`
@@ -2218,6 +2257,8 @@ Every function of the table above has a `_U` twin. All of them are in scope, so 
 ```
 
 ### `rossby_u`
+
+- **In plain words:** Calculates the rossby number with input standard deviations.
 
 - **Name:** `DIMENSIONAL.ROSSBY_U`
 
@@ -2236,6 +2277,8 @@ Every function of the table above has a `_U` twin. All of them are in scope, so 
 
 ### `ekman_u`
 
+- **In plain words:** Calculates the ekman number with input standard deviations.
+
 - **Name:** `DIMENSIONAL.EKMAN_U`
 
 - **Call:** `=DIMENSIONAL.EKMAN_U(nu, f, l, nu_sd, f_sd, l_sd)`
@@ -2252,6 +2295,8 @@ Every function of the table above has a `_U` twin. All of them are in scope, so 
 ```
 
 ### `cauchy_u`
+
+- **In plain words:** Calculates the cauchy number with input standard deviations.
 
 - **Name:** `DIMENSIONAL.CAUCHY_U`
 
@@ -2270,6 +2315,8 @@ Every function of the table above has a `_U` twin. All of them are in scope, so 
 
 ### `stokes_number_u`
 
+- **In plain words:** Calculates the stokes number number with input standard deviations.
+
 - **Name:** `DIMENSIONAL.STOKES_NUMBER_U`
 
 - **Call:** `=DIMENSIONAL.STOKES_NUMBER_U(tau, v, l, tau_sd, v_sd, l_sd)`
@@ -2286,6 +2333,8 @@ Every function of the table above has a `_U` twin. All of them are in scope, so 
 ```
 
 ### `hartmann_u`
+
+- **In plain words:** Calculates the hartmann number with input standard deviations.
 
 - **Name:** `DIMENSIONAL.HARTMANN_U`
 
@@ -2304,6 +2353,8 @@ Every function of the table above has a `_U` twin. All of them are in scope, so 
 
 ### `prandtl_u`
 
+- **In plain words:** Calculates the prandtl number with input standard deviations.
+
 - **Name:** `DIMENSIONAL.PRANDTL_U`
 
 - **Call:** `=DIMENSIONAL.PRANDTL_U(cp, mu, k, cp_sd, mu_sd, k_sd)`
@@ -2320,6 +2371,8 @@ Every function of the table above has a `_U` twin. All of them are in scope, so 
 ```
 
 ### `nusselt_u`
+
+- **In plain words:** Calculates the nusselt number with input standard deviations.
 
 - **Name:** `DIMENSIONAL.NUSSELT_U`
 
@@ -2338,6 +2391,8 @@ Every function of the table above has a `_U` twin. All of them are in scope, so 
 
 ### `biot_u`
 
+- **In plain words:** Calculates the biot number with input standard deviations.
+
 - **Name:** `DIMENSIONAL.BIOT_U`
 
 - **Call:** `=DIMENSIONAL.BIOT_U(h, l, k, h_sd, l_sd, k_sd)`
@@ -2354,6 +2409,8 @@ Every function of the table above has a `_U` twin. All of them are in scope, so 
 ```
 
 ### `peclet_u`
+
+- **In plain words:** Calculates the peclet number with input standard deviations.
 
 - **Name:** `DIMENSIONAL.PECLET_U`
 
@@ -2372,6 +2429,8 @@ Every function of the table above has a `_U` twin. All of them are in scope, so 
 
 ### `stanton_u`
 
+- **In plain words:** Calculates the stanton number with input standard deviations.
+
 - **Name:** `DIMENSIONAL.STANTON_U`
 
 - **Call:** `=DIMENSIONAL.STANTON_U(h, rho, v, cp, h_sd, rho_sd, v_sd, cp_sd)`
@@ -2388,6 +2447,8 @@ Every function of the table above has a `_U` twin. All of them are in scope, so 
 ```
 
 ### `fourier_u`
+
+- **In plain words:** Calculates the fourier number with input standard deviations.
 
 - **Name:** `DIMENSIONAL.FOURIER_U`
 
@@ -2406,6 +2467,8 @@ Every function of the table above has a `_U` twin. All of them are in scope, so 
 
 ### `jakob_u`
 
+- **In plain words:** Calculates the jakob number with input standard deviations.
+
 - **Name:** `DIMENSIONAL.JAKOB_U`
 
 - **Call:** `=DIMENSIONAL.JAKOB_U(cp, dt, h_fg, cp_sd, dt_sd, h_fg_sd)`
@@ -2422,6 +2485,8 @@ Every function of the table above has a `_U` twin. All of them are in scope, so 
 ```
 
 ### `stefan_u`
+
+- **In plain words:** Calculates the stefan number with input standard deviations.
 
 - **Name:** `DIMENSIONAL.STEFAN_U`
 
@@ -2440,6 +2505,8 @@ Every function of the table above has a `_U` twin. All of them are in scope, so 
 
 ### `graetz_u`
 
+- **In plain words:** Calculates the graetz number with input standard deviations.
+
 - **Name:** `DIMENSIONAL.GRAETZ_U`
 
 - **Call:** `=DIMENSIONAL.GRAETZ_U(v, d, x, alpha, v_sd, d_sd, x_sd, alpha_sd)`
@@ -2456,6 +2523,8 @@ Every function of the table above has a `_U` twin. All of them are in scope, so 
 ```
 
 ### `boiling_u`
+
+- **In plain words:** Calculates the boiling number with input standard deviations.
 
 - **Name:** `DIMENSIONAL.BOILING_U`
 
@@ -2474,6 +2543,8 @@ Every function of the table above has a `_U` twin. All of them are in scope, so 
 
 ### `schmidt_u`
 
+- **In plain words:** Calculates the schmidt number with input standard deviations.
+
 - **Name:** `DIMENSIONAL.SCHMIDT_U`
 
 - **Call:** `=DIMENSIONAL.SCHMIDT_U(nu, d, nu_sd, d_sd)`
@@ -2490,6 +2561,8 @@ Every function of the table above has a `_U` twin. All of them are in scope, so 
 ```
 
 ### `sherwood_u`
+
+- **In plain words:** Calculates the sherwood number with input standard deviations.
 
 - **Name:** `DIMENSIONAL.SHERWOOD_U`
 
@@ -2508,6 +2581,8 @@ Every function of the table above has a `_U` twin. All of them are in scope, so 
 
 ### `lewis_u`
 
+- **In plain words:** Calculates the lewis number with input standard deviations.
+
 - **Name:** `DIMENSIONAL.LEWIS_U`
 
 - **Call:** `=DIMENSIONAL.LEWIS_U(alpha, d, alpha_sd, d_sd)`
@@ -2524,6 +2599,8 @@ Every function of the table above has a `_U` twin. All of them are in scope, so 
 ```
 
 ### `mass_peclet_u`
+
+- **In plain words:** Calculates the mass peclet number with input standard deviations.
 
 - **Name:** `DIMENSIONAL.MASS_PECLET_U`
 
@@ -2542,6 +2619,8 @@ Every function of the table above has a `_U` twin. All of them are in scope, so 
 
 ### `damkohler_u`
 
+- **In plain words:** Calculates the damkohler number with input standard deviations.
+
 - **Name:** `DIMENSIONAL.DAMKOHLER_U`
 
 - **Call:** `=DIMENSIONAL.DAMKOHLER_U(k, l, v, k_sd, l_sd, v_sd)`
@@ -2558,6 +2637,8 @@ Every function of the table above has a `_U` twin. All of them are in scope, so 
 ```
 
 ### `thiele_modulus_u`
+
+- **In plain words:** Calculates the thiele modulus number with input standard deviations.
 
 - **Name:** `DIMENSIONAL.THIELE_MODULUS_U`
 
@@ -2576,6 +2657,8 @@ Every function of the table above has a `_U` twin. All of them are in scope, so 
 
 ### `mass_stanton_u`
 
+- **In plain words:** Calculates the mass stanton number with input standard deviations.
+
 - **Name:** `DIMENSIONAL.MASS_STANTON_U`
 
 - **Call:** `=DIMENSIONAL.MASS_STANTON_U(hm, v, hm_sd, v_sd)`
@@ -2592,6 +2675,8 @@ Every function of the table above has a `_U` twin. All of them are in scope, so 
 ```
 
 ### `mass_biot_u`
+
+- **In plain words:** Calculates the mass biot number with input standard deviations.
 
 - **Name:** `DIMENSIONAL.MASS_BIOT_U`
 
