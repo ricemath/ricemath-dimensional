@@ -6,12 +6,7 @@ function [out, err] = ricemath_dimensional_call(name, varargin)
         err = finish_error(err, nargout);
         return
     end
-    if isempty(varargin) || (isstruct(varargin{1}) && ~is_measured(name)) || ...
-            ischar(varargin{1}) || ...
-            any(strcmp(name, {'rank', 'echelon_form', 'product_dimension', 'nullspace_basis', ...
-                              'default_repeating', 'repeating_by_preference', ...
-                              'is_repeating_set', ...
-                              'pi_groups', 'rational_new', 'catalog'}))
+    if is_passthrough(name, varargin)
         [out, err] = ricemath_dimensional_mex(name, varargin{:});
         err = finish_error(err, nargout);
         return
@@ -47,6 +42,15 @@ function [out, err] = ricemath_dimensional_call(name, varargin)
     end
     [out, err] = ricemath_dimensional_mex(name, varargin{:});
     err = finish_error(err, nargout);
+end
+
+function found = is_passthrough(name, args)
+    % IS_PASSTHROUGH True when the call goes to the gateway without broadcasting.
+    found = isempty(args) || (isstruct(args{1}) && ~is_measured(name)) || ischar(args{1}) || ...
+            any(strcmp(name, {'rank', 'echelon_form', 'product_dimension', 'nullspace_basis', ...
+                              'default_repeating', 'repeating_by_preference', ...
+                              'is_repeating_set', ...
+                              'pi_groups', 'rational_new', 'catalog'}));
 end
 
 function found = is_measured(name)
