@@ -20,6 +20,11 @@ function [out, err] = ricemath_dimensional_call(name, varargin)
     for index = 1:numel(varargin)
         value = varargin{index};
         if ~isnumeric(value) || ~isreal(value) || issparse(value)
+            if isstruct(value) && is_measured(name)
+                [out, err] = ricemath_dimensional_mex([name '_u'], varargin{:});
+                err = finish_error(err, nargout);
+                return
+            end
             error('ricemath:dimensional:invalid_input', 'Expected full real numeric inputs');
         end
         try
@@ -41,6 +46,11 @@ function [out, err] = ricemath_dimensional_call(name, varargin)
     end
     [out, err] = ricemath_dimensional_mex(name, varargin{:});
     err = finish_error(err, nargout);
+end
+
+function found = is_measured(name)
+    % IS_MEASURED True for a function that accepts measured inputs.
+    found = any(strcmp(name, ricemath_dimensional_measured()));
 end
 
 function [out, err] = slice_call(name, args)
