@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- COBOL: the copybooks `RMUNC.cpy` and `RMUNCALL.cpy` add a `-U` paragraph for each of the 42 named
+  numbers (for example `REYNOLDS-U`) and `NOTE-TEXT-U`. They pass measured values and standard deviations by
+  reference to the C `_propagate` functions. The plain copybooks and calls do not change.
+
 - C: the optional header `ricemath_dimensional_uncertain.h` adds a `_u` and a `_f32_u` function for each
   named number. Each takes measured inputs and writes a value, a standard deviation and a note. The C release
   archive holds the optional header. The plain header does not change.
