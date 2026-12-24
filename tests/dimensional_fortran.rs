@@ -3,7 +3,7 @@
 //! reference rows of `tests/data/uncertain_reference.tsv`, runs them, and checks the page.
 //! Each test skips with a message when `gfortran` is not installed.
 #![cfg(test)]
-use std::fmt::Write as _;
+use core::fmt::Write as _;
 use std::fs;
 use std::path::PathBuf;
 use std::process::Command;
