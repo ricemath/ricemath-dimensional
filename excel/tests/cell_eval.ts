@@ -48,7 +48,11 @@ function show(value: unknown): string {
       .map((row): string =>
         row
           .map((cell): string =>
-            typeof cell === "number" ? String(Number(cell.toPrecision(12))) : show(cell),
+            typeof cell === "number"
+              ? Number.isInteger(cell)
+                ? String(cell)
+                : cell.toPrecision(12)
+              : show(cell),
           )
           .join(", "),
       )
