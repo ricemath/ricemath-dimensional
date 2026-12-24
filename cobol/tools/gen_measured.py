@@ -69,8 +69,12 @@ def render() -> str:
     lines = [COMMON]
     for name, names in funcs:
         assert len(names) <= 7
-        lines.append(f"{name.replace('_', '-').upper()}-U.")
-        lines.append(f"    MOVE {len(names)} TO UNC-N")
+        lines.extend(
+            (
+                f"{name.replace('_', '-').upper()}-U.",
+                f"    MOVE {len(names)} TO UNC-N",
+            )
+        )
         for i, arg in enumerate(names, start=1):
             lines.append(f'    MOVE "{arg}" TO UNC-NAME({i})')
         lines += [
