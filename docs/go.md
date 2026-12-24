@@ -156,6 +156,25 @@ no value: true
 reason: the result is not a finite value of the type
 ```
 
+## Uncertainty
+
+Each in-scope function has two more forms, `<Name>U` and `<Name>Propagate`. They take measured inputs in the same order as the plain call. The plain call is unchanged: its signature, its result bits and its errors stay as they are, and a plain call never reads a standard deviation. The two calls side by side, with test numbers:
+
+```go
+// Plain call: one number per input.
+re, err := dimensional.Reynolds(998.2, 1.5, 0.05, 0.001002)
+
+// Measured call: the same order, one Measured value per input.
+r := dimensional.ReynoldsU(
+	dimensional.Measured[float64]{Value: 998.2, StdDev: 0.5},
+	dimensional.Measured[float64]{Value: 1.5, StdDev: 0.01},
+	dimensional.Exact(0.05),
+	dimensional.Exact(0.001002),
+)
+// r.Value has the bits of re. r.StdDev is the propagated deviation, r.Warning a near_limit note and r.Err any error.
+```
+
+`<Name>Propagate` takes slices of values and standard deviations and an optional correlation matrix (nil means independent inputs), and returns the full gradient in `Result.Gradient`. An interval of two standard deviations that reaches a domain limit gives a `near_limit` warning. For `Eckert`, an interval that reaches `dt = 0` gives an `UnavailableError`. Errors can be read with `errors.As`.
 
 ## cgo package
 
