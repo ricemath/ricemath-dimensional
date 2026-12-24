@@ -37,12 +37,23 @@ for (const f of plain) {
   }
   ts.push(" * @returns Row of value, std_dev and note (empty, or a near_limit warning).");
   ts.push(" */");
-  ts.push(
-    `export function ${lower}_u(${[...names, ...spreads].map((n) => `${n}: number`).join(", ")}): Cell[][] {`,
-  );
-  ts.push(
-    `  return propagate("${lower}", [${names.map((n) => `"${n}"`).join(", ")}], [${names.join(", ")}], [${spreads.join(", ")}]);`,
-  );
+  // The layout follows prettier (print width 100, trailing commas), so that its check passes.
+  const params = [...names, ...spreads].map((n) => `${n}: number`);
+  const signature = `export function ${lower}_u(${params.join(", ")}): Cell[][] {`;
+  if (signature.length <= 100) ts.push(signature);
+  else {
+    ts.push(`export function ${lower}_u(`);
+    for (const p of params) ts.push(`  ${p},`);
+    ts.push("): Cell[][] {");
+  }
+  const args = [`"${lower}"`, `[${names.map((n) => `"${n}"`).join(", ")}]`, `[${names.join(", ")}]`, `[${spreads.join(", ")}]`];
+  const call = `  return propagate(${args.join(", ")});`;
+  if (call.length <= 100) ts.push(call);
+  else {
+    ts.push("  return propagate(");
+    for (const a of args) ts.push(`    ${a},`);
+    ts.push("  );");
+  }
   ts.push("}");
   list.push(`ROWU(${lower}, ${f.id}_U, ${names.length}, "${names.join(" ")}")`);
 }

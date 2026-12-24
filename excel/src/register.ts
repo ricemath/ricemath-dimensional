@@ -14,7 +14,10 @@ declare const CustomFunctions: {
   ErrorCode: { invalidNumber: string; notAvailable: string; invalidValue: string };
 };
 export const registrations = Object.fromEntries(
-  Object.entries({ ...functions, ...uncertainFunctions }).map(([name, member]) => [name.toUpperCase(), member]),
+  Object.entries({ ...functions, ...uncertainFunctions }).map(([name, member]) => [
+    name.toUpperCase(),
+    member,
+  ]),
 );
 Office.onReady(async (): Promise<void> => {
   const response = await fetch(new URL("./ricemath_dimensional_wasm.wasm", import.meta.url));

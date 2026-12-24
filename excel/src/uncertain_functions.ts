@@ -17,8 +17,24 @@ import type { Cell } from "./uncertain.ts";
  * @param nu_sd Standard deviation of nu (same unit as nu; empty counts as 0).
  * @returns Row of value, std_dev and note (empty, or a near_limit warning).
  */
-export function grashof_u(g: number, beta: number, dt: number, l: number, nu: number, g_sd: number, beta_sd: number, dt_sd: number, l_sd: number, nu_sd: number): Cell[][] {
-  return propagate("grashof", ["g", "beta", "dt", "l", "nu"], [g, beta, dt, l, nu], [g_sd, beta_sd, dt_sd, l_sd, nu_sd]);
+export function grashof_u(
+  g: number,
+  beta: number,
+  dt: number,
+  l: number,
+  nu: number,
+  g_sd: number,
+  beta_sd: number,
+  dt_sd: number,
+  l_sd: number,
+  nu_sd: number,
+): Cell[][] {
+  return propagate(
+    "grashof",
+    ["g", "beta", "dt", "l", "nu"],
+    [g, beta, dt, l, nu],
+    [g_sd, beta_sd, dt_sd, l_sd, nu_sd],
+  );
 }
 /**
  * Compute the Rayleigh number including viscous and thermal diffusion. With uncertainty: a row of value, std_dev and note.
@@ -37,8 +53,26 @@ export function grashof_u(g: number, beta: number, dt: number, l: number, nu: nu
  * @param alpha_sd Standard deviation of alpha (same unit as alpha; empty counts as 0).
  * @returns Row of value, std_dev and note (empty, or a near_limit warning).
  */
-export function rayleigh_u(g: number, beta: number, dt: number, l: number, nu: number, alpha: number, g_sd: number, beta_sd: number, dt_sd: number, l_sd: number, nu_sd: number, alpha_sd: number): Cell[][] {
-  return propagate("rayleigh", ["g", "beta", "dt", "l", "nu", "alpha"], [g, beta, dt, l, nu, alpha], [g_sd, beta_sd, dt_sd, l_sd, nu_sd, alpha_sd]);
+export function rayleigh_u(
+  g: number,
+  beta: number,
+  dt: number,
+  l: number,
+  nu: number,
+  alpha: number,
+  g_sd: number,
+  beta_sd: number,
+  dt_sd: number,
+  l_sd: number,
+  nu_sd: number,
+  alpha_sd: number,
+): Cell[][] {
+  return propagate(
+    "rayleigh",
+    ["g", "beta", "dt", "l", "nu", "alpha"],
+    [g, beta, dt, l, nu, alpha],
+    [g_sd, beta_sd, dt_sd, l_sd, nu_sd, alpha_sd],
+  );
 }
 /**
  * Compute the Richardson number. With uncertainty: a row of value, std_dev and note.
@@ -55,8 +89,24 @@ export function rayleigh_u(g: number, beta: number, dt: number, l: number, nu: n
  * @param v_sd Standard deviation of v (same unit as v; empty counts as 0).
  * @returns Row of value, std_dev and note (empty, or a near_limit warning).
  */
-export function richardson_u(g: number, beta: number, dt: number, l: number, v: number, g_sd: number, beta_sd: number, dt_sd: number, l_sd: number, v_sd: number): Cell[][] {
-  return propagate("richardson", ["g", "beta", "dt", "l", "v"], [g, beta, dt, l, v], [g_sd, beta_sd, dt_sd, l_sd, v_sd]);
+export function richardson_u(
+  g: number,
+  beta: number,
+  dt: number,
+  l: number,
+  v: number,
+  g_sd: number,
+  beta_sd: number,
+  dt_sd: number,
+  l_sd: number,
+  v_sd: number,
+): Cell[][] {
+  return propagate(
+    "richardson",
+    ["g", "beta", "dt", "l", "v"],
+    [g, beta, dt, l, v],
+    [g_sd, beta_sd, dt_sd, l_sd, v_sd],
+  );
 }
 /**
  * Compute the Eckert number. With uncertainty: a row of value, std_dev and note.
@@ -69,7 +119,14 @@ export function richardson_u(g: number, beta: number, dt: number, l: number, v: 
  * @param dt_sd Standard deviation of dt (same unit as dt; empty counts as 0).
  * @returns Row of value, std_dev and note (empty, or a near_limit warning).
  */
-export function eckert_u(v: number, cp: number, dt: number, v_sd: number, cp_sd: number, dt_sd: number): Cell[][] {
+export function eckert_u(
+  v: number,
+  cp: number,
+  dt: number,
+  v_sd: number,
+  cp_sd: number,
+  dt_sd: number,
+): Cell[][] {
   return propagate("eckert", ["v", "cp", "dt"], [v, cp, dt], [v_sd, cp_sd, dt_sd]);
 }
 /**
@@ -85,8 +142,22 @@ export function eckert_u(v: number, cp: number, dt: number, v_sd: number, cp_sd:
  * @param mu_sd Standard deviation of mu (same unit as mu; empty counts as 0).
  * @returns Row of value, std_dev and note (empty, or a near_limit warning).
  */
-export function reynolds_u(rho: number, v: number, l: number, mu: number, rho_sd: number, v_sd: number, l_sd: number, mu_sd: number): Cell[][] {
-  return propagate("reynolds", ["rho", "v", "l", "mu"], [rho, v, l, mu], [rho_sd, v_sd, l_sd, mu_sd]);
+export function reynolds_u(
+  rho: number,
+  v: number,
+  l: number,
+  mu: number,
+  rho_sd: number,
+  v_sd: number,
+  l_sd: number,
+  mu_sd: number,
+): Cell[][] {
+  return propagate(
+    "reynolds",
+    ["rho", "v", "l", "mu"],
+    [rho, v, l, mu],
+    [rho_sd, v_sd, l_sd, mu_sd],
+  );
 }
 /**
  * Compute the Reynolds number from kinematic viscosity. With uncertainty: a row of value, std_dev and note.
@@ -99,7 +170,14 @@ export function reynolds_u(rho: number, v: number, l: number, mu: number, rho_sd
  * @param nu_sd Standard deviation of nu (same unit as nu; empty counts as 0).
  * @returns Row of value, std_dev and note (empty, or a near_limit warning).
  */
-export function reynolds_kinematic_u(v: number, l: number, nu: number, v_sd: number, l_sd: number, nu_sd: number): Cell[][] {
+export function reynolds_kinematic_u(
+  v: number,
+  l: number,
+  nu: number,
+  v_sd: number,
+  l_sd: number,
+  nu_sd: number,
+): Cell[][] {
   return propagate("reynolds_kinematic", ["v", "l", "nu"], [v, l, nu], [v_sd, l_sd, nu_sd]);
 }
 /**
@@ -125,7 +203,14 @@ export function mach_u(v: number, c: number, v_sd: number, c_sd: number): Cell[]
  * @param l_sd Standard deviation of l (same unit as l; empty counts as 0).
  * @returns Row of value, std_dev and note (empty, or a near_limit warning).
  */
-export function froude_u(v: number, g: number, l: number, v_sd: number, g_sd: number, l_sd: number): Cell[][] {
+export function froude_u(
+  v: number,
+  g: number,
+  l: number,
+  v_sd: number,
+  g_sd: number,
+  l_sd: number,
+): Cell[][] {
   return propagate("froude", ["v", "g", "l"], [v, g, l], [v_sd, g_sd, l_sd]);
 }
 /**
@@ -139,7 +224,14 @@ export function froude_u(v: number, g: number, l: number, v_sd: number, g_sd: nu
  * @param v_sd Standard deviation of v (same unit as v; empty counts as 0).
  * @returns Row of value, std_dev and note (empty, or a near_limit warning).
  */
-export function euler_u(dp: number, rho: number, v: number, dp_sd: number, rho_sd: number, v_sd: number): Cell[][] {
+export function euler_u(
+  dp: number,
+  rho: number,
+  v: number,
+  dp_sd: number,
+  rho_sd: number,
+  v_sd: number,
+): Cell[][] {
   return propagate("euler", ["dp", "rho", "v"], [dp, rho, v], [dp_sd, rho_sd, v_sd]);
 }
 /**
@@ -153,7 +245,14 @@ export function euler_u(dp: number, rho: number, v: number, dp_sd: number, rho_s
  * @param v_sd Standard deviation of v (same unit as v; empty counts as 0).
  * @returns Row of value, std_dev and note (empty, or a near_limit warning).
  */
-export function strouhal_u(f: number, l: number, v: number, f_sd: number, l_sd: number, v_sd: number): Cell[][] {
+export function strouhal_u(
+  f: number,
+  l: number,
+  v: number,
+  f_sd: number,
+  l_sd: number,
+  v_sd: number,
+): Cell[][] {
   return propagate("strouhal", ["f", "l", "v"], [f, l, v], [f_sd, l_sd, v_sd]);
 }
 /**
@@ -181,8 +280,22 @@ export function knudsen_u(lambda: number, l: number, lambda_sd: number, l_sd: nu
  * @param sigma_sd Standard deviation of sigma (same unit as sigma; empty counts as 0).
  * @returns Row of value, std_dev and note (empty, or a near_limit warning).
  */
-export function weber_u(rho: number, v: number, l: number, sigma: number, rho_sd: number, v_sd: number, l_sd: number, sigma_sd: number): Cell[][] {
-  return propagate("weber", ["rho", "v", "l", "sigma"], [rho, v, l, sigma], [rho_sd, v_sd, l_sd, sigma_sd]);
+export function weber_u(
+  rho: number,
+  v: number,
+  l: number,
+  sigma: number,
+  rho_sd: number,
+  v_sd: number,
+  l_sd: number,
+  sigma_sd: number,
+): Cell[][] {
+  return propagate(
+    "weber",
+    ["rho", "v", "l", "sigma"],
+    [rho, v, l, sigma],
+    [rho_sd, v_sd, l_sd, sigma_sd],
+  );
 }
 /**
  * Compute the Capillary number. With uncertainty: a row of value, std_dev and note.
@@ -195,7 +308,14 @@ export function weber_u(rho: number, v: number, l: number, sigma: number, rho_sd
  * @param sigma_sd Standard deviation of sigma (same unit as sigma; empty counts as 0).
  * @returns Row of value, std_dev and note (empty, or a near_limit warning).
  */
-export function capillary_u(mu: number, v: number, sigma: number, mu_sd: number, v_sd: number, sigma_sd: number): Cell[][] {
+export function capillary_u(
+  mu: number,
+  v: number,
+  sigma: number,
+  mu_sd: number,
+  v_sd: number,
+  sigma_sd: number,
+): Cell[][] {
   return propagate("capillary", ["mu", "v", "sigma"], [mu, v, sigma], [mu_sd, v_sd, sigma_sd]);
 }
 /**
@@ -211,8 +331,22 @@ export function capillary_u(mu: number, v: number, sigma: number, mu_sd: number,
  * @param sigma_sd Standard deviation of sigma (same unit as sigma; empty counts as 0).
  * @returns Row of value, std_dev and note (empty, or a near_limit warning).
  */
-export function bond_u(drho: number, g: number, l: number, sigma: number, drho_sd: number, g_sd: number, l_sd: number, sigma_sd: number): Cell[][] {
-  return propagate("bond", ["drho", "g", "l", "sigma"], [drho, g, l, sigma], [drho_sd, g_sd, l_sd, sigma_sd]);
+export function bond_u(
+  drho: number,
+  g: number,
+  l: number,
+  sigma: number,
+  drho_sd: number,
+  g_sd: number,
+  l_sd: number,
+  sigma_sd: number,
+): Cell[][] {
+  return propagate(
+    "bond",
+    ["drho", "g", "l", "sigma"],
+    [drho, g, l, sigma],
+    [drho_sd, g_sd, l_sd, sigma_sd],
+  );
 }
 /**
  * Compute the Archimedes number. With uncertainty: a row of value, std_dev and note.
@@ -229,8 +363,24 @@ export function bond_u(drho: number, g: number, l: number, sigma: number, drho_s
  * @param mu_sd Standard deviation of mu (same unit as mu; empty counts as 0).
  * @returns Row of value, std_dev and note (empty, or a near_limit warning).
  */
-export function archimedes_u(rho: number, drho: number, g: number, l: number, mu: number, rho_sd: number, drho_sd: number, g_sd: number, l_sd: number, mu_sd: number): Cell[][] {
-  return propagate("archimedes", ["rho", "drho", "g", "l", "mu"], [rho, drho, g, l, mu], [rho_sd, drho_sd, g_sd, l_sd, mu_sd]);
+export function archimedes_u(
+  rho: number,
+  drho: number,
+  g: number,
+  l: number,
+  mu: number,
+  rho_sd: number,
+  drho_sd: number,
+  g_sd: number,
+  l_sd: number,
+  mu_sd: number,
+): Cell[][] {
+  return propagate(
+    "archimedes",
+    ["rho", "drho", "g", "l", "mu"],
+    [rho, drho, g, l, mu],
+    [rho_sd, drho_sd, g_sd, l_sd, mu_sd],
+  );
 }
 /**
  * Compute the Galilei number. With uncertainty: a row of value, std_dev and note.
@@ -243,7 +393,14 @@ export function archimedes_u(rho: number, drho: number, g: number, l: number, mu
  * @param nu_sd Standard deviation of nu (same unit as nu; empty counts as 0).
  * @returns Row of value, std_dev and note (empty, or a near_limit warning).
  */
-export function galilei_u(g: number, l: number, nu: number, g_sd: number, l_sd: number, nu_sd: number): Cell[][] {
+export function galilei_u(
+  g: number,
+  l: number,
+  nu: number,
+  g_sd: number,
+  l_sd: number,
+  nu_sd: number,
+): Cell[][] {
   return propagate("galilei", ["g", "l", "nu"], [g, l, nu], [g_sd, l_sd, nu_sd]);
 }
 /**
@@ -261,8 +418,24 @@ export function galilei_u(g: number, l: number, nu: number, g_sd: number, l_sd: 
  * @param sigma_sd Standard deviation of sigma (same unit as sigma; empty counts as 0).
  * @returns Row of value, std_dev and note (empty, or a near_limit warning).
  */
-export function morton_u(g: number, mu: number, drho: number, rho: number, sigma: number, g_sd: number, mu_sd: number, drho_sd: number, rho_sd: number, sigma_sd: number): Cell[][] {
-  return propagate("morton", ["g", "mu", "drho", "rho", "sigma"], [g, mu, drho, rho, sigma], [g_sd, mu_sd, drho_sd, rho_sd, sigma_sd]);
+export function morton_u(
+  g: number,
+  mu: number,
+  drho: number,
+  rho: number,
+  sigma: number,
+  g_sd: number,
+  mu_sd: number,
+  drho_sd: number,
+  rho_sd: number,
+  sigma_sd: number,
+): Cell[][] {
+  return propagate(
+    "morton",
+    ["g", "mu", "drho", "rho", "sigma"],
+    [g, mu, drho, rho, sigma],
+    [g_sd, mu_sd, drho_sd, rho_sd, sigma_sd],
+  );
 }
 /**
  * Compute the Ohnesorge number. With uncertainty: a row of value, std_dev and note.
@@ -277,8 +450,22 @@ export function morton_u(g: number, mu: number, drho: number, rho: number, sigma
  * @param l_sd Standard deviation of l (same unit as l; empty counts as 0).
  * @returns Row of value, std_dev and note (empty, or a near_limit warning).
  */
-export function ohnesorge_u(mu: number, rho: number, sigma: number, l: number, mu_sd: number, rho_sd: number, sigma_sd: number, l_sd: number): Cell[][] {
-  return propagate("ohnesorge", ["mu", "rho", "sigma", "l"], [mu, rho, sigma, l], [mu_sd, rho_sd, sigma_sd, l_sd]);
+export function ohnesorge_u(
+  mu: number,
+  rho: number,
+  sigma: number,
+  l: number,
+  mu_sd: number,
+  rho_sd: number,
+  sigma_sd: number,
+  l_sd: number,
+): Cell[][] {
+  return propagate(
+    "ohnesorge",
+    ["mu", "rho", "sigma", "l"],
+    [mu, rho, sigma, l],
+    [mu_sd, rho_sd, sigma_sd, l_sd],
+  );
 }
 /**
  * Compute the Dean number. With uncertainty: a row of value, std_dev and note.
@@ -295,8 +482,24 @@ export function ohnesorge_u(mu: number, rho: number, sigma: number, l: number, m
  * @param dc_sd Standard deviation of dc (same unit as dc; empty counts as 0).
  * @returns Row of value, std_dev and note (empty, or a near_limit warning).
  */
-export function dean_u(rho: number, v: number, d: number, mu: number, dc: number, rho_sd: number, v_sd: number, d_sd: number, mu_sd: number, dc_sd: number): Cell[][] {
-  return propagate("dean", ["rho", "v", "d", "mu", "dc"], [rho, v, d, mu, dc], [rho_sd, v_sd, d_sd, mu_sd, dc_sd]);
+export function dean_u(
+  rho: number,
+  v: number,
+  d: number,
+  mu: number,
+  dc: number,
+  rho_sd: number,
+  v_sd: number,
+  d_sd: number,
+  mu_sd: number,
+  dc_sd: number,
+): Cell[][] {
+  return propagate(
+    "dean",
+    ["rho", "v", "d", "mu", "dc"],
+    [rho, v, d, mu, dc],
+    [rho_sd, v_sd, d_sd, mu_sd, dc_sd],
+  );
 }
 /**
  * Compute the Rossby number. With uncertainty: a row of value, std_dev and note.
@@ -309,7 +512,14 @@ export function dean_u(rho: number, v: number, d: number, mu: number, dc: number
  * @param l_sd Standard deviation of l (same unit as l; empty counts as 0).
  * @returns Row of value, std_dev and note (empty, or a near_limit warning).
  */
-export function rossby_u(v: number, f: number, l: number, v_sd: number, f_sd: number, l_sd: number): Cell[][] {
+export function rossby_u(
+  v: number,
+  f: number,
+  l: number,
+  v_sd: number,
+  f_sd: number,
+  l_sd: number,
+): Cell[][] {
   return propagate("rossby", ["v", "f", "l"], [v, f, l], [v_sd, f_sd, l_sd]);
 }
 /**
@@ -323,7 +533,14 @@ export function rossby_u(v: number, f: number, l: number, v_sd: number, f_sd: nu
  * @param l_sd Standard deviation of l (same unit as l; empty counts as 0).
  * @returns Row of value, std_dev and note (empty, or a near_limit warning).
  */
-export function ekman_u(nu: number, f: number, l: number, nu_sd: number, f_sd: number, l_sd: number): Cell[][] {
+export function ekman_u(
+  nu: number,
+  f: number,
+  l: number,
+  nu_sd: number,
+  f_sd: number,
+  l_sd: number,
+): Cell[][] {
   return propagate("ekman", ["nu", "f", "l"], [nu, f, l], [nu_sd, f_sd, l_sd]);
 }
 /**
@@ -337,7 +554,14 @@ export function ekman_u(nu: number, f: number, l: number, nu_sd: number, f_sd: n
  * @param k_bulk_sd Standard deviation of k_bulk (same unit as k_bulk; empty counts as 0).
  * @returns Row of value, std_dev and note (empty, or a near_limit warning).
  */
-export function cauchy_u(rho: number, v: number, k_bulk: number, rho_sd: number, v_sd: number, k_bulk_sd: number): Cell[][] {
+export function cauchy_u(
+  rho: number,
+  v: number,
+  k_bulk: number,
+  rho_sd: number,
+  v_sd: number,
+  k_bulk_sd: number,
+): Cell[][] {
   return propagate("cauchy", ["rho", "v", "k_bulk"], [rho, v, k_bulk], [rho_sd, v_sd, k_bulk_sd]);
 }
 /**
@@ -351,7 +575,14 @@ export function cauchy_u(rho: number, v: number, k_bulk: number, rho_sd: number,
  * @param l_sd Standard deviation of l (same unit as l; empty counts as 0).
  * @returns Row of value, std_dev and note (empty, or a near_limit warning).
  */
-export function stokes_number_u(tau: number, v: number, l: number, tau_sd: number, v_sd: number, l_sd: number): Cell[][] {
+export function stokes_number_u(
+  tau: number,
+  v: number,
+  l: number,
+  tau_sd: number,
+  v_sd: number,
+  l_sd: number,
+): Cell[][] {
   return propagate("stokes_number", ["tau", "v", "l"], [tau, v, l], [tau_sd, v_sd, l_sd]);
 }
 /**
@@ -367,8 +598,22 @@ export function stokes_number_u(tau: number, v: number, l: number, tau_sd: numbe
  * @param mu_sd Standard deviation of mu (same unit as mu; empty counts as 0).
  * @returns Row of value, std_dev and note (empty, or a near_limit warning).
  */
-export function hartmann_u(b: number, l: number, sigma_e: number, mu: number, b_sd: number, l_sd: number, sigma_e_sd: number, mu_sd: number): Cell[][] {
-  return propagate("hartmann", ["b", "l", "sigma_e", "mu"], [b, l, sigma_e, mu], [b_sd, l_sd, sigma_e_sd, mu_sd]);
+export function hartmann_u(
+  b: number,
+  l: number,
+  sigma_e: number,
+  mu: number,
+  b_sd: number,
+  l_sd: number,
+  sigma_e_sd: number,
+  mu_sd: number,
+): Cell[][] {
+  return propagate(
+    "hartmann",
+    ["b", "l", "sigma_e", "mu"],
+    [b, l, sigma_e, mu],
+    [b_sd, l_sd, sigma_e_sd, mu_sd],
+  );
 }
 /**
  * Compute the Prandtl number. With uncertainty: a row of value, std_dev and note.
@@ -381,7 +626,14 @@ export function hartmann_u(b: number, l: number, sigma_e: number, mu: number, b_
  * @param k_sd Standard deviation of k (same unit as k; empty counts as 0).
  * @returns Row of value, std_dev and note (empty, or a near_limit warning).
  */
-export function prandtl_u(cp: number, mu: number, k: number, cp_sd: number, mu_sd: number, k_sd: number): Cell[][] {
+export function prandtl_u(
+  cp: number,
+  mu: number,
+  k: number,
+  cp_sd: number,
+  mu_sd: number,
+  k_sd: number,
+): Cell[][] {
   return propagate("prandtl", ["cp", "mu", "k"], [cp, mu, k], [cp_sd, mu_sd, k_sd]);
 }
 /**
@@ -395,7 +647,14 @@ export function prandtl_u(cp: number, mu: number, k: number, cp_sd: number, mu_s
  * @param k_sd Standard deviation of k (same unit as k; empty counts as 0).
  * @returns Row of value, std_dev and note (empty, or a near_limit warning).
  */
-export function nusselt_u(h: number, l: number, k: number, h_sd: number, l_sd: number, k_sd: number): Cell[][] {
+export function nusselt_u(
+  h: number,
+  l: number,
+  k: number,
+  h_sd: number,
+  l_sd: number,
+  k_sd: number,
+): Cell[][] {
   return propagate("nusselt", ["h", "l", "k"], [h, l, k], [h_sd, l_sd, k_sd]);
 }
 /**
@@ -409,7 +668,14 @@ export function nusselt_u(h: number, l: number, k: number, h_sd: number, l_sd: n
  * @param k_sd Standard deviation of k (same unit as k; empty counts as 0).
  * @returns Row of value, std_dev and note (empty, or a near_limit warning).
  */
-export function biot_u(h: number, l: number, k: number, h_sd: number, l_sd: number, k_sd: number): Cell[][] {
+export function biot_u(
+  h: number,
+  l: number,
+  k: number,
+  h_sd: number,
+  l_sd: number,
+  k_sd: number,
+): Cell[][] {
   return propagate("biot", ["h", "l", "k"], [h, l, k], [h_sd, l_sd, k_sd]);
 }
 /**
@@ -423,7 +689,14 @@ export function biot_u(h: number, l: number, k: number, h_sd: number, l_sd: numb
  * @param alpha_sd Standard deviation of alpha (same unit as alpha; empty counts as 0).
  * @returns Row of value, std_dev and note (empty, or a near_limit warning).
  */
-export function peclet_u(v: number, l: number, alpha: number, v_sd: number, l_sd: number, alpha_sd: number): Cell[][] {
+export function peclet_u(
+  v: number,
+  l: number,
+  alpha: number,
+  v_sd: number,
+  l_sd: number,
+  alpha_sd: number,
+): Cell[][] {
   return propagate("peclet", ["v", "l", "alpha"], [v, l, alpha], [v_sd, l_sd, alpha_sd]);
 }
 /**
@@ -439,8 +712,22 @@ export function peclet_u(v: number, l: number, alpha: number, v_sd: number, l_sd
  * @param cp_sd Standard deviation of cp (same unit as cp; empty counts as 0).
  * @returns Row of value, std_dev and note (empty, or a near_limit warning).
  */
-export function stanton_u(h: number, rho: number, v: number, cp: number, h_sd: number, rho_sd: number, v_sd: number, cp_sd: number): Cell[][] {
-  return propagate("stanton", ["h", "rho", "v", "cp"], [h, rho, v, cp], [h_sd, rho_sd, v_sd, cp_sd]);
+export function stanton_u(
+  h: number,
+  rho: number,
+  v: number,
+  cp: number,
+  h_sd: number,
+  rho_sd: number,
+  v_sd: number,
+  cp_sd: number,
+): Cell[][] {
+  return propagate(
+    "stanton",
+    ["h", "rho", "v", "cp"],
+    [h, rho, v, cp],
+    [h_sd, rho_sd, v_sd, cp_sd],
+  );
 }
 /**
  * Compute the fourier number. With uncertainty: a row of value, std_dev and note.
@@ -453,7 +740,14 @@ export function stanton_u(h: number, rho: number, v: number, cp: number, h_sd: n
  * @param l_sd Standard deviation of l (same unit as l; empty counts as 0).
  * @returns Row of value, std_dev and note (empty, or a near_limit warning).
  */
-export function fourier_u(alpha: number, t: number, l: number, alpha_sd: number, t_sd: number, l_sd: number): Cell[][] {
+export function fourier_u(
+  alpha: number,
+  t: number,
+  l: number,
+  alpha_sd: number,
+  t_sd: number,
+  l_sd: number,
+): Cell[][] {
   return propagate("fourier", ["alpha", "t", "l"], [alpha, t, l], [alpha_sd, t_sd, l_sd]);
 }
 /**
@@ -467,7 +761,14 @@ export function fourier_u(alpha: number, t: number, l: number, alpha_sd: number,
  * @param h_fg_sd Standard deviation of h_fg (same unit as h_fg; empty counts as 0).
  * @returns Row of value, std_dev and note (empty, or a near_limit warning).
  */
-export function jakob_u(cp: number, dt: number, h_fg: number, cp_sd: number, dt_sd: number, h_fg_sd: number): Cell[][] {
+export function jakob_u(
+  cp: number,
+  dt: number,
+  h_fg: number,
+  cp_sd: number,
+  dt_sd: number,
+  h_fg_sd: number,
+): Cell[][] {
   return propagate("jakob", ["cp", "dt", "h_fg"], [cp, dt, h_fg], [cp_sd, dt_sd, h_fg_sd]);
 }
 /**
@@ -481,7 +782,14 @@ export function jakob_u(cp: number, dt: number, h_fg: number, cp_sd: number, dt_
  * @param l_f_sd Standard deviation of l_f (same unit as l_f; empty counts as 0).
  * @returns Row of value, std_dev and note (empty, or a near_limit warning).
  */
-export function stefan_u(cp: number, dt: number, l_f: number, cp_sd: number, dt_sd: number, l_f_sd: number): Cell[][] {
+export function stefan_u(
+  cp: number,
+  dt: number,
+  l_f: number,
+  cp_sd: number,
+  dt_sd: number,
+  l_f_sd: number,
+): Cell[][] {
   return propagate("stefan", ["cp", "dt", "l_f"], [cp, dt, l_f], [cp_sd, dt_sd, l_f_sd]);
 }
 /**
@@ -497,8 +805,22 @@ export function stefan_u(cp: number, dt: number, l_f: number, cp_sd: number, dt_
  * @param alpha_sd Standard deviation of alpha (same unit as alpha; empty counts as 0).
  * @returns Row of value, std_dev and note (empty, or a near_limit warning).
  */
-export function graetz_u(v: number, d: number, x: number, alpha: number, v_sd: number, d_sd: number, x_sd: number, alpha_sd: number): Cell[][] {
-  return propagate("graetz", ["v", "d", "x", "alpha"], [v, d, x, alpha], [v_sd, d_sd, x_sd, alpha_sd]);
+export function graetz_u(
+  v: number,
+  d: number,
+  x: number,
+  alpha: number,
+  v_sd: number,
+  d_sd: number,
+  x_sd: number,
+  alpha_sd: number,
+): Cell[][] {
+  return propagate(
+    "graetz",
+    ["v", "d", "x", "alpha"],
+    [v, d, x, alpha],
+    [v_sd, d_sd, x_sd, alpha_sd],
+  );
 }
 /**
  * Compute the boiling number. With uncertainty: a row of value, std_dev and note.
@@ -511,8 +833,20 @@ export function graetz_u(v: number, d: number, x: number, alpha: number, v_sd: n
  * @param h_fg_sd Standard deviation of h_fg (same unit as h_fg; empty counts as 0).
  * @returns Row of value, std_dev and note (empty, or a near_limit warning).
  */
-export function boiling_u(q: number, mass_flux: number, h_fg: number, q_sd: number, mass_flux_sd: number, h_fg_sd: number): Cell[][] {
-  return propagate("boiling", ["q", "mass_flux", "h_fg"], [q, mass_flux, h_fg], [q_sd, mass_flux_sd, h_fg_sd]);
+export function boiling_u(
+  q: number,
+  mass_flux: number,
+  h_fg: number,
+  q_sd: number,
+  mass_flux_sd: number,
+  h_fg_sd: number,
+): Cell[][] {
+  return propagate(
+    "boiling",
+    ["q", "mass_flux", "h_fg"],
+    [q, mass_flux, h_fg],
+    [q_sd, mass_flux_sd, h_fg_sd],
+  );
 }
 /**
  * Compute the schmidt number. With uncertainty: a row of value, std_dev and note.
@@ -537,7 +871,14 @@ export function schmidt_u(nu: number, d: number, nu_sd: number, d_sd: number): C
  * @param d_sd Standard deviation of d (same unit as d; empty counts as 0).
  * @returns Row of value, std_dev and note (empty, or a near_limit warning).
  */
-export function sherwood_u(hm: number, l: number, d: number, hm_sd: number, l_sd: number, d_sd: number): Cell[][] {
+export function sherwood_u(
+  hm: number,
+  l: number,
+  d: number,
+  hm_sd: number,
+  l_sd: number,
+  d_sd: number,
+): Cell[][] {
   return propagate("sherwood", ["hm", "l", "d"], [hm, l, d], [hm_sd, l_sd, d_sd]);
 }
 /**
@@ -563,7 +904,14 @@ export function lewis_u(alpha: number, d: number, alpha_sd: number, d_sd: number
  * @param d_sd Standard deviation of d (same unit as d; empty counts as 0).
  * @returns Row of value, std_dev and note (empty, or a near_limit warning).
  */
-export function mass_peclet_u(v: number, l: number, d: number, v_sd: number, l_sd: number, d_sd: number): Cell[][] {
+export function mass_peclet_u(
+  v: number,
+  l: number,
+  d: number,
+  v_sd: number,
+  l_sd: number,
+  d_sd: number,
+): Cell[][] {
   return propagate("mass_peclet", ["v", "l", "d"], [v, l, d], [v_sd, l_sd, d_sd]);
 }
 /**
@@ -577,7 +925,14 @@ export function mass_peclet_u(v: number, l: number, d: number, v_sd: number, l_s
  * @param v_sd Standard deviation of v (same unit as v; empty counts as 0).
  * @returns Row of value, std_dev and note (empty, or a near_limit warning).
  */
-export function damkohler_u(k: number, l: number, v: number, k_sd: number, l_sd: number, v_sd: number): Cell[][] {
+export function damkohler_u(
+  k: number,
+  l: number,
+  v: number,
+  k_sd: number,
+  l_sd: number,
+  v_sd: number,
+): Cell[][] {
   return propagate("damkohler", ["k", "l", "v"], [k, l, v], [k_sd, l_sd, v_sd]);
 }
 /**
@@ -591,7 +946,14 @@ export function damkohler_u(k: number, l: number, v: number, k_sd: number, l_sd:
  * @param d_sd Standard deviation of d (same unit as d; empty counts as 0).
  * @returns Row of value, std_dev and note (empty, or a near_limit warning).
  */
-export function thiele_modulus_u(l: number, k: number, d: number, l_sd: number, k_sd: number, d_sd: number): Cell[][] {
+export function thiele_modulus_u(
+  l: number,
+  k: number,
+  d: number,
+  l_sd: number,
+  k_sd: number,
+  d_sd: number,
+): Cell[][] {
   return propagate("thiele_modulus", ["l", "k", "d"], [l, k, d], [l_sd, k_sd, d_sd]);
 }
 /**
@@ -617,6 +979,13 @@ export function mass_stanton_u(hm: number, v: number, hm_sd: number, v_sd: numbe
  * @param d_sd Standard deviation of d (same unit as d; empty counts as 0).
  * @returns Row of value, std_dev and note (empty, or a near_limit warning).
  */
-export function mass_biot_u(hm: number, l: number, d: number, hm_sd: number, l_sd: number, d_sd: number): Cell[][] {
+export function mass_biot_u(
+  hm: number,
+  l: number,
+  d: number,
+  hm_sd: number,
+  l_sd: number,
+  d_sd: number,
+): Cell[][] {
   return propagate("mass_biot", ["hm", "l", "d"], [hm, l, d], [hm_sd, l_sd, d_sd]);
 }

@@ -55,10 +55,11 @@ export function evaluateCell(formula: string): CellResult {
   const match = /^=DIMENSIONAL\.([A-Z_]+)\((.*)\)$/.exec(formula);
   if (!match) throw new Error(`Not a DIMENSIONAL formula: ${formula}`);
   const name = (match[1] ?? "").toLowerCase();
-  const target = ({ ...functions, ...uncertainFunctions } as unknown as Record<
+  const members = { ...functions, ...uncertainFunctions } as unknown as Record<
     string,
     Callable | undefined
-  >)[name];
+  >;
+  const target = members[name];
   if (!target) throw new Error(`Unknown function: ${name}`);
   const args = splitTop(match[2] ?? "").map(parseArgument);
   try {
