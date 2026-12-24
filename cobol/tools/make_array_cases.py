@@ -6,7 +6,8 @@ Functions: pi_value, prototype_value (tests/data/similarity.tsv), product_dimens
 Each output line holds blank-separated words: function, error kind (0 none, 1 invalid input,
 2 no value), field name or "-", then the arguments, then the expected result, then k.
 A real number is written as 16 hexadecimal digits (little-endian IEEE bytes); an integer
-is decimal. A group exponent of the similarity file is a numerator over 2. Rows whose argument count does not fit the C call are left out.
+is decimal. A group exponent of the similarity file is a numerator over 2.
+Rows whose argument count does not fit the C call are left out.
 """
 
 import struct
