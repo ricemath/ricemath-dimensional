@@ -80,3 +80,66 @@ fn docs_have_prebuilt_section() -> Result<(), String> {
     assert!(docs.contains("sha256sum -c SHA256SUMS.txt"));
     Ok(())
 }
+
+fn matrix_entries(text: &str) -> Vec<(String, String)> {
+    let mut out = Vec::new();
+    let mut target = String::new();
+    for line in text.lines() {
+        let t = line.trim();
+        if let Some(v) = t.strip_prefix("- target: ") {
+            target = v.to_string();
+        } else if let Some(v) = t.strip_prefix("level: ") {
+            out.push((target.clone(), v.to_string()));
+        }
+    }
+    out
+}
+
+#[test]
+fn matrix_has_ten_entries() -> Result<(), String> {
+    let text = read(".github/workflows/c-release.yml")?;
+    let entries = matrix_entries(&text);
+    assert_eq!(entries.len(), 10);
+    let count = |level: &str| entries.iter().filter(|e| e.1 == level).count();
+    assert_eq!(count("baseline"), 6);
+    for level in ["x86-64-v3", "x86-64-v4"] {
+        for target in ["x86_64-unknown-linux-gnu", "x86_64-pc-windows-msvc"] {
+            assert!(entries.contains(&(target.to_string(), level.to_string())));
+        }
+    }
+    assert!(entries.contains(&("aarch64-pc-windows-msvc".into(), "baseline".into())));
+    assert!(text.contains("os: windows-11-arm"));
+    Ok(())
+}
+
+#[test]
+fn level_builds_turn_off_fma_and_are_replayed() -> Result<(), String> {
+    let text = read(".github/workflows/c-release.yml")?;
+    assert!(text.contains("-C target-cpu={0} -C target-feature=-fma"));
+    assert!(!text.contains("target-cpu=native"));
+    assert!(text.contains("RICEMATH_DIMENSIONAL_LIB"));
+    assert!(text.contains("m.BACKEND == 'ctypes'"));
+    assert!(text.contains("built and not run"));
+    assert!(text.contains("tests/c-archives/cpu.rs"));
+    assert!(text.contains("-arch=$arch -host_arch=$arch"));
+    assert!(text.contains("VC.Tools.ARM64"));
+    Ok(())
+}
+
+#[test]
+fn release_counts_ten_archives() -> Result<(), String> {
+    let text = read(".github/workflows/c-release.yml")?;
+    assert!(text.contains("-eq 10"));
+    assert!(!text.contains("-eq 5"));
+    Ok(())
+}
+
+#[test]
+fn docs_have_archive_table() -> Result<(), String> {
+    let docs = read("docs/c-api.md")?;
+    let normal = docs.find("| Normal (recommended)").ok_or("no normal row")?;
+    let v3 = docs.find("| x86-64-v3").ok_or("no v3 row")?;
+    assert!(normal < v3);
+    assert!(docs.contains("/lib64/ld-linux-x86-64.so.2 --help"));
+    Ok(())
+}
