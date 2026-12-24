@@ -768,6 +768,16 @@ Not in this language: reynolds_u, reynolds_propagate, reynolds_kinematic_u, reyn
 
 - 0.1.1: first version of the R package.
 
+## Uncertain inputs
+
+Any measured argument of a named-number function may be an S3 object of class `uncertain` (read through
+`$nominal`, `$std_dev` and the optional `$covariance(other)`; combined with the caller's `-`, `*` and `+`).
+The result is a `ricemath_uncertain_result` with `value` (nominal plus the C gradient applied to the
+centered inputs), `std_dev` and `unavailable` (field names mapped to reasons). A near limit signals a
+`near_limit` warning with the input name in `$input`. A bad deviation raises `ricemath_bad_std_dev`; a jump of
+the only output raises `ricemath_unavailable`. An uncertain element in `pi_value` or `prototype_value`
+arrays raises `ricemath_type_error`. Plain numbers take the unchanged path.
+
 ## Technical notes
 
 - The source folder is https://github.com/ricemath/ricemath-dimensional/tree/main/r .
