@@ -245,6 +245,31 @@ def binding(name: str, params: str) -> tuple[list[str], list[str]]:
     return [*code, "}", "return out; }"], inputs
 
 
+def measured_bindings(header: str) -> tuple[list[str], list[str]]:
+    """Emit one measured adapter per propagate twin and the names it serves."""
+    names = []
+    code = []
+    for name, params in re.findall(r"int32_t rm_dimensional_(\w+)_u\(([^;]+)\);", header):
+        if name.endswith("_f32"):
+            continue
+        count = len(re.findall(r"rm_measured \w+", params))
+        names.append(name)
+        code += [f"static mxArray *call_{name}_u(int nrhs, const mxArray *args[],"
+                 " mxArray **fault) {",
+                 f"require_count(nrhs, {count});",
+                 f"double value[{count}]; double deviation[{count}]; double grad[{count}];",
+                 f"for (int i = 0; i < {count}; ++i) {{"
+                 " read_measured(args[i], &value[i], &deviation[i]); }",
+                 "double result; double spread; int32_t note;",
+                 "rm_dimensional_error_detail detail;",
+                 f"int32_t status = rm_dimensional_{name}_propagate(value, deviation, NULL,"
+                 " &result, &spread, &note, grad, &detail);",
+                 "if (check_status(status, &detail, fault)) {"
+                 " return mxCreateDoubleMatrix(0, 0, mxREAL); }",
+                 f"return pack_measured(result, spread, note, grad, {count}); }}"]
+    return code, names
+
+
 def generate() -> tuple[dict[Path, str], list[str], list[str]]:
     """Return every generated artifact and both public name lists."""
     header = (ROOT / "capi/include/ricemath_dimensional.h").read_text()
@@ -252,6 +277,9 @@ def generate() -> tuple[dict[Path, str], list[str], list[str]]:
     code = converters(types) + buffer_converters()
     files = {DEST / "miss_hit.cfg": "enable: false\n"}
     names, skipped = [], []
+    measured_code, measured_names = measured_bindings(
+        (ROOT / "capi/include/ricemath_dimensional_uncertain.h").read_text())
+    code += measured_code
     for name, params in re.findall(r"int32_t rm_dimensional_(\w+)\(([^;]+)\);", header):
         if name.endswith("_f32") or name == "error_kind":
             continue
@@ -281,10 +309,17 @@ def generate() -> tuple[dict[Path, str], list[str], list[str]]:
         if f"call_{name}_f32(" in "\n".join(code):
             code += [(f'if (strcmp(name, "{name}_f32") == 0) {{'
                       f" return call_{name}_f32(nrhs, args, fault); }}")]
+    for name in measured_names:
+        code += [f'if (strcmp(name, "{name}_u") == 0) {{ return call_{name}_u(nrhs, args, fault); }}']
     code += [('mexErrMsgIdAndTxt("ricemath:dimensional:invalid_input",'
               ' "Unknown function: %s", name);'),
              "return NULL; }"]
-    files[DEST / "ricemath_dimensional_mex_table.h"] = "\n".join(code) + "\n"
+    files[DEST / "ricemath_dimensional_measured.m"] = (
+        "function names = ricemath_dimensional_measured()\n"
+        "% RICEMATH_DIMENSIONAL_MEASURED Names of the functions that accept measured inputs.\n"
+        + COPYRIGHT + "    names = {" + ", ".join(f"'{n}'" for n in measured_names) +
+        "};\nend\n")
+    files[DEST / "ricemath_dimensional_mex_table.h"] ="\n".join(code) + "\n"
     files[DEST / "+ricemath/+dimensional/version.m"] = (
         "function [out, err] = version()\n% VERSION Return the C library version.\n"
         "% Usage: out = ricemath.dimensional.version(); no inputs or errors.\n"
