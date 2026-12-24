@@ -584,6 +584,24 @@ cargo build --offline --locked --release -p ricemath-dimensional-capi
 
 step "COBOL: cobc tests of cobol/ (replay, api, arrays, measured) against the C library"
 require_tool cobc
+# cobc emits C that includes gmp.h. A compiler without the multiarch include folder needs it added.
+cobc_cc=$(cobc --info | sed -n 's/^COB_CC *: *//p')
+cobc_cc=${cobc_cc:-cc}
+if ! printf '#include <gmp.h>\n' | "$cobc_cc" -E -x c - >/dev/null 2>&1; then
+  gmp_header=""
+  for candidate in /usr/include/*/gmp.h /usr/local/include/gmp.h /opt/homebrew/include/gmp.h /usr/include/gmp.h; do
+    if [[ -f "$candidate" ]]; then gmp_header="$candidate"; break; fi
+  done
+  if [[ -z "$gmp_header" ]]; then
+    echo "gate: gmp.h not found: install the GMP development package (libgmp-dev)" >&2
+    exit 1
+  fi
+  export C_INCLUDE_PATH="$(dirname "$gmp_header")${C_INCLUDE_PATH:+:$C_INCLUDE_PATH}"
+  gmp_lib=$(ls -d /usr/lib/*/libgmp.so /usr/local/lib/libgmp.so 2>/dev/null | head -1 || true)
+  if [[ -n "$gmp_lib" ]]; then
+    export LIBRARY_PATH="$(dirname "$gmp_lib")${LIBRARY_PATH:+:$LIBRARY_PATH}"
+  fi
+fi
 sh cobol/tests/run.sh
 
 step "Perl: perl -c and podchecker (perl/)"
