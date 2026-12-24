@@ -68,8 +68,8 @@ static void uncertain_edges(HMODULE dll) {
     error(call_u(dll, "xll_reynolds_u", infinite, 4));
     const double not_a_number[] = {2, 3, 4, 2, 0, 0, 0, (double)NAN};
     error(call_u(dll, "xll_reynolds_u", not_a_number, 4));
-    const double near[] = {2, 3, 1.5, 0};
-    r = call_u(dll, "xll_mach_u", near, 2);
+    const double edge[] = {2, 3, 1.5, 0};
+    r = call_u(dll, "xll_mach_u", edge, 2);
     check(row_is(r) && r->val.array.lparray[0].xltype == xltypeNum && same(&r->val.array.lparray[2], "near_limit: v") != 0);
     const double outside[] = {2, 0, 0, 0};
     error(call_u(dll, "xll_mach_u", outside, 2));
