@@ -2650,6 +2650,31 @@ Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ric
 
 Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-dimensional/issues).
 
+## Numbers with an uncertainty
+
+This part is optional. A plain caller needs nothing from it, and `ricemath_dimensional.h` does not change. To measure an uncertainty, include `ricemath_dimensional_uncertain.h`. It declares a `_u` function (double) and a `_f32_u` function (float) for each function above.
+
+A measured call replaces each real input with a `rm_measured` struct (`value`, `std_dev`) in plain order. It writes one `rm_measured_out` struct (`value`, `std_dev`, `note`). The error detail stays last. The `value` is the plain result, with the same bits. Use `std_dev` 0 for an exact input. A `std_dev` that is negative, infinite or NaN gives code 6 and names `std_dev`. An error leaves the output unchanged.
+
+| Plain call | Measured call |
+| --- | --- |
+| `rm_dimensional_schmidt(nu, d, &out, &detail)` | `rm_dimensional_schmidt_u(nu, d, &out, &detail)` |
+| `rm_dimensional_schmidt_f32(nu, d, &out, &detail)` | `rm_dimensional_schmidt_f32_u(nu, d, &out, &detail)` |
+
+Read `note` after every call. Zero means no report. Kind 1 (`near_limit`) means the two-standard-deviation interval of an input reaches a limit. Kind 2 (`unavailable`) means no usable `std_dev`. Use `rm_dimensional_note_text` for the text and `RM_DIMENSIONAL_NOTE_INPUT` for the zero-based input. A note is not an error: the call still returns 0. A jump of the only output is an error, code 8.
+
+The lower-level form, `rm_dimensional_<name>_propagate`, takes arrays of values and deviations, an optional correlation matrix, and can return the gradient. Use it last, when you need correlated inputs or the slopes.
+
+The complete C99 program is [capi/examples/uncertain_example.c](../capi/examples/uncertain_example.c).
+
+<!-- expected output of capi/examples/uncertain_example.c -->
+```text
+plain: code 0 value 0.333333
+measured: code 0 value 0.333333 std_dev 0.200000
+note: near_limit, input 0
+propagate: code 0 value 0.333333 std_dev 0.200000 gradient 0.333333 -0.111111 note near_limit
+```
+
 ## Technical notes
 
 The gate builds the no_std static library with this command (target must be installed):

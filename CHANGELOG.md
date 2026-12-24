@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- C: the optional header `ricemath_dimensional_uncertain.h` adds a `_u` and a `_f32_u` function for each
+  named number. Each takes measured inputs and writes a value, a standard deviation and a note. The C release
+  archive holds the optional header. The plain header does not change.
+
 - C# and .NET: the NuGet package `RiceMath.Dimensional` holds the C library for linux-x64, linux-arm64, osx-x64,
   osx-arm64 and win-x64. A tag `v*` starts its publish workflow.
 

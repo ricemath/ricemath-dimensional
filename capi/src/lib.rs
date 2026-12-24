@@ -1243,6 +1243,423 @@ unsafe fn find(symbol: *const c_char, len: usize, out: *mut RmDimensionalNumber)
     // SAFETY: the caller gives a writable output struct.
     unsafe { emit_number(n, out) }
 }
+/// A measured input of `double`: nominal value and standard deviation.
+#[repr(C)] // C layout; the optional header is written by hand
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct RmMeasured {
+    /// The nominal value.
+    pub value: f64,
+    /// The standard deviation, finite and not negative.
+    pub std_dev: f64,
+}
+
+/// A measured output of `double`: value, standard deviation and note (last).
+#[repr(C)] // C layout; the optional header is written by hand
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct RmMeasuredOut {
+    /// The plain result.
+    pub value: f64,
+    /// The standard deviation of the result.
+    pub std_dev: f64,
+    /// 0, or `kind + 256 * (input + 1)`.
+    pub note: i32,
+}
+
+/// A measured input of `float`.
+#[repr(C)] // C layout; the optional header is written by hand
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct RmMeasuredF32 {
+    /// The nominal value.
+    pub value: f32,
+    /// The standard deviation, finite and not negative.
+    pub std_dev: f32,
+}
+
+/// A measured output of `float`.
+#[repr(C)] // C layout; the optional header is written by hand
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct RmMeasuredOutF32 {
+    /// The plain result.
+    pub value: f32,
+    /// The standard deviation of the result.
+    pub std_dev: f32,
+    /// 0, or `kind + 256 * (input + 1)`.
+    pub note: i32,
+}
+
+/// The failure of the measured input `name` (its constructor failed); `inputs` are the C names.
+fn measured_fail(e: &UncertainError, name: &str, inputs: &[&str]) -> Fail {
+    let position = inputs.iter().position(|n| *n == name);
+    match e {
+        UncertainError::BadStdDev { .. } => Fail::Ready(Fault {
+            code: at(RM_DIMENSIONAL_BAD_STD_DEV, position),
+            field: "std_dev",
+            reason: "a standard deviation is negative, infinite or NaN",
+        }),
+        other => Fail::Ready(uncertain_fault(other, inputs)),
+    }
+}
+
+/// The note of a warning that names `input`.
+fn measured_note(
+    warning: Option<ricemath_dimensional::uncertain::Warning>,
+    inputs: &[&str],
+) -> i32 {
+    warning.map_or(0, |w| {
+        let place = inputs.iter().position(|n| *n == w.input).unwrap_or(0);
+        RM_DIMENSIONAL_NOTE_NEAR_LIMIT + 256 * i32::try_from(place + 1).unwrap_or(0)
+    })
+}
+
+/// One exported measured function of the float type `$t`.
+macro_rules! measured_one {
+    ($doc:literal, $name:ident, $min:ident, $mout:ident, $core:path, ($($arg:ident),+)) => {
+        #[doc = $doc]
+        ///
+        /// Each input is a measured struct in plain order. A zero note means no report. The
+        /// output changes only on code 0.
+        ///
+        /// # Safety
+        ///
+        /// `out` is null, or is aligned and valid for a write of one struct. `detail` is null, or
+        /// is aligned and valid for a write of one struct. They overlap no other argument.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name($($arg: $min,)+ out: *mut $mout, detail: *mut RmDimensionalErrorDetail) -> i32 {
+            let inputs: &[&str] = &[$(stringify!($arg)),+, "out"];
+            if out.is_null() {
+                let fault = Fault {
+                    code: at(RM_DIMENSIONAL_NULL_POINTER, Some(inputs.len() - 1)),
+                    field: "out",
+                    reason: "the pointer is null",
+                };
+                return finish(Err(fault), detail);
+            }
+            let result = run(inputs, || {
+                $(
+                    let $arg = ricemath_dimensional::uncertain::Measured::new($arg.value, $arg.std_dev)
+                        .map_err(|e| measured_fail(&e, stringify!($arg), inputs))?;
+                )+
+                let u = $core($($arg),+).map_err(|e| Fail::Ready(uncertain_fault(&e, inputs)))?;
+                let note = measured_note(u.warning, inputs);
+                // SAFETY: `out` is not null and the caller keeps the rules of `# Safety`.
+                unsafe { out.write($mout { value: u.value, std_dev: u.std_dev, note }) };
+                Ok(())
+            });
+            finish(result, detail)
+        }
+    };
+}
+
+/// The `double` and the `float` measured function of one core function.
+macro_rules! measured_export {
+    ($doc:literal, $name:ident, $name_f32:ident, $core:path, $args:tt) => {
+        measured_one!($doc, $name, RmMeasured, RmMeasuredOut, $core, $args);
+        measured_one!(
+            $doc,
+            $name_f32,
+            RmMeasuredF32,
+            RmMeasuredOutF32,
+            $core,
+            $args
+        );
+    };
+}
+
+measured_export!(
+    "Measured form of `reynolds`.",
+    rm_dimensional_reynolds_u,
+    rm_dimensional_reynolds_f32_u,
+    flow::reynolds_u,
+    (rho, v, l, mu)
+);
+measured_export!(
+    "Measured form of `reynolds_kinematic`.",
+    rm_dimensional_reynolds_kinematic_u,
+    rm_dimensional_reynolds_kinematic_f32_u,
+    flow::reynolds_kinematic_u,
+    (v, l, nu)
+);
+measured_export!(
+    "Measured form of `mach`.",
+    rm_dimensional_mach_u,
+    rm_dimensional_mach_f32_u,
+    flow::mach_u,
+    (v, c)
+);
+measured_export!(
+    "Measured form of `froude`.",
+    rm_dimensional_froude_u,
+    rm_dimensional_froude_f32_u,
+    flow::froude_u,
+    (v, g, l)
+);
+measured_export!(
+    "Measured form of `euler`.",
+    rm_dimensional_euler_u,
+    rm_dimensional_euler_f32_u,
+    flow::euler_u,
+    (dp, rho, v)
+);
+measured_export!(
+    "Measured form of `strouhal`.",
+    rm_dimensional_strouhal_u,
+    rm_dimensional_strouhal_f32_u,
+    forces::strouhal_u,
+    (f, l, v)
+);
+measured_export!(
+    "Measured form of `knudsen`.",
+    rm_dimensional_knudsen_u,
+    rm_dimensional_knudsen_f32_u,
+    forces::knudsen_u,
+    (lambda, l)
+);
+measured_export!(
+    "Measured form of `weber`.",
+    rm_dimensional_weber_u,
+    rm_dimensional_weber_f32_u,
+    forces::weber_u,
+    (rho, v, l, sigma)
+);
+measured_export!(
+    "Measured form of `capillary`.",
+    rm_dimensional_capillary_u,
+    rm_dimensional_capillary_f32_u,
+    forces::capillary_u,
+    (mu, v, sigma)
+);
+measured_export!(
+    "Measured form of `bond`.",
+    rm_dimensional_bond_u,
+    rm_dimensional_bond_f32_u,
+    forces::bond_u,
+    (drho, g, l, sigma)
+);
+measured_export!(
+    "Measured form of `prandtl`.",
+    rm_dimensional_prandtl_u,
+    rm_dimensional_prandtl_f32_u,
+    heat::prandtl_u,
+    (cp, mu, k)
+);
+measured_export!(
+    "Measured form of `nusselt`.",
+    rm_dimensional_nusselt_u,
+    rm_dimensional_nusselt_f32_u,
+    heat::nusselt_u,
+    (h, l, k)
+);
+measured_export!(
+    "Measured form of `biot`.",
+    rm_dimensional_biot_u,
+    rm_dimensional_biot_f32_u,
+    heat::biot_u,
+    (h, l, k)
+);
+measured_export!(
+    "Measured form of `peclet`.",
+    rm_dimensional_peclet_u,
+    rm_dimensional_peclet_f32_u,
+    heat::peclet_u,
+    (v, l, alpha)
+);
+measured_export!(
+    "Measured form of `stanton`.",
+    rm_dimensional_stanton_u,
+    rm_dimensional_stanton_f32_u,
+    heat::stanton_u,
+    (h, rho, v, cp)
+);
+measured_export!(
+    "Measured form of `fourier`.",
+    rm_dimensional_fourier_u,
+    rm_dimensional_fourier_f32_u,
+    heat::fourier_u,
+    (alpha, t, l)
+);
+measured_export!(
+    "Measured form of `schmidt`.",
+    rm_dimensional_schmidt_u,
+    rm_dimensional_schmidt_f32_u,
+    mass::schmidt_u,
+    (nu, d)
+);
+measured_export!(
+    "Measured form of `sherwood`.",
+    rm_dimensional_sherwood_u,
+    rm_dimensional_sherwood_f32_u,
+    mass::sherwood_u,
+    (hm, l, d)
+);
+measured_export!(
+    "Measured form of `lewis`.",
+    rm_dimensional_lewis_u,
+    rm_dimensional_lewis_f32_u,
+    mass::lewis_u,
+    (alpha, d)
+);
+measured_export!(
+    "Measured form of `mass_peclet`.",
+    rm_dimensional_mass_peclet_u,
+    rm_dimensional_mass_peclet_f32_u,
+    mass::mass_peclet_u,
+    (v, l, d)
+);
+measured_export!(
+    "Measured form of `grashof`.",
+    rm_dimensional_grashof_u,
+    rm_dimensional_grashof_f32_u,
+    convection::grashof_u,
+    (g, beta, dt, l, nu)
+);
+measured_export!(
+    "Measured form of `rayleigh`.",
+    rm_dimensional_rayleigh_u,
+    rm_dimensional_rayleigh_f32_u,
+    convection::rayleigh_u,
+    (g, beta, dt, l, nu, alpha)
+);
+measured_export!(
+    "Measured form of `richardson`.",
+    rm_dimensional_richardson_u,
+    rm_dimensional_richardson_f32_u,
+    convection::richardson_u,
+    (g, beta, dt, l, v)
+);
+measured_export!(
+    "Measured form of `eckert`.",
+    rm_dimensional_eckert_u,
+    rm_dimensional_eckert_f32_u,
+    convection::eckert_u,
+    (v, cp, dt)
+);
+measured_export!(
+    "Measured form of `archimedes`.",
+    rm_dimensional_archimedes_u,
+    rm_dimensional_archimedes_f32_u,
+    forces::archimedes_u,
+    (rho, drho, g, l, mu)
+);
+measured_export!(
+    "Measured form of `galilei`.",
+    rm_dimensional_galilei_u,
+    rm_dimensional_galilei_f32_u,
+    forces::galilei_u,
+    (g, l, nu)
+);
+measured_export!(
+    "Measured form of `morton`.",
+    rm_dimensional_morton_u,
+    rm_dimensional_morton_f32_u,
+    forces::morton_u,
+    (g, mu, drho, rho, sigma)
+);
+measured_export!(
+    "Measured form of `ohnesorge`.",
+    rm_dimensional_ohnesorge_u,
+    rm_dimensional_ohnesorge_f32_u,
+    forces::ohnesorge_u,
+    (mu, rho, sigma, l)
+);
+measured_export!(
+    "Measured form of `dean`.",
+    rm_dimensional_dean_u,
+    rm_dimensional_dean_f32_u,
+    forces::dean_u,
+    (rho, v, d, mu, dc)
+);
+measured_export!(
+    "Measured form of `rossby`.",
+    rm_dimensional_rossby_u,
+    rm_dimensional_rossby_f32_u,
+    forces::rossby_u,
+    (v, f, l)
+);
+measured_export!(
+    "Measured form of `ekman`.",
+    rm_dimensional_ekman_u,
+    rm_dimensional_ekman_f32_u,
+    forces::ekman_u,
+    (nu, f, l)
+);
+measured_export!(
+    "Measured form of `cauchy`.",
+    rm_dimensional_cauchy_u,
+    rm_dimensional_cauchy_f32_u,
+    forces::cauchy_u,
+    (rho, v, k_bulk)
+);
+measured_export!(
+    "Measured form of `stokes_number`.",
+    rm_dimensional_stokes_number_u,
+    rm_dimensional_stokes_number_f32_u,
+    forces::stokes_number_u,
+    (tau, v, l)
+);
+measured_export!(
+    "Measured form of `hartmann`.",
+    rm_dimensional_hartmann_u,
+    rm_dimensional_hartmann_f32_u,
+    forces::hartmann_u,
+    (b, l, sigma_e, mu)
+);
+measured_export!(
+    "Measured form of `jakob`.",
+    rm_dimensional_jakob_u,
+    rm_dimensional_jakob_f32_u,
+    heat::jakob_u,
+    (cp, dt, h_fg)
+);
+measured_export!(
+    "Measured form of `stefan`.",
+    rm_dimensional_stefan_u,
+    rm_dimensional_stefan_f32_u,
+    heat::stefan_u,
+    (cp, dt, l_f)
+);
+measured_export!(
+    "Measured form of `graetz`.",
+    rm_dimensional_graetz_u,
+    rm_dimensional_graetz_f32_u,
+    heat::graetz_u,
+    (v, d, x, alpha)
+);
+measured_export!(
+    "Measured form of `boiling`.",
+    rm_dimensional_boiling_u,
+    rm_dimensional_boiling_f32_u,
+    heat::boiling_u,
+    (q, mass_flux, h_fg)
+);
+measured_export!(
+    "Measured form of `damkohler`.",
+    rm_dimensional_damkohler_u,
+    rm_dimensional_damkohler_f32_u,
+    mass::damkohler_u,
+    (k, l, v)
+);
+measured_export!(
+    "Measured form of `thiele_modulus`.",
+    rm_dimensional_thiele_modulus_u,
+    rm_dimensional_thiele_modulus_f32_u,
+    mass::thiele_modulus_u,
+    (l, k, d)
+);
+measured_export!(
+    "Measured form of `mass_stanton`.",
+    rm_dimensional_mass_stanton_u,
+    rm_dimensional_mass_stanton_f32_u,
+    mass::mass_stanton_u,
+    (hm, v)
+);
+measured_export!(
+    "Measured form of `mass_biot`.",
+    rm_dimensional_mass_biot_u,
+    rm_dimensional_mass_biot_f32_u,
+    mass::mass_biot_u,
+    (hm, l, d)
+);
+
 macro_rules! export_exact {
     ($doc:literal, $name:ident, $adapter:ident, $args:tt) => {
         export_one!($doc, $name, f64, $adapter, $args);
