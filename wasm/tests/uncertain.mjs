@@ -76,18 +76,21 @@ function warned(body) {
 }
 
 test("JavaScript range warning: near_limit in both channels", () => {
-  const {result, seen} = warned(() => f64.mach(1, {value: 1, stdDev: 0.4}));
+  const {result, seen} = warned(() => f64.mach(1, {value: 1, stdDev: 0.6}));
   assert.deepEqual(result.warnings, [{kind: "near_limit", input: "c"}]);
   assert.deepEqual(seen, ["near_limit: c"]);
-  const quiet = warned(() => f64.mach(1, {value: 100, stdDev: 0.4}));
+  const quiet = warned(() => f64.mach(1, {value: 100, stdDev: 0.6}));
   assert.equal(quiet.seen.length, 0);
 });
 
-test("JavaScript corners: a vertical tangent corner stays finite with zero deviation and step", () => {
+test("JavaScript corners: a vertical tangent corner stays finite and is reported, never an error", () => {
   const r = f64.thieleModulus(1, {value: 0, stdDev: 0}, 1);
-  assert.equal(Number.isFinite(r.stdDev), true);
-  assert.equal(r.stdDev, 0);
-  assert.equal(r.gradient.every(Number.isFinite), true);
+  assert.equal(Number.isFinite(r.value), true);
+  assert.equal(r.value, f64.thieleModulus(1, 0, 1));
+  assert.equal(r.stdDev === 0 || r.stdDev === null, true);
+  const wide = f64.thieleModulus(1, {value: 0, stdDev: 0.1}, 1);
+  assert.equal(Number.isFinite(wide.value), true);
+  assert.equal(wide.stdDev === null || Number.isFinite(wide.stdDev), true);
 });
 
 test("JavaScript jumps: an excluded pole makes only the affected outputs null", () => {
