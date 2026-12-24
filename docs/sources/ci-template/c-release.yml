@@ -13,6 +13,10 @@ env:
   LIB_CAPI_PACKAGE: ricemath-roots-capi
   LIB_CAPI_FILE: ricemath_roots_capi
   LIB_HEADER: ricemath_roots.h
+  LIB_WASM_PACKAGE: ricemath-roots-wasm
+  LIB_PYTHON_PACKAGE: pyrmathroots
+  LIB_RESULTS_VARIABLE: RICEMATH_ROOTS_RESULTS
+  LIB_REPLAY_EXAMPLE: catalog_results
   CARGO_BUILD_JOBS: '2'
   # LF line ends on every runner: git reads these before the checkout step.
   GIT_CONFIG_COUNT: '2'
@@ -163,14 +167,15 @@ jobs:
         if: matrix.level == 'baseline' || env.RUN_LEVEL == 'yes'
         env:
           RUSTFLAGS: ''
-          RICEMATH_DIMENSIONAL_BACKEND: ctypes
+          RICEMATH_ROOTS_BACKEND: ctypes
         run: |
-          cargo run --locked --quiet --target "$TARGET" -p ricemath-roots-wasm --example fixture_results > fixture_results.tsv
-          export RICEMATH_DIMENSIONAL_RESULTS="$PWD/fixture_results.tsv"
-          export RICEMATH_DIMENSIONAL_LIB="$PWD/$PACKAGE/lib/$SHARED"
+          cargo run --locked --quiet --target "$TARGET" -p "$LIB_WASM_PACKAGE" --example "$LIB_REPLAY_EXAMPLE" > fixture_results.tsv
+          export "$LIB_RESULTS_VARIABLE=$PWD/fixture_results.tsv"
+          export RICEMATH_ROOTS_LIB="$PWD/$PACKAGE/lib/$SHARED"
           python -m pip install pytest
-          PYTHONPATH="$PWD/python" python -c "import pyrmathroots as m; assert m.BACKEND == 'ctypes'"
-          PYTHONPATH="$PWD/python" python -m pytest -q -p no:cacheprovider --rootdir . python/tests/test_replay.py
+          export PYTHONPATH="$PWD/python"
+          python -c "import $LIB_PYTHON_PACKAGE as m; assert m.BACKEND == 'ctypes'"
+          python -m pytest -q -p no:cacheprovider --rootdir . python/tests/test_replay.py
       - name: Pack with stable entry order and timestamps
         run: |
           python - <<'PY'

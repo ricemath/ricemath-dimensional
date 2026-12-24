@@ -13,6 +13,10 @@ env:
   LIB_CAPI_PACKAGE: ricemath-dimensional-capi
   LIB_CAPI_FILE: ricemath_dimensional_capi
   LIB_HEADER: ricemath_dimensional.h
+  LIB_WASM_PACKAGE: ricemath-dimensional-wasm
+  LIB_PYTHON_PACKAGE: pyrmathdimensional
+  LIB_RESULTS_VARIABLE: RICEMATH_DIMENSIONAL_RESULTS
+  LIB_REPLAY_EXAMPLE: fixture_results
   CARGO_BUILD_JOBS: '2'
   # LF line ends on every runner: git reads these before the checkout step.
   GIT_CONFIG_COUNT: '2'
@@ -166,12 +170,13 @@ jobs:
           RUSTFLAGS: ''
           RICEMATH_DIMENSIONAL_BACKEND: ctypes
         run: |
-          cargo run --locked --quiet --target "$TARGET" -p ricemath-dimensional-wasm --example fixture_results > fixture_results.tsv
-          export RICEMATH_DIMENSIONAL_RESULTS="$PWD/fixture_results.tsv"
+          cargo run --locked --quiet --target "$TARGET" -p "$LIB_WASM_PACKAGE" --example "$LIB_REPLAY_EXAMPLE" > fixture_results.tsv
+          export "$LIB_RESULTS_VARIABLE=$PWD/fixture_results.tsv"
           export RICEMATH_DIMENSIONAL_LIB="$PWD/$PACKAGE/lib/$SHARED"
           python -m pip install pytest
-          PYTHONPATH="$PWD/python" python -c "import pyrmathdimensional as m; assert m.BACKEND == 'ctypes'"
-          PYTHONPATH="$PWD/python" python -m pytest -q -p no:cacheprovider --rootdir . python/tests/test_replay.py
+          export PYTHONPATH="$PWD/python"
+          python -c "import $LIB_PYTHON_PACKAGE as m; assert m.BACKEND == 'ctypes'"
+          python -m pytest -q -p no:cacheprovider --rootdir . python/tests/test_replay.py
       - name: Pack with stable entry order and timestamps
         run: |
           python - <<'PY'
