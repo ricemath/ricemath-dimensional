@@ -23,15 +23,30 @@ fn measured_inputs_of_the_matlab_functions_match_the_reference() {
         return;
     }
     let build = Command::new("cargo")
-        .args(["build", "--offline", "--release", "-p", "ricemath-dimensional-capi"])
+        .args([
+            "build",
+            "--offline",
+            "--release",
+            "-p",
+            "ricemath-dimensional-capi",
+        ])
         .current_dir(root())
         .output()
         .expect("build capi");
-    assert!(build.status.success(), "{}", String::from_utf8_lossy(&build.stderr));
+    assert!(
+        build.status.success(),
+        "{}",
+        String::from_utf8_lossy(&build.stderr)
+    );
     let out_dir = root().join("target/matlab-uncertain");
     fs::create_dir_all(&out_dir).expect("make output folder");
     let mex = Command::new("mkoctfile")
-        .args(["--mex", "-Icapi/include", "-Imatlab/src", "-Imatlab/generated"])
+        .args([
+            "--mex",
+            "-Icapi/include",
+            "-Imatlab/src",
+            "-Imatlab/generated",
+        ])
         .arg("matlab/src/mex_core.c")
         .arg("target/release/libricemath_dimensional_capi.a")
         .args(["-ldl", "-lpthread", "-lm", "-o"])
@@ -40,7 +55,11 @@ fn measured_inputs_of_the_matlab_functions_match_the_reference() {
         .current_dir(root())
         .output()
         .expect("run mkoctfile");
-    assert!(mex.status.success(), "{}", String::from_utf8_lossy(&mex.stderr));
+    assert!(
+        mex.status.success(),
+        "{}",
+        String::from_utf8_lossy(&mex.stderr)
+    );
     let script = format!(
         "addpath('matlab/src', 'matlab/generated', '{}'); \
          [passed, total] = test('matlab/tests/test_uncertain.m', 'quiet'); \
@@ -48,7 +67,14 @@ fn measured_inputs_of_the_matlab_functions_match_the_reference() {
         out_dir.display()
     );
     let run = Command::new("octave")
-        .args(["--no-gui", "--no-window-system", "--norc", "--quiet", "--eval", &script])
+        .args([
+            "--no-gui",
+            "--no-window-system",
+            "--norc",
+            "--quiet",
+            "--eval",
+            &script,
+        ])
         .current_dir(root())
         .output()
         .expect("run octave");
