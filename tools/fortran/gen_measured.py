@@ -100,11 +100,11 @@ def main() -> None:
             f"  interface {name}\n    module procedure {name}_measured\n"
             f"  end interface {name}\n"
         )
-    o.append(
+    o.extend((
         "  interface note_text\n    module procedure note_text_of\n"
-        "  end interface note_text\n"
-    )
-    o.append("\ncontains\n")
+        "  end interface note_text\n",
+        "\ncontains\n",
+    ))
     o.append("""
   ! The text of a note: none, or near_limit followed by the input name.
   function note_text_of(note) result(text)
