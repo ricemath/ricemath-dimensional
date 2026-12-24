@@ -7,11 +7,13 @@ import struct
 import sys
 import warnings
 from pathlib import Path
+from typing import Any
 
-import pyrmathdimensional as dim
+import pyrmathdimensional as _dim
 import pytest
 from pyrmathdimensional import _functions, _uncertain
 
+dim: Any = _dim
 ROOT = Path(__file__).resolve().parents[2]
 REFERENCE = ROOT / "tests/data/uncertain_reference.tsv"
 
@@ -32,7 +34,7 @@ class Aff:
         """Sum over shared atoms."""
         return sum(c * other.atoms.get(k, 0.0) for k, c in self.atoms.items())
 
-    def __add__(self, other: object) -> "Aff":
+    def __add__(self, other: Any) -> "Aff":
         """Add a number or a measured number."""
         o = other if isinstance(other, Aff) else Aff(other, {})
         keys = self.atoms.keys() | o.atoms.keys()
@@ -45,7 +47,7 @@ class Aff:
         """Negate."""
         return Aff(-self.nominal, {k: -c for k, c in self.atoms.items()})
 
-    def __sub__(self, other: object) -> "Aff":
+    def __sub__(self, other: Any) -> "Aff":
         """Subtract a number or a measured number."""
         return self + -other
 
@@ -131,6 +133,7 @@ def test_correlations_cancel() -> None:
     both = dim.mach(x, measured(4.0, 0.0, "c"))
     assert both.std_dev == first.std_dev
     matrix = _uncertain.correlations([x, x])
+    assert matrix is not None
     assert list(matrix) == [1.0, 1.0, 1.0, 1.0]
     assert _uncertain.correlations([x, measured(4.0, 0.5, "y")]) is None
 
@@ -141,7 +144,8 @@ def test_bad_std_dev_names_std_dev(bad: float) -> None:
     with pytest.raises(_uncertain.BadStdDevError) as caught:
         dim.mach(2.0, _Raw(4.0, bad))
     assert caught.value.name == "std_dev"
-    assert caught.value.input == "c"
+    error: Any = caught.value
+    assert error.input == "c"
     assert isinstance(caught.value, ValueError)
 
 
@@ -190,8 +194,8 @@ def test_stubs_and_batch() -> None:
     tree = ast.parse((ROOT / "python/pyrmathdimensional/__init__.pyi").read_text())
     defs = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "mach"]
     assert len(defs) == 2
-    assert ast.unparse(defs[0].args.args[0].annotation) == "float"
-    assert "_Num" in ast.unparse(defs[1].args.args[0].annotation)
+    assert ast.unparse(defs[0].args.args[0].annotation or ast.Pass()) == "float"
+    assert "_Num" in ast.unparse(defs[1].args.args[0].annotation or ast.Pass())
     for node in defs:
         assert [ast.unparse(d) for d in node.decorator_list] == ["overload"]
     with pytest.raises(TypeError, match="uncertain array elements"):

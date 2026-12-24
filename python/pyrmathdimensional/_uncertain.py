@@ -9,6 +9,7 @@ import math
 import warnings
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
+from typing import Any
 
 from ._errors import DimensionalError, check
 from ._native import LIB, TYPES
@@ -91,7 +92,7 @@ def correlations(inputs: Sequence) -> ct.Array | None:
     return (ct.c_double * (n * n))(*(x for row in matrix for x in row)) if found else None
 
 
-def _std(x: object) -> float:
+def _std(x: Any) -> float:
     return float(x.std_dev) if is_measured(x) else 0.0
 
 
