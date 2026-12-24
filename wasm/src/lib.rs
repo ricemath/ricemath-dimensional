@@ -649,6 +649,9 @@ pub extern "C" fn rm_dimensional_wasm_status_name(status: i32) -> u32 {
         3 => c"null_pointer",
         4 => c"panic",
         5 => c"unknown_error",
+        6 => c"bad_std_dev",
+        7 => c"bad_correlation",
+        8 => c"unavailable",
         RM_DIMENSIONAL_WASM_BAD_CALL => c"bad_call",
         _ => return 0,
     };
