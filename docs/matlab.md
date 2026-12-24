@@ -119,6 +119,26 @@ end
 ricemath:dimensional:invalid_input
 ```
 
+## Measured inputs
+
+The number functions of Flow, Forces, Convection, Heat and Mass also take a scalar struct with the fields `value` and `std_dev` in place of a number. The argument order is the same, and plain numbers can be mixed with structs. The two calls side by side:
+
+```matlab
+plain = ricemath.dimensional.mach(6, 2)
+measured = ricemath.dimensional.mach(struct('value', 6, 'std_dev', 0.3), ...
+                                     struct('value', 2, 'std_dev', 0.1))
+```
+
+The result of the second call is a struct with `value`, `std_dev`, `gradient` (one partial derivative for each input, in argument order) and `unavailable` (text; empty when the result is complete).
+
+Plain calls do not change: their signatures, types, errors, result bits and speed stay as they are, and a plain call never looks at a struct. A struct array is an error.
+
+The inputs are independent: the variance is the sum of the squared gradient entries times the squared deviations (the full covariance formula with an identity correlation). A `std_dev` of 0 means an exact input, and a temperature deviation is a difference. For correlated inputs, use the `gradient` output and your own covariance matrix: the variance is `g * C * g'`.
+
+Errors of the plain call keep their reason. A `std_dev` that is negative, infinite or NaN is an error that names `std_dev`. When the two-deviation interval of an input leaves its range, the call returns the full result and `warning` raises the identifier `ricemath:dimensional:near_limit`. When a slope is not available, `std_dev` is NaN and `unavailable` holds the reason.
+
+RiceMath Uncertain handles are indistinguishable from ordinary doubles in MATLAB: a handle that is passed as a number is read as its plain value and carries no deviation. Pass a struct to give a deviation.
+
 ## Functions
 
 Each function has its own section below. The index links to each section.

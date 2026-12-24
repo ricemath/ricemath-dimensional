@@ -87,6 +87,384 @@ mxArray *value = mxCreateNumericMatrix(1, 1, mxINT32_CLASS, mxREAL);
 const int32_t number = i == 2 ? e->rank : e->variables;
 memcpy(mxGetData(value), &number, sizeof(number));
 mxSetField(out, 0, fields[i], value); } return out; }
+static mxArray *call_reynolds_u(int nrhs, const mxArray *args[], mxArray **fault) {
+require_count(nrhs, 4);
+double value[4]; double deviation[4]; double grad[4];
+for (int i = 0; i < 4; ++i) { read_measured(args[i], &value[i], &deviation[i]); }
+double result; double spread; int32_t note;
+rm_dimensional_error_detail detail;
+int32_t status = rm_dimensional_reynolds_propagate(value, deviation, NULL, &result, &spread, &note, grad, &detail);
+if (check_status(status, &detail, fault)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
+return pack_measured(result, spread, note, grad, 4); }
+static mxArray *call_reynolds_kinematic_u(int nrhs, const mxArray *args[], mxArray **fault) {
+require_count(nrhs, 3);
+double value[3]; double deviation[3]; double grad[3];
+for (int i = 0; i < 3; ++i) { read_measured(args[i], &value[i], &deviation[i]); }
+double result; double spread; int32_t note;
+rm_dimensional_error_detail detail;
+int32_t status = rm_dimensional_reynolds_kinematic_propagate(value, deviation, NULL, &result, &spread, &note, grad, &detail);
+if (check_status(status, &detail, fault)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
+return pack_measured(result, spread, note, grad, 3); }
+static mxArray *call_mach_u(int nrhs, const mxArray *args[], mxArray **fault) {
+require_count(nrhs, 2);
+double value[2]; double deviation[2]; double grad[2];
+for (int i = 0; i < 2; ++i) { read_measured(args[i], &value[i], &deviation[i]); }
+double result; double spread; int32_t note;
+rm_dimensional_error_detail detail;
+int32_t status = rm_dimensional_mach_propagate(value, deviation, NULL, &result, &spread, &note, grad, &detail);
+if (check_status(status, &detail, fault)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
+return pack_measured(result, spread, note, grad, 2); }
+static mxArray *call_froude_u(int nrhs, const mxArray *args[], mxArray **fault) {
+require_count(nrhs, 3);
+double value[3]; double deviation[3]; double grad[3];
+for (int i = 0; i < 3; ++i) { read_measured(args[i], &value[i], &deviation[i]); }
+double result; double spread; int32_t note;
+rm_dimensional_error_detail detail;
+int32_t status = rm_dimensional_froude_propagate(value, deviation, NULL, &result, &spread, &note, grad, &detail);
+if (check_status(status, &detail, fault)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
+return pack_measured(result, spread, note, grad, 3); }
+static mxArray *call_euler_u(int nrhs, const mxArray *args[], mxArray **fault) {
+require_count(nrhs, 3);
+double value[3]; double deviation[3]; double grad[3];
+for (int i = 0; i < 3; ++i) { read_measured(args[i], &value[i], &deviation[i]); }
+double result; double spread; int32_t note;
+rm_dimensional_error_detail detail;
+int32_t status = rm_dimensional_euler_propagate(value, deviation, NULL, &result, &spread, &note, grad, &detail);
+if (check_status(status, &detail, fault)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
+return pack_measured(result, spread, note, grad, 3); }
+static mxArray *call_strouhal_u(int nrhs, const mxArray *args[], mxArray **fault) {
+require_count(nrhs, 3);
+double value[3]; double deviation[3]; double grad[3];
+for (int i = 0; i < 3; ++i) { read_measured(args[i], &value[i], &deviation[i]); }
+double result; double spread; int32_t note;
+rm_dimensional_error_detail detail;
+int32_t status = rm_dimensional_strouhal_propagate(value, deviation, NULL, &result, &spread, &note, grad, &detail);
+if (check_status(status, &detail, fault)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
+return pack_measured(result, spread, note, grad, 3); }
+static mxArray *call_knudsen_u(int nrhs, const mxArray *args[], mxArray **fault) {
+require_count(nrhs, 2);
+double value[2]; double deviation[2]; double grad[2];
+for (int i = 0; i < 2; ++i) { read_measured(args[i], &value[i], &deviation[i]); }
+double result; double spread; int32_t note;
+rm_dimensional_error_detail detail;
+int32_t status = rm_dimensional_knudsen_propagate(value, deviation, NULL, &result, &spread, &note, grad, &detail);
+if (check_status(status, &detail, fault)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
+return pack_measured(result, spread, note, grad, 2); }
+static mxArray *call_weber_u(int nrhs, const mxArray *args[], mxArray **fault) {
+require_count(nrhs, 4);
+double value[4]; double deviation[4]; double grad[4];
+for (int i = 0; i < 4; ++i) { read_measured(args[i], &value[i], &deviation[i]); }
+double result; double spread; int32_t note;
+rm_dimensional_error_detail detail;
+int32_t status = rm_dimensional_weber_propagate(value, deviation, NULL, &result, &spread, &note, grad, &detail);
+if (check_status(status, &detail, fault)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
+return pack_measured(result, spread, note, grad, 4); }
+static mxArray *call_capillary_u(int nrhs, const mxArray *args[], mxArray **fault) {
+require_count(nrhs, 3);
+double value[3]; double deviation[3]; double grad[3];
+for (int i = 0; i < 3; ++i) { read_measured(args[i], &value[i], &deviation[i]); }
+double result; double spread; int32_t note;
+rm_dimensional_error_detail detail;
+int32_t status = rm_dimensional_capillary_propagate(value, deviation, NULL, &result, &spread, &note, grad, &detail);
+if (check_status(status, &detail, fault)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
+return pack_measured(result, spread, note, grad, 3); }
+static mxArray *call_bond_u(int nrhs, const mxArray *args[], mxArray **fault) {
+require_count(nrhs, 4);
+double value[4]; double deviation[4]; double grad[4];
+for (int i = 0; i < 4; ++i) { read_measured(args[i], &value[i], &deviation[i]); }
+double result; double spread; int32_t note;
+rm_dimensional_error_detail detail;
+int32_t status = rm_dimensional_bond_propagate(value, deviation, NULL, &result, &spread, &note, grad, &detail);
+if (check_status(status, &detail, fault)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
+return pack_measured(result, spread, note, grad, 4); }
+static mxArray *call_prandtl_u(int nrhs, const mxArray *args[], mxArray **fault) {
+require_count(nrhs, 3);
+double value[3]; double deviation[3]; double grad[3];
+for (int i = 0; i < 3; ++i) { read_measured(args[i], &value[i], &deviation[i]); }
+double result; double spread; int32_t note;
+rm_dimensional_error_detail detail;
+int32_t status = rm_dimensional_prandtl_propagate(value, deviation, NULL, &result, &spread, &note, grad, &detail);
+if (check_status(status, &detail, fault)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
+return pack_measured(result, spread, note, grad, 3); }
+static mxArray *call_nusselt_u(int nrhs, const mxArray *args[], mxArray **fault) {
+require_count(nrhs, 3);
+double value[3]; double deviation[3]; double grad[3];
+for (int i = 0; i < 3; ++i) { read_measured(args[i], &value[i], &deviation[i]); }
+double result; double spread; int32_t note;
+rm_dimensional_error_detail detail;
+int32_t status = rm_dimensional_nusselt_propagate(value, deviation, NULL, &result, &spread, &note, grad, &detail);
+if (check_status(status, &detail, fault)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
+return pack_measured(result, spread, note, grad, 3); }
+static mxArray *call_biot_u(int nrhs, const mxArray *args[], mxArray **fault) {
+require_count(nrhs, 3);
+double value[3]; double deviation[3]; double grad[3];
+for (int i = 0; i < 3; ++i) { read_measured(args[i], &value[i], &deviation[i]); }
+double result; double spread; int32_t note;
+rm_dimensional_error_detail detail;
+int32_t status = rm_dimensional_biot_propagate(value, deviation, NULL, &result, &spread, &note, grad, &detail);
+if (check_status(status, &detail, fault)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
+return pack_measured(result, spread, note, grad, 3); }
+static mxArray *call_peclet_u(int nrhs, const mxArray *args[], mxArray **fault) {
+require_count(nrhs, 3);
+double value[3]; double deviation[3]; double grad[3];
+for (int i = 0; i < 3; ++i) { read_measured(args[i], &value[i], &deviation[i]); }
+double result; double spread; int32_t note;
+rm_dimensional_error_detail detail;
+int32_t status = rm_dimensional_peclet_propagate(value, deviation, NULL, &result, &spread, &note, grad, &detail);
+if (check_status(status, &detail, fault)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
+return pack_measured(result, spread, note, grad, 3); }
+static mxArray *call_stanton_u(int nrhs, const mxArray *args[], mxArray **fault) {
+require_count(nrhs, 4);
+double value[4]; double deviation[4]; double grad[4];
+for (int i = 0; i < 4; ++i) { read_measured(args[i], &value[i], &deviation[i]); }
+double result; double spread; int32_t note;
+rm_dimensional_error_detail detail;
+int32_t status = rm_dimensional_stanton_propagate(value, deviation, NULL, &result, &spread, &note, grad, &detail);
+if (check_status(status, &detail, fault)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
+return pack_measured(result, spread, note, grad, 4); }
+static mxArray *call_fourier_u(int nrhs, const mxArray *args[], mxArray **fault) {
+require_count(nrhs, 3);
+double value[3]; double deviation[3]; double grad[3];
+for (int i = 0; i < 3; ++i) { read_measured(args[i], &value[i], &deviation[i]); }
+double result; double spread; int32_t note;
+rm_dimensional_error_detail detail;
+int32_t status = rm_dimensional_fourier_propagate(value, deviation, NULL, &result, &spread, &note, grad, &detail);
+if (check_status(status, &detail, fault)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
+return pack_measured(result, spread, note, grad, 3); }
+static mxArray *call_schmidt_u(int nrhs, const mxArray *args[], mxArray **fault) {
+require_count(nrhs, 2);
+double value[2]; double deviation[2]; double grad[2];
+for (int i = 0; i < 2; ++i) { read_measured(args[i], &value[i], &deviation[i]); }
+double result; double spread; int32_t note;
+rm_dimensional_error_detail detail;
+int32_t status = rm_dimensional_schmidt_propagate(value, deviation, NULL, &result, &spread, &note, grad, &detail);
+if (check_status(status, &detail, fault)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
+return pack_measured(result, spread, note, grad, 2); }
+static mxArray *call_sherwood_u(int nrhs, const mxArray *args[], mxArray **fault) {
+require_count(nrhs, 3);
+double value[3]; double deviation[3]; double grad[3];
+for (int i = 0; i < 3; ++i) { read_measured(args[i], &value[i], &deviation[i]); }
+double result; double spread; int32_t note;
+rm_dimensional_error_detail detail;
+int32_t status = rm_dimensional_sherwood_propagate(value, deviation, NULL, &result, &spread, &note, grad, &detail);
+if (check_status(status, &detail, fault)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
+return pack_measured(result, spread, note, grad, 3); }
+static mxArray *call_lewis_u(int nrhs, const mxArray *args[], mxArray **fault) {
+require_count(nrhs, 2);
+double value[2]; double deviation[2]; double grad[2];
+for (int i = 0; i < 2; ++i) { read_measured(args[i], &value[i], &deviation[i]); }
+double result; double spread; int32_t note;
+rm_dimensional_error_detail detail;
+int32_t status = rm_dimensional_lewis_propagate(value, deviation, NULL, &result, &spread, &note, grad, &detail);
+if (check_status(status, &detail, fault)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
+return pack_measured(result, spread, note, grad, 2); }
+static mxArray *call_mass_peclet_u(int nrhs, const mxArray *args[], mxArray **fault) {
+require_count(nrhs, 3);
+double value[3]; double deviation[3]; double grad[3];
+for (int i = 0; i < 3; ++i) { read_measured(args[i], &value[i], &deviation[i]); }
+double result; double spread; int32_t note;
+rm_dimensional_error_detail detail;
+int32_t status = rm_dimensional_mass_peclet_propagate(value, deviation, NULL, &result, &spread, &note, grad, &detail);
+if (check_status(status, &detail, fault)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
+return pack_measured(result, spread, note, grad, 3); }
+static mxArray *call_grashof_u(int nrhs, const mxArray *args[], mxArray **fault) {
+require_count(nrhs, 5);
+double value[5]; double deviation[5]; double grad[5];
+for (int i = 0; i < 5; ++i) { read_measured(args[i], &value[i], &deviation[i]); }
+double result; double spread; int32_t note;
+rm_dimensional_error_detail detail;
+int32_t status = rm_dimensional_grashof_propagate(value, deviation, NULL, &result, &spread, &note, grad, &detail);
+if (check_status(status, &detail, fault)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
+return pack_measured(result, spread, note, grad, 5); }
+static mxArray *call_rayleigh_u(int nrhs, const mxArray *args[], mxArray **fault) {
+require_count(nrhs, 6);
+double value[6]; double deviation[6]; double grad[6];
+for (int i = 0; i < 6; ++i) { read_measured(args[i], &value[i], &deviation[i]); }
+double result; double spread; int32_t note;
+rm_dimensional_error_detail detail;
+int32_t status = rm_dimensional_rayleigh_propagate(value, deviation, NULL, &result, &spread, &note, grad, &detail);
+if (check_status(status, &detail, fault)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
+return pack_measured(result, spread, note, grad, 6); }
+static mxArray *call_richardson_u(int nrhs, const mxArray *args[], mxArray **fault) {
+require_count(nrhs, 5);
+double value[5]; double deviation[5]; double grad[5];
+for (int i = 0; i < 5; ++i) { read_measured(args[i], &value[i], &deviation[i]); }
+double result; double spread; int32_t note;
+rm_dimensional_error_detail detail;
+int32_t status = rm_dimensional_richardson_propagate(value, deviation, NULL, &result, &spread, &note, grad, &detail);
+if (check_status(status, &detail, fault)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
+return pack_measured(result, spread, note, grad, 5); }
+static mxArray *call_eckert_u(int nrhs, const mxArray *args[], mxArray **fault) {
+require_count(nrhs, 3);
+double value[3]; double deviation[3]; double grad[3];
+for (int i = 0; i < 3; ++i) { read_measured(args[i], &value[i], &deviation[i]); }
+double result; double spread; int32_t note;
+rm_dimensional_error_detail detail;
+int32_t status = rm_dimensional_eckert_propagate(value, deviation, NULL, &result, &spread, &note, grad, &detail);
+if (check_status(status, &detail, fault)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
+return pack_measured(result, spread, note, grad, 3); }
+static mxArray *call_archimedes_u(int nrhs, const mxArray *args[], mxArray **fault) {
+require_count(nrhs, 5);
+double value[5]; double deviation[5]; double grad[5];
+for (int i = 0; i < 5; ++i) { read_measured(args[i], &value[i], &deviation[i]); }
+double result; double spread; int32_t note;
+rm_dimensional_error_detail detail;
+int32_t status = rm_dimensional_archimedes_propagate(value, deviation, NULL, &result, &spread, &note, grad, &detail);
+if (check_status(status, &detail, fault)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
+return pack_measured(result, spread, note, grad, 5); }
+static mxArray *call_galilei_u(int nrhs, const mxArray *args[], mxArray **fault) {
+require_count(nrhs, 3);
+double value[3]; double deviation[3]; double grad[3];
+for (int i = 0; i < 3; ++i) { read_measured(args[i], &value[i], &deviation[i]); }
+double result; double spread; int32_t note;
+rm_dimensional_error_detail detail;
+int32_t status = rm_dimensional_galilei_propagate(value, deviation, NULL, &result, &spread, &note, grad, &detail);
+if (check_status(status, &detail, fault)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
+return pack_measured(result, spread, note, grad, 3); }
+static mxArray *call_morton_u(int nrhs, const mxArray *args[], mxArray **fault) {
+require_count(nrhs, 5);
+double value[5]; double deviation[5]; double grad[5];
+for (int i = 0; i < 5; ++i) { read_measured(args[i], &value[i], &deviation[i]); }
+double result; double spread; int32_t note;
+rm_dimensional_error_detail detail;
+int32_t status = rm_dimensional_morton_propagate(value, deviation, NULL, &result, &spread, &note, grad, &detail);
+if (check_status(status, &detail, fault)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
+return pack_measured(result, spread, note, grad, 5); }
+static mxArray *call_ohnesorge_u(int nrhs, const mxArray *args[], mxArray **fault) {
+require_count(nrhs, 4);
+double value[4]; double deviation[4]; double grad[4];
+for (int i = 0; i < 4; ++i) { read_measured(args[i], &value[i], &deviation[i]); }
+double result; double spread; int32_t note;
+rm_dimensional_error_detail detail;
+int32_t status = rm_dimensional_ohnesorge_propagate(value, deviation, NULL, &result, &spread, &note, grad, &detail);
+if (check_status(status, &detail, fault)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
+return pack_measured(result, spread, note, grad, 4); }
+static mxArray *call_dean_u(int nrhs, const mxArray *args[], mxArray **fault) {
+require_count(nrhs, 5);
+double value[5]; double deviation[5]; double grad[5];
+for (int i = 0; i < 5; ++i) { read_measured(args[i], &value[i], &deviation[i]); }
+double result; double spread; int32_t note;
+rm_dimensional_error_detail detail;
+int32_t status = rm_dimensional_dean_propagate(value, deviation, NULL, &result, &spread, &note, grad, &detail);
+if (check_status(status, &detail, fault)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
+return pack_measured(result, spread, note, grad, 5); }
+static mxArray *call_rossby_u(int nrhs, const mxArray *args[], mxArray **fault) {
+require_count(nrhs, 3);
+double value[3]; double deviation[3]; double grad[3];
+for (int i = 0; i < 3; ++i) { read_measured(args[i], &value[i], &deviation[i]); }
+double result; double spread; int32_t note;
+rm_dimensional_error_detail detail;
+int32_t status = rm_dimensional_rossby_propagate(value, deviation, NULL, &result, &spread, &note, grad, &detail);
+if (check_status(status, &detail, fault)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
+return pack_measured(result, spread, note, grad, 3); }
+static mxArray *call_ekman_u(int nrhs, const mxArray *args[], mxArray **fault) {
+require_count(nrhs, 3);
+double value[3]; double deviation[3]; double grad[3];
+for (int i = 0; i < 3; ++i) { read_measured(args[i], &value[i], &deviation[i]); }
+double result; double spread; int32_t note;
+rm_dimensional_error_detail detail;
+int32_t status = rm_dimensional_ekman_propagate(value, deviation, NULL, &result, &spread, &note, grad, &detail);
+if (check_status(status, &detail, fault)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
+return pack_measured(result, spread, note, grad, 3); }
+static mxArray *call_cauchy_u(int nrhs, const mxArray *args[], mxArray **fault) {
+require_count(nrhs, 3);
+double value[3]; double deviation[3]; double grad[3];
+for (int i = 0; i < 3; ++i) { read_measured(args[i], &value[i], &deviation[i]); }
+double result; double spread; int32_t note;
+rm_dimensional_error_detail detail;
+int32_t status = rm_dimensional_cauchy_propagate(value, deviation, NULL, &result, &spread, &note, grad, &detail);
+if (check_status(status, &detail, fault)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
+return pack_measured(result, spread, note, grad, 3); }
+static mxArray *call_stokes_number_u(int nrhs, const mxArray *args[], mxArray **fault) {
+require_count(nrhs, 3);
+double value[3]; double deviation[3]; double grad[3];
+for (int i = 0; i < 3; ++i) { read_measured(args[i], &value[i], &deviation[i]); }
+double result; double spread; int32_t note;
+rm_dimensional_error_detail detail;
+int32_t status = rm_dimensional_stokes_number_propagate(value, deviation, NULL, &result, &spread, &note, grad, &detail);
+if (check_status(status, &detail, fault)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
+return pack_measured(result, spread, note, grad, 3); }
+static mxArray *call_hartmann_u(int nrhs, const mxArray *args[], mxArray **fault) {
+require_count(nrhs, 4);
+double value[4]; double deviation[4]; double grad[4];
+for (int i = 0; i < 4; ++i) { read_measured(args[i], &value[i], &deviation[i]); }
+double result; double spread; int32_t note;
+rm_dimensional_error_detail detail;
+int32_t status = rm_dimensional_hartmann_propagate(value, deviation, NULL, &result, &spread, &note, grad, &detail);
+if (check_status(status, &detail, fault)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
+return pack_measured(result, spread, note, grad, 4); }
+static mxArray *call_jakob_u(int nrhs, const mxArray *args[], mxArray **fault) {
+require_count(nrhs, 3);
+double value[3]; double deviation[3]; double grad[3];
+for (int i = 0; i < 3; ++i) { read_measured(args[i], &value[i], &deviation[i]); }
+double result; double spread; int32_t note;
+rm_dimensional_error_detail detail;
+int32_t status = rm_dimensional_jakob_propagate(value, deviation, NULL, &result, &spread, &note, grad, &detail);
+if (check_status(status, &detail, fault)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
+return pack_measured(result, spread, note, grad, 3); }
+static mxArray *call_stefan_u(int nrhs, const mxArray *args[], mxArray **fault) {
+require_count(nrhs, 3);
+double value[3]; double deviation[3]; double grad[3];
+for (int i = 0; i < 3; ++i) { read_measured(args[i], &value[i], &deviation[i]); }
+double result; double spread; int32_t note;
+rm_dimensional_error_detail detail;
+int32_t status = rm_dimensional_stefan_propagate(value, deviation, NULL, &result, &spread, &note, grad, &detail);
+if (check_status(status, &detail, fault)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
+return pack_measured(result, spread, note, grad, 3); }
+static mxArray *call_graetz_u(int nrhs, const mxArray *args[], mxArray **fault) {
+require_count(nrhs, 4);
+double value[4]; double deviation[4]; double grad[4];
+for (int i = 0; i < 4; ++i) { read_measured(args[i], &value[i], &deviation[i]); }
+double result; double spread; int32_t note;
+rm_dimensional_error_detail detail;
+int32_t status = rm_dimensional_graetz_propagate(value, deviation, NULL, &result, &spread, &note, grad, &detail);
+if (check_status(status, &detail, fault)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
+return pack_measured(result, spread, note, grad, 4); }
+static mxArray *call_boiling_u(int nrhs, const mxArray *args[], mxArray **fault) {
+require_count(nrhs, 3);
+double value[3]; double deviation[3]; double grad[3];
+for (int i = 0; i < 3; ++i) { read_measured(args[i], &value[i], &deviation[i]); }
+double result; double spread; int32_t note;
+rm_dimensional_error_detail detail;
+int32_t status = rm_dimensional_boiling_propagate(value, deviation, NULL, &result, &spread, &note, grad, &detail);
+if (check_status(status, &detail, fault)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
+return pack_measured(result, spread, note, grad, 3); }
+static mxArray *call_damkohler_u(int nrhs, const mxArray *args[], mxArray **fault) {
+require_count(nrhs, 3);
+double value[3]; double deviation[3]; double grad[3];
+for (int i = 0; i < 3; ++i) { read_measured(args[i], &value[i], &deviation[i]); }
+double result; double spread; int32_t note;
+rm_dimensional_error_detail detail;
+int32_t status = rm_dimensional_damkohler_propagate(value, deviation, NULL, &result, &spread, &note, grad, &detail);
+if (check_status(status, &detail, fault)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
+return pack_measured(result, spread, note, grad, 3); }
+static mxArray *call_thiele_modulus_u(int nrhs, const mxArray *args[], mxArray **fault) {
+require_count(nrhs, 3);
+double value[3]; double deviation[3]; double grad[3];
+for (int i = 0; i < 3; ++i) { read_measured(args[i], &value[i], &deviation[i]); }
+double result; double spread; int32_t note;
+rm_dimensional_error_detail detail;
+int32_t status = rm_dimensional_thiele_modulus_propagate(value, deviation, NULL, &result, &spread, &note, grad, &detail);
+if (check_status(status, &detail, fault)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
+return pack_measured(result, spread, note, grad, 3); }
+static mxArray *call_mass_stanton_u(int nrhs, const mxArray *args[], mxArray **fault) {
+require_count(nrhs, 2);
+double value[2]; double deviation[2]; double grad[2];
+for (int i = 0; i < 2; ++i) { read_measured(args[i], &value[i], &deviation[i]); }
+double result; double spread; int32_t note;
+rm_dimensional_error_detail detail;
+int32_t status = rm_dimensional_mass_stanton_propagate(value, deviation, NULL, &result, &spread, &note, grad, &detail);
+if (check_status(status, &detail, fault)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
+return pack_measured(result, spread, note, grad, 2); }
+static mxArray *call_mass_biot_u(int nrhs, const mxArray *args[], mxArray **fault) {
+require_count(nrhs, 3);
+double value[3]; double deviation[3]; double grad[3];
+for (int i = 0; i < 3; ++i) { read_measured(args[i], &value[i], &deviation[i]); }
+double result; double spread; int32_t note;
+rm_dimensional_error_detail detail;
+int32_t status = rm_dimensional_mass_biot_propagate(value, deviation, NULL, &result, &spread, &note, grad, &detail);
+if (check_status(status, &detail, fault)) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
+return pack_measured(result, spread, note, grad, 3); }
 static mxArray *call_reynolds(int nrhs, const mxArray *args[], mxArray **fault) {
 require_count(nrhs, 4);
 size_t count = 1;
@@ -2735,5 +3113,47 @@ if (strcmp(name, "pi_value") == 0) { return call_pi_value(nrhs, args, fault); }
 if (strcmp(name, "pi_value_f32") == 0) { return call_pi_value_f32(nrhs, args, fault); }
 if (strcmp(name, "prototype_value") == 0) { return call_prototype_value(nrhs, args, fault); }
 if (strcmp(name, "prototype_value_f32") == 0) { return call_prototype_value_f32(nrhs, args, fault); }
+if (strcmp(name, "reynolds_u") == 0) { return call_reynolds_u(nrhs, args, fault); }
+if (strcmp(name, "reynolds_kinematic_u") == 0) { return call_reynolds_kinematic_u(nrhs, args, fault); }
+if (strcmp(name, "mach_u") == 0) { return call_mach_u(nrhs, args, fault); }
+if (strcmp(name, "froude_u") == 0) { return call_froude_u(nrhs, args, fault); }
+if (strcmp(name, "euler_u") == 0) { return call_euler_u(nrhs, args, fault); }
+if (strcmp(name, "strouhal_u") == 0) { return call_strouhal_u(nrhs, args, fault); }
+if (strcmp(name, "knudsen_u") == 0) { return call_knudsen_u(nrhs, args, fault); }
+if (strcmp(name, "weber_u") == 0) { return call_weber_u(nrhs, args, fault); }
+if (strcmp(name, "capillary_u") == 0) { return call_capillary_u(nrhs, args, fault); }
+if (strcmp(name, "bond_u") == 0) { return call_bond_u(nrhs, args, fault); }
+if (strcmp(name, "prandtl_u") == 0) { return call_prandtl_u(nrhs, args, fault); }
+if (strcmp(name, "nusselt_u") == 0) { return call_nusselt_u(nrhs, args, fault); }
+if (strcmp(name, "biot_u") == 0) { return call_biot_u(nrhs, args, fault); }
+if (strcmp(name, "peclet_u") == 0) { return call_peclet_u(nrhs, args, fault); }
+if (strcmp(name, "stanton_u") == 0) { return call_stanton_u(nrhs, args, fault); }
+if (strcmp(name, "fourier_u") == 0) { return call_fourier_u(nrhs, args, fault); }
+if (strcmp(name, "schmidt_u") == 0) { return call_schmidt_u(nrhs, args, fault); }
+if (strcmp(name, "sherwood_u") == 0) { return call_sherwood_u(nrhs, args, fault); }
+if (strcmp(name, "lewis_u") == 0) { return call_lewis_u(nrhs, args, fault); }
+if (strcmp(name, "mass_peclet_u") == 0) { return call_mass_peclet_u(nrhs, args, fault); }
+if (strcmp(name, "grashof_u") == 0) { return call_grashof_u(nrhs, args, fault); }
+if (strcmp(name, "rayleigh_u") == 0) { return call_rayleigh_u(nrhs, args, fault); }
+if (strcmp(name, "richardson_u") == 0) { return call_richardson_u(nrhs, args, fault); }
+if (strcmp(name, "eckert_u") == 0) { return call_eckert_u(nrhs, args, fault); }
+if (strcmp(name, "archimedes_u") == 0) { return call_archimedes_u(nrhs, args, fault); }
+if (strcmp(name, "galilei_u") == 0) { return call_galilei_u(nrhs, args, fault); }
+if (strcmp(name, "morton_u") == 0) { return call_morton_u(nrhs, args, fault); }
+if (strcmp(name, "ohnesorge_u") == 0) { return call_ohnesorge_u(nrhs, args, fault); }
+if (strcmp(name, "dean_u") == 0) { return call_dean_u(nrhs, args, fault); }
+if (strcmp(name, "rossby_u") == 0) { return call_rossby_u(nrhs, args, fault); }
+if (strcmp(name, "ekman_u") == 0) { return call_ekman_u(nrhs, args, fault); }
+if (strcmp(name, "cauchy_u") == 0) { return call_cauchy_u(nrhs, args, fault); }
+if (strcmp(name, "stokes_number_u") == 0) { return call_stokes_number_u(nrhs, args, fault); }
+if (strcmp(name, "hartmann_u") == 0) { return call_hartmann_u(nrhs, args, fault); }
+if (strcmp(name, "jakob_u") == 0) { return call_jakob_u(nrhs, args, fault); }
+if (strcmp(name, "stefan_u") == 0) { return call_stefan_u(nrhs, args, fault); }
+if (strcmp(name, "graetz_u") == 0) { return call_graetz_u(nrhs, args, fault); }
+if (strcmp(name, "boiling_u") == 0) { return call_boiling_u(nrhs, args, fault); }
+if (strcmp(name, "damkohler_u") == 0) { return call_damkohler_u(nrhs, args, fault); }
+if (strcmp(name, "thiele_modulus_u") == 0) { return call_thiele_modulus_u(nrhs, args, fault); }
+if (strcmp(name, "mass_stanton_u") == 0) { return call_mass_stanton_u(nrhs, args, fault); }
+if (strcmp(name, "mass_biot_u") == 0) { return call_mass_biot_u(nrhs, args, fault); }
 mexErrMsgIdAndTxt("ricemath:dimensional:invalid_input", "Unknown function: %s", name);
 return NULL; }

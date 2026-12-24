@@ -2,6 +2,7 @@
 #include <string.h>
 #include <stdbool.h>
 #include "ricemath_dimensional.h"
+#include "ricemath_dimensional_uncertain.h"
 static void require_count(int actual, int expected) {
     if (actual != expected) {
         mexErrMsgIdAndTxt("ricemath:dimensional:invalid_input", "Wrong argument count");
@@ -79,6 +80,48 @@ static bool check_status(int32_t status, const rm_dimensional_error_detail *deta
         }
     }
     return true;
+}
+static double read_real(const mxArray *value) {
+    if (value == NULL || !(mxIsDouble(value) || mxIsSingle(value)) || mxIsComplex(value) ||
+        mxIsSparse(value) || mxGetNumberOfElements(value) != 1) {
+        mexErrMsgIdAndTxt("ricemath:dimensional:invalid_input",
+                          "Expected a real scalar or a struct with value and std_dev");
+    }
+    return mxGetScalar(value);
+}
+static void read_measured(const mxArray *arg, double *value, double *deviation) {
+    if (mxIsStruct(arg)) {
+        require_struct(arg);
+        *value = read_real(mxGetField(arg, 0, "value"));
+        *deviation = read_real(mxGetField(arg, 0, "std_dev"));
+    } else {
+        *value = read_real(arg);
+        *deviation = 0.0;
+    }
+}
+static mxArray *pack_measured(double result, double spread, int32_t note, const double *grad,
+                              int count) {
+    const char *fields[] = {"value", "std_dev", "gradient", "unavailable"};
+    const int32_t kind = RM_DIMENSIONAL_NOTE_KIND(note);
+    const int32_t input = RM_DIMENSIONAL_NOTE_INPUT(note);
+    mxArray *out = mxCreateStructMatrix(1, 1, 4, fields);
+    mxArray *gradient = mxCreateDoubleMatrix(1, (mwSize)count, mxREAL);
+    memcpy(mxGetPr(gradient), grad, (size_t)count * sizeof(double));
+    mxSetField(out, 0, "value", mxCreateDoubleScalar(result));
+    mxSetField(out, 0, "gradient", gradient);
+    if (kind == RM_DIMENSIONAL_NOTE_UNAVAILABLE) {
+        mxSetField(out, 0, "std_dev", mxCreateDoubleScalar(mxGetNaN()));
+        mxSetField(out, 0, "unavailable",
+                   mxCreateString("no linear uncertainty: the slope is not available"));
+    } else {
+        mxSetField(out, 0, "std_dev", mxCreateDoubleScalar(spread));
+        mxSetField(out, 0, "unavailable", mxCreateString(""));
+    }
+    if (kind == RM_DIMENSIONAL_NOTE_NEAR_LIMIT) {
+        mexWarnMsgIdAndTxt("ricemath:dimensional:near_limit", "near_limit: input %d",
+                           (int)input + 1);
+    }
+    return out;
 }
 #include "ricemath_dimensional_mex_table.h"
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
