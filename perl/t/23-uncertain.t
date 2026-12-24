@@ -36,8 +36,10 @@ sub warned {
 
 sub rows {
     open my $in, '<', $path or croak "Cannot open $path: $!";
+    my @line = <$in>;
+    close $in or croak "Cannot close $path: $!";
     my @rows;
-    while ( my $line = <$in> ) {
+    for my $line (@line) {
         chomp $line;
         next if $line =~ m{\A\#}x;
         my @f = split /\t/x, $line, -1;
@@ -52,7 +54,6 @@ sub rows {
             rtol => $f[6]
             };
     }
-    close $in or croak "Cannot close $path: $!";
     return @rows;
 }
 
@@ -164,3 +165,4 @@ subtest 'Given a vertical tangent, when run, then only affected outputs are unde
 };
 
 done_testing;
+1;

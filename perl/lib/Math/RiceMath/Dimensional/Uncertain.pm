@@ -102,11 +102,11 @@ sub measured {
 
     for my $i ( 0 .. $#names ) {
         my ( $x, $u, $rule ) = ( $nominal->[$i], $sd->[$i], substr $rules, $i, 1 );
-        my $close = $u > 0 && abs($x) / 2 <= $u;
-        if ( $close && $rule eq 'Z' ) {
+        my $near = $u > 0 && abs($x) / 2 <= $u;
+        if ( $near && $rule eq 'Z' ) {
             $std_dev_reason //= "$names[$i]: uncertainty crosses the excluded zero pole";
         }
-        $warning //= $names[$i] if $close && $rule ne 'F' && $rule ne 'Z';
+        $warning //= $names[$i] if $near && $rule ne 'F' && $rule ne 'Z';
         my @p           = @power;
         my $coefficient = $p[$i] / 2;
         $p[$i] -= 2;
