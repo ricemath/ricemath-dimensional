@@ -60,3 +60,11 @@ status 7.
 
 The plain calls do not change: their arguments, types, results and errors are the same as
 before, and a program that uses only `ricemath_dimensional` needs nothing new.
+
+## Tests
+
+`fortran/test/replay.f90` replays `reynolds`, `reynolds_kinematic` and `mach` rows of
+`tests/fixtures/values.tsv` and one bad input. `tools/gate.sh` builds the C library and runs
+`fpm test --profile release` with `RICEMATH_FIXTURES` set to the fixture folder. A missing `fpm` or
+`gfortran` stops the gate. The four array functions (`pi_value`, `prototype_value`,
+`product_dimension`, `repeating_by_preference`) are already in the module.

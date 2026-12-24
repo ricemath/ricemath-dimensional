@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- COBOL and Fortran: `tools/gate.sh` now builds and runs the tests of `cobol/` and `fortran/`. COBOL tests
+  `pi_value`, `prototype_value`, `product_dimension` and `repeating_by_preference` against the reference
+  files; the Fortran module has them already, and a new replay test checks the fixtures.
+
 - COBOL: the copybooks `RMUNC.cpy` and `RMUNCALL.cpy` add a `-U` paragraph for each of the 42 named
   numbers (for example `REYNOLDS-U`) and `NOTE-TEXT-U`. They pass measured values and standard deviations by
   reference to the C `_propagate` functions. The plain copybooks and calls do not change.

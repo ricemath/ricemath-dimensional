@@ -28,6 +28,28 @@ PROCEDURE DIVISION.
 The status is 0 on success. Any other value is a kind plus 256 times the position of the
 argument; `RM-DETAIL` holds the reason.
 
+## Functions with arrays
+
+Four C functions take arrays: `rm_dimensional_pi_value`, `rm_dimensional_prototype_value`,
+`rm_dimensional_product_dimension` and `rm_dimensional_repeating_by_preference`. Pass each table
+BY REFERENCE and each length BY VALUE as an unsigned 64-bit item (`BINARY-DOUBLE UNSIGNED`). A group
+power is a `BINARY-DOUBLE` numerator and denominator pair (`RMRATIONAL.cpy`); a variable is seven
+`BINARY-LONG` exponents (`RMDIM.cpy`). The result is a status code. A bad input gives a status, never
+a stop: `RM-D-FIELD` of `RMDETAIL.cpy` names the argument. The functions have no unit; the group is
+dimensionless. `pi_value` fails with `NoValue` when the result overflows. COBOL offers the `f32`
+forms only through a call by a name that the compiler links at build time: see `cobol/tests/replay.cob`.
+
+`cobol/examples/pigroup.cob` writes the Reynolds group as the halves 2 2 2 -2 and prints:
+
+```text
+status +0000000000 pi 74715.56886227545
+status +0000000769 field values
+```
+
+The tests `cobol/tests/arrays.cob` replay `tests/data/similarity.tsv`, `tests/data/repeating.tsv` and
+`tests/fixtures/exact.tsv` for the four functions. They are part of `tools/gate.sh`, with
+`cobol/tests/run.sh`. The scripts need `cobc` 3.2 or later.
+
 ## Measured inputs
 
 A measured call takes a value and a standard deviation for each input, in the order of the
