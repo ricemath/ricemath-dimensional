@@ -45,3 +45,6 @@ reference_rows <- function() {
     sd = as.numeric(strsplit(f[3], ",")[[1]]), corr = as.numeric(f[4]),
     grad = as.numeric(strsplit(f[5], ",")[[1]]), out_sd = as.numeric(f[6]), rtol = as.numeric(f[7])))
 }
+
+# The package calls `-` and `*`; make the method visible to its namespace.
+registerS3method("Ops", "uncertain", Ops.uncertain)
