@@ -2,8 +2,7 @@
 % Copyright (c) 2026 Kevin J. Rice
 
 %!function rows = reference_rows()
-%!    path = fullfile(fileparts(mfilename('fullpath')), '..', '..', 'tests', 'data', ...
-%!                    'uncertain_reference.tsv');
+%!    path = fullfile('tests', 'data', 'uncertain_reference.tsv');
 %!    handle = fopen(path);
 %!    rows = {};
 %!    line = fgetl(handle);

@@ -43,7 +43,7 @@ fn measured_inputs_of_the_matlab_functions_match_the_reference() {
     assert!(mex.status.success(), "{}", String::from_utf8_lossy(&mex.stderr));
     let script = format!(
         "addpath('matlab/src', 'matlab/generated', '{}'); \
-         [passed, total] = test('matlab/tests/test_uncertain.m', 'quiet'); \
+         [passed, total] = test('matlab/tests/test_uncertain.m', 'verbose'); \
          exit(passed ~= total);",
         out_dir.display()
     );
@@ -63,10 +63,12 @@ fn measured_inputs_of_the_matlab_functions_match_the_reference() {
 #[test]
 fn matlab_page_shows_plain_use_then_measured_inputs() {
     let page = fs::read_to_string(root().join("docs/matlab.md")).expect("read page");
+    let quick = page.find("## Quick start").expect("quick start");
     let measured = page.find("## Measured inputs").expect("measured inputs");
-    let plain = &page[..measured];
+    assert!(quick < measured);
+    let plain = &page[quick..measured];
     assert!(!plain.to_lowercase().contains("uncertain"));
-    let section = &page[measured..];
+    let section = &page[measured..page.find("## Functions").expect("functions")];
     for text in [
         "Plain calls do not change",
         "independent",
