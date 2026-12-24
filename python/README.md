@@ -2072,6 +2072,20 @@ The package imports no library for it.
 This pair of calls uses the same function with a plain number and with a measured number:
 
 ```python
+import pyrmathdimensional as dim
+
+
+class Speed:
+    """A measured speed: the attributes `nominal` and `std_dev` and the operators the package uses."""
+
+    nominal = 3.0
+    std_dev = 0.1
+
+    def __sub__(self, other):
+        return self.nominal - other
+
+
+speed = Speed()
 plain = dim.reynolds(2.0, 3.0, 4.0, 2.0)          # a float
 measured = dim.reynolds(2.0, speed, 4.0, 2.0)     # speed has nominal 3.0 and a std_dev
 ```

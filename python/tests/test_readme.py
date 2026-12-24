@@ -63,6 +63,7 @@ def test_sections_are_in_order() -> None:
         "Functions",
         "Errors",
         "Number types",
+        "Uncertain inputs",
         "Accuracy",
         "Release notes",
         "Help",
