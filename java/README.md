@@ -102,6 +102,25 @@ The example above shows the error for a negative density: the kind is `INVALID_I
 
 A status code of the C library never reaches your program as a number.
 
+## Uncertain inputs
+
+Plain calls do not change. A call with `double` or `float` arguments gives the same result, with the same bits, as before. Each method also has a form that takes `Measured` values (a value and a standard deviation) and returns an `UncertainResult` with `value()`, `stdDev()`, `gradient()` and `warnings()`. Use `Measured.exact(x)` for an input with no deviation.
+
+| Plain call | Corresponding call with a measured input |
+| --- | --- |
+| `double re = Dimensional.reynolds(998.2, 1.5, 0.05, 0.001002);` | `UncertainResult re = Dimensional.reynolds(Measured.exact(998.2), new Measured(1.5, 0.03), Measured.exact(0.05), Measured.exact(0.001002));` |
+
+The program `java/examples/UncertainExample.java` runs both calls:
+
+<!-- expected output of java/examples/UncertainExample.java -->
+```text
+plain: 74715.56886227545
+measured value: 74715.56886227545
+measured stdDev: 1494.311377245509
+```
+
+The `value()` of the measured call has the bits of the plain call. An input that breaks a rule throws `DimensionalException`, as in a plain call. An input near a corner or an input limit gives the result with a `near_limit` warning in `warnings()`.
+
 ## Functions and threads
 
 Every method is safe to call from more than one thread. Each call uses its own memory and keeps none after it returns. Arrays are copied for the call, so the library never keeps your array.
