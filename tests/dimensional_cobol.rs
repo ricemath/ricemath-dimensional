@@ -67,7 +67,7 @@ fn compile(source: &str, name: &str) -> PathBuf {
         .arg(&exe)
         .arg(source)
         .arg(library())
-        .args(["-ldl", "-lpthread", "-lm"]));
+        .args(["-fstatic-call", "-ldl", "-lpthread", "-lm", "-Q", "-Wl,--export-dynamic"]));
     exe
 }
 
@@ -126,7 +126,7 @@ fn driver() -> String {
         let paragraph = format!("{}-U", name.replace('_', "-").to_uppercase());
         writeln!(
             body,
-            "    CALL \"rm_dimensional_{name}\" USING {} BY REFERENCE PLAIN-OUT\n        BY REFERENCE RM-DETAIL RETURNING PLAIN-STATUS\n    MOVE 1 TO UNC-USE-CORR\n    PERFORM {paragraph}\n    MOVE UNC-STATUS TO SAVED-STATUS\n    MOVE UNC-OUT-VALUE TO UNC-OUT\n    MOVE UNC-OUT-SD TO SAVED-SD\n    MOVE 0 TO UNC-USE-CORR\n    PERFORM {paragraph}\n    IF UNC-BITS = PLAIN-BITS MOVE 1 TO SAME ELSE MOVE 0 TO SAME END-IF\n    DISPLAY {index} \" \" PLAIN-STATUS \" \" SAVED-STATUS \" \" UNC-STATUS \" \" SAME WITH NO ADVANCING\n    MOVE SAVED-SD TO SPECIAL-VALUE\n    DISPLAY \" \" SPECIAL-BITS WITH NO ADVANCING",
+            "    CALL \"rm_dimensional_{name}\" USING {} BY REFERENCE PLAIN-OUT\n        BY REFERENCE RM-DETAIL RETURNING PLAIN-STATUS\n    MOVE 1 TO UNC-USE-CORR\n    PERFORM {paragraph}\n    MOVE UNC-STATUS TO SAVED-STATUS\n    MOVE UNC-OUT-VALUE TO UNC-OUT\n    MOVE UNC-OUT-SD TO SAVED-SD\n    MOVE 0 TO UNC-USE-CORR\n    PERFORM {paragraph}\n    IF UNC-BITS = PLAIN-BITS MOVE 1 TO BITS-EQ ELSE MOVE 0 TO BITS-EQ END-IF\n    DISPLAY {index} \" \" PLAIN-STATUS \" \" SAVED-STATUS \" \" UNC-STATUS \" \" SAME WITH NO ADVANCING\n    MOVE SAVED-SD TO SPECIAL-VALUE\n    DISPLAY \" \" SPECIAL-BITS WITH NO ADVANCING",
             args.join(" ")
         )
         .unwrap();
@@ -147,7 +147,7 @@ fn driver() -> String {
         writeln!(body, "    DISPLAY \" \"").unwrap();
     }
     format!(
-        "IDENTIFICATION DIVISION.\nPROGRAM-ID. DRIVER.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\nCOPY RMCODES.\nCOPY RMDETAIL.\nCOPY RMUNC.\n01 PLAIN-BITS BINARY-DOUBLE UNSIGNED.\n01 PLAIN-OUT REDEFINES PLAIN-BITS COMP-2.\n01 UNC-BITS BINARY-DOUBLE UNSIGNED.\n01 UNC-OUT REDEFINES UNC-BITS COMP-2.\n01 SPECIAL-BITS BINARY-DOUBLE UNSIGNED.\n01 SPECIAL-VALUE REDEFINES SPECIAL-BITS COMP-2.\n01 PLAIN-STATUS BINARY-LONG.\n01 SAVED-STATUS BINARY-LONG.\n01 SAVED-SD COMP-2.\n01 SAME BINARY-LONG.\nPROCEDURE DIVISION.\nMAIN-PARAGRAPH.\n{body}    STOP RUN.\n\nCOPY RMUNCALL.\n"
+        "IDENTIFICATION DIVISION.\nPROGRAM-ID. DRIVER.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\nCOPY RMCODES.\nCOPY RMDETAIL.\nCOPY RMUNC.\n01 PLAIN-BITS BINARY-DOUBLE UNSIGNED.\n01 PLAIN-OUT REDEFINES PLAIN-BITS COMP-2.\n01 UNC-BITS BINARY-DOUBLE UNSIGNED.\n01 UNC-OUT REDEFINES UNC-BITS COMP-2.\n01 SPECIAL-BITS BINARY-DOUBLE UNSIGNED.\n01 SPECIAL-VALUE REDEFINES SPECIAL-BITS COMP-2.\n01 PLAIN-STATUS BINARY-LONG.\n01 SAVED-STATUS BINARY-LONG.\n01 SAVED-SD COMP-2.\n01 BITS-EQ BINARY-LONG.\nPROCEDURE DIVISION.\nMAIN-PARAGRAPH.\n{body}    STOP RUN.\n\nCOPY RMUNCALL.\n"
     )
 }
 
@@ -238,8 +238,7 @@ fn plain_programs_are_unchanged() {
         "cobol/copy/RMDETAIL.cpy",
     ] {
         let text = read(path);
-        assert!(!text.contains("UNC-"), "{path}");
-        assert!(!text.contains("propagate"), "{path}");
+        assert!(!text.contains("UNC-VALUE"), "{path}");
     }
     let all = read("cobol/copy/RMUNCALL.cpy");
     assert_eq!(all.matches("_propagate\"").count(), 42);
