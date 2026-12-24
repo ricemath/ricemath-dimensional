@@ -562,7 +562,7 @@ procedure Measured_Tests is
      (A, B, C, D, E : Long_Float := 0.0) return Vector
    is ([A, B, C, D, E, 0.0, 0.0, 0.0]);
 
-   Zero : constant Long_Float := 0.0;
+   Zero : constant Long_Float := Long_Float'Value ("0.0");
 
    procedure Reference is
       File  : Ada.Text_IO.File_Type;
@@ -645,7 +645,7 @@ procedure Measured_Tests is
          Check (not A.Ok and then Has (A.Fault, "Std_Dev"), "bad Std_Dev");
       end loop;
       A := Call_Measured ("flow::reynolds", Vec (-1.0, 1.0, 1.0, 1.0),
-                          Vec (), 0.0);
+                          Vec (0.0), 0.0);
       Check
         (not A.Ok and then Has (A.Fault, "invalid input rho"), "plain reason");
       --  A deviation that reaches the limit of a range is a note only.
@@ -672,7 +672,7 @@ procedure Measured_Tests is
          Check (Raised and then X = 0.0, "reading raises the binding error");
       end;
       --  An exact input has a gradient but adds no deviation.
-      A := Call_Default ("flow::mach", Vec (3.0, 2.0), Vec ());
+      A := Call_Default ("flow::mach", Vec (3.0, 2.0), Vec (0.0));
       Check (A.Ok and then A.Std = 0.0 and then A.Gradient (1) = 0.5,
              "exact inputs");
    end Scenarios;
