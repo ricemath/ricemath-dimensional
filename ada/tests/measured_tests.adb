@@ -5,6 +5,7 @@
 with Ada.Command_Line;
 with Ada.Strings.Fixed;
 with Ada.Text_IO;
+with Fixture_Reader;
 with Ricemath_Dimensional.Convection;
 with Ricemath_Dimensional.Flow;
 with Ricemath_Dimensional.Forces;
@@ -562,7 +563,6 @@ procedure Measured_Tests is
      (A, B, C, D, E : Long_Float := 0.0) return Vector
    is ([A, B, C, D, E, 0.0, 0.0, 0.0]);
 
-   Zero : constant Long_Float := Long_Float'Value ("0.0");
 
    procedure Reference is
       File  : Ada.Text_IO.File_Type;
@@ -633,8 +633,8 @@ procedure Measured_Tests is
 
    procedure Scenarios is
       A : Outcome;
-      Inf : constant Long_Float := 1.0 / Zero;
-      Nan : constant Long_Float := Zero / Zero;
+      Inf : constant Long_Float := Fixture_Reader.Parse_Float ("inf").Value;
+      Nan : constant Long_Float := Fixture_Reader.Parse_Float ("nan").Value;
       One : constant Vector := Vec (1.0, 1.0, 1.0, 1.0);
       Bads : constant array (1 .. 3) of Long_Float := [-1.0, Inf, Nan];
    begin
