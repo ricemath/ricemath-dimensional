@@ -27,7 +27,7 @@ is
 
    --  Measured inputs. Std_Dev is in the units of Value; zero means exact. A
    --  temperature difference keeps its difference units and is never offset.
-   Max_Inputs : constant := 8;
+   Max_Inputs        : constant := 8;
    type Measured is record
       Value   : Real;
       Std_Dev : Real := 0.0;
@@ -103,19 +103,16 @@ is
    --  Measured forms: same names, one Measured per input in plain order.
    --  Corr defaults to independent inputs. Plain calls do not change.
    function Grashof
-     (G, Beta, Dt, L, Nu : Measured;
-      Corr : Correlation_Matrix := Independent)
+     (G, Beta, Dt, L, Nu : Measured; Corr : Correlation_Matrix := Independent)
       return Measured_Result;
    function Rayleigh
      (G, Beta, Dt, L, Nu, Alpha : Measured;
-      Corr : Correlation_Matrix := Independent)
+      Corr                      : Correlation_Matrix := Independent)
       return Measured_Result;
    function Richardson
-     (G, Beta, Dt, L, V : Measured;
-      Corr : Correlation_Matrix := Independent)
+     (G, Beta, Dt, L, V : Measured; Corr : Correlation_Matrix := Independent)
       return Measured_Result;
    function Eckert
-     (V, Cp, Dt : Measured;
-      Corr : Correlation_Matrix := Independent)
+     (V, Cp, Dt : Measured; Corr : Correlation_Matrix := Independent)
       return Measured_Result;
 end Ricemath_Dimensional.Convection;

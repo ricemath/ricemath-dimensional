@@ -86,8 +86,7 @@ is
    --  Measured forms: same names, one Measured per input in plain order.
    --  Corr defaults to independent inputs. Plain calls do not change.
    function Prandtl
-     (Cp, Mu, K : Measured;
-      Corr : Correlation_Matrix := Independent)
+     (Cp, Mu, K : Measured; Corr : Correlation_Matrix := Independent)
       return Measured_Result
    is (Propagate
          ([Cp, Mu, K],
@@ -98,8 +97,7 @@ is
           Corr));
 
    function Nusselt
-     (H, L, K : Measured;
-      Corr : Correlation_Matrix := Independent)
+     (H, L, K : Measured; Corr : Correlation_Matrix := Independent)
       return Measured_Result
    is (Propagate
          ([H, L, K],
@@ -110,8 +108,7 @@ is
           Corr));
 
    function Biot
-     (H, L, K : Measured;
-      Corr : Correlation_Matrix := Independent)
+     (H, L, K : Measured; Corr : Correlation_Matrix := Independent)
       return Measured_Result
    is (Propagate
          ([H, L, K],
@@ -122,8 +119,7 @@ is
           Corr));
 
    function Peclet
-     (V, L, Alpha : Measured;
-      Corr : Correlation_Matrix := Independent)
+     (V, L, Alpha : Measured; Corr : Correlation_Matrix := Independent)
       return Measured_Result
    is (Propagate
          ([V, L, Alpha],
@@ -134,8 +130,7 @@ is
           Corr));
 
    function Stanton
-     (H, Rho, V, Cp : Measured;
-      Corr : Correlation_Matrix := Independent)
+     (H, Rho, V, Cp : Measured; Corr : Correlation_Matrix := Independent)
       return Measured_Result
    is (Propagate
          ([H, Rho, V, Cp],
@@ -146,8 +141,7 @@ is
           Corr));
 
    function Fourier
-     (Alpha, T, L : Measured;
-      Corr : Correlation_Matrix := Independent)
+     (Alpha, T, L : Measured; Corr : Correlation_Matrix := Independent)
       return Measured_Result
    is (Propagate
          ([Alpha, T, L],
@@ -158,8 +152,7 @@ is
           Corr));
 
    function Jakob
-     (Cp, Dt, H_Fg : Measured;
-      Corr : Correlation_Matrix := Independent)
+     (Cp, Dt, H_Fg : Measured; Corr : Correlation_Matrix := Independent)
       return Measured_Result
    is (Propagate
          ([Cp, Dt, H_Fg],
@@ -170,8 +163,7 @@ is
           Corr));
 
    function Stefan
-     (Cp, Dt, L_F : Measured;
-      Corr : Correlation_Matrix := Independent)
+     (Cp, Dt, L_F : Measured; Corr : Correlation_Matrix := Independent)
       return Measured_Result
    is (Propagate
          ([Cp, Dt, L_F],
@@ -182,8 +174,7 @@ is
           Corr));
 
    function Graetz
-     (V, D, X, Alpha : Measured;
-      Corr : Correlation_Matrix := Independent)
+     (V, D, X, Alpha : Measured; Corr : Correlation_Matrix := Independent)
       return Measured_Result
    is (Propagate
          ([V, D, X, Alpha],
@@ -194,8 +185,7 @@ is
           Corr));
 
    function Boiling
-     (Q, Mass_Flux, H_Fg : Measured;
-      Corr : Correlation_Matrix := Independent)
+     (Q, Mass_Flux, H_Fg : Measured; Corr : Correlation_Matrix := Independent)
       return Measured_Result
    is (Propagate
          ([Q, Mass_Flux, H_Fg],

@@ -109,18 +109,10 @@ is
    --  intermediate values stay in range. Ok is False when the result is
    --  outside the range of Wide.
    procedure Monomial
-     (X  : Wide_Values;
-      Pw : Powers;
-      C  : Wide;
-      Y  : out Wide;
-      Ok : out Boolean);
+     (X : Wide_Values; Pw : Powers; C : Wide; Y : out Wide; Ok : out Boolean);
 
    procedure Monomial
-     (X  : Wide_Values;
-      Pw : Powers;
-      C  : Wide;
-      Y  : out Wide;
-      Ok : out Boolean)
+     (X : Wide_Values; Pw : Powers; C : Wide; Y : out Wide; Ok : out Boolean)
    is
       M    : Wide := C;
       E    : Integer := 0;
@@ -293,8 +285,7 @@ is
           Nonzero_Last => True));
 
    function Grashof
-     (G, Beta, Dt, L, Nu : Measured;
-      Corr : Correlation_Matrix := Independent)
+     (G, Beta, Dt, L, Nu : Measured; Corr : Correlation_Matrix := Independent)
       return Measured_Result
    is (Propagate
          ([G, Beta, Dt, L, Nu],
@@ -306,7 +297,7 @@ is
 
    function Rayleigh
      (G, Beta, Dt, L, Nu, Alpha : Measured;
-      Corr : Correlation_Matrix := Independent)
+      Corr                      : Correlation_Matrix := Independent)
       return Measured_Result
    is (Propagate
          ([G, Beta, Dt, L, Nu, Alpha],
@@ -314,13 +305,11 @@ is
           [+"g", +"beta", +"dt", +"l", +"nu", +"alpha"],
           [P, F, F, P, P, P],
           Rayleigh
-            (G.Value, Beta.Value, Dt.Value, L.Value, Nu.Value,
-             Alpha.Value),
+            (G.Value, Beta.Value, Dt.Value, L.Value, Nu.Value, Alpha.Value),
           Corr));
 
    function Richardson
-     (G, Beta, Dt, L, V : Measured;
-      Corr : Correlation_Matrix := Independent)
+     (G, Beta, Dt, L, V : Measured; Corr : Correlation_Matrix := Independent)
       return Measured_Result
    is (Propagate
          ([G, Beta, Dt, L, V],
@@ -331,8 +320,7 @@ is
           Corr));
 
    function Eckert
-     (V, Cp, Dt : Measured;
-      Corr : Correlation_Matrix := Independent)
+     (V, Cp, Dt : Measured; Corr : Correlation_Matrix := Independent)
       return Measured_Result
    is (Propagate
          ([V, Cp, Dt],
@@ -340,6 +328,7 @@ is
           [+"v", +"cp", +"dt"],
           [N, P, F],
           Eckert (V.Value, Cp.Value, Dt.Value),
-          Corr, Pole => True));
+          Corr,
+          Pole => True));
 
 end Ricemath_Dimensional.Convection;

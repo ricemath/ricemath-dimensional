@@ -121,8 +121,7 @@ is
    --  Measured forms: same names, one Measured per input in plain order.
    --  Corr defaults to independent inputs. Plain calls do not change.
    function Strouhal
-     (F, L, V : Measured;
-      Corr : Correlation_Matrix := Independent)
+     (F, L, V : Measured; Corr : Correlation_Matrix := Independent)
       return Measured_Result
    is (Propagate
          ([F, L, V],
@@ -133,8 +132,7 @@ is
           Corr));
 
    function Knudsen
-     (Lambda, L : Measured;
-      Corr : Correlation_Matrix := Independent)
+     (Lambda, L : Measured; Corr : Correlation_Matrix := Independent)
       return Measured_Result
    is (Propagate
          ([Lambda, L],
@@ -145,8 +143,7 @@ is
           Corr));
 
    function Weber
-     (Rho, V, L, Sigma : Measured;
-      Corr : Correlation_Matrix := Independent)
+     (Rho, V, L, Sigma : Measured; Corr : Correlation_Matrix := Independent)
       return Measured_Result
    is (Propagate
          ([Rho, V, L, Sigma],
@@ -157,8 +154,7 @@ is
           Corr));
 
    function Capillary
-     (Mu, V, Sigma : Measured;
-      Corr : Correlation_Matrix := Independent)
+     (Mu, V, Sigma : Measured; Corr : Correlation_Matrix := Independent)
       return Measured_Result
    is (Propagate
          ([Mu, V, Sigma],
@@ -169,8 +165,7 @@ is
           Corr));
 
    function Bond
-     (Drho, G, L, Sigma : Measured;
-      Corr : Correlation_Matrix := Independent)
+     (Drho, G, L, Sigma : Measured; Corr : Correlation_Matrix := Independent)
       return Measured_Result
    is (Propagate
          ([Drho, G, L, Sigma],
@@ -181,8 +176,7 @@ is
           Corr));
 
    function Archimedes
-     (Rho, Drho, G, L, Mu : Measured;
-      Corr : Correlation_Matrix := Independent)
+     (Rho, Drho, G, L, Mu : Measured; Corr : Correlation_Matrix := Independent)
       return Measured_Result
    is (Propagate
          ([Rho, Drho, G, L, Mu],
@@ -193,8 +187,7 @@ is
           Corr));
 
    function Galilei
-     (G, L, Nu : Measured;
-      Corr : Correlation_Matrix := Independent)
+     (G, L, Nu : Measured; Corr : Correlation_Matrix := Independent)
       return Measured_Result
    is (Propagate
          ([G, L, Nu],
@@ -206,7 +199,7 @@ is
 
    function Morton
      (G, Mu, Drho, Rho, Sigma : Measured;
-      Corr : Correlation_Matrix := Independent)
+      Corr                    : Correlation_Matrix := Independent)
       return Measured_Result
    is (Propagate
          ([G, Mu, Drho, Rho, Sigma],
@@ -217,8 +210,7 @@ is
           Corr));
 
    function Ohnesorge
-     (Mu, Rho, Sigma, L : Measured;
-      Corr : Correlation_Matrix := Independent)
+     (Mu, Rho, Sigma, L : Measured; Corr : Correlation_Matrix := Independent)
       return Measured_Result
    is (Propagate
          ([Mu, Rho, Sigma, L],
@@ -229,8 +221,7 @@ is
           Corr));
 
    function Dean
-     (Rho, V, D, Mu, Dc : Measured;
-      Corr : Correlation_Matrix := Independent)
+     (Rho, V, D, Mu, Dc : Measured; Corr : Correlation_Matrix := Independent)
       return Measured_Result
    is (Propagate
          ([Rho, V, D, Mu, Dc],
@@ -241,8 +232,7 @@ is
           Corr));
 
    function Rossby
-     (V, F, L : Measured;
-      Corr : Correlation_Matrix := Independent)
+     (V, F, L : Measured; Corr : Correlation_Matrix := Independent)
       return Measured_Result
    is (Propagate
          ([V, F, L],
@@ -253,8 +243,7 @@ is
           Corr));
 
    function Ekman
-     (Nu, F, L : Measured;
-      Corr : Correlation_Matrix := Independent)
+     (Nu, F, L : Measured; Corr : Correlation_Matrix := Independent)
       return Measured_Result
    is (Propagate
          ([Nu, F, L],
@@ -265,8 +254,7 @@ is
           Corr));
 
    function Cauchy
-     (Rho, V, K_Bulk : Measured;
-      Corr : Correlation_Matrix := Independent)
+     (Rho, V, K_Bulk : Measured; Corr : Correlation_Matrix := Independent)
       return Measured_Result
    is (Propagate
          ([Rho, V, K_Bulk],
@@ -277,8 +265,7 @@ is
           Corr));
 
    function Stokes_Number
-     (Tau, V, L : Measured;
-      Corr : Correlation_Matrix := Independent)
+     (Tau, V, L : Measured; Corr : Correlation_Matrix := Independent)
       return Measured_Result
    is (Propagate
          ([Tau, V, L],
@@ -289,8 +276,7 @@ is
           Corr));
 
    function Hartmann
-     (B, L, Sigma_E, Mu : Measured;
-      Corr : Correlation_Matrix := Independent)
+     (B, L, Sigma_E, Mu : Measured; Corr : Correlation_Matrix := Independent)
       return Measured_Result
    is (Propagate
          ([B, L, Sigma_E, Mu],

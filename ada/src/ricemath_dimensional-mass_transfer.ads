@@ -55,8 +55,7 @@ is
    --  Measured forms: same names, one Measured per input in plain order.
    --  Corr defaults to independent inputs. Plain calls do not change.
    function Schmidt
-     (Nu, D : Measured;
-      Corr : Correlation_Matrix := Independent)
+     (Nu, D : Measured; Corr : Correlation_Matrix := Independent)
       return Measured_Result
    is (Propagate
          ([Nu, D],
@@ -67,8 +66,7 @@ is
           Corr));
 
    function Sherwood
-     (Hm, L, D : Measured;
-      Corr : Correlation_Matrix := Independent)
+     (Hm, L, D : Measured; Corr : Correlation_Matrix := Independent)
       return Measured_Result
    is (Propagate
          ([Hm, L, D],
@@ -79,8 +77,7 @@ is
           Corr));
 
    function Lewis
-     (Alpha, D : Measured;
-      Corr : Correlation_Matrix := Independent)
+     (Alpha, D : Measured; Corr : Correlation_Matrix := Independent)
       return Measured_Result
    is (Propagate
          ([Alpha, D],
@@ -91,8 +88,7 @@ is
           Corr));
 
    function Mass_Peclet
-     (V, L, D : Measured;
-      Corr : Correlation_Matrix := Independent)
+     (V, L, D : Measured; Corr : Correlation_Matrix := Independent)
       return Measured_Result
    is (Propagate
          ([V, L, D],
@@ -103,8 +99,7 @@ is
           Corr));
 
    function Damkohler
-     (K, L, V : Measured;
-      Corr : Correlation_Matrix := Independent)
+     (K, L, V : Measured; Corr : Correlation_Matrix := Independent)
       return Measured_Result
    is (Propagate
          ([K, L, V],
@@ -115,8 +110,7 @@ is
           Corr));
 
    function Thiele_Modulus
-     (L, K, D : Measured;
-      Corr : Correlation_Matrix := Independent)
+     (L, K, D : Measured; Corr : Correlation_Matrix := Independent)
       return Measured_Result
    is (Propagate
          ([L, K, D],
@@ -127,8 +121,7 @@ is
           Corr));
 
    function Mass_Stanton
-     (Hm, V : Measured;
-      Corr : Correlation_Matrix := Independent)
+     (Hm, V : Measured; Corr : Correlation_Matrix := Independent)
       return Measured_Result
    is (Propagate
          ([Hm, V],
@@ -139,8 +132,7 @@ is
           Corr));
 
    function Mass_Biot
-     (Hm, L, D : Measured;
-      Corr : Correlation_Matrix := Independent)
+     (Hm, L, D : Measured; Corr : Correlation_Matrix := Independent)
       return Measured_Result
    is (Propagate
          ([Hm, L, D],

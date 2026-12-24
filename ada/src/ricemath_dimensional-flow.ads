@@ -43,8 +43,7 @@ is
    --  Measured forms: same names, one Measured per input in plain order.
    --  Corr defaults to independent inputs. Plain calls do not change.
    function Reynolds
-     (Rho, V, L, Mu : Measured;
-      Corr : Correlation_Matrix := Independent)
+     (Rho, V, L, Mu : Measured; Corr : Correlation_Matrix := Independent)
       return Measured_Result
    is (Propagate
          ([Rho, V, L, Mu],
@@ -55,8 +54,7 @@ is
           Corr));
 
    function Reynolds_Kinematic
-     (V, L, Nu : Measured;
-      Corr : Correlation_Matrix := Independent)
+     (V, L, Nu : Measured; Corr : Correlation_Matrix := Independent)
       return Measured_Result
    is (Propagate
          ([V, L, Nu],
@@ -67,8 +65,7 @@ is
           Corr));
 
    function Mach
-     (V, C : Measured;
-      Corr : Correlation_Matrix := Independent)
+     (V, C : Measured; Corr : Correlation_Matrix := Independent)
       return Measured_Result
    is (Propagate
          ([V, C],
@@ -79,8 +76,7 @@ is
           Corr));
 
    function Froude
-     (V, G, L : Measured;
-      Corr : Correlation_Matrix := Independent)
+     (V, G, L : Measured; Corr : Correlation_Matrix := Independent)
       return Measured_Result
    is (Propagate
          ([V, G, L],
@@ -91,8 +87,7 @@ is
           Corr));
 
    function Euler
-     (Dp, Rho, V : Measured;
-      Corr : Correlation_Matrix := Independent)
+     (Dp, Rho, V : Measured; Corr : Correlation_Matrix := Independent)
       return Measured_Result
    is (Propagate
          ([Dp, Rho, V],
