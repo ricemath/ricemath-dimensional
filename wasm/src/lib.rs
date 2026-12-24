@@ -9,6 +9,7 @@ use core::ffi::{CStr, c_char};
 use ricemath_dimensional::{
     BASE_COUNT, Dimension, Error, Float, MAX_VARIABLES, Rational, catalog, convection, flow,
     forces, heat, mass, matrix, notation, nullspace, pi,
+    uncertain::{Propagated, UncertainError},
 };
 use ricemath_dimensional_capi::{Fault as CFault, RmDimensionalErrorDetail, fault_of};
 
@@ -59,6 +60,9 @@ pub enum Fault {
     BadCall(&'static str),
     /// The core gave an error; the fault holds the C code and the detail.
     Core(CFault),
+    /// An uncertainty fault: the C code (6 bad deviation with the 1-based input place, 8 no
+    /// valid linear uncertainty), the field and the reason.
+    Uncertain(i32, &'static str, &'static str),
 }
 
 /// Calls one scalar core function with exactly `N` arguments.
@@ -80,6 +84,48 @@ fn scalar<T: Float, const N: usize>(
 macro_rules! s {
     ($args:expr, $out:expr, $core:path, $($n:ident),+) => {
         scalar::<T, _>($args, $out, &[$(stringify!($n)),+], |[$($n),+]| $core($($n),+))
+    };
+}
+
+/// Propagates independent deviations through one core function with `N` inputs. The argument
+/// list holds the `N` values and then the `N` deviations. The result list holds the value, the
+/// deviation, the warning place (0 for none, else the 1-based input place) and the `N` gradient
+/// entries.
+fn propagated<T: Float, const N: usize>(
+    args: &[f64],
+    out: &mut Vec<f64>,
+    names: &[&'static str],
+    f: impl FnOnce([T; N], [T; N], Option<[[T; N]; N]>) -> Result<Propagated<T, N>, UncertainError>,
+) -> Result<(), Fault> {
+    let (left, right) = args.split_at_checked(N).ok_or(COUNT)?;
+    let values = <[f64; N]>::try_from(left).map_err(|_| COUNT)?.map(T::from_f64);
+    let spread = <[f64; N]>::try_from(right).map_err(|_| COUNT)?.map(T::from_f64);
+    let r = f(values, spread, None).map_err(|e| match e {
+        UncertainError::Plain(plain) => Fault::Core(fault_of(&plain, names)),
+        UncertainError::BadStdDev { input } => {
+            let place = names.iter().position(|n| *n == input).map_or(0, |p| p + 1);
+            let at = i32::try_from(place).unwrap_or(0);
+            Fault::Uncertain(6 + 256 * at, input, "a standard deviation is negative, infinite or NaN")
+        }
+        UncertainError::Unavailable(u) => Fault::Uncertain(8, "", u.reason),
+        _ => Fault::Uncertain(7, "corr", "the correlation matrix is not valid"),
+    })?;
+    out.push(r.output.value.to_f64());
+    out.push(r.output.std_dev.to_f64());
+    let place = r
+        .output
+        .warning
+        .and_then(|w| names.iter().position(|n| *n == w.input))
+        .map_or(0, |p| p + 1);
+    out.push(f64::from(u32::try_from(place).unwrap_or(0)));
+    out.extend(r.gradient.iter().map(|g| g.to_f64()));
+    Ok(())
+}
+
+/// A propagation call: the core path and the argument names in order.
+macro_rules! u {
+    ($args:expr, $out:expr, $core:path, $($n:ident),+) => {
+        propagated::<T, _>($args, $out, &[$(stringify!($n)),+], |v, d, c| $core(v, d, c))
     };
 }
 
@@ -510,6 +556,17 @@ fn run<T: Float>(function: u32) -> i32 {
                     *d = c_char::from_ne_bytes([b]);
                 }
                 RM_DIMENSIONAL_WASM_BAD_CALL
+            }
+            Err(Fault::Uncertain(code, field, reason)) => {
+                result.clear();
+                detail.code = code;
+                for (d, b) in detail.field.iter_mut().take(31).zip(field.bytes()) {
+                    *d = c_char::from_ne_bytes([b]);
+                }
+                for (d, b) in detail.reason.iter_mut().take(127).zip(reason.bytes()) {
+                    *d = c_char::from_ne_bytes([b]);
+                }
+                code
             }
             Err(Fault::Core(fault)) => {
                 result.clear();
@@ -999,10 +1056,10 @@ mod tests {
             .filter_map(|rest| rest.split(',').next())
             .collect();
         assert_eq!(names.len(), 65);
-        assert_eq!(FUNCTION_NAMES.len(), names.len());
         for (name, c_name) in FUNCTION_NAMES.iter().zip(&names) {
             assert_eq!(name.to_bytes(), c_name.as_bytes());
         }
-        assert_eq!(rm_dimensional_wasm_function_count(), 65);
+        assert_eq!(FUNCTION_NAMES.len(), names.len() + 42);
+        assert_eq!(rm_dimensional_wasm_function_count(), 107);
     }
 }
