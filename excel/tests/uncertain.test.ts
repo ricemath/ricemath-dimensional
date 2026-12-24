@@ -61,7 +61,9 @@ await test("Given every _U function, when its twin exists, then the arguments ar
 await test("Given an empty deviation cell, when called, then it counts as 0 and the result is exact", (): void => {
   const row = uncertainFunctions.reynolds_u(2, 3, 4, 2, 0, 0, 0, 0)[0] ?? [];
   assert.deepEqual(row, [functions.reynolds(2, 3, 4, 2), 0, ""]);
-  const empty = (uncertainFunctions.reynolds_u as unknown as Uncertain)(2, 3, 4, 2)[0] ?? [];
+  const reynoldsU = twins.reynolds_u;
+  assert.ok(reynoldsU);
+  const empty = reynoldsU(2, 3, 4, 2)[0] ?? [];
   assert.deepEqual(empty, row);
 });
 
