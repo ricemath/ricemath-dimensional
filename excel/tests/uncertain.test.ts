@@ -10,8 +10,11 @@ type Row = (number | string | Error)[];
 type Plain = (...args: number[]) => number;
 type Uncertain = (...args: number[]) => Row[];
 
-const wasm = process.env.RICEMATH_DIMENSIONAL_WASM;
-assert.ok(wasm, "RICEMATH_DIMENSIONAL_WASM must name the wasm module");
+const built = new URL(
+  "../../target/wasm32-unknown-unknown/release/ricemath_dimensional_wasm.wasm",
+  import.meta.url,
+);
+const wasm = process.env.RICEMATH_DIMENSIONAL_WASM ?? built;
 setEngine(await load(readFileSync(wasm)));
 const plain = functions as unknown as Record<string, Plain | undefined>;
 const twins = uncertainFunctions as unknown as Record<string, Uncertain | undefined>;
