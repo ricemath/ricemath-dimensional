@@ -107,7 +107,10 @@ def raise_status(code: int, detail: ct.Structure, names: Sequence[str]) -> None:
         error = {BAD_STD_DEV: BadStdDevError, BAD_CORRELATION: BadCorrelationError}.get(
             kind, UnavailableOutputError
         )
-        raise error(code, detail)
+        raised = error(code, detail)
+        position = raised.position
+        raised.input = names[position] if position is not None and position < len(names) else None
+        raise raised
     check(code, detail)
 
 
@@ -168,7 +171,6 @@ def propagate(name: str, parameter_names: Sequence[str], inputs: Sequence) -> ob
         label = parameter_names[position] if 0 <= position < n else "input"
         warnings.warn(f"{name}: input {label} is near a limit or corner", NearLimitWarning, 3)
     nominal_value = _plain_nominal(name, nominal, value.value)
-    total = nominal_value
     measured = [(g, x) for g, x in zip(gradient, inputs, strict=True) if is_measured(x)]
     total = nominal_value + sum(g * (x - x.nominal) for g, x in measured)
     return construct_result({"value": (total, std_dev.value)}).value

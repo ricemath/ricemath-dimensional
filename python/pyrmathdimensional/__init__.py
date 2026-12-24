@@ -42,6 +42,21 @@ def _translated(function: Callable, native: ModuleType) -> Callable:
     return call
 
 
+def _measured_fallback(plain: Callable, uncertain: Callable) -> Callable:
+    """Try the pyo3 function first; look at `nominal` only after it rejects a non-number."""
+
+    @functools.wraps(plain)
+    def call(*args: object, **kwargs: object) -> object:
+        try:
+            return plain(*args, **kwargs)
+        except TypeError:
+            if any(hasattr(v, "nominal") for v in (*args, *kwargs.values())):
+                return uncertain(*args, **kwargs)
+            raise
+
+    return call
+
+
 def _public(native: ModuleType | None) -> dict[str, object]:
     """Give every public name: the pyo3 object if the module has it, else the ctypes object."""
     names = {name: getattr(_functions, name) for name in __all__}
@@ -50,6 +65,8 @@ def _public(native: ModuleType | None) -> dict[str, object]:
     for name, value in names.items():
         if hasattr(native, name):
             names[name] = getattr(native, name)
+            if name in _functions.UNCERTAIN_SCALARS:
+                names[name] = _measured_fallback(names[name], value)
         elif callable(value) and not isinstance(value, type):
             names[name] = _translated(value, native)
     return names
