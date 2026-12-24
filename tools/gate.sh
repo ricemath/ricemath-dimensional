@@ -421,14 +421,18 @@ JAVA_OUT=target/java
 mkdir -p "$JAVA_OUT"
 javac --release 22 -Xlint:all -Werror -d "$JAVA_OUT/classes" $(find java/src/main -name '*.java' | sort)
 javac --release 22 -Xlint:all -Werror -cp "$JAVA_OUT/classes" -d "$JAVA_OUT/test-classes" $(find java/src/test -name '*.java' | sort)
-javac --release 22 -Xlint:all -Werror -cp "$JAVA_OUT/classes" -d "$JAVA_OUT/examples" java/examples/Example.java
+javac --release 22 -Xlint:all -Werror -cp "$JAVA_OUT/classes" -d "$JAVA_OUT/examples" java/examples/Example.java java/examples/UncertainExample.java
 
 step "Java: tests (coverage of the header, replay, errors, 4 threads) and the example of java/README.md"
 JAVA_RUN="java --enable-native-access=ALL-UNNAMED -Dricemath.dimensional.lib=$PWD/target/release/libricemath_dimensional_capi.so"
-for t in CoverageTest ReplayTest ErrorTest ThreadTest UncertainTypesTest UncertainPropagateTest; do
+for t in CoverageTest ReplayTest ErrorTest ThreadTest UncertainTypesTest UncertainPropagateTest PlainCompatTest; do
   $JAVA_RUN -cp "$JAVA_OUT/classes:$JAVA_OUT/test-classes" "com.ricemath.dimensional.$t"
 done
 $JAVA_RUN -cp "$JAVA_OUT/classes:$JAVA_OUT/examples" Example > "$JAVA_OUT/example.actual"
+$JAVA_RUN -cp "$JAVA_OUT/classes:$JAVA_OUT/examples" UncertainExample > "$JAVA_OUT/uncertain_example.actual"
+awk '/^<!-- expected output of java\/examples\/UncertainExample.java -->$/ { marker=1; next } marker && /^```text$/ { block=1; next } block && /^```$/ { exit } block { print }' java/README.md > "$JAVA_OUT/uncertain_example.expected"
+test -s "$JAVA_OUT/uncertain_example.expected"
+diff -u "$JAVA_OUT/uncertain_example.expected" "$JAVA_OUT/uncertain_example.actual"
 awk '/^<!-- expected output of java\/examples\/Example.java -->$/ { marker=1; next } marker && /^```text$/ { block=1; next } block && /^```$/ { exit } block { print }' java/README.md > "$JAVA_OUT/example.expected"
 test -s "$JAVA_OUT/example.expected"
 diff -u "$JAVA_OUT/example.expected" "$JAVA_OUT/example.actual"
@@ -440,7 +444,7 @@ platform=$(java -cp "$JAVA_OUT/classes:$JAVA_OUT/test-classes" com.ricemath.dime
 mkdir -p "$JAR_ROOT/native/$platform"
 cp target/release/libricemath_dimensional_capi.so "$JAR_ROOT/native/$platform/"
 jar --create --file "$JAVA_OUT/ricemath-dimensional.jar" -C "$JAVA_OUT/classes" . -C "$JAR_ROOT" native
-for t in CoverageTest ReplayTest ErrorTest ThreadTest UncertainTypesTest UncertainPropagateTest; do
+for t in CoverageTest ReplayTest ErrorTest ThreadTest UncertainTypesTest UncertainPropagateTest PlainCompatTest; do
   env -u RICEMATH_DIMENSIONAL_LIB java --enable-native-access=ALL-UNNAMED \
     -cp "$JAVA_OUT/ricemath-dimensional.jar:$JAVA_OUT/test-classes" "com.ricemath.dimensional.$t"
 done
