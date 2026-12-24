@@ -51,7 +51,7 @@ def similarity(lines: list[str]) -> None:
     for f in rows("tests/data/similarity.tsv", {"pi_value", "prototype_value"}):
         parts = f[1].split(",")
         n = int(parts[0])
-        extra = 1 if f[0] == "pi_value" else 3
+        extra = 2 if f[0] == "pi_value" else 3
         if len(parts) != 1 + extra * n + (f[0] == "prototype_value"):
             continue
         words = head(f[0], f[2])
