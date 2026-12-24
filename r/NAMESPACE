@@ -9,3 +9,4 @@ export(rational_mul, rational_div, rational_neg, echelon_form, matrix_rank, prod
 export(nullspace_basis, default_repeating, repeating_by_preference, is_repeating_set, pi_groups)
 export(pi_value, prototype_value, format_dimension, parse_dimension, find_number, catalog)
 export(catalog_len, library_version)
+S3method(print, ricemath_uncertain_result)
