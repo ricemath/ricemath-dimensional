@@ -12,7 +12,7 @@ import sys
 from pathlib import Path
 
 STUB = Path(__file__).resolve().parents[1] / "python/pyrmathdimensional/__init__.pyi"
-PLAIN = re.compile(r"^def (\w+)\((.*)\) -> float: \.\.\.$")
+PLAIN = re.compile(r"^def (\w+)\(((?:\w+: float(?:, )?)+)\) -> float: \.\.\.$")
 HEADER = "from typing import Protocol, TypeAlias, overload"
 PROTOCOL = '''
 class _Measured(Protocol):
@@ -60,7 +60,7 @@ def generate(text: str) -> str:
             out += ["@overload", line, "@overload", f"def {name}({wide}) -> _Measured: ..."]
         else:
             out.append(line)
-    body = "\n".join(out) + "\n"
+    body = re.sub(r"\n{3,}", "\n\n", "\n".join(out)) + "\n"
     if "class _Measured" not in body:
         body = body.replace("\n__version__: str\n", PROTOCOL + "\n__version__: str\n", 1)
     return body

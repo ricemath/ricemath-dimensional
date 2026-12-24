@@ -140,7 +140,7 @@ def propagate(name: str, parameter_names: Sequence[str], inputs: Sequence) -> ob
     for i, s in enumerate(deviation):
         if not math.isfinite(s) or s < 0.0:
             detail = _detail("std_dev", f"std_dev of {parameter_names[i]} must be finite, not < 0")
-            raise BadStdDevError(BAD_STD_DEV + 256 * (i + 1), detail)
+            raise_status(BAD_STD_DEV + 256 * (i + 1), detail, parameter_names)
     native = getattr(LIB, f"rm_dimensional_{name.removesuffix('_f32')}_propagate")
     native.restype = ct.c_int32
     native.argtypes = [ct.POINTER(ct.c_double)] * 3 + [
