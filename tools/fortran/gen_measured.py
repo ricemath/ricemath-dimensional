@@ -71,6 +71,7 @@ def main():
         name, args = m.group(1), split_args(m.group(2))
         names = [a.split()[-1] for a in args if a.startswith("rm_measured ")]
         funcs.append((name, names))
+    funcs = [f for f in funcs if not f[0].endswith("_f32")]
     assert len(funcs) == 42, len(funcs)
     o = [PROLOGUE.replace("""    function c_propagate_probe() bind(C, name="rm_dimensional_library_version")
       import :: c_ptr
