@@ -16,6 +16,7 @@ lib/Math/RiceMath/Dimensional/Matrix.pm
 lib/Math/RiceMath/Dimensional/Notation.pm
 lib/Math/RiceMath/Dimensional/Nullspace.pm
 lib/Math/RiceMath/Dimensional/Rational.pm
+lib/Math/RiceMath/Dimensional/Uncertain.pm
 t/00-dist.t
 t/12-dimension.t
 t/13-catalog.t

@@ -6,6 +6,7 @@ use warnings;
 use Exporter qw(import);
 use POSIX    qw(frexp isfinite ldexp);
 use Math::RiceMath::Dimensional::Error;
+use Math::RiceMath::Dimensional::Uncertain;
 
 our $VERSION   = 'v0.1.2';
 our @EXPORT_OK = qw(grashof rayleigh richardson eckert);
@@ -51,26 +52,55 @@ sub _args {
     return map { _check( $name[$_], $value[$_], substr $rules, $_, 1 ) } 0 .. $#name;
 }
 
+# Measured inputs: the plain call runs on the nominal values and keeps its core errors.
+sub _measured {
+    my ( $rules, $names, $factors, $value ) = @_;
+    return Math::RiceMath::Dimensional::Uncertain::measured( \&_plain, $rules, $names, $value, $factors );
+}
+
+sub _plain {
+    my ( $rules, $names, $value, $factors ) = @_;
+    ( my $plain_rules = $rules ) =~ tr/Z/F/;
+    my @x = _args( $plain_rules, $names, @{$value} );
+    ( $E . '::InvalidInput' )->throw( name => 'dt', reason => 'must not be 0' )
+        if $rules =~ m{Z}x && !( abs( $x[-1] ) > 0 );
+    my ( $num, $den ) = @{$factors};
+    return _ratio( [ @x[ @{$num} ] ], [ @x[ @{$den} ] ] );
+}
+
+sub _has_record {
+    my @value = @_;
+    return scalar grep { ref } @value;
+}
+
 sub grashof {
     my @value = @_;
+    return _measured( 'PFFPP', 'g beta dt l nu', [ [ 0, 1, 2, 3, 3, 3 ], [ 4, 4 ], 0 ], \@value )
+        if _has_record(@value);
     my ( $g, $beta, $dt, $l, $nu ) = _args( 'PFFPP', 'g beta dt l nu', @value );
     return _ratio( [ $g, $beta, $dt, $l, $l, $l ], [ $nu, $nu ] );
 }
 
 sub rayleigh {
     my @value = @_;
+    return _measured( 'PFFPPP', 'g beta dt l nu alpha', [ [ 0, 1, 2, 3, 3, 3 ], [ 4, 5 ], 0 ], \@value )
+        if _has_record(@value);
     my ( $g, $beta, $dt, $l, $nu, $alpha ) = _args( 'PFFPPP', 'g beta dt l nu alpha', @value );
     return _ratio( [ $g, $beta, $dt, $l, $l, $l ], [ $nu, $alpha ] );
 }
 
 sub richardson {
     my @value = @_;
+    return _measured( 'PFFPP', 'g beta dt l v', [ [ 0, 1, 2, 3 ], [ 4, 4 ], 0 ], \@value )
+        if _has_record(@value);
     my ( $g, $beta, $dt, $l, $v ) = _args( 'PFFPP', 'g beta dt l v', @value );
     return _ratio( [ $g, $beta, $dt, $l ], [ $v, $v ] );
 }
 
 sub eckert {
     my ( $v, $cp, $dt ) = @_;
+    return _measured( 'NPZ', 'v cp dt', [ [ 0, 0 ], [ 1, 2 ], 0 ], [ $v, $cp, $dt ] )
+        if _has_record( $v, $cp, $dt );
     _check( 'v',  $v,  'N' );
     _check( 'cp', $cp, 'P' );
     _check( 'dt', $dt, 'F' );

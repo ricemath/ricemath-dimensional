@@ -4,6 +4,7 @@ use 5.020;
 use strict;
 use warnings;
 use Carp qw(carp);
+use Scalar::Util qw(blessed);
 use POSIX qw(frexp ldexp isfinite);
 use Math::RiceMath::Dimensional::Error;
 
@@ -59,8 +60,7 @@ sub _split {
     for my $i ( 0 .. $#{$values} ) {
         my $x = $values->[$i];
         if ( !ref $x ) { push @nominal, $x; push @sd, 0; next }
-        if ( Scalar::Util::blessed($x) || ref $x ne 'HASH' ) {
-            $E->can('new');
+        if ( blessed($x) || ref $x ne 'HASH' ) {
             ( $E . '::BadCorrelation' )->throw(
                 name   => $names->[$i],
                 reason => 'a RiceMath Uncertain object would lose its correlations; '
