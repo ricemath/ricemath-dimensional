@@ -50,8 +50,13 @@ COPY RMECHELON.
 01 STATUS-CODE          BINARY-LONG.
 01 ARGS-D.
    05 ARG-D             COMP-2 OCCURS 6 TIMES.
+*> A float argument sits in the first four bytes of an eight-byte slot (see gen_dispatch.py).
 01 ARGS-F.
-   05 ARG-F             COMP-1 OCCURS 6 TIMES.
+   05 ARG-SLOT          OCCURS 6 TIMES.
+      10 ARG-F          COMP-1.
+      10 FILLER         PIC X(4) VALUE LOW-VALUES.
+01 ARGS-W REDEFINES ARGS-F.
+   05 ARG-W             COMP-2 OCCURS 6 TIMES.
 01 NARGS                BINARY-LONG.
 01 CASE-I               BINARY-LONG.
 01 N-FAIL               BINARY-LONG VALUE 0.
