@@ -18,6 +18,11 @@ static struct { const char *proc, *name, *type, *help; int seen; } rows[] = {
 #include "udf_list.h"
 };
 #undef ROW
+#define ROWU(fn, id, n, names) {"xll_" #fn "_u", "DIMENSIONAL." #id, TYPE_U##n, #fn "_u: a row of value, std_dev and note. Inputs: " names "; then one std_dev for each input in the same order.", 0},
+static struct { const char *proc, *name, *type, *help; int seen; } urows[] = {
+#include "udf_list_u.h"
+};
+#undef ROWU
 static int failures;
 static int frees;
 static int reject_registration;
