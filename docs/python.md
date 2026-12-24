@@ -202,6 +202,10 @@ and `UnavailableOutputError`; each has `input`. `UncertainResult` holds `value`,
 `unavailable` map of reasons (a field that is not available is `None`). A measured array element raises
 `TypeError`. The overloads in `__init__.pyi` come from `tools/gen_python_stubs.py`.
 
+Side by side: `dim.reynolds(2.0, 3.0, 4.0, 2.0)` is a plain call and `dim.reynolds(2.0, speed, 4.0, 2.0)` is
+a measured call, where `speed` has `nominal` 3.0 and a `std_dev`. Plain calls do not change: plain numbers
+give the same type and the same bits as before, and no uncertainty package is imported.
+
 ## Threads
 
 Functions may be called from many threads at the same time. The C library has no state, each call makes
