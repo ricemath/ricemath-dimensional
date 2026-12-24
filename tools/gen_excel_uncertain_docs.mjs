@@ -49,11 +49,18 @@ const lines = [
   "Every function of the table above has a `_U` twin. All of them are in scope, so no function is missing. The functions that take a range (`RANK`, `PRODUCT_DIMENSION`, `FORMAT_DIMENSION`, `PARSE_DIMENSION`, `NULLSPACE_BASIS`, `DEFAULT_REPEATING`, `REPEATING_BY_PREFERENCE`, `IS_REPEATING_SET`, `PI_GROUPS`, `PI_VALUE`, `PROTOTYPE_VALUE`) and `CATALOG` and `FIND` have no `_U` twin, because they have no measured inputs.",
   "",
 ];
+const reference = readFileSync(resolve(repo, "docs/pages/functions.md"), "utf8");
+const plainWords = (id) => {
+  const at = reference.indexOf(`\n### ${id.toLowerCase()}\n`);
+  const found = /\*\*In plain words:\*\*[ \t]*\n?([^\n]+(?:\n(?!\n|\*\*)[^\n]+)*)/.exec(reference.slice(at + 1));
+  if (at < 0 || !found) throw new Error(`no plain words for ${id}`);
+  return found[1].trim();
+};
 for (const f of twins) {
   const plain = plainExample(f.id.replace(/_U$/, ""));
   const args = plain.split(",");
   const formula = `=DIMENSIONAL.${f.id}(${[...args, ...args.map(() => "0.01")].join(",")})`;
-  lines.push(`### \`${f.id.toLowerCase()}\``, "", `- **Name:** \`DIMENSIONAL.${f.id}\``, "", `- **Call:** \`=DIMENSIONAL.${f.id}(${f.parameters.map((p) => p.name).join(", ")})\``, "", "- **Example:**", "", "<!-- checked cell example -->", "```excel", formula, "```", "", "```text", evaluateCell(formula).text, "```", "");
+  lines.push(`### \`${f.id.toLowerCase()}\``, "", `- **In plain words:** ${plainWords(f.id)}`, "", `- **Name:** \`DIMENSIONAL.${f.id}\``, "", `- **Call:** \`=DIMENSIONAL.${f.id}(${f.parameters.map((p) => p.name).join(", ")})\``, "", "- **Example:**", "", "<!-- checked cell example -->", "```excel", formula, "```", "", "```text", evaluateCell(formula).text, "```", "");
 }
 lines.push(end, "");
 const at = text.indexOf("## Errors\n");
