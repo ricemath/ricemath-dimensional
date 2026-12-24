@@ -44,5 +44,5 @@ else
   (cd ada/tests && gprbuild -P ricemath_dimensional_tests.gpr -p -q -j2)
   (cd ada && "$RICEMATH_ADA_OBJ/tests/test_runner")
   (cd ada && "$RICEMATH_ADA_OBJ/tests/literal_calls")
-  (cd . && "$RICEMATH_ADA_OBJ/tests/measured_tests")
+  (cd ada && "$RICEMATH_ADA_OBJ/tests/measured_tests")
 fi

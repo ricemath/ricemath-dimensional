@@ -1896,6 +1896,26 @@ rank = 3
 
 The second line is the error case: the density is negative.
 
+## Measured inputs
+
+This section is separate from the plain example above. Read the plain example first: it has no uncertainty, and it does not change.
+
+A named number also has a form with the same name that takes one `Measured` value for each input, in the same order as the plain call. A `Measured` value has a `Value` and a `Std_Dev` (standard deviation, in the units of the value). A `Std_Dev` of 0.0 means that the input is exact. A temperature difference stays a difference. The last argument is an optional correlation matrix. Its default is the identity matrix: independent inputs.
+
+Compare the two calls. The plain call takes numbers and gives a `Result`. The measured call takes `Measured` values and gives a `Measured_Result`:
+
+```ada
+Plain    : constant Flow.Result := Flow.Mach (3.0, 2.0);
+Measured : constant Flow.Measured_Result :=
+  Flow.Mach ((Value => 3.0, Std_Dev => 0.1), (Value => 2.0, Std_Dev => 0.0));
+```
+
+The nominal value of the measured call has the same bits as the plain call. The deviation comes from the full gradient and the correlation matrix. A negative, infinite or NaN `Std_Dev` is an error that names `Std_Dev`. An invalid nominal input gives the same reason as the plain call.
+
+Each output has a note. Read it with `Note_Of`, and write it as text with `Image`. When the interval of two standard deviations of an input leaves the valid range of that input, the call still succeeds, and the note is `near_limit` with the name of the input. When a seam of the formula is too near, the affected output is not available. The result then holds the reason, and reading `Value`, `Std_Dev` or `Note_Of` of that output raises `Unavailable_Value`. A call with no usable output fails.
+
+The plain calls do not change: the same signatures, results, errors and speed, and plain calls with real literals still compile without qualification.
+
 ## Tests
 
 From the repository root, run `tools/gate.sh`. The Ada steps build the library with warnings as errors, run the formatter and the checkers, and run the AUnit tests. The documentation tests check that the example and its output equal this page, and that this page has a section for each public function.
