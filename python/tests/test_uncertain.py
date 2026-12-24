@@ -67,7 +67,9 @@ def rows() -> list[tuple[str, list[float], list[float], float, float]]:
             continue
         f = line.split("\t")
         name = f[0].split("::")[1]
-        out.append((name, *(list(map(float, f[i].split(","))) for i in (1, 2)), float(f[3]), float(f[5])))
+        out.append(
+            (name, *(list(map(float, f[i].split(","))) for i in (1, 2)), float(f[3]), float(f[5]))
+        )
     return out
 
 

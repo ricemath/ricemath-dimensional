@@ -24,18 +24,15 @@ class _Measured(Protocol):
     def std_dev(self) -> float: ...
 
 _Input: TypeAlias = float | _Measured
-
-class NearLimitWarning(UserWarning): ...
-class BindingError(DimensionalError): ...
-class BadStdDevError(BindingError, ValueError): ...
-class BadCorrelationError(BindingError, ValueError): ...
-class UnavailableOutputError(BindingError, ArithmeticError): ...
-
-class UncertainResult:
-    value: object | None
-    std_dev: float | None
-    unavailable: dict[str, str]
 '''
+
+IMPORTS = """from ._uncertain import BadCorrelationError as BadCorrelationError
+from ._uncertain import BadStdDevError as BadStdDevError
+from ._uncertain import BindingError as BindingError
+from ._uncertain import NearLimitWarning as NearLimitWarning
+from ._uncertain import UncertainResult as UncertainResult
+from ._uncertain import UnavailableOutputError as UnavailableOutputError
+"""
 
 
 def generate(text: str) -> str:
@@ -43,13 +40,17 @@ def generate(text: str) -> str:
     lines = [
         line
         for line in text.splitlines()
-        if not line.startswith("@overload") and "_Input" not in line
+        if not line.startswith("@overload")
+        and "_Input" not in line
+        and not line.startswith("from ._uncertain")
     ]
     out: list[str] = []
     skip = False
     for line in lines:
         if line.startswith("from typing import"):
             out.append(HEADER)
+        elif line.startswith("from ._native import"):
+            out += [line, *IMPORTS.splitlines()]
         elif line.startswith("class ") or skip:
             skip = not line.startswith("__version__")
             if not skip:

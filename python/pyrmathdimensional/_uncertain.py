@@ -84,7 +84,7 @@ def correlations(inputs: Sequence) -> ct.Array | None:
             b = inputs[j]
             sa, sb = _std(a), _std(b)
             if sa > 0.0 and sb > 0.0 and is_measured(a) and is_measured(b):
-                cov = a is b and sa * sa or _covariance(a, b)
+                cov = (a is b and sa * sa) or _covariance(a, b)
                 if cov:
                     matrix[i][j] = matrix[j][i] = cov / (sa * sb)
                     found = True
@@ -118,7 +118,7 @@ def construct_result(outputs: dict[str, tuple[object, float] | str]) -> Uncertai
     """Make the result of named outputs: a pair is available, a string is the reason."""
     available = {k: v for k, v in outputs.items() if not isinstance(v, str)}
     reasons = {k: v for k, v in outputs.items() if isinstance(v, str)}
-    if not available or len(outputs) == 1 and reasons:
+    if not available or (len(outputs) == 1 and reasons):
         name, reason = next(iter(reasons.items()), ("value", "no output remains"))
         message = f"unavailable: {name}: {reason}"
         raise UnavailableOutputError(UNAVAILABLE, _detail(name, reason)) from ValueError(message)

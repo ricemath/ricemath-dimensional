@@ -7,8 +7,8 @@ from fractions import Fraction
 from inspect import Parameter, Signature
 from operator import attrgetter
 
-from ._errors import ERRORS, check
 from . import _uncertain
+from ._errors import ERRORS, check
 from ._native import LIB, PROTOTYPES, SCALARS, TYPES, LibraryNotFoundError, ctype
 
 Native = ct.Array | ct.Structure | ct.c_int64 | ct.c_size_t | ct.c_float | ct.c_double | ct.c_char

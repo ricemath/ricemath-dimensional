@@ -13,6 +13,12 @@ from ._functions import Factor as Factor
 from ._functions import Number as Number
 from ._functions import __all__ as __all__
 from ._native import LibraryNotFoundError as LibraryNotFoundError
+from ._uncertain import BadCorrelationError as BadCorrelationError
+from ._uncertain import BadStdDevError as BadStdDevError
+from ._uncertain import BindingError as BindingError
+from ._uncertain import NearLimitWarning as NearLimitWarning
+from ._uncertain import UnavailableOutputError as UnavailableOutputError
+from ._uncertain import UncertainResult as UncertainResult
 
 _Dims: TypeAlias = Sequence[Sequence[int]]
 _Values: TypeAlias = Sequence[float]
@@ -27,17 +33,6 @@ class _Measured(Protocol):
     def std_dev(self) -> float: ...
 
 _Input: TypeAlias = float | _Measured
-
-class NearLimitWarning(UserWarning): ...
-class BindingError(DimensionalError): ...
-class BadStdDevError(BindingError, ValueError): ...
-class BadCorrelationError(BindingError, ValueError): ...
-class UnavailableOutputError(BindingError, ArithmeticError): ...
-
-class UncertainResult:
-    value: object | None
-    std_dev: float | None
-    unavailable: dict[str, str]
 
 __version__: str
 
