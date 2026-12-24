@@ -713,8 +713,10 @@ contains
       status = rm_bad_correlation
       return
     end if
-    status = c_reynolds_propagate([rho%value, v%value, l%value, mu%value], [rho%std_dev, v%std_dev, l%std_dev, mu%std_dev], zz_corr, zz_value, zz_sd, zz_note, zz_grad, detail)
-    status = store(status, 4, [character(len=16) :: 'rho', 'v', 'l', 'mu'], zz_value, zz_grad, zz_nominal, zz_sd, zz_note, out)
+    status = c_reynolds_propagate([rho%value, v%value, l%value, mu%value], [rho%std_dev, v%std_dev, l%std_dev, &
+      mu%std_dev], zz_corr, zz_value, zz_sd, zz_note, zz_grad, detail)
+    status = store(status, 4, [character(len=16) :: 'rho', 'v', 'l', 'mu'], zz_value, zz_grad, zz_nominal, &
+      zz_sd, zz_note, out)
   end function reynolds_measured
 
   function reynolds_kinematic_measured(v, l, nu, out, corr, detail) result(status)
@@ -733,8 +735,10 @@ contains
       status = rm_bad_correlation
       return
     end if
-    status = c_reynolds_kinematic_propagate([v%value, l%value, nu%value], [v%std_dev, l%std_dev, nu%std_dev], zz_corr, zz_value, zz_sd, zz_note, zz_grad, detail)
-    status = store(status, 3, [character(len=16) :: 'v', 'l', 'nu'], zz_value, zz_grad, zz_nominal, zz_sd, zz_note, out)
+    status = c_reynolds_kinematic_propagate([v%value, l%value, nu%value], [v%std_dev, l%std_dev, nu%std_dev], &
+      zz_corr, zz_value, zz_sd, zz_note, zz_grad, detail)
+    status = store(status, 3, [character(len=16) :: 'v', 'l', 'nu'], zz_value, zz_grad, zz_nominal, zz_sd, &
+      zz_note, out)
   end function reynolds_kinematic_measured
 
   function mach_measured(v, c, out, corr, detail) result(status)
@@ -753,8 +757,10 @@ contains
       status = rm_bad_correlation
       return
     end if
-    status = c_mach_propagate([v%value, c%value], [v%std_dev, c%std_dev], zz_corr, zz_value, zz_sd, zz_note, zz_grad, detail)
-    status = store(status, 2, [character(len=16) :: 'v', 'c'], zz_value, zz_grad, zz_nominal, zz_sd, zz_note, out)
+    status = c_mach_propagate([v%value, c%value], [v%std_dev, c%std_dev], zz_corr, zz_value, zz_sd, zz_note, &
+      zz_grad, detail)
+    status = store(status, 2, [character(len=16) :: 'v', 'c'], zz_value, zz_grad, zz_nominal, zz_sd, zz_note, &
+      out)
   end function mach_measured
 
   function froude_measured(v, g, l, out, corr, detail) result(status)
@@ -773,8 +779,10 @@ contains
       status = rm_bad_correlation
       return
     end if
-    status = c_froude_propagate([v%value, g%value, l%value], [v%std_dev, g%std_dev, l%std_dev], zz_corr, zz_value, zz_sd, zz_note, zz_grad, detail)
-    status = store(status, 3, [character(len=16) :: 'v', 'g', 'l'], zz_value, zz_grad, zz_nominal, zz_sd, zz_note, out)
+    status = c_froude_propagate([v%value, g%value, l%value], [v%std_dev, g%std_dev, l%std_dev], zz_corr, &
+      zz_value, zz_sd, zz_note, zz_grad, detail)
+    status = store(status, 3, [character(len=16) :: 'v', 'g', 'l'], zz_value, zz_grad, zz_nominal, zz_sd, &
+      zz_note, out)
   end function froude_measured
 
   function euler_measured(dp, rho, v, out, corr, detail) result(status)
@@ -793,8 +801,10 @@ contains
       status = rm_bad_correlation
       return
     end if
-    status = c_euler_propagate([dp%value, rho%value, v%value], [dp%std_dev, rho%std_dev, v%std_dev], zz_corr, zz_value, zz_sd, zz_note, zz_grad, detail)
-    status = store(status, 3, [character(len=16) :: 'dp', 'rho', 'v'], zz_value, zz_grad, zz_nominal, zz_sd, zz_note, out)
+    status = c_euler_propagate([dp%value, rho%value, v%value], [dp%std_dev, rho%std_dev, v%std_dev], zz_corr, &
+      zz_value, zz_sd, zz_note, zz_grad, detail)
+    status = store(status, 3, [character(len=16) :: 'dp', 'rho', 'v'], zz_value, zz_grad, zz_nominal, zz_sd, &
+      zz_note, out)
   end function euler_measured
 
   function strouhal_measured(f, l, v, out, corr, detail) result(status)
@@ -813,8 +823,10 @@ contains
       status = rm_bad_correlation
       return
     end if
-    status = c_strouhal_propagate([f%value, l%value, v%value], [f%std_dev, l%std_dev, v%std_dev], zz_corr, zz_value, zz_sd, zz_note, zz_grad, detail)
-    status = store(status, 3, [character(len=16) :: 'f', 'l', 'v'], zz_value, zz_grad, zz_nominal, zz_sd, zz_note, out)
+    status = c_strouhal_propagate([f%value, l%value, v%value], [f%std_dev, l%std_dev, v%std_dev], zz_corr, &
+      zz_value, zz_sd, zz_note, zz_grad, detail)
+    status = store(status, 3, [character(len=16) :: 'f', 'l', 'v'], zz_value, zz_grad, zz_nominal, zz_sd, &
+      zz_note, out)
   end function strouhal_measured
 
   function knudsen_measured(lambda, l, out, corr, detail) result(status)
@@ -833,8 +845,10 @@ contains
       status = rm_bad_correlation
       return
     end if
-    status = c_knudsen_propagate([lambda%value, l%value], [lambda%std_dev, l%std_dev], zz_corr, zz_value, zz_sd, zz_note, zz_grad, detail)
-    status = store(status, 2, [character(len=16) :: 'lambda', 'l'], zz_value, zz_grad, zz_nominal, zz_sd, zz_note, out)
+    status = c_knudsen_propagate([lambda%value, l%value], [lambda%std_dev, l%std_dev], zz_corr, zz_value, zz_sd, &
+      zz_note, zz_grad, detail)
+    status = store(status, 2, [character(len=16) :: 'lambda', 'l'], zz_value, zz_grad, zz_nominal, zz_sd, &
+      zz_note, out)
   end function knudsen_measured
 
   function weber_measured(rho, v, l, sigma, out, corr, detail) result(status)
@@ -853,8 +867,10 @@ contains
       status = rm_bad_correlation
       return
     end if
-    status = c_weber_propagate([rho%value, v%value, l%value, sigma%value], [rho%std_dev, v%std_dev, l%std_dev, sigma%std_dev], zz_corr, zz_value, zz_sd, zz_note, zz_grad, detail)
-    status = store(status, 4, [character(len=16) :: 'rho', 'v', 'l', 'sigma'], zz_value, zz_grad, zz_nominal, zz_sd, zz_note, out)
+    status = c_weber_propagate([rho%value, v%value, l%value, sigma%value], [rho%std_dev, v%std_dev, l%std_dev, &
+      sigma%std_dev], zz_corr, zz_value, zz_sd, zz_note, zz_grad, detail)
+    status = store(status, 4, [character(len=16) :: 'rho', 'v', 'l', 'sigma'], zz_value, zz_grad, zz_nominal, &
+      zz_sd, zz_note, out)
   end function weber_measured
 
   function capillary_measured(mu, v, sigma, out, corr, detail) result(status)
@@ -873,8 +889,10 @@ contains
       status = rm_bad_correlation
       return
     end if
-    status = c_capillary_propagate([mu%value, v%value, sigma%value], [mu%std_dev, v%std_dev, sigma%std_dev], zz_corr, zz_value, zz_sd, zz_note, zz_grad, detail)
-    status = store(status, 3, [character(len=16) :: 'mu', 'v', 'sigma'], zz_value, zz_grad, zz_nominal, zz_sd, zz_note, out)
+    status = c_capillary_propagate([mu%value, v%value, sigma%value], [mu%std_dev, v%std_dev, sigma%std_dev], &
+      zz_corr, zz_value, zz_sd, zz_note, zz_grad, detail)
+    status = store(status, 3, [character(len=16) :: 'mu', 'v', 'sigma'], zz_value, zz_grad, zz_nominal, zz_sd, &
+      zz_note, out)
   end function capillary_measured
 
   function bond_measured(drho, g, l, sigma, out, corr, detail) result(status)
@@ -893,8 +911,10 @@ contains
       status = rm_bad_correlation
       return
     end if
-    status = c_bond_propagate([drho%value, g%value, l%value, sigma%value], [drho%std_dev, g%std_dev, l%std_dev, sigma%std_dev], zz_corr, zz_value, zz_sd, zz_note, zz_grad, detail)
-    status = store(status, 4, [character(len=16) :: 'drho', 'g', 'l', 'sigma'], zz_value, zz_grad, zz_nominal, zz_sd, zz_note, out)
+    status = c_bond_propagate([drho%value, g%value, l%value, sigma%value], [drho%std_dev, g%std_dev, l%std_dev, &
+      sigma%std_dev], zz_corr, zz_value, zz_sd, zz_note, zz_grad, detail)
+    status = store(status, 4, [character(len=16) :: 'drho', 'g', 'l', 'sigma'], zz_value, zz_grad, zz_nominal, &
+      zz_sd, zz_note, out)
   end function bond_measured
 
   function prandtl_measured(cp, mu, k, out, corr, detail) result(status)
@@ -913,8 +933,10 @@ contains
       status = rm_bad_correlation
       return
     end if
-    status = c_prandtl_propagate([cp%value, mu%value, k%value], [cp%std_dev, mu%std_dev, k%std_dev], zz_corr, zz_value, zz_sd, zz_note, zz_grad, detail)
-    status = store(status, 3, [character(len=16) :: 'cp', 'mu', 'k'], zz_value, zz_grad, zz_nominal, zz_sd, zz_note, out)
+    status = c_prandtl_propagate([cp%value, mu%value, k%value], [cp%std_dev, mu%std_dev, k%std_dev], zz_corr, &
+      zz_value, zz_sd, zz_note, zz_grad, detail)
+    status = store(status, 3, [character(len=16) :: 'cp', 'mu', 'k'], zz_value, zz_grad, zz_nominal, zz_sd, &
+      zz_note, out)
   end function prandtl_measured
 
   function nusselt_measured(h, l, k, out, corr, detail) result(status)
@@ -933,8 +955,10 @@ contains
       status = rm_bad_correlation
       return
     end if
-    status = c_nusselt_propagate([h%value, l%value, k%value], [h%std_dev, l%std_dev, k%std_dev], zz_corr, zz_value, zz_sd, zz_note, zz_grad, detail)
-    status = store(status, 3, [character(len=16) :: 'h', 'l', 'k'], zz_value, zz_grad, zz_nominal, zz_sd, zz_note, out)
+    status = c_nusselt_propagate([h%value, l%value, k%value], [h%std_dev, l%std_dev, k%std_dev], zz_corr, &
+      zz_value, zz_sd, zz_note, zz_grad, detail)
+    status = store(status, 3, [character(len=16) :: 'h', 'l', 'k'], zz_value, zz_grad, zz_nominal, zz_sd, &
+      zz_note, out)
   end function nusselt_measured
 
   function biot_measured(h, l, k, out, corr, detail) result(status)
@@ -953,8 +977,10 @@ contains
       status = rm_bad_correlation
       return
     end if
-    status = c_biot_propagate([h%value, l%value, k%value], [h%std_dev, l%std_dev, k%std_dev], zz_corr, zz_value, zz_sd, zz_note, zz_grad, detail)
-    status = store(status, 3, [character(len=16) :: 'h', 'l', 'k'], zz_value, zz_grad, zz_nominal, zz_sd, zz_note, out)
+    status = c_biot_propagate([h%value, l%value, k%value], [h%std_dev, l%std_dev, k%std_dev], zz_corr, zz_value, &
+      zz_sd, zz_note, zz_grad, detail)
+    status = store(status, 3, [character(len=16) :: 'h', 'l', 'k'], zz_value, zz_grad, zz_nominal, zz_sd, &
+      zz_note, out)
   end function biot_measured
 
   function peclet_measured(v, l, alpha, out, corr, detail) result(status)
@@ -973,8 +999,10 @@ contains
       status = rm_bad_correlation
       return
     end if
-    status = c_peclet_propagate([v%value, l%value, alpha%value], [v%std_dev, l%std_dev, alpha%std_dev], zz_corr, zz_value, zz_sd, zz_note, zz_grad, detail)
-    status = store(status, 3, [character(len=16) :: 'v', 'l', 'alpha'], zz_value, zz_grad, zz_nominal, zz_sd, zz_note, out)
+    status = c_peclet_propagate([v%value, l%value, alpha%value], [v%std_dev, l%std_dev, alpha%std_dev], zz_corr, &
+      zz_value, zz_sd, zz_note, zz_grad, detail)
+    status = store(status, 3, [character(len=16) :: 'v', 'l', 'alpha'], zz_value, zz_grad, zz_nominal, zz_sd, &
+      zz_note, out)
   end function peclet_measured
 
   function stanton_measured(h, rho, v, cp, out, corr, detail) result(status)
@@ -993,8 +1021,10 @@ contains
       status = rm_bad_correlation
       return
     end if
-    status = c_stanton_propagate([h%value, rho%value, v%value, cp%value], [h%std_dev, rho%std_dev, v%std_dev, cp%std_dev], zz_corr, zz_value, zz_sd, zz_note, zz_grad, detail)
-    status = store(status, 4, [character(len=16) :: 'h', 'rho', 'v', 'cp'], zz_value, zz_grad, zz_nominal, zz_sd, zz_note, out)
+    status = c_stanton_propagate([h%value, rho%value, v%value, cp%value], [h%std_dev, rho%std_dev, v%std_dev, &
+      cp%std_dev], zz_corr, zz_value, zz_sd, zz_note, zz_grad, detail)
+    status = store(status, 4, [character(len=16) :: 'h', 'rho', 'v', 'cp'], zz_value, zz_grad, zz_nominal, &
+      zz_sd, zz_note, out)
   end function stanton_measured
 
   function fourier_measured(alpha, t, l, out, corr, detail) result(status)
@@ -1013,8 +1043,10 @@ contains
       status = rm_bad_correlation
       return
     end if
-    status = c_fourier_propagate([alpha%value, t%value, l%value], [alpha%std_dev, t%std_dev, l%std_dev], zz_corr, zz_value, zz_sd, zz_note, zz_grad, detail)
-    status = store(status, 3, [character(len=16) :: 'alpha', 't', 'l'], zz_value, zz_grad, zz_nominal, zz_sd, zz_note, out)
+    status = c_fourier_propagate([alpha%value, t%value, l%value], [alpha%std_dev, t%std_dev, l%std_dev], &
+      zz_corr, zz_value, zz_sd, zz_note, zz_grad, detail)
+    status = store(status, 3, [character(len=16) :: 'alpha', 't', 'l'], zz_value, zz_grad, zz_nominal, zz_sd, &
+      zz_note, out)
   end function fourier_measured
 
   function schmidt_measured(nu, d, out, corr, detail) result(status)
@@ -1033,8 +1065,10 @@ contains
       status = rm_bad_correlation
       return
     end if
-    status = c_schmidt_propagate([nu%value, d%value], [nu%std_dev, d%std_dev], zz_corr, zz_value, zz_sd, zz_note, zz_grad, detail)
-    status = store(status, 2, [character(len=16) :: 'nu', 'd'], zz_value, zz_grad, zz_nominal, zz_sd, zz_note, out)
+    status = c_schmidt_propagate([nu%value, d%value], [nu%std_dev, d%std_dev], zz_corr, zz_value, zz_sd, &
+      zz_note, zz_grad, detail)
+    status = store(status, 2, [character(len=16) :: 'nu', 'd'], zz_value, zz_grad, zz_nominal, zz_sd, zz_note, &
+      out)
   end function schmidt_measured
 
   function sherwood_measured(hm, l, d, out, corr, detail) result(status)
@@ -1053,8 +1087,10 @@ contains
       status = rm_bad_correlation
       return
     end if
-    status = c_sherwood_propagate([hm%value, l%value, d%value], [hm%std_dev, l%std_dev, d%std_dev], zz_corr, zz_value, zz_sd, zz_note, zz_grad, detail)
-    status = store(status, 3, [character(len=16) :: 'hm', 'l', 'd'], zz_value, zz_grad, zz_nominal, zz_sd, zz_note, out)
+    status = c_sherwood_propagate([hm%value, l%value, d%value], [hm%std_dev, l%std_dev, d%std_dev], zz_corr, &
+      zz_value, zz_sd, zz_note, zz_grad, detail)
+    status = store(status, 3, [character(len=16) :: 'hm', 'l', 'd'], zz_value, zz_grad, zz_nominal, zz_sd, &
+      zz_note, out)
   end function sherwood_measured
 
   function lewis_measured(alpha, d, out, corr, detail) result(status)
@@ -1073,8 +1109,10 @@ contains
       status = rm_bad_correlation
       return
     end if
-    status = c_lewis_propagate([alpha%value, d%value], [alpha%std_dev, d%std_dev], zz_corr, zz_value, zz_sd, zz_note, zz_grad, detail)
-    status = store(status, 2, [character(len=16) :: 'alpha', 'd'], zz_value, zz_grad, zz_nominal, zz_sd, zz_note, out)
+    status = c_lewis_propagate([alpha%value, d%value], [alpha%std_dev, d%std_dev], zz_corr, zz_value, zz_sd, &
+      zz_note, zz_grad, detail)
+    status = store(status, 2, [character(len=16) :: 'alpha', 'd'], zz_value, zz_grad, zz_nominal, zz_sd, &
+      zz_note, out)
   end function lewis_measured
 
   function mass_peclet_measured(v, l, d, out, corr, detail) result(status)
@@ -1093,8 +1131,10 @@ contains
       status = rm_bad_correlation
       return
     end if
-    status = c_mass_peclet_propagate([v%value, l%value, d%value], [v%std_dev, l%std_dev, d%std_dev], zz_corr, zz_value, zz_sd, zz_note, zz_grad, detail)
-    status = store(status, 3, [character(len=16) :: 'v', 'l', 'd'], zz_value, zz_grad, zz_nominal, zz_sd, zz_note, out)
+    status = c_mass_peclet_propagate([v%value, l%value, d%value], [v%std_dev, l%std_dev, d%std_dev], zz_corr, &
+      zz_value, zz_sd, zz_note, zz_grad, detail)
+    status = store(status, 3, [character(len=16) :: 'v', 'l', 'd'], zz_value, zz_grad, zz_nominal, zz_sd, &
+      zz_note, out)
   end function mass_peclet_measured
 
   function grashof_measured(g, beta, dt, l, nu, out, corr, detail) result(status)
@@ -1113,8 +1153,10 @@ contains
       status = rm_bad_correlation
       return
     end if
-    status = c_grashof_propagate([g%value, beta%value, dt%value, l%value, nu%value], [g%std_dev, beta%std_dev, dt%std_dev, l%std_dev, nu%std_dev], zz_corr, zz_value, zz_sd, zz_note, zz_grad, detail)
-    status = store(status, 5, [character(len=16) :: 'g', 'beta', 'dt', 'l', 'nu'], zz_value, zz_grad, zz_nominal, zz_sd, zz_note, out)
+    status = c_grashof_propagate([g%value, beta%value, dt%value, l%value, nu%value], [g%std_dev, beta%std_dev, &
+      dt%std_dev, l%std_dev, nu%std_dev], zz_corr, zz_value, zz_sd, zz_note, zz_grad, detail)
+    status = store(status, 5, [character(len=16) :: 'g', 'beta', 'dt', 'l', 'nu'], zz_value, zz_grad, &
+      zz_nominal, zz_sd, zz_note, out)
   end function grashof_measured
 
   function rayleigh_measured(g, beta, dt, l, nu, alpha, out, corr, detail) result(status)
@@ -1133,8 +1175,11 @@ contains
       status = rm_bad_correlation
       return
     end if
-    status = c_rayleigh_propagate([g%value, beta%value, dt%value, l%value, nu%value, alpha%value], [g%std_dev, beta%std_dev, dt%std_dev, l%std_dev, nu%std_dev, alpha%std_dev], zz_corr, zz_value, zz_sd, zz_note, zz_grad, detail)
-    status = store(status, 6, [character(len=16) :: 'g', 'beta', 'dt', 'l', 'nu', 'alpha'], zz_value, zz_grad, zz_nominal, zz_sd, zz_note, out)
+    status = c_rayleigh_propagate([g%value, beta%value, dt%value, l%value, nu%value, alpha%value], [g%std_dev, &
+      beta%std_dev, dt%std_dev, l%std_dev, nu%std_dev, alpha%std_dev], zz_corr, zz_value, zz_sd, zz_note, &
+      zz_grad, detail)
+    status = store(status, 6, [character(len=16) :: 'g', 'beta', 'dt', 'l', 'nu', 'alpha'], zz_value, zz_grad, &
+      zz_nominal, zz_sd, zz_note, out)
   end function rayleigh_measured
 
   function richardson_measured(g, beta, dt, l, v, out, corr, detail) result(status)
@@ -1153,8 +1198,10 @@ contains
       status = rm_bad_correlation
       return
     end if
-    status = c_richardson_propagate([g%value, beta%value, dt%value, l%value, v%value], [g%std_dev, beta%std_dev, dt%std_dev, l%std_dev, v%std_dev], zz_corr, zz_value, zz_sd, zz_note, zz_grad, detail)
-    status = store(status, 5, [character(len=16) :: 'g', 'beta', 'dt', 'l', 'v'], zz_value, zz_grad, zz_nominal, zz_sd, zz_note, out)
+    status = c_richardson_propagate([g%value, beta%value, dt%value, l%value, v%value], [g%std_dev, beta%std_dev, &
+      dt%std_dev, l%std_dev, v%std_dev], zz_corr, zz_value, zz_sd, zz_note, zz_grad, detail)
+    status = store(status, 5, [character(len=16) :: 'g', 'beta', 'dt', 'l', 'v'], zz_value, zz_grad, zz_nominal, &
+      zz_sd, zz_note, out)
   end function richardson_measured
 
   function eckert_measured(v, cp, dt, out, corr, detail) result(status)
@@ -1173,8 +1220,10 @@ contains
       status = rm_bad_correlation
       return
     end if
-    status = c_eckert_propagate([v%value, cp%value, dt%value], [v%std_dev, cp%std_dev, dt%std_dev], zz_corr, zz_value, zz_sd, zz_note, zz_grad, detail)
-    status = store(status, 3, [character(len=16) :: 'v', 'cp', 'dt'], zz_value, zz_grad, zz_nominal, zz_sd, zz_note, out)
+    status = c_eckert_propagate([v%value, cp%value, dt%value], [v%std_dev, cp%std_dev, dt%std_dev], zz_corr, &
+      zz_value, zz_sd, zz_note, zz_grad, detail)
+    status = store(status, 3, [character(len=16) :: 'v', 'cp', 'dt'], zz_value, zz_grad, zz_nominal, zz_sd, &
+      zz_note, out)
   end function eckert_measured
 
   function archimedes_measured(rho, drho, g, l, mu, out, corr, detail) result(status)
@@ -1193,8 +1242,10 @@ contains
       status = rm_bad_correlation
       return
     end if
-    status = c_archimedes_propagate([rho%value, drho%value, g%value, l%value, mu%value], [rho%std_dev, drho%std_dev, g%std_dev, l%std_dev, mu%std_dev], zz_corr, zz_value, zz_sd, zz_note, zz_grad, detail)
-    status = store(status, 5, [character(len=16) :: 'rho', 'drho', 'g', 'l', 'mu'], zz_value, zz_grad, zz_nominal, zz_sd, zz_note, out)
+    status = c_archimedes_propagate([rho%value, drho%value, g%value, l%value, mu%value], [rho%std_dev, &
+      drho%std_dev, g%std_dev, l%std_dev, mu%std_dev], zz_corr, zz_value, zz_sd, zz_note, zz_grad, detail)
+    status = store(status, 5, [character(len=16) :: 'rho', 'drho', 'g', 'l', 'mu'], zz_value, zz_grad, &
+      zz_nominal, zz_sd, zz_note, out)
   end function archimedes_measured
 
   function galilei_measured(g, l, nu, out, corr, detail) result(status)
@@ -1213,8 +1264,10 @@ contains
       status = rm_bad_correlation
       return
     end if
-    status = c_galilei_propagate([g%value, l%value, nu%value], [g%std_dev, l%std_dev, nu%std_dev], zz_corr, zz_value, zz_sd, zz_note, zz_grad, detail)
-    status = store(status, 3, [character(len=16) :: 'g', 'l', 'nu'], zz_value, zz_grad, zz_nominal, zz_sd, zz_note, out)
+    status = c_galilei_propagate([g%value, l%value, nu%value], [g%std_dev, l%std_dev, nu%std_dev], zz_corr, &
+      zz_value, zz_sd, zz_note, zz_grad, detail)
+    status = store(status, 3, [character(len=16) :: 'g', 'l', 'nu'], zz_value, zz_grad, zz_nominal, zz_sd, &
+      zz_note, out)
   end function galilei_measured
 
   function morton_measured(g, mu, drho, rho, sigma, out, corr, detail) result(status)
@@ -1233,8 +1286,10 @@ contains
       status = rm_bad_correlation
       return
     end if
-    status = c_morton_propagate([g%value, mu%value, drho%value, rho%value, sigma%value], [g%std_dev, mu%std_dev, drho%std_dev, rho%std_dev, sigma%std_dev], zz_corr, zz_value, zz_sd, zz_note, zz_grad, detail)
-    status = store(status, 5, [character(len=16) :: 'g', 'mu', 'drho', 'rho', 'sigma'], zz_value, zz_grad, zz_nominal, zz_sd, zz_note, out)
+    status = c_morton_propagate([g%value, mu%value, drho%value, rho%value, sigma%value], [g%std_dev, mu%std_dev, &
+      drho%std_dev, rho%std_dev, sigma%std_dev], zz_corr, zz_value, zz_sd, zz_note, zz_grad, detail)
+    status = store(status, 5, [character(len=16) :: 'g', 'mu', 'drho', 'rho', 'sigma'], zz_value, zz_grad, &
+      zz_nominal, zz_sd, zz_note, out)
   end function morton_measured
 
   function ohnesorge_measured(mu, rho, sigma, l, out, corr, detail) result(status)
@@ -1253,8 +1308,10 @@ contains
       status = rm_bad_correlation
       return
     end if
-    status = c_ohnesorge_propagate([mu%value, rho%value, sigma%value, l%value], [mu%std_dev, rho%std_dev, sigma%std_dev, l%std_dev], zz_corr, zz_value, zz_sd, zz_note, zz_grad, detail)
-    status = store(status, 4, [character(len=16) :: 'mu', 'rho', 'sigma', 'l'], zz_value, zz_grad, zz_nominal, zz_sd, zz_note, out)
+    status = c_ohnesorge_propagate([mu%value, rho%value, sigma%value, l%value], [mu%std_dev, rho%std_dev, &
+      sigma%std_dev, l%std_dev], zz_corr, zz_value, zz_sd, zz_note, zz_grad, detail)
+    status = store(status, 4, [character(len=16) :: 'mu', 'rho', 'sigma', 'l'], zz_value, zz_grad, zz_nominal, &
+      zz_sd, zz_note, out)
   end function ohnesorge_measured
 
   function dean_measured(rho, v, d, mu, dc, out, corr, detail) result(status)
@@ -1273,8 +1330,10 @@ contains
       status = rm_bad_correlation
       return
     end if
-    status = c_dean_propagate([rho%value, v%value, d%value, mu%value, dc%value], [rho%std_dev, v%std_dev, d%std_dev, mu%std_dev, dc%std_dev], zz_corr, zz_value, zz_sd, zz_note, zz_grad, detail)
-    status = store(status, 5, [character(len=16) :: 'rho', 'v', 'd', 'mu', 'dc'], zz_value, zz_grad, zz_nominal, zz_sd, zz_note, out)
+    status = c_dean_propagate([rho%value, v%value, d%value, mu%value, dc%value], [rho%std_dev, v%std_dev, &
+      d%std_dev, mu%std_dev, dc%std_dev], zz_corr, zz_value, zz_sd, zz_note, zz_grad, detail)
+    status = store(status, 5, [character(len=16) :: 'rho', 'v', 'd', 'mu', 'dc'], zz_value, zz_grad, zz_nominal, &
+      zz_sd, zz_note, out)
   end function dean_measured
 
   function rossby_measured(v, f, l, out, corr, detail) result(status)
@@ -1293,8 +1352,10 @@ contains
       status = rm_bad_correlation
       return
     end if
-    status = c_rossby_propagate([v%value, f%value, l%value], [v%std_dev, f%std_dev, l%std_dev], zz_corr, zz_value, zz_sd, zz_note, zz_grad, detail)
-    status = store(status, 3, [character(len=16) :: 'v', 'f', 'l'], zz_value, zz_grad, zz_nominal, zz_sd, zz_note, out)
+    status = c_rossby_propagate([v%value, f%value, l%value], [v%std_dev, f%std_dev, l%std_dev], zz_corr, &
+      zz_value, zz_sd, zz_note, zz_grad, detail)
+    status = store(status, 3, [character(len=16) :: 'v', 'f', 'l'], zz_value, zz_grad, zz_nominal, zz_sd, &
+      zz_note, out)
   end function rossby_measured
 
   function ekman_measured(nu, f, l, out, corr, detail) result(status)
@@ -1313,8 +1374,10 @@ contains
       status = rm_bad_correlation
       return
     end if
-    status = c_ekman_propagate([nu%value, f%value, l%value], [nu%std_dev, f%std_dev, l%std_dev], zz_corr, zz_value, zz_sd, zz_note, zz_grad, detail)
-    status = store(status, 3, [character(len=16) :: 'nu', 'f', 'l'], zz_value, zz_grad, zz_nominal, zz_sd, zz_note, out)
+    status = c_ekman_propagate([nu%value, f%value, l%value], [nu%std_dev, f%std_dev, l%std_dev], zz_corr, &
+      zz_value, zz_sd, zz_note, zz_grad, detail)
+    status = store(status, 3, [character(len=16) :: 'nu', 'f', 'l'], zz_value, zz_grad, zz_nominal, zz_sd, &
+      zz_note, out)
   end function ekman_measured
 
   function cauchy_measured(rho, v, k_bulk, out, corr, detail) result(status)
@@ -1333,8 +1396,10 @@ contains
       status = rm_bad_correlation
       return
     end if
-    status = c_cauchy_propagate([rho%value, v%value, k_bulk%value], [rho%std_dev, v%std_dev, k_bulk%std_dev], zz_corr, zz_value, zz_sd, zz_note, zz_grad, detail)
-    status = store(status, 3, [character(len=16) :: 'rho', 'v', 'k_bulk'], zz_value, zz_grad, zz_nominal, zz_sd, zz_note, out)
+    status = c_cauchy_propagate([rho%value, v%value, k_bulk%value], [rho%std_dev, v%std_dev, k_bulk%std_dev], &
+      zz_corr, zz_value, zz_sd, zz_note, zz_grad, detail)
+    status = store(status, 3, [character(len=16) :: 'rho', 'v', 'k_bulk'], zz_value, zz_grad, zz_nominal, zz_sd, &
+      zz_note, out)
   end function cauchy_measured
 
   function stokes_number_measured(tau, v, l, out, corr, detail) result(status)
@@ -1353,8 +1418,10 @@ contains
       status = rm_bad_correlation
       return
     end if
-    status = c_stokes_number_propagate([tau%value, v%value, l%value], [tau%std_dev, v%std_dev, l%std_dev], zz_corr, zz_value, zz_sd, zz_note, zz_grad, detail)
-    status = store(status, 3, [character(len=16) :: 'tau', 'v', 'l'], zz_value, zz_grad, zz_nominal, zz_sd, zz_note, out)
+    status = c_stokes_number_propagate([tau%value, v%value, l%value], [tau%std_dev, v%std_dev, l%std_dev], &
+      zz_corr, zz_value, zz_sd, zz_note, zz_grad, detail)
+    status = store(status, 3, [character(len=16) :: 'tau', 'v', 'l'], zz_value, zz_grad, zz_nominal, zz_sd, &
+      zz_note, out)
   end function stokes_number_measured
 
   function hartmann_measured(b, l, sigma_e, mu, out, corr, detail) result(status)
@@ -1373,8 +1440,10 @@ contains
       status = rm_bad_correlation
       return
     end if
-    status = c_hartmann_propagate([b%value, l%value, sigma_e%value, mu%value], [b%std_dev, l%std_dev, sigma_e%std_dev, mu%std_dev], zz_corr, zz_value, zz_sd, zz_note, zz_grad, detail)
-    status = store(status, 4, [character(len=16) :: 'b', 'l', 'sigma_e', 'mu'], zz_value, zz_grad, zz_nominal, zz_sd, zz_note, out)
+    status = c_hartmann_propagate([b%value, l%value, sigma_e%value, mu%value], [b%std_dev, l%std_dev, &
+      sigma_e%std_dev, mu%std_dev], zz_corr, zz_value, zz_sd, zz_note, zz_grad, detail)
+    status = store(status, 4, [character(len=16) :: 'b', 'l', 'sigma_e', 'mu'], zz_value, zz_grad, zz_nominal, &
+      zz_sd, zz_note, out)
   end function hartmann_measured
 
   function jakob_measured(cp, dt, h_fg, out, corr, detail) result(status)
@@ -1393,8 +1462,10 @@ contains
       status = rm_bad_correlation
       return
     end if
-    status = c_jakob_propagate([cp%value, dt%value, h_fg%value], [cp%std_dev, dt%std_dev, h_fg%std_dev], zz_corr, zz_value, zz_sd, zz_note, zz_grad, detail)
-    status = store(status, 3, [character(len=16) :: 'cp', 'dt', 'h_fg'], zz_value, zz_grad, zz_nominal, zz_sd, zz_note, out)
+    status = c_jakob_propagate([cp%value, dt%value, h_fg%value], [cp%std_dev, dt%std_dev, h_fg%std_dev], &
+      zz_corr, zz_value, zz_sd, zz_note, zz_grad, detail)
+    status = store(status, 3, [character(len=16) :: 'cp', 'dt', 'h_fg'], zz_value, zz_grad, zz_nominal, zz_sd, &
+      zz_note, out)
   end function jakob_measured
 
   function stefan_measured(cp, dt, l_f, out, corr, detail) result(status)
@@ -1413,8 +1484,10 @@ contains
       status = rm_bad_correlation
       return
     end if
-    status = c_stefan_propagate([cp%value, dt%value, l_f%value], [cp%std_dev, dt%std_dev, l_f%std_dev], zz_corr, zz_value, zz_sd, zz_note, zz_grad, detail)
-    status = store(status, 3, [character(len=16) :: 'cp', 'dt', 'l_f'], zz_value, zz_grad, zz_nominal, zz_sd, zz_note, out)
+    status = c_stefan_propagate([cp%value, dt%value, l_f%value], [cp%std_dev, dt%std_dev, l_f%std_dev], zz_corr, &
+      zz_value, zz_sd, zz_note, zz_grad, detail)
+    status = store(status, 3, [character(len=16) :: 'cp', 'dt', 'l_f'], zz_value, zz_grad, zz_nominal, zz_sd, &
+      zz_note, out)
   end function stefan_measured
 
   function graetz_measured(v, d, x, alpha, out, corr, detail) result(status)
@@ -1433,8 +1506,10 @@ contains
       status = rm_bad_correlation
       return
     end if
-    status = c_graetz_propagate([v%value, d%value, x%value, alpha%value], [v%std_dev, d%std_dev, x%std_dev, alpha%std_dev], zz_corr, zz_value, zz_sd, zz_note, zz_grad, detail)
-    status = store(status, 4, [character(len=16) :: 'v', 'd', 'x', 'alpha'], zz_value, zz_grad, zz_nominal, zz_sd, zz_note, out)
+    status = c_graetz_propagate([v%value, d%value, x%value, alpha%value], [v%std_dev, d%std_dev, x%std_dev, &
+      alpha%std_dev], zz_corr, zz_value, zz_sd, zz_note, zz_grad, detail)
+    status = store(status, 4, [character(len=16) :: 'v', 'd', 'x', 'alpha'], zz_value, zz_grad, zz_nominal, &
+      zz_sd, zz_note, out)
   end function graetz_measured
 
   function boiling_measured(q, mass_flux, h_fg, out, corr, detail) result(status)
@@ -1453,8 +1528,10 @@ contains
       status = rm_bad_correlation
       return
     end if
-    status = c_boiling_propagate([q%value, mass_flux%value, h_fg%value], [q%std_dev, mass_flux%std_dev, h_fg%std_dev], zz_corr, zz_value, zz_sd, zz_note, zz_grad, detail)
-    status = store(status, 3, [character(len=16) :: 'q', 'mass_flux', 'h_fg'], zz_value, zz_grad, zz_nominal, zz_sd, zz_note, out)
+    status = c_boiling_propagate([q%value, mass_flux%value, h_fg%value], [q%std_dev, mass_flux%std_dev, &
+      h_fg%std_dev], zz_corr, zz_value, zz_sd, zz_note, zz_grad, detail)
+    status = store(status, 3, [character(len=16) :: 'q', 'mass_flux', 'h_fg'], zz_value, zz_grad, zz_nominal, &
+      zz_sd, zz_note, out)
   end function boiling_measured
 
   function damkohler_measured(k, l, v, out, corr, detail) result(status)
@@ -1473,8 +1550,10 @@ contains
       status = rm_bad_correlation
       return
     end if
-    status = c_damkohler_propagate([k%value, l%value, v%value], [k%std_dev, l%std_dev, v%std_dev], zz_corr, zz_value, zz_sd, zz_note, zz_grad, detail)
-    status = store(status, 3, [character(len=16) :: 'k', 'l', 'v'], zz_value, zz_grad, zz_nominal, zz_sd, zz_note, out)
+    status = c_damkohler_propagate([k%value, l%value, v%value], [k%std_dev, l%std_dev, v%std_dev], zz_corr, &
+      zz_value, zz_sd, zz_note, zz_grad, detail)
+    status = store(status, 3, [character(len=16) :: 'k', 'l', 'v'], zz_value, zz_grad, zz_nominal, zz_sd, &
+      zz_note, out)
   end function damkohler_measured
 
   function thiele_modulus_measured(l, k, d, out, corr, detail) result(status)
@@ -1493,8 +1572,10 @@ contains
       status = rm_bad_correlation
       return
     end if
-    status = c_thiele_modulus_propagate([l%value, k%value, d%value], [l%std_dev, k%std_dev, d%std_dev], zz_corr, zz_value, zz_sd, zz_note, zz_grad, detail)
-    status = store(status, 3, [character(len=16) :: 'l', 'k', 'd'], zz_value, zz_grad, zz_nominal, zz_sd, zz_note, out)
+    status = c_thiele_modulus_propagate([l%value, k%value, d%value], [l%std_dev, k%std_dev, d%std_dev], zz_corr, &
+      zz_value, zz_sd, zz_note, zz_grad, detail)
+    status = store(status, 3, [character(len=16) :: 'l', 'k', 'd'], zz_value, zz_grad, zz_nominal, zz_sd, &
+      zz_note, out)
   end function thiele_modulus_measured
 
   function mass_stanton_measured(hm, v, out, corr, detail) result(status)
@@ -1513,8 +1594,10 @@ contains
       status = rm_bad_correlation
       return
     end if
-    status = c_mass_stanton_propagate([hm%value, v%value], [hm%std_dev, v%std_dev], zz_corr, zz_value, zz_sd, zz_note, zz_grad, detail)
-    status = store(status, 2, [character(len=16) :: 'hm', 'v'], zz_value, zz_grad, zz_nominal, zz_sd, zz_note, out)
+    status = c_mass_stanton_propagate([hm%value, v%value], [hm%std_dev, v%std_dev], zz_corr, zz_value, zz_sd, &
+      zz_note, zz_grad, detail)
+    status = store(status, 2, [character(len=16) :: 'hm', 'v'], zz_value, zz_grad, zz_nominal, zz_sd, zz_note, &
+      out)
   end function mass_stanton_measured
 
   function mass_biot_measured(hm, l, d, out, corr, detail) result(status)
@@ -1533,8 +1616,10 @@ contains
       status = rm_bad_correlation
       return
     end if
-    status = c_mass_biot_propagate([hm%value, l%value, d%value], [hm%std_dev, l%std_dev, d%std_dev], zz_corr, zz_value, zz_sd, zz_note, zz_grad, detail)
-    status = store(status, 3, [character(len=16) :: 'hm', 'l', 'd'], zz_value, zz_grad, zz_nominal, zz_sd, zz_note, out)
+    status = c_mass_biot_propagate([hm%value, l%value, d%value], [hm%std_dev, l%std_dev, d%std_dev], zz_corr, &
+      zz_value, zz_sd, zz_note, zz_grad, detail)
+    status = store(status, 3, [character(len=16) :: 'hm', 'l', 'd'], zz_value, zz_grad, zz_nominal, zz_sd, &
+      zz_note, out)
   end function mass_biot_measured
 
 end module ricemath_dimensional_measured
