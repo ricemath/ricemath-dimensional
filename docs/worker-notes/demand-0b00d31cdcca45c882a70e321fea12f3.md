@@ -1,3 +1,0 @@
-Start: inspect state of wasm/ uncertainty work and gate failure (gnatprove bug in ada, likely unrelated to JS). Plan: check what exists, run focused tests.
-- 2026-12-24T03:11:22Z launcher: no commit for 56 s; 90 s elapsed. Files changed so far: docs/python.md, docs/worker-notes/demand-0b00d31cdcca45c882a70e321fea12f3.md, python/pyrmathdimensional/__init__.pyi, python/pyrmathdimensional/_functions.py, python/pyrmathdimensional/_uncertain.py, python/tests/test_uncertain.py, tests/python_uncertain.rs, tools/gate.sh, tools/gen_python_stubs.py.
-Ran wasm_js_uncertain, wasm_js_types, uncertain, pages_for_users: all pass. Review failure was a GNAT/SPARK crash in ada/src/ricemath_dimensional.adb (not touched by this task). No code change.
