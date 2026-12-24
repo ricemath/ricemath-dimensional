@@ -12,8 +12,6 @@
 #include <stdio.h>
 #include <string.h>
 #include <float.h>
-#include <math.h>
-#include "ricemath_dimensional_uncertain.h"
 #include <stdlib.h>
 #define ROW(fn, id, shape, help) {"xll_" #fn, "DIMENSIONAL." #id, TYPE_##shape, help, 0},
 static struct { const char *proc, *name, *type, *help; int seen; } rows[] = {
@@ -36,6 +34,13 @@ static int same(const XLOPER12 *v, const char *s) {
     for (size_t i = 0; i < n; ++i) { if (v->val.str[i + 1] != (unsigned char)s[i]) { return 0; } }
     return 1;
 }
+/* Check the registration arguments of one row; the result is 1 for a matched row. */
+static int seen_row(XLOPER12 **args, const char *type, const char *name, const char *help) {
+    check(same(args[0], "test") && same(args[2], type) && same(args[3], name));
+    check(same(args[6], "ricemath dimensional") && same(args[9], help));
+    check(args[5]->xltype == xltypeNum && args[5]->val.num == 1);
+    return 1;
+}
 __declspec(dllexport) int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *out);
 int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *out) {
     static XCHAR name[] = {4, 't', 'e', 's', 't'};
@@ -45,20 +50,10 @@ int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *out) {
     if (fn != xlfRegister || count != 11 || args == NULL || out == NULL) { return 1; }
     int matched = 0;
     for (size_t i = 0; i < sizeof(rows) / sizeof(rows[0]); ++i) {
-        if (same(args[1], rows[i].proc)) {
-            check(same(args[0], "test") && same(args[2], rows[i].type) && same(args[3], rows[i].name));
-            check(same(args[6], "ricemath dimensional") && same(args[9], rows[i].help));
-            check(args[5]->xltype == xltypeNum && args[5]->val.num == 1);
-            ++rows[i].seen; ++matched;
-        }
+        if (same(args[1], rows[i].proc)) { matched += seen_row(args, rows[i].type, rows[i].name, rows[i].help); ++rows[i].seen; }
     }
     for (size_t i = 0; i < sizeof(urows) / sizeof(urows[0]); ++i) {
-        if (same(args[1], urows[i].proc)) {
-            check(same(args[0], "test") && same(args[2], urows[i].type) && same(args[3], urows[i].name));
-            check(same(args[6], "ricemath dimensional") && same(args[9], urows[i].help));
-            check(args[5]->xltype == xltypeNum && args[5]->val.num == 1);
-            ++urows[i].seen; ++matched;
-        }
+        if (same(args[1], urows[i].proc)) { matched += seen_row(args, urows[i].type, urows[i].name, urows[i].help); ++urows[i].seen; }
     }
     if (reject_registration != 0) { return 1; }
     check(matched == 1); out->xltype = xltypeNum; out->val.num = 1; return xlretSuccess;

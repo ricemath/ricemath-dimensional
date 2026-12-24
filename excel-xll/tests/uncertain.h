@@ -1,4 +1,6 @@
 /* Included by harness.c: check the _U functions against the reference table and the edge rules. */
+#include <math.h>
+#include "ricemath_dimensional_uncertain.h"
 typedef XLOPER12 *(WINAPI *U2)(double, double, double, double);
 typedef XLOPER12 *(WINAPI *U3)(double, double, double, double, double, double);
 typedef XLOPER12 *(WINAPI *U4)(double, double, double, double, double, double, double, double);
@@ -26,31 +28,39 @@ static size_t unc_row(const char *name) {
     char proc[96]; (void)snprintf(proc, sizeof(proc), "xll_%s_u", name);
     size_t i = 0; for (; i < sizeof(urows) / sizeof(urows[0]); ++i) { if (strcmp(urows[i].proc, proc) == 0) { break; } } return i;
 }
+/* Split one reference line into 7 tab fields; the result is the field count. */
+static size_t split_fields(char *line, char **fields) {
+    char *context = NULL; size_t count = 0;
+    for (char *part = strtok_s(line, "\t\r\n", &context); part != NULL && count < 7; part = strtok_s(NULL, "\t\r\n", &context)) { fields[count++] = part; }
+    return count;
+}
+/* Check one reference row against the plain call and the _U call; 1 when it agrees. */
+static int reference_row_ok(HMODULE dll, const char *name, char **fields, size_t row, size_t plain_row) {
+    double a[16] = {0}; size_t n = split_numbers(fields[1], a, 6); size_t m = split_numbers(fields[2], a + n, 6);
+    double expected = strtod(fields[5], NULL); double rtol = strtod(fields[6], NULL);
+    const XLOPER12 *plain = invoke(dll, plain_row, a, n);
+    double plain_value = plain != NULL && plain->xltype == xltypeNum ? plain->val.num : 0.0;
+    const XLOPER12 *r = call_u(dll, urows[row].proc, a, n);
+    if (!(n == m && row_is(r) && r->val.array.lparray[0].xltype == xltypeNum && r->val.array.lparray[1].xltype == xltypeNum)) { return 0; }
+    double got = r->val.array.lparray[1].val.num; double diff = got - expected;
+    int ok = bits_equal(r->val.array.lparray[0].val.num, plain_value) != 0 && (diff < 0 ? -diff : diff) <= rtol * (expected < 0 ? -expected : expected) && same(&r->val.array.lparray[2], "") != 0;
+    if (ok == 0) { (void)fprintf(stderr, "_U differs from the reference: %s\n", name); }
+    return ok;
+}
 /* Given the reference table, when each _U function runs, then value and std_dev agree with it. */
 static int uncertain_reference(HMODULE dll, const char *path) {
     FILE *file = fopen(path, "r"); char line[8192]; size_t checked = 0; int failed = 0;
     if (file == NULL) { (void)fprintf(stderr, "Missing reference table: %s\n", path); return 1; }
     while (fgets(line, (int)sizeof(line), file) != NULL) {
-        char *fields[7]; char *context = NULL; size_t count = 0;
+        char *fields[7];
         if (line[0] == '#') { continue; }
-        for (char *part = strtok_s(line, "\t\r\n", &context); part != NULL && count < 7; part = strtok_s(NULL, "\t\r\n", &context)) { fields[count++] = part; }
-        const char *name = count == 7 ? strstr(fields[0], "::") : NULL;
+        const char *name = split_fields(line, fields) == 7 ? strstr(fields[0], "::") : NULL;
         /* The _U functions take independent inputs: correlated rows have no cell form. */
         if (name == NULL || strtod(fields[3], NULL) != 0.0) { continue; }
         name += 2;
         size_t row = unc_row(name); size_t plain_row = registered_row(name);
         if (row == sizeof(urows) / sizeof(urows[0]) || plain_row == sizeof(rows) / sizeof(rows[0])) { (void)fprintf(stderr, "No _U function for %s\n", name); failed = 1; continue; }
-        double a[16] = {0}; size_t n = split_numbers(fields[1], a, 6); size_t m = split_numbers(fields[2], a + n, 6);
-        double expected = strtod(fields[5], NULL); double rtol = strtod(fields[6], NULL);
-        const XLOPER12 *plain = invoke(dll, plain_row, a, n);
-        double plain_value = plain != NULL && plain->xltype == xltypeNum ? plain->val.num : 0.0;
-        const XLOPER12 *r = call_u(dll, urows[row].proc, a, n);
-        int ok = n == m && row_is(r) && r->val.array.lparray[0].xltype == xltypeNum && r->val.array.lparray[1].xltype == xltypeNum;
-        if (ok != 0) {
-            double got = r->val.array.lparray[1].val.num; double diff = got - expected;
-            ok = bits_equal(r->val.array.lparray[0].val.num, plain_value) != 0 && (diff < 0 ? -diff : diff) <= rtol * (expected < 0 ? -expected : expected) && same(&r->val.array.lparray[2], "") != 0;
-        }
-        if (ok == 0) { (void)fprintf(stderr, "_U differs from the reference: %s\n", name); failed = 1; }
+        if (reference_row_ok(dll, name, fields, row, plain_row) == 0) { failed = 1; }
         ++checked;
     }
     (void)fclose(file);
