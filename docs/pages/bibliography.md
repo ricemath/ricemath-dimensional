@@ -1,7 +1,8 @@
 # Bibliography
 
-Each work below is listed with the functions that use it and whether the authors read it.
-A work that nobody read stays visible: its functions are in the gap list unless the method section derives them.
+Each work below is listed with the functions that use it and its read state.
+A work that nobody read stays visible: its functions stay in the gap list
+unless the method section derives them.
 
 ## incropera-textbook
 

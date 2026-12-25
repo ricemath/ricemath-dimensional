@@ -130,69 +130,77 @@ class Register:
 
     def check_entries(self) -> None:
         """Check the register against the code."""
-        err = self.errors.append
         for key, work in self.works.items():
             for field in ("kind", "authors", "title", "year", "checked"):
                 if field not in work:
-                    err(f"works.toml [{key}]: missing `{field}`; write it")
+                    self.errors.append(f"works.toml [{key}]: missing `{field}`; write it")
         for name, e in self.funcs.items():
-            where = f"functions.toml [{name}]"
-            if name not in self.code and not (
-                name.endswith("::*") and any(c.startswith(name[:-1]) for c in self.code)
-            ):
-                err(
-                    f"{name}: not a public function in src/; remove the entry or write the right name"
-                )
-            if e.get("kind") not in KINDS:
-                err(f"{where}: `kind` must be one of {sorted(KINDS)}")
-            if e.get("kind") == "same-as":
-                if e.get("of") not in self.funcs and e.get("of") not in self.code:
-                    err(f"{where}: `of` names no function")
-                continue
-            if not self.has_heading(e.get("method", "")):
-                err(
-                    f"{where}: the heading of `method` is missing; write a section {e.get('method', '')!r}"
-                )
-            for ref in e.get("refs", []):
-                if ref.get("work") not in self.works:
-                    err(f"{where}: ref names no work: {ref.get('work')!r}; add it to works.toml")
-                if ref.get("role") not in ROLES or ref.get("read") not in READS:
-                    err(
-                        f"{where}: ref needs a `role` ({sorted(ROLES)}) and a `read` (direct, via, none)"
-                    )
-                if ref.get("read") == "via" and ref.get("via") not in self.works:
-                    err(f"{where}: read = via needs `via` = the key of the work that was read")
-                if ref.get("read") in ("direct", "via") and ref.get("locator", "missing") in (
-                    "",
-                    "missing",
-                ):
-                    err(
-                        f"{where}: a direct or via ref needs a locator; write the page or equation that was read"
-                    )
+            self.check_function(name, e)
+        self.check_lists()
+
+    def check_function(self, name: str, e: dict) -> None:
+        """Check one entry of functions.toml."""
+        err = self.errors.append
+        where = f"functions.toml [{name}]"
+        covered = name.endswith("::*") and any(c.startswith(name[:-1]) for c in self.code)
+        if name not in self.code and not covered:
+            err(f"{name}: not a public function in src/; remove the entry or write the right name")
+        if e.get("kind") not in KINDS:
+            err(f"{where}: `kind` must be one of {sorted(KINDS)}")
+        if e.get("kind") == "same-as":
+            if e.get("of") not in self.funcs and e.get("of") not in self.code:
+                err(f"{where}: `of` names no function")
+            return
+        method = e.get("method", "")
+        if not self.has_heading(method):
+            err(f"{where}: the heading of `method` is missing; write a section {method!r}")
+        for ref in e.get("refs", []):
+            self.check_ref(where, ref)
+
+    def check_ref(self, where: str, ref: dict) -> None:
+        """Check one ref of an entry."""
+        err = self.errors.append
+        if ref.get("work") not in self.works:
+            err(f"{where}: ref names no work: {ref.get('work')!r}; add it to works.toml")
+        if ref.get("role") not in ROLES or ref.get("read") not in READS:
+            err(f"{where}: ref needs a `role` ({sorted(ROLES)}) and a `read` (direct, via, none)")
+        if ref.get("read") == "via" and ref.get("via") not in self.works:
+            err(f"{where}: read = via needs `via` = the key of the work that was read")
+        no_locator = ref.get("locator", "missing") in ("", "missing")
+        if ref.get("read") in ("direct", "via") and no_locator:
+            err(f"{where}: a direct or via ref needs a locator; write the page or equation read")
+
+    def check_lists(self) -> None:
+        """Check the code against the entries and the two gap lists."""
+        err = self.errors.append
         for name in self.code:
-            if self.entry(name) is None and name not in self.gaps:
+            has_entry = self.entry(name) is not None
+            if not has_entry and name not in self.gaps:
                 err(
-                    f"{name}: no entry; add it to docs/bibliography/functions.toml or write `{name}<TAB>reason` in docs/missing-citations.txt"
+                    f"{name}: no entry; add it to docs/bibliography/functions.toml "
+                    f"or write `{name}<TAB>reason` in docs/missing-citations.txt"
                 )
             if name in self.gaps and self.complete(name):
                 err(f"{name}: complete, but in docs/missing-citations.txt; remove the line")
-            if self.entry(name) is not None and name not in self.gaps and not self.complete(name):
+            if has_entry and name not in self.gaps and not self.complete(name):
                 err(
-                    f"{name}: not complete and not in docs/missing-citations.txt; write `{name}<TAB>reason`"
+                    f"{name}: not complete and not in docs/missing-citations.txt; "
+                    f"write `{name}<TAB>reason`"
                 )
         for name in self.gaps:
             if name not in self.code:
                 err(f"{name}: in docs/missing-citations.txt but not a public function in src/")
             if name not in self.first:
                 err(
-                    f"{name}: not in docs/bibliography/first-gaps.txt; that list only gets shorter, add the function to it only at the start"
+                    f"{name}: not in docs/bibliography/first-gaps.txt; "
+                    "that list only gets shorter, add the function there only at the start"
                 )
         for name in self.first:
             if name not in self.code:
                 err(f"{name}: in first-gaps.txt but not a public function in src/")
 
     def check_specs(self) -> None:
-        """A spec citation with `work:` names a work, and its `read` is not more than the register."""
+        """Check that a spec citation with `work:` names a work and is not read more."""
         best: dict[str, int] = {}
         for e in self.funcs.values():
             for ref in e.get("refs", []):
@@ -214,7 +222,8 @@ class Register:
                     )
                 elif work and read and READS.get(read.group(1), 0) > best.get(work.group(1), 0):
                     self.errors.append(
-                        f"{path.name}: read: {read.group(1)} says more than the register for {work.group(1)}"
+                        f"{path.name}: read: {read.group(1)} says more than the register "
+                        f"for {work.group(1)}"
                     )
 
     # ---- generated text ----
@@ -277,8 +286,9 @@ class Register:
         out = [
             "# Bibliography",
             "",
-            "Each work below is listed with the functions that use it and whether the authors read it.",
-            "A work that nobody read stays visible: its functions are in the gap list unless the method section derives them.",
+            "Each work below is listed with the functions that use it and its read state.",
+            "A work that nobody read stays visible: its functions stay in the gap list",
+            "unless the method section derives them.",
             "",
         ]
         for key, w in self.works.items():
@@ -388,8 +398,9 @@ class Register:
         """Write the README line with the counts."""
         done = sum(1 for n in self.code if self.complete(n))
         line = (
-            f"Bibliography register: {done} of {len(self.code)} public functions have a complete source and method entry; "
-            f"{len(self.gaps)} are open gaps. See [the bibliography]({BASE}docs/pages/bibliography.md)."
+            f"Bibliography register: {done} of {len(self.code)} public functions have a complete "
+            f"source and method entry; {len(self.gaps)} are open gaps. "
+            f"See [the bibliography]({BASE}docs/pages/bibliography.md)."
         )
         lines: list[str] = []
         for x in text.split("\n"):
@@ -422,36 +433,46 @@ class Register:
         return out
 
 
+def write_all(reg: Register) -> None:
+    """Write each generated file that differs."""
+    for rel, text in reg.outputs().items():
+        path = reg.root / rel
+        if not path.is_file() or path.read_text(encoding="utf-8") != text:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text, encoding="utf-8")
+
+
+def check_all(reg: Register) -> int:
+    """Print each fault; return 1 when there is one."""
+    reg.check_entries()
+    reg.check_specs()
+    if not reg.errors:
+        for rel, text in reg.outputs().items():
+            path = reg.root / rel
+            if not path.is_file() or path.read_text(encoding="utf-8") != text:
+                reg.errors.append(
+                    f"{rel}: differs from what --write gives; "
+                    "run python3 -I tools/bibliography.py --write"
+                )
+    for message in reg.errors:
+        print(f"bibliography: {message}")
+    return 1 if reg.errors else 0
+
+
 def main(argv: list[str]) -> int:
-    root = ROOT
-    if "--root" in argv:
-        root = pathlib.Path(argv[argv.index("--root") + 1])
+    """Run the mode named in the arguments."""
+    root = pathlib.Path(argv[argv.index("--root") + 1]) if "--root" in argv else ROOT
     reg = Register(root)
     if "--list" in argv:
         print("\n".join(reg.code))
         return 0
     if "--write" in argv:
-        for rel, text in reg.outputs().items():
-            path = root / rel
-            if not path.is_file() or path.read_text(encoding="utf-8") != text:
-                path.parent.mkdir(parents=True, exist_ok=True)
-                path.write_text(text, encoding="utf-8")
+        write_all(reg)
         return 0
-    if "--check" not in argv:
-        print(__doc__)
-        return 2
-    reg.check_entries()
-    reg.check_specs()
-    if not reg.errors:
-        for rel, text in reg.outputs().items():
-            path = root / rel
-            if not path.is_file() or path.read_text(encoding="utf-8") != text:
-                reg.errors.append(
-                    f"{rel}: differs from what --write gives; run python3 -I tools/bibliography.py --write"
-                )
-    for message in reg.errors:
-        print(f"bibliography: {message}")
-    return 1 if reg.errors else 0
+    if "--check" in argv:
+        return check_all(reg)
+    print(__doc__)
+    return 2
 
 
 if __name__ == "__main__":
