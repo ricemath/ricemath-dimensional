@@ -2086,8 +2086,8 @@ class Speed:
 
 
 speed = Speed()
-plain = dim.reynolds(2.0, 3.0, 4.0, 2.0)  # a float
-measured = dim.reynolds(2.0, speed, 4.0, 2.0)  # speed has nominal 3.0 and a std_dev
+plain = dim.reynolds(2.0, 3.0, 4.0, 2.0)          # a float
+measured = dim.reynolds(2.0, speed, 4.0, 2.0)     # speed has nominal 3.0 and a std_dev
 ```
 
 The first call is a plain call. The second call is a measured call.
