@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Guide: a new page, numbers with an uncertainty (`docs/guide/numbers-with-an-uncertainty.md`), with a plain and an
+  uncertain call side by side. README.md and the language pages link it. `docs/pages/functions.md` gives the
+  uncertain form of each function in scope.
 - Excel (add-in and XLL): a `_U` twin for each of the 42 functions with measured inputs (for example
   `DIMENSIONAL.REYNOLDS_U`). It takes the inputs, then one standard deviation for each, and gives a row of
   value, std_dev and note. The plain functions do not change.
