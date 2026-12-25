@@ -633,10 +633,11 @@ for gmp_dir in /usr/lib/x86_64-linux-gnu /usr/lib64 /usr/lib; do
   fi
 done
 PATH="/usr/bin:/bin:$PATH" sh cobol/tests/run.sh
-)
 
+# The page examples use cobc too, so they need the include and library paths set above.
 step "Fortran and COBOL pages: every example runs again with the same output"
 python3 -I tools/gen_language_pages.py --verify
+)
 
 step "Perl: perl -c and podchecker (perl/)"
 mapfile -t PERL_FILES < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)
