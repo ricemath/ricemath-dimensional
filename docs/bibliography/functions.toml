@@ -377,3 +377,111 @@ refs = [
   { work = "bird-textbook", locator = "missing", read = "none", role = "see-also" },
 ]
 note = "defining product of the number; written from the code and the spec"
+
+["Dimension::new"]
+kind = "definition"
+method = "docs/methods/dimension.md#dimensionnew"
+refs = [
+  { work = "bipm-si", locator = "missing", read = "none", role = "see-also" },
+]
+note = "exponent vector arithmetic; the SI Brochure is named as see-also and was not read"
+
+["Dimension::is_dimensionless"]
+kind = "definition"
+method = "docs/methods/dimension.md#dimensionis_dimensionless"
+refs = [
+  { work = "bipm-si", locator = "missing", read = "none", role = "see-also" },
+]
+note = "exponent vector arithmetic; the SI Brochure is named as see-also and was not read"
+
+["Dimension::product"]
+kind = "definition"
+method = "docs/methods/dimension.md#dimensionproduct"
+refs = [
+  { work = "bipm-si", locator = "missing", read = "none", role = "see-also" },
+]
+note = "exponent vector arithmetic; the SI Brochure is named as see-also and was not read"
+
+["Dimension::quotient"]
+kind = "definition"
+method = "docs/methods/dimension.md#dimensionquotient"
+refs = [
+  { work = "bipm-si", locator = "missing", read = "none", role = "see-also" },
+]
+note = "exponent vector arithmetic; the SI Brochure is named as see-also and was not read"
+
+["Dimension::power"]
+kind = "definition"
+method = "docs/methods/dimension.md#dimensionpower"
+refs = [
+  { work = "bipm-si", locator = "missing", read = "none", role = "see-also" },
+]
+note = "exponent vector arithmetic; the SI Brochure is named as see-also and was not read"
+
+["Echelon::new"]
+kind = "algorithm"
+method = "docs/methods/matrix.md#echelonnew"
+refs = [
+  { work = "buckingham-pi", locator = "missing", read = "none", role = "see-also" },
+]
+note = "Gauss-Jordan elimination; no source was read"
+
+["Echelon::*"]
+kind = "definition"
+method = "docs/methods/matrix.md#echelon"
+refs = []
+note = "plain accessors of the stored fields"
+
+["rank"]
+kind = "definition"
+method = "docs/methods/matrix.md#rank"
+refs = [
+  { work = "buckingham-pi", locator = "missing", read = "none", role = "see-also" },
+]
+note = "rank is the number of pivots of Echelon::new"
+
+["product_dimension"]
+kind = "definition"
+method = "docs/methods/matrix.md#product_dimension"
+refs = [
+  { work = "buckingham-pi", locator = "missing", read = "none", role = "see-also" },
+]
+note = "sum of exponent vectors weighted by integer powers"
+
+["nullspace_basis"]
+kind = "algorithm"
+method = "docs/methods/nullspace.md#nullspace_basis"
+refs = [
+  { work = "buckingham-pi", locator = "missing", read = "none", role = "see-also" },
+]
+note = "null space from the echelon form; no source was read"
+
+["format_dimension"]
+kind = "definition"
+method = "docs/methods/notation.md#format_dimension"
+refs = [
+  { work = "bipm-si", locator = "missing", read = "none", role = "see-also" },
+]
+note = "notation of this crate"
+
+["parse_dimension"]
+kind = "definition"
+method = "docs/methods/notation.md#parse_dimension"
+refs = [
+  { work = "bipm-si", locator = "missing", read = "none", role = "see-also" },
+]
+note = "notation of this crate"
+
+["catalog"]
+kind = "constants"
+method = "docs/methods/catalog.md#catalog"
+refs = [
+  { work = "incropera-textbook", locator = "missing", read = "none", role = "see-also" },
+]
+note = "table typed from the stub doc; no source was read"
+
+["find"]
+kind = "definition"
+method = "docs/methods/catalog.md#find"
+refs = []
+note = "linear lookup in the catalog table"
