@@ -25,13 +25,13 @@ use ricemath_dimensional::uncertain::Measured;
 use ricemath_dimensional::{reynolds, reynolds_u};
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let plain = reynolds(998.2_f64, 1.5, 0.05, 0.001002)?;
+    let plain = reynolds(998.2_f64, 1.5, 0.05, 1.002e-3)?;
     let speed = Measured::new(1.5, 0.03)?;
     let measured = reynolds_u(
         Measured::exact(998.2_f64),
         speed,
         Measured::exact(0.05),
-        Measured::exact(0.001002),
+        Measured::exact(1.002e-3),
     )?;
     println!("plain: {plain}");
     println!("value: {}", measured.value);

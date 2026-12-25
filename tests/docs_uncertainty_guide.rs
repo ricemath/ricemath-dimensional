@@ -17,13 +17,13 @@ fn guide_block(page: &str, fence: &str) -> String {
 #[test]
 fn guide_example_output_equals_the_program_output() {
     // Given the Rust example on the guide, when its calls run, then they print the text block of the page.
-    let plain = reynolds(998.2_f64, 1.5, 0.05, 0.001002).expect("plain");
+    let plain = reynolds(998.2_f64, 1.5, 0.05, 1.002e-3).expect("plain");
     let speed = Measured::new(1.5, 0.03).expect("speed");
     let measured = reynolds_u(
         Measured::exact(998.2_f64),
         speed,
         Measured::exact(0.05),
-        Measured::exact(0.001002),
+        Measured::exact(1.002e-3),
     )
     .expect("measured");
     assert_eq!(measured.value.to_bits(), plain.to_bits());
@@ -35,11 +35,11 @@ fn guide_example_output_equals_the_program_output() {
     assert_eq!(guide_block(&page, "```text\n"), printed);
     let code = guide_block(&page, "```rust\n");
     for line in [
-        "let plain = reynolds(998.2_f64, 1.5, 0.05, 0.001002)?;",
+        "let plain = reynolds(998.2_f64, 1.5, 0.05, 1.002e-3)?;",
         "let speed = Measured::new(1.5, 0.03)?;",
         "Measured::exact(998.2_f64),",
         "Measured::exact(0.05),",
-        "Measured::exact(0.001002),",
+        "Measured::exact(1.002e-3),",
     ] {
         assert!(code.contains(line), "{line}");
     }

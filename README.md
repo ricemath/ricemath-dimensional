@@ -2509,7 +2509,7 @@ Import `ricemath_dimensional::uncertain::Measured` and the function with the suf
 
 | Plain call | Call with an uncertainty |
 |---|---|
-| `reynolds(998.2_f64, 1.5, 0.05, 0.001002)?` | `reynolds_u(Measured::exact(998.2_f64), Measured::new(1.5, 0.03)?, Measured::exact(0.05), Measured::exact(0.001002))?` |
+| `reynolds(998.2_f64, 1.5, 0.05, 1.002e-3)?` | `reynolds_u(Measured::exact(998.2_f64), Measured::new(1.5, 0.03)?, Measured::exact(0.05), Measured::exact(1.002e-3))?` |
 
 Plain calls do not change. Read the [guide to numbers with an uncertainty](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/guide/numbers-with-an-uncertainty.md) for a full example, warnings and correlated inputs.
 
