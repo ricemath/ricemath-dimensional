@@ -90,6 +90,10 @@ use crate::rational::Rational;
 /// - [`pi_groups`]: builds the groups from this set or from your own.
 /// - [`crate::matrix::Echelon::pivots`]: the same indices as a borrowed slice.
 ///
+/// # References
+/// Method: [docs/methods/pi.md#default_repeating](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/methods/pi.md#default_repeating).
+/// Sources: `Buckingham pi theorem and dimensional analysis, textbook form (the spec names no single work) (unknown, unknown)`: not read by the authors. Status: open gap: Gauss-Jordan elimination; no source was read.
+///
 /// # How it fits
 /// Pass the written positions to [`crate::pi::pi_groups`], or use [`crate::pi::repeating_by_preference`] to control selection order.
 /// Read about [Gauss–Jordan elimination](https://en.wikipedia.org/wiki/Gaussian_elimination) on Wikipedia.
@@ -129,6 +133,10 @@ pub fn default_repeating(vars: &[Dimension], out: &mut [usize]) -> Result<usize,
 ///
 /// # See also
 /// [`default_repeating`] uses index order; [`is_repeating_set`] checks a chosen set.
+///
+/// # References
+/// Method: [docs/methods/pi.md#repeating_by_preference](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/methods/pi.md#repeating_by_preference).
+/// Sources: `Buckingham pi theorem and dimensional analysis, textbook form (the spec names no single work) (unknown, unknown)`: not read by the authors. Status: open gap: Gauss-Jordan elimination; no source was read.
 ///
 /// # How it fits
 /// Pass its selected positions to [`crate::pi::pi_groups`], or use [`crate::pi::default_repeating`] for input order.
@@ -183,6 +191,10 @@ pub fn repeating_by_preference(
 ///
 /// # See also
 /// [`repeating_by_preference`] selects a set; [`pi_groups`] builds its groups.
+///
+/// # References
+/// Method: [docs/methods/pi.md#is_repeating_set](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/methods/pi.md#is_repeating_set).
+/// Sources: `Buckingham pi theorem and dimensional analysis, textbook form (the spec names no single work) (unknown, unknown)`: not read by the authors. Status: open gap: Gauss-Jordan elimination; no source was read.
 ///
 /// # How it fits
 /// Call it before [`crate::pi::pi_groups`] when checking a user-selected set, or let [`crate::pi::default_repeating`] choose one.
@@ -265,6 +277,10 @@ fn check_indices(vars: &[Dimension], indices: &[usize], name: &'static str) -> R
 /// - [`default_repeating`]: a valid repeating set when you have no preference.
 /// - [`crate::nullspace::nullspace_basis`]: integer vectors, no repeating set.
 /// - [`crate::matrix::product_dimension`]: checks that a group is dimensionless.
+///
+/// # References
+/// Method: [docs/methods/pi.md#pi_groups](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/methods/pi.md#pi_groups).
+/// Sources: `Buckingham pi theorem and dimensional analysis, textbook form (the spec names no single work) (unknown, unknown)`: not read by the authors. Status: complete.
 ///
 /// # How it fits
 /// Choose positions with [`crate::pi::default_repeating`], then pass a written row to [`crate::pi::pi_value`] if its powers meet that function's limits.
@@ -417,6 +433,10 @@ fn fill_row(
 /// # See also
 /// [`pi_groups`] constructs groups; [`prototype_value`] preserves their values.
 ///
+/// # References
+/// Method: [docs/methods/pi.md#pi_value](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/methods/pi.md#pi_value).
+/// Sources: `Buckingham pi theorem and dimensional analysis, textbook form (the spec names no single work) (unknown, unknown)`: not read by the authors. Status: complete.
+///
 /// # How it fits
 /// Use [`crate::pi::pi_groups`] to derive dimension-canceling powers, or [`crate::pi::prototype_value`] to match a group between two systems.
 /// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
@@ -443,6 +463,10 @@ pub fn pi_value<T: Float>(group: &[Rational], values: &[T]) -> Result<T, Error> 
 /// ```
 /// # See also
 /// [`pi_value`] evaluates the preserved product; [`pi_groups`] constructs groups.
+///
+/// # References
+/// Method: [docs/methods/pi.md#prototype_value](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/methods/pi.md#prototype_value).
+/// Sources: `Buckingham pi theorem and dimensional analysis, textbook form (the spec names no single work) (unknown, unknown)`: not read by the authors. Status: complete.
 ///
 /// # How it fits
 /// Use [`crate::pi::pi_value`] to compare group values and [`crate::pi::pi_groups`] to derive the group powers.

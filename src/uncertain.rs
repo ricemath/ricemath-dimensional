@@ -27,6 +27,10 @@ impl<T: Float> Measured<T> {
     /// ```
     /// # See also
     /// [`Self::exact`]
+    ///
+    /// # References
+    /// Method: [docs/methods/uncertain.md#measurednew](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/methods/uncertain.md#measurednew).
+    /// Sources: no outside source (a definition of this library). Status: complete.
     pub fn new(value: T, std_dev: T) -> Result<Self, UncertainError> {
         check_std_dev(std_dev, "")?;
         Ok(Self { value, std_dev })
@@ -41,6 +45,10 @@ impl<T: Float> Measured<T> {
     /// ```
     /// # See also
     /// [`Self::new`]
+    ///
+    /// # References
+    /// Method: [docs/methods/uncertain.md#measuredexact](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/methods/uncertain.md#measuredexact).
+    /// Sources: no outside source (a definition of this library). Status: complete.
     #[must_use]
     pub fn exact(value: T) -> Self {
         Self {
@@ -58,6 +66,10 @@ impl<T: Float> Measured<T> {
     /// ```
     /// # See also
     /// [`Self::std_dev`]
+    ///
+    /// # References
+    /// Method: [docs/methods/uncertain.md#measuredvalue](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/methods/uncertain.md#measuredvalue).
+    /// Sources: no outside source (a definition of this library). Status: complete.
     #[must_use]
     pub fn value(self) -> T {
         self.value
@@ -72,6 +84,10 @@ impl<T: Float> Measured<T> {
     /// ```
     /// # See also
     /// [`Self::value`]
+    ///
+    /// # References
+    /// Method: [docs/methods/uncertain.md#measuredstd_dev](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/methods/uncertain.md#measuredstd_dev).
+    /// Sources: no outside source (a definition of this library). Status: complete.
     #[must_use]
     pub fn std_dev(self) -> T {
         self.std_dev

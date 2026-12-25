@@ -1665,6 +1665,8 @@ A very small float result can round to zero.
 
 **Method:** Uses exact rational row reduction.
 
+**Sources:** `Buckingham pi theorem and dimensional analysis, textbook form (the spec names no single work) (unknown, unknown)`: not read by the authors. Status: open gap: Gauss-Jordan elimination; no source was read.
+
 **Uncertain form:** none. `default_repeating` takes plain numbers only.
 
 ### repeating_by_preference
@@ -1687,6 +1689,8 @@ A very small float result can round to zero.
 
 **Method:** Uses exact rational row reduction.
 
+**Sources:** `Buckingham pi theorem and dimensional analysis, textbook form (the spec names no single work) (unknown, unknown)`: not read by the authors. Status: open gap: Gauss-Jordan elimination; no source was read.
+
 **Uncertain form:** none. `repeating_by_preference` takes plain numbers only.
 
 ### is_repeating_set
@@ -1707,6 +1711,8 @@ A very small float result can round to zero.
 **It fails when:** The variables are invalid or an index is repeated or outside the variable list.
 
 **Method:** Uses exact rational row reduction.
+
+**Sources:** `Buckingham pi theorem and dimensional analysis, textbook form (the spec names no single work) (unknown, unknown)`: not read by the authors. Status: open gap: Gauss-Jordan elimination; no source was read.
 
 **Uncertain form:** none. `is_repeating_set` takes plain numbers only.
 
@@ -1730,6 +1736,8 @@ A very small float result can round to zero.
 
 **Method:** Uses exact rational row reduction.
 
+**Sources:** `Buckingham pi theorem and dimensional analysis, textbook form (the spec names no single work) (unknown, unknown)`: not read by the authors. Status: complete.
+
 **Uncertain form:** none. `pi_groups` takes plain numbers only.
 
 ### pi_value
@@ -1750,6 +1758,8 @@ A very small float result can round to zero.
 **It fails when:** The powers break their rules, values have the wrong count or are not finite and positive, or the result overflows.
 
 **Method:** Uses scaled products and a square root for half-integer powers.
+
+**Sources:** `Buckingham pi theorem and dimensional analysis, textbook form (the spec names no single work) (unknown, unknown)`: not read by the authors. Status: complete.
 
 **Uncertain form:** none. `pi_value` takes plain numbers only.
 
@@ -1773,6 +1783,8 @@ A very small float result can round to zero.
 **It fails when:** The group, model, prototype or unknown breaks its listed rules, or the result overflows.
 
 **Method:** Solves the equal group values with scaled products and a square root.
+
+**Sources:** `Buckingham pi theorem and dimensional analysis, textbook form (the spec names no single work) (unknown, unknown)`: not read by the authors. Status: complete.
 
 **Uncertain form:** none. `prototype_value` takes plain numbers only.
 
