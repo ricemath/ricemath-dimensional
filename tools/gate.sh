@@ -703,6 +703,7 @@ command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing"
 {
   mkdir -p python/pyrmathdimensional/_lib target/wheels target/wheel-run
   cp target/release/libricemath_dimensional_capi.so python/pyrmathdimensional/_lib/
+  cp LICENSE-MIT LICENSE-APACHE python/
   find target/wheels -name '*.whl' -delete
   (cd python && maturin build --offline --locked --release --quiet -o ../target/wheels)
   shopt -s nullglob
@@ -722,6 +723,45 @@ command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing"
     PYTHONDONTWRITEBYTECODE=1 RICEMATH_DIMENSIONAL_BACKEND=pyo3 RICEMATH_DIMENSIONAL_WHEEL="$WHEEL" RICEMATH_DIMENSIONAL_RESULTS="$OLDPWD/target/python/fixture_results.tsv" "$OLDPWD/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider --rootdir=. "$OLDPWD/python/tests/test_replay.py" "$OLDPWD/python/tests/test_pyo3_wheel.py"
   )
 }
+
+step "Python: keep.rs lists every exported C function (tools/gen_keep.py --check)"
+python3 -I tools/gen_keep.py --check
+
+step "Python: source package holds the Rust sources and no built file; it installs with no C library and replays"
+command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing"
+{
+  SDIST_DIR="$PWD/target/sdist-gate"
+  mkdir -p "$SDIST_DIR" target/licence-aside
+  find "$SDIST_DIR" -name '*.tar.gz' -delete
+  # maturin adds the licence files of the root crate; a copy in python/ would be added twice.
+  for f in LICENSE-MIT LICENSE-APACHE; do [ ! -e "python/$f" ] || mv "python/$f" target/licence-aside/; done
+  sdist_status=0
+  (cd python && maturin sdist --out "$SDIST_DIR" --quiet) || sdist_status=$?
+  for f in LICENSE-MIT LICENSE-APACHE; do [ ! -e "target/licence-aside/$f" ] || mv "target/licence-aside/$f" python/; done
+  [ "$sdist_status" -eq 0 ] || fail "maturin sdist failed"
+  python3 -I - "$SDIST_DIR" <<'SDIST_CHECK' || fail "source package content"
+import sys
+import tarfile
+from pathlib import Path
+
+archives = list(Path(sys.argv[1]).glob("*.tar.gz"))
+assert len(archives) == 1, archives
+with tarfile.open(archives[0]) as tar:
+    names = [name.split("/", 1)[1] for name in tar.getnames() if "/" in name]
+required = ["src/lib.rs", "capi/Cargo.toml", "python/pyo3/Cargo.toml", "python/pyo3/Cargo.lock",
+            "python/pyo3/src/lib.rs", "python/pyo3/src/keep.rs", "Cargo.lock", "LICENSE-MIT", "LICENSE-APACHE"]
+missing = [name for name in required if name not in names]
+assert not missing, f"missing from the source package: {missing}"
+assert any(n.startswith("capi/src/") and n.endswith(".rs") for n in names), "no capi Rust source"
+built = [n for n in names if n.endswith((".so", ".dylib", ".dll", ".a", ".lib", ".pyd"))]
+assert not built, f"built files in the source package: {built}"
+SDIST_CHECK
+  mkdir -p target/python
+  time bash tools/python/sdist_install_check.sh "$SDIST_DIR" "$PWD/target/python/fixture_results.tsv"
+}
+
+step "Python pyo3: cargo check of the free-threaded feature with the normal Python"
+cargo check --offline --locked --no-default-features --features free-threaded --manifest-path python/pyo3/Cargo.toml
 
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check
