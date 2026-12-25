@@ -12,9 +12,29 @@ The library takes measurements, such as speed, pipe width and the fluid's resist
 
 Each function has a form for `double` and a form for `float`. The package is `com.ricemath.dimensional`. The class `Dimensional` holds every function as a static method. A call that the library rejects throws `DimensionalException`.
 
+## Install from source
+
+The package is not on Maven Central yet. Until then, build it from the source. The package uses the Foreign Function and Memory API of Java 22. It needs no other package. It calls the C library `ricemath_dimensional_capi`.
+
+1. Build the C library from a checkout of the repository: `cargo build --release -p ricemath-dimensional-capi`. This makes `target/release/libricemath_dimensional_capi.so` (`.dylib` on macOS, `.dll` on Windows).
+2. Compile the package: `javac --release 22 -d out $(find java/src/main/java -name '*.java')`.
+3. Make the jar: `jar --create --file ricemath-dimensional.jar -C out .`.
+4. Run your program with `--enable-native-access=ALL-UNNAMED`, with the jar on the class path and with the system property `-Dricemath.dimensional.lib=<full path of the C library file>`.
+
+The package finds the C library in this order:
+
+1. the file named by the system property `ricemath.dimensional.lib`;
+2. the file named by the environment variable `RICEMATH_DIMENSIONAL_LIB`;
+3. a library packed in the jar;
+4. the system library path.
+
+When none works, the error message names the property `ricemath.dimensional.lib` and the expected file name, for example `libricemath_dimensional_capi.so`.
+
 ## Install from Maven Central
 
-The jar holds the C library for each platform, so you install no C library. Maven:
+When the package is on Maven Central, this command installs it:
+
+Maven:
 
 ```xml
 <dependency>
@@ -30,24 +50,7 @@ Gradle:
 implementation 'com.ricemath:ricemath-dimensional:0.1.2'
 ```
 
-Platforms in the jar (`native/<os>-<arch>/`): `linux-x86_64`, `linux-aarch64`, `macos-x86_64`, `macos-aarch64`, `windows-x86_64`. Run Java with `--enable-native-access=ALL-UNNAMED`. On another platform the loader throws an error that names the platform and the property `ricemath.dimensional.lib`; set that property to your own build of the C library.
-
-## Install from source
-
-The package uses the Foreign Function and Memory API of Java 22. It needs no other package. It calls the C library `ricemath_dimensional_capi`.
-
-1. Build the C library from a checkout of the repository: `cargo build --release -p ricemath-dimensional-capi`. This makes `target/release/libricemath_dimensional_capi.so` (`.dylib` on macOS, `.dll` on Windows).
-2. Compile the package: `javac --release 22 -d out $(find java/src/main -name '*.java')`.
-3. Run your program with `--enable-native-access=ALL-UNNAMED` and with the class path `out`.
-
-The package finds the C library in this order:
-
-1. the file named by the system property `ricemath.dimensional.lib`;
-2. the file named by the environment variable `RICEMATH_DIMENSIONAL_LIB`;
-3. a library packed in the jar;
-4. the system library path.
-
-When none works, the error message names the property `ricemath.dimensional.lib` and the expected file name, for example `libricemath_dimensional_capi.so`.
+The jar holds the C library for each platform, so you install no C library. Platforms in the jar (`native/<os>-<arch>/`): `linux-x86_64`, `linux-aarch64`, `macos-x86_64`, `macos-aarch64`, `windows-x86_64`. Run Java with `--enable-native-access=ALL-UNNAMED`. On another platform the loader throws an error that names the platform and the property `ricemath.dimensional.lib`; set that property to your own build of the C library.
 
 ## Quick start
 
