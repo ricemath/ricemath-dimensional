@@ -1,6 +1,7 @@
 //! Given/When/Then coverage for lint standard v1 and its gate integration.
 
 mod support;
+mod tool_present;
 
 use std::io::Write;
 use std::process::{Command, Output, Stdio};

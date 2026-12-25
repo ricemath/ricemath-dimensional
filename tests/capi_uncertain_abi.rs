@@ -6,6 +6,8 @@ use std::fs;
 use std::path::PathBuf;
 use std::process::Command;
 
+mod tool_present;
+
 const DIR: &str = "capi/tests/uncertain_abi";
 
 fn work_dir(name: &str) -> PathBuf {

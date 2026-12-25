@@ -3,6 +3,8 @@
 use ricemath_dimensional::reynolds;
 use std::process::Command;
 
+mod tool_present;
+
 fn page() -> String {
     std::fs::read_to_string("docs/pages/functions.md").unwrap()
 }
@@ -201,6 +203,9 @@ fn drawings_are_small_and_safe() {
 #[test]
 fn drawings_have_valid_xml_and_readable_contrast() {
     // Given both backgrounds, when SVG elements are inspected, then labels and lines stay legible.
+    if !tool_present::tool_present("python3", "--version") {
+        return;
+    }
     let status = Command::new("python3")
         .args(["-I", "-c", r"
 import re
@@ -257,6 +262,9 @@ fn overview_links_reach_relevant_articles() {
         return;
     }
     // Given the reading links, when fetched with redirects, then English articles match their topics.
+    if !tool_present::tool_present("python3", "--version") {
+        return;
+    }
     let status = Command::new("python3")
         .args(["-I", "-c", r"
 import concurrent.futures

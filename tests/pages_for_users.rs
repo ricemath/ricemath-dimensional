@@ -1,6 +1,7 @@
 //! User page acceptance checks.
 
 mod support;
+mod tool_present;
 
 use std::process::Command;
 

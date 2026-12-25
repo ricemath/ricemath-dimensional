@@ -7,6 +7,8 @@ use core::fmt::Write as _;
 use std::fs;
 use std::path::PathBuf;
 use std::process::Command;
+
+mod tool_present;
 use std::sync::Once;
 use std::time::Instant;
 
@@ -228,6 +230,9 @@ fn reference_rows_match() {
 #[test]
 fn generated_copybook_is_current() {
     // Given the generator, when run in check mode, then the committed copybook is current.
+    if !tool_present::tool_present("python3", "--version") {
+        return;
+    }
     let status = Command::new("python3")
         .arg("-I")
         .arg(root().join("cobol/tools/gen_measured.py"))

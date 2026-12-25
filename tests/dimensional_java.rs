@@ -4,6 +4,8 @@
 use std::fs;
 use std::process::Command;
 
+mod tool_present;
+
 fn read(path: &str) -> String {
     fs::read_to_string(path).expect(path)
 }
@@ -53,6 +55,9 @@ fn gate_compiles_and_runs_the_java_checks_and_examples() {
 #[test]
 fn page_checker_passes() {
     // Given the user pages, when tools/check_pages.py runs, then it exits 0.
+    if !tool_present::tool_present("python3", "--version") {
+        return;
+    }
     let out = Command::new("python3")
         .args(["-I", "tools/check_pages.py"])
         .output()
