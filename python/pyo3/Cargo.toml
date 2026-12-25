@@ -17,10 +17,13 @@ doctest = false
 
 [dependencies]
 ricemath-dimensional = { path = "../.." }
-pyo3 = { version = "=0.30.1", features = ["abi3-py311", "extension-module"] }
-
-[dev-dependencies]
+pyo3 = { version = "=0.30.1", features = ["extension-module"] }
 ricemath-dimensional-capi = { path = "../../capi" }
+
+[features]
+default = ["abi3"]
+abi3 = ["pyo3/abi3-py311"]
+free-threaded = []
 
 # A copy of the lint tables of the root Cargo.toml ([workspace.lints.*]); tests/manifest.rs keeps
 # them equal.

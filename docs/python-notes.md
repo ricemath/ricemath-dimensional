@@ -177,3 +177,9 @@ groups = dim.pi_groups([(0, 1), (0, 1)], [0], 1)
 assert all(isinstance(exponent, Fraction) for exponent in groups[0])
 assert dim.find("Re").function == "reynolds"
 ```
+
+## Source package and free-threaded wheels
+
+The job `sdist` of `wheels.yml` builds a source package with `maturin sdist`; it holds the Rust sources of the root crate, `capi/` and `python/pyo3/`, and no built C library, because the module file `_native_pyo3` keeps the C functions itself (`python/pyo3/src/keep.rs`, made by `tools/gen_keep.py`) and the ctypes layer loads them from that file as its last choice.
+The job `freethreaded` builds wheels for Python 3.14t with `--no-default-features --features free-threaded`, which turns off the abi3 feature and declares the module with `gil_used = false`.
+Both jobs name their artifacts `extra-...`, so the job `publish` does not take them.

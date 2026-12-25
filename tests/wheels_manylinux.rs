@@ -31,9 +31,9 @@ fn wheels_replay_dimensional_fixtures_on_every_platform() {
     assert_eq!(
         text.matches("--example \"$LIB_REPLAY_EXAMPLE\" > fixture_results.tsv")
             .count(),
-        2
+        4
     );
-    assert_eq!(text.matches("python/tests/test_replay.py").count(), 2);
+    assert_eq!(text.matches("python/tests/test_replay.py").count(), 3);
     assert_eq!(
         text.matches("assert $LIB_PYTHON_PACKAGE.BACKEND ==")
             .count(),

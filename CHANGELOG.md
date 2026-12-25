@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Python: `wheels.yml` builds a source package (job `sdist`) and wheels for free-threaded Python 3.14t (job `freethreaded`); neither goes to PyPI yet.
 - Ada: a coverage test in `tests/dimensional_ada.rs` (run by the gate) reads the C header and fails when a
   function with a `_u` or `_propagate` form has no measured overload in `ada/`. All 42 functions have one.
 - COBOL and Fortran: `tools/gate.sh` now builds and runs the tests of `cobol/` and `fortran/`. COBOL tests
