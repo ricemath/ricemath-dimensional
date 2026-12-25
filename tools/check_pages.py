@@ -37,10 +37,22 @@ FOOTER = (
     "(https://github.com/ricemath/ricemath-dimensional/blob/main/LICENSE-APACHE), "
     "at your option.\n\n<!-- user-page -->"
 )
-BANNED = ("factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture",
-          "route O", "route X", "not yet published", "names no overlap")
-LANGUAGE_PAGES = {"fortran/README.md": {"matrixrank": "rank", "findnumber": "find"},
-                  "cobol/README.md": {}}
+BANNED = (
+    "factory-progress",
+    "dev-0",
+    "PLAN.md",
+    "mutants",
+    "lint standard",
+    "fixture",
+    "route O",
+    "route X",
+    "not yet published",
+    "names no overlap",
+)
+LANGUAGE_PAGES = {
+    "fortran/README.md": {"matrixrank": "rank", "findnumber": "find"},
+    "cobol/README.md": {},
+}
 FIELDS = ("In plain words", "Inputs", "Result", "It fails when", "Method")
 
 
@@ -71,8 +83,11 @@ def public_names() -> tuple[set[str], set[str]]:
     """Read explicit public functions, methods and the crate-root re-exports."""
     root = (ROOT / "src/lib.rs").read_text(encoding="utf-8")
     exports = {
-        normalize(n.strip()) for b in re.findall(
-            r"^pub use \w+::(.*?);", root, re.MULTILINE | re.DOTALL,
+        normalize(n.strip())
+        for b in re.findall(
+            r"^pub use \w+::(.*?);",
+            root,
+            re.MULTILINE | re.DOTALL,
         )
         for n in b.strip("{}").split(",")
         if n.strip()[:1].islower()
@@ -80,7 +95,9 @@ def public_names() -> tuple[set[str], set[str]]:
     names = set()
     for path in (ROOT / "src").glob("*.rs"):
         if path.stem not in {"float", "dimension", "rational", "matrix"} and not re.search(
-            rf"^pub mod {path.stem};", root, re.MULTILINE,
+            rf"^pub mod {path.stem};",
+            root,
+            re.MULTILINE,
         ):
             continue
         code = re.sub(r"//[^\n]*", "", path.read_text(encoding="utf-8").split("#[cfg(test)]")[0])
@@ -101,13 +118,19 @@ def public_names() -> tuple[set[str], set[str]]:
 def base_names(text: str) -> set[str]:
     """Names of the functions of the shared page that are no method and no uncertain form."""
     return {
-        normalize(n) for n in re.findall(r"^### (\S+)$", text, re.MULTILINE)
+        normalize(n)
+        for n in re.findall(r"^### (\S+)$", text, re.MULTILINE)
         if "::" not in n and not n.endswith(("_u", "_propagate"))
     }
 
 
-def check_page(path: str, text: str, reference: dict[str, str], required: set[str],
-               aliases: dict[str, str] | None = None) -> list[str]:
+def check_page(
+    path: str,
+    text: str,
+    reference: dict[str, str],
+    required: set[str],
+    aliases: dict[str, str] | None = None,
+) -> list[str]:
     """Return page-specific faults; unmarked pages are not migrated yet."""
     if "<!-- user-page -->" not in text.splitlines():
         return []
@@ -117,7 +140,9 @@ def check_page(path: str, text: str, reference: dict[str, str], required: set[st
     if FOOTER not in text:
         errors.append("missing footer")
     shared = Path(path).name in {
-        "functions.md", "under-construction.md", "numbers-with-an-uncertainty.md",
+        "functions.md",
+        "under-construction.md",
+        "numbers-with-an-uncertainty.md",
     }
     if not shared and "## Release notes" not in text.splitlines():
         errors.append("missing Release notes")
@@ -125,9 +150,7 @@ def check_page(path: str, text: str, reference: dict[str, str], required: set[st
     if len(main) > 1 and re.search(r"^## ", main[1], re.MULTILINE):
         errors.append("Technical notes must be the last section")
     errors.extend(f"banned text: {term}" for term in BANNED if term.lower() in main[0].lower())
-    documented = {
-        (aliases or {}).get(k, k): v for k, v in sections(main[0]).items()
-    }
+    documented = {(aliases or {}).get(k, k): v for k, v in sections(main[0]).items()}
     omitted = {
         normalize(n.strip(" `"))
         for row in re.findall(r"^Not in this language: (.+)$", main[0], re.MULTILINE)
@@ -151,8 +174,12 @@ def self_test() -> None:
     body = "### ReynoldsKinematic\n**In plain words:** Compares flow effects.\n\n"
     page = f"{LANGUAGES}\n## Release notes\n{body}Not in this language: mach\n{FOOTER}\n"
     assert not check_page("go/README.md", page, reference, set(reference))
-    assert not check_page("go/README.md", page.replace("ReynoldsKinematic", "NewReynoldsKinematic"),
-                          reference, set(reference))
+    assert not check_page(
+        "go/README.md",
+        page.replace("ReynoldsKinematic", "NewReynoldsKinematic"),
+        reference,
+        set(reference),
+    )
     for old, new, fault in (
         (body, "", "missing function"),
         ("Compares flow effects.", "Changed.", "changed In plain words"),
@@ -174,7 +201,9 @@ def self_test() -> None:
     )
     assert not check_page("test.md", "unmarked", reference, set(reference))
     alias_page = page.replace("ReynoldsKinematic", "Kinematic_Re")
-    assert not check_page("f.md", alias_page, reference, set(reference), {"kinematicre": "reynoldskinematic"})
+    assert not check_page(
+        "f.md", alias_page, reference, set(reference), {"kinematicre": "reynoldskinematic"}
+    )
     assert check_page("f.md", alias_page, reference, set(reference))
     assert base_names("### mach\n### Dimension::new\n### mach_u\n### mach_propagate\n") == {"mach"}
     assert normalize("NewRafterLength") == normalize("rafter_length")
@@ -208,21 +237,35 @@ def main() -> int:
     paths = [
         ROOT / p
         for p in (
-            "README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md",
-            "java/README.md", "csharp/README.md",
+            "README.md",
+            "python/README.md",
+            "wasm/js/README.md",
+            "go/README.md",
+            "r/README.md",
+            "java/README.md",
+            "csharp/README.md",
         )
     ]
     paths.extend(p for d in ("docs", "docs/pages", "docs/guide") for p in (ROOT / d).glob("*.md"))
     for path in paths:
         if path.exists():
             errors.extend(
-                check_page(str(path.relative_to(ROOT)), path.read_text(encoding="utf-8"),
-                           reference, required)
+                check_page(
+                    str(path.relative_to(ROOT)),
+                    path.read_text(encoding="utf-8"),
+                    reference,
+                    required,
+                )
             )
     for name, aliases in LANGUAGE_PAGES.items():
         errors.extend(
-            check_page(name, (ROOT / name).read_text(encoding="utf-8"), reference,
-                       base_names(text), aliases)
+            check_page(
+                name,
+                (ROOT / name).read_text(encoding="utf-8"),
+                reference,
+                base_names(text),
+                aliases,
+            )
         )
     for error in errors:
         print(error, file=sys.stderr)
