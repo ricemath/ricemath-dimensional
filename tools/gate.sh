@@ -569,6 +569,72 @@ step "Ada: gate regression tests"
 node --test ada/tests/gate.test.mjs
 bash ada/gate.sh
 
+step "Fortran: fpm tests of fortran/ replay the fixtures against the C library"
+export PATH="$HOME/.local/rlang/bin:$PATH"
+require_tool fpm
+require_tool gfortran
+cargo build --offline --locked --release -p ricemath-dimensional-capi
+(
+  cd fortran
+  RICEMATH_FIXTURES="$PWD/../tests/fixtures" \
+    LIBRARY_PATH="$PWD/../target/release" \
+    LD_LIBRARY_PATH="$PWD/../target/release" \
+    fpm test --profile release
+)
+
+step "COBOL: cobc tests of cobol/ (replay, api, arrays, measured) against the C library"
+require_tool cobc
+# A subshell keeps the include and library paths of this step away from later steps (the mingw build).
+(
+# cobc emits C that includes gmp.h. A compiler without the multiarch include folder needs it added.
+cobc_cc=$(cobc --info | sed -n 's/^COB_CC *: *//p')
+cobc_cc=${cobc_cc:-cc}
+if ! printf '#include <gmp.h>\n' | "$cobc_cc" -E -x c - >/dev/null 2>&1; then
+  gmp_header=""
+  for candidate in /usr/include/*/gmp.h /usr/local/include/gmp.h /opt/homebrew/include/gmp.h /usr/include/gmp.h; do
+    if [[ -f "$candidate" ]]; then gmp_header="$candidate"; break; fi
+  done
+  if [[ -z "$gmp_header" ]]; then
+    echo "gate: gmp.h not found: install the GMP development package (libgmp-dev)" >&2
+    exit 1
+  fi
+  export C_INCLUDE_PATH="$(dirname "$gmp_header")${C_INCLUDE_PATH:+:$C_INCLUDE_PATH}"
+  gmp_lib=$(ls -d /usr/lib/*/libgmp.so /usr/local/lib/libgmp.so 2>/dev/null | head -1 || true)
+  if [[ -n "$gmp_lib" ]]; then
+    export LIBRARY_PATH="$(dirname "$gmp_lib")${LIBRARY_PATH:+:$LIBRARY_PATH}"
+  fi
+fi
+# The same holds for libcob.h: look in the GnuCOBOL install tree that the cobc binary names.
+if ! printf '#include <libcob.h>\n' | "$cobc_cc" -E -x c - >/dev/null 2>&1; then
+  cobc_real=$(readlink -f "$(command -v cobc)")
+  cob_root=$(dirname "$(dirname "$cobc_real")")
+  cob_rpath=$(cobc --info | sed -n 's/^COB_LDFLAGS *:.*-rpath,\([^ ]*\)\/lib.*/\1/p')
+  cob_header=""
+  for candidate in "$cob_root/include/libcob.h" "${cob_rpath:+$cob_rpath/include/libcob.h}" \
+      /usr/local/include/libcob.h /opt/homebrew/include/libcob.h /usr/include/libcob.h; do
+    if [[ -n "$candidate" && -f "$candidate" ]]; then cob_header="$candidate"; break; fi
+  done
+  if [[ -z "$cob_header" ]]; then
+    echo "gate: libcob.h not found: install the GnuCOBOL development files" >&2
+    exit 1
+  fi
+  export C_INCLUDE_PATH="$(dirname "$cob_header")${C_INCLUDE_PATH:+:$C_INCLUDE_PATH}"
+  cob_libdir="$(dirname "$(dirname "$cob_header")")/lib"
+  if [[ -d "$cob_libdir" ]]; then
+    export LIBRARY_PATH="$cob_libdir${LIBRARY_PATH:+:$LIBRARY_PATH}"
+  fi
+fi
+# A conda linker cannot resolve the GMP symbols of the system libcob.so: use the system tools and name the GMP folder.
+for gmp_dir in /usr/lib/x86_64-linux-gnu /usr/lib64 /usr/lib; do
+  if [[ -e "$gmp_dir/libgmp.so.10" || -e "$gmp_dir/libgmp.so" ]]; then
+    export LIBRARY_PATH="$gmp_dir${LIBRARY_PATH:+:$LIBRARY_PATH}"
+    export LD_LIBRARY_PATH="$gmp_dir${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+    break
+  fi
+done
+PATH="/usr/bin:/bin:$PATH" sh cobol/tests/run.sh
+)
+
 step "Perl: perl -c and podchecker (perl/)"
 mapfile -t PERL_FILES < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)
 for f in "${PERL_FILES[@]}"; do
@@ -682,7 +748,7 @@ cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inl
 step "MATLAB: mkoctfile --mex build and Octave tests"
 cargo build --offline --locked $J --release -p ricemath-dimensional-capi
 mkdir -p target/matlab
-CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_dimensional_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_dimensional_mex.mex
+CFLAGS="-std=c99 -O2 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_dimensional_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_dimensional_mex.mex
 cargo run --offline --locked $J --quiet -p ricemath-dimensional-wasm --example fixture_results > target/matlab/fixture_results.tsv
 RICEMATH_DIMENSIONAL_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
 
