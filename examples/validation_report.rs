@@ -65,11 +65,15 @@ mod common {
         }
     }
 
-    fn read(name: &str) -> io::Result<String> {
-        let path: PathBuf = [env!("CARGO_MANIFEST_DIR"), "tests", "fixtures", name]
+    fn read_in(dir: &str, name: &str) -> io::Result<String> {
+        let path: PathBuf = [env!("CARGO_MANIFEST_DIR"), "tests", dir, name]
             .iter()
             .collect();
         fs::read_to_string(path)
+    }
+
+    fn read(name: &str) -> io::Result<String> {
+        read_in("fixtures", name)
     }
 
     fn float_row(name: &str, l: &str) -> io::Result<Row> {
@@ -291,6 +295,52 @@ mod common {
         T: Float,
         F: Fn(&[T], &str) -> Result<Out<T>, Error>,
     {
+        replay_in(None, function, f)
+    }
+
+    /// Replays the rows of `function` from a file of `tests/data/` (`data`), in the layout of the
+    /// float fixture file, or in the layout of `exact.tsv` when `exact` is true.
+    pub(crate) fn replay_data<T, F>(
+        data: &str,
+        exact: bool,
+        function: &str,
+        f: F,
+    ) -> io::Result<Report>
+    where
+        T: Float,
+        F: Fn(&[T], &str) -> Result<Out<T>, Error>,
+    {
+        replay_in(Some((data, exact)), function, f)
+    }
+
+    fn data_rows(name: &str, exact: bool) -> io::Result<Vec<Row>> {
+        let text = read_in("data", name)?;
+        let mut lines = text.lines().filter(|l| !l.starts_with('#'));
+        let columns = if exact {
+            "function\targs\terror\tvalue\tx"
+        } else {
+            "function\targs\terror\to\tscale\tk\tx\tmono\tgroup"
+        };
+        if lines.next() != Some(columns) {
+            return Err(invalid(format!("{name}: column line")));
+        }
+        lines
+            .map(|l| if exact { exact_row(l) } else { float_row(name, l) })
+            .collect()
+    }
+
+    fn replay_in<T, F>(data: Option<(&str, bool)>, function: &str, f: F) -> io::Result<Report>
+    where
+        T: Float,
+        F: Fn(&[T], &str) -> Result<Out<T>, Error>,
+    {
+        if let Some((name, exact)) = data {
+            let all: Vec<Row> = data_rows(name, exact)?
+                .into_iter()
+                .filter(|r| r.function == function)
+                .collect();
+            return replay_rows::<T, F>(name, function, all, f);
+        }
         let mut all: Vec<Row> = rows::<T>()?
             .into_iter()
             .filter(|r| r.function == function)
@@ -304,6 +354,14 @@ mod common {
         } else {
             file_of::<T>()
         };
+        replay_rows::<T, F>(file, function, all, f)
+    }
+
+    fn replay_rows<T, F>(file: &str, function: &str, all: Vec<Row>, f: F) -> io::Result<Report>
+    where
+        T: Float,
+        F: Fn(&[T], &str) -> Result<Out<T>, Error>,
+    {
         let mut report = Report::default();
         let mut failures = Vec::new();
         let mut last: HashMap<String, (f64, f64)> = HashMap::new();
@@ -387,6 +445,8 @@ use ricemath_dimensional::{
     product_dimension, rank, rayleigh, reynolds, reynolds_kinematic, richardson, schmidt, sherwood,
     stanton, strouhal, weber,
 };
+use ricemath_dimensional::pi::{is_repeating_set, pi_value, prototype_value, repeating_by_preference};
+use ricemath_dimensional::{Float, forces, heat, mass};
 
 #[derive(Debug)]
 struct Entry {
@@ -479,6 +539,67 @@ fn groups_text(s: &str) -> Result<Out<f64>, Error> {
     Ok(Out::Text(common::join(&items)))
 }
 
+fn int_at(values: &[i64], index: usize) -> Result<usize, Error> {
+    index_at(values, index)
+}
+
+fn similarity_value<T: Float>(s: &str, group_only: bool) -> Result<Out<T>, Error> {
+    let mut args = s.split(',');
+    let n: usize = args
+        .next()
+        .and_then(|v| v.parse().ok())
+        .ok_or_else(bad_fixture)?;
+    let mut next = || -> Result<f64, Error> {
+        args.next()
+            .and_then(|v| v.parse().ok())
+            .ok_or_else(bad_fixture)
+    };
+    let mut group = Vec::new();
+    for _ in 0..n {
+        let numerator = next()?;
+        // The numerator is an integer in the fixture: a half-step exponent.
+        group.push(Rational::new(numerator as i64, 2)?);
+    }
+    let mut model = Vec::new();
+    for _ in 0..n {
+        model.push(T::from_f64(next()?));
+    }
+    if group_only {
+        return pi_value(&group, &model).map(Out::Value);
+    }
+    let mut prototype = Vec::new();
+    for _ in 0..n {
+        prototype.push(T::from_f64(next()?));
+    }
+    let unknown = int_at(&[next()? as i64], 0)?;
+    prototype_value(&group, &model, &prototype, unknown).map(Out::Value)
+}
+
+fn repeating_preference_text(s: &str) -> Result<Out<f64>, Error> {
+    let (vars, rest) = common::variables(s).map_err(|_| bad_fixture())?;
+    let (len, order) = rest.split_last().ok_or_else(bad_fixture)?;
+    let order = order
+        .iter()
+        .map(|&i| usize::try_from(i).map_err(|_| bad_fixture()))
+        .collect::<Result<Vec<_>, _>>()?;
+    let mut out = vec![usize::MAX; usize::try_from(*len).map_err(|_| bad_fixture())?];
+    let r = repeating_by_preference(&vars, &order, &mut out)?;
+    let mut items = vec![r];
+    items.extend(out.iter().take(r).copied());
+    Ok(Out::Text(common::join(&items)))
+}
+
+fn is_repeating_text(s: &str) -> Result<Out<f64>, Error> {
+    let (vars, rest) = common::variables(s).map_err(|_| bad_fixture())?;
+    let set = rest
+        .get(1..)
+        .ok_or_else(bad_fixture)?
+        .iter()
+        .map(|&i| usize::try_from(i).map_err(|_| bad_fixture()))
+        .collect::<Result<Vec<_>, _>>()?;
+    is_repeating_set(&vars, &set).map(|v| Out::Text(usize::from(v).to_string()))
+}
+
 fn entries() -> io::Result<Vec<Entry>> {
     let mut entries = Vec::new();
     macro_rules! exact {
@@ -502,6 +623,29 @@ fn entries() -> io::Result<Vec<Entry>> {
                     let [$($arg),+] = a.try_into().map_err(|_| bad_fixture())?;
                     $name($($arg),+).map(Out::Value)
                 })? });
+        };
+    }
+    macro_rules! float_in {
+        ($name:ident, $func:path, $file:literal, [$($arg:ident),+]) => {
+            entries.push(Entry { name: stringify!($name), kind: "f64",
+                report: common::replay_data::<f64, _>(concat!($file, ".tsv"), false, stringify!($name), |a, _| {
+                    let [$($arg),+] = a.try_into().map_err(|_| bad_fixture())?;
+                    $func($($arg),+).map(Out::Value)
+                })? });
+            entries.push(Entry { name: stringify!($name), kind: "f32",
+                report: common::replay_data::<f32, _>(concat!($file, "_f32.tsv"), false, stringify!($name), |a, _| {
+                    let [$($arg),+] = a.try_into().map_err(|_| bad_fixture())?;
+                    $func($($arg),+).map(Out::Value)
+                })? });
+        };
+    }
+    macro_rules! exact_in {
+        ($name:ident, $body:expr) => {
+            entries.push(Entry {
+                name: stringify!($name),
+                kind: "exact",
+                report: common::replay_data::<f64, _>("repeating.tsv", true, stringify!($name), |_, s| $body(s))?,
+            });
         };
     }
     // Module order follows src/lib.rs; each float function has f64 before f32.
@@ -545,6 +689,61 @@ fn entries() -> io::Result<Vec<Entry>> {
     exact!(nullspace_basis, basis_text);
     exact!(default_repeating, repeating_text);
     exact!(pi_groups, groups_text);
+    float_in!(archimedes, forces::archimedes, "forces2", [a, b, c, d, e]);
+    float_in!(galilei, forces::galilei, "forces2", [a, b, c]);
+    float_in!(morton, forces::morton, "forces2", [a, b, c, d, e]);
+    float_in!(ohnesorge, forces::ohnesorge, "forces2", [a, b, c, d]);
+    float_in!(dean, forces::dean, "forces2", [a, b, c, d, e]);
+    float_in!(rossby, forces::rossby, "forces3", [a, b, c]);
+    float_in!(ekman, forces::ekman, "forces3", [a, b, c]);
+    float_in!(cauchy, forces::cauchy, "forces3", [a, b, c]);
+    float_in!(stokes_number, forces::stokes_number, "forces3", [a, b, c]);
+    float_in!(hartmann, forces::hartmann, "forces3", [a, b, c, d]);
+    float_in!(jakob, heat::jakob, "heat2", [a, b, c]);
+    float_in!(stefan, heat::stefan, "heat2", [a, b, c]);
+    float_in!(graetz, heat::graetz, "heat2", [a, b, c, d]);
+    float_in!(boiling, heat::boiling, "heat2", [a, b, c]);
+    float_in!(damkohler, mass::damkohler, "mass2", [a, b, c]);
+    float_in!(thiele_modulus, mass::thiele_modulus, "mass2", [a, b, c]);
+    float_in!(mass_stanton, mass::mass_stanton, "mass2", [a, b]);
+    float_in!(mass_biot, mass::mass_biot, "mass2", [a, b, c]);
+    for (name, kind, report) in [
+        (
+            "pi_value",
+            "f64",
+            common::replay_data::<f64, _>("similarity.tsv", false, "pi_value", |_, s| {
+                similarity_value(s, true)
+            })?,
+        ),
+        (
+            "pi_value",
+            "f32",
+            common::replay_data::<f32, _>("similarity_f32.tsv", false, "pi_value", |_, s| {
+                similarity_value(s, true)
+            })?,
+        ),
+        (
+            "prototype_value",
+            "f64",
+            common::replay_data::<f64, _>("similarity.tsv", false, "prototype_value", |_, s| {
+                similarity_value(s, false)
+            })?,
+        ),
+        (
+            "prototype_value",
+            "f32",
+            common::replay_data::<f32, _>(
+                "similarity_f32.tsv",
+                false,
+                "prototype_value",
+                |_, s| similarity_value(s, false),
+            )?,
+        ),
+    ] {
+        entries.push(Entry { name, kind, report });
+    }
+    exact_in!(repeating_by_preference, repeating_preference_text);
+    exact_in!(is_repeating_set, is_repeating_text);
     Ok(entries)
 }
 
@@ -581,7 +780,7 @@ mod tests {
     #[test]
     fn covers_all_functions_and_types() -> io::Result<()> {
         let entries = entries()?;
-        assert_eq!(entries.len(), 57);
+        assert_eq!(entries.len(), 99);
         for name in catalog()
             .iter()
             .map(|n| n.function)
