@@ -539,39 +539,30 @@ fn groups_text(s: &str) -> Result<Out<f64>, Error> {
     Ok(Out::Text(common::join(&items)))
 }
 
-fn int_at(values: &[i64], index: usize) -> Result<usize, Error> {
-    index_at(values, index)
-}
-
 fn similarity_value<T: Float>(s: &str, group_only: bool) -> Result<Out<T>, Error> {
     let mut args = s.split(',');
-    let n: usize = args
-        .next()
-        .and_then(|v| v.parse().ok())
-        .ok_or_else(bad_fixture)?;
-    let mut next = || -> Result<f64, Error> {
-        args.next()
-            .and_then(|v| v.parse().ok())
-            .ok_or_else(bad_fixture)
-    };
+    let mut next = || args.next().ok_or_else(bad_fixture);
+    let n: usize = next()?.parse().map_err(|_| bad_fixture())?;
     let mut group = Vec::new();
     for _ in 0..n {
-        let numerator = next()?;
-        // The numerator is an integer in the fixture: a half-step exponent.
-        group.push(Rational::new(numerator as i64, 2)?);
+        // The fixture holds the numerator of a half-step exponent.
+        let numerator: i64 = next()?.parse().map_err(|_| bad_fixture())?;
+        group.push(Rational::new(numerator, 2)?);
     }
-    let mut model = Vec::new();
-    for _ in 0..n {
-        model.push(T::from_f64(next()?));
-    }
+    let mut floats = |count: usize| -> Result<Vec<T>, Error> {
+        (0..count)
+            .map(|_| {
+                let v: f64 = next()?.parse().map_err(|_| bad_fixture())?;
+                Ok(T::from_f64(v))
+            })
+            .collect()
+    };
+    let model = floats(n)?;
     if group_only {
         return pi_value(&group, &model).map(Out::Value);
     }
-    let mut prototype = Vec::new();
-    for _ in 0..n {
-        prototype.push(T::from_f64(next()?));
-    }
-    let unknown = int_at(&[next()? as i64], 0)?;
+    let prototype = floats(n)?;
+    let unknown: usize = next()?.parse().map_err(|_| bad_fixture())?;
     prototype_value(&group, &model, &prototype, unknown).map(Out::Value)
 }
 
