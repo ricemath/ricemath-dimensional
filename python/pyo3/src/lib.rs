@@ -7,6 +7,7 @@ mod convection;
 mod convert;
 mod errors;
 mod flow;
+mod keep;
 mod forces;
 mod heat;
 mod mass;
@@ -94,7 +95,8 @@ fn raise_sample(m: &Bound<'_, PyModule>, kind: u8) -> PyResult<()> {
 }
 
 /// The module `pyrmathdimensional._native_pyo3`.
-#[pymodule(name = "_native_pyo3")]
+#[cfg_attr(not(feature = "free-threaded"), pymodule(name = "_native_pyo3"))]
+#[cfg_attr(feature = "free-threaded", pymodule(name = "_native_pyo3", gil_used = false))]
 fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
     add_classes(m)?;
     m.add_function(wrap_pyfunction!(raise_sample, m)?)?;
