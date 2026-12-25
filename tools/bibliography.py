@@ -354,6 +354,7 @@ def main(argv: list[str]) -> int:
         for rel, text in reg.outputs().items():
             path = root / rel
             if not path.is_file() or path.read_text(encoding="utf-8") != text:
+                path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text(text, encoding="utf-8")
         return 0
     if "--check" not in argv:
