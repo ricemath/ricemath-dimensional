@@ -2321,4 +2321,1240 @@ public final class Dimensional {
     MemorySegment p = (MemorySegment) Native.value("rm_dimensional_version", "P");
     return p.reinterpret(64).getString(0, StandardCharsets.UTF_8);
   }
+
+  // ---- generated uncertainty overloads: begin ----
+  /**
+   * Propagates the uncertainty of the inputs of {@link #reynolds} through it.
+   * The inputs are independent. Inputs are in the order of the plain call: rho, v, l, mu.
+   *
+   * @param rho the measured input
+   * @param v the measured input
+   * @param l the measured input
+   * @param mu the measured input
+   * @return the value, the standard deviation, the gradient and the notes
+   * @throws DimensionalException when an input breaks its rule or the C library rejects the call
+   */
+  public static UncertainResult reynolds(Measured rho, Measured v, Measured l, Measured mu) {
+    return reynoldsPropagate(
+        Uncertain.values(rho, v, l, mu), Uncertain.stdDevs(rho, v, l, mu), null);
+  }
+
+  /**
+   * Propagates uncertainty through {@link #reynolds} with arrays and a correlation matrix.
+   *
+   * @param value the 4 values in plain order
+   * @param stdDev the 4 standard deviations in plain order
+   * @param corr null for independent inputs, else a symmetric 4 by 4 correlation matrix
+   * @return the value, the standard deviation, the gradient and the notes
+   * @throws DimensionalException when an input breaks its rule or the C library rejects the call
+   */
+  public static UncertainResult reynoldsPropagate(
+      double[] value, double[] stdDev, double[][] corr) {
+    return Uncertain.propagate("rm_dimensional_reynolds_propagate", 4, value, stdDev, corr);
+  }
+
+  /**
+   * Propagates the uncertainty of the inputs of {@link #reynoldsKinematic} through it.
+   * The inputs are independent. Inputs are in the order of the plain call: v, l, nu.
+   *
+   * @param v the measured input
+   * @param l the measured input
+   * @param nu the measured input
+   * @return the value, the standard deviation, the gradient and the notes
+   * @throws DimensionalException when an input breaks its rule or the C library rejects the call
+   */
+  public static UncertainResult reynoldsKinematic(Measured v, Measured l, Measured nu) {
+    return reynoldsKinematicPropagate(
+        Uncertain.values(v, l, nu), Uncertain.stdDevs(v, l, nu), null);
+  }
+
+  /**
+   * Propagates uncertainty through {@link #reynoldsKinematic} with arrays and a correlation matrix.
+   *
+   * @param value the 3 values in plain order
+   * @param stdDev the 3 standard deviations in plain order
+   * @param corr null for independent inputs, else a symmetric 3 by 3 correlation matrix
+   * @return the value, the standard deviation, the gradient and the notes
+   * @throws DimensionalException when an input breaks its rule or the C library rejects the call
+   */
+  public static UncertainResult reynoldsKinematicPropagate(
+      double[] value, double[] stdDev, double[][] corr) {
+    return Uncertain.propagate("rm_dimensional_reynolds_kinematic_propagate", 3, value, stdDev, corr);
+  }
+
+  /**
+   * Propagates the uncertainty of the inputs of {@link #mach} through it.
+   * The inputs are independent. Inputs are in the order of the plain call: v, c.
+   *
+   * @param v the measured input
+   * @param c the measured input
+   * @return the value, the standard deviation, the gradient and the notes
+   * @throws DimensionalException when an input breaks its rule or the C library rejects the call
+   */
+  public static UncertainResult mach(Measured v, Measured c) {
+    return machPropagate(
+        Uncertain.values(v, c), Uncertain.stdDevs(v, c), null);
+  }
+
+  /**
+   * Propagates uncertainty through {@link #mach} with arrays and a correlation matrix.
+   *
+   * @param value the 2 values in plain order
+   * @param stdDev the 2 standard deviations in plain order
+   * @param corr null for independent inputs, else a symmetric 2 by 2 correlation matrix
+   * @return the value, the standard deviation, the gradient and the notes
+   * @throws DimensionalException when an input breaks its rule or the C library rejects the call
+   */
+  public static UncertainResult machPropagate(
+      double[] value, double[] stdDev, double[][] corr) {
+    return Uncertain.propagate("rm_dimensional_mach_propagate", 2, value, stdDev, corr);
+  }
+
+  /**
+   * Propagates the uncertainty of the inputs of {@link #froude} through it.
+   * The inputs are independent. Inputs are in the order of the plain call: v, g, l.
+   *
+   * @param v the measured input
+   * @param g the measured input
+   * @param l the measured input
+   * @return the value, the standard deviation, the gradient and the notes
+   * @throws DimensionalException when an input breaks its rule or the C library rejects the call
+   */
+  public static UncertainResult froude(Measured v, Measured g, Measured l) {
+    return froudePropagate(
+        Uncertain.values(v, g, l), Uncertain.stdDevs(v, g, l), null);
+  }
+
+  /**
+   * Propagates uncertainty through {@link #froude} with arrays and a correlation matrix.
+   *
+   * @param value the 3 values in plain order
+   * @param stdDev the 3 standard deviations in plain order
+   * @param corr null for independent inputs, else a symmetric 3 by 3 correlation matrix
+   * @return the value, the standard deviation, the gradient and the notes
+   * @throws DimensionalException when an input breaks its rule or the C library rejects the call
+   */
+  public static UncertainResult froudePropagate(
+      double[] value, double[] stdDev, double[][] corr) {
+    return Uncertain.propagate("rm_dimensional_froude_propagate", 3, value, stdDev, corr);
+  }
+
+  /**
+   * Propagates the uncertainty of the inputs of {@link #euler} through it.
+   * The inputs are independent. Inputs are in the order of the plain call: dp, rho, v.
+   *
+   * @param dp the measured input
+   * @param rho the measured input
+   * @param v the measured input
+   * @return the value, the standard deviation, the gradient and the notes
+   * @throws DimensionalException when an input breaks its rule or the C library rejects the call
+   */
+  public static UncertainResult euler(Measured dp, Measured rho, Measured v) {
+    return eulerPropagate(
+        Uncertain.values(dp, rho, v), Uncertain.stdDevs(dp, rho, v), null);
+  }
+
+  /**
+   * Propagates uncertainty through {@link #euler} with arrays and a correlation matrix.
+   *
+   * @param value the 3 values in plain order
+   * @param stdDev the 3 standard deviations in plain order
+   * @param corr null for independent inputs, else a symmetric 3 by 3 correlation matrix
+   * @return the value, the standard deviation, the gradient and the notes
+   * @throws DimensionalException when an input breaks its rule or the C library rejects the call
+   */
+  public static UncertainResult eulerPropagate(
+      double[] value, double[] stdDev, double[][] corr) {
+    return Uncertain.propagate("rm_dimensional_euler_propagate", 3, value, stdDev, corr);
+  }
+
+  /**
+   * Propagates the uncertainty of the inputs of {@link #strouhal} through it.
+   * The inputs are independent. Inputs are in the order of the plain call: f, l, v.
+   *
+   * @param f the measured input
+   * @param l the measured input
+   * @param v the measured input
+   * @return the value, the standard deviation, the gradient and the notes
+   * @throws DimensionalException when an input breaks its rule or the C library rejects the call
+   */
+  public static UncertainResult strouhal(Measured f, Measured l, Measured v) {
+    return strouhalPropagate(
+        Uncertain.values(f, l, v), Uncertain.stdDevs(f, l, v), null);
+  }
+
+  /**
+   * Propagates uncertainty through {@link #strouhal} with arrays and a correlation matrix.
+   *
+   * @param value the 3 values in plain order
+   * @param stdDev the 3 standard deviations in plain order
+   * @param corr null for independent inputs, else a symmetric 3 by 3 correlation matrix
+   * @return the value, the standard deviation, the gradient and the notes
+   * @throws DimensionalException when an input breaks its rule or the C library rejects the call
+   */
+  public static UncertainResult strouhalPropagate(
+      double[] value, double[] stdDev, double[][] corr) {
+    return Uncertain.propagate("rm_dimensional_strouhal_propagate", 3, value, stdDev, corr);
+  }
+
+  /**
+   * Propagates the uncertainty of the inputs of {@link #knudsen} through it.
+   * The inputs are independent. Inputs are in the order of the plain call: lambda, l.
+   *
+   * @param lambda the measured input
+   * @param l the measured input
+   * @return the value, the standard deviation, the gradient and the notes
+   * @throws DimensionalException when an input breaks its rule or the C library rejects the call
+   */
+  public static UncertainResult knudsen(Measured lambda, Measured l) {
+    return knudsenPropagate(
+        Uncertain.values(lambda, l), Uncertain.stdDevs(lambda, l), null);
+  }
+
+  /**
+   * Propagates uncertainty through {@link #knudsen} with arrays and a correlation matrix.
+   *
+   * @param value the 2 values in plain order
+   * @param stdDev the 2 standard deviations in plain order
+   * @param corr null for independent inputs, else a symmetric 2 by 2 correlation matrix
+   * @return the value, the standard deviation, the gradient and the notes
+   * @throws DimensionalException when an input breaks its rule or the C library rejects the call
+   */
+  public static UncertainResult knudsenPropagate(
+      double[] value, double[] stdDev, double[][] corr) {
+    return Uncertain.propagate("rm_dimensional_knudsen_propagate", 2, value, stdDev, corr);
+  }
+
+  /**
+   * Propagates the uncertainty of the inputs of {@link #weber} through it.
+   * The inputs are independent. Inputs are in the order of the plain call: rho, v, l, sigma.
+   *
+   * @param rho the measured input
+   * @param v the measured input
+   * @param l the measured input
+   * @param sigma the measured input
+   * @return the value, the standard deviation, the gradient and the notes
+   * @throws DimensionalException when an input breaks its rule or the C library rejects the call
+   */
+  public static UncertainResult weber(Measured rho, Measured v, Measured l, Measured sigma) {
+    return weberPropagate(
+        Uncertain.values(rho, v, l, sigma), Uncertain.stdDevs(rho, v, l, sigma), null);
+  }
+
+  /**
+   * Propagates uncertainty through {@link #weber} with arrays and a correlation matrix.
+   *
+   * @param value the 4 values in plain order
+   * @param stdDev the 4 standard deviations in plain order
+   * @param corr null for independent inputs, else a symmetric 4 by 4 correlation matrix
+   * @return the value, the standard deviation, the gradient and the notes
+   * @throws DimensionalException when an input breaks its rule or the C library rejects the call
+   */
+  public static UncertainResult weberPropagate(
+      double[] value, double[] stdDev, double[][] corr) {
+    return Uncertain.propagate("rm_dimensional_weber_propagate", 4, value, stdDev, corr);
+  }
+
+  /**
+   * Propagates the uncertainty of the inputs of {@link #capillary} through it.
+   * The inputs are independent. Inputs are in the order of the plain call: mu, v, sigma.
+   *
+   * @param mu the measured input
+   * @param v the measured input
+   * @param sigma the measured input
+   * @return the value, the standard deviation, the gradient and the notes
+   * @throws DimensionalException when an input breaks its rule or the C library rejects the call
+   */
+  public static UncertainResult capillary(Measured mu, Measured v, Measured sigma) {
+    return capillaryPropagate(
+        Uncertain.values(mu, v, sigma), Uncertain.stdDevs(mu, v, sigma), null);
+  }
+
+  /**
+   * Propagates uncertainty through {@link #capillary} with arrays and a correlation matrix.
+   *
+   * @param value the 3 values in plain order
+   * @param stdDev the 3 standard deviations in plain order
+   * @param corr null for independent inputs, else a symmetric 3 by 3 correlation matrix
+   * @return the value, the standard deviation, the gradient and the notes
+   * @throws DimensionalException when an input breaks its rule or the C library rejects the call
+   */
+  public static UncertainResult capillaryPropagate(
+      double[] value, double[] stdDev, double[][] corr) {
+    return Uncertain.propagate("rm_dimensional_capillary_propagate", 3, value, stdDev, corr);
+  }
+
+  /**
+   * Propagates the uncertainty of the inputs of {@link #bond} through it.
+   * The inputs are independent. Inputs are in the order of the plain call: drho, g, l, sigma.
+   *
+   * @param drho the measured input
+   * @param g the measured input
+   * @param l the measured input
+   * @param sigma the measured input
+   * @return the value, the standard deviation, the gradient and the notes
+   * @throws DimensionalException when an input breaks its rule or the C library rejects the call
+   */
+  public static UncertainResult bond(Measured drho, Measured g, Measured l, Measured sigma) {
+    return bondPropagate(
+        Uncertain.values(drho, g, l, sigma), Uncertain.stdDevs(drho, g, l, sigma), null);
+  }
+
+  /**
+   * Propagates uncertainty through {@link #bond} with arrays and a correlation matrix.
+   *
+   * @param value the 4 values in plain order
+   * @param stdDev the 4 standard deviations in plain order
+   * @param corr null for independent inputs, else a symmetric 4 by 4 correlation matrix
+   * @return the value, the standard deviation, the gradient and the notes
+   * @throws DimensionalException when an input breaks its rule or the C library rejects the call
+   */
+  public static UncertainResult bondPropagate(
+      double[] value, double[] stdDev, double[][] corr) {
+    return Uncertain.propagate("rm_dimensional_bond_propagate", 4, value, stdDev, corr);
+  }
+
+  /**
+   * Propagates the uncertainty of the inputs of {@link #prandtl} through it.
+   * The inputs are independent. Inputs are in the order of the plain call: cp, mu, k.
+   *
+   * @param cp the measured input
+   * @param mu the measured input
+   * @param k the measured input
+   * @return the value, the standard deviation, the gradient and the notes
+   * @throws DimensionalException when an input breaks its rule or the C library rejects the call
+   */
+  public static UncertainResult prandtl(Measured cp, Measured mu, Measured k) {
+    return prandtlPropagate(
+        Uncertain.values(cp, mu, k), Uncertain.stdDevs(cp, mu, k), null);
+  }
+
+  /**
+   * Propagates uncertainty through {@link #prandtl} with arrays and a correlation matrix.
+   *
+   * @param value the 3 values in plain order
+   * @param stdDev the 3 standard deviations in plain order
+   * @param corr null for independent inputs, else a symmetric 3 by 3 correlation matrix
+   * @return the value, the standard deviation, the gradient and the notes
+   * @throws DimensionalException when an input breaks its rule or the C library rejects the call
+   */
+  public static UncertainResult prandtlPropagate(
+      double[] value, double[] stdDev, double[][] corr) {
+    return Uncertain.propagate("rm_dimensional_prandtl_propagate", 3, value, stdDev, corr);
+  }
+
+  /**
+   * Propagates the uncertainty of the inputs of {@link #nusselt} through it.
+   * The inputs are independent. Inputs are in the order of the plain call: h, l, k.
+   *
+   * @param h the measured input
+   * @param l the measured input
+   * @param k the measured input
+   * @return the value, the standard deviation, the gradient and the notes
+   * @throws DimensionalException when an input breaks its rule or the C library rejects the call
+   */
+  public static UncertainResult nusselt(Measured h, Measured l, Measured k) {
+    return nusseltPropagate(
+        Uncertain.values(h, l, k), Uncertain.stdDevs(h, l, k), null);
+  }
+
+  /**
+   * Propagates uncertainty through {@link #nusselt} with arrays and a correlation matrix.
+   *
+   * @param value the 3 values in plain order
+   * @param stdDev the 3 standard deviations in plain order
+   * @param corr null for independent inputs, else a symmetric 3 by 3 correlation matrix
+   * @return the value, the standard deviation, the gradient and the notes
+   * @throws DimensionalException when an input breaks its rule or the C library rejects the call
+   */
+  public static UncertainResult nusseltPropagate(
+      double[] value, double[] stdDev, double[][] corr) {
+    return Uncertain.propagate("rm_dimensional_nusselt_propagate", 3, value, stdDev, corr);
+  }
+
+  /**
+   * Propagates the uncertainty of the inputs of {@link #biot} through it.
+   * The inputs are independent. Inputs are in the order of the plain call: h, l, k.
+   *
+   * @param h the measured input
+   * @param l the measured input
+   * @param k the measured input
+   * @return the value, the standard deviation, the gradient and the notes
+   * @throws DimensionalException when an input breaks its rule or the C library rejects the call
+   */
+  public static UncertainResult biot(Measured h, Measured l, Measured k) {
+    return biotPropagate(
+        Uncertain.values(h, l, k), Uncertain.stdDevs(h, l, k), null);
+  }
+
+  /**
+   * Propagates uncertainty through {@link #biot} with arrays and a correlation matrix.
+   *
+   * @param value the 3 values in plain order
+   * @param stdDev the 3 standard deviations in plain order
+   * @param corr null for independent inputs, else a symmetric 3 by 3 correlation matrix
+   * @return the value, the standard deviation, the gradient and the notes
+   * @throws DimensionalException when an input breaks its rule or the C library rejects the call
+   */
+  public static UncertainResult biotPropagate(
+      double[] value, double[] stdDev, double[][] corr) {
+    return Uncertain.propagate("rm_dimensional_biot_propagate", 3, value, stdDev, corr);
+  }
+
+  /**
+   * Propagates the uncertainty of the inputs of {@link #peclet} through it.
+   * The inputs are independent. Inputs are in the order of the plain call: v, l, alpha.
+   *
+   * @param v the measured input
+   * @param l the measured input
+   * @param alpha the measured input
+   * @return the value, the standard deviation, the gradient and the notes
+   * @throws DimensionalException when an input breaks its rule or the C library rejects the call
+   */
+  public static UncertainResult peclet(Measured v, Measured l, Measured alpha) {
+    return pecletPropagate(
+        Uncertain.values(v, l, alpha), Uncertain.stdDevs(v, l, alpha), null);
+  }
+
+  /**
+   * Propagates uncertainty through {@link #peclet} with arrays and a correlation matrix.
+   *
+   * @param value the 3 values in plain order
+   * @param stdDev the 3 standard deviations in plain order
+   * @param corr null for independent inputs, else a symmetric 3 by 3 correlation matrix
+   * @return the value, the standard deviation, the gradient and the notes
+   * @throws DimensionalException when an input breaks its rule or the C library rejects the call
+   */
+  public static UncertainResult pecletPropagate(
+      double[] value, double[] stdDev, double[][] corr) {
+    return Uncertain.propagate("rm_dimensional_peclet_propagate", 3, value, stdDev, corr);
+  }
+
+  /**
+   * Propagates the uncertainty of the inputs of {@link #stanton} through it.
+   * The inputs are independent. Inputs are in the order of the plain call: h, rho, v, cp.
+   *
+   * @param h the measured input
+   * @param rho the measured input
+   * @param v the measured input
+   * @param cp the measured input
+   * @return the value, the standard deviation, the gradient and the notes
+   * @throws DimensionalException when an input breaks its rule or the C library rejects the call
+   */
+  public static UncertainResult stanton(Measured h, Measured rho, Measured v, Measured cp) {
+    return stantonPropagate(
+        Uncertain.values(h, rho, v, cp), Uncertain.stdDevs(h, rho, v, cp), null);
+  }
+
+  /**
+   * Propagates uncertainty through {@link #stanton} with arrays and a correlation matrix.
+   *
+   * @param value the 4 values in plain order
+   * @param stdDev the 4 standard deviations in plain order
+   * @param corr null for independent inputs, else a symmetric 4 by 4 correlation matrix
+   * @return the value, the standard deviation, the gradient and the notes
+   * @throws DimensionalException when an input breaks its rule or the C library rejects the call
+   */
+  public static UncertainResult stantonPropagate(
+      double[] value, double[] stdDev, double[][] corr) {
+    return Uncertain.propagate("rm_dimensional_stanton_propagate", 4, value, stdDev, corr);
+  }
+
+  /**
+   * Propagates the uncertainty of the inputs of {@link #fourier} through it.
+   * The inputs are independent. Inputs are in the order of the plain call: alpha, t, l.
+   *
+   * @param alpha the measured input
+   * @param t the measured input
+   * @param l the measured input
+   * @return the value, the standard deviation, the gradient and the notes
+   * @throws DimensionalException when an input breaks its rule or the C library rejects the call
+   */
+  public static UncertainResult fourier(Measured alpha, Measured t, Measured l) {
+    return fourierPropagate(
+        Uncertain.values(alpha, t, l), Uncertain.stdDevs(alpha, t, l), null);
+  }
+
+  /**
+   * Propagates uncertainty through {@link #fourier} with arrays and a correlation matrix.
+   *
+   * @param value the 3 values in plain order
+   * @param stdDev the 3 standard deviations in plain order
+   * @param corr null for independent inputs, else a symmetric 3 by 3 correlation matrix
+   * @return the value, the standard deviation, the gradient and the notes
+   * @throws DimensionalException when an input breaks its rule or the C library rejects the call
+   */
+  public static UncertainResult fourierPropagate(
+      double[] value, double[] stdDev, double[][] corr) {
+    return Uncertain.propagate("rm_dimensional_fourier_propagate", 3, value, stdDev, corr);
+  }
+
+  /**
+   * Propagates the uncertainty of the inputs of {@link #schmidt} through it.
+   * The inputs are independent. Inputs are in the order of the plain call: nu, d.
+   *
+   * @param nu the measured input
+   * @param d the measured input
+   * @return the value, the standard deviation, the gradient and the notes
+   * @throws DimensionalException when an input breaks its rule or the C library rejects the call
+   */
+  public static UncertainResult schmidt(Measured nu, Measured d) {
+    return schmidtPropagate(
+        Uncertain.values(nu, d), Uncertain.stdDevs(nu, d), null);
+  }
+
+  /**
+   * Propagates uncertainty through {@link #schmidt} with arrays and a correlation matrix.
+   *
+   * @param value the 2 values in plain order
+   * @param stdDev the 2 standard deviations in plain order
+   * @param corr null for independent inputs, else a symmetric 2 by 2 correlation matrix
+   * @return the value, the standard deviation, the gradient and the notes
+   * @throws DimensionalException when an input breaks its rule or the C library rejects the call
+   */
+  public static UncertainResult schmidtPropagate(
+      double[] value, double[] stdDev, double[][] corr) {
+    return Uncertain.propagate("rm_dimensional_schmidt_propagate", 2, value, stdDev, corr);
+  }
+
+  /**
+   * Propagates the uncertainty of the inputs of {@link #sherwood} through it.
+   * The inputs are independent. Inputs are in the order of the plain call: hm, l, d.
+   *
+   * @param hm the measured input
+   * @param l the measured input
+   * @param d the measured input
+   * @return the value, the standard deviation, the gradient and the notes
+   * @throws DimensionalException when an input breaks its rule or the C library rejects the call
+   */
+  public static UncertainResult sherwood(Measured hm, Measured l, Measured d) {
+    return sherwoodPropagate(
+        Uncertain.values(hm, l, d), Uncertain.stdDevs(hm, l, d), null);
+  }
+
+  /**
+   * Propagates uncertainty through {@link #sherwood} with arrays and a correlation matrix.
+   *
+   * @param value the 3 values in plain order
+   * @param stdDev the 3 standard deviations in plain order
+   * @param corr null for independent inputs, else a symmetric 3 by 3 correlation matrix
+   * @return the value, the standard deviation, the gradient and the notes
+   * @throws DimensionalException when an input breaks its rule or the C library rejects the call
+   */
+  public static UncertainResult sherwoodPropagate(
+      double[] value, double[] stdDev, double[][] corr) {
+    return Uncertain.propagate("rm_dimensional_sherwood_propagate", 3, value, stdDev, corr);
+  }
+
+  /**
+   * Propagates the uncertainty of the inputs of {@link #lewis} through it.
+   * The inputs are independent. Inputs are in the order of the plain call: alpha, d.
+   *
+   * @param alpha the measured input
+   * @param d the measured input
+   * @return the value, the standard deviation, the gradient and the notes
+   * @throws DimensionalException when an input breaks its rule or the C library rejects the call
+   */
+  public static UncertainResult lewis(Measured alpha, Measured d) {
+    return lewisPropagate(
+        Uncertain.values(alpha, d), Uncertain.stdDevs(alpha, d), null);
+  }
+
+  /**
+   * Propagates uncertainty through {@link #lewis} with arrays and a correlation matrix.
+   *
+   * @param value the 2 values in plain order
+   * @param stdDev the 2 standard deviations in plain order
+   * @param corr null for independent inputs, else a symmetric 2 by 2 correlation matrix
+   * @return the value, the standard deviation, the gradient and the notes
+   * @throws DimensionalException when an input breaks its rule or the C library rejects the call
+   */
+  public static UncertainResult lewisPropagate(
+      double[] value, double[] stdDev, double[][] corr) {
+    return Uncertain.propagate("rm_dimensional_lewis_propagate", 2, value, stdDev, corr);
+  }
+
+  /**
+   * Propagates the uncertainty of the inputs of {@link #massPeclet} through it.
+   * The inputs are independent. Inputs are in the order of the plain call: v, l, d.
+   *
+   * @param v the measured input
+   * @param l the measured input
+   * @param d the measured input
+   * @return the value, the standard deviation, the gradient and the notes
+   * @throws DimensionalException when an input breaks its rule or the C library rejects the call
+   */
+  public static UncertainResult massPeclet(Measured v, Measured l, Measured d) {
+    return massPecletPropagate(
+        Uncertain.values(v, l, d), Uncertain.stdDevs(v, l, d), null);
+  }
+
+  /**
+   * Propagates uncertainty through {@link #massPeclet} with arrays and a correlation matrix.
+   *
+   * @param value the 3 values in plain order
+   * @param stdDev the 3 standard deviations in plain order
+   * @param corr null for independent inputs, else a symmetric 3 by 3 correlation matrix
+   * @return the value, the standard deviation, the gradient and the notes
+   * @throws DimensionalException when an input breaks its rule or the C library rejects the call
+   */
+  public static UncertainResult massPecletPropagate(
+      double[] value, double[] stdDev, double[][] corr) {
+    return Uncertain.propagate("rm_dimensional_mass_peclet_propagate", 3, value, stdDev, corr);
+  }
+
+  /**
+   * Propagates the uncertainty of the inputs of {@link #grashof} through it.
+   * The inputs are independent. Inputs are in the order of the plain call: g, beta, dt, l, nu.
+   *
+   * @param g the measured input
+   * @param beta the measured input
+   * @param dt the measured input
+   * @param l the measured input
+   * @param nu the measured input
+   * @return the value, the standard deviation, the gradient and the notes
+   * @throws DimensionalException when an input breaks its rule or the C library rejects the call
+   */
+  public static UncertainResult grashof(Measured g, Measured beta, Measured dt, Measured l, Measured nu) {
+    return grashofPropagate(
+        Uncertain.values(g, beta, dt, l, nu), Uncertain.stdDevs(g, beta, dt, l, nu), null);
+  }
+
+  /**
+   * Propagates uncertainty through {@link #grashof} with arrays and a correlation matrix.
+   *
+   * @param value the 5 values in plain order
+   * @param stdDev the 5 standard deviations in plain order
+   * @param corr null for independent inputs, else a symmetric 5 by 5 correlation matrix
+   * @return the value, the standard deviation, the gradient and the notes
+   * @throws DimensionalException when an input breaks its rule or the C library rejects the call
+   */
+  public static UncertainResult grashofPropagate(
+      double[] value, double[] stdDev, double[][] corr) {
+    return Uncertain.propagate("rm_dimensional_grashof_propagate", 5, value, stdDev, corr);
+  }
+
+  /**
+   * Propagates the uncertainty of the inputs of {@link #rayleigh} through it.
+   * The inputs are independent. Inputs are in the order of the plain call: g, beta, dt, l, nu, alpha.
+   *
+   * @param g the measured input
+   * @param beta the measured input
+   * @param dt the measured input
+   * @param l the measured input
+   * @param nu the measured input
+   * @param alpha the measured input
+   * @return the value, the standard deviation, the gradient and the notes
+   * @throws DimensionalException when an input breaks its rule or the C library rejects the call
+   */
+  public static UncertainResult rayleigh(Measured g, Measured beta, Measured dt, Measured l, Measured nu, Measured alpha) {
+    return rayleighPropagate(
+        Uncertain.values(g, beta, dt, l, nu, alpha), Uncertain.stdDevs(g, beta, dt, l, nu, alpha), null);
+  }
+
+  /**
+   * Propagates uncertainty through {@link #rayleigh} with arrays and a correlation matrix.
+   *
+   * @param value the 6 values in plain order
+   * @param stdDev the 6 standard deviations in plain order
+   * @param corr null for independent inputs, else a symmetric 6 by 6 correlation matrix
+   * @return the value, the standard deviation, the gradient and the notes
+   * @throws DimensionalException when an input breaks its rule or the C library rejects the call
+   */
+  public static UncertainResult rayleighPropagate(
+      double[] value, double[] stdDev, double[][] corr) {
+    return Uncertain.propagate("rm_dimensional_rayleigh_propagate", 6, value, stdDev, corr);
+  }
+
+  /**
+   * Propagates the uncertainty of the inputs of {@link #richardson} through it.
+   * The inputs are independent. Inputs are in the order of the plain call: g, beta, dt, l, v.
+   *
+   * @param g the measured input
+   * @param beta the measured input
+   * @param dt the measured input
+   * @param l the measured input
+   * @param v the measured input
+   * @return the value, the standard deviation, the gradient and the notes
+   * @throws DimensionalException when an input breaks its rule or the C library rejects the call
+   */
+  public static UncertainResult richardson(Measured g, Measured beta, Measured dt, Measured l, Measured v) {
+    return richardsonPropagate(
+        Uncertain.values(g, beta, dt, l, v), Uncertain.stdDevs(g, beta, dt, l, v), null);
+  }
+
+  /**
+   * Propagates uncertainty through {@link #richardson} with arrays and a correlation matrix.
+   *
+   * @param value the 5 values in plain order
+   * @param stdDev the 5 standard deviations in plain order
+   * @param corr null for independent inputs, else a symmetric 5 by 5 correlation matrix
+   * @return the value, the standard deviation, the gradient and the notes
+   * @throws DimensionalException when an input breaks its rule or the C library rejects the call
+   */
+  public static UncertainResult richardsonPropagate(
+      double[] value, double[] stdDev, double[][] corr) {
+    return Uncertain.propagate("rm_dimensional_richardson_propagate", 5, value, stdDev, corr);
+  }
+
+  /**
+   * Propagates the uncertainty of the inputs of {@link #eckert} through it.
+   * The inputs are independent. Inputs are in the order of the plain call: v, cp, dt.
+   *
+   * @param v the measured input
+   * @param cp the measured input
+   * @param dt the measured input
+   * @return the value, the standard deviation, the gradient and the notes
+   * @throws DimensionalException when an input breaks its rule or the C library rejects the call
+   */
+  public static UncertainResult eckert(Measured v, Measured cp, Measured dt) {
+    return eckertPropagate(
+        Uncertain.values(v, cp, dt), Uncertain.stdDevs(v, cp, dt), null);
+  }
+
+  /**
+   * Propagates uncertainty through {@link #eckert} with arrays and a correlation matrix.
+   *
+   * @param value the 3 values in plain order
+   * @param stdDev the 3 standard deviations in plain order
+   * @param corr null for independent inputs, else a symmetric 3 by 3 correlation matrix
+   * @return the value, the standard deviation, the gradient and the notes
+   * @throws DimensionalException when an input breaks its rule or the C library rejects the call
+   */
+  public static UncertainResult eckertPropagate(
+      double[] value, double[] stdDev, double[][] corr) {
+    return Uncertain.propagate("rm_dimensional_eckert_propagate", 3, value, stdDev, corr);
+  }
+
+  /**
+   * Propagates the uncertainty of the inputs of {@link #archimedes} through it.
+   * The inputs are independent. Inputs are in the order of the plain call: rho, drho, g, l, mu.
+   *
+   * @param rho the measured input
+   * @param drho the measured input
+   * @param g the measured input
+   * @param l the measured input
+   * @param mu the measured input
+   * @return the value, the standard deviation, the gradient and the notes
+   * @throws DimensionalException when an input breaks its rule or the C library rejects the call
+   */
+  public static UncertainResult archimedes(Measured rho, Measured drho, Measured g, Measured l, Measured mu) {
+    return archimedesPropagate(
+        Uncertain.values(rho, drho, g, l, mu), Uncertain.stdDevs(rho, drho, g, l, mu), null);
+  }
+
+  /**
+   * Propagates uncertainty through {@link #archimedes} with arrays and a correlation matrix.
+   *
+   * @param value the 5 values in plain order
+   * @param stdDev the 5 standard deviations in plain order
+   * @param corr null for independent inputs, else a symmetric 5 by 5 correlation matrix
+   * @return the value, the standard deviation, the gradient and the notes
+   * @throws DimensionalException when an input breaks its rule or the C library rejects the call
+   */
+  public static UncertainResult archimedesPropagate(
+      double[] value, double[] stdDev, double[][] corr) {
+    return Uncertain.propagate("rm_dimensional_archimedes_propagate", 5, value, stdDev, corr);
+  }
+
+  /**
+   * Propagates the uncertainty of the inputs of {@link #galilei} through it.
+   * The inputs are independent. Inputs are in the order of the plain call: g, l, nu.
+   *
+   * @param g the measured input
+   * @param l the measured input
+   * @param nu the measured input
+   * @return the value, the standard deviation, the gradient and the notes
+   * @throws DimensionalException when an input breaks its rule or the C library rejects the call
+   */
+  public static UncertainResult galilei(Measured g, Measured l, Measured nu) {
+    return galileiPropagate(
+        Uncertain.values(g, l, nu), Uncertain.stdDevs(g, l, nu), null);
+  }
+
+  /**
+   * Propagates uncertainty through {@link #galilei} with arrays and a correlation matrix.
+   *
+   * @param value the 3 values in plain order
+   * @param stdDev the 3 standard deviations in plain order
+   * @param corr null for independent inputs, else a symmetric 3 by 3 correlation matrix
+   * @return the value, the standard deviation, the gradient and the notes
+   * @throws DimensionalException when an input breaks its rule or the C library rejects the call
+   */
+  public static UncertainResult galileiPropagate(
+      double[] value, double[] stdDev, double[][] corr) {
+    return Uncertain.propagate("rm_dimensional_galilei_propagate", 3, value, stdDev, corr);
+  }
+
+  /**
+   * Propagates the uncertainty of the inputs of {@link #morton} through it.
+   * The inputs are independent. Inputs are in the order of the plain call: g, mu, drho, rho, sigma.
+   *
+   * @param g the measured input
+   * @param mu the measured input
+   * @param drho the measured input
+   * @param rho the measured input
+   * @param sigma the measured input
+   * @return the value, the standard deviation, the gradient and the notes
+   * @throws DimensionalException when an input breaks its rule or the C library rejects the call
+   */
+  public static UncertainResult morton(Measured g, Measured mu, Measured drho, Measured rho, Measured sigma) {
+    return mortonPropagate(
+        Uncertain.values(g, mu, drho, rho, sigma), Uncertain.stdDevs(g, mu, drho, rho, sigma), null);
+  }
+
+  /**
+   * Propagates uncertainty through {@link #morton} with arrays and a correlation matrix.
+   *
+   * @param value the 5 values in plain order
+   * @param stdDev the 5 standard deviations in plain order
+   * @param corr null for independent inputs, else a symmetric 5 by 5 correlation matrix
+   * @return the value, the standard deviation, the gradient and the notes
+   * @throws DimensionalException when an input breaks its rule or the C library rejects the call
+   */
+  public static UncertainResult mortonPropagate(
+      double[] value, double[] stdDev, double[][] corr) {
+    return Uncertain.propagate("rm_dimensional_morton_propagate", 5, value, stdDev, corr);
+  }
+
+  /**
+   * Propagates the uncertainty of the inputs of {@link #ohnesorge} through it.
+   * The inputs are independent. Inputs are in the order of the plain call: mu, rho, sigma, l.
+   *
+   * @param mu the measured input
+   * @param rho the measured input
+   * @param sigma the measured input
+   * @param l the measured input
+   * @return the value, the standard deviation, the gradient and the notes
+   * @throws DimensionalException when an input breaks its rule or the C library rejects the call
+   */
+  public static UncertainResult ohnesorge(Measured mu, Measured rho, Measured sigma, Measured l) {
+    return ohnesorgePropagate(
+        Uncertain.values(mu, rho, sigma, l), Uncertain.stdDevs(mu, rho, sigma, l), null);
+  }
+
+  /**
+   * Propagates uncertainty through {@link #ohnesorge} with arrays and a correlation matrix.
+   *
+   * @param value the 4 values in plain order
+   * @param stdDev the 4 standard deviations in plain order
+   * @param corr null for independent inputs, else a symmetric 4 by 4 correlation matrix
+   * @return the value, the standard deviation, the gradient and the notes
+   * @throws DimensionalException when an input breaks its rule or the C library rejects the call
+   */
+  public static UncertainResult ohnesorgePropagate(
+      double[] value, double[] stdDev, double[][] corr) {
+    return Uncertain.propagate("rm_dimensional_ohnesorge_propagate", 4, value, stdDev, corr);
+  }
+
+  /**
+   * Propagates the uncertainty of the inputs of {@link #dean} through it.
+   * The inputs are independent. Inputs are in the order of the plain call: rho, v, d, mu, dc.
+   *
+   * @param rho the measured input
+   * @param v the measured input
+   * @param d the measured input
+   * @param mu the measured input
+   * @param dc the measured input
+   * @return the value, the standard deviation, the gradient and the notes
+   * @throws DimensionalException when an input breaks its rule or the C library rejects the call
+   */
+  public static UncertainResult dean(Measured rho, Measured v, Measured d, Measured mu, Measured dc) {
+    return deanPropagate(
+        Uncertain.values(rho, v, d, mu, dc), Uncertain.stdDevs(rho, v, d, mu, dc), null);
+  }
+
+  /**
+   * Propagates uncertainty through {@link #dean} with arrays and a correlation matrix.
+   *
+   * @param value the 5 values in plain order
+   * @param stdDev the 5 standard deviations in plain order
+   * @param corr null for independent inputs, else a symmetric 5 by 5 correlation matrix
+   * @return the value, the standard deviation, the gradient and the notes
+   * @throws DimensionalException when an input breaks its rule or the C library rejects the call
+   */
+  public static UncertainResult deanPropagate(
+      double[] value, double[] stdDev, double[][] corr) {
+    return Uncertain.propagate("rm_dimensional_dean_propagate", 5, value, stdDev, corr);
+  }
+
+  /**
+   * Propagates the uncertainty of the inputs of {@link #rossby} through it.
+   * The inputs are independent. Inputs are in the order of the plain call: v, f, l.
+   *
+   * @param v the measured input
+   * @param f the measured input
+   * @param l the measured input
+   * @return the value, the standard deviation, the gradient and the notes
+   * @throws DimensionalException when an input breaks its rule or the C library rejects the call
+   */
+  public static UncertainResult rossby(Measured v, Measured f, Measured l) {
+    return rossbyPropagate(
+        Uncertain.values(v, f, l), Uncertain.stdDevs(v, f, l), null);
+  }
+
+  /**
+   * Propagates uncertainty through {@link #rossby} with arrays and a correlation matrix.
+   *
+   * @param value the 3 values in plain order
+   * @param stdDev the 3 standard deviations in plain order
+   * @param corr null for independent inputs, else a symmetric 3 by 3 correlation matrix
+   * @return the value, the standard deviation, the gradient and the notes
+   * @throws DimensionalException when an input breaks its rule or the C library rejects the call
+   */
+  public static UncertainResult rossbyPropagate(
+      double[] value, double[] stdDev, double[][] corr) {
+    return Uncertain.propagate("rm_dimensional_rossby_propagate", 3, value, stdDev, corr);
+  }
+
+  /**
+   * Propagates the uncertainty of the inputs of {@link #ekman} through it.
+   * The inputs are independent. Inputs are in the order of the plain call: nu, f, l.
+   *
+   * @param nu the measured input
+   * @param f the measured input
+   * @param l the measured input
+   * @return the value, the standard deviation, the gradient and the notes
+   * @throws DimensionalException when an input breaks its rule or the C library rejects the call
+   */
+  public static UncertainResult ekman(Measured nu, Measured f, Measured l) {
+    return ekmanPropagate(
+        Uncertain.values(nu, f, l), Uncertain.stdDevs(nu, f, l), null);
+  }
+
+  /**
+   * Propagates uncertainty through {@link #ekman} with arrays and a correlation matrix.
+   *
+   * @param value the 3 values in plain order
+   * @param stdDev the 3 standard deviations in plain order
+   * @param corr null for independent inputs, else a symmetric 3 by 3 correlation matrix
+   * @return the value, the standard deviation, the gradient and the notes
+   * @throws DimensionalException when an input breaks its rule or the C library rejects the call
+   */
+  public static UncertainResult ekmanPropagate(
+      double[] value, double[] stdDev, double[][] corr) {
+    return Uncertain.propagate("rm_dimensional_ekman_propagate", 3, value, stdDev, corr);
+  }
+
+  /**
+   * Propagates the uncertainty of the inputs of {@link #cauchy} through it.
+   * The inputs are independent. Inputs are in the order of the plain call: rho, v, kBulk.
+   *
+   * @param rho the measured input
+   * @param v the measured input
+   * @param kBulk the measured input
+   * @return the value, the standard deviation, the gradient and the notes
+   * @throws DimensionalException when an input breaks its rule or the C library rejects the call
+   */
+  public static UncertainResult cauchy(Measured rho, Measured v, Measured kBulk) {
+    return cauchyPropagate(
+        Uncertain.values(rho, v, kBulk), Uncertain.stdDevs(rho, v, kBulk), null);
+  }
+
+  /**
+   * Propagates uncertainty through {@link #cauchy} with arrays and a correlation matrix.
+   *
+   * @param value the 3 values in plain order
+   * @param stdDev the 3 standard deviations in plain order
+   * @param corr null for independent inputs, else a symmetric 3 by 3 correlation matrix
+   * @return the value, the standard deviation, the gradient and the notes
+   * @throws DimensionalException when an input breaks its rule or the C library rejects the call
+   */
+  public static UncertainResult cauchyPropagate(
+      double[] value, double[] stdDev, double[][] corr) {
+    return Uncertain.propagate("rm_dimensional_cauchy_propagate", 3, value, stdDev, corr);
+  }
+
+  /**
+   * Propagates the uncertainty of the inputs of {@link #stokesNumber} through it.
+   * The inputs are independent. Inputs are in the order of the plain call: tau, v, l.
+   *
+   * @param tau the measured input
+   * @param v the measured input
+   * @param l the measured input
+   * @return the value, the standard deviation, the gradient and the notes
+   * @throws DimensionalException when an input breaks its rule or the C library rejects the call
+   */
+  public static UncertainResult stokesNumber(Measured tau, Measured v, Measured l) {
+    return stokesNumberPropagate(
+        Uncertain.values(tau, v, l), Uncertain.stdDevs(tau, v, l), null);
+  }
+
+  /**
+   * Propagates uncertainty through {@link #stokesNumber} with arrays and a correlation matrix.
+   *
+   * @param value the 3 values in plain order
+   * @param stdDev the 3 standard deviations in plain order
+   * @param corr null for independent inputs, else a symmetric 3 by 3 correlation matrix
+   * @return the value, the standard deviation, the gradient and the notes
+   * @throws DimensionalException when an input breaks its rule or the C library rejects the call
+   */
+  public static UncertainResult stokesNumberPropagate(
+      double[] value, double[] stdDev, double[][] corr) {
+    return Uncertain.propagate("rm_dimensional_stokes_number_propagate", 3, value, stdDev, corr);
+  }
+
+  /**
+   * Propagates the uncertainty of the inputs of {@link #hartmann} through it.
+   * The inputs are independent. Inputs are in the order of the plain call: b, l, sigmaE, mu.
+   *
+   * @param b the measured input
+   * @param l the measured input
+   * @param sigmaE the measured input
+   * @param mu the measured input
+   * @return the value, the standard deviation, the gradient and the notes
+   * @throws DimensionalException when an input breaks its rule or the C library rejects the call
+   */
+  public static UncertainResult hartmann(Measured b, Measured l, Measured sigmaE, Measured mu) {
+    return hartmannPropagate(
+        Uncertain.values(b, l, sigmaE, mu), Uncertain.stdDevs(b, l, sigmaE, mu), null);
+  }
+
+  /**
+   * Propagates uncertainty through {@link #hartmann} with arrays and a correlation matrix.
+   *
+   * @param value the 4 values in plain order
+   * @param stdDev the 4 standard deviations in plain order
+   * @param corr null for independent inputs, else a symmetric 4 by 4 correlation matrix
+   * @return the value, the standard deviation, the gradient and the notes
+   * @throws DimensionalException when an input breaks its rule or the C library rejects the call
+   */
+  public static UncertainResult hartmannPropagate(
+      double[] value, double[] stdDev, double[][] corr) {
+    return Uncertain.propagate("rm_dimensional_hartmann_propagate", 4, value, stdDev, corr);
+  }
+
+  /**
+   * Propagates the uncertainty of the inputs of {@link #jakob} through it.
+   * The inputs are independent. Inputs are in the order of the plain call: cp, dt, hFg.
+   *
+   * @param cp the measured input
+   * @param dt the measured input
+   * @param hFg the measured input
+   * @return the value, the standard deviation, the gradient and the notes
+   * @throws DimensionalException when an input breaks its rule or the C library rejects the call
+   */
+  public static UncertainResult jakob(Measured cp, Measured dt, Measured hFg) {
+    return jakobPropagate(
+        Uncertain.values(cp, dt, hFg), Uncertain.stdDevs(cp, dt, hFg), null);
+  }
+
+  /**
+   * Propagates uncertainty through {@link #jakob} with arrays and a correlation matrix.
+   *
+   * @param value the 3 values in plain order
+   * @param stdDev the 3 standard deviations in plain order
+   * @param corr null for independent inputs, else a symmetric 3 by 3 correlation matrix
+   * @return the value, the standard deviation, the gradient and the notes
+   * @throws DimensionalException when an input breaks its rule or the C library rejects the call
+   */
+  public static UncertainResult jakobPropagate(
+      double[] value, double[] stdDev, double[][] corr) {
+    return Uncertain.propagate("rm_dimensional_jakob_propagate", 3, value, stdDev, corr);
+  }
+
+  /**
+   * Propagates the uncertainty of the inputs of {@link #stefan} through it.
+   * The inputs are independent. Inputs are in the order of the plain call: cp, dt, lF.
+   *
+   * @param cp the measured input
+   * @param dt the measured input
+   * @param lF the measured input
+   * @return the value, the standard deviation, the gradient and the notes
+   * @throws DimensionalException when an input breaks its rule or the C library rejects the call
+   */
+  public static UncertainResult stefan(Measured cp, Measured dt, Measured lF) {
+    return stefanPropagate(
+        Uncertain.values(cp, dt, lF), Uncertain.stdDevs(cp, dt, lF), null);
+  }
+
+  /**
+   * Propagates uncertainty through {@link #stefan} with arrays and a correlation matrix.
+   *
+   * @param value the 3 values in plain order
+   * @param stdDev the 3 standard deviations in plain order
+   * @param corr null for independent inputs, else a symmetric 3 by 3 correlation matrix
+   * @return the value, the standard deviation, the gradient and the notes
+   * @throws DimensionalException when an input breaks its rule or the C library rejects the call
+   */
+  public static UncertainResult stefanPropagate(
+      double[] value, double[] stdDev, double[][] corr) {
+    return Uncertain.propagate("rm_dimensional_stefan_propagate", 3, value, stdDev, corr);
+  }
+
+  /**
+   * Propagates the uncertainty of the inputs of {@link #graetz} through it.
+   * The inputs are independent. Inputs are in the order of the plain call: v, d, x, alpha.
+   *
+   * @param v the measured input
+   * @param d the measured input
+   * @param x the measured input
+   * @param alpha the measured input
+   * @return the value, the standard deviation, the gradient and the notes
+   * @throws DimensionalException when an input breaks its rule or the C library rejects the call
+   */
+  public static UncertainResult graetz(Measured v, Measured d, Measured x, Measured alpha) {
+    return graetzPropagate(
+        Uncertain.values(v, d, x, alpha), Uncertain.stdDevs(v, d, x, alpha), null);
+  }
+
+  /**
+   * Propagates uncertainty through {@link #graetz} with arrays and a correlation matrix.
+   *
+   * @param value the 4 values in plain order
+   * @param stdDev the 4 standard deviations in plain order
+   * @param corr null for independent inputs, else a symmetric 4 by 4 correlation matrix
+   * @return the value, the standard deviation, the gradient and the notes
+   * @throws DimensionalException when an input breaks its rule or the C library rejects the call
+   */
+  public static UncertainResult graetzPropagate(
+      double[] value, double[] stdDev, double[][] corr) {
+    return Uncertain.propagate("rm_dimensional_graetz_propagate", 4, value, stdDev, corr);
+  }
+
+  /**
+   * Propagates the uncertainty of the inputs of {@link #boiling} through it.
+   * The inputs are independent. Inputs are in the order of the plain call: q, massFlux, hFg.
+   *
+   * @param q the measured input
+   * @param massFlux the measured input
+   * @param hFg the measured input
+   * @return the value, the standard deviation, the gradient and the notes
+   * @throws DimensionalException when an input breaks its rule or the C library rejects the call
+   */
+  public static UncertainResult boiling(Measured q, Measured massFlux, Measured hFg) {
+    return boilingPropagate(
+        Uncertain.values(q, massFlux, hFg), Uncertain.stdDevs(q, massFlux, hFg), null);
+  }
+
+  /**
+   * Propagates uncertainty through {@link #boiling} with arrays and a correlation matrix.
+   *
+   * @param value the 3 values in plain order
+   * @param stdDev the 3 standard deviations in plain order
+   * @param corr null for independent inputs, else a symmetric 3 by 3 correlation matrix
+   * @return the value, the standard deviation, the gradient and the notes
+   * @throws DimensionalException when an input breaks its rule or the C library rejects the call
+   */
+  public static UncertainResult boilingPropagate(
+      double[] value, double[] stdDev, double[][] corr) {
+    return Uncertain.propagate("rm_dimensional_boiling_propagate", 3, value, stdDev, corr);
+  }
+
+  /**
+   * Propagates the uncertainty of the inputs of {@link #damkohler} through it.
+   * The inputs are independent. Inputs are in the order of the plain call: k, l, v.
+   *
+   * @param k the measured input
+   * @param l the measured input
+   * @param v the measured input
+   * @return the value, the standard deviation, the gradient and the notes
+   * @throws DimensionalException when an input breaks its rule or the C library rejects the call
+   */
+  public static UncertainResult damkohler(Measured k, Measured l, Measured v) {
+    return damkohlerPropagate(
+        Uncertain.values(k, l, v), Uncertain.stdDevs(k, l, v), null);
+  }
+
+  /**
+   * Propagates uncertainty through {@link #damkohler} with arrays and a correlation matrix.
+   *
+   * @param value the 3 values in plain order
+   * @param stdDev the 3 standard deviations in plain order
+   * @param corr null for independent inputs, else a symmetric 3 by 3 correlation matrix
+   * @return the value, the standard deviation, the gradient and the notes
+   * @throws DimensionalException when an input breaks its rule or the C library rejects the call
+   */
+  public static UncertainResult damkohlerPropagate(
+      double[] value, double[] stdDev, double[][] corr) {
+    return Uncertain.propagate("rm_dimensional_damkohler_propagate", 3, value, stdDev, corr);
+  }
+
+  /**
+   * Propagates the uncertainty of the inputs of {@link #thieleModulus} through it.
+   * The inputs are independent. Inputs are in the order of the plain call: l, k, d.
+   *
+   * @param l the measured input
+   * @param k the measured input
+   * @param d the measured input
+   * @return the value, the standard deviation, the gradient and the notes
+   * @throws DimensionalException when an input breaks its rule or the C library rejects the call
+   */
+  public static UncertainResult thieleModulus(Measured l, Measured k, Measured d) {
+    return thieleModulusPropagate(
+        Uncertain.values(l, k, d), Uncertain.stdDevs(l, k, d), null);
+  }
+
+  /**
+   * Propagates uncertainty through {@link #thieleModulus} with arrays and a correlation matrix.
+   *
+   * @param value the 3 values in plain order
+   * @param stdDev the 3 standard deviations in plain order
+   * @param corr null for independent inputs, else a symmetric 3 by 3 correlation matrix
+   * @return the value, the standard deviation, the gradient and the notes
+   * @throws DimensionalException when an input breaks its rule or the C library rejects the call
+   */
+  public static UncertainResult thieleModulusPropagate(
+      double[] value, double[] stdDev, double[][] corr) {
+    return Uncertain.propagate("rm_dimensional_thiele_modulus_propagate", 3, value, stdDev, corr);
+  }
+
+  /**
+   * Propagates the uncertainty of the inputs of {@link #massStanton} through it.
+   * The inputs are independent. Inputs are in the order of the plain call: hm, v.
+   *
+   * @param hm the measured input
+   * @param v the measured input
+   * @return the value, the standard deviation, the gradient and the notes
+   * @throws DimensionalException when an input breaks its rule or the C library rejects the call
+   */
+  public static UncertainResult massStanton(Measured hm, Measured v) {
+    return massStantonPropagate(
+        Uncertain.values(hm, v), Uncertain.stdDevs(hm, v), null);
+  }
+
+  /**
+   * Propagates uncertainty through {@link #massStanton} with arrays and a correlation matrix.
+   *
+   * @param value the 2 values in plain order
+   * @param stdDev the 2 standard deviations in plain order
+   * @param corr null for independent inputs, else a symmetric 2 by 2 correlation matrix
+   * @return the value, the standard deviation, the gradient and the notes
+   * @throws DimensionalException when an input breaks its rule or the C library rejects the call
+   */
+  public static UncertainResult massStantonPropagate(
+      double[] value, double[] stdDev, double[][] corr) {
+    return Uncertain.propagate("rm_dimensional_mass_stanton_propagate", 2, value, stdDev, corr);
+  }
+
+  /**
+   * Propagates the uncertainty of the inputs of {@link #massBiot} through it.
+   * The inputs are independent. Inputs are in the order of the plain call: hm, l, d.
+   *
+   * @param hm the measured input
+   * @param l the measured input
+   * @param d the measured input
+   * @return the value, the standard deviation, the gradient and the notes
+   * @throws DimensionalException when an input breaks its rule or the C library rejects the call
+   */
+  public static UncertainResult massBiot(Measured hm, Measured l, Measured d) {
+    return massBiotPropagate(
+        Uncertain.values(hm, l, d), Uncertain.stdDevs(hm, l, d), null);
+  }
+
+  /**
+   * Propagates uncertainty through {@link #massBiot} with arrays and a correlation matrix.
+   *
+   * @param value the 3 values in plain order
+   * @param stdDev the 3 standard deviations in plain order
+   * @param corr null for independent inputs, else a symmetric 3 by 3 correlation matrix
+   * @return the value, the standard deviation, the gradient and the notes
+   * @throws DimensionalException when an input breaks its rule or the C library rejects the call
+   */
+  public static UncertainResult massBiotPropagate(
+      double[] value, double[] stdDev, double[][] corr) {
+    return Uncertain.propagate("rm_dimensional_mass_biot_propagate", 3, value, stdDev, corr);
+  }
+
+  // ---- generated uncertainty overloads: end ----
 }
