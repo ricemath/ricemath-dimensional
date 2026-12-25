@@ -315,7 +315,13 @@ class Register:
         done = sum(1 for n in self.code if self.complete(n))
         line = (f"Bibliography register: {done} of {len(self.code)} public functions have a complete source and method entry; "
                 f"{len(self.gaps)} are open gaps. See [the bibliography]({BASE}docs/pages/bibliography.md).")
-        lines = [x for x in text.split("\n") if not x.startswith("Bibliography register:")]
+        lines: list[str] = []
+        for x in text.split("\n"):
+            if x.startswith("Bibliography register:"):
+                if lines and lines[-1] == "":
+                    lines.pop()
+                continue
+            lines.append(x)
         at = next((n for n, x in enumerate(lines) if x == "## Sources"), None)
         if at is None:
             return text
