@@ -2,6 +2,8 @@
 //! `capi/tests/dimensional_propagate/`. The Rust side builds the static library, writes the
 //! export table from the reference rows and the header, compiles the C program and runs a scenario.
 #![cfg(test)]
+mod tool_present;
+
 use core::fmt::Write as _;
 use std::fs;
 use std::path::PathBuf;
@@ -126,6 +128,9 @@ fn build() -> PathBuf {
 }
 
 fn scenario(name: &str) {
+    if !tool_present::tool_present("cc", "--version") {
+        return;
+    }
     let exe = build();
     let start = Instant::now();
     run(Command::new(exe).arg(name).arg(root().join(REFERENCE)));

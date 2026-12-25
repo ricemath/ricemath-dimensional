@@ -1,5 +1,7 @@
 //! Function explanations and navigation stay useful across the complete API.
 
+mod tool_present;
+
 fn sections(page: &str) -> Vec<(&str, &str)> {
     page.split("\n### ")
         .skip(1)

@@ -16,6 +16,7 @@ fn work_dir(name: &str) -> PathBuf {
     dir
 }
 
+#[cfg(unix)]
 fn run(program: &mut Command) {
     let output = program.output().unwrap();
     assert!(
@@ -27,7 +28,13 @@ fn run(program: &mut Command) {
 }
 
 /// Build and run main.c as C99 or C++, with the headers in the chosen order.
+#[cfg(unix)]
 fn build_and_run(name: &str, cpp: bool, other_first: bool) {
+    if !tool_present::tool_present(if cpp { "c++" } else { "cc" }, "--version")
+        || !tool_present::tool_present("cc", "--version")
+    {
+        return;
+    }
     let dir = work_dir(name);
     let lib = dir.join("other_lib.o");
     run(Command::new("cc")
@@ -77,6 +84,7 @@ fn build_and_run(name: &str, cpp: bool, other_first: bool) {
     run(&mut Command::new(&exe));
 }
 
+#[cfg(unix)]
 #[test]
 fn plain_header_remains_unchanged() {
     let plain = fs::read_to_string("capi/include/ricemath_dimensional.h").unwrap();
@@ -84,20 +92,26 @@ fn plain_header_remains_unchanged() {
     assert!(!plain.contains("uncertain"));
     assert!(!plain.contains("note_text"));
     // The generator still reproduces the plain header byte for byte.
+    if !tool_present::tool_present("python3", "--version") {
+        return;
+    }
     run(Command::new("python3").args(["-I", "tools/gen_capi.py", "--check"]));
 }
 
 #[test]
+#[cfg(unix)]
 fn frozen_measured_layouts_c99() {
     build_and_run("c99_forward", false, false);
 }
 
 #[test]
+#[cfg(unix)]
 fn shared_measured_types_in_either_order_c99() {
     build_and_run("c99_reverse", false, true);
 }
 
 #[test]
+#[cfg(unix)]
 fn shared_measured_types_cpp_both_orders() {
     build_and_run("cpp_forward", true, false);
     build_and_run("cpp_reverse", true, true);
