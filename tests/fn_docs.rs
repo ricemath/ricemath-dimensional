@@ -1,6 +1,7 @@
 //! Given/When/Then coverage for the public-function rustdoc gate check.
 
 mod support;
+mod tool_present;
 
 use std::io::Write;
 use std::process::{Command, Output, Stdio};

@@ -2,6 +2,8 @@
 //! `capi/tests/dimensional_measured/`. The Rust side builds the static library, writes the call
 //! table from the reference rows and the header, compiles the C program and runs a scenario.
 #![cfg(test)]
+mod tool_present;
+
 use core::fmt::Write as _;
 use std::fs;
 use std::path::PathBuf;
@@ -165,6 +167,9 @@ fn build() -> PathBuf {
 }
 
 fn scenario(name: &str) {
+    if !tool_present::tool_present("cc", "--version") {
+        return;
+    }
     let exe = build();
     let start = Instant::now();
     run(Command::new(exe).arg(name).arg(root().join(REFERENCE)));
@@ -222,6 +227,9 @@ fn report_measured_warnings_concurrently() {
 #[test]
 fn explain_optional_uncertainty() {
     // Given the page and the example, when the example runs, then its output is the page block.
+    if !tool_present::tool_present("cc", "--version") {
+        return;
+    }
     let dir = work();
     let lib = dir.join("lib-target/debug/libricemath_dimensional_capi.a");
     build();

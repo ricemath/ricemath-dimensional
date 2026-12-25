@@ -2,9 +2,14 @@
 
 use std::process::Command;
 
+mod tool_present;
+
 #[test]
 fn stubs_equal_the_generator_output() {
     // Given the stub file, when the generator checks it, then each plain overload precedes its uncertain one.
+    if !tool_present::tool_present("python3", "--version") {
+        return;
+    }
     let status = Command::new("python3")
         .args(["-I", "tools/gen_python_stubs.py", "--check"])
         .status()

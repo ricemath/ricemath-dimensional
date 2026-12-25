@@ -1,5 +1,7 @@
 //! Function explanations and navigation stay useful across the complete API.
 
+mod tool_present;
+
 fn sections(page: &str) -> Vec<(&str, &str)> {
     page.split("\n### ")
         .skip(1)
@@ -142,6 +144,9 @@ fn function_links_reach_english_articles() {
         return;
     }
     // Given all reading links, when redirects are followed, then each reaches a nonempty English article.
+    if !tool_present::tool_present("python3", "--version") {
+        return;
+    }
     let status = std::process::Command::new("python3")
         .args(["-I", "-c", r"
 import concurrent.futures
