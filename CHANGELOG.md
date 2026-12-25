@@ -6,6 +6,7 @@
   `pi_value`, `prototype_value`, `product_dimension` and `repeating_by_preference` against the reference
   files; the Fortran module has them already, and a new replay test checks the fixtures.
 
+- C archives: a Windows on ARM64 archive and x86-64-v3 and x86-64-v4 archives for Linux and Windows; the normal archives stay baseline.
 - COBOL: the copybooks `RMUNC.cpy` and `RMUNCALL.cpy` add a `-U` paragraph for each of the 42 named
   numbers (for example `REYNOLDS-U`) and `NOTE-TEXT-U`. They pass measured values and standard deviations by
   reference to the C `_propagate` functions. The plain copybooks and calls do not change.

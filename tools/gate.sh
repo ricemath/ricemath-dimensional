@@ -602,6 +602,26 @@ if ! printf '#include <gmp.h>\n' | "$cobc_cc" -E -x c - >/dev/null 2>&1; then
     export LIBRARY_PATH="$(dirname "$gmp_lib")${LIBRARY_PATH:+:$LIBRARY_PATH}"
   fi
 fi
+# The same holds for libcob.h: look in the GnuCOBOL install tree that the cobc binary names.
+if ! printf '#include <libcob.h>\n' | "$cobc_cc" -E -x c - >/dev/null 2>&1; then
+  cobc_real=$(readlink -f "$(command -v cobc)")
+  cob_root=$(dirname "$(dirname "$cobc_real")")
+  cob_rpath=$(cobc --info | sed -n 's/^COB_LDFLAGS *:.*-rpath,\([^ ]*\)\/lib.*/\1/p')
+  cob_header=""
+  for candidate in "$cob_root/include/libcob.h" "${cob_rpath:+$cob_rpath/include/libcob.h}" \
+      /usr/local/include/libcob.h /opt/homebrew/include/libcob.h /usr/include/libcob.h; do
+    if [[ -n "$candidate" && -f "$candidate" ]]; then cob_header="$candidate"; break; fi
+  done
+  if [[ -z "$cob_header" ]]; then
+    echo "gate: libcob.h not found: install the GnuCOBOL development files" >&2
+    exit 1
+  fi
+  export C_INCLUDE_PATH="$(dirname "$cob_header")${C_INCLUDE_PATH:+:$C_INCLUDE_PATH}"
+  cob_libdir="$(dirname "$(dirname "$cob_header")")/lib"
+  if [[ -d "$cob_libdir" ]]; then
+    export LIBRARY_PATH="$cob_libdir${LIBRARY_PATH:+:$LIBRARY_PATH}"
+  fi
+fi
 sh cobol/tests/run.sh
 
 step "Perl: perl -c and podchecker (perl/)"
