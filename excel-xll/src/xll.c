@@ -209,11 +209,11 @@ static XLOPER12 *uncertain(Propagate fn, const char *names, const double *value,
     double out_value = 0; double out_std_dev = 0; int32_t note = 0;
     rm_dimensional_error_detail detail = {0};
     int32_t code = fn(value, std_dev, NULL, &out_value, &out_std_dev, &note, NULL, &detail);
-    char text[64] = {0};
     int32_t kind = rm_dimensional_error_kind(code);
     if (kind == RM_DIMENSIONAL_BAD_STD_DEV || kind == RM_DIMENSIONAL_BAD_CORRELATION) { return finish(RM_DIMENSIONAL_INVALID_INPUT, 0); }
     if (code != 0 && kind != RM_DIMENSIONAL_UNAVAILABLE) { return finish(code, 0); }
     if (code == 0) {
+        char text[64] = {0};
         note_text(note, names, text, sizeof(text));
         row_cells[0].xltype = xltypeNum; row_cells[0].val.num = out_value;
         row_cells[1].xltype = xltypeNum; row_cells[1].val.num = out_std_dev;
