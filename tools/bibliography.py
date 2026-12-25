@@ -29,8 +29,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 def slug(heading: str) -> str:
     """Write the anchor of a heading, as a Markdown site writes it."""
-    text = re.sub(r"[^a-z0-9_ -]", "", heading.strip().lower().replace("`", ""))
-    return text.replace(" ", "-")
+    return re.sub(r"[^a-z0-9_ -]", "", heading.strip().lower().replace("`", "")).replace(" ", "-")
 
 
 class Register:
@@ -300,8 +299,7 @@ class Register:
             ]
             rows = users.get(key, [])
             reads = {READ_WORDS[r] for _, r in rows} or {"no function uses it"}
-            out.append(f"Read state: {'; '.join(sorted(reads))}.")
-            out.append("")
+            out.extend((f"Read state: {'; '.join(sorted(reads))}.", ""))
             out += [f"- `{n}`: {READ_WORDS[r]}" for n, r in rows] or ["- (no function)"]
             out.append("")
         done = sum(1 for n in self.code if self.complete(n))
