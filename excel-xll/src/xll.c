@@ -7,6 +7,7 @@
 #include <stringapiset.h>
 #include "xll_abi.h"
 #include "ricemath_dimensional.h"
+#include "ricemath_dimensional_uncertain.h"
 #include <string.h>
 static ExcelCallback callback;
 static _Thread_local XLOPER12 result;
@@ -183,11 +184,64 @@ static XLOPER12 *notation(XLOPER12 *input, double capacity, int parse) {
 #define ROW(fn, id, shape, help) DEFINE_##shape(fn)
 #include "udf_list.h"
 #undef ROW
+/* A _U function gives a row of value, std_dev and note. An output without a linear uncertainty
+ * gives #N/A in the first two cells and the reason in the note cell. */
+typedef int32_t (*Propagate)(const double *, const double *, const double *, double *, double *, int32_t *, double *, rm_dimensional_error_detail *);
+static _Thread_local XLOPER12 row_cells[3];
+static _Thread_local XCHAR note_buffer[256];
+static void note_text(int32_t note, const char *names, char *text, size_t capacity) {
+    text[0] = '\0';
+    if (RM_DIMENSIONAL_NOTE_KIND(note) != RM_DIMENSIONAL_NOTE_NEAR_LIMIT) { return; }
+    int32_t wanted = RM_DIMENSIONAL_NOTE_INPUT(note);
+    const char *start = names;
+    for (int32_t i = 0; i < wanted && start != NULL; ++i) {
+        start = strchr(start, ' ');
+        if (start != NULL) { ++start; }
+    }
+    size_t length = 0;
+    while (start != NULL && start[length] != '\0' && start[length] != ' ') { ++length; }
+    if (length > capacity - 14) { length = capacity - 14; }
+    (void)memcpy(text, "near_limit: ", 12);
+    if (length > 0) { (void)memcpy(text + 12, start, length); }
+    text[12 + length] = '\0';
+}
+static XLOPER12 *uncertain(Propagate fn, const char *names, const double *value, const double *std_dev) {
+    double out_value = 0; double out_std_dev = 0; int32_t note = 0;
+    rm_dimensional_error_detail detail = {0};
+    int32_t code = fn(value, std_dev, NULL, &out_value, &out_std_dev, &note, NULL, &detail);
+    int32_t kind = rm_dimensional_error_kind(code);
+    if (kind == RM_DIMENSIONAL_BAD_STD_DEV || kind == RM_DIMENSIONAL_BAD_CORRELATION) { return finish(RM_DIMENSIONAL_INVALID_INPUT, 0); }
+    if (code != 0 && kind != RM_DIMENSIONAL_UNAVAILABLE) { return finish(code, 0); }
+    if (code == 0) {
+        char text[64] = {0};
+        note_text(note, names, text, sizeof(text));
+        row_cells[0].xltype = xltypeNum; row_cells[0].val.num = out_value;
+        row_cells[1].xltype = xltypeNum; row_cells[1].val.num = out_std_dev;
+        (void)make_string(&row_cells[2], note_buffer, text);
+    } else {
+        row_cells[0].xltype = xltypeErr; row_cells[0].val.err = xlerrNA;
+        row_cells[1].xltype = xltypeErr; row_cells[1].val.err = xlerrNA;
+        if (make_string(&row_cells[2], note_buffer, detail.reason) == 0) { (void)make_string(&row_cells[2], note_buffer, "unavailable"); }
+    }
+    result.xltype = xltypeMulti; result.val.array.lparray = row_cells; result.val.array.rows = 1; result.val.array.columns = 3;
+    return &result;
+}
+#define DEFINE_U2(fn, names) __declspec(dllexport) XLOPER12 *WINAPI xll_##fn##_u(double a, double b, double sa, double sb); XLOPER12 *WINAPI xll_##fn##_u(double a, double b, double sa, double sb) { const double v[] = {a, b}; const double s[] = {sa, sb}; return uncertain(rm_dimensional_##fn##_propagate, names, v, s); }
+#define DEFINE_U3(fn, names) __declspec(dllexport) XLOPER12 *WINAPI xll_##fn##_u(double a, double b, double c, double sa, double sb, double sc); XLOPER12 *WINAPI xll_##fn##_u(double a, double b, double c, double sa, double sb, double sc) { const double v[] = {a, b, c}; const double s[] = {sa, sb, sc}; return uncertain(rm_dimensional_##fn##_propagate, names, v, s); }
+#define DEFINE_U4(fn, names) __declspec(dllexport) XLOPER12 *WINAPI xll_##fn##_u(double a, double b, double c, double d, double sa, double sb, double sc, double sd); XLOPER12 *WINAPI xll_##fn##_u(double a, double b, double c, double d, double sa, double sb, double sc, double sd) { const double v[] = {a, b, c, d}; const double s[] = {sa, sb, sc, sd}; return uncertain(rm_dimensional_##fn##_propagate, names, v, s); }
+#define DEFINE_U5(fn, names) __declspec(dllexport) XLOPER12 *WINAPI xll_##fn##_u(double a, double b, double c, double d, double e, double sa, double sb, double sc, double sd, double se); XLOPER12 *WINAPI xll_##fn##_u(double a, double b, double c, double d, double e, double sa, double sb, double sc, double sd, double se) { const double v[] = {a, b, c, d, e}; const double s[] = {sa, sb, sc, sd, se}; return uncertain(rm_dimensional_##fn##_propagate, names, v, s); }
+#define DEFINE_U6(fn, names) __declspec(dllexport) XLOPER12 *WINAPI xll_##fn##_u(double a, double b, double c, double d, double e, double f, double sa, double sb, double sc, double sd, double se, double sf); XLOPER12 *WINAPI xll_##fn##_u(double a, double b, double c, double d, double e, double f, double sa, double sb, double sc, double sd, double se, double sf) { const double v[] = {a, b, c, d, e, f}; const double s[] = {sa, sb, sc, sd, se, sf}; return uncertain(rm_dimensional_##fn##_propagate, names, v, s); }
+#define ROWU(fn, id, n, names) DEFINE_U##n(fn, names)
+#include "udf_list_u.h"
+#undef ROWU
 #define ROW(fn, id, shape, help) {"xll_" #fn, TYPE_##shape, "DIMENSIONAL." #id, help},
+#define ROWU(fn, id, n, names) {"xll_" #fn "_u", TYPE_U##n, "DIMENSIONAL." #id, #fn "_u: a row of value, std_dev and note. Inputs: " names "; then one std_dev for each input in the same order."},
 static const struct { const char *proc, *type, *name, *help; } rows[] = {
 #include "udf_list.h"
+#include "udf_list_u.h"
 };
 #undef ROW
+#undef ROWU
 __declspec(dllexport) int WINAPI xlAutoOpen(void);
 int WINAPI xlAutoOpen(void) {
     FARPROC address = GetProcAddress(GetModuleHandleW(NULL), "MdCallBack12");

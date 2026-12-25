@@ -14,6 +14,8 @@ const repo = resolve(excel, "..");
 const read = (path) => readFileSync(resolve(excel, path), "utf8");
 const generated = resolve(excel, "generated/functions.json");
 const shape = (type) => {
+  // A _U row mixes numbers, text and error values: the metadata type is "any".
+  if (type === "Cell[][]") return { type: "any", dimensionality: "matrix" };
   if (!/^(number|string|boolean)(\[\]\[\])?$/.test(type))
     throw new Error(`Unsupported type ${type}`);
   return {

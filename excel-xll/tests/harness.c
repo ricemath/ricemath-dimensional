@@ -18,6 +18,11 @@ static struct { const char *proc, *name, *type, *help; int seen; } rows[] = {
 #include "udf_list.h"
 };
 #undef ROW
+#define ROWU(fn, id, n, names) {"xll_" #fn "_u", "DIMENSIONAL." #id, TYPE_U##n, #fn "_u: a row of value, std_dev and note. Inputs: " names "; then one std_dev for each input in the same order.", 0},
+static struct { const char *proc, *name, *type, *help; int seen; } urows[] = {
+#include "udf_list_u.h"
+};
+#undef ROWU
 static int failures;
 static int frees;
 static int reject_registration;
@@ -29,6 +34,13 @@ static int same(const XLOPER12 *v, const char *s) {
     for (size_t i = 0; i < n; ++i) { if (v->val.str[i + 1] != (unsigned char)s[i]) { return 0; } }
     return 1;
 }
+/* Check the registration arguments of one row; the result is 1 for a matched row. */
+static int seen_row(XLOPER12 **args, const char *type, const char *name, const char *help) {
+    check(same(args[0], "test") && same(args[2], type) && same(args[3], name));
+    check(same(args[6], "ricemath dimensional") && same(args[9], help));
+    check(args[5]->xltype == xltypeNum && args[5]->val.num == 1);
+    return 1;
+}
 __declspec(dllexport) int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *out);
 int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *out) {
     static XCHAR name[] = {4, 't', 'e', 's', 't'};
@@ -38,12 +50,10 @@ int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *out) {
     if (fn != xlfRegister || count != 11 || args == NULL || out == NULL) { return 1; }
     int matched = 0;
     for (size_t i = 0; i < sizeof(rows) / sizeof(rows[0]); ++i) {
-        if (same(args[1], rows[i].proc)) {
-            check(same(args[0], "test") && same(args[2], rows[i].type) && same(args[3], rows[i].name));
-            check(same(args[6], "ricemath dimensional") && same(args[9], rows[i].help));
-            check(args[5]->xltype == xltypeNum && args[5]->val.num == 1);
-            ++rows[i].seen; ++matched;
-        }
+        if (same(args[1], rows[i].proc)) { matched += seen_row(args, rows[i].type, rows[i].name, rows[i].help); ++rows[i].seen; }
+    }
+    for (size_t i = 0; i < sizeof(urows) / sizeof(urows[0]); ++i) {
+        if (same(args[1], urows[i].proc)) { matched += seen_row(args, urows[i].type, urows[i].name, urows[i].help); ++urows[i].seen; }
     }
     if (reject_registration != 0) { return 1; }
     check(matched == 1); out->xltype = xltypeNum; out->val.num = 1; return xlretSuccess;
@@ -75,6 +85,7 @@ static void error(const XLOPER12 *v) { check(v != NULL && v->xltype == xltypeErr
 /* The gate compiles one translation unit, so the replay is included here. */
 #include "replay.h"
 #include "docs.h"
+#include "uncertain.h"
 int main(int argc, char **argv) {
     if (argc < 2) { return 1; }
     wchar_t path[MAX_PATH];
@@ -86,6 +97,9 @@ int main(int argc, char **argv) {
     LOAD(Five, grashof, "xll_grashof"); LOAD(Six, rayleigh, "xll_rayleigh");
     check(open_xll() == 1);
     for (size_t i = 0; i < sizeof(rows) / sizeof(rows[0]); ++i) { check(rows[i].seen == 1); }
+    for (size_t i = 0; i < sizeof(urows) / sizeof(urows[0]); ++i) { check(urows[i].seen == 1); }
+    failures += uncertain_reference(dll, argc > 3 ? argv[3] : "");
+    uncertain_edges(dll);
     failures += coverage(dll);
     failures += docs_check(dll);
     check(frees == 1); numeric(catalog(), (double)rm_dimensional_catalog_len());

@@ -1,4 +1,5 @@
 import * as functions from "../src/functions.ts";
+import * as uncertainFunctions from "../src/uncertain_functions.ts";
 
 type Cell = number | string | number[][];
 type Callable = (...args: never[]) => unknown;
@@ -43,7 +44,19 @@ function show(value: unknown): string {
   if (typeof value === "boolean") return value ? "TRUE" : "FALSE";
   if (typeof value === "string") return value;
   if (Array.isArray(value))
-    return (value as number[][]).map((row): string => row.join(", ")).join("; ");
+    return (value as unknown[][])
+      .map((row): string =>
+        row
+          .map((cell): string =>
+            typeof cell === "number"
+              ? Number.isInteger(cell)
+                ? String(cell)
+                : cell.toPrecision(12)
+              : show(cell),
+          )
+          .join(", "),
+      )
+      .join("; ");
   return String(value);
 }
 
@@ -52,7 +65,11 @@ export function evaluateCell(formula: string): CellResult {
   const match = /^=DIMENSIONAL\.([A-Z_]+)\((.*)\)$/.exec(formula);
   if (!match) throw new Error(`Not a DIMENSIONAL formula: ${formula}`);
   const name = (match[1] ?? "").toLowerCase();
-  const target = (functions as unknown as Record<string, Callable | undefined>)[name];
+  const members = { ...functions, ...uncertainFunctions } as unknown as Record<
+    string,
+    Callable | undefined
+  >;
+  const target = members[name];
   if (!target) throw new Error(`Unknown function: ${name}`);
   const args = splitTop(match[2] ?? "").map(parseArgument);
   try {

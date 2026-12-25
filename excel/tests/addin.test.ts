@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import * as functions from "../src/functions.ts";
+import * as uncertainFunctions from "../src/uncertain_functions.ts";
 const root = new URL("../", import.meta.url);
 function sandbox(): string {
   const dir = mkdtempSync(join(tmpdir(), "dimensional-addin-"));
@@ -19,7 +20,7 @@ function edit(dir: string, file: string, from: string, to: string): void {
   const path = join(dir, file);
   writeFileSync(path, readFileSync(path, "utf8").replace(from, to));
 }
-await test("Given JSDoc, when generated and checked, then 55 typed functions match", (): void => {
+await test("Given JSDoc, when generated and checked, then 97 typed functions match", (): void => {
   const dir = sandbox();
   assert.equal(run(dir, "functions-json").status, 0);
   assert.equal(run(dir, "functions-json", "--check").status, 0);
@@ -27,7 +28,7 @@ await test("Given JSDoc, when generated and checked, then 55 typed functions mat
   const metadata = JSON.parse(original) as {
     functions: { id: string; parameters: { type: string; dimensionality: string }[] }[];
   };
-  assert.equal(metadata.functions.length, 55);
+  assert.equal(metadata.functions.length, 97);
   assert.equal(
     metadata.functions.find((f) => f.id === "RANK")?.parameters[0]?.dimensionality,
     "matrix",
@@ -115,7 +116,8 @@ await test("Given metadata, when registering, then the map contains every id exa
     assert.throws((): number => functions.reynolds(1, 2, 3, 0), /#NUM!/);
   }
   for (const [id, member] of Object.entries(registrations)) {
-    assert.equal(member, functions[id.toLowerCase() as keyof typeof functions]);
+    const known = { ...functions, ...uncertainFunctions };
+    assert.equal(member, known[id.toLowerCase() as keyof typeof known]);
   }
 });
 await test(

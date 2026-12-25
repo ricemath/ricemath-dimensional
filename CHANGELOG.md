@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Excel (add-in and XLL): a `_U` twin for each of the 42 functions with measured inputs (for example
+  `DIMENSIONAL.REYNOLDS_U`). It takes the inputs, then one standard deviation for each, and gives a row of
+  value, std_dev and note. The plain functions do not change.
 - Python: `wheels.yml` builds a source package (job `sdist`) and wheels for free-threaded Python 3.14t (job `freethreaded`); neither goes to PyPI yet.
 - Ada: a coverage test in `tests/dimensional_ada.rs` (run by the gate) reads the C header and fails when a
   function with a `_u` or `_propagate` form has no measured overload in `ada/`. All 42 functions have one.

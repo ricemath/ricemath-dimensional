@@ -1872,6 +1872,829 @@ TRUE
 
 - **Method:** Solves the equal group values with scaled products and a square root.
 
+
+<!-- uncertain-start -->
+## Uncertainty
+
+Existing formulas do not change: a formula such as `=DIMENSIONAL.REYNOLDS(2,3,4,2)` gives the same number as before.
+
+Each function that has measured inputs has a twin with `_U` at the end of its name. The same name cannot work, because one cell holds one number. The twin gives a row of three cells that spill to the right: the value, its standard deviation (std_dev) and a note.
+
+- The arguments are the inputs in the same order as the plain function, then one standard deviation for each input in the same order. A standard deviation has the unit of its input; for a temperature it is a difference.
+- An empty standard deviation cell counts as 0, which means that the input is exact. If all inputs are exact, the std_dev is 0.
+- The value is the same number as the plain formula gives.
+- The note cell is empty, or it has the text `near_limit: <input>` when the input, plus or minus 2 standard deviations, leaves its range. The result is still complete.
+- If no valid std_dev exists for the result, the first two cells show `#N/A` and the note cell gives the reason.
+- A standard deviation that is negative, infinite or not a number shows `#NUM!`, like any other bad input. The hover text names std_dev.
+
+Plain and uncertain formula side by side:
+
+| Plain | With standard deviations |
+|---|---|
+| `=DIMENSIONAL.REYNOLDS(2,3,4,2)` | `=DIMENSIONAL.REYNOLDS_U(2,3,4,2,0.01,0.01,0.01,0.01)` |
+
+Every function of the table above has a `_U` twin. All of them are in scope, so no function is missing. The functions that take a range (`RANK`, `PRODUCT_DIMENSION`, `FORMAT_DIMENSION`, `PARSE_DIMENSION`, `NULLSPACE_BASIS`, `DEFAULT_REPEATING`, `REPEATING_BY_PREFERENCE`, `IS_REPEATING_SET`, `PI_GROUPS`, `PI_VALUE`, `PROTOTYPE_VALUE`) and `CATALOG` and `FIND` have no `_U` twin, because they have no measured inputs.
+
+### `grashof_u`
+
+- **In plain words:** Calculates the grashof number with input standard deviations.
+
+- **Name:** `DIMENSIONAL.GRASHOF_U`
+
+- **Call:** `=DIMENSIONAL.GRASHOF_U(g, beta, dt, l, nu, g_sd, beta_sd, dt_sd, l_sd, nu_sd)`
+
+- **Example:**
+
+<!-- checked cell example -->
+```excel
+=DIMENSIONAL.GRASHOF_U(2,3,4,5,6,0.01,0.01,0.01,0.01,0.01)
+```
+
+```text
+83.3333333333, 0.788247979092, 
+```
+
+### `rayleigh_u`
+
+- **In plain words:** Calculates the rayleigh number with input standard deviations.
+
+- **Name:** `DIMENSIONAL.RAYLEIGH_U`
+
+- **Call:** `=DIMENSIONAL.RAYLEIGH_U(g, beta, dt, l, nu, alpha, g_sd, beta_sd, dt_sd, l_sd, nu_sd, alpha_sd)`
+
+- **Example:**
+
+<!-- checked cell example -->
+```excel
+=DIMENSIONAL.RAYLEIGH_U(2,3,4,5,6,7,0.01,0.01,0.01,0.01,0.01,0.01)
+```
+
+```text
+71.4285714286, 0.651449346534, 
+```
+
+### `richardson_u`
+
+- **In plain words:** Calculates the richardson number with input standard deviations.
+
+- **Name:** `DIMENSIONAL.RICHARDSON_U`
+
+- **Call:** `=DIMENSIONAL.RICHARDSON_U(g, beta, dt, l, v, g_sd, beta_sd, dt_sd, l_sd, v_sd)`
+
+- **Example:**
+
+<!-- checked cell example -->
+```excel
+=DIMENSIONAL.RICHARDSON_U(2,3,4,5,6,0.01,0.01,0.01,0.01,0.01)
+```
+
+```text
+3.33333333333, 0.0252701453679, 
+```
+
+### `eckert_u`
+
+- **In plain words:** Calculates the eckert number with input standard deviations.
+
+- **Name:** `DIMENSIONAL.ECKERT_U`
+
+- **Call:** `=DIMENSIONAL.ECKERT_U(v, cp, dt, v_sd, cp_sd, dt_sd)`
+
+- **Example:**
+
+<!-- checked cell example -->
+```excel
+=DIMENSIONAL.ECKERT_U(2,3,4,0.01,0.01,0.01)
+```
+
+```text
+0.333333333333, 0.00361111111111, 
+```
+
+### `reynolds_u`
+
+- **In plain words:** Calculates the reynolds number with input standard deviations.
+
+- **Name:** `DIMENSIONAL.REYNOLDS_U`
+
+- **Call:** `=DIMENSIONAL.REYNOLDS_U(rho, v, l, mu, rho_sd, v_sd, l_sd, mu_sd)`
+
+- **Example:**
+
+<!-- checked cell example -->
+```excel
+=DIMENSIONAL.REYNOLDS_U(2,3,4,5,0.01,0.01,0.01,0.01)
+```
+
+```text
+4.80000000000, 0.0326827171453, 
+```
+
+### `reynolds_kinematic_u`
+
+- **In plain words:** Calculates the reynolds kinematic number with input standard deviations.
+
+- **Name:** `DIMENSIONAL.REYNOLDS_KINEMATIC_U`
+
+- **Call:** `=DIMENSIONAL.REYNOLDS_KINEMATIC_U(v, l, nu, v_sd, l_sd, nu_sd)`
+
+- **Example:**
+
+<!-- checked cell example -->
+```excel
+=DIMENSIONAL.REYNOLDS_KINEMATIC_U(2,3,4,0.01,0.01,0.01)
+```
+
+```text
+1.50000000000, 0.00976281209488, 
+```
+
+### `mach_u`
+
+- **In plain words:** Calculates the mach number with input standard deviations.
+
+- **Name:** `DIMENSIONAL.MACH_U`
+
+- **Call:** `=DIMENSIONAL.MACH_U(v, c, v_sd, c_sd)`
+
+- **Example:**
+
+<!-- checked cell example -->
+```excel
+=DIMENSIONAL.MACH_U(2,3,0.01,0.01)
+```
+
+```text
+0.666666666667, 0.00400616808385, 
+```
+
+### `froude_u`
+
+- **In plain words:** Calculates the froude number with input standard deviations.
+
+- **Name:** `DIMENSIONAL.FROUDE_U`
+
+- **Call:** `=DIMENSIONAL.FROUDE_U(v, g, l, v_sd, g_sd, l_sd)`
+
+- **Example:**
+
+<!-- checked cell example -->
+```excel
+=DIMENSIONAL.FROUDE_U(2,3,4,0.01,0.01,0.01)
+```
+
+```text
+0.577350269190, 0.00312731395811, 
+```
+
+### `euler_u`
+
+- **In plain words:** Calculates the euler number with input standard deviations.
+
+- **Name:** `DIMENSIONAL.EULER_U`
+
+- **Call:** `=DIMENSIONAL.EULER_U(dp, rho, v, dp_sd, rho_sd, v_sd)`
+
+- **Example:**
+
+<!-- checked cell example -->
+```excel
+=DIMENSIONAL.EULER_U(2,3,4,0.01,0.01,0.01)
+```
+
+```text
+0.0416666666667, 0.000325723316654, 
+```
+
+### `strouhal_u`
+
+- **In plain words:** Calculates the strouhal number with input standard deviations.
+
+- **Name:** `DIMENSIONAL.STROUHAL_U`
+
+- **Call:** `=DIMENSIONAL.STROUHAL_U(f, l, v, f_sd, l_sd, v_sd)`
+
+- **Example:**
+
+<!-- checked cell example -->
+```excel
+=DIMENSIONAL.STROUHAL_U(2,3,4,0.01,0.01,0.01)
+```
+
+```text
+1.50000000000, 0.00976281209488, 
+```
+
+### `knudsen_u`
+
+- **In plain words:** Calculates the knudsen number with input standard deviations.
+
+- **Name:** `DIMENSIONAL.KNUDSEN_U`
+
+- **Call:** `=DIMENSIONAL.KNUDSEN_U(lambda, l, lambda_sd, l_sd)`
+
+- **Example:**
+
+<!-- checked cell example -->
+```excel
+=DIMENSIONAL.KNUDSEN_U(2,3,0.01,0.01)
+```
+
+```text
+0.666666666667, 0.00400616808385, 
+```
+
+### `weber_u`
+
+- **In plain words:** Calculates the weber number with input standard deviations.
+
+- **Name:** `DIMENSIONAL.WEBER_U`
+
+- **Call:** `=DIMENSIONAL.WEBER_U(rho, v, l, sigma, rho_sd, v_sd, l_sd, sigma_sd)`
+
+- **Example:**
+
+<!-- checked cell example -->
+```excel
+=DIMENSIONAL.WEBER_U(2,3,4,5,0.01,0.01,0.01,0.01)
+```
+
+```text
+14.4000000000, 0.128551312712, 
+```
+
+### `capillary_u`
+
+- **In plain words:** Calculates the capillary number with input standard deviations.
+
+- **Name:** `DIMENSIONAL.CAPILLARY_U`
+
+- **Call:** `=DIMENSIONAL.CAPILLARY_U(mu, v, sigma, mu_sd, v_sd, sigma_sd)`
+
+- **Example:**
+
+<!-- checked cell example -->
+```excel
+=DIMENSIONAL.CAPILLARY_U(2,3,4,0.01,0.01,0.01)
+```
+
+```text
+1.50000000000, 0.00976281209488, 
+```
+
+### `bond_u`
+
+- **In plain words:** Calculates the bond number with input standard deviations.
+
+- **Name:** `DIMENSIONAL.BOND_U`
+
+- **Call:** `=DIMENSIONAL.BOND_U(drho, g, l, sigma, drho_sd, g_sd, l_sd, sigma_sd)`
+
+- **Example:**
+
+<!-- checked cell example -->
+```excel
+=DIMENSIONAL.BOND_U(2,3,4,5,0.01,0.01,0.01,0.01)
+```
+
+```text
+19.2000000000, 0.154927595992, 
+```
+
+### `archimedes_u`
+
+- **In plain words:** Calculates the archimedes number with input standard deviations.
+
+- **Name:** `DIMENSIONAL.ARCHIMEDES_U`
+
+- **Call:** `=DIMENSIONAL.ARCHIMEDES_U(rho, drho, g, l, mu, rho_sd, drho_sd, g_sd, l_sd, mu_sd)`
+
+- **Example:**
+
+<!-- checked cell example -->
+```excel
+=DIMENSIONAL.ARCHIMEDES_U(2,3,4,5,6,0.01,0.01,0.01,0.01,0.01)
+```
+
+```text
+83.3333333333, 0.788247979092, 
+```
+
+### `galilei_u`
+
+- **In plain words:** Calculates the galilei number with input standard deviations.
+
+- **Name:** `DIMENSIONAL.GALILEI_U`
+
+- **Call:** `=DIMENSIONAL.GALILEI_U(g, l, nu, g_sd, l_sd, nu_sd)`
+
+- **Example:**
+
+<!-- checked cell example -->
+```excel
+=DIMENSIONAL.GALILEI_U(2,3,4,0.01,0.01,0.01)
+```
+
+```text
+3.37500000000, 0.0413351394095, 
+```
+
+### `morton_u`
+
+- **In plain words:** Calculates the morton number with input standard deviations.
+
+- **Name:** `DIMENSIONAL.MORTON_U`
+
+- **Call:** `=DIMENSIONAL.MORTON_U(g, mu, drho, rho, sigma, g_sd, mu_sd, drho_sd, rho_sd, sigma_sd)`
+
+- **Example:**
+
+<!-- checked cell example -->
+```excel
+=DIMENSIONAL.MORTON_U(2,3,4,5,6,0.01,0.01,0.01,0.01,0.01)
+```
+
+```text
+0.120000000000, 0.00189747200243, 
+```
+
+### `ohnesorge_u`
+
+- **In plain words:** Calculates the ohnesorge number with input standard deviations.
+
+- **Name:** `DIMENSIONAL.OHNESORGE_U`
+
+- **Call:** `=DIMENSIONAL.OHNESORGE_U(mu, rho, sigma, l, mu_sd, rho_sd, sigma_sd, l_sd)`
+
+- **Example:**
+
+<!-- checked cell example -->
+```excel
+=DIMENSIONAL.OHNESORGE_U(2,3,4,5,0.01,0.01,0.01,0.01)
+```
+
+```text
+0.258198889747, 0.00142221137149, 
+```
+
+### `dean_u`
+
+- **In plain words:** Calculates the dean number with input standard deviations.
+
+- **Name:** `DIMENSIONAL.DEAN_U`
+
+- **Call:** `=DIMENSIONAL.DEAN_U(rho, v, d, mu, dc, rho_sd, v_sd, d_sd, mu_sd, dc_sd)`
+
+- **Example:**
+
+<!-- checked cell example -->
+```excel
+=DIMENSIONAL.DEAN_U(2,3,4,5,6,0.01,0.01,0.01,0.01,0.01)
+```
+
+```text
+3.91918358845, 0.0290305586121, 
+```
+
+### `rossby_u`
+
+- **In plain words:** Calculates the rossby number with input standard deviations.
+
+- **Name:** `DIMENSIONAL.ROSSBY_U`
+
+- **Call:** `=DIMENSIONAL.ROSSBY_U(v, f, l, v_sd, f_sd, l_sd)`
+
+- **Example:**
+
+<!-- checked cell example -->
+```excel
+=DIMENSIONAL.ROSSBY_U(2,3,4,0.01,0.01,0.01)
+```
+
+```text
+0.166666666667, 0.00108475689943, 
+```
+
+### `ekman_u`
+
+- **In plain words:** Calculates the ekman number with input standard deviations.
+
+- **Name:** `DIMENSIONAL.EKMAN_U`
+
+- **Call:** `=DIMENSIONAL.EKMAN_U(nu, f, l, nu_sd, f_sd, l_sd)`
+
+- **Example:**
+
+<!-- checked cell example -->
+```excel
+=DIMENSIONAL.EKMAN_U(2,3,4,0.01,0.01,0.01)
+```
+
+```text
+0.0416666666667, 0.000325723316654, 
+```
+
+### `cauchy_u`
+
+- **In plain words:** Calculates the cauchy number with input standard deviations.
+
+- **Name:** `DIMENSIONAL.CAUCHY_U`
+
+- **Call:** `=DIMENSIONAL.CAUCHY_U(rho, v, k_bulk, rho_sd, v_sd, k_bulk_sd)`
+
+- **Example:**
+
+<!-- checked cell example -->
+```excel
+=DIMENSIONAL.CAUCHY_U(2,3,4,0.01,0.01,0.01)
+```
+
+```text
+4.50000000000, 0.0391511494084, 
+```
+
+### `stokes_number_u`
+
+- **In plain words:** Calculates the stokes number number with input standard deviations.
+
+- **Name:** `DIMENSIONAL.STOKES_NUMBER_U`
+
+- **Call:** `=DIMENSIONAL.STOKES_NUMBER_U(tau, v, l, tau_sd, v_sd, l_sd)`
+
+- **Example:**
+
+<!-- checked cell example -->
+```excel
+=DIMENSIONAL.STOKES_NUMBER_U(2,3,4,0.01,0.01,0.01)
+```
+
+```text
+1.50000000000, 0.00976281209488, 
+```
+
+### `hartmann_u`
+
+- **In plain words:** Calculates the hartmann number with input standard deviations.
+
+- **Name:** `DIMENSIONAL.HARTMANN_U`
+
+- **Call:** `=DIMENSIONAL.HARTMANN_U(b, l, sigma_e, mu, b_sd, l_sd, sigma_e_sd, mu_sd)`
+
+- **Example:**
+
+<!-- checked cell example -->
+```excel
+=DIMENSIONAL.HARTMANN_U(2,3,4,5,0.01,0.01,0.01,0.01)
+```
+
+```text
+5.36656314600, 0.0333736422945, 
+```
+
+### `prandtl_u`
+
+- **In plain words:** Calculates the prandtl number with input standard deviations.
+
+- **Name:** `DIMENSIONAL.PRANDTL_U`
+
+- **Call:** `=DIMENSIONAL.PRANDTL_U(cp, mu, k, cp_sd, mu_sd, k_sd)`
+
+- **Example:**
+
+<!-- checked cell example -->
+```excel
+=DIMENSIONAL.PRANDTL_U(2,3,4,0.01,0.01,0.01)
+```
+
+```text
+1.50000000000, 0.00976281209488, 
+```
+
+### `nusselt_u`
+
+- **In plain words:** Calculates the nusselt number with input standard deviations.
+
+- **Name:** `DIMENSIONAL.NUSSELT_U`
+
+- **Call:** `=DIMENSIONAL.NUSSELT_U(h, l, k, h_sd, l_sd, k_sd)`
+
+- **Example:**
+
+<!-- checked cell example -->
+```excel
+=DIMENSIONAL.NUSSELT_U(2,3,4,0.01,0.01,0.01)
+```
+
+```text
+1.50000000000, 0.00976281209488, 
+```
+
+### `biot_u`
+
+- **In plain words:** Calculates the biot number with input standard deviations.
+
+- **Name:** `DIMENSIONAL.BIOT_U`
+
+- **Call:** `=DIMENSIONAL.BIOT_U(h, l, k, h_sd, l_sd, k_sd)`
+
+- **Example:**
+
+<!-- checked cell example -->
+```excel
+=DIMENSIONAL.BIOT_U(2,3,4,0.01,0.01,0.01)
+```
+
+```text
+1.50000000000, 0.00976281209488, 
+```
+
+### `peclet_u`
+
+- **In plain words:** Calculates the peclet number with input standard deviations.
+
+- **Name:** `DIMENSIONAL.PECLET_U`
+
+- **Call:** `=DIMENSIONAL.PECLET_U(v, l, alpha, v_sd, l_sd, alpha_sd)`
+
+- **Example:**
+
+<!-- checked cell example -->
+```excel
+=DIMENSIONAL.PECLET_U(2,3,4,0.01,0.01,0.01)
+```
+
+```text
+1.50000000000, 0.00976281209488, 
+```
+
+### `stanton_u`
+
+- **In plain words:** Calculates the stanton number with input standard deviations.
+
+- **Name:** `DIMENSIONAL.STANTON_U`
+
+- **Call:** `=DIMENSIONAL.STANTON_U(h, rho, v, cp, h_sd, rho_sd, v_sd, cp_sd)`
+
+- **Example:**
+
+<!-- checked cell example -->
+```excel
+=DIMENSIONAL.STANTON_U(2,3,4,5,0.01,0.01,0.01,0.01)
+```
+
+```text
+0.0333333333333, 0.000226963313509, 
+```
+
+### `fourier_u`
+
+- **In plain words:** Calculates the fourier number with input standard deviations.
+
+- **Name:** `DIMENSIONAL.FOURIER_U`
+
+- **Call:** `=DIMENSIONAL.FOURIER_U(alpha, t, l, alpha_sd, t_sd, l_sd)`
+
+- **Example:**
+
+<!-- checked cell example -->
+```excel
+=DIMENSIONAL.FOURIER_U(2,3,4,0.01,0.01,0.01)
+```
+
+```text
+0.375000000000, 0.00293150984989, 
+```
+
+### `jakob_u`
+
+- **In plain words:** Calculates the jakob number with input standard deviations.
+
+- **Name:** `DIMENSIONAL.JAKOB_U`
+
+- **Call:** `=DIMENSIONAL.JAKOB_U(cp, dt, h_fg, cp_sd, dt_sd, h_fg_sd)`
+
+- **Example:**
+
+<!-- checked cell example -->
+```excel
+=DIMENSIONAL.JAKOB_U(2,3,4,0.01,0.01,0.01)
+```
+
+```text
+1.50000000000, 0.00976281209488, 
+```
+
+### `stefan_u`
+
+- **In plain words:** Calculates the stefan number with input standard deviations.
+
+- **Name:** `DIMENSIONAL.STEFAN_U`
+
+- **Call:** `=DIMENSIONAL.STEFAN_U(cp, dt, l_f, cp_sd, dt_sd, l_f_sd)`
+
+- **Example:**
+
+<!-- checked cell example -->
+```excel
+=DIMENSIONAL.STEFAN_U(2,3,4,0.01,0.01,0.01)
+```
+
+```text
+1.50000000000, 0.00976281209488, 
+```
+
+### `graetz_u`
+
+- **In plain words:** Calculates the graetz number with input standard deviations.
+
+- **Name:** `DIMENSIONAL.GRAETZ_U`
+
+- **Call:** `=DIMENSIONAL.GRAETZ_U(v, d, x, alpha, v_sd, d_sd, x_sd, alpha_sd)`
+
+- **Example:**
+
+<!-- checked cell example -->
+```excel
+=DIMENSIONAL.GRAETZ_U(2,3,4,5,0.01,0.01,0.01,0.01)
+```
+
+```text
+0.900000000000, 0.00803445704451, 
+```
+
+### `boiling_u`
+
+- **In plain words:** Calculates the boiling number with input standard deviations.
+
+- **Name:** `DIMENSIONAL.BOILING_U`
+
+- **Call:** `=DIMENSIONAL.BOILING_U(q, mass_flux, h_fg, q_sd, mass_flux_sd, h_fg_sd)`
+
+- **Example:**
+
+<!-- checked cell example -->
+```excel
+=DIMENSIONAL.BOILING_U(2,3,4,0.01,0.01,0.01)
+```
+
+```text
+0.166666666667, 0.00108475689943, 
+```
+
+### `schmidt_u`
+
+- **In plain words:** Calculates the schmidt number with input standard deviations.
+
+- **Name:** `DIMENSIONAL.SCHMIDT_U`
+
+- **Call:** `=DIMENSIONAL.SCHMIDT_U(nu, d, nu_sd, d_sd)`
+
+- **Example:**
+
+<!-- checked cell example -->
+```excel
+=DIMENSIONAL.SCHMIDT_U(2,3,0.01,0.01)
+```
+
+```text
+0.666666666667, 0.00400616808385, 
+```
+
+### `sherwood_u`
+
+- **In plain words:** Calculates the sherwood number with input standard deviations.
+
+- **Name:** `DIMENSIONAL.SHERWOOD_U`
+
+- **Call:** `=DIMENSIONAL.SHERWOOD_U(hm, l, d, hm_sd, l_sd, d_sd)`
+
+- **Example:**
+
+<!-- checked cell example -->
+```excel
+=DIMENSIONAL.SHERWOOD_U(2,3,4,0.01,0.01,0.01)
+```
+
+```text
+1.50000000000, 0.00976281209488, 
+```
+
+### `lewis_u`
+
+- **In plain words:** Calculates the lewis number with input standard deviations.
+
+- **Name:** `DIMENSIONAL.LEWIS_U`
+
+- **Call:** `=DIMENSIONAL.LEWIS_U(alpha, d, alpha_sd, d_sd)`
+
+- **Example:**
+
+<!-- checked cell example -->
+```excel
+=DIMENSIONAL.LEWIS_U(2,3,0.01,0.01)
+```
+
+```text
+0.666666666667, 0.00400616808385, 
+```
+
+### `mass_peclet_u`
+
+- **In plain words:** Calculates the mass peclet number with input standard deviations.
+
+- **Name:** `DIMENSIONAL.MASS_PECLET_U`
+
+- **Call:** `=DIMENSIONAL.MASS_PECLET_U(v, l, d, v_sd, l_sd, d_sd)`
+
+- **Example:**
+
+<!-- checked cell example -->
+```excel
+=DIMENSIONAL.MASS_PECLET_U(2,3,4,0.01,0.01,0.01)
+```
+
+```text
+1.50000000000, 0.00976281209488, 
+```
+
+### `damkohler_u`
+
+- **In plain words:** Calculates the damkohler number with input standard deviations.
+
+- **Name:** `DIMENSIONAL.DAMKOHLER_U`
+
+- **Call:** `=DIMENSIONAL.DAMKOHLER_U(k, l, v, k_sd, l_sd, v_sd)`
+
+- **Example:**
+
+<!-- checked cell example -->
+```excel
+=DIMENSIONAL.DAMKOHLER_U(2,3,4,0.01,0.01,0.01)
+```
+
+```text
+1.50000000000, 0.00976281209488, 
+```
+
+### `thiele_modulus_u`
+
+- **In plain words:** Calculates the thiele modulus number with input standard deviations.
+
+- **Name:** `DIMENSIONAL.THIELE_MODULUS_U`
+
+- **Call:** `=DIMENSIONAL.THIELE_MODULUS_U(l, k, d, l_sd, k_sd, d_sd)`
+
+- **Example:**
+
+<!-- checked cell example -->
+```excel
+=DIMENSIONAL.THIELE_MODULUS_U(2,3,4,0.01,0.01,0.01)
+```
+
+```text
+1.73205080757, 0.00938194187433, 
+```
+
+### `mass_stanton_u`
+
+- **In plain words:** Calculates the mass stanton number with input standard deviations.
+
+- **Name:** `DIMENSIONAL.MASS_STANTON_U`
+
+- **Call:** `=DIMENSIONAL.MASS_STANTON_U(hm, v, hm_sd, v_sd)`
+
+- **Example:**
+
+<!-- checked cell example -->
+```excel
+=DIMENSIONAL.MASS_STANTON_U(2,3,0.01,0.01)
+```
+
+```text
+0.666666666667, 0.00400616808385, 
+```
+
+### `mass_biot_u`
+
+- **In plain words:** Calculates the mass biot number with input standard deviations.
+
+- **Name:** `DIMENSIONAL.MASS_BIOT_U`
+
+- **Call:** `=DIMENSIONAL.MASS_BIOT_U(hm, l, d, hm_sd, l_sd, d_sd)`
+
+- **Example:**
+
+<!-- checked cell example -->
+```excel
+=DIMENSIONAL.MASS_BIOT_U(2,3,4,0.01,0.01,0.01)
+```
+
+```text
+1.50000000000, 0.00976281209488, 
+```
+
+<!-- uncertain-end -->
+
 ## Errors
 
 | Engine error | Excel cell | Cause and what to correct |
