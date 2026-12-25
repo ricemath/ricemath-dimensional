@@ -45,7 +45,7 @@ func TestPropagateExactInputsAndUnits(t *testing.T) {
 	if r.StdDev != 0 || r.Err != nil {
 		t.Fatalf("got %+v", r)
 	}
-	if m, _ := NewMeasured(float32(1), 0.5); m.StdDev != 0.5 {
+	if m, err := NewMeasured(float32(1), 0.5); err != nil || m.StdDev != 0.5 {
 		t.Fatal("units changed")
 	}
 }

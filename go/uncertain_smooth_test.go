@@ -344,7 +344,10 @@ func TestSmoothMeasuredCallCompatibility(t *testing.T) {
 	}
 	// float32 keeps the plain bits and rounds the widened deviation once.
 	m32 := Measured[float32]{1.25, 0.001}
-	plain, _ := Rayleigh[float32](1.25, 1.25, 1.25, 1.25, 1.25, 1.25)
+	plain, plainErr := Rayleigh[float32](1.25, 1.25, 1.25, 1.25, 1.25, 1.25)
+	if plainErr != nil {
+		t.Fatal(plainErr)
+	}
 	r32 := RayleighU(m32, m32, m32, m32, m32, m32)
 	wide := RayleighPropagate([]float64{1.25, 1.25, 1.25, 1.25, 1.25, 1.25}, []float64{float64(m32.StdDev), float64(m32.StdDev), float64(m32.StdDev), float64(m32.StdDev), float64(m32.StdDev), float64(m32.StdDev)}, nil)
 	if math.Float32bits(r32.Value) != math.Float32bits(plain) || r32.StdDev != float32(wide.StdDev) {
@@ -370,8 +373,11 @@ func TestSmoothReferenceReplay(t *testing.T) {
 		if !ok {
 			continue
 		}
-		r, _ := strconv.ParseFloat(f[3], 64)
-		tol, _ := strconv.ParseFloat(f[6], 64)
+		r, rErr := strconv.ParseFloat(f[3], 64)
+		tol, tolErr := strconv.ParseFloat(f[6], 64)
+		if rErr != nil || tolErr != nil {
+			t.Fatalf("%s: bad number in reference row %q", f[0], line)
+		}
 		n := len(c.p.names)
 		corr := make([][]float64, n)
 		for i := range corr {
@@ -426,7 +432,10 @@ var diagnoseInput = func(t *testing.T, c smoothCase, i int, base []float64) {
 	edited := append([]float64(nil), base...)
 	if c.p.limits[i] == 'F' {
 		edited[i] = 0
-		want, _ := c.plain(edited)
+		want, wantErr := c.plain(edited)
+		if wantErr != nil {
+			t.Fatal(wantErr)
+		}
 		r := c.prop(edited, sds, nil)
 		if r.Err != nil || r.Warning != nil || r.Value != want || math.IsNaN(r.Gradient[i]) {
 			t.Fatalf("%s %s free zero: %+v", c.name, name, r)
@@ -438,7 +447,10 @@ var diagnoseInput = func(t *testing.T, c smoothCase, i int, base []float64) {
 		return
 	}
 	edited[i] = 0.001
-	want, _ := c.plain(edited)
+	want, wantErr := c.plain(edited)
+	if wantErr != nil {
+		t.Fatal(wantErr)
+	}
 	if r := c.prop(edited, sds, nil); r.Err != nil || r.Warning == nil || r.Warning.Input != name || r.Warning.String() != "near_limit: "+name || r.Value != want {
 		t.Fatalf("%s %s near_limit: %+v", c.name, name, r)
 	}
