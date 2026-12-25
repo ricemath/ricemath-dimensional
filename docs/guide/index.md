@@ -13,6 +13,7 @@ These pages follow the task groups in the [README](../../README.md).
 - [Compute heat transfer and convection numbers](heat-transfer-and-convection-numbers.md): Evaluate heat transport, thermal diffusion and buoyancy definitions.
 - [Compute mass transfer dimensionless numbers](mass-transfer-dimensionless-numbers.md): Evaluate momentum, thermal and mass diffusion ratios and mass transport numbers.
 - [Look up dimensionless number definitions and factors](lookup-dimensionless-number-definitions.md): Find exact symbols, formulas and dimensions of input factors.
+- [Use numbers with an uncertainty](numbers-with-an-uncertainty.md): Give a standard deviation for each input and read the standard deviation of the result. Plain calls do not change.
 
 ## Which function do I need?
 

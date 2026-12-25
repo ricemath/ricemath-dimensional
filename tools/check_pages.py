@@ -104,7 +104,7 @@ def check_page(path: str, text: str, reference: dict[str, str], required: set[st
         errors.append("missing Languages line")
     if FOOTER not in text:
         errors.append("missing footer")
-    shared = Path(path).name in {"functions.md", "under-construction.md"}
+    shared = Path(path).name in {"functions.md", "under-construction.md", "numbers-with-an-uncertainty.md"}
     if not shared and "## Release notes" not in text.splitlines():
         errors.append("missing Release notes")
     main = text.split("\n## Technical notes\n", 1)
@@ -192,7 +192,7 @@ def main() -> int:
             "java/README.md", "csharp/README.md",
         )
     ]
-    paths.extend(p for d in ("docs", "docs/pages") for p in (ROOT / d).glob("*.md"))
+    paths.extend(p for d in ("docs", "docs/pages", "docs/guide") for p in (ROOT / d).glob("*.md"))
     for path in paths:
         if path.exists():
             errors.extend(

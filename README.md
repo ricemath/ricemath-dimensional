@@ -2501,6 +2501,18 @@ Choose the type with a suffix, for example `2.0_f32` or `2.0_f64`.
 A result can overflow one type and fit the other.
 The other functions use `Dimension`, `Rational` (exact fractions), `usize` (positions), `i64` (powers) and text.
 
+## Numbers with an uncertainty
+
+You can give a measured number (value, standard deviation) for each input. The call has the order of the plain call. The value of the result has the bits of the plain result.
+
+Import `ricemath_dimensional::uncertain::Measured` and the function with the suffix `_u`.
+
+| Plain call | Call with an uncertainty |
+|---|---|
+| `reynolds(998.2_f64, 1.5, 0.05, 0.001002)?` | `reynolds_u(Measured::exact(998.2_f64), Measured::new(1.5, 0.03)?, Measured::exact(0.05), Measured::exact(0.001002))?` |
+
+Plain calls do not change. Read the [guide to numbers with an uncertainty](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/guide/numbers-with-an-uncertainty.md) for a full example, warnings and correlated inputs.
+
 ## Accuracy
 
 We compared the results of the functions with results from independent programs:
