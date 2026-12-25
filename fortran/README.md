@@ -1,5 +1,7 @@
 # Dimensional numbers in Fortran
 
+**Languages:** [Rust](https://github.com/ricemath/ricemath-dimensional/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-dimensional/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-dimensional/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-dimensional/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-dimensional/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-dimensional/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-dimensional/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-dimensional/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/pages/under-construction.md#vb) | [COBOL](https://github.com/ricemath/ricemath-dimensional/blob/main/cobol/README.md)
+
 The Fortran module `ricemath_dimensional` calls the C library of this repository. Every named
 number has one generic name, for example `reynolds`. A call returns the status code; 0 is
 success. The result goes to the last argument before the optional error detail.
@@ -49,7 +51,6 @@ The Fortran name of `rank` is `matrix_rank`, and the Fortran name of `find` is `
   - Status 1 to 8: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `detail%field` names the input. Correct it: give a value inside the limits.
   - An input breaks its listed rule, or the result overflows the chosen float type.
 
-
 ### `reynolds_kinematic`
 
 **In plain words:** Compares the tendency of a flow to keep moving with its resistance to flow. Use it when you know kinematic viscosity.
@@ -68,7 +69,6 @@ The Fortran name of `rank` is `matrix_rank`, and the Fortran name of `find` is `
   - Status 1 to 8: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `detail%field` names the input. Correct it: give a value inside the limits.
   - An input breaks its listed rule, or the result overflows the chosen float type.
 
-
 ### `mach`
 
 **In plain words:** Compares the speed of a flow with the speed of sound. Use it to check how fast the flow is relative to sound.
@@ -85,7 +85,6 @@ The Fortran name of `rank` is `matrix_rank`, and the Fortran name of `find` is `
 - **Errors:**
   - Status 1 to 8: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `detail%field` names the input. Correct it: give a value inside the limits.
   - An input breaks its listed rule, or the result overflows the chosen float type.
-
 
 ### `froude`
 
@@ -105,7 +104,6 @@ The Fortran name of `rank` is `matrix_rank`, and the Fortran name of `find` is `
   - Status 1 to 8: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `detail%field` names the input. Correct it: give a value inside the limits.
   - An input breaks its listed rule, or the result overflows the chosen float type.
 
-
 ### `euler`
 
 **In plain words:** Compares a pressure difference with the effect of flow motion. Use it to compare pressure changes in flows of different sizes.
@@ -123,7 +121,6 @@ The Fortran name of `rank` is `matrix_rank`, and the Fortran name of `find` is `
 - **Errors:**
   - Status 1 to 8: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `detail%field` names the input. Correct it: give a value inside the limits.
   - An input breaks its listed rule, or the result overflows the chosen float type.
-
 
 **Example for the group "Flow":** every call has the sample value 2.0 for each input.
 
@@ -177,7 +174,6 @@ euler status 0 value 0.25000000000000000
   - Status 1 to 8: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `detail%field` names the input. Correct it: give a value inside the limits.
   - An input breaks its listed rule, or the result overflows the chosen float type.
 
-
 ### `knudsen`
 
 **In plain words:** Compares the distance a molecule travels between collisions with the size of a passage. Use it to judge whether individual molecular motion matters.
@@ -194,7 +190,6 @@ euler status 0 value 0.25000000000000000
 - **Errors:**
   - Status 1 to 8: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `detail%field` names the input. Correct it: give a value inside the limits.
   - An input breaks its listed rule, or the result overflows the chosen float type.
-
 
 ### `weber`
 
@@ -215,7 +210,6 @@ euler status 0 value 0.25000000000000000
   - Status 1 to 8: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `detail%field` names the input. Correct it: give a value inside the limits.
   - An input breaks its listed rule, or the result overflows the chosen float type.
 
-
 ### `capillary`
 
 **In plain words:** Compares resistance to flow with the force that holds a liquid surface together. Use it when a moving fluid has a free surface.
@@ -233,7 +227,6 @@ euler status 0 value 0.25000000000000000
 - **Errors:**
   - Status 1 to 8: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `detail%field` names the input. Correct it: give a value inside the limits.
   - An input breaks its listed rule, or the result overflows the chosen float type.
-
 
 ### `bond`
 
@@ -253,7 +246,6 @@ euler status 0 value 0.25000000000000000
 - **Errors:**
   - Status 1 to 8: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `detail%field` names the input. Correct it: give a value inside the limits.
   - An input breaks its listed rule, or the result overflows the chosen float type.
-
 
 ### `archimedes`
 
@@ -275,7 +267,6 @@ euler status 0 value 0.25000000000000000
   - Status 1 to 8: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `detail%field` names the input. Correct it: give a value inside the limits.
   - An input breaks its listed rule, or the result overflows the chosen float type.
 
-
 ### `galilei`
 
 **In plain words:** Compares the effect of gravity with resistance to flow. Use it when you know a length and kinematic viscosity.
@@ -293,7 +284,6 @@ euler status 0 value 0.25000000000000000
 - **Errors:**
   - Status 1 to 8: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `detail%field` names the input. Correct it: give a value inside the limits.
   - An input breaks its listed rule, or the result overflows the chosen float type.
-
 
 ### `morton`
 
@@ -315,7 +305,6 @@ euler status 0 value 0.25000000000000000
   - Status 1 to 8: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `detail%field` names the input. Correct it: give a value inside the limits.
   - An input breaks its listed rule, or the result overflows the chosen float type.
 
-
 ### `ohnesorge`
 
 **In plain words:** Compares resistance to flow with motion and liquid surface forces. Use it to compare the breakup of drops or jets.
@@ -334,7 +323,6 @@ euler status 0 value 0.25000000000000000
 - **Errors:**
   - Status 1 to 8: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `detail%field` names the input. Correct it: give a value inside the limits.
   - An input breaks its listed rule, or the result overflows the chosen float type.
-
 
 ### `dean`
 
@@ -356,7 +344,6 @@ euler status 0 value 0.25000000000000000
   - Status 1 to 8: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `detail%field` names the input. Correct it: give a value inside the limits.
   - An input breaks its listed rule, or the result overflows the chosen float type.
 
-
 ### `rossby`
 
 **In plain words:** Compares flow motion with the turning effect of rotation. Use it to compare flows in rotating systems.
@@ -374,7 +361,6 @@ euler status 0 value 0.25000000000000000
 - **Errors:**
   - Status 1 to 8: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `detail%field` names the input. Correct it: give a value inside the limits.
   - An input breaks its listed rule, or the result overflows the chosen float type.
-
 
 ### `ekman`
 
@@ -394,7 +380,6 @@ euler status 0 value 0.25000000000000000
   - Status 1 to 8: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `detail%field` names the input. Correct it: give a value inside the limits.
   - An input breaks its listed rule, or the result overflows the chosen float type.
 
-
 ### `cauchy`
 
 **In plain words:** Compares flow motion with resistance to compression. Use it when a pressure change can compress the material.
@@ -412,7 +397,6 @@ euler status 0 value 0.25000000000000000
 - **Errors:**
   - Status 1 to 8: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `detail%field` names the input. Correct it: give a value inside the limits.
   - An input breaks its listed rule, or the result overflows the chosen float type.
-
 
 ### `stokes_number`
 
@@ -432,7 +416,6 @@ euler status 0 value 0.25000000000000000
   - Status 1 to 8: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `detail%field` names the input. Correct it: give a value inside the limits.
   - An input breaks its listed rule, or the result overflows the chosen float type.
 
-
 ### `hartmann`
 
 **In plain words:** Compares magnetic effects with resistance to flow. Use it for an electrically conducting fluid in a magnetic field.
@@ -451,7 +434,6 @@ euler status 0 value 0.25000000000000000
 - **Errors:**
   - Status 1 to 8: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `detail%field` names the input. Correct it: give a value inside the limits.
   - An input breaks its listed rule, or the result overflows the chosen float type.
-
 
 **Example for the group "Forces and motion":** every call has the sample value 2.0 for each input.
 
@@ -534,7 +516,6 @@ hartmann status 0 value 4.0000000000000000
   - Status 1 to 8: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `detail%field` names the input. Correct it: give a value inside the limits.
   - An input breaks its listed rule, or the result overflows the chosen float type.
 
-
 ### `sherwood`
 
 **In plain words:** Compares substance transfer at a boundary with spreading by diffusion. Use it to compare transfer between a surface and a fluid.
@@ -553,7 +534,6 @@ hartmann status 0 value 4.0000000000000000
   - Status 1 to 8: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `detail%field` names the input. Correct it: give a value inside the limits.
   - An input breaks its listed rule, or the result overflows the chosen float type.
 
-
 ### `lewis`
 
 **In plain words:** Compares how fast heat spreads with how fast a substance spreads. Use it when heat and mixing occur together.
@@ -570,7 +550,6 @@ hartmann status 0 value 4.0000000000000000
 - **Errors:**
   - Status 1 to 8: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `detail%field` names the input. Correct it: give a value inside the limits.
   - An input breaks its listed rule, or the result overflows the chosen float type.
-
 
 ### `mass_peclet`
 
@@ -590,7 +569,6 @@ hartmann status 0 value 4.0000000000000000
   - Status 1 to 8: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `detail%field` names the input. Correct it: give a value inside the limits.
   - An input breaks its listed rule, or the result overflows the chosen float type.
 
-
 ### `damkohler`
 
 **In plain words:** Compares the rate of a first-order reaction with transport by moving fluid. Use it to judge whether reaction or travel time has the larger effect.
@@ -608,7 +586,6 @@ hartmann status 0 value 4.0000000000000000
 - **Errors:**
   - Status 1 to 8: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `detail%field` names the input. Correct it: give a value inside the limits.
   - An input breaks its listed rule, or the result overflows the chosen float type.
-
 
 ### `thiele_modulus`
 
@@ -628,7 +605,6 @@ hartmann status 0 value 4.0000000000000000
   - Status 1 to 8: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `detail%field` names the input. Correct it: give a value inside the limits.
   - An input breaks its listed rule, or the result overflows the chosen float type.
 
-
 ### `mass_stanton`
 
 **In plain words:** Compares substance transfer at a boundary with transport by moving fluid. Use it when you know the transfer coefficient and flow speed.
@@ -645,7 +621,6 @@ hartmann status 0 value 4.0000000000000000
 - **Errors:**
   - Status 1 to 8: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `detail%field` names the input. Correct it: give a value inside the limits.
   - An input breaks its listed rule, or the result overflows the chosen float type.
-
 
 ### `mass_biot`
 
@@ -664,7 +639,6 @@ hartmann status 0 value 4.0000000000000000
 - **Errors:**
   - Status 1 to 8: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `detail%field` names the input. Correct it: give a value inside the limits.
   - An input breaks its listed rule, or the result overflows the chosen float type.
-
 
 **Example for the group "Substance transfer and reaction":** every call has the sample value 2.0 for each input.
 
@@ -718,15 +692,14 @@ mass_biot status 0 value 2.0000000000000000
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `cp` | `real(c_double)` |  | see the Inputs of the function in the shared page |  |
+| `cp` | `real(c_double)` |  | value that the call writes or reads; see the result |  |
 | `mu` | `real(c_double)` | Pa s | dynamic viscosity | finite, greater than 0 |
-| `k` | `real(c_double)` |  | see the Inputs of the function in the shared page |  |
+| `k` | `real(c_double)` |  | value that the call writes or reads; see the result |  |
 
 - **Result:** `out`, `real(c_double)`: The prandtl value (unit 1). The function returns the status code; 0 is `rm_ok`. For a generic name of a number, the single-precision form has the same arguments with `real(c_float)`.
 - **Errors:**
   - Status 1 to 8: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `detail%field` names the input. Correct it: give a value inside the limits.
   - An input breaks its listed rule, or the result overflows the chosen float type.
-
 
 ### `nusselt`
 
@@ -737,15 +710,14 @@ mass_biot status 0 value 2.0000000000000000
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `h` | `real(c_double)` |  | see the Inputs of the function in the shared page |  |
+| `h` | `real(c_double)` |  | value that the call writes or reads; see the result |  |
 | `l` | `real(c_double)` | m | characteristic length | finite, greater than 0 |
-| `k` | `real(c_double)` |  | see the Inputs of the function in the shared page |  |
+| `k` | `real(c_double)` |  | value that the call writes or reads; see the result |  |
 
 - **Result:** `out`, `real(c_double)`: The nusselt value (unit 1). The function returns the status code; 0 is `rm_ok`. For a generic name of a number, the single-precision form has the same arguments with `real(c_float)`.
 - **Errors:**
   - Status 1 to 8: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `detail%field` names the input. Correct it: give a value inside the limits.
   - An input breaks its listed rule, or the result overflows the chosen float type.
-
 
 ### `biot`
 
@@ -756,15 +728,14 @@ mass_biot status 0 value 2.0000000000000000
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `h` | `real(c_double)` |  | see the Inputs of the function in the shared page |  |
+| `h` | `real(c_double)` |  | value that the call writes or reads; see the result |  |
 | `l` | `real(c_double)` | m | characteristic length | finite, greater than 0 |
-| `k` | `real(c_double)` |  | see the Inputs of the function in the shared page |  |
+| `k` | `real(c_double)` |  | value that the call writes or reads; see the result |  |
 
 - **Result:** `out`, `real(c_double)`: The biot value (unit 1). The function returns the status code; 0 is `rm_ok`. For a generic name of a number, the single-precision form has the same arguments with `real(c_float)`.
 - **Errors:**
   - Status 1 to 8: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `detail%field` names the input. Correct it: give a value inside the limits.
   - An input breaks its listed rule, or the result overflows the chosen float type.
-
 
 ### `peclet`
 
@@ -784,7 +755,6 @@ mass_biot status 0 value 2.0000000000000000
   - Status 1 to 8: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `detail%field` names the input. Correct it: give a value inside the limits.
   - An input breaks its listed rule, or the result overflows the chosen float type.
 
-
 ### `stanton`
 
 **In plain words:** Compares heat transfer at a surface with the heat carried by a flow. Use it to compare heating or cooling at different flow speeds.
@@ -794,16 +764,15 @@ mass_biot status 0 value 2.0000000000000000
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `h` | `real(c_double)` |  | see the Inputs of the function in the shared page |  |
+| `h` | `real(c_double)` |  | value that the call writes or reads; see the result |  |
 | `rho` | `real(c_double)` | kg/m³ | density | finite, greater than 0 |
 | `v` | `real(c_double)` | m/s | flow speed | finite, greater than 0 |
-| `cp` | `real(c_double)` |  | see the Inputs of the function in the shared page |  |
+| `cp` | `real(c_double)` |  | value that the call writes or reads; see the result |  |
 
 - **Result:** `out`, `real(c_double)`: The stanton value (unit 1). The function returns the status code; 0 is `rm_ok`. For a generic name of a number, the single-precision form has the same arguments with `real(c_float)`.
 - **Errors:**
   - Status 1 to 8: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `detail%field` names the input. Correct it: give a value inside the limits.
   - An input breaks its listed rule, or the result overflows the chosen float type.
-
 
 ### `fourier`
 
@@ -823,7 +792,6 @@ mass_biot status 0 value 2.0000000000000000
   - Status 1 to 8: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `detail%field` names the input. Correct it: give a value inside the limits.
   - An input breaks its listed rule, or the result overflows the chosen float type.
 
-
 ### `jakob`
 
 **In plain words:** Compares heat from a temperature change with heat needed for vaporization. Use it for boiling or condensation calculations.
@@ -833,7 +801,7 @@ mass_biot status 0 value 2.0000000000000000
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `cp` | `real(c_double)` |  | see the Inputs of the function in the shared page |  |
+| `cp` | `real(c_double)` |  | value that the call writes or reads; see the result |  |
 | `dt` | `real(c_double)` | K | wall temperature minus saturation temperature | finite, any sign |
 | `h_fg` | `real(c_double)` | J/kg | latent heat of vaporization | finite, greater than 0 |
 
@@ -841,7 +809,6 @@ mass_biot status 0 value 2.0000000000000000
 - **Errors:**
   - Status 1 to 8: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `detail%field` names the input. Correct it: give a value inside the limits.
   - An input breaks its listed rule, or the result overflows the chosen float type.
-
 
 ### `stefan`
 
@@ -852,7 +819,7 @@ mass_biot status 0 value 2.0000000000000000
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `cp` | `real(c_double)` |  | see the Inputs of the function in the shared page |  |
+| `cp` | `real(c_double)` |  | value that the call writes or reads; see the result |  |
 | `dt` | `real(c_double)` | K | signed temperature difference | finite, any sign |
 | `l_f` | `real(c_double)` | J/kg | latent heat of melting | finite, greater than 0 |
 
@@ -860,7 +827,6 @@ mass_biot status 0 value 2.0000000000000000
 - **Errors:**
   - Status 1 to 8: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `detail%field` names the input. Correct it: give a value inside the limits.
   - An input breaks its listed rule, or the result overflows the chosen float type.
-
 
 ### `graetz`
 
@@ -881,7 +847,6 @@ mass_biot status 0 value 2.0000000000000000
   - Status 1 to 8: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `detail%field` names the input. Correct it: give a value inside the limits.
   - An input breaks its listed rule, or the result overflows the chosen float type.
 
-
 ### `boiling`
 
 **In plain words:** Compares heat supplied at a surface with heat needed to vaporize the flowing mass. Use it to compare boiling conditions.
@@ -892,14 +857,13 @@ mass_biot status 0 value 2.0000000000000000
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
 | `q` | `real(c_double)` | W/m² | heat flux at the surface | finite, 0 or greater |
-| `mass_flux` | `real(c_double)` |  | see the Inputs of the function in the shared page |  |
+| `mass_flux` | `real(c_double)` |  | value that the call writes or reads; see the result |  |
 | `h_fg` | `real(c_double)` | J/kg | latent heat of vaporization | finite, greater than 0 |
 
 - **Result:** `out`, `real(c_double)`: The boiling value (unit 1). The function returns the status code; 0 is `rm_ok`. For a generic name of a number, the single-precision form has the same arguments with `real(c_float)`.
 - **Errors:**
   - Status 1 to 8: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `detail%field` names the input. Correct it: give a value inside the limits.
   - An input breaks its listed rule, or the result overflows the chosen float type.
-
 
 **Example for the group "Heat transfer":** every call has the sample value 2.0 for each input.
 
@@ -970,7 +934,6 @@ boiling status 0 value 0.50000000000000000
   - Status 1 to 8: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `detail%field` names the input. Correct it: give a value inside the limits.
   - An input breaks its listed rule, or the result overflows the chosen float type.
 
-
 ### `rayleigh`
 
 **In plain words:** Compares motion caused by heating with the spreading of both heat and motion. Use it to compare natural circulation.
@@ -992,7 +955,6 @@ boiling status 0 value 0.50000000000000000
   - Status 1 to 8: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `detail%field` names the input. Correct it: give a value inside the limits.
   - An input breaks its listed rule, or the result overflows the chosen float type.
 
-
 ### `richardson`
 
 **In plain words:** Compares motion caused by heating with motion supplied by a flow. Use it when both effects can move the fluid.
@@ -1013,7 +975,6 @@ boiling status 0 value 0.50000000000000000
   - Status 1 to 8: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `detail%field` names the input. Correct it: give a value inside the limits.
   - An input breaks its listed rule, or the result overflows the chosen float type.
 
-
 ### `eckert`
 
 **In plain words:** Compares energy of flow motion with heat from a temperature difference. Use it to judge the role of flow energy in heating.
@@ -1024,14 +985,13 @@ boiling status 0 value 0.50000000000000000
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
 | `v` | `real(c_double)` | m/s | flow speed | finite, 0 or greater |
-| `cp` | `real(c_double)` |  | see the Inputs of the function in the shared page |  |
+| `cp` | `real(c_double)` |  | value that the call writes or reads; see the result |  |
 | `dt` | `real(c_double)` | K | signed temperature difference | finite, any sign, but not 0 |
 
 - **Result:** `out`, `real(c_double)`: The eckert value (unit 1). The function returns the status code; 0 is `rm_ok`. For a generic name of a number, the single-precision form has the same arguments with `real(c_float)`.
 - **Errors:**
   - Status 1 to 8: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `detail%field` names the input. Correct it: give a value inside the limits.
   - An input breaks its listed rule, or the result overflows the chosen float type.
-
 
 **Example for the group "Motion caused by heating":** every call has the sample value 2.0 for each input.
 
@@ -1074,13 +1034,12 @@ eckert status 0 value 1.0000000000000000
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
 | `vars` | `type(rm_dimension)` | unit 1 | 1 to 16 dimensions | each base exponent is from -16 to 16 |
-| `vars_len` | `integer(c_size_t)` |  | see the Inputs of the function in the shared page |  |
+| `vars_len` | `integer(c_size_t)` |  | number of entries of `vars` | 0 or greater |
 
 - **Result:** `out`, `integer(c_size_t)`: The rank (unit 1), from 0 to 7; the group count is the variable count minus rank. The function returns the status code; 0 is `rm_ok`. For a generic name of a number, the single-precision form has the same arguments with `real(c_float)`.
 - **Errors:**
   - Status 1 to 8: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `detail%field` names the input. Correct it: give a value inside the limits.
   - The variable list breaks its listed limits.
-
 
 ### `product_dimension`
 
@@ -1092,15 +1051,14 @@ eckert status 0 value 1.0000000000000000
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
 | `vars` | `type(rm_dimension)` | unit 1 | 1 to 16 dimensions | each base exponent is from -16 to 16 |
-| `vars_len` | `integer(c_size_t)` |  | see the Inputs of the function in the shared page |  |
+| `vars_len` | `integer(c_size_t)` |  | number of entries of `vars` | 0 or greater |
 | `exponents` | `integer(c_int64_t)` | unit 1 | one `i64` power for each variable | every `i64` value is allowed |
-| `exponents_len` | `integer(c_size_t)` |  | see the Inputs of the function in the shared page |  |
+| `exponents_len` | `integer(c_size_t)` |  | number of entries of `exponents` | 0 or greater |
 
 - **Result:** `out`, `type(rm_dimension)`: The dimension of the product. The function returns the status code; 0 is `rm_ok`. For a generic name of a number, the single-precision form has the same arguments with `real(c_float)`.
 - **Errors:**
   - Status 1 to 8: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `detail%field` names the input. Correct it: give a value inside the limits.
   - The variables are invalid, the list lengths differ, or a resulting exponent is outside `i32`.
-
 
 ### `nullspace_basis`
 
@@ -1112,15 +1070,14 @@ eckert status 0 value 1.0000000000000000
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
 | `vars` | `type(rm_dimension)` | unit 1 | 1 to 16 dimensions | each base exponent is from -16 to 16 |
-| `vars_len` | `integer(c_size_t)` |  | see the Inputs of the function in the shared page |  |
-| `out_len` | `integer(c_size_t)` |  | see the Inputs of the function in the shared page |  |
-| `out_count` | `integer(c_size_t)` |  | see the Inputs of the function in the shared page |  |
+| `vars_len` | `integer(c_size_t)` |  | number of entries of `vars` | 0 or greater |
+| `out_len` | `integer(c_size_t)` |  | number of entries of `out` | 0 or greater |
+| `out_count` | `integer(c_size_t)` |  | number of entries or characters written | set by the call |
 
 - **Result:** `out`, `integer(c_int64_t)`: The number of rows written; each row holds integer powers, with unused entries zero and later rows unchanged. The function returns the status code; 0 is `rm_ok`. For a generic name of a number, the single-precision form has the same arguments with `real(c_float)`.
 - **Errors:**
   - Status 1 to 8: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `detail%field` names the input. Correct it: give a value inside the limits.
   - The variables are invalid, output space is short, or an exact result exceeds its integer range.
-
 
 ### `default_repeating`
 
@@ -1132,15 +1089,14 @@ eckert status 0 value 1.0000000000000000
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
 | `vars` | `type(rm_dimension)` | unit 1 | 1 to 16 dimensions | each base exponent is from -16 to 16 |
-| `vars_len` | `integer(c_size_t)` |  | see the Inputs of the function in the shared page |  |
-| `out_len` | `integer(c_size_t)` |  | see the Inputs of the function in the shared page |  |
-| `out_count` | `integer(c_size_t)` |  | see the Inputs of the function in the shared page |  |
+| `vars_len` | `integer(c_size_t)` |  | number of entries of `vars` | 0 or greater |
+| `out_len` | `integer(c_size_t)` |  | number of entries of `out` | 0 or greater |
+| `out_count` | `integer(c_size_t)` |  | number of entries or characters written | set by the call |
 
 - **Result:** `out`, `integer(c_size_t)`: The count written; the first independent variable indices, in input order; later entries are unchanged. The function returns the status code; 0 is `rm_ok`. For a generic name of a number, the single-precision form has the same arguments with `real(c_float)`.
 - **Errors:**
   - Status 1 to 8: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `detail%field` names the input. Correct it: give a value inside the limits.
   - The variables are invalid or output space is short.
-
 
 ### `repeating_by_preference`
 
@@ -1152,17 +1108,16 @@ eckert status 0 value 1.0000000000000000
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
 | `vars` | `type(rm_dimension)` | unit 1 | 1 to 16 dimensions | each base exponent is from -16 to 16 |
-| `vars_len` | `integer(c_size_t)` |  | see the Inputs of the function in the shared page |  |
+| `vars_len` | `integer(c_size_t)` |  | number of entries of `vars` | 0 or greater |
 | `order` | `integer(c_size_t)` | unit 1 | every variable index exactly once, in preference order |  |
-| `order_len` | `integer(c_size_t)` |  | see the Inputs of the function in the shared page |  |
-| `out_len` | `integer(c_size_t)` |  | see the Inputs of the function in the shared page |  |
-| `out_count` | `integer(c_size_t)` |  | see the Inputs of the function in the shared page |  |
+| `order_len` | `integer(c_size_t)` |  | number of entries of `order` | 0 or greater |
+| `out_len` | `integer(c_size_t)` |  | number of entries of `out` | 0 or greater |
+| `out_count` | `integer(c_size_t)` |  | number of entries or characters written | set by the call |
 
 - **Result:** `out`, `integer(c_size_t)`: The count written; independent variable indices in preference order, with later entries unchanged. The function returns the status code; 0 is `rm_ok`. For a generic name of a number, the single-precision form has the same arguments with `real(c_float)`.
 - **Errors:**
   - Status 1 to 8: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `detail%field` names the input. Correct it: give a value inside the limits.
   - The variables are invalid, order is not a permutation, or output space is short.
-
 
 ### `is_repeating_set`
 
@@ -1174,15 +1129,14 @@ eckert status 0 value 1.0000000000000000
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
 | `vars` | `type(rm_dimension)` | unit 1 | 1 to 16 dimensions | each base exponent is from -16 to 16 |
-| `vars_len` | `integer(c_size_t)` |  | see the Inputs of the function in the shared page |  |
+| `vars_len` | `integer(c_size_t)` |  | number of entries of `vars` | 0 or greater |
 | `repeating` | `integer(c_size_t)` | unit 1 | distinct indices, each less than the variable count |  |
-| `repeating_len` | `integer(c_size_t)` |  | see the Inputs of the function in the shared page |  |
+| `repeating_len` | `integer(c_size_t)` |  | number of entries of `repeating` | 0 or greater |
 
 - **Result:** `out`, `integer(c_size_t)`: True for an independent set of rank variables; false for dependent sets or a wrong count. The function returns the status code; 0 is `rm_ok`. For a generic name of a number, the single-precision form has the same arguments with `real(c_float)`.
 - **Errors:**
   - Status 1 to 8: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `detail%field` names the input. Correct it: give a value inside the limits.
   - The variables are invalid or an index is repeated or outside the variable list.
-
 
 ### `pi_groups`
 
@@ -1194,17 +1148,16 @@ eckert status 0 value 1.0000000000000000
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
 | `vars` | `type(rm_dimension)` | unit 1 | 1 to 16 dimensions | each base exponent is from -16 to 16 |
-| `vars_len` | `integer(c_size_t)` |  | see the Inputs of the function in the shared page |  |
+| `vars_len` | `integer(c_size_t)` |  | number of entries of `vars` | 0 or greater |
 | `repeating` | `integer(c_size_t)` | unit 1 | rank distinct valid variable indices | their dimensions must be independent |
-| `repeating_len` | `integer(c_size_t)` |  | see the Inputs of the function in the shared page |  |
-| `out_len` | `integer(c_size_t)` |  | see the Inputs of the function in the shared page |  |
-| `out_count` | `integer(c_size_t)` |  | see the Inputs of the function in the shared page |  |
+| `repeating_len` | `integer(c_size_t)` |  | number of entries of `repeating` | 0 or greater |
+| `out_len` | `integer(c_size_t)` |  | number of entries of `out` | 0 or greater |
+| `out_count` | `integer(c_size_t)` |  | number of entries or characters written | set by the call |
 
 - **Result:** `out`, `type(rm_rational)`: The number of groups written; one row per nonrepeating variable in input order, with its power 1; unused entries are zero and later rows unchanged. The function returns the status code; 0 is `rm_ok`. For a generic name of a number, the single-precision form has the same arguments with `real(c_float)`.
 - **Errors:**
   - Status 1 to 8: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `detail%field` names the input. Correct it: give a value inside the limits.
   - The variables or repeating set are invalid, output space is short, or exact arithmetic exceeds its range.
-
 
 ### `pi_value`
 
@@ -1216,15 +1169,14 @@ eckert status 0 value 1.0000000000000000
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
 | `group` | `type(rm_rational)` | unit 1 | 1 to 16 rational powers | reduced denominators 1 or 2, with powers from -16 to 16 |
-| `group_len` | `integer(c_size_t)` |  | see the Inputs of the function in the shared page |  |
+| `group_len` | `integer(c_size_t)` |  | number of entries of `group` | 0 or greater |
 | `values` | `real(c_double)` | coherent units matching the group | one finite, positive value for each power |  |
-| `values_len` | `integer(c_size_t)` |  | see the Inputs of the function in the shared page |  |
+| `values_len` | `integer(c_size_t)` |  | number of entries of `values` | 0 or greater |
 
 - **Result:** `out`, `real(c_double)`: The group value (unit 1 for powers that cancel the input dimensions). The function returns the status code; 0 is `rm_ok`. For a generic name of a number, the single-precision form has the same arguments with `real(c_float)`.
 - **Errors:**
   - Status 1 to 8: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `detail%field` names the input. Correct it: give a value inside the limits.
   - The powers break their rules, values have the wrong count or are not finite and positive, or the result overflows.
-
 
 ### `prototype_value`
 
@@ -1236,18 +1188,17 @@ eckert status 0 value 1.0000000000000000
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
 | `group` | `type(rm_rational)` | unit 1 | 1 to 16 rational powers | reduced denominators 1 or 2, with powers from -16 to 16 |
-| `group_len` | `integer(c_size_t)` |  | see the Inputs of the function in the shared page |  |
+| `group_len` | `integer(c_size_t)` |  | number of entries of `group` | 0 or greater |
 | `model` | `real(c_double)` | coherent units | one finite, positive measurement per power |  |
-| `model_len` | `integer(c_size_t)` |  | see the Inputs of the function in the shared page |  |
+| `model_len` | `integer(c_size_t)` |  | number of entries of `model` | 0 or greater |
 | `prototype` | `real(c_double)` | same coherent units | one finite, positive measurement per power, including a positive placeholder at the unknown position |  |
-| `prototype_len` | `integer(c_size_t)` |  | see the Inputs of the function in the shared page |  |
+| `prototype_len` | `integer(c_size_t)` |  | number of entries of `prototype` | 0 or greater |
 | `unknown` | `integer(c_size_t)` | unit 1 | a valid group index whose power is 1 or -1 |  |
 
 - **Result:** `out`, `real(c_double)`: The unknown prototype measurement, in the same unit as that model entry. The function returns the status code; 0 is `rm_ok`. For a generic name of a number, the single-precision form has the same arguments with `real(c_float)`.
 - **Errors:**
   - Status 1 to 8: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `detail%field` names the input. Correct it: give a value inside the limits.
   - The group, model, prototype or unknown breaks its listed rules, or the result overflows.
-
 
 **Dimension text and definitions**
 
@@ -1262,14 +1213,13 @@ eckert status 0 value 1.0000000000000000
 | --- | --- | --- | --- | --- |
 | `d` | `type(rm_dimension)` | unit 1 | any dimension with `i32` exponents |  |
 | `buf` | `character(kind=c_char)` | bytes | a writable buffer large enough for the complete UTF-8 text |  |
-| `buf_len` | `integer(c_size_t)` |  | see the Inputs of the function in the shared page |  |
-| `text_len` | `integer(c_size_t)` |  | see the Inputs of the function in the shared page |  |
+| `buf_len` | `integer(c_size_t)` |  | number of entries of `buf` | 0 or greater |
+| `text_len` | `integer(c_size_t)` |  | number of entries of `text` | 0 or greater |
 
 - **Result:** `out`, `integer`: Text borrowed from the buffer, such as `M L^-1 T^-2`; `1` means no units. The function returns the status code; 0 is `rm_ok`. For a generic name of a number, the single-precision form has the same arguments with `real(c_float)`.
 - **Errors:**
   - Status 1 to 8: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `detail%field` names the input. Correct it: give a value inside the limits.
   - The buffer is too short.
-
 
 ### `parse_dimension`
 
@@ -1281,13 +1231,12 @@ eckert status 0 value 1.0000000000000000
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
 | `text` | `character(kind=c_char)` | no physical units | `1` alone, or symbols `M L T I Θ N J` with optional signed decimal `i32` powers after `^` | `Theta` also means `Θ`; separators are spaces, `*` or `·` |
-| `text_len` | `integer(c_size_t)` |  | see the Inputs of the function in the shared page |  |
+| `text_len` | `integer(c_size_t)` |  | number of entries of `text` | 0 or greater |
 
 - **Result:** `out`, `type(rm_dimension)`: The parsed dimension; repeated symbols have their powers added. The function returns the status code; 0 is `rm_ok`. For a generic name of a number, the single-precision form has the same arguments with `real(c_float)`.
 - **Errors:**
   - Status 1 to 8: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `detail%field` names the input. Correct it: give a value inside the limits.
   - The text breaks the grammar, an individual power does not fit in `i32`, or a sum of powers overflows `i32`.
-
 
 ### `catalog`
 
@@ -1298,13 +1247,12 @@ eckert status 0 value 1.0000000000000000
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `index` | `integer(c_size_t)` |  | see the Inputs of the function in the shared page |  |
+| `index` | `integer(c_size_t)` |  | value that the call writes or reads; see the result |  |
 
 - **Result:** `out`, `type(rm_number)`: A borrowed list of 23 named definitions, including factor dimensions and powers; Reynolds has two calculation forms. The function returns the status code; 0 is `rm_ok`. For a generic name of a number, the single-precision form has the same arguments with `real(c_float)`.
 - **Errors:**
   - Status 1 to 8: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `detail%field` names the input. Correct it: give a value inside the limits.
   - Never.
-
 
 ### `find_number`
 
@@ -1316,13 +1264,12 @@ eckert status 0 value 1.0000000000000000
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
 | `symbol` | `character(kind=c_char)` | text, no physical units | an exact catalog symbol such as `Re` | case and spaces matter |
-| `symbol_len` | `integer(c_size_t)` |  | see the Inputs of the function in the shared page |  |
+| `symbol_len` | `integer(c_size_t)` |  | number of entries of `symbol` | 0 or greater |
 
 - **Result:** `out`, `type(rm_number)`: A borrowed definition with its name, calculation function and factors. The function returns the status code; 0 is `rm_ok`. For a generic name of a number, the single-precision form has the same arguments with `real(c_float)`.
 - **Errors:**
   - Status 1 to 8: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `detail%field` names the input. Correct it: give a value inside the limits.
   - The symbol is not in the catalog.
-
 
 <!-- functions:end -->
 
@@ -1366,10 +1313,32 @@ status 7.
 The plain calls do not change: their arguments, types, results and errors are the same as
 before, and a program that uses only `ricemath_dimensional` needs nothing new.
 
-## Tests
+## Release notes
+
+**0.1.2** (2026-12-14)
+
+- This page has a section for each function of the page of functions that this language has.
+- Each section gives the call, the inputs with units and limits, the result and the errors.
+
+Read the [full change log](https://github.com/ricemath/ricemath-dimensional/blob/main/CHANGELOG.md).
+
+## Help
+
+Report a fault or ask a question on the [issues page](https://github.com/ricemath/ricemath-dimensional/issues).
+
+## Technical notes
+
+### Tests
 
 `fortran/test/replay.f90` replays `reynolds`, `reynolds_kinematic` and `mach` rows of
 `tests/fixtures/values.tsv` and one bad input. `tools/gate.sh` builds the C library and runs
 `fpm test --profile release` with `RICEMATH_FIXTURES` set to the fixture folder. A missing `fpm` or
 `gfortran` stops the gate. The four array functions (`pi_value`, `prototype_value`,
 `product_dimension`, `repeating_by_preference`) are already in the module.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-dimensional/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-dimensional/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

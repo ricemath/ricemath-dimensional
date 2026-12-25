@@ -39,6 +39,8 @@ FOOTER = (
 )
 BANNED = ("factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture",
           "route O", "route X", "not yet published", "names no overlap")
+LANGUAGE_PAGES = {"fortran/README.md": {"matrixrank": "rank", "findnumber": "find"},
+                  "cobol/README.md": {}}
 FIELDS = ("In plain words", "Inputs", "Result", "It fails when", "Method")
 
 
@@ -96,7 +98,16 @@ def public_names() -> tuple[set[str], set[str]]:
     return names, exports
 
 
-def check_page(path: str, text: str, reference: dict[str, str], required: set[str]) -> list[str]:
+def base_names(text: str) -> set[str]:
+    """Names of the functions of the shared page that are no method and no uncertain form."""
+    return {
+        normalize(n) for n in re.findall(r"^### (\S+)$", text, re.MULTILINE)
+        if "::" not in n and not n.endswith(("_u", "_propagate"))
+    }
+
+
+def check_page(path: str, text: str, reference: dict[str, str], required: set[str],
+               aliases: dict[str, str] | None = None) -> list[str]:
     """Return page-specific faults; unmarked pages are not migrated yet."""
     if "<!-- user-page -->" not in text.splitlines():
         return []
@@ -114,13 +125,15 @@ def check_page(path: str, text: str, reference: dict[str, str], required: set[st
     if len(main) > 1 and re.search(r"^## ", main[1], re.MULTILINE):
         errors.append("Technical notes must be the last section")
     errors.extend(f"banned text: {term}" for term in BANNED if term.lower() in main[0].lower())
-    documented = sections(main[0])
+    documented = {
+        (aliases or {}).get(k, k): v for k, v in sections(main[0]).items()
+    }
     omitted = {
         normalize(n.strip(" `"))
         for row in re.findall(r"^Not in this language: (.+)$", main[0], re.MULTILINE)
         for n in row.split(",")
     }
-    if not shared:
+    if not shared or aliases is not None:
         errors.extend(
             f"missing function: {name}" for name in sorted(required - documented.keys() - omitted)
         )
@@ -160,6 +173,10 @@ def self_test() -> None:
         "test.md", page + "\n## Technical notes\nfixture\n## Later\n", reference, set(reference)
     )
     assert not check_page("test.md", "unmarked", reference, set(reference))
+    alias_page = page.replace("ReynoldsKinematic", "Kinematic_Re")
+    assert not check_page("f.md", alias_page, reference, set(reference), {"kinematicre": "reynoldskinematic"})
+    assert check_page("f.md", alias_page, reference, set(reference))
+    assert base_names("### mach\n### Dimension::new\n### mach_u\n### mach_propagate\n") == {"mach"}
     assert normalize("NewRafterLength") == normalize("rafter_length")
     assert "nullspacebasis" in public_names()[1]
     assert not words("**In plain words:**\n\n**Inputs:** none")
@@ -202,6 +219,11 @@ def main() -> int:
                 check_page(str(path.relative_to(ROOT)), path.read_text(encoding="utf-8"),
                            reference, required)
             )
+    for name, aliases in LANGUAGE_PAGES.items():
+        errors.extend(
+            check_page(name, (ROOT / name).read_text(encoding="utf-8"), reference,
+                       base_names(text), aliases)
+        )
     for error in errors:
         print(error, file=sys.stderr)
     return int(bool(errors))

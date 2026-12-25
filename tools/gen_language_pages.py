@@ -124,6 +124,17 @@ def cobol_type(ctype: str) -> str:
     return table.get(base, "BY VALUE " + base)
 
 
+def meaning_of(arg: str, rows: dict) -> tuple:
+    """Row of an input, or a plain row for a length, a count or an output."""
+    if arg in rows:
+        return rows[arg]
+    if arg.endswith("_len"):
+        return (arg, "", f"number of entries of `{arg[:-4]}`", "0 or greater")
+    if arg.endswith("_count") or arg == "text_len":
+        return (arg, "", "number of entries or characters written", "set by the call")
+    return (arg, "", "value that the call writes or reads; see the result", "")
+
+
 def errors_text(language: str) -> str:
     """The error lines that all functions of a language share."""
     if language == "fortran":
@@ -160,13 +171,13 @@ def section_fortran(entry: dict, fort: dict, cfun) -> str:
         kind = fortran_type(decl)
         if arg == "out":
             continue
-        row = by_name.get(arg, (arg, "", "see the Inputs of the function in the shared page", ""))
+        row = meaning_of(arg, by_name)
         out.append(f"| `{arg}` | `{kind}` | {row[1]} | {row[2]} | {row[3]} |")
     result_decl = fortran_type(fort["decls"].get("out", "integer"))
     out.append(f"\n- **Result:** `out`, `{result_decl}`: {entry['result']} The function returns the "
                "status code; 0 is `rm_ok`. For a generic name of a number, the single-precision form "
                "has the same arguments with `real(c_float)`.")
-    out.append("- **Errors:**\n" + errors_text("fortran") + f"  - {entry['fails']}\n")
+    out.append("- **Errors:**\n" + errors_text("fortran") + f"  - {entry['fails']}")
     return "\n".join(out) + "\n"
 
 
@@ -176,7 +187,9 @@ def section_cobol(entry: dict, cfun) -> str:
     params, _ = cfun
     rows = {r[0]: r for r in input_rows(entry["inputs"])}
     shown = [p for p in params if p[1] != "detail"]
-    call = " ".join(f"{cobol_type(t)} {n.upper()}" for t, n in shown)
+    call = " ".join(f"{cobol_type(t).split(' ')[0] + ' ' + cobol_type(t).split(' ')[1]} {n.upper().replace('_', '-')}"
+                    if cobol_type(t).startswith("BY VALUE") else f"BY REFERENCE {n.upper().replace('_', '-')}"
+                    for t, n in shown)
     out = [f"### `{name}`\n", f"**In plain words:** {entry['words']}\n"]
     out.append(f"- **Call:** `CALL \"rm_dimensional_{name}\" USING {call} BY REFERENCE RM-DETAIL "
                "RETURNING STATUS-CODE`")
@@ -184,12 +197,12 @@ def section_cobol(entry: dict, cfun) -> str:
     for ctype, arg in shown:
         if arg == "out" and scalar(entry, cfun):
             continue
-        row = rows.get(arg, (arg, "", "see the Inputs of the function in the shared page", ""))
+        row = meaning_of(arg, rows)
         out.append(f"| `{arg}` | `{cobol_type(ctype).replace('BY VALUE ', '').replace('BY REFERENCE', 'reference')}` "
                    f"| {row[1]} | {row[2]} | {row[3]} |")
     out.append(f"\n- **Result:** {entry['result']} The call returns the status code in `STATUS-CODE`; "
                "0 is success. The `f32` form is `rm_dimensional_" + name + "_f32` with `COMP-1` items.")
-    out.append("- **Errors:**\n" + errors_text("cobol") + f"  - {entry['fails']}\n")
+    out.append("- **Errors:**\n" + errors_text("cobol") + f"  - {entry['fails']}")
     return "\n".join(out) + "\n"
 
 
