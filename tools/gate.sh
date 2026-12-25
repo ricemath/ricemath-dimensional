@@ -204,7 +204,7 @@ ALLOWED = (
     "README.md", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md",
     "CHANGELOG.md", "CITATION.cff",
 )
-PREFIXES = ("src/", "tests/", "examples/")
+PREFIXES = ("src/", "tests/", "examples/", "benches/")
 REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
 LIMIT = 5000000
 
@@ -736,7 +736,7 @@ command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing"
   # maturin adds the licence files of the root crate; a copy in python/ would be added twice.
   for f in LICENSE-MIT LICENSE-APACHE; do [ ! -e "python/$f" ] || mv "python/$f" target/licence-aside/; done
   sdist_status=0
-  (cd python && maturin sdist --out "$SDIST_DIR" --quiet) || sdist_status=$?
+  (cd python && maturin sdist --out "$SDIST_DIR") || sdist_status=$?
   for f in LICENSE-MIT LICENSE-APACHE; do [ ! -e "target/licence-aside/$f" ] || mv "target/licence-aside/$f" python/; done
   [ "$sdist_status" -eq 0 ] || fail "maturin sdist failed"
   python3 -I - "$SDIST_DIR" <<'SDIST_CHECK' || fail "source package content"
