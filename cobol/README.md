@@ -42,7 +42,7 @@ This page has a section for each function of the page of functions. The words af
 
 **In plain words:** Compares the tendency of a flow to keep moving with its resistance to flow. Use it to compare flows when you know dynamic viscosity.
 
-- **Call:** `CALL "rm_dimensional_reynolds" USING BY VALUE COMP-2 RHO BY VALUE COMP-2 V BY VALUE COMP-2 L BY VALUE COMP-2 MU BY REFERENCE OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
+- **Call:** `CALL "rm_dimensional_reynolds" USING BY VALUE RHO BY VALUE V BY VALUE L BY VALUE MU BY REFERENCE OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -57,12 +57,11 @@ This page has a section for each function of the page of functions. The words af
   - Status other than 0: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `RM-D-FIELD` names the input. Correct it: give a value inside the limits.
   - An input breaks its listed rule, or the result overflows the chosen float type.
 
-
 ### `reynolds_kinematic`
 
 **In plain words:** Compares the tendency of a flow to keep moving with its resistance to flow. Use it when you know kinematic viscosity.
 
-- **Call:** `CALL "rm_dimensional_reynolds_kinematic" USING BY VALUE COMP-2 V BY VALUE COMP-2 L BY VALUE COMP-2 NU BY REFERENCE OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
+- **Call:** `CALL "rm_dimensional_reynolds_kinematic" USING BY VALUE V BY VALUE L BY VALUE NU BY REFERENCE OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -76,12 +75,11 @@ This page has a section for each function of the page of functions. The words af
   - Status other than 0: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `RM-D-FIELD` names the input. Correct it: give a value inside the limits.
   - An input breaks its listed rule, or the result overflows the chosen float type.
 
-
 ### `mach`
 
 **In plain words:** Compares the speed of a flow with the speed of sound. Use it to check how fast the flow is relative to sound.
 
-- **Call:** `CALL "rm_dimensional_mach" USING BY VALUE COMP-2 V BY VALUE COMP-2 C BY REFERENCE OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
+- **Call:** `CALL "rm_dimensional_mach" USING BY VALUE V BY VALUE C BY REFERENCE OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -94,12 +92,11 @@ This page has a section for each function of the page of functions. The words af
   - Status other than 0: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `RM-D-FIELD` names the input. Correct it: give a value inside the limits.
   - An input breaks its listed rule, or the result overflows the chosen float type.
 
-
 ### `froude`
 
 **In plain words:** Compares flow motion with the effect of gravity. Use it to compare flows with a free surface.
 
-- **Call:** `CALL "rm_dimensional_froude" USING BY VALUE COMP-2 V BY VALUE COMP-2 G BY VALUE COMP-2 L BY REFERENCE OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
+- **Call:** `CALL "rm_dimensional_froude" USING BY VALUE V BY VALUE G BY VALUE L BY REFERENCE OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -113,12 +110,11 @@ This page has a section for each function of the page of functions. The words af
   - Status other than 0: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `RM-D-FIELD` names the input. Correct it: give a value inside the limits.
   - An input breaks its listed rule, or the result overflows the chosen float type.
 
-
 ### `euler`
 
 **In plain words:** Compares a pressure difference with the effect of flow motion. Use it to compare pressure changes in flows of different sizes.
 
-- **Call:** `CALL "rm_dimensional_euler" USING BY VALUE COMP-2 DP BY VALUE COMP-2 RHO BY VALUE COMP-2 V BY REFERENCE OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
+- **Call:** `CALL "rm_dimensional_euler" USING BY VALUE DP BY VALUE RHO BY VALUE V BY REFERENCE OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -131,7 +127,6 @@ This page has a section for each function of the page of functions. The words af
 - **Errors:**
   - Status other than 0: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `RM-D-FIELD` names the input. Correct it: give a value inside the limits.
   - An input breaks its listed rule, or the result overflows the chosen float type.
-
 
 **Example for the group "Flow":** every call has the sample value 2.0 for each input.
 
@@ -180,7 +175,7 @@ euler status +0000000000 value 0.25
 
 **In plain words:** Compares the rate of a repeated motion with the time for flow to pass a length. Use it to compare pulsing flows or repeated shedding behind an object.
 
-- **Call:** `CALL "rm_dimensional_strouhal" USING BY VALUE COMP-2 F BY VALUE COMP-2 L BY VALUE COMP-2 V BY REFERENCE OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
+- **Call:** `CALL "rm_dimensional_strouhal" USING BY VALUE F BY VALUE L BY VALUE V BY REFERENCE OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -194,12 +189,11 @@ euler status +0000000000 value 0.25
   - Status other than 0: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `RM-D-FIELD` names the input. Correct it: give a value inside the limits.
   - An input breaks its listed rule, or the result overflows the chosen float type.
 
-
 ### `knudsen`
 
 **In plain words:** Compares the distance a molecule travels between collisions with the size of a passage. Use it to judge whether individual molecular motion matters.
 
-- **Call:** `CALL "rm_dimensional_knudsen" USING BY VALUE COMP-2 LAMBDA BY VALUE COMP-2 L BY REFERENCE OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
+- **Call:** `CALL "rm_dimensional_knudsen" USING BY VALUE LAMBDA BY VALUE L BY REFERENCE OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -212,12 +206,11 @@ euler status +0000000000 value 0.25
   - Status other than 0: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `RM-D-FIELD` names the input. Correct it: give a value inside the limits.
   - An input breaks its listed rule, or the result overflows the chosen float type.
 
-
 ### `weber`
 
 **In plain words:** Compares flow motion with the force that holds a liquid surface together. Use it to compare drops, bubbles or sprays.
 
-- **Call:** `CALL "rm_dimensional_weber" USING BY VALUE COMP-2 RHO BY VALUE COMP-2 V BY VALUE COMP-2 L BY VALUE COMP-2 SIGMA BY REFERENCE OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
+- **Call:** `CALL "rm_dimensional_weber" USING BY VALUE RHO BY VALUE V BY VALUE L BY VALUE SIGMA BY REFERENCE OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -232,12 +225,11 @@ euler status +0000000000 value 0.25
   - Status other than 0: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `RM-D-FIELD` names the input. Correct it: give a value inside the limits.
   - An input breaks its listed rule, or the result overflows the chosen float type.
 
-
 ### `capillary`
 
 **In plain words:** Compares resistance to flow with the force that holds a liquid surface together. Use it when a moving fluid has a free surface.
 
-- **Call:** `CALL "rm_dimensional_capillary" USING BY VALUE COMP-2 MU BY VALUE COMP-2 V BY VALUE COMP-2 SIGMA BY REFERENCE OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
+- **Call:** `CALL "rm_dimensional_capillary" USING BY VALUE MU BY VALUE V BY VALUE SIGMA BY REFERENCE OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -251,12 +243,11 @@ euler status +0000000000 value 0.25
   - Status other than 0: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `RM-D-FIELD` names the input. Correct it: give a value inside the limits.
   - An input breaks its listed rule, or the result overflows the chosen float type.
 
-
 ### `bond`
 
 **In plain words:** Compares the effect of gravity with the force that holds a liquid surface together. Use it to compare the shapes of drops or bubbles.
 
-- **Call:** `CALL "rm_dimensional_bond" USING BY VALUE COMP-2 DRHO BY VALUE COMP-2 G BY VALUE COMP-2 L BY VALUE COMP-2 SIGMA BY REFERENCE OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
+- **Call:** `CALL "rm_dimensional_bond" USING BY VALUE DRHO BY VALUE G BY VALUE L BY VALUE SIGMA BY REFERENCE OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -271,12 +262,11 @@ euler status +0000000000 value 0.25
   - Status other than 0: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `RM-D-FIELD` names the input. Correct it: give a value inside the limits.
   - An input breaks its listed rule, or the result overflows the chosen float type.
 
-
 ### `archimedes`
 
 **In plain words:** Compares the force from a density difference with resistance to flow. Use it to compare particles or bubbles moving under gravity.
 
-- **Call:** `CALL "rm_dimensional_archimedes" USING BY VALUE COMP-2 RHO BY VALUE COMP-2 DRHO BY VALUE COMP-2 G BY VALUE COMP-2 L BY VALUE COMP-2 MU BY REFERENCE OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
+- **Call:** `CALL "rm_dimensional_archimedes" USING BY VALUE RHO BY VALUE DRHO BY VALUE G BY VALUE L BY VALUE MU BY REFERENCE OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -292,12 +282,11 @@ euler status +0000000000 value 0.25
   - Status other than 0: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `RM-D-FIELD` names the input. Correct it: give a value inside the limits.
   - An input breaks its listed rule, or the result overflows the chosen float type.
 
-
 ### `galilei`
 
 **In plain words:** Compares the effect of gravity with resistance to flow. Use it when you know a length and kinematic viscosity.
 
-- **Call:** `CALL "rm_dimensional_galilei" USING BY VALUE COMP-2 G BY VALUE COMP-2 L BY VALUE COMP-2 NU BY REFERENCE OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
+- **Call:** `CALL "rm_dimensional_galilei" USING BY VALUE G BY VALUE L BY VALUE NU BY REFERENCE OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -311,12 +300,11 @@ euler status +0000000000 value 0.25
   - Status other than 0: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `RM-D-FIELD` names the input. Correct it: give a value inside the limits.
   - An input breaks its listed rule, or the result overflows the chosen float type.
 
-
 ### `morton`
 
 **In plain words:** Combines the effects of gravity, resistance to flow and liquid surface forces. Use it to compare the conditions around drops or bubbles.
 
-- **Call:** `CALL "rm_dimensional_morton" USING BY VALUE COMP-2 G BY VALUE COMP-2 MU BY VALUE COMP-2 DRHO BY VALUE COMP-2 RHO BY VALUE COMP-2 SIGMA BY REFERENCE OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
+- **Call:** `CALL "rm_dimensional_morton" USING BY VALUE G BY VALUE MU BY VALUE DRHO BY VALUE RHO BY VALUE SIGMA BY REFERENCE OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -332,12 +320,11 @@ euler status +0000000000 value 0.25
   - Status other than 0: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `RM-D-FIELD` names the input. Correct it: give a value inside the limits.
   - An input breaks its listed rule, or the result overflows the chosen float type.
 
-
 ### `ohnesorge`
 
 **In plain words:** Compares resistance to flow with motion and liquid surface forces. Use it to compare the breakup of drops or jets.
 
-- **Call:** `CALL "rm_dimensional_ohnesorge" USING BY VALUE COMP-2 MU BY VALUE COMP-2 RHO BY VALUE COMP-2 SIGMA BY VALUE COMP-2 L BY REFERENCE OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
+- **Call:** `CALL "rm_dimensional_ohnesorge" USING BY VALUE MU BY VALUE RHO BY VALUE SIGMA BY VALUE L BY REFERENCE OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -352,12 +339,11 @@ euler status +0000000000 value 0.25
   - Status other than 0: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `RM-D-FIELD` names the input. Correct it: give a value inside the limits.
   - An input breaks its listed rule, or the result overflows the chosen float type.
 
-
 ### `dean`
 
 **In plain words:** Measures the effect of a bend on flow in a curved pipe. Use it when you know both the pipe diameter and the coil diameter.
 
-- **Call:** `CALL "rm_dimensional_dean" USING BY VALUE COMP-2 RHO BY VALUE COMP-2 V BY VALUE COMP-2 D BY VALUE COMP-2 MU BY VALUE COMP-2 DC BY REFERENCE OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
+- **Call:** `CALL "rm_dimensional_dean" USING BY VALUE RHO BY VALUE V BY VALUE D BY VALUE MU BY VALUE DC BY REFERENCE OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -373,12 +359,11 @@ euler status +0000000000 value 0.25
   - Status other than 0: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `RM-D-FIELD` names the input. Correct it: give a value inside the limits.
   - An input breaks its listed rule, or the result overflows the chosen float type.
 
-
 ### `rossby`
 
 **In plain words:** Compares flow motion with the turning effect of rotation. Use it to compare flows in rotating systems.
 
-- **Call:** `CALL "rm_dimensional_rossby" USING BY VALUE COMP-2 V BY VALUE COMP-2 F BY VALUE COMP-2 L BY REFERENCE OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
+- **Call:** `CALL "rm_dimensional_rossby" USING BY VALUE V BY VALUE F BY VALUE L BY REFERENCE OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -392,12 +377,11 @@ euler status +0000000000 value 0.25
   - Status other than 0: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `RM-D-FIELD` names the input. Correct it: give a value inside the limits.
   - An input breaks its listed rule, or the result overflows the chosen float type.
 
-
 ### `ekman`
 
 **In plain words:** Compares resistance to flow with the turning effect of rotation. Use it when rotation and viscosity both affect the flow.
 
-- **Call:** `CALL "rm_dimensional_ekman" USING BY VALUE COMP-2 NU BY VALUE COMP-2 F BY VALUE COMP-2 L BY REFERENCE OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
+- **Call:** `CALL "rm_dimensional_ekman" USING BY VALUE NU BY VALUE F BY VALUE L BY REFERENCE OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -411,12 +395,11 @@ euler status +0000000000 value 0.25
   - Status other than 0: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `RM-D-FIELD` names the input. Correct it: give a value inside the limits.
   - An input breaks its listed rule, or the result overflows the chosen float type.
 
-
 ### `cauchy`
 
 **In plain words:** Compares flow motion with resistance to compression. Use it when a pressure change can compress the material.
 
-- **Call:** `CALL "rm_dimensional_cauchy" USING BY VALUE COMP-2 RHO BY VALUE COMP-2 V BY VALUE COMP-2 K_BULK BY REFERENCE OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
+- **Call:** `CALL "rm_dimensional_cauchy" USING BY VALUE RHO BY VALUE V BY VALUE K-BULK BY REFERENCE OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -430,12 +413,11 @@ euler status +0000000000 value 0.25
   - Status other than 0: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `RM-D-FIELD` names the input. Correct it: give a value inside the limits.
   - An input breaks its listed rule, or the result overflows the chosen float type.
 
-
 ### `stokes_number`
 
 **In plain words:** Compares the time a particle needs to adjust its speed with the time for flow to pass an object. Use it to compare how closely particles follow a flow.
 
-- **Call:** `CALL "rm_dimensional_stokes_number" USING BY VALUE COMP-2 TAU BY VALUE COMP-2 V BY VALUE COMP-2 L BY REFERENCE OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
+- **Call:** `CALL "rm_dimensional_stokes_number" USING BY VALUE TAU BY VALUE V BY VALUE L BY REFERENCE OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -449,12 +431,11 @@ euler status +0000000000 value 0.25
   - Status other than 0: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `RM-D-FIELD` names the input. Correct it: give a value inside the limits.
   - An input breaks its listed rule, or the result overflows the chosen float type.
 
-
 ### `hartmann`
 
 **In plain words:** Compares magnetic effects with resistance to flow. Use it for an electrically conducting fluid in a magnetic field.
 
-- **Call:** `CALL "rm_dimensional_hartmann" USING BY VALUE COMP-2 B BY VALUE COMP-2 L BY VALUE COMP-2 SIGMA_E BY VALUE COMP-2 MU BY REFERENCE OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
+- **Call:** `CALL "rm_dimensional_hartmann" USING BY VALUE B BY VALUE L BY VALUE SIGMA-E BY VALUE MU BY REFERENCE OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -468,7 +449,6 @@ euler status +0000000000 value 0.25
 - **Errors:**
   - Status other than 0: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `RM-D-FIELD` names the input. Correct it: give a value inside the limits.
   - An input breaks its listed rule, or the result overflows the chosen float type.
-
 
 **Example for the group "Forces and motion":** every call has the sample value 2.0 for each input.
 
@@ -557,7 +537,7 @@ hartmann status +0000000000 value 4
 
 **In plain words:** Compares how fast motion spreads with how fast a substance spreads. Use it to compare mixing processes.
 
-- **Call:** `CALL "rm_dimensional_schmidt" USING BY VALUE COMP-2 NU BY VALUE COMP-2 D BY REFERENCE OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
+- **Call:** `CALL "rm_dimensional_schmidt" USING BY VALUE NU BY VALUE D BY REFERENCE OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -570,12 +550,11 @@ hartmann status +0000000000 value 4
   - Status other than 0: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `RM-D-FIELD` names the input. Correct it: give a value inside the limits.
   - An input breaks its listed rule, or the result overflows the chosen float type.
 
-
 ### `sherwood`
 
 **In plain words:** Compares substance transfer at a boundary with spreading by diffusion. Use it to compare transfer between a surface and a fluid.
 
-- **Call:** `CALL "rm_dimensional_sherwood" USING BY VALUE COMP-2 HM BY VALUE COMP-2 L BY VALUE COMP-2 D BY REFERENCE OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
+- **Call:** `CALL "rm_dimensional_sherwood" USING BY VALUE HM BY VALUE L BY VALUE D BY REFERENCE OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -589,12 +568,11 @@ hartmann status +0000000000 value 4
   - Status other than 0: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `RM-D-FIELD` names the input. Correct it: give a value inside the limits.
   - An input breaks its listed rule, or the result overflows the chosen float type.
 
-
 ### `lewis`
 
 **In plain words:** Compares how fast heat spreads with how fast a substance spreads. Use it when heat and mixing occur together.
 
-- **Call:** `CALL "rm_dimensional_lewis" USING BY VALUE COMP-2 ALPHA BY VALUE COMP-2 D BY REFERENCE OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
+- **Call:** `CALL "rm_dimensional_lewis" USING BY VALUE ALPHA BY VALUE D BY REFERENCE OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -607,12 +585,11 @@ hartmann status +0000000000 value 4
   - Status other than 0: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `RM-D-FIELD` names the input. Correct it: give a value inside the limits.
   - An input breaks its listed rule, or the result overflows the chosen float type.
 
-
 ### `mass_peclet`
 
 **In plain words:** Compares transport by moving fluid with spreading of a substance by diffusion. Use it to compare mixing along a flow.
 
-- **Call:** `CALL "rm_dimensional_mass_peclet" USING BY VALUE COMP-2 V BY VALUE COMP-2 L BY VALUE COMP-2 D BY REFERENCE OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
+- **Call:** `CALL "rm_dimensional_mass_peclet" USING BY VALUE V BY VALUE L BY VALUE D BY REFERENCE OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -626,12 +603,11 @@ hartmann status +0000000000 value 4
   - Status other than 0: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `RM-D-FIELD` names the input. Correct it: give a value inside the limits.
   - An input breaks its listed rule, or the result overflows the chosen float type.
 
-
 ### `damkohler`
 
 **In plain words:** Compares the rate of a first-order reaction with transport by moving fluid. Use it to judge whether reaction or travel time has the larger effect.
 
-- **Call:** `CALL "rm_dimensional_damkohler" USING BY VALUE COMP-2 K BY VALUE COMP-2 L BY VALUE COMP-2 V BY REFERENCE OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
+- **Call:** `CALL "rm_dimensional_damkohler" USING BY VALUE K BY VALUE L BY VALUE V BY REFERENCE OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -645,12 +621,11 @@ hartmann status +0000000000 value 4
   - Status other than 0: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `RM-D-FIELD` names the input. Correct it: give a value inside the limits.
   - An input breaks its listed rule, or the result overflows the chosen float type.
 
-
 ### `thiele_modulus`
 
 **In plain words:** Compares a first-order reaction with spreading inside a material. Use it to judge whether a substance can reach the interior before it reacts.
 
-- **Call:** `CALL "rm_dimensional_thiele_modulus" USING BY VALUE COMP-2 L BY VALUE COMP-2 K BY VALUE COMP-2 D BY REFERENCE OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
+- **Call:** `CALL "rm_dimensional_thiele_modulus" USING BY VALUE L BY VALUE K BY VALUE D BY REFERENCE OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -664,12 +639,11 @@ hartmann status +0000000000 value 4
   - Status other than 0: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `RM-D-FIELD` names the input. Correct it: give a value inside the limits.
   - An input breaks its listed rule, or the result overflows the chosen float type.
 
-
 ### `mass_stanton`
 
 **In plain words:** Compares substance transfer at a boundary with transport by moving fluid. Use it when you know the transfer coefficient and flow speed.
 
-- **Call:** `CALL "rm_dimensional_mass_stanton" USING BY VALUE COMP-2 HM BY VALUE COMP-2 V BY REFERENCE OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
+- **Call:** `CALL "rm_dimensional_mass_stanton" USING BY VALUE HM BY VALUE V BY REFERENCE OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -682,12 +656,11 @@ hartmann status +0000000000 value 4
   - Status other than 0: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `RM-D-FIELD` names the input. Correct it: give a value inside the limits.
   - An input breaks its listed rule, or the result overflows the chosen float type.
 
-
 ### `mass_biot`
 
 **In plain words:** Compares substance transfer at a boundary with spreading inside a solid. Use it to compare the resistance at the surface with the resistance inside.
 
-- **Call:** `CALL "rm_dimensional_mass_biot" USING BY VALUE COMP-2 HM BY VALUE COMP-2 L BY VALUE COMP-2 D BY REFERENCE OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
+- **Call:** `CALL "rm_dimensional_mass_biot" USING BY VALUE HM BY VALUE L BY VALUE D BY REFERENCE OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -700,7 +673,6 @@ hartmann status +0000000000 value 4
 - **Errors:**
   - Status other than 0: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `RM-D-FIELD` names the input. Correct it: give a value inside the limits.
   - An input breaks its listed rule, or the result overflows the chosen float type.
-
 
 **Example for the group "Substance transfer and reaction":** every call has the sample value 2.0 for each input.
 
@@ -761,64 +733,61 @@ mass_biot status +0000000000 value 2
 
 **In plain words:** Compares how fast motion spreads with how fast heat spreads. Use it to compare heat transfer in different fluids.
 
-- **Call:** `CALL "rm_dimensional_prandtl" USING BY VALUE COMP-2 CP BY VALUE COMP-2 MU BY VALUE COMP-2 K BY REFERENCE OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
+- **Call:** `CALL "rm_dimensional_prandtl" USING BY VALUE CP BY VALUE MU BY VALUE K BY REFERENCE OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `cp` | `COMP-2` |  | see the Inputs of the function in the shared page |  |
+| `cp` | `COMP-2` |  | value that the call writes or reads; see the result |  |
 | `mu` | `COMP-2` | Pa s | dynamic viscosity | finite, greater than 0 |
-| `k` | `COMP-2` |  | see the Inputs of the function in the shared page |  |
+| `k` | `COMP-2` |  | value that the call writes or reads; see the result |  |
 
 - **Result:** The prandtl value (unit 1). The call returns the status code in `STATUS-CODE`; 0 is success. The `f32` form is `rm_dimensional_prandtl_f32` with `COMP-1` items.
 - **Errors:**
   - Status other than 0: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `RM-D-FIELD` names the input. Correct it: give a value inside the limits.
   - An input breaks its listed rule, or the result overflows the chosen float type.
 
-
 ### `nusselt`
 
 **In plain words:** Compares heat transfer at a surface with conduction through the fluid. Use it to compare cooling or heating by fluid motion.
 
-- **Call:** `CALL "rm_dimensional_nusselt" USING BY VALUE COMP-2 H BY VALUE COMP-2 L BY VALUE COMP-2 K BY REFERENCE OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
+- **Call:** `CALL "rm_dimensional_nusselt" USING BY VALUE H BY VALUE L BY VALUE K BY REFERENCE OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `h` | `COMP-2` |  | see the Inputs of the function in the shared page |  |
+| `h` | `COMP-2` |  | value that the call writes or reads; see the result |  |
 | `l` | `COMP-2` | m | characteristic length | finite, greater than 0 |
-| `k` | `COMP-2` |  | see the Inputs of the function in the shared page |  |
+| `k` | `COMP-2` |  | value that the call writes or reads; see the result |  |
 
 - **Result:** The nusselt value (unit 1). The call returns the status code in `STATUS-CODE`; 0 is success. The `f32` form is `rm_dimensional_nusselt_f32` with `COMP-1` items.
 - **Errors:**
   - Status other than 0: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `RM-D-FIELD` names the input. Correct it: give a value inside the limits.
   - An input breaks its listed rule, or the result overflows the chosen float type.
 
-
 ### `biot`
 
 **In plain words:** Compares heat transfer at a surface with conduction inside a solid. Use it to judge how strongly the temperature can vary inside the solid.
 
-- **Call:** `CALL "rm_dimensional_biot" USING BY VALUE COMP-2 H BY VALUE COMP-2 L BY VALUE COMP-2 K BY REFERENCE OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
+- **Call:** `CALL "rm_dimensional_biot" USING BY VALUE H BY VALUE L BY VALUE K BY REFERENCE OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `h` | `COMP-2` |  | see the Inputs of the function in the shared page |  |
+| `h` | `COMP-2` |  | value that the call writes or reads; see the result |  |
 | `l` | `COMP-2` | m | characteristic length | finite, greater than 0 |
-| `k` | `COMP-2` |  | see the Inputs of the function in the shared page |  |
+| `k` | `COMP-2` |  | value that the call writes or reads; see the result |  |
 
 - **Result:** The biot value (unit 1). The call returns the status code in `STATUS-CODE`; 0 is success. The `f32` form is `rm_dimensional_biot_f32` with `COMP-1` items.
 - **Errors:**
   - Status other than 0: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `RM-D-FIELD` names the input. Correct it: give a value inside the limits.
   - An input breaks its listed rule, or the result overflows the chosen float type.
 
-
 ### `peclet`
 
 **In plain words:** Compares heat carried by moving fluid with heat spreading by diffusion. Use it to compare heat transport along a flow.
 
-- **Call:** `CALL "rm_dimensional_peclet" USING BY VALUE COMP-2 V BY VALUE COMP-2 L BY VALUE COMP-2 ALPHA BY REFERENCE OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
+- **Call:** `CALL "rm_dimensional_peclet" USING BY VALUE V BY VALUE L BY VALUE ALPHA BY REFERENCE OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -832,32 +801,30 @@ mass_biot status +0000000000 value 2
   - Status other than 0: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `RM-D-FIELD` names the input. Correct it: give a value inside the limits.
   - An input breaks its listed rule, or the result overflows the chosen float type.
 
-
 ### `stanton`
 
 **In plain words:** Compares heat transfer at a surface with the heat carried by a flow. Use it to compare heating or cooling at different flow speeds.
 
-- **Call:** `CALL "rm_dimensional_stanton" USING BY VALUE COMP-2 H BY VALUE COMP-2 RHO BY VALUE COMP-2 V BY VALUE COMP-2 CP BY REFERENCE OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
+- **Call:** `CALL "rm_dimensional_stanton" USING BY VALUE H BY VALUE RHO BY VALUE V BY VALUE CP BY REFERENCE OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `h` | `COMP-2` |  | see the Inputs of the function in the shared page |  |
+| `h` | `COMP-2` |  | value that the call writes or reads; see the result |  |
 | `rho` | `COMP-2` | kg/m³ | density | finite, greater than 0 |
 | `v` | `COMP-2` | m/s | flow speed | finite, greater than 0 |
-| `cp` | `COMP-2` |  | see the Inputs of the function in the shared page |  |
+| `cp` | `COMP-2` |  | value that the call writes or reads; see the result |  |
 
 - **Result:** The stanton value (unit 1). The call returns the status code in `STATUS-CODE`; 0 is success. The `f32` form is `rm_dimensional_stanton_f32` with `COMP-1` items.
 - **Errors:**
   - Status other than 0: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `RM-D-FIELD` names the input. Correct it: give a value inside the limits.
   - An input breaks its listed rule, or the result overflows the chosen float type.
 
-
 ### `fourier`
 
 **In plain words:** Compares elapsed time with the time for heat to spread across a length. Use it to compare heating or cooling at different times.
 
-- **Call:** `CALL "rm_dimensional_fourier" USING BY VALUE COMP-2 ALPHA BY VALUE COMP-2 T BY VALUE COMP-2 L BY REFERENCE OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
+- **Call:** `CALL "rm_dimensional_fourier" USING BY VALUE ALPHA BY VALUE T BY VALUE L BY REFERENCE OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -871,17 +838,16 @@ mass_biot status +0000000000 value 2
   - Status other than 0: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `RM-D-FIELD` names the input. Correct it: give a value inside the limits.
   - An input breaks its listed rule, or the result overflows the chosen float type.
 
-
 ### `jakob`
 
 **In plain words:** Compares heat from a temperature change with heat needed for vaporization. Use it for boiling or condensation calculations.
 
-- **Call:** `CALL "rm_dimensional_jakob" USING BY VALUE COMP-2 CP BY VALUE COMP-2 DT BY VALUE COMP-2 H_FG BY REFERENCE OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
+- **Call:** `CALL "rm_dimensional_jakob" USING BY VALUE CP BY VALUE DT BY VALUE H-FG BY REFERENCE OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `cp` | `COMP-2` |  | see the Inputs of the function in the shared page |  |
+| `cp` | `COMP-2` |  | value that the call writes or reads; see the result |  |
 | `dt` | `COMP-2` | K | wall temperature minus saturation temperature | finite, any sign |
 | `h_fg` | `COMP-2` | J/kg | latent heat of vaporization | finite, greater than 0 |
 
@@ -890,17 +856,16 @@ mass_biot status +0000000000 value 2
   - Status other than 0: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `RM-D-FIELD` names the input. Correct it: give a value inside the limits.
   - An input breaks its listed rule, or the result overflows the chosen float type.
 
-
 ### `stefan`
 
 **In plain words:** Compares heat from a temperature change with heat needed for melting. Use it for melting or freezing calculations.
 
-- **Call:** `CALL "rm_dimensional_stefan" USING BY VALUE COMP-2 CP BY VALUE COMP-2 DT BY VALUE COMP-2 L_F BY REFERENCE OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
+- **Call:** `CALL "rm_dimensional_stefan" USING BY VALUE CP BY VALUE DT BY VALUE L-F BY REFERENCE OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `cp` | `COMP-2` |  | see the Inputs of the function in the shared page |  |
+| `cp` | `COMP-2` |  | value that the call writes or reads; see the result |  |
 | `dt` | `COMP-2` | K | signed temperature difference | finite, any sign |
 | `l_f` | `COMP-2` | J/kg | latent heat of melting | finite, greater than 0 |
 
@@ -909,12 +874,11 @@ mass_biot status +0000000000 value 2
   - Status other than 0: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `RM-D-FIELD` names the input. Correct it: give a value inside the limits.
   - An input breaks its listed rule, or the result overflows the chosen float type.
 
-
 ### `graetz`
 
 **In plain words:** Compares heat carried along a passage with heat spreading across it. Use it when the distance from the entrance matters.
 
-- **Call:** `CALL "rm_dimensional_graetz" USING BY VALUE COMP-2 V BY VALUE COMP-2 D BY VALUE COMP-2 X BY VALUE COMP-2 ALPHA BY REFERENCE OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
+- **Call:** `CALL "rm_dimensional_graetz" USING BY VALUE V BY VALUE D BY VALUE X BY VALUE ALPHA BY REFERENCE OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -929,25 +893,23 @@ mass_biot status +0000000000 value 2
   - Status other than 0: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `RM-D-FIELD` names the input. Correct it: give a value inside the limits.
   - An input breaks its listed rule, or the result overflows the chosen float type.
 
-
 ### `boiling`
 
 **In plain words:** Compares heat supplied at a surface with heat needed to vaporize the flowing mass. Use it to compare boiling conditions.
 
-- **Call:** `CALL "rm_dimensional_boiling" USING BY VALUE COMP-2 Q BY VALUE COMP-2 MASS_FLUX BY VALUE COMP-2 H_FG BY REFERENCE OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
+- **Call:** `CALL "rm_dimensional_boiling" USING BY VALUE Q BY VALUE MASS-FLUX BY VALUE H-FG BY REFERENCE OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
 | `q` | `COMP-2` | W/m² | heat flux at the surface | finite, 0 or greater |
-| `mass_flux` | `COMP-2` |  | see the Inputs of the function in the shared page |  |
+| `mass_flux` | `COMP-2` |  | value that the call writes or reads; see the result |  |
 | `h_fg` | `COMP-2` | J/kg | latent heat of vaporization | finite, greater than 0 |
 
 - **Result:** The boiling value (unit 1). The call returns the status code in `STATUS-CODE`; 0 is success. The `f32` form is `rm_dimensional_boiling_f32` with `COMP-1` items.
 - **Errors:**
   - Status other than 0: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `RM-D-FIELD` names the input. Correct it: give a value inside the limits.
   - An input breaks its listed rule, or the result overflows the chosen float type.
-
 
 **Example for the group "Heat transfer":** every call has the sample value 2.0 for each input.
 
@@ -1016,7 +978,7 @@ boiling status +0000000000 value 0.5
 
 **In plain words:** Compares motion caused by a temperature-related density change with resistance to flow. Use it for fluid motion caused by heating.
 
-- **Call:** `CALL "rm_dimensional_grashof" USING BY VALUE COMP-2 G BY VALUE COMP-2 BETA BY VALUE COMP-2 DT BY VALUE COMP-2 L BY VALUE COMP-2 NU BY REFERENCE OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
+- **Call:** `CALL "rm_dimensional_grashof" USING BY VALUE G BY VALUE BETA BY VALUE DT BY VALUE L BY VALUE NU BY REFERENCE OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1032,12 +994,11 @@ boiling status +0000000000 value 0.5
   - Status other than 0: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `RM-D-FIELD` names the input. Correct it: give a value inside the limits.
   - An input breaks its listed rule, or the result overflows the chosen float type.
 
-
 ### `rayleigh`
 
 **In plain words:** Compares motion caused by heating with the spreading of both heat and motion. Use it to compare natural circulation.
 
-- **Call:** `CALL "rm_dimensional_rayleigh" USING BY VALUE COMP-2 G BY VALUE COMP-2 BETA BY VALUE COMP-2 DT BY VALUE COMP-2 L BY VALUE COMP-2 NU BY VALUE COMP-2 ALPHA BY REFERENCE OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
+- **Call:** `CALL "rm_dimensional_rayleigh" USING BY VALUE G BY VALUE BETA BY VALUE DT BY VALUE L BY VALUE NU BY VALUE ALPHA BY REFERENCE OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1054,12 +1015,11 @@ boiling status +0000000000 value 0.5
   - Status other than 0: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `RM-D-FIELD` names the input. Correct it: give a value inside the limits.
   - An input breaks its listed rule, or the result overflows the chosen float type.
 
-
 ### `richardson`
 
 **In plain words:** Compares motion caused by heating with motion supplied by a flow. Use it when both effects can move the fluid.
 
-- **Call:** `CALL "rm_dimensional_richardson" USING BY VALUE COMP-2 G BY VALUE COMP-2 BETA BY VALUE COMP-2 DT BY VALUE COMP-2 L BY VALUE COMP-2 V BY REFERENCE OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
+- **Call:** `CALL "rm_dimensional_richardson" USING BY VALUE G BY VALUE BETA BY VALUE DT BY VALUE L BY VALUE V BY REFERENCE OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1075,25 +1035,23 @@ boiling status +0000000000 value 0.5
   - Status other than 0: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `RM-D-FIELD` names the input. Correct it: give a value inside the limits.
   - An input breaks its listed rule, or the result overflows the chosen float type.
 
-
 ### `eckert`
 
 **In plain words:** Compares energy of flow motion with heat from a temperature difference. Use it to judge the role of flow energy in heating.
 
-- **Call:** `CALL "rm_dimensional_eckert" USING BY VALUE COMP-2 V BY VALUE COMP-2 CP BY VALUE COMP-2 DT BY REFERENCE OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
+- **Call:** `CALL "rm_dimensional_eckert" USING BY VALUE V BY VALUE CP BY VALUE DT BY REFERENCE OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
 | `v` | `COMP-2` | m/s | flow speed | finite, 0 or greater |
-| `cp` | `COMP-2` |  | see the Inputs of the function in the shared page |  |
+| `cp` | `COMP-2` |  | value that the call writes or reads; see the result |  |
 | `dt` | `COMP-2` | K | signed temperature difference | finite, any sign, but not 0 |
 
 - **Result:** The eckert value (unit 1). The call returns the status code in `STATUS-CODE`; 0 is success. The `f32` form is `rm_dimensional_eckert_f32` with `COMP-1` items.
 - **Errors:**
   - Status other than 0: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `RM-D-FIELD` names the input. Correct it: give a value inside the limits.
   - An input breaks its listed rule, or the result overflows the chosen float type.
-
 
 **Example for the group "Motion caused by heating":** every call has the sample value 2.0 for each input.
 
@@ -1138,195 +1096,186 @@ eckert status +0000000000 value 1
 
 **In plain words:** Counts the independent measurement kinds in a list. Use it to find how many combinations can have their units cancel.
 
-- **Call:** `CALL "rm_dimensional_rank" USING BY REFERENCE VARS BY VALUE BINARY-DOUBLE UNSIGNED VARS_LEN BY REFERENCE OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
+- **Call:** `CALL "rm_dimensional_rank" USING BY REFERENCE VARS BY VALUE VARS-LEN BY REFERENCE OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
 | `vars` | `reference` | unit 1 | 1 to 16 dimensions | each base exponent is from -16 to 16 |
-| `vars_len` | `BINARY-DOUBLE UNSIGNED` |  | see the Inputs of the function in the shared page |  |
-| `out` | `reference` |  | see the Inputs of the function in the shared page |  |
+| `vars_len` | `BINARY-DOUBLE UNSIGNED` |  | number of entries of `vars` | 0 or greater |
+| `out` | `reference` |  | value that the call writes or reads; see the result |  |
 
 - **Result:** The rank (unit 1), from 0 to 7; the group count is the variable count minus rank. The call returns the status code in `STATUS-CODE`; 0 is success. The `f32` form is `rm_dimensional_rank_f32` with `COMP-1` items.
 - **Errors:**
   - Status other than 0: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `RM-D-FIELD` names the input. Correct it: give a value inside the limits.
   - The variable list breaks its listed limits.
 
-
 ### `product_dimension`
 
 **In plain words:** Finds which units remain in a product of powered quantities. Use it to check whether a proposed combination has no units.
 
-- **Call:** `CALL "rm_dimensional_product_dimension" USING BY REFERENCE VARS BY VALUE BINARY-DOUBLE UNSIGNED VARS_LEN BY REFERENCE EXPONENTS BY VALUE BINARY-DOUBLE UNSIGNED EXPONENTS_LEN BY REFERENCE OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
+- **Call:** `CALL "rm_dimensional_product_dimension" USING BY REFERENCE VARS BY VALUE VARS-LEN BY REFERENCE EXPONENTS BY VALUE EXPONENTS-LEN BY REFERENCE OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
 | `vars` | `reference` | unit 1 | 1 to 16 dimensions | each base exponent is from -16 to 16 |
-| `vars_len` | `BINARY-DOUBLE UNSIGNED` |  | see the Inputs of the function in the shared page |  |
+| `vars_len` | `BINARY-DOUBLE UNSIGNED` |  | number of entries of `vars` | 0 or greater |
 | `exponents` | `reference` | unit 1 | one `i64` power for each variable | every `i64` value is allowed |
-| `exponents_len` | `BINARY-DOUBLE UNSIGNED` |  | see the Inputs of the function in the shared page |  |
-| `out` | `reference` |  | see the Inputs of the function in the shared page |  |
+| `exponents_len` | `BINARY-DOUBLE UNSIGNED` |  | number of entries of `exponents` | 0 or greater |
+| `out` | `reference` |  | value that the call writes or reads; see the result |  |
 
 - **Result:** The dimension of the product. The call returns the status code in `STATUS-CODE`; 0 is success. The `f32` form is `rm_dimensional_product_dimension_f32` with `COMP-1` items.
 - **Errors:**
   - Status other than 0: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `RM-D-FIELD` names the input. Correct it: give a value inside the limits.
   - The variables are invalid, the list lengths differ, or a resulting exponent is outside `i32`.
 
-
 ### `nullspace_basis`
 
 **In plain words:** Finds independent ways to combine measurements so their units cancel. Use it when you need whole-number powers.
 
-- **Call:** `CALL "rm_dimensional_nullspace_basis" USING BY REFERENCE VARS BY VALUE BINARY-DOUBLE UNSIGNED VARS_LEN BY REFERENCE OUT BY VALUE BINARY-DOUBLE UNSIGNED OUT_LEN BY REFERENCE OUT_COUNT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
+- **Call:** `CALL "rm_dimensional_nullspace_basis" USING BY REFERENCE VARS BY VALUE VARS-LEN BY REFERENCE OUT BY VALUE OUT-LEN BY REFERENCE OUT-COUNT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
 | `vars` | `reference` | unit 1 | 1 to 16 dimensions | each base exponent is from -16 to 16 |
-| `vars_len` | `BINARY-DOUBLE UNSIGNED` |  | see the Inputs of the function in the shared page |  |
+| `vars_len` | `BINARY-DOUBLE UNSIGNED` |  | number of entries of `vars` | 0 or greater |
 | `out` | `reference` | unit 1 | output rows of 16 `i64` entries | at least variable count minus rank rows |
-| `out_len` | `BINARY-DOUBLE UNSIGNED` |  | see the Inputs of the function in the shared page |  |
-| `out_count` | `reference` |  | see the Inputs of the function in the shared page |  |
+| `out_len` | `BINARY-DOUBLE UNSIGNED` |  | number of entries of `out` | 0 or greater |
+| `out_count` | `reference` |  | number of entries or characters written | set by the call |
 
 - **Result:** The number of rows written; each row holds integer powers, with unused entries zero and later rows unchanged. The call returns the status code in `STATUS-CODE`; 0 is success. The `f32` form is `rm_dimensional_nullspace_basis_f32` with `COMP-1` items.
 - **Errors:**
   - Status other than 0: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `RM-D-FIELD` names the input. Correct it: give a value inside the limits.
   - The variables are invalid, output space is short, or an exact result exceeds its integer range.
 
-
 ### `default_repeating`
 
 **In plain words:** Chooses measurements that can cancel the units of the others. Use it when you have no preferred choice.
 
-- **Call:** `CALL "rm_dimensional_default_repeating" USING BY REFERENCE VARS BY VALUE BINARY-DOUBLE UNSIGNED VARS_LEN BY REFERENCE OUT BY VALUE BINARY-DOUBLE UNSIGNED OUT_LEN BY REFERENCE OUT_COUNT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
+- **Call:** `CALL "rm_dimensional_default_repeating" USING BY REFERENCE VARS BY VALUE VARS-LEN BY REFERENCE OUT BY VALUE OUT-LEN BY REFERENCE OUT-COUNT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
 | `vars` | `reference` | unit 1 | 1 to 16 dimensions | each base exponent is from -16 to 16 |
-| `vars_len` | `BINARY-DOUBLE UNSIGNED` |  | see the Inputs of the function in the shared page |  |
+| `vars_len` | `BINARY-DOUBLE UNSIGNED` |  | number of entries of `vars` | 0 or greater |
 | `out` | `reference` | unit 1 | an index buffer with at least rank entries |  |
-| `out_len` | `BINARY-DOUBLE UNSIGNED` |  | see the Inputs of the function in the shared page |  |
-| `out_count` | `reference` |  | see the Inputs of the function in the shared page |  |
+| `out_len` | `BINARY-DOUBLE UNSIGNED` |  | number of entries of `out` | 0 or greater |
+| `out_count` | `reference` |  | number of entries or characters written | set by the call |
 
 - **Result:** The count written; the first independent variable indices, in input order; later entries are unchanged. The call returns the status code in `STATUS-CODE`; 0 is success. The `f32` form is `rm_dimensional_default_repeating_f32` with `COMP-1` items.
 - **Errors:**
   - Status other than 0: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `RM-D-FIELD` names the input. Correct it: give a value inside the limits.
   - The variables are invalid or output space is short.
 
-
 ### `repeating_by_preference`
 
 **In plain words:** Chooses measurements that can cancel the units of the others in your preferred order. Use it when some measurements are easier to control.
 
-- **Call:** `CALL "rm_dimensional_repeating_by_preference" USING BY REFERENCE VARS BY VALUE BINARY-DOUBLE UNSIGNED VARS_LEN BY REFERENCE ORDER BY VALUE BINARY-DOUBLE UNSIGNED ORDER_LEN BY REFERENCE OUT BY VALUE BINARY-DOUBLE UNSIGNED OUT_LEN BY REFERENCE OUT_COUNT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
+- **Call:** `CALL "rm_dimensional_repeating_by_preference" USING BY REFERENCE VARS BY VALUE VARS-LEN BY REFERENCE ORDER BY VALUE ORDER-LEN BY REFERENCE OUT BY VALUE OUT-LEN BY REFERENCE OUT-COUNT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
 | `vars` | `reference` | unit 1 | 1 to 16 dimensions | each base exponent is from -16 to 16 |
-| `vars_len` | `BINARY-DOUBLE UNSIGNED` |  | see the Inputs of the function in the shared page |  |
+| `vars_len` | `BINARY-DOUBLE UNSIGNED` |  | number of entries of `vars` | 0 or greater |
 | `order` | `reference` | unit 1 | every variable index exactly once, in preference order |  |
-| `order_len` | `BINARY-DOUBLE UNSIGNED` |  | see the Inputs of the function in the shared page |  |
+| `order_len` | `BINARY-DOUBLE UNSIGNED` |  | number of entries of `order` | 0 or greater |
 | `out` | `reference` | unit 1 | an index buffer with at least rank entries |  |
-| `out_len` | `BINARY-DOUBLE UNSIGNED` |  | see the Inputs of the function in the shared page |  |
-| `out_count` | `reference` |  | see the Inputs of the function in the shared page |  |
+| `out_len` | `BINARY-DOUBLE UNSIGNED` |  | number of entries of `out` | 0 or greater |
+| `out_count` | `reference` |  | number of entries or characters written | set by the call |
 
 - **Result:** The count written; independent variable indices in preference order, with later entries unchanged. The call returns the status code in `STATUS-CODE`; 0 is success. The `f32` form is `rm_dimensional_repeating_by_preference_f32` with `COMP-1` items.
 - **Errors:**
   - Status other than 0: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `RM-D-FIELD` names the input. Correct it: give a value inside the limits.
   - The variables are invalid, order is not a permutation, or output space is short.
 
-
 ### `is_repeating_set`
 
 **In plain words:** Checks whether your chosen measurements can cancel all the other units. Use it before you build groups with a chosen set.
 
-- **Call:** `CALL "rm_dimensional_is_repeating_set" USING BY REFERENCE VARS BY VALUE BINARY-DOUBLE UNSIGNED VARS_LEN BY REFERENCE REPEATING BY VALUE BINARY-DOUBLE UNSIGNED REPEATING_LEN BY REFERENCE OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
+- **Call:** `CALL "rm_dimensional_is_repeating_set" USING BY REFERENCE VARS BY VALUE VARS-LEN BY REFERENCE REPEATING BY VALUE REPEATING-LEN BY REFERENCE OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
 | `vars` | `reference` | unit 1 | 1 to 16 dimensions | each base exponent is from -16 to 16 |
-| `vars_len` | `BINARY-DOUBLE UNSIGNED` |  | see the Inputs of the function in the shared page |  |
+| `vars_len` | `BINARY-DOUBLE UNSIGNED` |  | number of entries of `vars` | 0 or greater |
 | `repeating` | `reference` | unit 1 | distinct indices, each less than the variable count |  |
-| `repeating_len` | `BINARY-DOUBLE UNSIGNED` |  | see the Inputs of the function in the shared page |  |
-| `out` | `reference` |  | see the Inputs of the function in the shared page |  |
+| `repeating_len` | `BINARY-DOUBLE UNSIGNED` |  | number of entries of `repeating` | 0 or greater |
+| `out` | `reference` |  | value that the call writes or reads; see the result |  |
 
 - **Result:** True for an independent set of rank variables; false for dependent sets or a wrong count. The call returns the status code in `STATUS-CODE`; 0 is success. The `f32` form is `rm_dimensional_is_repeating_set_f32` with `COMP-1` items.
 - **Errors:**
   - Status other than 0: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `RM-D-FIELD` names the input. Correct it: give a value inside the limits.
   - The variables are invalid or an index is repeated or outside the variable list.
 
-
 ### `pi_groups`
 
 **In plain words:** Builds combinations of measurements whose units cancel. Use it when you want each remaining measurement to have its own comparison group.
 
-- **Call:** `CALL "rm_dimensional_pi_groups" USING BY REFERENCE VARS BY VALUE BINARY-DOUBLE UNSIGNED VARS_LEN BY REFERENCE REPEATING BY VALUE BINARY-DOUBLE UNSIGNED REPEATING_LEN BY REFERENCE OUT BY VALUE BINARY-DOUBLE UNSIGNED OUT_LEN BY REFERENCE OUT_COUNT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
+- **Call:** `CALL "rm_dimensional_pi_groups" USING BY REFERENCE VARS BY VALUE VARS-LEN BY REFERENCE REPEATING BY VALUE REPEATING-LEN BY REFERENCE OUT BY VALUE OUT-LEN BY REFERENCE OUT-COUNT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
 | `vars` | `reference` | unit 1 | 1 to 16 dimensions | each base exponent is from -16 to 16 |
-| `vars_len` | `BINARY-DOUBLE UNSIGNED` |  | see the Inputs of the function in the shared page |  |
+| `vars_len` | `BINARY-DOUBLE UNSIGNED` |  | number of entries of `vars` | 0 or greater |
 | `repeating` | `reference` | unit 1 | rank distinct valid variable indices | their dimensions must be independent |
-| `repeating_len` | `BINARY-DOUBLE UNSIGNED` |  | see the Inputs of the function in the shared page |  |
+| `repeating_len` | `BINARY-DOUBLE UNSIGNED` |  | number of entries of `repeating` | 0 or greater |
 | `out` | `reference` | unit 1 | rows of 16 rational powers | at least variable count minus rank rows |
-| `out_len` | `BINARY-DOUBLE UNSIGNED` |  | see the Inputs of the function in the shared page |  |
-| `out_count` | `reference` |  | see the Inputs of the function in the shared page |  |
+| `out_len` | `BINARY-DOUBLE UNSIGNED` |  | number of entries of `out` | 0 or greater |
+| `out_count` | `reference` |  | number of entries or characters written | set by the call |
 
 - **Result:** The number of groups written; one row per nonrepeating variable in input order, with its power 1; unused entries are zero and later rows unchanged. The call returns the status code in `STATUS-CODE`; 0 is success. The `f32` form is `rm_dimensional_pi_groups_f32` with `COMP-1` items.
 - **Errors:**
   - Status other than 0: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `RM-D-FIELD` names the input. Correct it: give a value inside the limits.
   - The variables or repeating set are invalid, output space is short, or exact arithmetic exceeds its range.
 
-
 ### `pi_value`
 
 **In plain words:** Calculates the value of a combination whose units cancel. Use it after you have chosen the powers of the measurements.
 
-- **Call:** `CALL "rm_dimensional_pi_value" USING BY REFERENCE GROUP BY VALUE BINARY-DOUBLE UNSIGNED GROUP_LEN BY REFERENCE VALUES BY VALUE BINARY-DOUBLE UNSIGNED VALUES_LEN BY REFERENCE OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
+- **Call:** `CALL "rm_dimensional_pi_value" USING BY REFERENCE GROUP BY VALUE GROUP-LEN BY REFERENCE VALUES BY VALUE VALUES-LEN BY REFERENCE OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
 | `group` | `reference` | unit 1 | 1 to 16 rational powers | reduced denominators 1 or 2, with powers from -16 to 16 |
-| `group_len` | `BINARY-DOUBLE UNSIGNED` |  | see the Inputs of the function in the shared page |  |
+| `group_len` | `BINARY-DOUBLE UNSIGNED` |  | number of entries of `group` | 0 or greater |
 | `values` | `reference` | coherent units matching the group | one finite, positive value for each power |  |
-| `values_len` | `BINARY-DOUBLE UNSIGNED` |  | see the Inputs of the function in the shared page |  |
-| `out` | `reference` |  | see the Inputs of the function in the shared page |  |
+| `values_len` | `BINARY-DOUBLE UNSIGNED` |  | number of entries of `values` | 0 or greater |
+| `out` | `reference` |  | value that the call writes or reads; see the result |  |
 
 - **Result:** The group value (unit 1 for powers that cancel the input dimensions). The call returns the status code in `STATUS-CODE`; 0 is success. The `f32` form is `rm_dimensional_pi_value_f32` with `COMP-1` items.
 - **Errors:**
   - Status other than 0: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `RM-D-FIELD` names the input. Correct it: give a value inside the limits.
   - The powers break their rules, values have the wrong count or are not finite and positive, or the result overflows.
 
-
 ### `prototype_value`
 
 **In plain words:** Finds a measurement for a full-size system that keeps the same comparison number as a model. Use it to match one group between the two systems.
 
-- **Call:** `CALL "rm_dimensional_prototype_value" USING BY REFERENCE GROUP BY VALUE BINARY-DOUBLE UNSIGNED GROUP_LEN BY REFERENCE MODEL BY VALUE BINARY-DOUBLE UNSIGNED MODEL_LEN BY REFERENCE PROTOTYPE BY VALUE BINARY-DOUBLE UNSIGNED PROTOTYPE_LEN BY VALUE BINARY-DOUBLE UNSIGNED UNKNOWN BY REFERENCE OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
+- **Call:** `CALL "rm_dimensional_prototype_value" USING BY REFERENCE GROUP BY VALUE GROUP-LEN BY REFERENCE MODEL BY VALUE MODEL-LEN BY REFERENCE PROTOTYPE BY VALUE PROTOTYPE-LEN BY VALUE UNKNOWN BY REFERENCE OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
 | `group` | `reference` | unit 1 | 1 to 16 rational powers | reduced denominators 1 or 2, with powers from -16 to 16 |
-| `group_len` | `BINARY-DOUBLE UNSIGNED` |  | see the Inputs of the function in the shared page |  |
+| `group_len` | `BINARY-DOUBLE UNSIGNED` |  | number of entries of `group` | 0 or greater |
 | `model` | `reference` | coherent units | one finite, positive measurement per power |  |
-| `model_len` | `BINARY-DOUBLE UNSIGNED` |  | see the Inputs of the function in the shared page |  |
+| `model_len` | `BINARY-DOUBLE UNSIGNED` |  | number of entries of `model` | 0 or greater |
 | `prototype` | `reference` | same coherent units | one finite, positive measurement per power, including a positive placeholder at the unknown position |  |
-| `prototype_len` | `BINARY-DOUBLE UNSIGNED` |  | see the Inputs of the function in the shared page |  |
+| `prototype_len` | `BINARY-DOUBLE UNSIGNED` |  | number of entries of `prototype` | 0 or greater |
 | `unknown` | `BINARY-DOUBLE UNSIGNED` | unit 1 | a valid group index whose power is 1 or -1 |  |
-| `out` | `reference` |  | see the Inputs of the function in the shared page |  |
+| `out` | `reference` |  | value that the call writes or reads; see the result |  |
 
 - **Result:** The unknown prototype measurement, in the same unit as that model entry. The call returns the status code in `STATUS-CODE`; 0 is success. The `f32` form is `rm_dimensional_prototype_value_f32` with `COMP-1` items.
 - **Errors:**
   - Status other than 0: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `RM-D-FIELD` names the input. Correct it: give a value inside the limits.
   - The group, model, prototype or unknown breaks its listed rules, or the result overflows.
-
 
 **Dimension text and definitions**
 
@@ -1334,77 +1283,73 @@ eckert status +0000000000 value 1
 
 **In plain words:** Writes the kind of measurement as short text. Use it to display a dimension without storing a measured value.
 
-- **Call:** `CALL "rm_dimensional_format_dimension" USING BY REFERENCE D BY REFERENCE BUF BY VALUE BINARY-DOUBLE UNSIGNED BUF_LEN BY REFERENCE TEXT_LEN BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
+- **Call:** `CALL "rm_dimensional_format_dimension" USING BY REFERENCE D BY REFERENCE BUF BY VALUE BUF-LEN BY REFERENCE TEXT-LEN BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
 | `d` | `reference` | unit 1 | any dimension with `i32` exponents |  |
 | `buf` | `reference` | bytes | a writable buffer large enough for the complete UTF-8 text |  |
-| `buf_len` | `BINARY-DOUBLE UNSIGNED` |  | see the Inputs of the function in the shared page |  |
-| `text_len` | `reference` |  | see the Inputs of the function in the shared page |  |
+| `buf_len` | `BINARY-DOUBLE UNSIGNED` |  | number of entries of `buf` | 0 or greater |
+| `text_len` | `reference` |  | number of entries of `text` | 0 or greater |
 
 - **Result:** Text borrowed from the buffer, such as `M L^-1 T^-2`; `1` means no units. The call returns the status code in `STATUS-CODE`; 0 is success. The `f32` form is `rm_dimensional_format_dimension_f32` with `COMP-1` items.
 - **Errors:**
   - Status other than 0: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `RM-D-FIELD` names the input. Correct it: give a value inside the limits.
   - The buffer is too short.
 
-
 ### `parse_dimension`
 
 **In plain words:** Reads a kind of measurement from short text. Use it when a user or file supplies a dimension.
 
-- **Call:** `CALL "rm_dimensional_parse_dimension" USING BY REFERENCE TEXT BY VALUE BINARY-DOUBLE UNSIGNED TEXT_LEN BY REFERENCE OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
+- **Call:** `CALL "rm_dimensional_parse_dimension" USING BY REFERENCE TEXT BY VALUE TEXT-LEN BY REFERENCE OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
 | `text` | `reference` | no physical units | `1` alone, or symbols `M L T I Θ N J` with optional signed decimal `i32` powers after `^` | `Theta` also means `Θ`; separators are spaces, `*` or `·` |
-| `text_len` | `BINARY-DOUBLE UNSIGNED` |  | see the Inputs of the function in the shared page |  |
-| `out` | `reference` |  | see the Inputs of the function in the shared page |  |
+| `text_len` | `BINARY-DOUBLE UNSIGNED` |  | number of entries of `text` | 0 or greater |
+| `out` | `reference` |  | value that the call writes or reads; see the result |  |
 
 - **Result:** The parsed dimension; repeated symbols have their powers added. The call returns the status code in `STATUS-CODE`; 0 is success. The `f32` form is `rm_dimensional_parse_dimension_f32` with `COMP-1` items.
 - **Errors:**
   - Status other than 0: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `RM-D-FIELD` names the input. Correct it: give a value inside the limits.
   - The text breaks the grammar, an individual power does not fit in `i32`, or a sum of powers overflows `i32`.
 
-
 ### `catalog`
 
 **In plain words:** Lists the named comparison numbers that have stored definitions. Use it to browse the meanings of symbols and inputs.
 
-- **Call:** `CALL "rm_dimensional_catalog" USING BY VALUE BINARY-DOUBLE UNSIGNED INDEX BY REFERENCE OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
+- **Call:** `CALL "rm_dimensional_catalog" USING BY VALUE INDEX BY REFERENCE OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `index` | `BINARY-DOUBLE UNSIGNED` |  | see the Inputs of the function in the shared page |  |
-| `out` | `reference` |  | see the Inputs of the function in the shared page |  |
+| `index` | `BINARY-DOUBLE UNSIGNED` |  | value that the call writes or reads; see the result |  |
+| `out` | `reference` |  | value that the call writes or reads; see the result |  |
 
 - **Result:** A borrowed list of 23 named definitions, including factor dimensions and powers; Reynolds has two calculation forms. The call returns the status code in `STATUS-CODE`; 0 is success. The `f32` form is `rm_dimensional_catalog_f32` with `COMP-1` items.
 - **Errors:**
   - Status other than 0: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `RM-D-FIELD` names the input. Correct it: give a value inside the limits.
   - Never.
 
-
 ### `find`
 
 **In plain words:** Looks up the meaning of a named comparison number. Use it when you know its exact symbol.
 
-- **Call:** `CALL "rm_dimensional_find" USING BY REFERENCE SYMBOL BY VALUE BINARY-DOUBLE UNSIGNED SYMBOL_LEN BY REFERENCE OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
+- **Call:** `CALL "rm_dimensional_find" USING BY REFERENCE SYMBOL BY VALUE SYMBOL-LEN BY REFERENCE OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
 | `symbol` | `reference` | text, no physical units | an exact catalog symbol such as `Re` | case and spaces matter |
-| `symbol_len` | `BINARY-DOUBLE UNSIGNED` |  | see the Inputs of the function in the shared page |  |
-| `out` | `reference` |  | see the Inputs of the function in the shared page |  |
+| `symbol_len` | `BINARY-DOUBLE UNSIGNED` |  | number of entries of `symbol` | 0 or greater |
+| `out` | `reference` |  | value that the call writes or reads; see the result |  |
 
 - **Result:** A borrowed definition with its name, calculation function and factors. The call returns the status code in `STATUS-CODE`; 0 is success. The `f32` form is `rm_dimensional_find_f32` with `COMP-1` items.
 - **Errors:**
   - Status other than 0: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `RM-D-FIELD` names the input. Correct it: give a value inside the limits.
   - The symbol is not in the catalog.
-
 
 <!-- functions:end -->
 
