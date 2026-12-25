@@ -4,3 +4,4 @@ Plan: read AGENTS.md, build tools/bibliography.py (--check/--write), registers f
 - tool + register written, check passes?; next: run rust doc/page tests, add tests/bibliography/main.rs, gate hook, AGENTS.md, README docs, spec work: keys
 - committed register + tool; next: tests/bibliography/main.rs, run doc tests
 - tool ruff clean, 12 rust tests pass; running clippy/fn_docs, then done
+- clippy+fmt clean, committing final

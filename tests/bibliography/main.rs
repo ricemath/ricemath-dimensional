@@ -18,7 +18,10 @@ impl Sample {
         s.put("docs/bibliography/functions.toml", "[\"alpha\"]\nkind = \"definition\"\nmethod = \"docs/methods/m.md#alpha\"\nrefs = [{ work = \"w1\", locator = \"missing\", read = \"none\", role = \"see-also\" }]\nnote = \"n\"\n\n[\"beta\"]\nkind = \"algorithm\"\nmethod = \"docs/methods/m.md#beta\"\nrefs = [{ work = \"w1\", locator = \"missing\", read = \"none\", role = \"algorithm\" }]\nnote = \"n\"\n");
         s.put("docs/bibliography/first-gaps.txt", "beta\n");
         s.put("docs/missing-citations.txt", "beta\tno source read\n");
-        s.put("docs/methods/m.md", "## alpha\n\nText.\n\n## beta\n\nText.\n");
+        s.put(
+            "docs/methods/m.md",
+            "## alpha\n\nText.\n\n## beta\n\nText.\n",
+        );
         let (code, out) = s.run("--write");
         assert_eq!(code, 0, "{out}");
         s
@@ -47,7 +50,11 @@ impl Sample {
             .arg(&self.0)
             .output()
             .unwrap();
-        let text = format!("{}{}", String::from_utf8_lossy(&out.stdout), String::from_utf8_lossy(&out.stderr));
+        let text = format!(
+            "{}{}",
+            String::from_utf8_lossy(&out.stdout),
+            String::from_utf8_lossy(&out.stderr)
+        );
         (out.status.code().unwrap_or(-1), text)
     }
 
@@ -78,7 +85,11 @@ fn good_sample_passes_and_write_is_stable() {
 #[test]
 fn new_function_without_entry_fails_and_is_named() {
     let s = Sample::new("noentry");
-    s.edit("src/m.rs", "pub fn beta() {}", "pub fn beta() {}\npub fn gamma() {}");
+    s.edit(
+        "src/m.rs",
+        "pub fn beta() {}",
+        "pub fn beta() {}\npub fn gamma() {}",
+    );
     s.fails_with("gamma: no entry");
 }
 
@@ -107,21 +118,33 @@ fn complete_function_in_gap_list_fails() {
 #[test]
 fn name_missing_in_src_fails() {
     let s = Sample::new("nosrc");
-    s.edit("docs/bibliography/functions.toml", "[\"beta\"]", "[\"delta\"]");
+    s.edit(
+        "docs/bibliography/functions.toml",
+        "[\"beta\"]",
+        "[\"delta\"]",
+    );
     s.fails_with("delta: not a public function in src/");
 }
 
 #[test]
 fn ref_with_unknown_work_fails() {
     let s = Sample::new("nowork");
-    s.edit("docs/bibliography/functions.toml", "work = \"w1\", locator = \"missing\", read = \"none\", role = \"see-also\"", "work = \"zzz\", locator = \"missing\", read = \"none\", role = \"see-also\"");
+    s.edit(
+        "docs/bibliography/functions.toml",
+        "work = \"w1\", locator = \"missing\", read = \"none\", role = \"see-also\"",
+        "work = \"zzz\", locator = \"missing\", read = \"none\", role = \"see-also\"",
+    );
     s.fails_with("ref names no work: 'zzz'");
 }
 
 #[test]
 fn via_without_via_key_fails() {
     let s = Sample::new("novia");
-    s.edit("docs/bibliography/functions.toml", "locator = \"missing\", read = \"none\", role = \"algorithm\"", "locator = \"p. 1\", read = \"via\", role = \"algorithm\"");
+    s.edit(
+        "docs/bibliography/functions.toml",
+        "locator = \"missing\", read = \"none\", role = \"algorithm\"",
+        "locator = \"p. 1\", read = \"via\", role = \"algorithm\"",
+    );
     s.fails_with("read = via needs `via`");
 }
 
@@ -135,7 +158,11 @@ fn missing_heading_fails() {
 #[test]
 fn direct_ref_without_locator_fails() {
     let s = Sample::new("noloc");
-    s.edit("docs/bibliography/functions.toml", "locator = \"missing\", read = \"none\", role = \"algorithm\"", "locator = \"missing\", read = \"direct\", role = \"algorithm\"");
+    s.edit(
+        "docs/bibliography/functions.toml",
+        "locator = \"missing\", read = \"none\", role = \"algorithm\"",
+        "locator = \"missing\", read = \"direct\", role = \"algorithm\"",
+    );
     s.fails_with("needs a locator");
 }
 
