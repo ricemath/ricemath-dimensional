@@ -32,7 +32,8 @@ def render() -> str:
         "",
         "use core::sync::atomic::AtomicPtr;",
         "",
-        "/// One pointer to each exported C function, so that the linker keeps them in the module file.",
+        "/// One pointer to each exported C function, "
+        "so that the linker keeps them in the module file.",
         "#[used]",
         f"pub(crate) static KEEP: [AtomicPtr<()>; {len(items)}] = [",
     ]
