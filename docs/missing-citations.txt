@@ -1,0 +1,24 @@
+Rational::from_int	next part
+Rational::new	next part
+Rational::numer	next part
+Rational::denom	next part
+Rational::is_zero	next part
+Rational::is_integer	next part
+Rational::checked_add	next part
+Rational::checked_sub	next part
+Rational::checked_mul	next part
+Rational::checked_div	next part
+Rational::checked_neg	next part
+catalog	table typed from the stub doc; no source was read
+Echelon::new	Gauss-Jordan elimination; no source was read
+nullspace_basis	null space from the echelon form; no source was read
+default_repeating	next part
+repeating_by_preference	next part
+is_repeating_set	next part
+pi_groups	next part
+pi_value	next part
+prototype_value	next part
+Measured::new	next part
+Measured::exact	next part
+Measured::value	next part
+Measured::std_dev	next part
