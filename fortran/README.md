@@ -23,7 +23,7 @@ end program example
 Build the C library of `capi/`, then link your program with the module sources in `fortran/src/`
 and the library.
 
-<!-- functions:begin (made by tools/gen_language_pages.py) -->
+<!-- functions:begin -->
 
 ## Functions
 

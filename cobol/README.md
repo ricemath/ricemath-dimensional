@@ -30,7 +30,7 @@ PROCEDURE DIVISION.
 The status is 0 on success. Any other value is a kind plus 256 times the position of the
 argument; `RM-DETAIL` holds the reason.
 
-<!-- functions:begin (made by tools/gen_language_pages.py) -->
+<!-- functions:begin -->
 
 ## Functions
 
