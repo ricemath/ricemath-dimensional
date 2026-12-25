@@ -1,0 +1,379 @@
+# One table per public function. See README.md in this folder.
+
+["reynolds"]
+kind = "definition"
+method = "docs/methods/flow.md#reynolds"
+refs = [
+  { work = "incropera-textbook", locator = "missing", read = "none", role = "see-also" },
+  { work = "bird-textbook", locator = "missing", read = "none", role = "see-also" },
+]
+note = "defining product of the number; written from the code and the spec"
+
+["reynolds_kinematic"]
+kind = "definition"
+method = "docs/methods/flow.md#reynolds_kinematic"
+refs = [
+  { work = "incropera-textbook", locator = "missing", read = "none", role = "see-also" },
+  { work = "bird-textbook", locator = "missing", read = "none", role = "see-also" },
+]
+note = "defining product of the number; written from the code and the spec"
+
+["mach"]
+kind = "definition"
+method = "docs/methods/flow.md#mach"
+refs = [
+  { work = "incropera-textbook", locator = "missing", read = "none", role = "see-also" },
+  { work = "bird-textbook", locator = "missing", read = "none", role = "see-also" },
+]
+note = "defining product of the number; written from the code and the spec"
+
+["froude"]
+kind = "definition"
+method = "docs/methods/flow.md#froude"
+refs = [
+  { work = "incropera-textbook", locator = "missing", read = "none", role = "see-also" },
+  { work = "bird-textbook", locator = "missing", read = "none", role = "see-also" },
+]
+note = "defining product of the number; written from the code and the spec"
+
+["euler"]
+kind = "definition"
+method = "docs/methods/flow.md#euler"
+refs = [
+  { work = "incropera-textbook", locator = "missing", read = "none", role = "see-also" },
+  { work = "bird-textbook", locator = "missing", read = "none", role = "see-also" },
+]
+note = "defining product of the number; written from the code and the spec"
+
+["strouhal"]
+kind = "definition"
+method = "docs/methods/forces.md#strouhal"
+refs = [
+  { work = "incropera-textbook", locator = "missing", read = "none", role = "see-also" },
+  { work = "bird-textbook", locator = "missing", read = "none", role = "see-also" },
+]
+note = "defining product of the number; written from the code and the spec"
+
+["knudsen"]
+kind = "definition"
+method = "docs/methods/forces.md#knudsen"
+refs = [
+  { work = "incropera-textbook", locator = "missing", read = "none", role = "see-also" },
+  { work = "bird-textbook", locator = "missing", read = "none", role = "see-also" },
+]
+note = "defining product of the number; written from the code and the spec"
+
+["weber"]
+kind = "definition"
+method = "docs/methods/forces.md#weber"
+refs = [
+  { work = "incropera-textbook", locator = "missing", read = "none", role = "see-also" },
+  { work = "bird-textbook", locator = "missing", read = "none", role = "see-also" },
+]
+note = "defining product of the number; written from the code and the spec"
+
+["capillary"]
+kind = "definition"
+method = "docs/methods/forces.md#capillary"
+refs = [
+  { work = "incropera-textbook", locator = "missing", read = "none", role = "see-also" },
+  { work = "bird-textbook", locator = "missing", read = "none", role = "see-also" },
+]
+note = "defining product of the number; written from the code and the spec"
+
+["bond"]
+kind = "definition"
+method = "docs/methods/forces.md#bond"
+refs = [
+  { work = "incropera-textbook", locator = "missing", read = "none", role = "see-also" },
+  { work = "bird-textbook", locator = "missing", read = "none", role = "see-also" },
+]
+note = "defining product of the number; written from the code and the spec"
+
+["archimedes"]
+kind = "definition"
+method = "docs/methods/forces.md#archimedes"
+refs = [
+  { work = "incropera-textbook", locator = "missing", read = "none", role = "see-also" },
+  { work = "bird-textbook", locator = "missing", read = "none", role = "see-also" },
+]
+note = "defining product of the number; written from the code and the spec"
+
+["galilei"]
+kind = "definition"
+method = "docs/methods/forces.md#galilei"
+refs = [
+  { work = "incropera-textbook", locator = "missing", read = "none", role = "see-also" },
+  { work = "bird-textbook", locator = "missing", read = "none", role = "see-also" },
+]
+note = "defining product of the number; written from the code and the spec"
+
+["morton"]
+kind = "definition"
+method = "docs/methods/forces.md#morton"
+refs = [
+  { work = "incropera-textbook", locator = "missing", read = "none", role = "see-also" },
+  { work = "bird-textbook", locator = "missing", read = "none", role = "see-also" },
+]
+note = "defining product of the number; written from the code and the spec"
+
+["ohnesorge"]
+kind = "definition"
+method = "docs/methods/forces.md#ohnesorge"
+refs = [
+  { work = "incropera-textbook", locator = "missing", read = "none", role = "see-also" },
+  { work = "bird-textbook", locator = "missing", read = "none", role = "see-also" },
+]
+note = "defining product of the number; written from the code and the spec"
+
+["dean"]
+kind = "definition"
+method = "docs/methods/forces.md#dean"
+refs = [
+  { work = "incropera-textbook", locator = "missing", read = "none", role = "see-also" },
+  { work = "bird-textbook", locator = "missing", read = "none", role = "see-also" },
+]
+note = "defining product of the number; written from the code and the spec"
+
+["rossby"]
+kind = "definition"
+method = "docs/methods/forces.md#rossby"
+refs = [
+  { work = "incropera-textbook", locator = "missing", read = "none", role = "see-also" },
+  { work = "bird-textbook", locator = "missing", read = "none", role = "see-also" },
+]
+note = "defining product of the number; written from the code and the spec"
+
+["ekman"]
+kind = "definition"
+method = "docs/methods/forces.md#ekman"
+refs = [
+  { work = "incropera-textbook", locator = "missing", read = "none", role = "see-also" },
+  { work = "bird-textbook", locator = "missing", read = "none", role = "see-also" },
+]
+note = "defining product of the number; written from the code and the spec"
+
+["cauchy"]
+kind = "definition"
+method = "docs/methods/forces.md#cauchy"
+refs = [
+  { work = "incropera-textbook", locator = "missing", read = "none", role = "see-also" },
+  { work = "bird-textbook", locator = "missing", read = "none", role = "see-also" },
+]
+note = "defining product of the number; written from the code and the spec"
+
+["stokes_number"]
+kind = "definition"
+method = "docs/methods/forces.md#stokes_number"
+refs = [
+  { work = "incropera-textbook", locator = "missing", read = "none", role = "see-also" },
+  { work = "bird-textbook", locator = "missing", read = "none", role = "see-also" },
+]
+note = "defining product of the number; written from the code and the spec"
+
+["hartmann"]
+kind = "definition"
+method = "docs/methods/forces.md#hartmann"
+refs = [
+  { work = "incropera-textbook", locator = "missing", read = "none", role = "see-also" },
+  { work = "bird-textbook", locator = "missing", read = "none", role = "see-also" },
+]
+note = "defining product of the number; written from the code and the spec"
+
+["prandtl"]
+kind = "definition"
+method = "docs/methods/heat.md#prandtl"
+refs = [
+  { work = "incropera-textbook", locator = "missing", read = "none", role = "see-also" },
+  { work = "bird-textbook", locator = "missing", read = "none", role = "see-also" },
+]
+note = "defining product of the number; written from the code and the spec"
+
+["nusselt"]
+kind = "definition"
+method = "docs/methods/heat.md#nusselt"
+refs = [
+  { work = "incropera-textbook", locator = "missing", read = "none", role = "see-also" },
+  { work = "bird-textbook", locator = "missing", read = "none", role = "see-also" },
+]
+note = "defining product of the number; written from the code and the spec"
+
+["biot"]
+kind = "definition"
+method = "docs/methods/heat.md#biot"
+refs = [
+  { work = "incropera-textbook", locator = "missing", read = "none", role = "see-also" },
+  { work = "bird-textbook", locator = "missing", read = "none", role = "see-also" },
+]
+note = "defining product of the number; written from the code and the spec"
+
+["peclet"]
+kind = "definition"
+method = "docs/methods/heat.md#peclet"
+refs = [
+  { work = "incropera-textbook", locator = "missing", read = "none", role = "see-also" },
+  { work = "bird-textbook", locator = "missing", read = "none", role = "see-also" },
+]
+note = "defining product of the number; written from the code and the spec"
+
+["stanton"]
+kind = "definition"
+method = "docs/methods/heat.md#stanton"
+refs = [
+  { work = "incropera-textbook", locator = "missing", read = "none", role = "see-also" },
+  { work = "bird-textbook", locator = "missing", read = "none", role = "see-also" },
+]
+note = "defining product of the number; written from the code and the spec"
+
+["fourier"]
+kind = "definition"
+method = "docs/methods/heat.md#fourier"
+refs = [
+  { work = "incropera-textbook", locator = "missing", read = "none", role = "see-also" },
+  { work = "bird-textbook", locator = "missing", read = "none", role = "see-also" },
+]
+note = "defining product of the number; written from the code and the spec"
+
+["jakob"]
+kind = "definition"
+method = "docs/methods/heat.md#jakob"
+refs = [
+  { work = "incropera-textbook", locator = "missing", read = "none", role = "see-also" },
+  { work = "bird-textbook", locator = "missing", read = "none", role = "see-also" },
+]
+note = "defining product of the number; written from the code and the spec"
+
+["stefan"]
+kind = "definition"
+method = "docs/methods/heat.md#stefan"
+refs = [
+  { work = "incropera-textbook", locator = "missing", read = "none", role = "see-also" },
+  { work = "bird-textbook", locator = "missing", read = "none", role = "see-also" },
+]
+note = "defining product of the number; written from the code and the spec"
+
+["graetz"]
+kind = "definition"
+method = "docs/methods/heat.md#graetz"
+refs = [
+  { work = "incropera-textbook", locator = "missing", read = "none", role = "see-also" },
+  { work = "bird-textbook", locator = "missing", read = "none", role = "see-also" },
+]
+note = "defining product of the number; written from the code and the spec"
+
+["boiling"]
+kind = "definition"
+method = "docs/methods/heat.md#boiling"
+refs = [
+  { work = "incropera-textbook", locator = "missing", read = "none", role = "see-also" },
+  { work = "bird-textbook", locator = "missing", read = "none", role = "see-also" },
+]
+note = "defining product of the number; written from the code and the spec"
+
+["schmidt"]
+kind = "definition"
+method = "docs/methods/mass.md#schmidt"
+refs = [
+  { work = "incropera-textbook", locator = "missing", read = "none", role = "see-also" },
+  { work = "bird-textbook", locator = "missing", read = "none", role = "see-also" },
+]
+note = "defining product of the number; written from the code and the spec"
+
+["sherwood"]
+kind = "definition"
+method = "docs/methods/mass.md#sherwood"
+refs = [
+  { work = "incropera-textbook", locator = "missing", read = "none", role = "see-also" },
+  { work = "bird-textbook", locator = "missing", read = "none", role = "see-also" },
+]
+note = "defining product of the number; written from the code and the spec"
+
+["lewis"]
+kind = "definition"
+method = "docs/methods/mass.md#lewis"
+refs = [
+  { work = "incropera-textbook", locator = "missing", read = "none", role = "see-also" },
+  { work = "bird-textbook", locator = "missing", read = "none", role = "see-also" },
+]
+note = "defining product of the number; written from the code and the spec"
+
+["mass_peclet"]
+kind = "definition"
+method = "docs/methods/mass.md#mass_peclet"
+refs = [
+  { work = "incropera-textbook", locator = "missing", read = "none", role = "see-also" },
+  { work = "bird-textbook", locator = "missing", read = "none", role = "see-also" },
+]
+note = "defining product of the number; written from the code and the spec"
+
+["damkohler"]
+kind = "definition"
+method = "docs/methods/mass.md#damkohler"
+refs = [
+  { work = "incropera-textbook", locator = "missing", read = "none", role = "see-also" },
+  { work = "bird-textbook", locator = "missing", read = "none", role = "see-also" },
+]
+note = "defining product of the number; written from the code and the spec"
+
+["thiele_modulus"]
+kind = "definition"
+method = "docs/methods/mass.md#thiele_modulus"
+refs = [
+  { work = "incropera-textbook", locator = "missing", read = "none", role = "see-also" },
+  { work = "bird-textbook", locator = "missing", read = "none", role = "see-also" },
+]
+note = "defining product of the number; written from the code and the spec"
+
+["mass_stanton"]
+kind = "definition"
+method = "docs/methods/mass.md#mass_stanton"
+refs = [
+  { work = "incropera-textbook", locator = "missing", read = "none", role = "see-also" },
+  { work = "bird-textbook", locator = "missing", read = "none", role = "see-also" },
+]
+note = "defining product of the number; written from the code and the spec"
+
+["mass_biot"]
+kind = "definition"
+method = "docs/methods/mass.md#mass_biot"
+refs = [
+  { work = "incropera-textbook", locator = "missing", read = "none", role = "see-also" },
+  { work = "bird-textbook", locator = "missing", read = "none", role = "see-also" },
+]
+note = "defining product of the number; written from the code and the spec"
+
+["grashof"]
+kind = "definition"
+method = "docs/methods/convection.md#grashof"
+refs = [
+  { work = "incropera-textbook", locator = "missing", read = "none", role = "see-also" },
+  { work = "bird-textbook", locator = "missing", read = "none", role = "see-also" },
+]
+note = "defining product of the number; written from the code and the spec"
+
+["rayleigh"]
+kind = "definition"
+method = "docs/methods/convection.md#rayleigh"
+refs = [
+  { work = "incropera-textbook", locator = "missing", read = "none", role = "see-also" },
+  { work = "bird-textbook", locator = "missing", read = "none", role = "see-also" },
+]
+note = "defining product of the number; written from the code and the spec"
+
+["richardson"]
+kind = "definition"
+method = "docs/methods/convection.md#richardson"
+refs = [
+  { work = "incropera-textbook", locator = "missing", read = "none", role = "see-also" },
+  { work = "bird-textbook", locator = "missing", read = "none", role = "see-also" },
+]
+note = "defining product of the number; written from the code and the spec"
+
+["eckert"]
+kind = "definition"
+method = "docs/methods/convection.md#eckert"
+refs = [
+  { work = "incropera-textbook", locator = "missing", read = "none", role = "see-also" },
+  { work = "bird-textbook", locator = "missing", read = "none", role = "see-also" },
+]
+note = "defining product of the number; written from the code and the spec"

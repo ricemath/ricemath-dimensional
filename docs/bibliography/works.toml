@@ -1,0 +1,31 @@
+# One table per work. Key = first author and year. See README.md in this folder.
+# No work below was read by the authors; the spec names them as textbook sources only.
+
+[incropera-textbook]
+kind = "book"
+authors = ["Incropera, F. P.", "DeWitt, D. P."]
+title = "Fundamentals of Heat and Mass Transfer"
+year = "unknown"
+checked = "no"
+
+[bird-textbook]
+kind = "book"
+authors = ["Bird, R. B.", "Stewart, W. E.", "Lightfoot, E. N."]
+title = "Transport Phenomena"
+year = "unknown"
+checked = "no"
+
+[buckingham-pi]
+kind = "book"
+authors = ["unknown"]
+title = "Buckingham pi theorem and dimensional analysis, textbook form (the spec names no single work)"
+year = "unknown"
+checked = "no"
+
+[bipm-si]
+kind = "report"
+authors = ["BIPM"]
+title = "SI Brochure (the seven base quantity symbols)"
+year = "unknown"
+url = "https://www.bipm.org/"
+checked = "no"
