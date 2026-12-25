@@ -51,7 +51,7 @@ use crate::scaled::{ratio, sqrt_ratio};
 ///
 /// # References
 /// Method: [docs/methods/flow.md#reynolds](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/methods/flow.md#reynolds).
-/// Sources: Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown): not read by the authors; Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown): not read by the authors. Status: complete.
+/// Sources: `Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown)`: not read by the authors; `Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown)`: not read by the authors. Status: complete.
 ///
 /// # How it fits
 /// Use [`crate::flow::reynolds_kinematic`] instead when viscosity is already divided by density.
@@ -95,7 +95,7 @@ pub fn reynolds<T: Float>(rho: T, v: T, l: T, mu: T) -> Result<T, Error> {
 ///
 /// # References
 /// Method: [docs/methods/flow.md#reynolds_kinematic](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/methods/flow.md#reynolds_kinematic).
-/// Sources: Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown): not read by the authors; Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown): not read by the authors. Status: complete.
+/// Sources: `Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown)`: not read by the authors; `Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown)`: not read by the authors. Status: complete.
 ///
 /// # How it fits
 /// Use [`crate::flow::reynolds`] instead when you have density and dynamic viscosity.
@@ -137,7 +137,7 @@ pub fn reynolds_kinematic<T: Float>(v: T, l: T, nu: T) -> Result<T, Error> {
 ///
 /// # References
 /// Method: [docs/methods/flow.md#mach](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/methods/flow.md#mach).
-/// Sources: Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown): not read by the authors; Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown): not read by the authors. Status: complete.
+/// Sources: `Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown)`: not read by the authors; `Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown)`: not read by the authors. Status: complete.
 ///
 /// # How it fits
 /// Compare [`crate::forces::cauchy`] when pressure-induced compression is expressed through a bulk modulus.
@@ -179,7 +179,7 @@ pub fn mach<T: Float>(v: T, c: T) -> Result<T, Error> {
 ///
 /// # References
 /// Method: [docs/methods/flow.md#froude](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/methods/flow.md#froude).
-/// Sources: Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown): not read by the authors; Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown): not read by the authors. Status: complete.
+/// Sources: `Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown)`: not read by the authors; `Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown)`: not read by the authors. Status: complete.
 ///
 /// # How it fits
 /// Use [`crate::pi::prototype_value`] with matching Froude group powers to find a corresponding model or full-size speed.
@@ -222,7 +222,7 @@ pub fn froude<T: Float>(v: T, g: T, l: T) -> Result<T, Error> {
 ///
 /// # References
 /// Method: [docs/methods/flow.md#euler](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/methods/flow.md#euler).
-/// Sources: Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown): not read by the authors; Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown): not read by the authors. Status: complete.
+/// Sources: `Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown)`: not read by the authors; `Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown)`: not read by the authors. Status: complete.
 ///
 /// # How it fits
 /// Use [`crate::flow::reynolds`] alongside this pressure comparison to describe viscous effects.

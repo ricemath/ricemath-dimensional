@@ -182,7 +182,7 @@ static NUMBERS: [Number; 23] = [
 ///
 /// # References
 /// Method: [docs/methods/catalog.md#catalog](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/methods/catalog.md#catalog).
-/// Sources: Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown): not read by the authors. Status: open gap: table typed from the stub doc; no source was read.
+/// Sources: `Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown)`: not read by the authors. Status: open gap: table typed from the stub doc; no source was read.
 ///
 /// # How it fits
 /// Use [`crate::catalog::find`] to look up one symbol or [`crate::flow::reynolds`] to calculate a named value.

@@ -79,7 +79,7 @@ use crate::scaled::ratio;
 ///
 /// # References
 /// Method: [docs/methods/convection.md#grashof](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/methods/convection.md#grashof).
-/// Sources: Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown): not read by the authors; Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown): not read by the authors. Status: complete.
+/// Sources: `Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown)`: not read by the authors; `Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown)`: not read by the authors. Status: complete.
 ///
 /// # How it fits
 /// Use [`crate::convection::rayleigh`] when heat spreading must also enter the comparison.
@@ -124,7 +124,7 @@ pub fn grashof<T: Float>(g: T, beta: T, dt: T, l: T, nu: T) -> Result<T, Error> 
 ///
 /// # References
 /// Method: [docs/methods/convection.md#rayleigh](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/methods/convection.md#rayleigh).
-/// Sources: Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown): not read by the authors; Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown): not read by the authors. Status: complete.
+/// Sources: `Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown)`: not read by the authors; `Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown)`: not read by the authors. Status: complete.
 ///
 /// # How it fits
 /// Compare [`crate::convection::grashof`] and [`crate::heat::prandtl`], whose product gives this definition when the material inputs agree.
@@ -170,7 +170,7 @@ pub fn rayleigh<T: Float>(g: T, beta: T, dt: T, l: T, nu: T, alpha: T) -> Result
 ///
 /// # References
 /// Method: [docs/methods/convection.md#richardson](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/methods/convection.md#richardson).
-/// Sources: Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown): not read by the authors; Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown): not read by the authors. Status: complete.
+/// Sources: `Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown)`: not read by the authors; `Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown)`: not read by the authors. Status: complete.
 ///
 /// # How it fits
 /// Use [`crate::convection::grashof`] to compare the same buoyancy with viscosity instead.
@@ -215,7 +215,7 @@ pub fn richardson<T: Float>(g: T, beta: T, dt: T, l: T, v: T) -> Result<T, Error
 ///
 /// # References
 /// Method: [docs/methods/convection.md#eckert](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/methods/convection.md#eckert).
-/// Sources: Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown): not read by the authors; Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown): not read by the authors. Status: complete.
+/// Sources: `Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown)`: not read by the authors; `Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown)`: not read by the authors. Status: complete.
 ///
 /// # How it fits
 /// Use [`crate::heat::prandtl`] for a separate comparison of momentum and heat spreading.

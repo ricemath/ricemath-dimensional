@@ -177,7 +177,7 @@ A very small float result can round to zero.
 
 **Method:** Uses a scaled product of factors divided by a scaled product of factors.
 
-**Sources:** Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown): not read by the authors; Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown): not read by the authors. Status: complete.
+**Sources:** `Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown)`: not read by the authors; `Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown)`: not read by the authors. Status: complete.
 
 **Uncertain form:** `reynolds_u` takes one measured number per input, in the order above; `reynolds_propagate` also takes a correlation matrix. Limits that give a near_limit warning (nominal +/- 2 standard deviations leaves the range): rho > 0; v >= 0; l > 0; mu > 0. No formula corner and no jump: every output stays available.
 
@@ -201,7 +201,7 @@ A very small float result can round to zero.
 
 **Method:** Uses a scaled product of factors divided by a scaled product of factors.
 
-**Sources:** Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown): not read by the authors; Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown): not read by the authors. Status: complete.
+**Sources:** `Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown)`: not read by the authors; `Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown)`: not read by the authors. Status: complete.
 
 **Uncertain form:** `reynolds_kinematic_u` takes one measured number per input, in the order above; `reynolds_kinematic_propagate` also takes a correlation matrix. Limits that give a near_limit warning (nominal +/- 2 standard deviations leaves the range): v >= 0; l > 0; nu > 0. No formula corner and no jump: every output stays available.
 
@@ -224,7 +224,7 @@ A very small float result can round to zero.
 
 **Method:** Uses a scaled product of factors divided by a scaled product of factors.
 
-**Sources:** Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown): not read by the authors; Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown): not read by the authors. Status: complete.
+**Sources:** `Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown)`: not read by the authors; `Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown)`: not read by the authors. Status: complete.
 
 **Uncertain form:** `mach_u` takes one measured number per input, in the order above; `mach_propagate` also takes a correlation matrix. Limits that give a near_limit warning (nominal +/- 2 standard deviations leaves the range): v >= 0; c > 0. No formula corner and no jump: every output stays available.
 
@@ -248,7 +248,7 @@ A very small float result can round to zero.
 
 **Method:** Uses scaled products and a square root.
 
-**Sources:** Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown): not read by the authors; Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown): not read by the authors. Status: complete.
+**Sources:** `Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown)`: not read by the authors; `Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown)`: not read by the authors. Status: complete.
 
 **Uncertain form:** `froude_u` takes one measured number per input, in the order above; `froude_propagate` also takes a correlation matrix. Limits that give a near_limit warning (nominal +/- 2 standard deviations leaves the range): v >= 0; g > 0; l > 0. No formula corner and no jump: every output stays available.
 
@@ -272,7 +272,7 @@ A very small float result can round to zero.
 
 **Method:** Uses a scaled product of factors divided by a scaled product of factors.
 
-**Sources:** Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown): not read by the authors; Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown): not read by the authors. Status: complete.
+**Sources:** `Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown)`: not read by the authors; `Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown)`: not read by the authors. Status: complete.
 
 **Uncertain form:** `euler_u` takes one measured number per input, in the order above; `euler_propagate` also takes a correlation matrix. Limits that give a near_limit warning (nominal +/- 2 standard deviations leaves the range): dp any sign; rho > 0; v > 0. No formula corner and no jump: every output stays available.
 
@@ -298,7 +298,7 @@ A very small float result can round to zero.
 
 **Method:** Uses a scaled product of factors divided by a scaled product of factors.
 
-**Sources:** Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown): not read by the authors; Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown): not read by the authors. Status: complete.
+**Sources:** `Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown)`: not read by the authors; `Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown)`: not read by the authors. Status: complete.
 
 **Uncertain form:** `strouhal_u` takes one measured number per input, in the order above; `strouhal_propagate` also takes a correlation matrix. Limits that give a near_limit warning (nominal +/- 2 standard deviations leaves the range): f >= 0; l > 0; v > 0. No formula corner and no jump: every output stays available.
 
@@ -321,7 +321,7 @@ A very small float result can round to zero.
 
 **Method:** Uses a scaled product of factors divided by a scaled product of factors.
 
-**Sources:** Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown): not read by the authors; Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown): not read by the authors. Status: complete.
+**Sources:** `Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown)`: not read by the authors; `Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown)`: not read by the authors. Status: complete.
 
 **Uncertain form:** `knudsen_u` takes one measured number per input, in the order above; `knudsen_propagate` also takes a correlation matrix. Limits that give a near_limit warning (nominal +/- 2 standard deviations leaves the range): lambda > 0; l > 0. No formula corner and no jump: every output stays available.
 
@@ -346,7 +346,7 @@ A very small float result can round to zero.
 
 **Method:** Uses a scaled product of factors divided by a scaled product of factors.
 
-**Sources:** Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown): not read by the authors; Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown): not read by the authors. Status: complete.
+**Sources:** `Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown)`: not read by the authors; `Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown)`: not read by the authors. Status: complete.
 
 **Uncertain form:** `weber_u` takes one measured number per input, in the order above; `weber_propagate` also takes a correlation matrix. Limits that give a near_limit warning (nominal +/- 2 standard deviations leaves the range): rho > 0; v >= 0; l > 0; sigma > 0. No formula corner and no jump: every output stays available.
 
@@ -370,7 +370,7 @@ A very small float result can round to zero.
 
 **Method:** Uses a scaled product of factors divided by a scaled product of factors.
 
-**Sources:** Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown): not read by the authors; Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown): not read by the authors. Status: complete.
+**Sources:** `Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown)`: not read by the authors; `Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown)`: not read by the authors. Status: complete.
 
 **Uncertain form:** `capillary_u` takes one measured number per input, in the order above; `capillary_propagate` also takes a correlation matrix. Limits that give a near_limit warning (nominal +/- 2 standard deviations leaves the range): mu > 0; v >= 0; sigma > 0. No formula corner and no jump: every output stays available.
 
@@ -395,7 +395,7 @@ A very small float result can round to zero.
 
 **Method:** Uses a scaled product of factors divided by a scaled product of factors.
 
-**Sources:** Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown): not read by the authors; Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown): not read by the authors. Status: complete.
+**Sources:** `Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown)`: not read by the authors; `Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown)`: not read by the authors. Status: complete.
 
 **Uncertain form:** `bond_u` takes one measured number per input, in the order above; `bond_propagate` also takes a correlation matrix. Limits that give a near_limit warning (nominal +/- 2 standard deviations leaves the range): drho any sign; g > 0; l > 0; sigma > 0. No formula corner and no jump: every output stays available.
 
@@ -421,7 +421,7 @@ A very small float result can round to zero.
 
 **Method:** Uses a scaled product of factors divided by a scaled product of factors.
 
-**Sources:** Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown): not read by the authors; Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown): not read by the authors. Status: complete.
+**Sources:** `Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown)`: not read by the authors; `Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown)`: not read by the authors. Status: complete.
 
 **Uncertain form:** `archimedes_u` takes one measured number per input, in the order above; `archimedes_propagate` also takes a correlation matrix. Limits that give a near_limit warning (nominal +/- 2 standard deviations leaves the range): rho > 0; drho any sign; g > 0; l > 0; mu > 0. No formula corner and no jump: every output stays available.
 
@@ -445,7 +445,7 @@ A very small float result can round to zero.
 
 **Method:** Uses a scaled product of factors divided by a scaled product of factors.
 
-**Sources:** Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown): not read by the authors; Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown): not read by the authors. Status: complete.
+**Sources:** `Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown)`: not read by the authors; `Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown)`: not read by the authors. Status: complete.
 
 **Uncertain form:** `galilei_u` takes one measured number per input, in the order above; `galilei_propagate` also takes a correlation matrix. Limits that give a near_limit warning (nominal +/- 2 standard deviations leaves the range): g > 0; l > 0; nu > 0. No formula corner and no jump: every output stays available.
 
@@ -471,7 +471,7 @@ A very small float result can round to zero.
 
 **Method:** Uses a scaled product of factors divided by a scaled product of factors.
 
-**Sources:** Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown): not read by the authors; Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown): not read by the authors. Status: complete.
+**Sources:** `Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown)`: not read by the authors; `Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown)`: not read by the authors. Status: complete.
 
 **Uncertain form:** `morton_u` takes one measured number per input, in the order above; `morton_propagate` also takes a correlation matrix. Limits that give a near_limit warning (nominal +/- 2 standard deviations leaves the range): g > 0; mu >= 0; drho any sign; rho > 0; sigma > 0. No formula corner and no jump: every output stays available.
 
@@ -496,7 +496,7 @@ A very small float result can round to zero.
 
 **Method:** Uses scaled products and a square root.
 
-**Sources:** Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown): not read by the authors; Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown): not read by the authors. Status: complete.
+**Sources:** `Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown)`: not read by the authors; `Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown)`: not read by the authors. Status: complete.
 
 **Uncertain form:** `ohnesorge_u` takes one measured number per input, in the order above; `ohnesorge_propagate` also takes a correlation matrix. Limits that give a near_limit warning (nominal +/- 2 standard deviations leaves the range): mu >= 0; rho > 0; sigma > 0; l > 0. No formula corner and no jump: every output stays available.
 
@@ -522,7 +522,7 @@ A very small float result can round to zero.
 
 **Method:** Uses scaled products and a square root.
 
-**Sources:** Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown): not read by the authors; Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown): not read by the authors. Status: complete.
+**Sources:** `Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown)`: not read by the authors; `Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown)`: not read by the authors. Status: complete.
 
 **Uncertain form:** `dean_u` takes one measured number per input, in the order above; `dean_propagate` also takes a correlation matrix. Limits that give a near_limit warning (nominal +/- 2 standard deviations leaves the range): rho > 0; v >= 0; d > 0; mu > 0; dc > 0. No formula corner and no jump: every output stays available.
 
@@ -546,7 +546,7 @@ A very small float result can round to zero.
 
 **Method:** Uses a scaled product of factors divided by a scaled product of factors.
 
-**Sources:** Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown): not read by the authors; Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown): not read by the authors. Status: complete.
+**Sources:** `Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown)`: not read by the authors; `Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown)`: not read by the authors. Status: complete.
 
 **Uncertain form:** `rossby_u` takes one measured number per input, in the order above; `rossby_propagate` also takes a correlation matrix. Limits that give a near_limit warning (nominal +/- 2 standard deviations leaves the range): v >= 0; f > 0; l > 0. No formula corner and no jump: every output stays available.
 
@@ -570,7 +570,7 @@ A very small float result can round to zero.
 
 **Method:** Uses a scaled product of factors divided by a scaled product of factors.
 
-**Sources:** Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown): not read by the authors; Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown): not read by the authors. Status: complete.
+**Sources:** `Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown)`: not read by the authors; `Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown)`: not read by the authors. Status: complete.
 
 **Uncertain form:** `ekman_u` takes one measured number per input, in the order above; `ekman_propagate` also takes a correlation matrix. Limits that give a near_limit warning (nominal +/- 2 standard deviations leaves the range): nu >= 0; f > 0; l > 0. No formula corner and no jump: every output stays available.
 
@@ -594,7 +594,7 @@ A very small float result can round to zero.
 
 **Method:** Uses a scaled product of factors divided by a scaled product of factors.
 
-**Sources:** Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown): not read by the authors; Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown): not read by the authors. Status: complete.
+**Sources:** `Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown)`: not read by the authors; `Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown)`: not read by the authors. Status: complete.
 
 **Uncertain form:** `cauchy_u` takes one measured number per input, in the order above; `cauchy_propagate` also takes a correlation matrix. Limits that give a near_limit warning (nominal +/- 2 standard deviations leaves the range): rho > 0; v >= 0; k_bulk > 0. No formula corner and no jump: every output stays available.
 
@@ -618,7 +618,7 @@ A very small float result can round to zero.
 
 **Method:** Uses a scaled product of factors divided by a scaled product of factors.
 
-**Sources:** Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown): not read by the authors; Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown): not read by the authors. Status: complete.
+**Sources:** `Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown)`: not read by the authors; `Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown)`: not read by the authors. Status: complete.
 
 **Uncertain form:** `stokes_number_u` takes one measured number per input, in the order above; `stokes_number_propagate` also takes a correlation matrix. Limits that give a near_limit warning (nominal +/- 2 standard deviations leaves the range): tau >= 0; v >= 0; l > 0. No formula corner and no jump: every output stays available.
 
@@ -643,7 +643,7 @@ A very small float result can round to zero.
 
 **Method:** Uses scaled products and a square root.
 
-**Sources:** Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown): not read by the authors; Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown): not read by the authors. Status: complete.
+**Sources:** `Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown)`: not read by the authors; `Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown)`: not read by the authors. Status: complete.
 
 **Uncertain form:** `hartmann_u` takes one measured number per input, in the order above; `hartmann_propagate` also takes a correlation matrix. Limits that give a near_limit warning (nominal +/- 2 standard deviations leaves the range): b >= 0; l > 0; sigma_e >= 0; mu > 0. Corners and jumps: corner (vertical tangent; linear propagation fails). Where a jump leaves an output unavailable, its reason is given.
 
@@ -668,7 +668,7 @@ A very small float result can round to zero.
 
 **Method:** Uses a scaled product of factors divided by a scaled product of factors.
 
-**Sources:** Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown): not read by the authors; Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown): not read by the authors. Status: complete.
+**Sources:** `Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown)`: not read by the authors; `Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown)`: not read by the authors. Status: complete.
 
 **Uncertain form:** `schmidt_u` takes one measured number per input, in the order above; `schmidt_propagate` also takes a correlation matrix. Limits that give a near_limit warning (nominal +/- 2 standard deviations leaves the range): nu > 0; d > 0. No formula corner and no jump: every output stays available.
 
@@ -692,7 +692,7 @@ A very small float result can round to zero.
 
 **Method:** Uses a scaled product of factors divided by a scaled product of factors.
 
-**Sources:** Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown): not read by the authors; Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown): not read by the authors. Status: complete.
+**Sources:** `Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown)`: not read by the authors; `Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown)`: not read by the authors. Status: complete.
 
 **Uncertain form:** `sherwood_u` takes one measured number per input, in the order above; `sherwood_propagate` also takes a correlation matrix. Limits that give a near_limit warning (nominal +/- 2 standard deviations leaves the range): hm >= 0; l > 0; d > 0. No formula corner and no jump: every output stays available.
 
@@ -715,7 +715,7 @@ A very small float result can round to zero.
 
 **Method:** Uses a scaled product of factors divided by a scaled product of factors.
 
-**Sources:** Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown): not read by the authors; Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown): not read by the authors. Status: complete.
+**Sources:** `Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown)`: not read by the authors; `Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown)`: not read by the authors. Status: complete.
 
 **Uncertain form:** `lewis_u` takes one measured number per input, in the order above; `lewis_propagate` also takes a correlation matrix. Limits that give a near_limit warning (nominal +/- 2 standard deviations leaves the range): alpha > 0; d > 0. No formula corner and no jump: every output stays available.
 
@@ -739,7 +739,7 @@ A very small float result can round to zero.
 
 **Method:** Uses a scaled product of factors divided by a scaled product of factors.
 
-**Sources:** Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown): not read by the authors; Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown): not read by the authors. Status: complete.
+**Sources:** `Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown)`: not read by the authors; `Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown)`: not read by the authors. Status: complete.
 
 **Uncertain form:** `mass_peclet_u` takes one measured number per input, in the order above; `mass_peclet_propagate` also takes a correlation matrix. Limits that give a near_limit warning (nominal +/- 2 standard deviations leaves the range): v >= 0; l > 0; d > 0. No formula corner and no jump: every output stays available.
 
@@ -763,7 +763,7 @@ A very small float result can round to zero.
 
 **Method:** Uses a scaled product of factors divided by a scaled product of factors.
 
-**Sources:** Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown): not read by the authors; Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown): not read by the authors. Status: complete.
+**Sources:** `Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown)`: not read by the authors; `Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown)`: not read by the authors. Status: complete.
 
 **Uncertain form:** `damkohler_u` takes one measured number per input, in the order above; `damkohler_propagate` also takes a correlation matrix. Limits that give a near_limit warning (nominal +/- 2 standard deviations leaves the range): k >= 0; l > 0; v > 0. No formula corner and no jump: every output stays available.
 
@@ -787,7 +787,7 @@ A very small float result can round to zero.
 
 **Method:** Uses scaled products and a square root.
 
-**Sources:** Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown): not read by the authors; Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown): not read by the authors. Status: complete.
+**Sources:** `Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown)`: not read by the authors; `Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown)`: not read by the authors. Status: complete.
 
 **Uncertain form:** `thiele_modulus_u` takes one measured number per input, in the order above; `thiele_modulus_propagate` also takes a correlation matrix. Limits that give a near_limit warning (nominal +/- 2 standard deviations leaves the range): l >= 0; k >= 0; d > 0. Corners and jumps: corner (vertical tangent; linear propagation fails). Where a jump leaves an output unavailable, its reason is given.
 
@@ -810,7 +810,7 @@ A very small float result can round to zero.
 
 **Method:** Uses a scaled product of factors divided by a scaled product of factors.
 
-**Sources:** Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown): not read by the authors; Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown): not read by the authors. Status: complete.
+**Sources:** `Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown)`: not read by the authors; `Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown)`: not read by the authors. Status: complete.
 
 **Uncertain form:** `mass_stanton_u` takes one measured number per input, in the order above; `mass_stanton_propagate` also takes a correlation matrix. Limits that give a near_limit warning (nominal +/- 2 standard deviations leaves the range): hm >= 0; v > 0. No formula corner and no jump: every output stays available.
 
@@ -834,7 +834,7 @@ A very small float result can round to zero.
 
 **Method:** Uses a scaled product of factors divided by a scaled product of factors.
 
-**Sources:** Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown): not read by the authors; Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown): not read by the authors. Status: complete.
+**Sources:** `Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown)`: not read by the authors; `Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown)`: not read by the authors. Status: complete.
 
 **Uncertain form:** `mass_biot_u` takes one measured number per input, in the order above; `mass_biot_propagate` also takes a correlation matrix. Limits that give a near_limit warning (nominal +/- 2 standard deviations leaves the range): hm >= 0; l > 0; d > 0. No formula corner and no jump: every output stays available.
 
@@ -860,7 +860,7 @@ A very small float result can round to zero.
 
 **Method:** Uses a scaled product of factors divided by a scaled product of factors.
 
-**Sources:** Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown): not read by the authors; Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown): not read by the authors. Status: complete.
+**Sources:** `Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown)`: not read by the authors; `Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown)`: not read by the authors. Status: complete.
 
 **Uncertain form:** `prandtl_u` takes one measured number per input, in the order above; `prandtl_propagate` also takes a correlation matrix. Limits that give a near_limit warning (nominal +/- 2 standard deviations leaves the range): cp > 0; mu > 0; k > 0. No formula corner and no jump: every output stays available.
 
@@ -884,7 +884,7 @@ A very small float result can round to zero.
 
 **Method:** Uses a scaled product of factors divided by a scaled product of factors.
 
-**Sources:** Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown): not read by the authors; Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown): not read by the authors. Status: complete.
+**Sources:** `Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown)`: not read by the authors; `Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown)`: not read by the authors. Status: complete.
 
 **Uncertain form:** `nusselt_u` takes one measured number per input, in the order above; `nusselt_propagate` also takes a correlation matrix. Limits that give a near_limit warning (nominal +/- 2 standard deviations leaves the range): h >= 0; l > 0; k > 0. No formula corner and no jump: every output stays available.
 
@@ -908,7 +908,7 @@ A very small float result can round to zero.
 
 **Method:** Uses a scaled product of factors divided by a scaled product of factors.
 
-**Sources:** Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown): not read by the authors; Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown): not read by the authors. Status: complete.
+**Sources:** `Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown)`: not read by the authors; `Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown)`: not read by the authors. Status: complete.
 
 **Uncertain form:** `biot_u` takes one measured number per input, in the order above; `biot_propagate` also takes a correlation matrix. Limits that give a near_limit warning (nominal +/- 2 standard deviations leaves the range): h >= 0; l > 0; k > 0. No formula corner and no jump: every output stays available.
 
@@ -932,7 +932,7 @@ A very small float result can round to zero.
 
 **Method:** Uses a scaled product of factors divided by a scaled product of factors.
 
-**Sources:** Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown): not read by the authors; Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown): not read by the authors. Status: complete.
+**Sources:** `Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown)`: not read by the authors; `Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown)`: not read by the authors. Status: complete.
 
 **Uncertain form:** `peclet_u` takes one measured number per input, in the order above; `peclet_propagate` also takes a correlation matrix. Limits that give a near_limit warning (nominal +/- 2 standard deviations leaves the range): v >= 0; l > 0; alpha > 0. No formula corner and no jump: every output stays available.
 
@@ -957,7 +957,7 @@ A very small float result can round to zero.
 
 **Method:** Uses a scaled product of factors divided by a scaled product of factors.
 
-**Sources:** Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown): not read by the authors; Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown): not read by the authors. Status: complete.
+**Sources:** `Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown)`: not read by the authors; `Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown)`: not read by the authors. Status: complete.
 
 **Uncertain form:** `stanton_u` takes one measured number per input, in the order above; `stanton_propagate` also takes a correlation matrix. Limits that give a near_limit warning (nominal +/- 2 standard deviations leaves the range): h >= 0; rho > 0; v > 0; cp > 0. No formula corner and no jump: every output stays available.
 
@@ -981,7 +981,7 @@ A very small float result can round to zero.
 
 **Method:** Uses a scaled product of factors divided by a scaled product of factors.
 
-**Sources:** Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown): not read by the authors; Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown): not read by the authors. Status: complete.
+**Sources:** `Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown)`: not read by the authors; `Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown)`: not read by the authors. Status: complete.
 
 **Uncertain form:** `fourier_u` takes one measured number per input, in the order above; `fourier_propagate` also takes a correlation matrix. Limits that give a near_limit warning (nominal +/- 2 standard deviations leaves the range): alpha > 0; t >= 0; l > 0. No formula corner and no jump: every output stays available.
 
@@ -1005,7 +1005,7 @@ A very small float result can round to zero.
 
 **Method:** Uses a scaled product of factors divided by a scaled product of factors.
 
-**Sources:** Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown): not read by the authors; Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown): not read by the authors. Status: complete.
+**Sources:** `Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown)`: not read by the authors; `Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown)`: not read by the authors. Status: complete.
 
 **Uncertain form:** `jakob_u` takes one measured number per input, in the order above; `jakob_propagate` also takes a correlation matrix. Limits that give a near_limit warning (nominal +/- 2 standard deviations leaves the range): cp > 0; dt any sign; h_fg > 0. No formula corner and no jump: every output stays available.
 
@@ -1029,7 +1029,7 @@ A very small float result can round to zero.
 
 **Method:** Uses a scaled product of factors divided by a scaled product of factors.
 
-**Sources:** Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown): not read by the authors; Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown): not read by the authors. Status: complete.
+**Sources:** `Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown)`: not read by the authors; `Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown)`: not read by the authors. Status: complete.
 
 **Uncertain form:** `stefan_u` takes one measured number per input, in the order above; `stefan_propagate` also takes a correlation matrix. Limits that give a near_limit warning (nominal +/- 2 standard deviations leaves the range): cp > 0; dt any sign; l_f > 0. No formula corner and no jump: every output stays available.
 
@@ -1054,7 +1054,7 @@ A very small float result can round to zero.
 
 **Method:** Uses a scaled product of factors divided by a scaled product of factors.
 
-**Sources:** Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown): not read by the authors; Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown): not read by the authors. Status: complete.
+**Sources:** `Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown)`: not read by the authors; `Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown)`: not read by the authors. Status: complete.
 
 **Uncertain form:** `graetz_u` takes one measured number per input, in the order above; `graetz_propagate` also takes a correlation matrix. Limits that give a near_limit warning (nominal +/- 2 standard deviations leaves the range): v >= 0; d > 0; x > 0; alpha > 0. No formula corner and no jump: every output stays available.
 
@@ -1078,7 +1078,7 @@ A very small float result can round to zero.
 
 **Method:** Uses a scaled product of factors divided by a scaled product of factors.
 
-**Sources:** Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown): not read by the authors; Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown): not read by the authors. Status: complete.
+**Sources:** `Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown)`: not read by the authors; `Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown)`: not read by the authors. Status: complete.
 
 **Uncertain form:** `boiling_u` takes one measured number per input, in the order above; `boiling_propagate` also takes a correlation matrix. Limits that give a near_limit warning (nominal +/- 2 standard deviations leaves the range): q >= 0; mass_flux > 0; h_fg > 0. No formula corner and no jump: every output stays available.
 
@@ -1106,7 +1106,7 @@ A very small float result can round to zero.
 
 **Method:** Uses a scaled product of factors divided by a scaled product of factors.
 
-**Sources:** Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown): not read by the authors; Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown): not read by the authors. Status: complete.
+**Sources:** `Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown)`: not read by the authors; `Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown)`: not read by the authors. Status: complete.
 
 **Uncertain form:** `grashof_u` takes one measured number per input, in the order above; `grashof_propagate` also takes a correlation matrix. Limits that give a near_limit warning (nominal +/- 2 standard deviations leaves the range): g > 0; beta any sign; dt any sign; l > 0; nu > 0. No formula corner and no jump: every output stays available.
 
@@ -1133,7 +1133,7 @@ A very small float result can round to zero.
 
 **Method:** Uses a scaled product of factors divided by a scaled product of factors.
 
-**Sources:** Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown): not read by the authors; Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown): not read by the authors. Status: complete.
+**Sources:** `Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown)`: not read by the authors; `Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown)`: not read by the authors. Status: complete.
 
 **Uncertain form:** `rayleigh_u` takes one measured number per input, in the order above; `rayleigh_propagate` also takes a correlation matrix. Limits that give a near_limit warning (nominal +/- 2 standard deviations leaves the range): g > 0; beta any sign; dt any sign; l > 0; nu > 0; alpha > 0. No formula corner and no jump: every output stays available.
 
@@ -1159,7 +1159,7 @@ A very small float result can round to zero.
 
 **Method:** Uses a scaled product of factors divided by a scaled product of factors.
 
-**Sources:** Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown): not read by the authors; Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown): not read by the authors. Status: complete.
+**Sources:** `Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown)`: not read by the authors; `Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown)`: not read by the authors. Status: complete.
 
 **Uncertain form:** `richardson_u` takes one measured number per input, in the order above; `richardson_propagate` also takes a correlation matrix. Limits that give a near_limit warning (nominal +/- 2 standard deviations leaves the range): g > 0; beta any sign; dt any sign; l > 0; v > 0. No formula corner and no jump: every output stays available.
 
@@ -1183,7 +1183,7 @@ A very small float result can round to zero.
 
 **Method:** Uses a scaled product of factors divided by a scaled product of factors.
 
-**Sources:** Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown): not read by the authors; Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown): not read by the authors. Status: complete.
+**Sources:** `Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown)`: not read by the authors; `Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown)`: not read by the authors. Status: complete.
 
 **Uncertain form:** `eckert_u` takes one measured number per input, in the order above; `eckert_propagate` also takes a correlation matrix. Limits that give a near_limit warning (nominal +/- 2 standard deviations leaves the range): v >= 0; cp > 0; dt any sign; dt != 0. Corners and jumps: dt=0: excluded pole; limits -inf/+inf, slopes -inf/-inf; jump (no finite step). Where a jump leaves an output unavailable, its reason is given.
 
@@ -1523,7 +1523,7 @@ A very small float result can round to zero.
 
 **Method:** Uses exact rational row reduction.
 
-**Sources:** Buckingham pi theorem and dimensional analysis, textbook form (the spec names no single work) (unknown, unknown): not read by the authors. Status: complete.
+**Sources:** `Buckingham pi theorem and dimensional analysis, textbook form (the spec names no single work) (unknown, unknown)`: not read by the authors. Status: complete.
 
 **Uncertain form:** none. `rank` takes plain numbers only.
 
@@ -1619,7 +1619,7 @@ A very small float result can round to zero.
 
 **Method:** Sums the weighted dimension exponents in wider integer arithmetic.
 
-**Sources:** Buckingham pi theorem and dimensional analysis, textbook form (the spec names no single work) (unknown, unknown): not read by the authors. Status: complete.
+**Sources:** `Buckingham pi theorem and dimensional analysis, textbook form (the spec names no single work) (unknown, unknown)`: not read by the authors. Status: complete.
 
 **Uncertain form:** none. `product_dimension` takes plain numbers only.
 
@@ -1642,7 +1642,7 @@ A very small float result can round to zero.
 
 **Method:** Reduces the matrix and makes each free-column vector a primitive integer vector.
 
-**Sources:** Buckingham pi theorem and dimensional analysis, textbook form (the spec names no single work) (unknown, unknown): not read by the authors. Status: open gap: null space from the echelon form; no source was read.
+**Sources:** `Buckingham pi theorem and dimensional analysis, textbook form (the spec names no single work) (unknown, unknown)`: not read by the authors. Status: open gap: null space from the echelon form; no source was read.
 
 **Uncertain form:** none. `nullspace_basis` takes plain numbers only.
 
@@ -1797,7 +1797,7 @@ A very small float result can round to zero.
 
 **Method:** Writes nonzero powers in base-quantity order.
 
-**Sources:** SI Brochure (the seven base quantity symbols) (BIPM, unknown): not read by the authors. Status: complete.
+**Sources:** `SI Brochure (the seven base quantity symbols) (BIPM, unknown)`: not read by the authors. Status: complete.
 
 **Uncertain form:** none. `format_dimension` takes plain numbers only.
 
@@ -1819,7 +1819,7 @@ A very small float result can round to zero.
 
 **Method:** Splits symbols and powers, then adds matching exponents with checked arithmetic.
 
-**Sources:** SI Brochure (the seven base quantity symbols) (BIPM, unknown): not read by the authors. Status: complete.
+**Sources:** `SI Brochure (the seven base quantity symbols) (BIPM, unknown)`: not read by the authors. Status: complete.
 
 **Uncertain form:** none. `parse_dimension` takes plain numbers only.
 
@@ -1841,7 +1841,7 @@ A very small float result can round to zero.
 
 **Method:** Returns a fixed table of definitions.
 
-**Sources:** Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown): not read by the authors. Status: open gap: table typed from the stub doc; no source was read.
+**Sources:** `Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown)`: not read by the authors. Status: open gap: table typed from the stub doc; no source was read.
 
 **Uncertain form:** none. `catalog` takes plain numbers only.
 

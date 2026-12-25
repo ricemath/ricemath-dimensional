@@ -94,7 +94,7 @@ impl Dimension {
     ///
     /// # References
     /// Method: [docs/methods/dimension.md#dimensionnew](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/methods/dimension.md#dimensionnew).
-    /// Sources: SI Brochure (the seven base quantity symbols) (BIPM, unknown): not read by the authors. Status: complete.
+    /// Sources: `SI Brochure (the seven base quantity symbols) (BIPM, unknown)`: not read by the authors. Status: complete.
     ///
     /// # How it fits
     /// Pass the result to [`crate::Dimension::product`] to combine kinds or [`crate::notation::format_dimension`] to display them.
@@ -127,7 +127,7 @@ impl Dimension {
     ///
     /// # References
     /// Method: [docs/methods/dimension.md#dimensionis_dimensionless](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/methods/dimension.md#dimensionis_dimensionless).
-    /// Sources: SI Brochure (the seven base quantity symbols) (BIPM, unknown): not read by the authors. Status: complete.
+    /// Sources: `SI Brochure (the seven base quantity symbols) (BIPM, unknown)`: not read by the authors. Status: complete.
     ///
     /// # How it fits
     /// Use it on the output of [`crate::matrix::product_dimension`] to check whole-number group powers.
@@ -176,7 +176,7 @@ impl Dimension {
     ///
     /// # References
     /// Method: [docs/methods/dimension.md#dimensionproduct](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/methods/dimension.md#dimensionproduct).
-    /// Sources: SI Brochure (the seven base quantity symbols) (BIPM, unknown): not read by the authors. Status: complete.
+    /// Sources: `SI Brochure (the seven base quantity symbols) (BIPM, unknown)`: not read by the authors. Status: complete.
     ///
     /// # How it fits
     /// Use [`crate::Dimension::quotient`] for division or [`crate::matrix::product_dimension`] for a list of powered quantities.
@@ -210,7 +210,7 @@ impl Dimension {
     ///
     /// # References
     /// Method: [docs/methods/dimension.md#dimensionquotient](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/methods/dimension.md#dimensionquotient).
-    /// Sources: SI Brochure (the seven base quantity symbols) (BIPM, unknown): not read by the authors. Status: complete.
+    /// Sources: `SI Brochure (the seven base quantity symbols) (BIPM, unknown)`: not read by the authors. Status: complete.
     ///
     /// # How it fits
     /// Use [`crate::Dimension::product`] for multiplication and [`crate::Dimension::is_dimensionless`] to test cancellation.
@@ -244,7 +244,7 @@ impl Dimension {
     ///
     /// # References
     /// Method: [docs/methods/dimension.md#dimensionpower](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/methods/dimension.md#dimensionpower).
-    /// Sources: SI Brochure (the seven base quantity symbols) (BIPM, unknown): not read by the authors. Status: complete.
+    /// Sources: `SI Brochure (the seven base quantity symbols) (BIPM, unknown)`: not read by the authors. Status: complete.
     ///
     /// # How it fits
     /// Use [`crate::matrix::product_dimension`] when several dimensions each need a different power.

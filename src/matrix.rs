@@ -99,7 +99,7 @@ impl Echelon {
     ///
     /// # References
     /// Method: [docs/methods/matrix.md#echelonnew](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/methods/matrix.md#echelonnew).
-    /// Sources: Buckingham pi theorem and dimensional analysis, textbook form (the spec names no single work) (unknown, unknown): not read by the authors. Status: open gap: Gauss-Jordan elimination; no source was read.
+    /// Sources: `Buckingham pi theorem and dimensional analysis, textbook form (the spec names no single work) (unknown, unknown)`: not read by the authors. Status: open gap: Gauss-Jordan elimination; no source was read.
     ///
     /// # How it fits
     /// Read the result with [`crate::Echelon::rank`], [`crate::Echelon::pivots`] and [`crate::Echelon::entry`].
@@ -343,7 +343,7 @@ impl Echelon {
 ///
 /// # References
 /// Method: [docs/methods/matrix.md#rank](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/methods/matrix.md#rank).
-/// Sources: Buckingham pi theorem and dimensional analysis, textbook form (the spec names no single work) (unknown, unknown): not read by the authors. Status: complete.
+/// Sources: `Buckingham pi theorem and dimensional analysis, textbook form (the spec names no single work) (unknown, unknown)`: not read by the authors. Status: complete.
 ///
 /// # How it fits
 /// Use [`crate::Echelon::new`] instead when you also need to inspect the reduced entries.
@@ -394,7 +394,7 @@ pub fn rank(vars: &[Dimension]) -> Result<usize, Error> {
 ///
 /// # References
 /// Method: [docs/methods/matrix.md#product_dimension](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/methods/matrix.md#product_dimension).
-/// Sources: Buckingham pi theorem and dimensional analysis, textbook form (the spec names no single work) (unknown, unknown): not read by the authors. Status: complete.
+/// Sources: `Buckingham pi theorem and dimensional analysis, textbook form (the spec names no single work) (unknown, unknown)`: not read by the authors. Status: complete.
 ///
 /// # How it fits
 /// Apply [`crate::Dimension::is_dimensionless`] to test whether the resulting units cancel.

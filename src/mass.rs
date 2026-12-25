@@ -63,7 +63,7 @@ use crate::scaled::{ratio, sqrt_ratio};
 ///
 /// # References
 /// Method: [docs/methods/mass.md#schmidt](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/methods/mass.md#schmidt).
-/// Sources: Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown): not read by the authors; Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown): not read by the authors. Status: complete.
+/// Sources: `Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown)`: not read by the authors; `Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown)`: not read by the authors. Status: complete.
 ///
 /// # How it fits
 /// Combine this comparison with [`crate::flow::reynolds_kinematic`] to interpret [`crate::mass::mass_peclet`].
@@ -109,7 +109,7 @@ pub fn schmidt<T: Float>(nu: T, d: T) -> Result<T, Error> {
 ///
 /// # References
 /// Method: [docs/methods/mass.md#sherwood](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/methods/mass.md#sherwood).
-/// Sources: Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown): not read by the authors; Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown): not read by the authors. Status: complete.
+/// Sources: `Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown)`: not read by the authors; `Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown)`: not read by the authors. Status: complete.
 ///
 /// # How it fits
 /// Use [`crate::mass::mass_biot`] with internal material diffusivity for the corresponding internal resistance comparison.
@@ -155,7 +155,7 @@ pub fn sherwood<T: Float>(hm: T, l: T, d: T) -> Result<T, Error> {
 ///
 /// # References
 /// Method: [docs/methods/mass.md#lewis](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/methods/mass.md#lewis).
-/// Sources: Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown): not read by the authors; Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown): not read by the authors. Status: complete.
+/// Sources: `Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown)`: not read by the authors; `Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown)`: not read by the authors. Status: complete.
 ///
 /// # How it fits
 /// Compare [`crate::heat::prandtl`] and [`crate::mass::schmidt`] to relate both spreading rates to momentum.
@@ -201,7 +201,7 @@ pub fn lewis<T: Float>(alpha: T, d: T) -> Result<T, Error> {
 ///
 /// # References
 /// Method: [docs/methods/mass.md#mass_peclet](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/methods/mass.md#mass_peclet).
-/// Sources: Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown): not read by the authors; Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown): not read by the authors. Status: complete.
+/// Sources: `Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown)`: not read by the authors; `Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown)`: not read by the authors. Status: complete.
 ///
 /// # How it fits
 /// Use [`crate::heat::peclet`] for the heat-transfer version with thermal diffusivity.
@@ -234,7 +234,7 @@ pub fn mass_peclet<T: Float>(v: T, l: T, d: T) -> Result<T, Error> {
 ///
 /// # References
 /// Method: [docs/methods/mass.md#damkohler](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/methods/mass.md#damkohler).
-/// Sources: Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown): not read by the authors; Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown): not read by the authors. Status: complete.
+/// Sources: `Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown)`: not read by the authors; `Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown)`: not read by the authors. Status: complete.
 ///
 /// # How it fits
 /// Compare [`crate::mass::thiele_modulus`] when diffusion sets the transport time instead of flow.
@@ -268,7 +268,7 @@ pub fn damkohler<T: Float>(k: T, l: T, v: T) -> Result<T, Error> {
 ///
 /// # References
 /// Method: [docs/methods/mass.md#thiele_modulus](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/methods/mass.md#thiele_modulus).
-/// Sources: Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown): not read by the authors; Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown): not read by the authors. Status: complete.
+/// Sources: `Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown)`: not read by the authors; `Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown)`: not read by the authors. Status: complete.
 ///
 /// # How it fits
 /// Use [`crate::mass::damkohler`] for a reaction comparison based on flow speed.
@@ -301,7 +301,7 @@ pub fn thiele_modulus<T: Float>(l: T, k: T, d: T) -> Result<T, Error> {
 ///
 /// # References
 /// Method: [docs/methods/mass.md#mass_stanton](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/methods/mass.md#mass_stanton).
-/// Sources: Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown): not read by the authors; Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown): not read by the authors. Status: complete.
+/// Sources: `Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown)`: not read by the authors; `Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown)`: not read by the authors. Status: complete.
 ///
 /// # How it fits
 /// Use [`crate::mass::sherwood`] to compare the same transfer coefficient with diffusion instead.
@@ -334,7 +334,7 @@ pub fn mass_stanton<T: Float>(hm: T, v: T) -> Result<T, Error> {
 ///
 /// # References
 /// Method: [docs/methods/mass.md#mass_biot](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/methods/mass.md#mass_biot).
-/// Sources: Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown): not read by the authors; Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown): not read by the authors. Status: complete.
+/// Sources: `Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown)`: not read by the authors; `Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown)`: not read by the authors. Status: complete.
 ///
 /// # How it fits
 /// Use [`crate::mass::sherwood`] when the length and diffusivity describe the fluid-side comparison instead.

@@ -248,7 +248,7 @@ class Register:
         for ref in e.get("refs", []):
             read = READ_WORDS[ref["read"]]
             loc = "" if ref.get("locator", "missing") == "missing" else f", {ref['locator']}"
-            parts.append(f"{self.label(ref['work'])}{loc}: {read}")
+            parts.append(f"`{self.label(ref['work'])}`{loc}: {read}")
         return "; ".join(parts) if parts else "no outside source (a definition of this library)"
 
     def bib(self) -> str:
