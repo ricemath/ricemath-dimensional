@@ -104,6 +104,8 @@ A status code of the C library never reaches your program as a number.
 
 ## Uncertain inputs
 
+The [guide to numbers with an uncertainty](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/guide/numbers-with-an-uncertainty.md) has one worked example, warnings, unavailable outputs and correlated inputs.
+
 Plain calls do not change. A call with `double` or `float` arguments gives the same result, with the same bits, as before. Each method also has a form that takes `Measured` values (a value and a standard deviation) and returns an `UncertainResult` with `value()`, `stdDev()`, `gradient()` and `warnings()`. Use `Measured.exact(x)` for an input with no deviation.
 
 | Plain call | Corresponding call with a measured input |

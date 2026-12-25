@@ -770,6 +770,8 @@ Not in this language: reynolds_u, reynolds_propagate, reynolds_kinematic_u, reyn
 
 ## Uncertain inputs
 
+The [guide to numbers with an uncertainty](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/guide/numbers-with-an-uncertainty.md) has one worked example, warnings, unavailable outputs and correlated inputs.
+
 Any measured argument of a named-number function may be an S3 object of class `uncertain` (read through
 `$nominal`, `$std_dev` and the optional `$covariance(other)`; combined with the caller's `-`, `*` and `+`).
 The result is a `ricemath_uncertain_result` with `value` (nominal plus the C gradient applied to the

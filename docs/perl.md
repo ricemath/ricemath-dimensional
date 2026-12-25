@@ -2481,6 +2481,8 @@ The second quick start program shows how to catch an error.
 
 ## Measured inputs
 
+The [guide to numbers with an uncertainty](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/guide/numbers-with-an-uncertainty.md) has one worked example, warnings, unavailable outputs and correlated inputs.
+
 The number functions of Flow, Forces, Convection, Heat and Mass also take `{ value => ..., std_dev => ... }` records in place of numbers. The argument order is the same, and plain numbers can be mixed with records:
 
 ```perl
