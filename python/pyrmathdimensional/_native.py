@@ -1,6 +1,7 @@
 """Load the C ABI and declare its complete ordered prototype table."""
 
 import ctypes as ct
+import importlib.util
 import os
 import sys
 from pathlib import Path
@@ -80,7 +81,7 @@ class LibraryNotFoundError(OSError):
 
 
 def load() -> ct.CDLL:
-    """Load the override (only, when set), else the wheel `_lib/`, else the repo build."""
+    """Load the override (only, when set), else `_lib/`, else the repo build, else the pyo3 file."""
     suffix = {"darwin": ".dylib", "win32": ".dll"}.get(sys.platform, ".so")
     filename = f"{'' if sys.platform == 'win32' else 'lib'}ricemath_dimensional_capi{suffix}"
     here = Path(__file__).resolve().parent
