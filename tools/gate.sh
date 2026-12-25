@@ -622,7 +622,15 @@ if ! printf '#include <libcob.h>\n' | "$cobc_cc" -E -x c - >/dev/null 2>&1; then
     export LIBRARY_PATH="$cob_libdir${LIBRARY_PATH:+:$LIBRARY_PATH}"
   fi
 fi
-sh cobol/tests/run.sh
+# A conda linker cannot resolve the GMP symbols of the system libcob.so: use the system tools and name the GMP folder.
+for gmp_dir in /usr/lib/x86_64-linux-gnu /usr/lib64 /usr/lib; do
+  if [[ -e "$gmp_dir/libgmp.so.10" || -e "$gmp_dir/libgmp.so" ]]; then
+    export LIBRARY_PATH="$gmp_dir${LIBRARY_PATH:+:$LIBRARY_PATH}"
+    export LD_LIBRARY_PATH="$gmp_dir${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+    break
+  fi
+done
+PATH="/usr/bin:/bin:$PATH" sh cobol/tests/run.sh
 
 step "Perl: perl -c and podchecker (perl/)"
 mapfile -t PERL_FILES < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)
