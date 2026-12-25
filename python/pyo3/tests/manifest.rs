@@ -64,10 +64,7 @@ fn package_manifest() {
         pyo3.contains("version = \"=0."),
         "pyo3 is pinned to one version: {pyo3}"
     );
-    assert!(
-        pyo3.contains("features = [\"abi3-py311\", \"extension-module\"]"),
-        "{pyo3}"
-    );
+    assert!(pyo3.contains("features = [\"extension-module\"]"), "{pyo3}");
     assert!(
         deps.iter()
             .any(|l| l.starts_with("ricemath-dimensional = { path = \"../..\""))

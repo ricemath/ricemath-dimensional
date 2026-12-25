@@ -34,7 +34,7 @@ class Aff:
         """Sum over shared atoms."""
         return sum(c * other.atoms.get(k, 0.0) for k, c in self.atoms.items())
 
-    def __add__(self, other: Any) -> "Aff":
+    def __add__(self, other: "float | Aff") -> "Aff":
         """Add a number or a measured number."""
         o = other if isinstance(other, Aff) else Aff(other, {})
         keys = self.atoms.keys() | o.atoms.keys()
@@ -47,7 +47,7 @@ class Aff:
         """Negate."""
         return Aff(-self.nominal, {k: -c for k, c in self.atoms.items()})
 
-    def __sub__(self, other: Any) -> "Aff":
+    def __sub__(self, other: "float | Aff") -> "Aff":
         """Subtract a number or a measured number."""
         return self + -other
 

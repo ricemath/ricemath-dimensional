@@ -54,9 +54,10 @@ def test_pyproject_uses_maturin() -> None:
     maturin = project["tool"]["maturin"]
     assert maturin["bindings"] == "pyo3"
     assert maturin["module-name"] == "pyrmathdimensional._native_pyo3"
-    assert any(f.startswith("pyo3/abi3") for f in maturin["features"])
     cargo = (ROOT / "python/pyo3/Cargo.toml").read_text(encoding="utf-8")
-    assert 'pyo3 = { version = "=0.30.1", features = ["abi3-py311"' in cargo
+    assert 'pyo3 = { version = "=0.30.1", features = ["extension-module"] }' in cargo
+    assert 'default = ["abi3"]' in cargo
+    assert 'abi3 = ["pyo3/abi3-py311"]' in cargo
 
 
 def test_wheel_contents() -> None:

@@ -1,6 +1,7 @@
 """Load the C ABI and declare its complete ordered prototype table."""
 
 import ctypes as ct
+import importlib.util
 import os
 import sys
 from pathlib import Path
@@ -80,14 +81,20 @@ class LibraryNotFoundError(OSError):
 
 
 def load() -> ct.CDLL:
-    """Load the override (only, when set), else the wheel `_lib/`, else the repo build."""
+    """Load the override (only, when set), else `_lib/`, else the repo build, else the pyo3 file."""
     suffix = {"darwin": ".dylib", "win32": ".dll"}.get(sys.platform, ".so")
     filename = f"{'' if sys.platform == 'win32' else 'lib'}ricemath_dimensional_capi{suffix}"
     here = Path(__file__).resolve().parent
     installed = here / "_lib" / filename
     default = here.parents[1] / "target/release" / filename
     override = os.environ.get("RICEMATH_DIMENSIONAL_LIB")
+    module = None
+    if not override:
+        spec = importlib.util.find_spec(f"{__package__}._native_pyo3")
+        module = Path(spec.origin) if spec is not None and spec.origin else None
     candidates = [Path(override).resolve()] if override else [installed, default]
+    if module is not None:
+        candidates.append(module)
     library, last_error = None, None
     for candidate in candidates:
         try:
@@ -96,7 +103,10 @@ def load() -> ct.CDLL:
         except OSError as error:
             last_error = error
     if library is None:
-        message = f"RICEMATH_DIMENSIONAL_LIB={override!r}; wheel={installed}; repo={default}"
+        message = (
+            f"RICEMATH_DIMENSIONAL_LIB={override!r}; wheel={installed}; "
+            f"repo={default}; module={module}"
+        )
         raise LibraryNotFoundError(message) from last_error
     for name, (result, arguments) in PROTOTYPES.items():
         function = getattr(library, "rm_dimensional_" + name)

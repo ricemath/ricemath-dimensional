@@ -59,7 +59,7 @@ func correlationFactor[T Float](m [][]T, n int) ([][]float64, error) {
 	a := make([][]float64, n)
 	for i := range a {
 		a[i] = make([]float64, n)
-		if m != nil && len(m[i]) != n {
+		if len(m) != 0 && len(m[i]) != n {
 			return nil, bad
 		}
 		if m == nil {
