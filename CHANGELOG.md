@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Python: `wheels.yml` builds a source package (job `sdist`) and wheels for free-threaded Python 3.14t (job `freethreaded`); neither goes to PyPI yet.
 - COBOL and Fortran: `tools/gate.sh` now builds and runs the tests of `cobol/` and `fortran/`. COBOL tests
   `pi_value`, `prototype_value`, `product_dimension` and `repeating_by_preference` against the reference
   files; the Fortran module has them already, and a new replay test checks the fixtures.

@@ -36,6 +36,12 @@ Wheels are built for these platforms:
 - macOS x86_64 and arm64 (11.0 or later)
 - Windows AMD64
 
+| Platform | Package | State |
+| --- | --- | --- |
+| Linux, macOS and Windows (listed above) | wheel | on PyPI |
+| Any other platform with Rust (FreeBSD, riscv64, ppc64le) | source package | not on PyPI yet |
+| Free-threaded Python 3.14t | wheel for 3.14t | built on request, not on PyPI yet |
+
 To build the package from a checkout, read the [Python document](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/python.md).
 
 ## Quick start
