@@ -5,6 +5,9 @@
 - Excel (add-in and XLL): a `_U` twin for each of the 42 functions with measured inputs (for example
   `DIMENSIONAL.REYNOLDS_U`). It takes the inputs, then one standard deviation for each, and gives a row of
   value, std_dev and note. The plain functions do not change.
+- COBOL and Fortran: `tools/gate.sh` now builds and runs the tests of `cobol/` and `fortran/`. COBOL tests
+  `pi_value`, `prototype_value`, `product_dimension` and `repeating_by_preference` against the reference
+  files; the Fortran module has them already, and a new replay test checks the fixtures.
 
 - C archives: a Windows on ARM64 archive and x86-64-v3 and x86-64-v4 archives for Linux and Windows; the normal archives stay baseline.
 - COBOL: the copybooks `RMUNC.cpy` and `RMUNCALL.cpy` add a `-U` paragraph for each of the 42 named
