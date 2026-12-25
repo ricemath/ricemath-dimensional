@@ -31,7 +31,10 @@ fn base_names(shared: &str) -> Vec<String> {
 fn each_function_has_a_section_or_is_named_as_missing() {
     let shared = read("docs/pages/functions.md");
     for (page, alias) in [
-        ("fortran/README.md", [("rank", "matrix_rank"), ("find", "find_number")].as_slice()),
+        (
+            "fortran/README.md",
+            [("rank", "matrix_rank"), ("find", "find_number")].as_slice(),
+        ),
         ("cobol/README.md", [].as_slice()),
     ] {
         let text = read(page);
@@ -42,13 +45,19 @@ fn each_function_has_a_section_or_is_named_as_missing() {
         let names = base_names(&shared);
         assert!(names.len() > 40, "the shared page lists the functions");
         for name in names {
-            let local = alias.iter().find(|a| a.0 == name).map_or(name.as_str(), |a| a.1);
+            let local = alias
+                .iter()
+                .find(|a| a.0 == name)
+                .map_or(name.as_str(), |a| a.1);
             let heading = format!("`{local}`");
             let own = plain_words(&text, &heading);
             if let Some(words) = own {
                 assert_eq!(Some(words), plain_words(&shared, &name), "{page}: {name}");
             } else {
-                assert!(missing.contains(&format!("`{name}`")), "{page}: no section for {name}");
+                assert!(
+                    missing.contains(&format!("`{name}`")),
+                    "{page}: no section for {name}"
+                );
             }
         }
     }
@@ -57,9 +66,14 @@ fn each_function_has_a_section_or_is_named_as_missing() {
 // Given the pages, when tools/check_pages.py runs its self-test and its check, then both pass.
 #[test]
 fn page_check_passes_with_its_self_test() {
-    for args in [["-I", "tools/check_pages.py", "--self-test"], ["-I", "tools/check_pages.py", ""]] {
+    for args in [
+        ["-I", "tools/check_pages.py", "--self-test"],
+        ["-I", "tools/check_pages.py", ""],
+    ] {
         let mut command = Command::new("python3");
-        command.current_dir(env!("CARGO_MANIFEST_DIR")).args(&args[..if args[2].is_empty() { 2 } else { 3 }]);
+        command
+            .current_dir(env!("CARGO_MANIFEST_DIR"))
+            .args(&args[..if args[2].is_empty() { 2 } else { 3 }]);
         assert!(command.status().expect("python3").success(), "{args:?}");
     }
 }
