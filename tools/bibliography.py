@@ -302,6 +302,8 @@ class Register:
             if line.startswith("#"):
                 name, placed = (head.group(1) if head else None), False
             if line.startswith("**Sources:**"):
+                if out and out[-1] == "":
+                    out.pop()
                 continue
             out.append(line)
             if name and not placed and line.startswith("**Method:**") and self.entry(name) is not None:
@@ -322,7 +324,7 @@ class Register:
             end += 1
         while lines[end - 1] == "":
             end -= 1
-        return "\n".join(lines[:end] + [line] + lines[end:])
+        return "\n".join(lines[:end] + ["", line] + lines[end:])
 
     def outputs(self) -> dict[str, str]:
         out = {"docs/bibliography/works.bib": self.bib(), "docs/pages/bibliography.md": self.page()}

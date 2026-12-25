@@ -15,6 +15,7 @@ range_note: "P finite > 0, N finite >= 0, F finite; jakob: cp P, dt F, h_fg P; s
 citations:
   - source: "Definitions of the named numbers, recalled; no source text read"
     locator: missing
+    work: incropera-textbook
     read: none
 validation:
   - route: O

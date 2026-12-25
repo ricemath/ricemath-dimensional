@@ -6,7 +6,11 @@ rows).
 ## 1. Sources (provenance)
 
 1. Read only the sources in `PROVENANCE.md`. To add a source: check its licence, then add a row to
-   `PROVENANCE.md` first.
+   `PROVENANCE.md` first. Owner decision of 2026-12-25. Use only public academic papers, government
+   publications, and open source works whose licence fits MIT OR Apache-2.0. Do not read or use a paid
+   standard (ISO, IEC, ASTM and others), a draft or a copy of one, or code with a licence that conflicts
+   with MIT or Apache-2.0. Trace each formula and number to a source that was read; a number from memory is
+   not a source. A free paper gives us the formula, not the right to copy its text, tables or figures.
 2. The crate holds the mathematics of dimensional analysis and the definitions of named numbers only:
    no unit conversion factors, no property data of a fluid or a material, no table of a standard.
    Numbers in tests and docs are test numbers.
@@ -67,6 +71,10 @@ rows).
     float arithmetic uses `SPARK_Mode => Off` with a one-line reason. Builds go to `target/ada`.
 
 ## 4. Citation rule
+
+0. A new public function comes with its entry in `docs/bibliography/functions.toml` and its method section
+   in `docs/methods/<module>.md`, or a line in `docs/missing-citations.txt`. `tools/bibliography.py --check`
+   (in the gate) fails otherwise; `--write` makes the generated files. See `docs/bibliography/README.md`.
 
 1. A citation has a source, a locator and a `read` value: `direct` (the author of the spec read it), `via`
    (taken from another source, named in `via`) or `none` (no source text was read).

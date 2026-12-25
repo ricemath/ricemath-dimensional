@@ -97,6 +97,10 @@ impl Echelon {
     /// - [`crate::nullspace::nullspace_basis`]: integer exponent vectors from the same matrix.
     /// - [`crate::pi::pi_groups`]: dimensionless groups built from this form.
     ///
+    /// # References
+    /// Method: [docs/methods/matrix.md#echelonnew](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/methods/matrix.md#echelonnew).
+    /// Sources: Buckingham pi theorem and dimensional analysis, textbook form (the spec names no single work) (unknown, unknown): not read by the authors. Status: open gap: Gauss-Jordan elimination; no source was read.
+    ///
     /// # How it fits
     /// Read the result with [`crate::Echelon::rank`], [`crate::Echelon::pivots`] and [`crate::Echelon::entry`].
     /// Read about [Gauss–Jordan elimination](https://en.wikipedia.org/wiki/Gaussian_elimination) on Wikipedia.
@@ -173,6 +177,10 @@ impl Echelon {
     /// # See also
     /// [`Self::variables`] counts all columns; [`Self::pivots`] identifies independent columns.
     ///
+    /// # References
+    /// Method: [docs/methods/matrix.md#echelon](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/methods/matrix.md#echelon).
+    /// Sources: no outside source (a definition of this library). Status: complete.
+    ///
     /// # How it fits
     /// Subtract it from [`crate::Echelon::variables`] to find the number of independent groups.
     /// Read about [matrix rank](https://en.wikipedia.org/wiki/Rank_(linear_algebra)) on Wikipedia.
@@ -197,6 +205,10 @@ impl Echelon {
     ///
     /// # See also
     /// [`Self::rank`] counts independent columns; [`Self::new`] builds the matrix.
+    ///
+    /// # References
+    /// Method: [docs/methods/matrix.md#echelon](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/methods/matrix.md#echelon).
+    /// Sources: no outside source (a definition of this library). Status: complete.
     ///
     /// # How it fits
     /// Use this count to bound column positions passed to [`crate::Echelon::entry`].
@@ -233,6 +245,10 @@ impl Echelon {
     /// - [`Echelon::rank`]: the count of pivots.
     /// - [`Echelon::entry`]: the values of the reduced matrix.
     ///
+    /// # References
+    /// Method: [docs/methods/matrix.md#echelon](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/methods/matrix.md#echelon).
+    /// Sources: no outside source (a definition of this library). Status: complete.
+    ///
     /// # How it fits
     /// Use [`crate::pi::default_repeating`] to copy these positions into a caller-supplied output list.
     /// Read about [pivot](https://en.wikipedia.org/wiki/Pivot_element) on Wikipedia.
@@ -267,6 +283,10 @@ impl Echelon {
     ///
     /// - [`Echelon::pivots`]: which columns hold the leading 1 of each row.
     /// - [`Echelon::new`]: builds the matrix this reads.
+    ///
+    /// # References
+    /// Method: [docs/methods/matrix.md#echelon](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/methods/matrix.md#echelon).
+    /// Sources: no outside source (a definition of this library). Status: complete.
     ///
     /// # How it fits
     /// Use [`crate::Echelon::variables`] for the active width and [`crate::Rational::numer`] to inspect the result.
@@ -321,6 +341,10 @@ impl Echelon {
 /// - [`crate::nullspace::nullspace_basis`]: the relations among the variables.
 /// - [`crate::pi::pi_groups`]: the groups, `vars.len() - rank` of them.
 ///
+/// # References
+/// Method: [docs/methods/matrix.md#rank](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/methods/matrix.md#rank).
+/// Sources: Buckingham pi theorem and dimensional analysis, textbook form (the spec names no single work) (unknown, unknown): not read by the authors. Status: complete.
+///
 /// # How it fits
 /// Use [`crate::Echelon::new`] instead when you also need to inspect the reduced entries.
 /// Read about [Gauss–Jordan reduction](https://en.wikipedia.org/wiki/Gaussian_elimination) on Wikipedia.
@@ -367,6 +391,10 @@ pub fn rank(vars: &[Dimension]) -> Result<usize, Error> {
 /// - [`crate::nullspace::nullspace_basis`]: finds integer powers that give a dimensionless product.
 /// - [`crate::pi::pi_groups`]: the same with exact rational powers.
 /// - [`rank`]: how many independent products exist.
+///
+/// # References
+/// Method: [docs/methods/matrix.md#product_dimension](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/methods/matrix.md#product_dimension).
+/// Sources: Buckingham pi theorem and dimensional analysis, textbook form (the spec names no single work) (unknown, unknown): not read by the authors. Status: complete.
 ///
 /// # How it fits
 /// Apply [`crate::Dimension::is_dimensionless`] to test whether the resulting units cancel.

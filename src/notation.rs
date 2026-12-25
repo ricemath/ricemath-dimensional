@@ -79,6 +79,10 @@ use crate::error::{Error, invalid, too_large};
 ///
 /// - [`parse_dimension`]: the inverse; it reads this text back.
 ///
+/// # References
+/// Method: [docs/methods/notation.md#format_dimension](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/methods/notation.md#format_dimension).
+/// Sources: SI Brochure (the seven base quantity symbols) (BIPM, unknown): not read by the authors. Status: complete.
+///
 /// # How it fits
 /// Use [`crate::notation::parse_dimension`] to read this text back into a dimension.
 /// Read about [UTF-8](https://en.wikipedia.org/wiki/UTF-8) on Wikipedia.
@@ -163,6 +167,10 @@ fn append(buf: &mut [u8], written: &mut usize, text: &[u8]) -> Result<(), Error>
 /// # See also
 ///
 /// - [`format_dimension`]: the inverse; it writes this text.
+///
+/// # References
+/// Method: [docs/methods/notation.md#parse_dimension](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/methods/notation.md#parse_dimension).
+/// Sources: SI Brochure (the seven base quantity symbols) (BIPM, unknown): not read by the authors. Status: complete.
 ///
 /// # How it fits
 /// Use [`crate::notation::format_dimension`] to write a consistent spelling of the result, then [`crate::matrix::rank`] to compare it with other dimensions.

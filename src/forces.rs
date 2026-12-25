@@ -82,6 +82,10 @@ use crate::scaled::{ratio, sqrt_ratio};
 ///
 /// [`crate::weber`] compares inertia with surface tension; [`crate::reynolds`] with viscosity.
 ///
+/// # References
+/// Method: [docs/methods/forces.md#strouhal](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/methods/forces.md#strouhal).
+/// Sources: Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown): not read by the authors; Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown): not read by the authors. Status: complete.
+///
 /// # How it fits
 /// Use [`crate::flow::reynolds`] to compare the flow conditions that accompany this repeated motion.
 /// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
@@ -124,6 +128,10 @@ pub fn strouhal<T: Float>(f: T, l: T, v: T) -> Result<T, Error> {
 ///
 /// [`crate::reynolds`] compares inertial and viscous effects.
 ///
+/// # References
+/// Method: [docs/methods/forces.md#knudsen](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/methods/forces.md#knudsen).
+/// Sources: Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown): not read by the authors; Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown): not read by the authors. Status: complete.
+///
 /// # How it fits
 /// Use [`crate::flow::reynolds`] for a separate comparison of flow motion and viscosity.
 /// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
@@ -164,6 +172,10 @@ pub fn knudsen<T: Float>(lambda: T, l: T) -> Result<T, Error> {
 /// # See also
 ///
 /// [`capillary`] uses viscosity; [`bond`] uses gravity rather than inertia.
+///
+/// # References
+/// Method: [docs/methods/forces.md#weber](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/methods/forces.md#weber).
+/// Sources: Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown): not read by the authors; Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown): not read by the authors. Status: complete.
 ///
 /// # How it fits
 /// Compare [`crate::forces::capillary`] for viscous effects and [`crate::forces::bond`] for gravity effects on the same surface.
@@ -208,6 +220,10 @@ pub fn weber<T: Float>(rho: T, v: T, l: T, sigma: T) -> Result<T, Error> {
 ///
 /// [`weber`] uses inertia; [`bond`] uses gravity rather than viscosity.
 ///
+/// # References
+/// Method: [docs/methods/forces.md#capillary](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/methods/forces.md#capillary).
+/// Sources: Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown): not read by the authors; Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown): not read by the authors. Status: complete.
+///
 /// # How it fits
 /// Use [`crate::forces::weber`] when inertia supplies the competing effect instead.
 /// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
@@ -250,6 +266,10 @@ pub fn capillary<T: Float>(mu: T, v: T, sigma: T) -> Result<T, Error> {
 ///
 /// [`weber`] compares inertia with surface tension; [`capillary`] compares viscosity.
 ///
+/// # References
+/// Method: [docs/methods/forces.md#bond](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/methods/forces.md#bond).
+/// Sources: Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown): not read by the authors; Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown): not read by the authors. Status: complete.
+///
 /// # How it fits
 /// Compare [`crate::forces::weber`] for motion-driven surface deformation.
 /// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
@@ -277,6 +297,10 @@ pub fn bond<T: Float>(drho: T, g: T, l: T, sigma: T) -> Result<T, Error> {
 /// ```
 /// # See also
 /// [`galilei`] compares related effects.
+///
+/// # References
+/// Method: [docs/methods/forces.md#archimedes](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/methods/forces.md#archimedes).
+/// Sources: Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown): not read by the authors; Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown): not read by the authors. Status: complete.
 ///
 /// # How it fits
 /// Compare [`crate::forces::galilei`] when your inputs use kinematic viscosity and no density difference.
@@ -306,6 +330,10 @@ pub fn archimedes<T: Float>(rho: T, drho: T, g: T, l: T, mu: T) -> Result<T, Err
 /// # See also
 /// [`archimedes`] compares related effects.
 ///
+/// # References
+/// Method: [docs/methods/forces.md#galilei](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/methods/forces.md#galilei).
+/// Sources: Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown): not read by the authors; Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown): not read by the authors. Status: complete.
+///
 /// # How it fits
 /// Compare [`crate::forces::archimedes`] for a definition that also includes a signed density difference.
 /// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
@@ -331,6 +359,10 @@ pub fn galilei<T: Float>(g: T, l: T, nu: T) -> Result<T, Error> {
 /// ```
 /// # See also
 /// [`bond`] compares related effects.
+///
+/// # References
+/// Method: [docs/methods/forces.md#morton](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/methods/forces.md#morton).
+/// Sources: Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown): not read by the authors; Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown): not read by the authors. Status: complete.
 ///
 /// # How it fits
 /// Use [`crate::forces::bond`] to include a chosen drop length and [`crate::forces::weber`] to include speed.
@@ -360,6 +392,10 @@ pub fn morton<T: Float>(g: T, mu: T, drho: T, rho: T, sigma: T) -> Result<T, Err
 /// # See also
 /// [`morton`] compares related effects.
 ///
+/// # References
+/// Method: [docs/methods/forces.md#ohnesorge](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/methods/forces.md#ohnesorge).
+/// Sources: Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown): not read by the authors; Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown): not read by the authors. Status: complete.
+///
 /// # How it fits
 /// Compare [`crate::forces::weber`] and [`crate::flow::reynolds`] when speed is also known.
 /// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
@@ -386,6 +422,10 @@ pub fn ohnesorge<T: Float>(mu: T, rho: T, sigma: T, l: T) -> Result<T, Error> {
 /// ```
 /// # See also
 /// [`crate::flow::reynolds`] compares related effects.
+///
+/// # References
+/// Method: [docs/methods/forces.md#dean](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/methods/forces.md#dean).
+/// Sources: Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown): not read by the authors; Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown): not read by the authors. Status: complete.
 ///
 /// # How it fits
 /// Use [`crate::flow::reynolds`] with length equal to passage diameter for the corresponding comparison without curvature.
@@ -415,6 +455,10 @@ pub fn dean<T: Float>(rho: T, v: T, d: T, mu: T, dc: T) -> Result<T, Error> {
 /// # See also
 /// [`ekman`] compares viscous effects with rotation.
 ///
+/// # References
+/// Method: [docs/methods/forces.md#rossby](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/methods/forces.md#rossby).
+/// Sources: Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown): not read by the authors; Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown): not read by the authors. Status: complete.
+///
 /// # How it fits
 /// Use [`crate::forces::ekman`] to compare viscosity with rotation at the same length.
 /// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
@@ -440,6 +484,10 @@ pub fn rossby<T: Float>(v: T, f: T, l: T) -> Result<T, Error> {
 /// ```
 /// # See also
 /// [`rossby`] compares inertia with rotation.
+///
+/// # References
+/// Method: [docs/methods/forces.md#ekman](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/methods/forces.md#ekman).
+/// Sources: Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown): not read by the authors; Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown): not read by the authors. Status: complete.
 ///
 /// # How it fits
 /// Use [`crate::forces::rossby`] alongside it when flow speed is available.
@@ -467,6 +515,10 @@ pub fn ekman<T: Float>(nu: T, f: T, l: T) -> Result<T, Error> {
 /// # See also
 /// [`weber`] compares inertia with surface tension.
 ///
+/// # References
+/// Method: [docs/methods/forces.md#cauchy](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/methods/forces.md#cauchy).
+/// Sources: Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown): not read by the authors; Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown): not read by the authors. Status: complete.
+///
 /// # How it fits
 /// Compare [`crate::flow::mach`] when you know sound speed rather than bulk modulus.
 /// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
@@ -493,6 +545,10 @@ pub fn cauchy<T: Float>(rho: T, v: T, k_bulk: T) -> Result<T, Error> {
 /// # See also
 /// [`rossby`] compares inertia with rotation.
 ///
+/// # References
+/// Method: [docs/methods/forces.md#stokes_number](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/methods/forces.md#stokes_number).
+/// Sources: Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown): not read by the authors; Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown): not read by the authors. Status: complete.
+///
 /// # How it fits
 /// Use [`crate::flow::reynolds`] for the surrounding flow's separate viscosity comparison.
 /// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
@@ -518,6 +574,10 @@ pub fn stokes_number<T: Float>(tau: T, v: T, l: T) -> Result<T, Error> {
 /// ```
 /// # See also
 /// [`ohnesorge`] compares related effects.
+///
+/// # References
+/// Method: [docs/methods/forces.md#hartmann](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/methods/forces.md#hartmann).
+/// Sources: Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown): not read by the authors; Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown): not read by the authors. Status: complete.
 ///
 /// # How it fits
 /// Use [`crate::flow::reynolds`] to describe the motion and viscosity comparison in the same flow.

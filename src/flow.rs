@@ -49,6 +49,10 @@ use crate::scaled::{ratio, sqrt_ratio};
 /// # See also
 /// [`reynolds_kinematic`] uses kinematic viscosity; [`mach`] compares speed with sound.
 ///
+/// # References
+/// Method: [docs/methods/flow.md#reynolds](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/methods/flow.md#reynolds).
+/// Sources: Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown): not read by the authors; Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown): not read by the authors. Status: complete.
+///
 /// # How it fits
 /// Use [`crate::flow::reynolds_kinematic`] instead when viscosity is already divided by density.
 /// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
@@ -89,6 +93,10 @@ pub fn reynolds<T: Float>(rho: T, v: T, l: T, mu: T) -> Result<T, Error> {
 /// # See also
 /// [`reynolds`] uses dynamic viscosity and density; [`froude`] compares inertia with gravity.
 ///
+/// # References
+/// Method: [docs/methods/flow.md#reynolds_kinematic](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/methods/flow.md#reynolds_kinematic).
+/// Sources: Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown): not read by the authors; Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown): not read by the authors. Status: complete.
+///
 /// # How it fits
 /// Use [`crate::flow::reynolds`] instead when you have density and dynamic viscosity.
 /// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
@@ -126,6 +134,10 @@ pub fn reynolds_kinematic<T: Float>(v: T, l: T, nu: T) -> Result<T, Error> {
 ///
 /// # See also
 /// [`froude`] uses gravity and length; [`reynolds`] measures viscous effects.
+///
+/// # References
+/// Method: [docs/methods/flow.md#mach](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/methods/flow.md#mach).
+/// Sources: Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown): not read by the authors; Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown): not read by the authors. Status: complete.
 ///
 /// # How it fits
 /// Compare [`crate::forces::cauchy`] when pressure-induced compression is expressed through a bulk modulus.
@@ -165,6 +177,10 @@ pub fn mach<T: Float>(v: T, c: T) -> Result<T, Error> {
 /// # See also
 /// [`mach`] uses sound speed; [`crate::richardson`] includes thermal buoyancy.
 ///
+/// # References
+/// Method: [docs/methods/flow.md#froude](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/methods/flow.md#froude).
+/// Sources: Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown): not read by the authors; Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown): not read by the authors. Status: complete.
+///
 /// # How it fits
 /// Use [`crate::pi::prototype_value`] with matching Froude group powers to find a corresponding model or full-size speed.
 /// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
@@ -203,6 +219,10 @@ pub fn froude<T: Float>(v: T, g: T, l: T) -> Result<T, Error> {
 ///
 /// # See also
 /// [`reynolds`] compares inertia with viscosity; [`froude`] compares inertia with gravity.
+///
+/// # References
+/// Method: [docs/methods/flow.md#euler](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/methods/flow.md#euler).
+/// Sources: Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown): not read by the authors; Transport Phenomena (Bird, R. B.; Stewart, W. E.; Lightfoot, E. N., unknown): not read by the authors. Status: complete.
 ///
 /// # How it fits
 /// Use [`crate::flow::reynolds`] alongside this pressure comparison to describe viscous effects.
