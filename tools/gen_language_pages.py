@@ -179,9 +179,9 @@ def section_fortran(entry: dict, fort: dict, cfun) -> str:
         out.append(f"| `{arg}` | `{kind}` | {row[1]} | {row[2]} | {row[3]} |")
     result_decl = fortran_type(fort["decls"].get("out", "integer"))
     out.extend((
-        f"\n- **Result:** `out`, `{result_decl}`: {entry['result']} The function returns the "
+        (f"\n- **Result:** `out`, `{result_decl}`: {entry['result']} The function returns the "
         "status code; 0 is `rm_ok`. For a generic name of a number, the single-precision form "
-        "has the same arguments with `real(c_float)`.",
+        "has the same arguments with `real(c_float)`."),
         "- **Errors:**\n" + errors_text("fortran") + f"  - {entry['fails']}"))
     return "\n".join(out) + "\n"
 
