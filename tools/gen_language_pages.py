@@ -29,6 +29,12 @@ def is_base(name: str) -> bool:
     return "::" not in name and not name.endswith(("_u", "_propagate"))
 
 
+def field(body: str, label: str) -> str:
+    """Text of a bold-labelled field of a reference section."""
+    match = re.search(rf"\*\*{label}:\*\*[ \t]*\n?(.*?)(?=\n\*\*|\Z)", body, re.DOTALL)
+    return match[1].strip() if match else ""
+
+
 def read_reference() -> list[dict]:
     """Read the functions of docs/pages/functions.md in page order."""
     text = (ROOT / "docs/pages/functions.md").read_text(encoding="utf-8")
@@ -42,13 +48,10 @@ def read_reference() -> list[dict]:
             name = title[4:].strip()
             if not is_base(name):
                 continue
-            def field(label: str) -> str:
-                match = re.search(rf"\*\*{label}:\*\*[ \t]*\n?(.*?)(?=\n\*\*|\Z)", body, re.DOTALL)
-                return match[1].strip() if match else ""
             result.append({
-                "name": name, "group": group, "words": field("In plain words"),
-                "inputs": field("Inputs"), "result": field("Result"),
-                "fails": field("It fails when"),
+                "name": name, "group": group, "words": field(body, "In plain words"),
+                "inputs": field(body, "Inputs"), "result": field(body, "Result"),
+                "fails": field(body, "It fails when"),
             })
     return result
 
@@ -67,7 +70,8 @@ def c_functions() -> dict[str, tuple[list[tuple[str, str]], str]]:
             part = part.strip()
             if part and part != "void":
                 match = re.match(r"(.*?)(\w+)(\[.*\])?$", part.replace("(*out)", "*out"))
-                items.append((match[1].strip(), match[2]))
+                if match:
+                    items.append((match[1].strip(), match[2]))
         found[name] = (items, ret.strip())
     return found
 
@@ -108,7 +112,7 @@ def input_rows(inputs: str) -> list[tuple[str, str, str, str]]:
 
 def fortran_type(decl: str) -> str:
     """Short type text of a Fortran declaration."""
-    return decl.split(",")[0].strip() if "type(" not in decl else decl.split(",")[0].strip()
+    return decl.split(",")[0].strip()
 
 
 def cobol_type(ctype: str) -> str:
@@ -150,7 +154,7 @@ def errors_text(language: str) -> str:
     )
 
 
-def scalar(entry: dict, cfun: dict) -> bool:
+def scalar(entry: dict, cfun: tuple) -> bool:
     """True when the function takes only doubles and gives one double."""
     params = cfun[0]
     return bool(params) and all(t in {"double", "double *", "rm_dimensional_error_detail *"}
@@ -162,9 +166,9 @@ def section_fortran(entry: dict, fort: dict, cfun) -> str:
     name = fort["name"]
     args = [a for a in fort["args"] if a != "detail"]
     rows = input_rows(entry["inputs"])
-    out = [f"### `{name}`\n", f"**In plain words:** {entry['words']}\n"]
-    out.append(f"- **Call:** `status = {name}({', '.join(args)}[, detail])`")
-    out.append("- **Inputs:**\n\n| Name | Type | Unit | Meaning | Limits |\n| --- | --- | --- | --- | --- |")
+    out = [f"### `{name}`\n", f"**In plain words:** {entry['words']}\n",
+           f"- **Call:** `status = {name}({', '.join(args)}[, detail])`",
+           "- **Inputs:**\n\n| Name | Type | Unit | Meaning | Limits |\n| --- | --- | --- | --- | --- |"]
     by_name = {r[0]: r for r in rows}
     for arg in args:
         decl = fort["decls"].get(arg, "")
@@ -174,10 +178,11 @@ def section_fortran(entry: dict, fort: dict, cfun) -> str:
         row = meaning_of(arg, by_name)
         out.append(f"| `{arg}` | `{kind}` | {row[1]} | {row[2]} | {row[3]} |")
     result_decl = fortran_type(fort["decls"].get("out", "integer"))
-    out.append(f"\n- **Result:** `out`, `{result_decl}`: {entry['result']} The function returns the "
-               "status code; 0 is `rm_ok`. For a generic name of a number, the single-precision form "
-               "has the same arguments with `real(c_float)`.")
-    out.append("- **Errors:**\n" + errors_text("fortran") + f"  - {entry['fails']}")
+    out.extend((
+        f"\n- **Result:** `out`, `{result_decl}`: {entry['result']} The function returns the "
+        "status code; 0 is `rm_ok`. For a generic name of a number, the single-precision form "
+        "has the same arguments with `real(c_float)`.",
+        "- **Errors:**\n" + errors_text("fortran") + f"  - {entry['fails']}"))
     return "\n".join(out) + "\n"
 
 
@@ -190,23 +195,24 @@ def section_cobol(entry: dict, cfun) -> str:
     call = " ".join(f"{cobol_type(t).split(' ')[0] + ' ' + cobol_type(t).split(' ')[1]} {n.upper().replace('_', '-')}"
                     if cobol_type(t).startswith("BY VALUE") else f"BY REFERENCE {n.upper().replace('_', '-')}"
                     for t, n in shown)
-    out = [f"### `{name}`\n", f"**In plain words:** {entry['words']}\n"]
-    out.append(f"- **Call:** `CALL \"rm_dimensional_{name}\" USING {call} BY REFERENCE RM-DETAIL "
-               "RETURNING STATUS-CODE`")
-    out.append("- **Inputs:**\n\n| Name | Type | Unit | Meaning | Limits |\n| --- | --- | --- | --- | --- |")
+    out = [f"### `{name}`\n", f"**In plain words:** {entry['words']}\n",
+           (f"- **Call:** `CALL \"rm_dimensional_{name}\" USING {call} BY REFERENCE RM-DETAIL "
+            "RETURNING STATUS-CODE`"),
+           "- **Inputs:**\n\n| Name | Type | Unit | Meaning | Limits |\n| --- | --- | --- | --- | --- |"]
     for ctype, arg in shown:
         if arg == "out" and scalar(entry, cfun):
             continue
         row = meaning_of(arg, rows)
         out.append(f"| `{arg}` | `{cobol_type(ctype).replace('BY VALUE ', '').replace('BY REFERENCE', 'reference')}` "
                    f"| {row[1]} | {row[2]} | {row[3]} |")
-    out.append(f"\n- **Result:** {entry['result']} The call returns the status code in `STATUS-CODE`; "
-               "0 is success. The `f32` form is `rm_dimensional_" + name + "_f32` with `COMP-1` items.")
-    out.append("- **Errors:**\n" + errors_text("cobol") + f"  - {entry['fails']}")
+    out.extend((
+        f"\n- **Result:** {entry['result']} The call returns the status code in `STATUS-CODE`; "
+        "0 is success. The `f32` form is `rm_dimensional_" + name + "_f32` with `COMP-1` items.",
+        "- **Errors:**\n" + errors_text("cobol") + f"  - {entry['fails']}"))
     return "\n".join(out) + "\n"
 
 
-def example_fortran(group: str, names: list[str]) -> str:
+def example_fortran(group: str, names: list[tuple[str, int]]) -> str:
     """A program that calls each function of a group with the sample value."""
     lines = ["program group_example", "  use, intrinsic :: iso_c_binding", "  use ricemath_dimensional",
              "  implicit none", "  real(c_double) :: out", "  integer(c_int32_t) :: status"]
@@ -218,7 +224,7 @@ def example_fortran(group: str, names: list[str]) -> str:
     return "\n".join(lines) + "\n"
 
 
-def example_cobol(group: str, names: list[str]) -> str:
+def example_cobol(group: str, names: list[tuple[str, int]]) -> str:
     """A program that calls each function of a group with the sample value."""
     lines = ["IDENTIFICATION DIVISION.", "PROGRAM-ID. GROUPEX.", "DATA DIVISION.",
              "WORKING-STORAGE SECTION.", "COPY RMCODES.", "COPY RMDETAIL.",
@@ -260,8 +266,8 @@ def build(language: str) -> str:
     present = [e for e in reference if e["name"] in (fort if language == "fortran" else cfuns)]
     absent = [e["name"] for e in reference if e not in present]
     parts = [BEGIN, "", "## Functions", "",
-             "This page has a section for each function of the page of functions. The words after "
-             "**In plain words** are the same as there. Each call returns the status code."]
+             ("This page has a section for each function of the page of functions. The words after "
+              "**In plain words** are the same as there. Each call returns the status code.")]
     if language == "fortran":
         parts.append("The Fortran name of `rank` is `matrix_rank`, and the Fortran name of `find` is "
                      "`find_number`.")
@@ -269,7 +275,7 @@ def build(language: str) -> str:
     if absent:
         parts += ["Not in this language: " + ", ".join(f"`{n}`" for n in absent) + ".", ""]
     group = ""
-    for index, entry in enumerate(present):
+    for entry in present:
         if entry["group"] != group:
             if group in GROUPS_WITH_EXAMPLE:
                 parts.append(example_block(language, group, present))
@@ -322,7 +328,7 @@ def main() -> int:
         block = build(language)
         if mode == "--write":
             if BEGIN in text:
-                text = re.sub(re.escape(BEGIN) + r".*?" + re.escape(END) + r"\n", lambda _: block,
+                text = re.sub(re.escape(BEGIN) + r".*?" + re.escape(END) + r"\n", lambda _, new=block: new,
                               text, flags=re.DOTALL)
             else:
                 marker = "\n## Measured inputs" if language == "fortran" else "\n## Functions with arrays"
