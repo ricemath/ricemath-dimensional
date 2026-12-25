@@ -1876,6 +1876,8 @@ TRUE
 <!-- uncertain-start -->
 ## Uncertainty
 
+The [guide to numbers with an uncertainty](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/guide/numbers-with-an-uncertainty.md) has one worked example, warnings, unavailable outputs and correlated inputs.
+
 Existing formulas do not change: a formula such as `=DIMENSIONAL.REYNOLDS(2,3,4,2)` gives the same number as before.
 
 Each function that has measured inputs has a twin with `_U` at the end of its name. The same name cannot work, because one cell holds one number. The twin gives a row of three cells that spill to the right: the value, its standard deviation (std_dev) and a note.

@@ -2172,6 +2172,8 @@ Ten functions are reserved: `echelonForm`, `dimensionProduct`, `dimensionQuotien
 
 ## Measured inputs
 
+The [guide to numbers with an uncertainty](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/guide/numbers-with-an-uncertainty.md) has one worked example, warnings, unavailable outputs and correlated inputs.
+
 The scalar functions also take `{ value, stdDev }` records in place of numbers. The argument order is the same:
 
 ```js

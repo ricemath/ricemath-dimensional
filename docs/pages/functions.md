@@ -177,6 +177,8 @@ A very small float result can round to zero.
 
 **Method:** Uses a scaled product of factors divided by a scaled product of factors.
 
+**Uncertain form:** `reynolds_u` takes one measured number per input, in the order above; `reynolds_propagate` also takes a correlation matrix. Limits that give a near_limit warning (nominal +/- 2 standard deviations leaves the range): rho > 0; v >= 0; l > 0; mu > 0. No formula corner and no jump: every output stays available.
+
 ### reynolds_kinematic
 
 **In plain words:** Compares the tendency of a flow to keep moving with its resistance to flow. Use it when you know kinematic viscosity.
@@ -197,6 +199,8 @@ A very small float result can round to zero.
 
 **Method:** Uses a scaled product of factors divided by a scaled product of factors.
 
+**Uncertain form:** `reynolds_kinematic_u` takes one measured number per input, in the order above; `reynolds_kinematic_propagate` also takes a correlation matrix. Limits that give a near_limit warning (nominal +/- 2 standard deviations leaves the range): v >= 0; l > 0; nu > 0. No formula corner and no jump: every output stays available.
+
 ### mach
 
 **In plain words:** Compares the speed of a flow with the speed of sound. Use it to check how fast the flow is relative to sound.
@@ -215,6 +219,8 @@ A very small float result can round to zero.
 **It fails when:** An input breaks its listed rule, or the result overflows the chosen float type.
 
 **Method:** Uses a scaled product of factors divided by a scaled product of factors.
+
+**Uncertain form:** `mach_u` takes one measured number per input, in the order above; `mach_propagate` also takes a correlation matrix. Limits that give a near_limit warning (nominal +/- 2 standard deviations leaves the range): v >= 0; c > 0. No formula corner and no jump: every output stays available.
 
 ### froude
 
@@ -236,6 +242,8 @@ A very small float result can round to zero.
 
 **Method:** Uses scaled products and a square root.
 
+**Uncertain form:** `froude_u` takes one measured number per input, in the order above; `froude_propagate` also takes a correlation matrix. Limits that give a near_limit warning (nominal +/- 2 standard deviations leaves the range): v >= 0; g > 0; l > 0. No formula corner and no jump: every output stays available.
+
 ### euler
 
 **In plain words:** Compares a pressure difference with the effect of flow motion. Use it to compare pressure changes in flows of different sizes.
@@ -255,6 +263,8 @@ A very small float result can round to zero.
 **It fails when:** An input breaks its listed rule, or the result overflows the chosen float type.
 
 **Method:** Uses a scaled product of factors divided by a scaled product of factors.
+
+**Uncertain form:** `euler_u` takes one measured number per input, in the order above; `euler_propagate` also takes a correlation matrix. Limits that give a near_limit warning (nominal +/- 2 standard deviations leaves the range): dp any sign; rho > 0; v > 0. No formula corner and no jump: every output stays available.
 
 ## Forces and motion
 
@@ -278,6 +288,8 @@ A very small float result can round to zero.
 
 **Method:** Uses a scaled product of factors divided by a scaled product of factors.
 
+**Uncertain form:** `strouhal_u` takes one measured number per input, in the order above; `strouhal_propagate` also takes a correlation matrix. Limits that give a near_limit warning (nominal +/- 2 standard deviations leaves the range): f >= 0; l > 0; v > 0. No formula corner and no jump: every output stays available.
+
 ### knudsen
 
 **In plain words:** Compares the distance a molecule travels between collisions with the size of a passage. Use it to judge whether individual molecular motion matters.
@@ -296,6 +308,8 @@ A very small float result can round to zero.
 **It fails when:** An input breaks its listed rule, or the result overflows the chosen float type.
 
 **Method:** Uses a scaled product of factors divided by a scaled product of factors.
+
+**Uncertain form:** `knudsen_u` takes one measured number per input, in the order above; `knudsen_propagate` also takes a correlation matrix. Limits that give a near_limit warning (nominal +/- 2 standard deviations leaves the range): lambda > 0; l > 0. No formula corner and no jump: every output stays available.
 
 ### weber
 
@@ -318,6 +332,8 @@ A very small float result can round to zero.
 
 **Method:** Uses a scaled product of factors divided by a scaled product of factors.
 
+**Uncertain form:** `weber_u` takes one measured number per input, in the order above; `weber_propagate` also takes a correlation matrix. Limits that give a near_limit warning (nominal +/- 2 standard deviations leaves the range): rho > 0; v >= 0; l > 0; sigma > 0. No formula corner and no jump: every output stays available.
+
 ### capillary
 
 **In plain words:** Compares resistance to flow with the force that holds a liquid surface together. Use it when a moving fluid has a free surface.
@@ -337,6 +353,8 @@ A very small float result can round to zero.
 **It fails when:** An input breaks its listed rule, or the result overflows the chosen float type.
 
 **Method:** Uses a scaled product of factors divided by a scaled product of factors.
+
+**Uncertain form:** `capillary_u` takes one measured number per input, in the order above; `capillary_propagate` also takes a correlation matrix. Limits that give a near_limit warning (nominal +/- 2 standard deviations leaves the range): mu > 0; v >= 0; sigma > 0. No formula corner and no jump: every output stays available.
 
 ### bond
 
@@ -358,6 +376,8 @@ A very small float result can round to zero.
 **It fails when:** An input breaks its listed rule, or the result overflows the chosen float type.
 
 **Method:** Uses a scaled product of factors divided by a scaled product of factors.
+
+**Uncertain form:** `bond_u` takes one measured number per input, in the order above; `bond_propagate` also takes a correlation matrix. Limits that give a near_limit warning (nominal +/- 2 standard deviations leaves the range): drho any sign; g > 0; l > 0; sigma > 0. No formula corner and no jump: every output stays available.
 
 ### archimedes
 
@@ -381,6 +401,8 @@ A very small float result can round to zero.
 
 **Method:** Uses a scaled product of factors divided by a scaled product of factors.
 
+**Uncertain form:** `archimedes_u` takes one measured number per input, in the order above; `archimedes_propagate` also takes a correlation matrix. Limits that give a near_limit warning (nominal +/- 2 standard deviations leaves the range): rho > 0; drho any sign; g > 0; l > 0; mu > 0. No formula corner and no jump: every output stays available.
+
 ### galilei
 
 **In plain words:** Compares the effect of gravity with resistance to flow. Use it when you know a length and kinematic viscosity.
@@ -400,6 +422,8 @@ A very small float result can round to zero.
 **It fails when:** An input breaks its listed rule, or the result overflows the chosen float type.
 
 **Method:** Uses a scaled product of factors divided by a scaled product of factors.
+
+**Uncertain form:** `galilei_u` takes one measured number per input, in the order above; `galilei_propagate` also takes a correlation matrix. Limits that give a near_limit warning (nominal +/- 2 standard deviations leaves the range): g > 0; l > 0; nu > 0. No formula corner and no jump: every output stays available.
 
 ### morton
 
@@ -423,6 +447,8 @@ A very small float result can round to zero.
 
 **Method:** Uses a scaled product of factors divided by a scaled product of factors.
 
+**Uncertain form:** `morton_u` takes one measured number per input, in the order above; `morton_propagate` also takes a correlation matrix. Limits that give a near_limit warning (nominal +/- 2 standard deviations leaves the range): g > 0; mu >= 0; drho any sign; rho > 0; sigma > 0. No formula corner and no jump: every output stays available.
+
 ### ohnesorge
 
 **In plain words:** Compares resistance to flow with motion and liquid surface forces. Use it to compare the breakup of drops or jets.
@@ -443,6 +469,8 @@ A very small float result can round to zero.
 **It fails when:** An input breaks its listed rule, or the result overflows the chosen float type.
 
 **Method:** Uses scaled products and a square root.
+
+**Uncertain form:** `ohnesorge_u` takes one measured number per input, in the order above; `ohnesorge_propagate` also takes a correlation matrix. Limits that give a near_limit warning (nominal +/- 2 standard deviations leaves the range): mu >= 0; rho > 0; sigma > 0; l > 0. No formula corner and no jump: every output stays available.
 
 ### dean
 
@@ -466,6 +494,8 @@ A very small float result can round to zero.
 
 **Method:** Uses scaled products and a square root.
 
+**Uncertain form:** `dean_u` takes one measured number per input, in the order above; `dean_propagate` also takes a correlation matrix. Limits that give a near_limit warning (nominal +/- 2 standard deviations leaves the range): rho > 0; v >= 0; d > 0; mu > 0; dc > 0. No formula corner and no jump: every output stays available.
+
 ### rossby
 
 **In plain words:** Compares flow motion with the turning effect of rotation. Use it to compare flows in rotating systems.
@@ -485,6 +515,8 @@ A very small float result can round to zero.
 **It fails when:** An input breaks its listed rule, or the result overflows the chosen float type.
 
 **Method:** Uses a scaled product of factors divided by a scaled product of factors.
+
+**Uncertain form:** `rossby_u` takes one measured number per input, in the order above; `rossby_propagate` also takes a correlation matrix. Limits that give a near_limit warning (nominal +/- 2 standard deviations leaves the range): v >= 0; f > 0; l > 0. No formula corner and no jump: every output stays available.
 
 ### ekman
 
@@ -506,6 +538,8 @@ A very small float result can round to zero.
 
 **Method:** Uses a scaled product of factors divided by a scaled product of factors.
 
+**Uncertain form:** `ekman_u` takes one measured number per input, in the order above; `ekman_propagate` also takes a correlation matrix. Limits that give a near_limit warning (nominal +/- 2 standard deviations leaves the range): nu >= 0; f > 0; l > 0. No formula corner and no jump: every output stays available.
+
 ### cauchy
 
 **In plain words:** Compares flow motion with resistance to compression. Use it when a pressure change can compress the material.
@@ -526,6 +560,8 @@ A very small float result can round to zero.
 
 **Method:** Uses a scaled product of factors divided by a scaled product of factors.
 
+**Uncertain form:** `cauchy_u` takes one measured number per input, in the order above; `cauchy_propagate` also takes a correlation matrix. Limits that give a near_limit warning (nominal +/- 2 standard deviations leaves the range): rho > 0; v >= 0; k_bulk > 0. No formula corner and no jump: every output stays available.
+
 ### stokes_number
 
 **In plain words:** Compares the time a particle needs to adjust its speed with the time for flow to pass an object. Use it to compare how closely particles follow a flow.
@@ -545,6 +581,8 @@ A very small float result can round to zero.
 **It fails when:** An input breaks its listed rule, or the result overflows the chosen float type.
 
 **Method:** Uses a scaled product of factors divided by a scaled product of factors.
+
+**Uncertain form:** `stokes_number_u` takes one measured number per input, in the order above; `stokes_number_propagate` also takes a correlation matrix. Limits that give a near_limit warning (nominal +/- 2 standard deviations leaves the range): tau >= 0; v >= 0; l > 0. No formula corner and no jump: every output stays available.
 
 ### hartmann
 
@@ -567,6 +605,8 @@ A very small float result can round to zero.
 
 **Method:** Uses scaled products and a square root.
 
+**Uncertain form:** `hartmann_u` takes one measured number per input, in the order above; `hartmann_propagate` also takes a correlation matrix. Limits that give a near_limit warning (nominal +/- 2 standard deviations leaves the range): b >= 0; l > 0; sigma_e >= 0; mu > 0. Corners and jumps: corner (vertical tangent; linear propagation fails). Where a jump leaves an output unavailable, its reason is given.
+
 ## Substance transfer and reaction
 
 ### schmidt
@@ -588,6 +628,8 @@ A very small float result can round to zero.
 
 **Method:** Uses a scaled product of factors divided by a scaled product of factors.
 
+**Uncertain form:** `schmidt_u` takes one measured number per input, in the order above; `schmidt_propagate` also takes a correlation matrix. Limits that give a near_limit warning (nominal +/- 2 standard deviations leaves the range): nu > 0; d > 0. No formula corner and no jump: every output stays available.
+
 ### sherwood
 
 **In plain words:** Compares substance transfer at a boundary with spreading by diffusion. Use it to compare transfer between a surface and a fluid.
@@ -608,6 +650,8 @@ A very small float result can round to zero.
 
 **Method:** Uses a scaled product of factors divided by a scaled product of factors.
 
+**Uncertain form:** `sherwood_u` takes one measured number per input, in the order above; `sherwood_propagate` also takes a correlation matrix. Limits that give a near_limit warning (nominal +/- 2 standard deviations leaves the range): hm >= 0; l > 0; d > 0. No formula corner and no jump: every output stays available.
+
 ### lewis
 
 **In plain words:** Compares how fast heat spreads with how fast a substance spreads. Use it when heat and mixing occur together.
@@ -626,6 +670,8 @@ A very small float result can round to zero.
 **It fails when:** An input breaks its listed rule, or the result overflows the chosen float type.
 
 **Method:** Uses a scaled product of factors divided by a scaled product of factors.
+
+**Uncertain form:** `lewis_u` takes one measured number per input, in the order above; `lewis_propagate` also takes a correlation matrix. Limits that give a near_limit warning (nominal +/- 2 standard deviations leaves the range): alpha > 0; d > 0. No formula corner and no jump: every output stays available.
 
 ### mass_peclet
 
@@ -647,6 +693,8 @@ A very small float result can round to zero.
 
 **Method:** Uses a scaled product of factors divided by a scaled product of factors.
 
+**Uncertain form:** `mass_peclet_u` takes one measured number per input, in the order above; `mass_peclet_propagate` also takes a correlation matrix. Limits that give a near_limit warning (nominal +/- 2 standard deviations leaves the range): v >= 0; l > 0; d > 0. No formula corner and no jump: every output stays available.
+
 ### damkohler
 
 **In plain words:** Compares the rate of a first-order reaction with transport by moving fluid. Use it to judge whether reaction or travel time has the larger effect.
@@ -666,6 +714,8 @@ A very small float result can round to zero.
 **It fails when:** An input breaks its listed rule, or the result overflows the chosen float type.
 
 **Method:** Uses a scaled product of factors divided by a scaled product of factors.
+
+**Uncertain form:** `damkohler_u` takes one measured number per input, in the order above; `damkohler_propagate` also takes a correlation matrix. Limits that give a near_limit warning (nominal +/- 2 standard deviations leaves the range): k >= 0; l > 0; v > 0. No formula corner and no jump: every output stays available.
 
 ### thiele_modulus
 
@@ -687,6 +737,8 @@ A very small float result can round to zero.
 
 **Method:** Uses scaled products and a square root.
 
+**Uncertain form:** `thiele_modulus_u` takes one measured number per input, in the order above; `thiele_modulus_propagate` also takes a correlation matrix. Limits that give a near_limit warning (nominal +/- 2 standard deviations leaves the range): l >= 0; k >= 0; d > 0. Corners and jumps: corner (vertical tangent; linear propagation fails). Where a jump leaves an output unavailable, its reason is given.
+
 ### mass_stanton
 
 **In plain words:** Compares substance transfer at a boundary with transport by moving fluid. Use it when you know the transfer coefficient and flow speed.
@@ -705,6 +757,8 @@ A very small float result can round to zero.
 **It fails when:** An input breaks its listed rule, or the result overflows the chosen float type.
 
 **Method:** Uses a scaled product of factors divided by a scaled product of factors.
+
+**Uncertain form:** `mass_stanton_u` takes one measured number per input, in the order above; `mass_stanton_propagate` also takes a correlation matrix. Limits that give a near_limit warning (nominal +/- 2 standard deviations leaves the range): hm >= 0; v > 0. No formula corner and no jump: every output stays available.
 
 ### mass_biot
 
@@ -725,6 +779,8 @@ A very small float result can round to zero.
 **It fails when:** An input breaks its listed rule, or the result overflows the chosen float type.
 
 **Method:** Uses a scaled product of factors divided by a scaled product of factors.
+
+**Uncertain form:** `mass_biot_u` takes one measured number per input, in the order above; `mass_biot_propagate` also takes a correlation matrix. Limits that give a near_limit warning (nominal +/- 2 standard deviations leaves the range): hm >= 0; l > 0; d > 0. No formula corner and no jump: every output stays available.
 
 ## Heat transfer
 
@@ -748,6 +804,8 @@ A very small float result can round to zero.
 
 **Method:** Uses a scaled product of factors divided by a scaled product of factors.
 
+**Uncertain form:** `prandtl_u` takes one measured number per input, in the order above; `prandtl_propagate` also takes a correlation matrix. Limits that give a near_limit warning (nominal +/- 2 standard deviations leaves the range): cp > 0; mu > 0; k > 0. No formula corner and no jump: every output stays available.
+
 ### nusselt
 
 **In plain words:** Compares heat transfer at a surface with conduction through the fluid. Use it to compare cooling or heating by fluid motion.
@@ -767,6 +825,8 @@ A very small float result can round to zero.
 **It fails when:** An input breaks its listed rule, or the result overflows the chosen float type.
 
 **Method:** Uses a scaled product of factors divided by a scaled product of factors.
+
+**Uncertain form:** `nusselt_u` takes one measured number per input, in the order above; `nusselt_propagate` also takes a correlation matrix. Limits that give a near_limit warning (nominal +/- 2 standard deviations leaves the range): h >= 0; l > 0; k > 0. No formula corner and no jump: every output stays available.
 
 ### biot
 
@@ -788,6 +848,8 @@ A very small float result can round to zero.
 
 **Method:** Uses a scaled product of factors divided by a scaled product of factors.
 
+**Uncertain form:** `biot_u` takes one measured number per input, in the order above; `biot_propagate` also takes a correlation matrix. Limits that give a near_limit warning (nominal +/- 2 standard deviations leaves the range): h >= 0; l > 0; k > 0. No formula corner and no jump: every output stays available.
+
 ### peclet
 
 **In plain words:** Compares heat carried by moving fluid with heat spreading by diffusion. Use it to compare heat transport along a flow.
@@ -807,6 +869,8 @@ A very small float result can round to zero.
 **It fails when:** An input breaks its listed rule, or the result overflows the chosen float type.
 
 **Method:** Uses a scaled product of factors divided by a scaled product of factors.
+
+**Uncertain form:** `peclet_u` takes one measured number per input, in the order above; `peclet_propagate` also takes a correlation matrix. Limits that give a near_limit warning (nominal +/- 2 standard deviations leaves the range): v >= 0; l > 0; alpha > 0. No formula corner and no jump: every output stays available.
 
 ### stanton
 
@@ -829,6 +893,8 @@ A very small float result can round to zero.
 
 **Method:** Uses a scaled product of factors divided by a scaled product of factors.
 
+**Uncertain form:** `stanton_u` takes one measured number per input, in the order above; `stanton_propagate` also takes a correlation matrix. Limits that give a near_limit warning (nominal +/- 2 standard deviations leaves the range): h >= 0; rho > 0; v > 0; cp > 0. No formula corner and no jump: every output stays available.
+
 ### fourier
 
 **In plain words:** Compares elapsed time with the time for heat to spread across a length. Use it to compare heating or cooling at different times.
@@ -848,6 +914,8 @@ A very small float result can round to zero.
 **It fails when:** An input breaks its listed rule, or the result overflows the chosen float type.
 
 **Method:** Uses a scaled product of factors divided by a scaled product of factors.
+
+**Uncertain form:** `fourier_u` takes one measured number per input, in the order above; `fourier_propagate` also takes a correlation matrix. Limits that give a near_limit warning (nominal +/- 2 standard deviations leaves the range): alpha > 0; t >= 0; l > 0. No formula corner and no jump: every output stays available.
 
 ### jakob
 
@@ -869,6 +937,8 @@ A very small float result can round to zero.
 
 **Method:** Uses a scaled product of factors divided by a scaled product of factors.
 
+**Uncertain form:** `jakob_u` takes one measured number per input, in the order above; `jakob_propagate` also takes a correlation matrix. Limits that give a near_limit warning (nominal +/- 2 standard deviations leaves the range): cp > 0; dt any sign; h_fg > 0. No formula corner and no jump: every output stays available.
+
 ### stefan
 
 **In plain words:** Compares heat from a temperature change with heat needed for melting. Use it for melting or freezing calculations.
@@ -888,6 +958,8 @@ A very small float result can round to zero.
 **It fails when:** An input breaks its listed rule, or the result overflows the chosen float type.
 
 **Method:** Uses a scaled product of factors divided by a scaled product of factors.
+
+**Uncertain form:** `stefan_u` takes one measured number per input, in the order above; `stefan_propagate` also takes a correlation matrix. Limits that give a near_limit warning (nominal +/- 2 standard deviations leaves the range): cp > 0; dt any sign; l_f > 0. No formula corner and no jump: every output stays available.
 
 ### graetz
 
@@ -910,6 +982,8 @@ A very small float result can round to zero.
 
 **Method:** Uses a scaled product of factors divided by a scaled product of factors.
 
+**Uncertain form:** `graetz_u` takes one measured number per input, in the order above; `graetz_propagate` also takes a correlation matrix. Limits that give a near_limit warning (nominal +/- 2 standard deviations leaves the range): v >= 0; d > 0; x > 0; alpha > 0. No formula corner and no jump: every output stays available.
+
 ### boiling
 
 **In plain words:** Compares heat supplied at a surface with heat needed to vaporize the flowing mass. Use it to compare boiling conditions.
@@ -929,6 +1003,8 @@ A very small float result can round to zero.
 **It fails when:** An input breaks its listed rule, or the result overflows the chosen float type.
 
 **Method:** Uses a scaled product of factors divided by a scaled product of factors.
+
+**Uncertain form:** `boiling_u` takes one measured number per input, in the order above; `boiling_propagate` also takes a correlation matrix. Limits that give a near_limit warning (nominal +/- 2 standard deviations leaves the range): q >= 0; mass_flux > 0; h_fg > 0. No formula corner and no jump: every output stays available.
 
 ## Motion caused by heating
 
@@ -954,6 +1030,8 @@ A very small float result can round to zero.
 
 **Method:** Uses a scaled product of factors divided by a scaled product of factors.
 
+**Uncertain form:** `grashof_u` takes one measured number per input, in the order above; `grashof_propagate` also takes a correlation matrix. Limits that give a near_limit warning (nominal +/- 2 standard deviations leaves the range): g > 0; beta any sign; dt any sign; l > 0; nu > 0. No formula corner and no jump: every output stays available.
+
 ### rayleigh
 
 **In plain words:** Compares motion caused by heating with the spreading of both heat and motion. Use it to compare natural circulation.
@@ -977,6 +1055,8 @@ A very small float result can round to zero.
 
 **Method:** Uses a scaled product of factors divided by a scaled product of factors.
 
+**Uncertain form:** `rayleigh_u` takes one measured number per input, in the order above; `rayleigh_propagate` also takes a correlation matrix. Limits that give a near_limit warning (nominal +/- 2 standard deviations leaves the range): g > 0; beta any sign; dt any sign; l > 0; nu > 0; alpha > 0. No formula corner and no jump: every output stays available.
+
 ### richardson
 
 **In plain words:** Compares motion caused by heating with motion supplied by a flow. Use it when both effects can move the fluid.
@@ -999,6 +1079,8 @@ A very small float result can round to zero.
 
 **Method:** Uses a scaled product of factors divided by a scaled product of factors.
 
+**Uncertain form:** `richardson_u` takes one measured number per input, in the order above; `richardson_propagate` also takes a correlation matrix. Limits that give a near_limit warning (nominal +/- 2 standard deviations leaves the range): g > 0; beta any sign; dt any sign; l > 0; v > 0. No formula corner and no jump: every output stays available.
+
 ### eckert
 
 **In plain words:** Compares energy of flow motion with heat from a temperature difference. Use it to judge the role of flow energy in heating.
@@ -1018,6 +1100,8 @@ A very small float result can round to zero.
 **It fails when:** An input breaks its listed rule, or the result overflows the chosen float type.
 
 **Method:** Uses a scaled product of factors divided by a scaled product of factors.
+
+**Uncertain form:** `eckert_u` takes one measured number per input, in the order above; `eckert_propagate` also takes a correlation matrix. Limits that give a near_limit warning (nominal +/- 2 standard deviations leaves the range): v >= 0; cp > 0; dt any sign; dt != 0. Corners and jumps: dt=0: excluded pole; limits -inf/+inf, slopes -inf/-inf; jump (no finite step). Where a jump leaves an output unavailable, its reason is given.
 
 ## Dimensions
 
@@ -1355,6 +1439,8 @@ A very small float result can round to zero.
 
 **Method:** Uses exact rational row reduction.
 
+**Uncertain form:** none. `rank` takes plain numbers only.
+
 ### Echelon::rank
 
 **In plain words:** Counts the independent columns in a reduced table. Use it after you have built the table.
@@ -1447,6 +1533,8 @@ A very small float result can round to zero.
 
 **Method:** Sums the weighted dimension exponents in wider integer arithmetic.
 
+**Uncertain form:** none. `product_dimension` takes plain numbers only.
+
 ### nullspace_basis
 
 **In plain words:** Finds independent ways to combine measurements so their units cancel. Use it when you need whole-number powers.
@@ -1466,6 +1554,8 @@ A very small float result can round to zero.
 
 **Method:** Reduces the matrix and makes each free-column vector a primitive integer vector.
 
+**Uncertain form:** none. `nullspace_basis` takes plain numbers only.
+
 ### default_repeating
 
 **In plain words:** Chooses measurements that can cancel the units of the others. Use it when you have no preferred choice.
@@ -1484,6 +1574,8 @@ A very small float result can round to zero.
 **It fails when:** The variables are invalid or output space is short.
 
 **Method:** Uses exact rational row reduction.
+
+**Uncertain form:** none. `default_repeating` takes plain numbers only.
 
 ### repeating_by_preference
 
@@ -1505,6 +1597,8 @@ A very small float result can round to zero.
 
 **Method:** Uses exact rational row reduction.
 
+**Uncertain form:** none. `repeating_by_preference` takes plain numbers only.
+
 ### is_repeating_set
 
 **In plain words:** Checks whether your chosen measurements can cancel all the other units. Use it before you build groups with a chosen set.
@@ -1523,6 +1617,8 @@ A very small float result can round to zero.
 **It fails when:** The variables are invalid or an index is repeated or outside the variable list.
 
 **Method:** Uses exact rational row reduction.
+
+**Uncertain form:** none. `is_repeating_set` takes plain numbers only.
 
 ### pi_groups
 
@@ -1544,6 +1640,8 @@ A very small float result can round to zero.
 
 **Method:** Uses exact rational row reduction.
 
+**Uncertain form:** none. `pi_groups` takes plain numbers only.
+
 ### pi_value
 
 **In plain words:** Calculates the value of a combination whose units cancel. Use it after you have chosen the powers of the measurements.
@@ -1562,6 +1660,8 @@ A very small float result can round to zero.
 **It fails when:** The powers break their rules, values have the wrong count or are not finite and positive, or the result overflows.
 
 **Method:** Uses scaled products and a square root for half-integer powers.
+
+**Uncertain form:** none. `pi_value` takes plain numbers only.
 
 ### prototype_value
 
@@ -1584,6 +1684,8 @@ A very small float result can round to zero.
 
 **Method:** Solves the equal group values with scaled products and a square root.
 
+**Uncertain form:** none. `prototype_value` takes plain numbers only.
+
 ## Dimension text and definitions
 
 ### format_dimension
@@ -1605,6 +1707,8 @@ A very small float result can round to zero.
 
 **Method:** Writes nonzero powers in base-quantity order.
 
+**Uncertain form:** none. `format_dimension` takes plain numbers only.
+
 ### parse_dimension
 
 **In plain words:** Reads a kind of measurement from short text. Use it when a user or file supplies a dimension.
@@ -1622,6 +1726,8 @@ A very small float result can round to zero.
 **It fails when:** The text breaks the grammar, an individual power does not fit in `i32`, or a sum of powers overflows `i32`.
 
 **Method:** Splits symbols and powers, then adds matching exponents with checked arithmetic.
+
+**Uncertain form:** none. `parse_dimension` takes plain numbers only.
 
 ### catalog
 
@@ -1641,6 +1747,8 @@ A very small float result can round to zero.
 
 **Method:** Returns a fixed table of definitions.
 
+**Uncertain form:** none. `catalog` takes plain numbers only.
+
 ### find
 
 **In plain words:** Looks up the meaning of a named comparison number. Use it when you know its exact symbol.
@@ -1658,6 +1766,8 @@ A very small float result can round to zero.
 **It fails when:** The symbol is not in the catalog.
 
 **Method:** Searches the fixed table for an exact symbol match.
+
+**Uncertain form:** none. `find` takes plain numbers only.
 
 ## Float operations
 
@@ -1793,6 +1903,8 @@ They do not return `Error`.
 **Method:** Tests the float classification.
 
 ## Uncertainty
+
+The [guide to numbers with an uncertainty](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/guide/numbers-with-an-uncertainty.md) has one worked example, warnings, unavailable outputs and correlated inputs.
 
 Plain calls above remain the first choice when inputs are exact. Add `_u` and wrap
 each input in `Measured` to carry a standard deviation in the same unit.

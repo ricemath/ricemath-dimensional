@@ -121,6 +121,8 @@ ricemath:dimensional:invalid_input
 
 ## Measured inputs
 
+The [guide to numbers with an uncertainty](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/guide/numbers-with-an-uncertainty.md) has one worked example, warnings, unavailable outputs and correlated inputs.
+
 The number functions of Flow, Forces, Convection, Heat and Mass also take a scalar struct with the fields `value` and `std_dev` in place of a number. The argument order is the same, and plain numbers can be mixed with structs. The two calls side by side:
 
 ```matlab

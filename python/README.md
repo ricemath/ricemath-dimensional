@@ -2073,6 +2073,8 @@ mu must be finite and greater than 0 3
 
 ## Uncertain inputs
 
+The [guide to numbers with an uncertainty](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/guide/numbers-with-an-uncertainty.md) has one worked example, warnings, unavailable outputs and correlated inputs.
+
 A measured number is any object that has the attributes `nominal` and `std_dev`.
 The package imports no library for it.
 This pair of calls uses the same function with a plain number and with a measured number:
