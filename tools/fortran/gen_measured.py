@@ -64,21 +64,6 @@ def split_args(text: str) -> list[str]:
     """Split a C argument list on commas."""
     return [a.strip() for a in text.split(",")]
 
-def wrap(text: str, width: int = 100) -> str:
-    """Split a Fortran statement at commas into lines of at most about width columns."""
-    parts = text.split(", ")
-    lines = []
-    cur = ""
-    for i, part in enumerate(parts):
-        piece = part + (", " if i < len(parts) - 1 else "")
-        if cur and len(cur) + len(piece) > width:
-            lines.append(cur.rstrip() + " &")
-            cur = ""
-        cur += piece
-    lines.append(cur)
-    return "\n      ".join(lines)
-
-
 def main() -> None:
     """Write or check the generated module."""
     header = HEADER.read_text()
@@ -217,8 +202,8 @@ def main() -> None:
       status = rm_bad_correlation
       return
     end if
-    status = {wrap(call)}
-    status = {wrap(store)}
+    status = {call}
+    status = {store}
   end function {name}_measured
 """)
     o.append("\nend module ricemath_dimensional_measured\n")
