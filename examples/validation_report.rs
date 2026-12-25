@@ -325,7 +325,13 @@ mod common {
             return Err(invalid(format!("{name}: column line")));
         }
         lines
-            .map(|l| if exact { exact_row(l) } else { float_row(name, l) })
+            .map(|l| {
+                if exact {
+                    exact_row(l)
+                } else {
+                    float_row(name, l)
+                }
+            })
             .collect()
     }
 
@@ -339,7 +345,7 @@ mod common {
                 .into_iter()
                 .filter(|r| r.function == function)
                 .collect();
-            return replay_rows::<T, F>(name, function, all, f);
+            return replay_rows::<T, F>(name, function, &all, f);
         }
         let mut all: Vec<Row> = rows::<T>()?
             .into_iter()
@@ -354,10 +360,10 @@ mod common {
         } else {
             file_of::<T>()
         };
-        replay_rows::<T, F>(file, function, all, f)
+        replay_rows::<T, F>(file, function, &all, f)
     }
 
-    fn replay_rows<T, F>(file: &str, function: &str, all: Vec<Row>, f: F) -> io::Result<Report>
+    fn replay_rows<T, F>(file: &str, function: &str, all: &[Row], f: F) -> io::Result<Report>
     where
         T: Float,
         F: Fn(&[T], &str) -> Result<Out<T>, Error>,
@@ -365,7 +371,7 @@ mod common {
         let mut report = Report::default();
         let mut failures = Vec::new();
         let mut last: HashMap<String, (f64, f64)> = HashMap::new();
-        for r in &all {
+        for r in all {
             report.rows += 1;
             let at = format!("{file} {function}({})", r.text);
             let a: Vec<T> = r.args.iter().map(|&v| T::from_f64(v)).collect();
@@ -438,6 +444,9 @@ mod common {
 use std::io::{self, Write};
 
 use common::{Out, Report};
+use ricemath_dimensional::pi::{
+    is_repeating_set, pi_value, prototype_value, repeating_by_preference,
+};
 use ricemath_dimensional::{
     Dimension, Error, MAX_VARIABLES, Rational, biot, bond, capillary, catalog, default_repeating,
     eckert, euler, find, format_dimension, fourier, froude, grashof, knudsen, lewis, mach,
@@ -445,7 +454,6 @@ use ricemath_dimensional::{
     product_dimension, rank, rayleigh, reynolds, reynolds_kinematic, richardson, schmidt, sherwood,
     stanton, strouhal, weber,
 };
-use ricemath_dimensional::pi::{is_repeating_set, pi_value, prototype_value, repeating_by_preference};
 use ricemath_dimensional::{Float, forces, heat, mass};
 
 #[derive(Debug)]
@@ -591,6 +599,98 @@ fn is_repeating_text(s: &str) -> Result<Out<f64>, Error> {
     is_repeating_set(&vars, &set).map(|v| Out::Text(usize::from(v).to_string()))
 }
 
+fn similarity_entries(entries: &mut Vec<Entry>) -> io::Result<()> {
+    for (name, kind, report) in [
+        (
+            "pi_value",
+            "f64",
+            common::replay_data::<f64, _>("similarity.tsv", false, "pi_value", |_, s| {
+                similarity_value(s, true)
+            })?,
+        ),
+        (
+            "pi_value",
+            "f32",
+            common::replay_data::<f32, _>("similarity_f32.tsv", false, "pi_value", |_, s| {
+                similarity_value(s, true)
+            })?,
+        ),
+        (
+            "prototype_value",
+            "f64",
+            common::replay_data::<f64, _>("similarity.tsv", false, "prototype_value", |_, s| {
+                similarity_value(s, false)
+            })?,
+        ),
+        (
+            "prototype_value",
+            "f32",
+            common::replay_data::<f32, _>(
+                "similarity_f32.tsv",
+                false,
+                "prototype_value",
+                |_, s| similarity_value(s, false),
+            )?,
+        ),
+    ] {
+        entries.push(Entry { name, kind, report });
+    }
+    Ok(())
+}
+
+fn more_entries(entries: &mut Vec<Entry>) -> io::Result<()> {
+    macro_rules! float_in {
+        ($name:ident, $func:path, $file:literal, [$($arg:ident),+]) => {
+            entries.push(Entry { name: stringify!($name), kind: "f64",
+                report: common::replay_data::<f64, _>(concat!($file, ".tsv"), false, stringify!($name), |a, _| {
+                    let [$($arg),+] = a.try_into().map_err(|_| bad_fixture())?;
+                    $func($($arg),+).map(Out::Value)
+                })? });
+            entries.push(Entry { name: stringify!($name), kind: "f32",
+                report: common::replay_data::<f32, _>(concat!($file, "_f32.tsv"), false, stringify!($name), |a, _| {
+                    let [$($arg),+] = a.try_into().map_err(|_| bad_fixture())?;
+                    $func($($arg),+).map(Out::Value)
+                })? });
+        };
+    }
+    macro_rules! exact_in {
+        ($name:ident, $body:expr) => {
+            entries.push(Entry {
+                name: stringify!($name),
+                kind: "exact",
+                report: common::replay_data::<f64, _>(
+                    "repeating.tsv",
+                    true,
+                    stringify!($name),
+                    |_, s| $body(s),
+                )?,
+            });
+        };
+    }
+    float_in!(archimedes, forces::archimedes, "forces2", [a, b, c, d, e]);
+    float_in!(galilei, forces::galilei, "forces2", [a, b, c]);
+    float_in!(morton, forces::morton, "forces2", [a, b, c, d, e]);
+    float_in!(ohnesorge, forces::ohnesorge, "forces2", [a, b, c, d]);
+    float_in!(dean, forces::dean, "forces2", [a, b, c, d, e]);
+    float_in!(rossby, forces::rossby, "forces3", [a, b, c]);
+    float_in!(ekman, forces::ekman, "forces3", [a, b, c]);
+    float_in!(cauchy, forces::cauchy, "forces3", [a, b, c]);
+    float_in!(stokes_number, forces::stokes_number, "forces3", [a, b, c]);
+    float_in!(hartmann, forces::hartmann, "forces3", [a, b, c, d]);
+    float_in!(jakob, heat::jakob, "heat2", [a, b, c]);
+    float_in!(stefan, heat::stefan, "heat2", [a, b, c]);
+    float_in!(graetz, heat::graetz, "heat2", [a, b, c, d]);
+    float_in!(boiling, heat::boiling, "heat2", [a, b, c]);
+    float_in!(damkohler, mass::damkohler, "mass2", [a, b, c]);
+    float_in!(thiele_modulus, mass::thiele_modulus, "mass2", [a, b, c]);
+    float_in!(mass_stanton, mass::mass_stanton, "mass2", [a, b]);
+    float_in!(mass_biot, mass::mass_biot, "mass2", [a, b, c]);
+    similarity_entries(entries)?;
+    exact_in!(repeating_by_preference, repeating_preference_text);
+    exact_in!(is_repeating_set, is_repeating_text);
+    Ok(())
+}
+
 fn entries() -> io::Result<Vec<Entry>> {
     let mut entries = Vec::new();
     macro_rules! exact {
@@ -614,29 +714,6 @@ fn entries() -> io::Result<Vec<Entry>> {
                     let [$($arg),+] = a.try_into().map_err(|_| bad_fixture())?;
                     $name($($arg),+).map(Out::Value)
                 })? });
-        };
-    }
-    macro_rules! float_in {
-        ($name:ident, $func:path, $file:literal, [$($arg:ident),+]) => {
-            entries.push(Entry { name: stringify!($name), kind: "f64",
-                report: common::replay_data::<f64, _>(concat!($file, ".tsv"), false, stringify!($name), |a, _| {
-                    let [$($arg),+] = a.try_into().map_err(|_| bad_fixture())?;
-                    $func($($arg),+).map(Out::Value)
-                })? });
-            entries.push(Entry { name: stringify!($name), kind: "f32",
-                report: common::replay_data::<f32, _>(concat!($file, "_f32.tsv"), false, stringify!($name), |a, _| {
-                    let [$($arg),+] = a.try_into().map_err(|_| bad_fixture())?;
-                    $func($($arg),+).map(Out::Value)
-                })? });
-        };
-    }
-    macro_rules! exact_in {
-        ($name:ident, $body:expr) => {
-            entries.push(Entry {
-                name: stringify!($name),
-                kind: "exact",
-                report: common::replay_data::<f64, _>("repeating.tsv", true, stringify!($name), |_, s| $body(s))?,
-            });
         };
     }
     // Module order follows src/lib.rs; each float function has f64 before f32.
@@ -680,61 +757,7 @@ fn entries() -> io::Result<Vec<Entry>> {
     exact!(nullspace_basis, basis_text);
     exact!(default_repeating, repeating_text);
     exact!(pi_groups, groups_text);
-    float_in!(archimedes, forces::archimedes, "forces2", [a, b, c, d, e]);
-    float_in!(galilei, forces::galilei, "forces2", [a, b, c]);
-    float_in!(morton, forces::morton, "forces2", [a, b, c, d, e]);
-    float_in!(ohnesorge, forces::ohnesorge, "forces2", [a, b, c, d]);
-    float_in!(dean, forces::dean, "forces2", [a, b, c, d, e]);
-    float_in!(rossby, forces::rossby, "forces3", [a, b, c]);
-    float_in!(ekman, forces::ekman, "forces3", [a, b, c]);
-    float_in!(cauchy, forces::cauchy, "forces3", [a, b, c]);
-    float_in!(stokes_number, forces::stokes_number, "forces3", [a, b, c]);
-    float_in!(hartmann, forces::hartmann, "forces3", [a, b, c, d]);
-    float_in!(jakob, heat::jakob, "heat2", [a, b, c]);
-    float_in!(stefan, heat::stefan, "heat2", [a, b, c]);
-    float_in!(graetz, heat::graetz, "heat2", [a, b, c, d]);
-    float_in!(boiling, heat::boiling, "heat2", [a, b, c]);
-    float_in!(damkohler, mass::damkohler, "mass2", [a, b, c]);
-    float_in!(thiele_modulus, mass::thiele_modulus, "mass2", [a, b, c]);
-    float_in!(mass_stanton, mass::mass_stanton, "mass2", [a, b]);
-    float_in!(mass_biot, mass::mass_biot, "mass2", [a, b, c]);
-    for (name, kind, report) in [
-        (
-            "pi_value",
-            "f64",
-            common::replay_data::<f64, _>("similarity.tsv", false, "pi_value", |_, s| {
-                similarity_value(s, true)
-            })?,
-        ),
-        (
-            "pi_value",
-            "f32",
-            common::replay_data::<f32, _>("similarity_f32.tsv", false, "pi_value", |_, s| {
-                similarity_value(s, true)
-            })?,
-        ),
-        (
-            "prototype_value",
-            "f64",
-            common::replay_data::<f64, _>("similarity.tsv", false, "prototype_value", |_, s| {
-                similarity_value(s, false)
-            })?,
-        ),
-        (
-            "prototype_value",
-            "f32",
-            common::replay_data::<f32, _>(
-                "similarity_f32.tsv",
-                false,
-                "prototype_value",
-                |_, s| similarity_value(s, false),
-            )?,
-        ),
-    ] {
-        entries.push(Entry { name, kind, report });
-    }
-    exact_in!(repeating_by_preference, repeating_preference_text);
-    exact_in!(is_repeating_set, is_repeating_text);
+    more_entries(&mut entries)?;
     Ok(entries)
 }
 

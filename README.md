@@ -2517,7 +2517,7 @@ Plain calls do not change. Read the [guide to numbers with an uncertainty](https
 
 We compared the results of the functions with results from independent programs:
 
-- The [validation report](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/validation-report.json) records 660 rows for each float type, with 311 error rows each. It also records 501 exact rows, with 194 error rows.
+- The [validation report](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/validation-report.json) records, for each function that has reference rows, the rows, the error rows, the rows with a second independent value, and the largest error. The test `tests/validation_report_coverage.rs` checks that each documented function is in the report or is listed there with the reason why it has no reference rows.
 - For floats, the mpmath package calculated the expected results. For exact results, Python `Fraction` did.
 - A second check used logarithmic products or integer determinants.
 - A third check used the fluids, numpy and scipy packages: 315 `f64` rows, 329 `f32` rows and 196 exact rows.
