@@ -12,6 +12,7 @@ HEADERS = ("ricemath_dimensional.h", "ricemath_dimensional_uncertain.h")
 OUTPUT = ROOT / "python/pyo3/src/keep.rs"
 DECLARATION = re.compile(r"^(?!static)[A-Za-z_][\w \*]*?\b(rm_dimensional_\w+)\(", re.MULTILINE)
 CRATE = "ricemath_dimensional_capi"
+DOC = "/// One pointer to each exported C function, so the linker keeps them in the module file."
 
 
 def names() -> list[str]:
@@ -32,8 +33,7 @@ def render() -> str:
         "",
         "use core::sync::atomic::AtomicPtr;",
         "",
-        "/// One pointer to each exported C function, "
-        "so that the linker keeps them in the module file.",
+        DOC,
         "#[used]",
         f"pub(crate) static KEEP: [AtomicPtr<()>; {len(items)}] = [",
     ]
@@ -47,7 +47,8 @@ def main() -> int:
     text = render()
     if "--check" in sys.argv[1:]:
         if not OUTPUT.exists() or OUTPUT.read_text() != text:
-            print("gen_keep: python/pyo3/src/keep.rs is out of date; run tools/gen_keep.py", file=sys.stderr)
+            message = "gen_keep: python/pyo3/src/keep.rs is out of date; run tools/gen_keep.py"
+            print(message, file=sys.stderr)
             return 1
         return 0
     OUTPUT.write_text(text)

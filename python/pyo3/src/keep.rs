@@ -3,7 +3,7 @@
 
 use core::sync::atomic::AtomicPtr;
 
-/// One pointer to each exported C function, so that the linker keeps them in the module file.
+/// One pointer to each exported C function, so the linker keeps them in the module file.
 #[used]
 pub(crate) static KEEP: [AtomicPtr<()>; 239] = [
     AtomicPtr::new(ricemath_dimensional_capi::rm_dimensional_archimedes as *mut ()),
