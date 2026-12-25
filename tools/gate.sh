@@ -635,6 +635,9 @@ done
 PATH="/usr/bin:/bin:$PATH" sh cobol/tests/run.sh
 )
 
+step "Fortran and COBOL pages: every example runs again with the same output"
+python3 -I tools/gen_language_pages.py --verify
+
 step "Perl: perl -c and podchecker (perl/)"
 mapfile -t PERL_FILES < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)
 for f in "${PERL_FILES[@]}"; do
