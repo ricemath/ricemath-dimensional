@@ -5,8 +5,8 @@ output of each example from a real run. Use `--write` to rewrite the block betwe
 and `--verify` to run every example of the pages again and compare the output.
 """
 
+import asyncio
 import re
-import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -25,6 +25,9 @@ GROUPS_WITH_EXAMPLE = (
     "Motion caused by heating",
 )
 SAMPLE = "2.0"
+INPUTS_HEAD = (
+    "- **Inputs:**\n\n| Name | Type | Unit | Meaning | Limits |\n| --- | --- | --- | --- | --- |"
+)
 
 
 def is_base(name: str) -> bool:
@@ -75,8 +78,8 @@ def c_functions() -> dict[str, tuple[list[tuple[str, str]], str]]:
         if name.endswith("_f32"):
             continue
         items = []
-        for part in re.split(r",(?![^(]*\))", params):
-            part = part.strip()
+        for raw in re.split(r",(?![^(]*\))", params):
+            part = raw.strip()
             if part and part != "void":
                 match = re.match(r"(.*?)(\w+)(\[.*\])?$", part.replace("(*out)", "*out"))
                 if match:
@@ -154,11 +157,13 @@ def meaning_of(arg: str, rows: dict) -> tuple:
 
 
 def errors_text(language: str) -> str:
-    """The error lines that all functions of a language share."""
+    """Return the error lines that all functions of a language share."""
     if language == "fortran":
         return (
-            "  - Status 1 to 8: an input breaks its limit, or the result does not fit the number type. "
-            "The status is the kind plus 256 times the position of the input. `detail%field` names the "
+            "  - Status 1 to 8: an input breaks its limit, "
+            "or the result does not fit the number type. "
+            "The status is the kind plus 256 times the position of the input. "
+            "`detail%field` names the "
             "input. Correct it: give a value inside the limits.\n"
         )
     return (
@@ -168,8 +173,8 @@ def errors_text(language: str) -> str:
     )
 
 
-def scalar(entry: dict, cfun: tuple) -> bool:
-    """True when the function takes only doubles and gives one double."""
+def scalar(cfun: tuple) -> bool:
+    """Return True when the function takes only doubles and gives one double."""
     params = cfun[0]
     return (
         bool(params)
@@ -178,7 +183,7 @@ def scalar(entry: dict, cfun: tuple) -> bool:
     )
 
 
-def section_fortran(entry: dict, fort: dict, cfun) -> str:
+def section_fortran(entry: dict, fort: dict) -> str:
     """One section of the Fortran page."""
     name = fort["name"]
     args = [a for a in fort["args"] if a != "detail"]
@@ -187,7 +192,7 @@ def section_fortran(entry: dict, fort: dict, cfun) -> str:
         f"### `{name}`\n",
         f"**In plain words:** {entry['words']}\n",
         f"- **Call:** `status = {name}({', '.join(args)}[, detail])`",
-        "- **Inputs:**\n\n| Name | Type | Unit | Meaning | Limits |\n| --- | --- | --- | --- | --- |",
+        INPUTS_HEAD,
     ]
     by_name = {r[0]: r for r in rows}
     for arg in args:
@@ -201,8 +206,10 @@ def section_fortran(entry: dict, fort: dict, cfun) -> str:
     out.extend(
         (
             (
-                f"\n- **Result:** `out`, `{result_decl}`: {entry['result']} The function returns the "
-                "status code; 0 is `rm_ok`. For a generic name of a number, the single-precision form "
+                f"\n- **Result:** `out`, `{result_decl}`: {entry['result']} "
+                "The function returns the "
+                "status code; 0 is `rm_ok`. For a generic name of a number, "
+                "the single-precision form "
                 "has the same arguments with `real(c_float)`."
             ),
             "- **Errors:**\n" + errors_text("fortran") + f"  - {entry['fails']}",
@@ -211,14 +218,14 @@ def section_fortran(entry: dict, fort: dict, cfun) -> str:
     return "\n".join(out) + "\n"
 
 
-def section_cobol(entry: dict, cfun) -> str:
+def section_cobol(entry: dict, cfun: tuple) -> str:
     """One section of the COBOL page."""
     name = entry["name"]
     params, _ = cfun
     rows = {r[0]: r for r in input_rows(entry["inputs"])}
     shown = [p for p in params if p[1] != "detail"]
     call = " ".join(
-        f"{cobol_type(t).split(' ')[0] + ' ' + cobol_type(t).split(' ')[1]} {n.upper().replace('_', '-')}"
+        f"{' '.join(cobol_type(t).split(' ')[:2])} {n.upper().replace('_', '-')}"
         if cobol_type(t).startswith("BY VALUE")
         else f"BY REFERENCE {n.upper().replace('_', '-')}"
         for t, n in shown
@@ -230,16 +237,14 @@ def section_cobol(entry: dict, cfun) -> str:
             f'- **Call:** `CALL "rm_dimensional_{name}" USING {call} BY REFERENCE RM-DETAIL '
             "RETURNING STATUS-CODE`"
         ),
-        "- **Inputs:**\n\n| Name | Type | Unit | Meaning | Limits |\n| --- | --- | --- | --- | --- |",
+        INPUTS_HEAD,
     ]
     for ctype, arg in shown:
-        if arg == "out" and scalar(entry, cfun):
+        if arg == "out" and scalar(cfun):
             continue
         row = meaning_of(arg, rows)
-        out.append(
-            f"| `{arg}` | `{cobol_type(ctype).replace('BY VALUE ', '').replace('BY REFERENCE', 'reference')}` "
-            f"| {row[1]} | {row[2]} | {row[3]} |"
-        )
+        shown_type = cobol_type(ctype).replace("BY VALUE ", "").replace("BY REFERENCE", "reference")
+        out.append(f"| `{arg}` | `{shown_type}` | {row[1]} | {row[2]} | {row[3]} |")
     out.extend(
         (
             f"\n- **Result:** {entry['result']} The call returns the status code in `STATUS-CODE`; "
@@ -252,8 +257,8 @@ def section_cobol(entry: dict, cfun) -> str:
     return "\n".join(out) + "\n"
 
 
-def example_fortran(group: str, names: list[tuple[str, int]]) -> str:
-    """A program that calls each function of a group with the sample value."""
+def example_fortran(names: list[tuple[str, int]]) -> str:
+    """Return a program that calls each function of a group with the sample value."""
     lines = [
         "program group_example",
         "  use, intrinsic :: iso_c_binding",
@@ -272,8 +277,8 @@ def example_fortran(group: str, names: list[tuple[str, int]]) -> str:
     return "\n".join(lines) + "\n"
 
 
-def example_cobol(group: str, names: list[tuple[str, int]]) -> str:
-    """A program that calls each function of a group with the sample value."""
+def example_cobol(names: list[tuple[str, int]]) -> str:
+    """Return a program that calls each function of a group with the sample value."""
     lines = [
         "IDENTIFICATION DIVISION.",
         "PROGRAM-ID. GROUPEX.",
@@ -295,6 +300,22 @@ def example_cobol(group: str, names: list[tuple[str, int]]) -> str:
         ]
     lines.append("    STOP RUN.")
     return "\n".join(lines) + "\n"
+
+
+async def run_program(cmd: list[str], cwd: str, env: dict[str, str]) -> str:
+    """Run a program and return its output; stop when it fails."""
+    process = await asyncio.create_subprocess_exec(
+        *cmd,
+        cwd=cwd,
+        env=env or None,
+        stdout=asyncio.subprocess.PIPE,
+        stderr=asyncio.subprocess.PIPE,
+    )
+    stdout, stderr = await process.communicate()
+    if process.returncode:
+        message = f"{cmd[0]} failed: {stderr.decode().strip()}"
+        raise ValueError(message)
+    return stdout.decode()
 
 
 def run_example(language: str, source: str) -> str:
@@ -332,16 +353,9 @@ def run_example(language: str, source: str) -> str:
                 "-lpthread",
                 "-lm",
             ]
-        subprocess.run(cmd, check=True, capture_output=True, cwd=tmp)
-        done = subprocess.run(
-            [str(exe)],
-            check=True,
-            capture_output=True,
-            text=True,
-            cwd=tmp,
-            env={"LD_LIBRARY_PATH": str(LIB)},
-        )
-        return "\n".join(line.rstrip() for line in done.stdout.splitlines()) + "\n"
+        asyncio.run(run_program(cmd, tmp, {}))
+        stdout = asyncio.run(run_program([str(exe)], tmp, {"LD_LIBRARY_PATH": str(LIB)}))
+        return "\n".join(line.rstrip() for line in stdout.splitlines()) + "\n"
 
 
 def build(language: str) -> str:
@@ -378,7 +392,7 @@ def build(language: str) -> str:
             parts += [f"**{group}**", ""]
         cfun = cfuns[entry["name"]]
         parts.append(
-            section_fortran(entry, fort[entry["name"]], cfun)
+            section_fortran(entry, fort[entry["name"]])
             if language == "fortran"
             else section_cobol(entry, cfun)
         )
@@ -389,12 +403,12 @@ def build(language: str) -> str:
 
 
 def group_calls(language: str, group: str, present: list[dict]) -> list[tuple[str, int]]:
-    """The scalar functions of a group with their number of inputs."""
+    """Return the scalar functions of a group with their number of inputs."""
     cfuns = c_functions()
     fort = fortran_functions() if language == "fortran" else {}
     calls = []
     for entry in present:
-        if entry["group"] == group and scalar(entry, cfuns[entry["name"]]):
+        if entry["group"] == group and scalar(cfuns[entry["name"]]):
             count = len(cfuns[entry["name"]][0]) - 2
             calls.append(
                 (fort[entry["name"]]["name"] if language == "fortran" else entry["name"], count)
@@ -403,9 +417,9 @@ def group_calls(language: str, group: str, present: list[dict]) -> list[tuple[st
 
 
 def example_block(language: str, group: str, present: list[dict]) -> str:
-    """The example of a group with its real output."""
+    """Return the example of a group with its real output."""
     calls = group_calls(language, group, present)
-    source = (example_fortran if language == "fortran" else example_cobol)(group, calls)
+    source = (example_fortran if language == "fortran" else example_cobol)(calls)
     output = run_example(language, source)
     fence = "fortran" if language == "fortran" else "cobol"
     return (
@@ -415,7 +429,7 @@ def example_block(language: str, group: str, present: list[dict]) -> str:
 
 
 def page_path(language: str) -> Path:
-    """The page of a language."""
+    """Return the page of a language."""
     return ROOT / ("fortran/README.md" if language == "fortran" else "cobol/README.md")
 
 
