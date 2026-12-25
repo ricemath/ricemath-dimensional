@@ -584,6 +584,8 @@ cargo build --offline --locked --release -p ricemath-dimensional-capi
 
 step "COBOL: cobc tests of cobol/ (replay, api, arrays, measured) against the C library"
 require_tool cobc
+# A subshell keeps the include and library paths of this step away from later steps (the mingw build).
+(
 # cobc emits C that includes gmp.h. A compiler without the multiarch include folder needs it added.
 cobc_cc=$(cobc --info | sed -n 's/^COB_CC *: *//p')
 cobc_cc=${cobc_cc:-cc}
@@ -631,6 +633,7 @@ for gmp_dir in /usr/lib/x86_64-linux-gnu /usr/lib64 /usr/lib; do
   fi
 done
 PATH="/usr/bin:/bin:$PATH" sh cobol/tests/run.sh
+)
 
 step "Perl: perl -c and podchecker (perl/)"
 mapfile -t PERL_FILES < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)
