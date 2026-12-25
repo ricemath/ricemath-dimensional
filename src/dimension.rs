@@ -92,6 +92,10 @@ impl Dimension {
     /// # See also
     /// [`Self::product`] adds exponents; [`Self::power`] multiplies exponents by an integer.
     ///
+    /// # References
+    /// Method: [docs/methods/dimension.md#dimensionnew](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/methods/dimension.md#dimensionnew).
+    /// Sources: `SI Brochure (the seven base quantity symbols) (BIPM, unknown)`: not read by the authors. Status: complete.
+    ///
     /// # How it fits
     /// Pass the result to [`crate::Dimension::product`] to combine kinds or [`crate::notation::format_dimension`] to display them.
     /// Read about [exponent rules](https://en.wikipedia.org/wiki/Exponentiation) on Wikipedia.
@@ -120,6 +124,10 @@ impl Dimension {
     ///
     /// # See also
     /// [`Self::quotient`] forms a ratio's dimension; [`Self::power`] scales exponents.
+    ///
+    /// # References
+    /// Method: [docs/methods/dimension.md#dimensionis_dimensionless](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/methods/dimension.md#dimensionis_dimensionless).
+    /// Sources: `SI Brochure (the seven base quantity symbols) (BIPM, unknown)`: not read by the authors. Status: complete.
     ///
     /// # How it fits
     /// Use it on the output of [`crate::matrix::product_dimension`] to check whole-number group powers.
@@ -166,6 +174,10 @@ impl Dimension {
     /// # See also
     /// [`Self::quotient`] subtracts exponents; [`Self::power`] repeats a product.
     ///
+    /// # References
+    /// Method: [docs/methods/dimension.md#dimensionproduct](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/methods/dimension.md#dimensionproduct).
+    /// Sources: `SI Brochure (the seven base quantity symbols) (BIPM, unknown)`: not read by the authors. Status: complete.
+    ///
     /// # How it fits
     /// Use [`crate::Dimension::quotient`] for division or [`crate::matrix::product_dimension`] for a list of powered quantities.
     /// Read about [product rule for powers](https://en.wikipedia.org/wiki/Exponentiation) on Wikipedia.
@@ -196,6 +208,10 @@ impl Dimension {
     /// # See also
     /// [`Self::product`] adds exponents; [`Self::is_dimensionless`] checks a resulting ratio.
     ///
+    /// # References
+    /// Method: [docs/methods/dimension.md#dimensionquotient](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/methods/dimension.md#dimensionquotient).
+    /// Sources: `SI Brochure (the seven base quantity symbols) (BIPM, unknown)`: not read by the authors. Status: complete.
+    ///
     /// # How it fits
     /// Use [`crate::Dimension::product`] for multiplication and [`crate::Dimension::is_dimensionless`] to test cancellation.
     /// Read about [quotient rule for powers](https://en.wikipedia.org/wiki/Exponentiation) on Wikipedia.
@@ -225,6 +241,10 @@ impl Dimension {
     ///
     /// # See also
     /// [`Self::product`] combines two dimensions; [`Self::quotient`] divides them.
+    ///
+    /// # References
+    /// Method: [docs/methods/dimension.md#dimensionpower](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/methods/dimension.md#dimensionpower).
+    /// Sources: `SI Brochure (the seven base quantity symbols) (BIPM, unknown)`: not read by the authors. Status: complete.
     ///
     /// # How it fits
     /// Use [`crate::matrix::product_dimension`] when several dimensions each need a different power.

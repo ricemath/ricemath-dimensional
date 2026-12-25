@@ -14,6 +14,7 @@ range_note: "23 entries in a fixed order; find: exact symbol, case-sensitive; fi
 citations:
   - source: "The definitions of the named dimensionless numbers (textbooks of fluid mechanics, heat transfer and mass transfer, for example Incropera and DeWitt, Fundamentals of Heat and Mass Transfer; Bird, Stewart and Lightfoot, Transport Phenomena); written from the defining products; no source text was read"
     locator: "missing"
+    work: incropera-textbook
     read: none
 validation:
   - route: O

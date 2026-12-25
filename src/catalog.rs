@@ -180,6 +180,10 @@ static NUMBERS: [Number; 23] = [
 /// # See also
 /// [`find`] looks up one exact symbol; [`crate::reynolds`] computes a cataloged number.
 ///
+/// # References
+/// Method: [docs/methods/catalog.md#catalog](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/methods/catalog.md#catalog).
+/// Sources: `Fundamentals of Heat and Mass Transfer (Incropera, F. P.; DeWitt, D. P., unknown)`: not read by the authors. Status: open gap: table typed from the stub doc; no source was read.
+///
 /// # How it fits
 /// Use [`crate::catalog::find`] to look up one symbol or [`crate::flow::reynolds`] to calculate a named value.
 /// Read about [dimensionless quantities](https://en.wikipedia.org/wiki/Dimensionless_quantity) on Wikipedia.
@@ -211,6 +215,10 @@ pub fn catalog() -> &'static [Number] {
 ///
 /// # See also
 /// [`catalog`] returns all definitions; [`crate::reynolds`] computes the value for `Re`.
+///
+/// # References
+/// Method: [docs/methods/catalog.md#find](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/methods/catalog.md#find).
+/// Sources: no outside source (a definition of this library). Status: complete.
 ///
 /// # How it fits
 /// Use [`crate::catalog::catalog()`] to list the symbols accepted by this lookup.

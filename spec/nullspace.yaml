@@ -13,6 +13,7 @@ range_note: "1 to 16 variables, |exponent| <= 16; out.len() >= n - rank; fixture
 citations:
   - source: "Buckingham pi theorem and dimensional analysis (textbook form, named after E. Buckingham; textbooks of fluid mechanics); written from the mathematics; no source text was read"
     locator: "missing"
+    work: buckingham-pi
     read: none
   - source: "Gauss-Jordan elimination over the rational numbers and Hadamard's determinant bound (textbook linear algebra); written from the mathematics; no source text was read"
     locator: "missing"

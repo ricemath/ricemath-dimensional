@@ -11,6 +11,7 @@ range_note: "Finite inputs checked in signature order. N >= 0, P > 0. Da: k N, l
 citations:
   - source: "Definitions of named dimensionless numbers recalled from mass transfer and first-order reaction models"
     locator: missing
+    work: incropera-textbook
     read: none
 validation:
   - route: O

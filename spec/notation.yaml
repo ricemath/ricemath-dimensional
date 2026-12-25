@@ -14,6 +14,7 @@ range_note: "every i32 exponent; buf of the exact length and longer; fixtures: t
 citations:
   - source: "The SI dimension symbols M, L, T, I, Θ, N, J (SI Brochure, BIPM); the symbols as commonly known; no source text was read"
     locator: "missing"
+    work: bipm-si
     read: none
 validation:
   - route: O

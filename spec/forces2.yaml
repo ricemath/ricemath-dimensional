@@ -11,6 +11,7 @@ range_note: "Finite inputs checked in signature order. P > 0, N >= 0, F any sign
 citations:
   - source: "Definitions of named dimensionless numbers recalled from fluid mechanics"
     locator: missing
+    work: incropera-textbook
     read: none
 validation:
   - route: O
