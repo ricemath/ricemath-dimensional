@@ -27,4 +27,4 @@ def test_import_keeps_the_gil_state() -> None:
     if probe is None or probe():
         return
     assert dim.BACKEND
-    assert not sys._is_gil_enabled()
+    assert not probe()

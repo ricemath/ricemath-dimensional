@@ -103,7 +103,10 @@ def load() -> ct.CDLL:
         except OSError as error:
             last_error = error
     if library is None:
-        message = f"RICEMATH_DIMENSIONAL_LIB={override!r}; wheel={installed}; repo={default}; module={module}"
+        message = (
+            f"RICEMATH_DIMENSIONAL_LIB={override!r}; wheel={installed}; "
+            f"repo={default}; module={module}"
+        )
         raise LibraryNotFoundError(message) from last_error
     for name, (result, arguments) in PROTOTYPES.items():
         function = getattr(library, "rm_dimensional_" + name)
