@@ -485,3 +485,141 @@ kind = "definition"
 method = "docs/methods/catalog.md#find"
 refs = []
 note = "linear lookup in the catalog table"
+
+["Rational::from_int"]
+kind = "definition"
+method = "docs/methods/rational.md#rationalfrom_int"
+refs = []
+note = "exact fraction arithmetic; the section states the equation"
+
+["Rational::new"]
+kind = "definition"
+method = "docs/methods/rational.md#rationalnew"
+refs = []
+note = "exact fraction arithmetic; the section states the equation"
+
+["Rational::numer"]
+kind = "definition"
+method = "docs/methods/rational.md#rationalnumer"
+refs = []
+note = "exact fraction arithmetic; the section states the equation"
+
+["Rational::denom"]
+kind = "definition"
+method = "docs/methods/rational.md#rationaldenom"
+refs = []
+note = "exact fraction arithmetic; the section states the equation"
+
+["Rational::is_zero"]
+kind = "definition"
+method = "docs/methods/rational.md#rationalis_zero"
+refs = []
+note = "exact fraction arithmetic; the section states the equation"
+
+["Rational::is_integer"]
+kind = "definition"
+method = "docs/methods/rational.md#rationalis_integer"
+refs = []
+note = "exact fraction arithmetic; the section states the equation"
+
+["Rational::checked_add"]
+kind = "derived"
+method = "docs/methods/rational.md#rationalchecked_add"
+refs = []
+note = "sum of fractions; derived in the section from the definition of fractions"
+
+["Rational::checked_sub"]
+kind = "derived"
+method = "docs/methods/rational.md#rationalchecked_sub"
+refs = []
+note = "difference of fractions; derived in the section from the definition of fractions"
+
+["Rational::checked_mul"]
+kind = "derived"
+method = "docs/methods/rational.md#rationalchecked_mul"
+refs = []
+note = "product of fractions; derived in the section from the definition of fractions"
+
+["Rational::checked_div"]
+kind = "derived"
+method = "docs/methods/rational.md#rationalchecked_div"
+refs = []
+note = "quotient of fractions; derived in the section from the definition of fractions"
+
+["Rational::checked_neg"]
+kind = "derived"
+method = "docs/methods/rational.md#rationalchecked_neg"
+refs = []
+note = "negation; derived in the section from the definition of fractions"
+
+["default_repeating"]
+kind = "algorithm"
+method = "docs/methods/pi.md#default_repeating"
+refs = [
+  { work = "buckingham-pi", locator = "missing", read = "none", role = "see-also" },
+]
+note = "rank and pivots of Gauss-Jordan elimination; no source was read"
+
+["repeating_by_preference"]
+kind = "algorithm"
+method = "docs/methods/pi.md#repeating_by_preference"
+refs = [
+  { work = "buckingham-pi", locator = "missing", read = "none", role = "see-also" },
+]
+note = "rank and pivots of Gauss-Jordan elimination; no source was read"
+
+["is_repeating_set"]
+kind = "algorithm"
+method = "docs/methods/pi.md#is_repeating_set"
+refs = [
+  { work = "buckingham-pi", locator = "missing", read = "none", role = "see-also" },
+]
+note = "rank and pivots of Gauss-Jordan elimination; no source was read"
+
+["pi_groups"]
+kind = "derived"
+method = "docs/methods/pi.md#pi_groups"
+refs = [
+  { work = "buckingham-pi", locator = "missing", read = "none", role = "see-also" },
+]
+note = "exponents derived in the section from the reduced row echelon form; the theorem is named as see-also and was not read"
+
+["pi_value"]
+kind = "definition"
+method = "docs/methods/pi.md#pi_value"
+refs = [
+  { work = "buckingham-pi", locator = "missing", read = "none", role = "see-also" },
+]
+note = "product of powers; the section states the equation"
+
+["prototype_value"]
+kind = "derived"
+method = "docs/methods/pi.md#prototype_value"
+refs = [
+  { work = "buckingham-pi", locator = "missing", read = "none", role = "see-also" },
+]
+note = "solved in the section from the equality of two pi groups"
+
+["Measured::new"]
+kind = "definition"
+method = "docs/methods/uncertain.md#measurednew"
+refs = []
+note = "stored pair of value and standard deviation"
+
+["Measured::exact"]
+kind = "definition"
+method = "docs/methods/uncertain.md#measuredexact"
+refs = []
+note = "stored pair of value and standard deviation"
+
+["Measured::value"]
+kind = "definition"
+method = "docs/methods/uncertain.md#measuredvalue"
+refs = []
+note = "stored pair of value and standard deviation"
+
+["Measured::std_dev"]
+kind = "definition"
+method = "docs/methods/uncertain.md#measuredstd_dev"
+refs = []
+note = "stored pair of value and standard deviation"

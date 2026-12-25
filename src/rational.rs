@@ -50,6 +50,10 @@ impl Rational {
     /// # See also
     /// [`Self::new`] constructs a fraction with a chosen denominator.
     ///
+    /// # References
+    /// Method: [docs/methods/rational.md#rationalfrom_int](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/methods/rational.md#rationalfrom_int).
+    /// Sources: no outside source (a definition of this library). Status: complete.
+    ///
     /// # How it fits
     /// Use [`crate::Rational::new`] when the denominator differs from one.
     /// Read about [rational number](https://en.wikipedia.org/wiki/Rational_number) on Wikipedia.
@@ -86,6 +90,10 @@ impl Rational {
     ///
     /// - [`Rational::from_int`]: a whole number, no error.
     /// - [`Self::checked_div`]: divides two existing fractions.
+    ///
+    /// # References
+    /// Method: [docs/methods/rational.md#rationalnew](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/methods/rational.md#rationalnew).
+    /// Sources: no outside source (a definition of this library). Status: complete.
     ///
     /// # How it fits
     /// Read its parts with [`crate::Rational::numer`] and [`crate::Rational::denom`].
@@ -127,6 +135,10 @@ impl Rational {
     /// # See also
     /// [`Self::denom`] reads the positive denominator.
     ///
+    /// # References
+    /// Method: [docs/methods/rational.md#rationalnumer](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/methods/rational.md#rationalnumer).
+    /// Sources: no outside source (a definition of this library). Status: complete.
+    ///
     /// # How it fits
     /// Read [`crate::Rational::denom`] too when displaying the fraction.
     /// Read about [rational number](https://en.wikipedia.org/wiki/Rational_number) on Wikipedia.
@@ -150,6 +162,10 @@ impl Rational {
     ///
     /// # See also
     /// [`Self::numer`] reads the signed numerator.
+    ///
+    /// # References
+    /// Method: [docs/methods/rational.md#rationaldenom](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/methods/rational.md#rationaldenom).
+    /// Sources: no outside source (a definition of this library). Status: complete.
     ///
     /// # How it fits
     /// Pair it with [`crate::Rational::numer`] to reconstruct the fraction.
@@ -176,6 +192,10 @@ impl Rational {
     /// # See also
     /// [`Self::is_integer`] tests whether a fraction is a whole number.
     ///
+    /// # References
+    /// Method: [docs/methods/rational.md#rationalis_zero](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/methods/rational.md#rationalis_zero).
+    /// Sources: no outside source (a definition of this library). Status: complete.
+    ///
     /// # How it fits
     /// Use [`crate::Rational::is_integer`] to test a different property of the stored fraction.
     /// Read about [rational number](https://en.wikipedia.org/wiki/Rational_number) on Wikipedia.
@@ -200,6 +220,10 @@ impl Rational {
     ///
     /// # See also
     /// [`Self::from_int`] constructs a whole number; [`Self::denom`] reads the denominator.
+    ///
+    /// # References
+    /// Method: [docs/methods/rational.md#rationalis_integer](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/methods/rational.md#rationalis_integer).
+    /// Sources: no outside source (a definition of this library). Status: complete.
     ///
     /// # How it fits
     /// Use [`crate::Rational::numer`] to read that whole number after this test succeeds.
@@ -237,6 +261,10 @@ impl Rational {
     /// - [`Self::checked_sub`]: the difference.
     /// - [`Self::checked_neg`]: the sign change.
     ///
+    /// # References
+    /// Method: [docs/methods/rational.md#rationalchecked_add](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/methods/rational.md#rationalchecked_add).
+    /// Sources: no outside source (a definition of this library). Status: complete.
+    ///
     /// # How it fits
     /// Use [`crate::Rational::new`] to construct the operands and [`crate::Rational::numer`] to inspect the result.
     /// Read about [Fraction arithmetic](https://en.wikipedia.org/wiki/Fraction) on Wikipedia.
@@ -273,6 +301,10 @@ impl Rational {
     /// - [`Self::checked_add`]: the sum.
     /// - [`Self::checked_neg`]: the sign change.
     ///
+    /// # References
+    /// Method: [docs/methods/rational.md#rationalchecked_sub](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/methods/rational.md#rationalchecked_sub).
+    /// Sources: no outside source (a definition of this library). Status: complete.
+    ///
     /// # How it fits
     /// Use [`crate::Rational::new`] to construct the operands and [`crate::Rational::numer`] to inspect the result.
     /// Read about [Fraction arithmetic](https://en.wikipedia.org/wiki/Fraction) on Wikipedia.
@@ -308,6 +340,10 @@ impl Rational {
     ///
     /// - [`Self::checked_div`]: the quotient.
     /// - [`Self::checked_neg`]: the sign change.
+    ///
+    /// # References
+    /// Method: [docs/methods/rational.md#rationalchecked_mul](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/methods/rational.md#rationalchecked_mul).
+    /// Sources: no outside source (a definition of this library). Status: complete.
     ///
     /// # How it fits
     /// Use [`crate::Rational::new`] to construct the operands and [`crate::Rational::numer`] to inspect the result.
@@ -347,6 +383,10 @@ impl Rational {
     /// - [`Self::checked_mul`]: the product.
     /// - [`Rational::new`]: builds a fraction from two integers.
     ///
+    /// # References
+    /// Method: [docs/methods/rational.md#rationalchecked_div](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/methods/rational.md#rationalchecked_div).
+    /// Sources: no outside source (a definition of this library). Status: complete.
+    ///
     /// # How it fits
     /// Use [`crate::Rational::new`] to construct the operands and [`crate::Rational::numer`] to inspect the result.
     /// Read about [Fraction arithmetic](https://en.wikipedia.org/wiki/Fraction) on Wikipedia.
@@ -381,6 +421,10 @@ impl Rational {
     ///
     /// - [`Self::checked_sub`]: subtracts one fraction from another.
     /// - [`Self::checked_add`]: the sum.
+    ///
+    /// # References
+    /// Method: [docs/methods/rational.md#rationalchecked_neg](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/methods/rational.md#rationalchecked_neg).
+    /// Sources: no outside source (a definition of this library). Status: complete.
     ///
     /// # How it fits
     /// Use [`crate::Rational::checked_sub`] to subtract a fraction from another directly.
