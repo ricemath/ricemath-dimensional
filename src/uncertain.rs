@@ -3,183 +3,17 @@
 use crate::{Error, Float};
 use core::fmt;
 
-/// A value and its standard deviation, in the same units.
-/// # Examples
-/// ```
-/// use ricemath_dimensional::uncertain::Measured;
-/// assert_eq!(Measured::new(2.0_f64, 0.5).unwrap().value(), 2.0);
-/// ```
-#[derive(Debug, Clone, Copy, PartialEq)]
-pub struct Measured<T> {
-    value: T,
-    std_dev: T,
-}
-impl<T: Float> Measured<T> {
-    /// Checks a standard deviation; the receiving function checks the value.
-    /// # Usage
-    /// Supply uncertainty in the same unit as the value.
-    /// # Errors
-    /// Returns `BadStdDev` for a negative or nonfinite standard deviation.
-    /// # Examples
-    /// ```
-    /// use ricemath_dimensional::uncertain::Measured;
-    /// assert!(Measured::new(1.0_f64, 0.1).is_ok());
-    /// ```
-    /// # See also
-    /// [`Self::exact`]
-    ///
-    /// # References
-    /// Method: [docs/methods/uncertain.md#measurednew](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/methods/uncertain.md#measurednew).
-    /// Sources: no outside source (a definition of this library). Status: complete.
-    pub fn new(value: T, std_dev: T) -> Result<Self, UncertainError> {
-        check_std_dev(std_dev, "")?;
-        Ok(Self { value, std_dev })
-    }
-    /// Marks an input as exact.
-    /// # Usage
-    /// Use for an input with zero standard deviation.
-    /// # Examples
-    /// ```
-    /// use ricemath_dimensional::uncertain::Measured;
-    /// assert_eq!(Measured::exact(1.0_f64).std_dev(), 0.0);
-    /// ```
-    /// # See also
-    /// [`Self::new`]
-    ///
-    /// # References
-    /// Method: [docs/methods/uncertain.md#measuredexact](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/methods/uncertain.md#measuredexact).
-    /// Sources: no outside source (a definition of this library). Status: complete.
-    #[must_use]
-    pub fn exact(value: T) -> Self {
-        Self {
-            value,
-            std_dev: T::ZERO,
-        }
-    }
-    /// Reads the nominal value.
-    /// # Usage
-    /// Pass it to a plain function for the nominal calculation.
-    /// # Examples
-    /// ```
-    /// use ricemath_dimensional::uncertain::Measured;
-    /// assert_eq!(Measured::exact(1.0_f64).value(), 1.0);
-    /// ```
-    /// # See also
-    /// [`Self::std_dev`]
-    ///
-    /// # References
-    /// Method: [docs/methods/uncertain.md#measuredvalue](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/methods/uncertain.md#measuredvalue).
-    /// Sources: no outside source (a definition of this library). Status: complete.
-    #[must_use]
-    pub fn value(self) -> T {
-        self.value
-    }
-    /// Reads the standard deviation.
-    /// # Usage
-    /// It has the same unit as the nominal value.
-    /// # Examples
-    /// ```
-    /// use ricemath_dimensional::uncertain::Measured;
-    /// assert_eq!(Measured::exact(1.0_f64).std_dev(), 0.0);
-    /// ```
-    /// # See also
-    /// [`Self::value`]
-    ///
-    /// # References
-    /// Method: [docs/methods/uncertain.md#measuredstd_dev](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/methods/uncertain.md#measuredstd_dev).
-    /// Sources: no outside source (a definition of this library). Status: complete.
-    #[must_use]
-    pub fn std_dev(self) -> T {
-        self.std_dev
-    }
-}
-/// Classification of a successful result's warning.
-/// # Examples
-/// ```
-/// use ricemath_dimensional::uncertain::WarningKind;
-/// assert_eq!(WarningKind::NearLimit, WarningKind::NearLimit);
-/// ```
-#[non_exhaustive]
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum WarningKind {
-    /// An input's two-standard-deviation interval reaches a domain boundary.
-    NearLimit,
-}
-/// A warning naming the affected input.
-/// # Examples
-/// ```
-/// use ricemath_dimensional::uncertain::{Warning, WarningKind};
-/// let w = Warning { kind: WarningKind::NearLimit, input: "v" };
-/// assert_eq!(w.to_string(), "near_limit: v");
-/// ```
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct Warning {
-    /// Classification.
-    pub kind: WarningKind,
-    /// Input name in the plain signature.
-    pub input: &'static str,
-}
-impl fmt::Display for Warning {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "near_limit: {}", self.input)
-    }
-}
-/// A nominal result and its first-order standard deviation.
-/// # Examples
-/// ```
-/// use ricemath_dimensional::uncertain::Uncertain;
-/// let u = Uncertain { value: 1.0_f64, std_dev: 0.5, warning: None };
-/// assert_eq!(u.to_string(), "1 +/- 0.5");
-/// ```
-#[must_use]
-#[derive(Debug, Clone, Copy, PartialEq)]
-pub struct Uncertain<T> {
-    /// Exactly the plain result, including its rounding.
-    pub value: T,
-    /// Standard deviation in the output's unit.
-    pub std_dev: T,
-    /// First input near a domain limit, in signature order.
-    pub warning: Option<Warning>,
-}
-impl<T: fmt::Display> fmt::Display for Uncertain<T> {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "{} +/- {}", self.value, self.std_dev)?;
-        if let Some(warning) = self.warning {
-            write!(f, " (warning: {warning})")?;
-        }
-        Ok(())
-    }
-}
-/// A field for which linear uncertainty cannot be supplied.
-/// # Examples
-/// ```
-/// use ricemath_dimensional::uncertain::Unavailable;
-/// assert_eq!(Unavailable { reason: "x" }.to_string(), "unavailable: x");
-/// ```
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct Unavailable {
-    /// Explanation, naming the input when a slope is unavailable.
-    pub reason: &'static str,
-}
-impl fmt::Display for Unavailable {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "unavailable: {}", self.reason)
-    }
-}
-impl core::error::Error for Unavailable {}
-/// One output in an operation with multiple outputs.
-/// # Examples
-/// ```
-/// use ricemath_dimensional::uncertain::{Field, Unavailable};
-/// let f: Field<f64> = Err(Unavailable { reason: "jump" });
-/// assert!(f.is_err());
-/// ```
-pub type Field<T> = Result<Uncertain<T>, Unavailable>;
+// The shared measured-value types of `ricemath-core` (alias `num_core`), shared by the
+// ricemath libraries. `Fraction` is exported so that `Measured::from_fraction` is usable.
+pub use num_core::measured::{Field, Measured, Uncertain, Unavailable, Warning, WarningKind};
+pub use num_core::Fraction;
+use num_core::measured::UncertainError as CoreUncertainError;
+
 /// Failure of an uncertainty calculation; plain errors are preserved.
 /// # Examples
 /// ```
 /// use ricemath_dimensional::uncertain::{Measured, UncertainError};
-/// let e = Measured::new(1.0_f64, -1.0).unwrap_err();
+/// let e: UncertainError = Measured::new(1.0_f64, -1.0).unwrap_err().into();
 /// assert!(matches!(e, UncertainError::BadStdDev { .. }));
 /// ```
 #[non_exhaustive]
@@ -214,6 +48,16 @@ impl fmt::Display for UncertainError {
     }
 }
 impl core::error::Error for UncertainError {}
+impl From<CoreUncertainError> for UncertainError {
+    fn from(value: CoreUncertainError) -> Self {
+        match value {
+            CoreUncertainError::BadStdDev { input } => Self::BadStdDev { input },
+            CoreUncertainError::BadCorrelation { reason } => Self::BadCorrelation { reason },
+            CoreUncertainError::Unavailable(u) => Self::Unavailable(u),
+            _ => Self::BadStdDev { input: "" },
+        }
+    }
+}
 impl From<Error> for UncertainError {
     fn from(value: Error) -> Self {
         Self::Plain(value)
