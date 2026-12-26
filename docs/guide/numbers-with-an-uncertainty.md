@@ -46,6 +46,8 @@ value: 74715.56886227545
 std_dev: 1494.311377245509
 ```
 
+In Rust, `Measured`, `Uncertain`, `Warning`, `WarningKind`, `Unavailable` and `Field` are the shared types of `ricemath_core::measured`, so a measured value goes between the ricemath libraries with no conversion.
+
 The other languages use the same words. Plain call first, then the call with a measured number:
 
 | Language | Plain | Uncertain |
@@ -80,6 +82,7 @@ The result is a first-order estimate: it uses the slope at the nominal point. Fo
 
 ## Release notes
 
+- Noted that the Rust measured-value types are the shared types of `ricemath_core::measured` (Rust API change for release 0.2.0; package version unchanged).
 - Added this page.
 
 ---

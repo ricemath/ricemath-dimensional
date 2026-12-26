@@ -534,26 +534,3 @@ refs = [
 ]
 note = "solved in the section from the equality of two pi groups"
 
-["Measured::new"]
-kind = "definition"
-method = "docs/methods/uncertain.md#measurednew"
-refs = []
-note = "stored pair of value and standard deviation"
-
-["Measured::exact"]
-kind = "definition"
-method = "docs/methods/uncertain.md#measuredexact"
-refs = []
-note = "stored pair of value and standard deviation"
-
-["Measured::value"]
-kind = "definition"
-method = "docs/methods/uncertain.md#measuredvalue"
-refs = []
-note = "stored pair of value and standard deviation"
-
-["Measured::std_dev"]
-kind = "definition"
-method = "docs/methods/uncertain.md#measuredstd_dev"
-refs = []
-note = "stored pair of value and standard deviation"

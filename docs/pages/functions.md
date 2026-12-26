@@ -2020,6 +2020,7 @@ The [guide to numbers with an uncertainty](https://github.com/ricemath/ricemath-
 
 Plain calls above remain the first choice when inputs are exact. Add `_u` and wrap
 each input in `Measured` to carry a standard deviation in the same unit.
+The `Measured` type (with `Uncertain`, `Warning`, `WarningKind`, `Unavailable` and `Field`) is the shared type of `ricemath_core::measured`, so a measured value goes between the ricemath libraries with no conversion.
 
 ```rust
 use ricemath_dimensional::{mach, mach_u, uncertain::Measured};

@@ -1373,7 +1373,7 @@ macro_rules! measured_one {
             let result = run(inputs, || {
                 $(
                     let $arg = ricemath_dimensional::uncertain::Measured::new($arg.value, $arg.std_dev)
-                        .map_err(|e| measured_fail(&e, stringify!($arg), inputs))?;
+                        .map_err(|e| measured_fail(&UncertainError::from(e), stringify!($arg), inputs))?;
                 )+
                 let u = $core($($arg),+).map_err(|e| Fail::Ready(uncertain_fault(&e, inputs)))?;
                 let note = measured_note(u.warning, inputs);

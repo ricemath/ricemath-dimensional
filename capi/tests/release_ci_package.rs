@@ -1,4 +1,5 @@
 //! Checks that `.github/workflows/release-ci.yml` tests the unpacked crate package in each of its jobs.
+#![cfg(test)]
 
 use std::fs;
 
@@ -7,14 +8,11 @@ fn workflow() -> String {
         "{}/../.github/workflows/release-ci.yml",
         env!("CARGO_MANIFEST_DIR")
     );
-    fs::read_to_string(&path).unwrap_or_else(|e| panic!("cannot read {path}: {e}"))
+    fs::read_to_string(&path).expect("cannot read release-ci.yml")
 }
 
 fn job<'a>(text: &'a str, name: &str) -> &'a str {
-    let start = text
-        .find(&format!("\n  {name}:"))
-        .unwrap_or_else(|| panic!("no job {name}"))
-        + 1;
+    let start = text.find(&format!("\n  {name}:")).expect("job not found") + 1;
     let rest = &text[start..];
     let end = rest
         .match_indices("\n\n  ")
@@ -75,7 +73,7 @@ fn emulated_job_uses_the_cross_configuration() {
         "{}/../.github/cross.toml",
         env!("CARGO_MANIFEST_DIR")
     ))
-    .unwrap();
+    .expect("workflow text");
     for target in [
         "i686-unknown-linux-gnu",
         "armv7-unknown-linux-gnueabihf",
