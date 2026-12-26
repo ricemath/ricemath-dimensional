@@ -256,6 +256,108 @@ then
   fail "crates.io package: file list and size"
 fi
 
+step "crates.io package: tests of the unpacked package with no python3, node or git"
+if ! python3 -I - <<'PACKAGE_TESTS'
+import glob
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+
+repo = os.getcwd()
+target = os.path.join(repo, "target", "package-test")
+work = tempfile.mkdtemp(prefix="package-test-")
+code = 1
+
+
+def patch_core(manifest):
+    # The shared core 0.1.3 is not on crates.io yet, and the gate is offline: point it to the
+    # checked copy. The user package has no such line; it takes the published crate.
+    with open(manifest, "a") as handle:
+        core = os.path.join(repo, "vendor", "generated", "num-core")
+        handle.write(f'\n[patch.crates-io]\nricemath-core = {{ path = "{core}" }}\n')
+
+
+def copy_from_list(dest):
+    # Fallback when cargo package cannot resolve the unpublished core: the same file list.
+    listed = subprocess.run(["cargo", "package", "--list", "--allow-dirty", "--offline"],
+                            capture_output=True, text=True, check=True).stdout.split()
+    os.makedirs(dest)
+    for name in listed:
+        if not os.path.isfile(os.path.join(repo, name)) or name in ("Cargo.toml.orig", "Cargo.lock"):
+            continue
+        target_file = os.path.join(dest, name)
+        os.makedirs(os.path.dirname(target_file), exist_ok=True)
+        shutil.copy(os.path.join(repo, name), target_file)
+    manifest = os.path.join(dest, "Cargo.toml")
+    with open(manifest) as handle:
+        text = handle.read()
+    text = text.split("\n[workspace]")[0]
+    text = re.sub(r"\[patch\.crates-io\]\n(?:[^\[\n][^\n]*\n)*", "", text)
+    text = text.replace("[lints]\nworkspace = true\n", "")
+    with open(manifest, "w") as handle:
+        handle.write(text)
+
+
+try:
+    packed = subprocess.run(
+        ["cargo", "package", "--no-verify", "--allow-dirty", "--offline"],
+        capture_output=True, text=True, check=False,
+    )
+    crates = glob.glob(os.path.join(repo, "target", "package", "ricemath-dimensional-*.crate"))
+    if packed.returncode == 0:
+        if len(crates) != 1:
+            print(f"expected exactly one .crate file, found {len(crates)}", file=sys.stderr)
+            sys.exit(1)
+        subprocess.run(["tar", "-xzf", crates[0], "-C", work], check=True)
+    else:
+        print("cargo package failed (core not published?); using the cargo package file list")
+        copy_from_list(os.path.join(work, "ricemath-dimensional-copy"))
+    unpacked = glob.glob(os.path.join(work, "ricemath-dimensional-*"))
+    if len(unpacked) != 1:
+        print("the package did not unpack to one folder", file=sys.stderr)
+        sys.exit(1)
+    patch_core(os.path.join(unpacked[0], "Cargo.toml"))
+    bin_dir = os.path.join(work, "bin")
+    os.mkdir(bin_dir)
+    for name in ("cargo", "rustc", "cc", "gcc", "ld", "as", "ar"):
+        found = shutil.which(name)
+        if found:
+            os.symlink(found, os.path.join(bin_dir, name))
+    for name in ("python3", "node", "git"):
+        script = os.path.join(bin_dir, name)
+        with open(script, "w") as handle:
+            handle.write(f"#!/bin/sh\necho '{name} is not available in the package test' >&2\nexit 127\n")
+        os.chmod(script, 0o755)
+    env = {"PATH": bin_dir, "CARGO_TARGET_DIR": target,
+           "HOME": os.environ.get("HOME", work), "CARGO_HOME": os.environ.get("CARGO_HOME", os.path.join(os.environ.get("HOME", work), ".cargo")),
+           "RUSTUP_HOME": os.environ.get("RUSTUP_HOME", os.path.join(os.environ.get("HOME", work), ".rustup"))}
+    for key in ("RUSTUP_TOOLCHAIN", "TMPDIR", "LANG"):
+        if key in os.environ:
+            env[key] = os.environ[key]
+    ran = subprocess.run(["cargo", "test", "--offline"], cwd=unpacked[0], env=env,
+                         capture_output=True, text=True, check=False)
+    if ran.returncode != 0:
+        print(ran.stdout)
+        print(ran.stderr, file=sys.stderr)
+        print(f"cargo test in the unpacked package failed with exit code {ran.returncode}", file=sys.stderr)
+        sys.exit(1)
+    total = sum(int(n) for n in re.findall(r"test result: ok\. (\d+) passed", ran.stdout))
+    print(f"package tests passed: {total}")
+    if total == 0:
+        print("no test ran in the unpacked package", file=sys.stderr)
+        sys.exit(1)
+    code = 0
+finally:
+    shutil.rmtree(work, ignore_errors=True)
+sys.exit(code)
+PACKAGE_TESTS
+then
+  fail "crates.io package: tests of the unpacked package"
+fi
+
 step "python/pyproject.toml version equals the root Cargo.toml version (standard-library check)"
 python3 -I tools/check_versions.py --self-test
 python3 -I tools/check_versions.py

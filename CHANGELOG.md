@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Package tests: the crate package leaves out the tests that read files outside it or start another program (python3, node, git, a compiler). The gate and `release-ci.yml` run `cargo test` in the unpacked package; the other crates keep their function tests.
 - Rust API change (for release 0.2.0; the package version does not change): the measured-value types
   `Measured`, `Uncertain`, `Warning`, `WarningKind`, `Unavailable` and `Field` are now the shared types of
   `ricemath_core::measured`, the same types as in the other ricemath libraries, and
