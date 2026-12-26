@@ -59,10 +59,14 @@ def main():
             f"    public static Uncertain {p}({params}) =>",
             f"        {p}Propagate([{vals}], [{devs}]);",
             "",
-            f"    /// <summary>Calculates the {words} number from spans of values and standard deviations, "
-            "with an optional correlation matrix (row by row, empty for independent inputs).</summary>",
-            f"    public static Uncertain {p}Propagate(ReadOnlySpan<double> values, "
-            "ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)",
+            (
+                f"    /// <summary>Calculates the {words} number from spans of values and standard deviations, "
+                "with an optional correlation matrix (row by row, empty for independent inputs).</summary>"
+            ),
+            (
+                f"    public static Uncertain {p}Propagate(ReadOnlySpan<double> values, "
+                "ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)"
+            ),
             "    {",
             f"        Uncertain.CheckLengths({n}, values, stdDevs, correlation);",
             "        double value;",
@@ -108,13 +112,17 @@ def readme_sections(funcs):
             "",
             f"**In plain words:** {plain_words(shared, fn + '_propagate')}",
             "",
-            f"**Inputs:** `values` and `stdDevs` hold {len(names)} numbers in the order of "
-            f"`{pascal(fn)}`; `correlation` is empty or holds {len(names) ** 2} numbers, row by row.",
+            (
+                f"**Inputs:** `values` and `stdDevs` hold {len(names)} numbers in the order of "
+                f"`{pascal(fn)}`; `correlation` is empty or holds {len(names) ** 2} numbers, row by row."
+            ),
             "",
             "**Result:** An `Uncertain` record.",
             "",
-            "**It fails when:** The plain call fails, a standard deviation or the matrix breaks a rule, "
-            "or the output is unavailable. C# throws `DimensionalException`.",
+            (
+                "**It fails when:** The plain call fails, a standard deviation or the matrix breaks a rule, "
+                "or the output is unavailable. C# throws `DimensionalException`."
+            ),
             "",
         ]
     us = ", ".join(fn + "_u" for fn, _ in funcs)
