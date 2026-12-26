@@ -1,1 +1,0 @@
-Run: fixed clippy manual_split_once in tests/core_fraction.rs (split_once). Bibliography check already passes at head (--check silent). Ran clippy --all-targets and tests/core_fraction: green. Whole gate not run (time limit).
