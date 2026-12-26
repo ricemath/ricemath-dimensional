@@ -2180,7 +2180,7 @@ pub fn pi_groups(
 
 - **Result:** `Result<usize, Error>`. The number of groups written; one row per nonrepeating variable in input order, with its power 1; unused entries are zero and later rows unchanged.
 
-`Fraction` is an exact fraction. Its fields are private. Read them with the methods `numer` and `denom`.
+`Fraction` is the exact fraction type that all the exact libraries share (the crate `ricemath-core`, alias `num_core`). Its fields are private. The old name `Rational` is a deprecated alias. Read them with the methods `numer` and `denom`.
 The constants `Fraction::ZERO` and `Fraction::ONE` and the builders `Fraction::from_int` and `Fraction::new(numer, denom)` make values.
 The fraction is always reduced and its denominator is positive.
 `Fraction` also has the checked methods `checked_add`, `checked_sub`, `checked_mul`, `checked_div` and `checked_neg`.
