@@ -24,7 +24,7 @@ def listed(snapshot: pathlib.Path) -> dict[str, str]:
             continue
         parts = line.split(" ", 2)
         if len(parts) != 3:
-            raise ValueError(f"bad SNAPSHOT line: {line}")
+            return {"": line}
         found[parts[2]] = parts[1]
     return found
 
@@ -34,18 +34,14 @@ def check(folder: pathlib.Path) -> list[str]:
     snapshot = folder / "SNAPSHOT"
     if not snapshot.is_file():
         return [f"{snapshot}: missing"]
-    try:
-        want = listed(snapshot)
-    except ValueError as error:
-        return [str(error)]
-    errors: list[str] = []
-    present: set[str] = set()
-    for path in sorted(folder.rglob("*")):
-        relative = path.relative_to(folder).as_posix()
-        if path.is_symlink():
-            errors.append(f"{relative}: linked file")
-        elif path.is_file() and relative != "SNAPSHOT":
-            present.add(relative)
+    want = listed(snapshot)
+    if "" in want:
+        return [f"bad SNAPSHOT line: {want['']}"]
+    paths = {p.relative_to(folder).as_posix(): p for p in sorted(folder.rglob("*"))}
+    errors = [f"{n}: linked file" for n, p in paths.items() if p.is_symlink()]
+    present = {
+        n for n, p in paths.items() if p.is_file() and not p.is_symlink() and n != "SNAPSHOT"
+    }
     for name, digest in sorted(want.items()):
         path = folder / name
         if path.is_symlink():
@@ -54,8 +50,7 @@ def check(folder: pathlib.Path) -> list[str]:
             errors.append(f"{name}: missing")
         elif hashlib.sha256(path.read_bytes()).hexdigest() != digest:
             errors.append(f"{name}: changed")
-    for name in sorted(present - set(want)):
-        errors.append(f"{name}: extra file")
+    errors.extend(f"{name}: extra file" for name in sorted(present - set(want)))
     return errors
 
 

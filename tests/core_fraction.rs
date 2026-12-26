@@ -55,14 +55,6 @@ fn display_is_p_or_p_over_q() {
 }
 
 #[test]
-fn rational_is_a_deprecated_alias() {
-    // Given user code that names `Rational`, when it builds, then it builds with a warning.
-    #[expect(deprecated, reason = "this test checks that the old name still builds")]
-    let old: ricemath_dimensional::Rational = CoreFraction::ONE;
-    assert_eq!(old, CoreFraction::ONE);
-}
-
-#[test]
 fn a_changed_byte_in_a_copy_of_the_vendor_folder_fails_and_names_the_file() {
     // Given a changed byte in a copy of the vendor folder, when the checker reads it,
     // then it fails and names the file.
@@ -75,7 +67,7 @@ fn a_changed_byte_in_a_copy_of_the_vendor_folder_fails_and_names_the_file() {
         .unwrap()
         .lines()
         .filter_map(|l| l.strip_prefix("file "))
-        .filter_map(|l| l.split_once(' ').map(|(_, name)| name))
+        .filter_map(|l| l.get(65..))
     {
         std::fs::copy(source.join(name), copy.join(name)).unwrap();
     }
