@@ -5,7 +5,7 @@ mod common;
 
 use common::Out;
 use ricemath_dimensional::pi::{default_repeating, pi_groups};
-use ricemath_dimensional::{BASE_COUNT, Dimension, Error, MAX_VARIABLES, Rational};
+use ricemath_dimensional::{BASE_COUNT, Dimension, Error, Fraction, MAX_VARIABLES};
 
 fn default_repeating_text(s: &str) -> Result<Out<f64>, Error> {
     let (vars, rest) = common::variables(s);
@@ -27,9 +27,9 @@ fn pi_groups_text(s: &str) -> Result<Out<f64>, Error> {
         .map(|&index| usize::try_from(index).unwrap())
         .collect();
     let len = usize::try_from(*rest.last().unwrap()).unwrap();
-    let mut out = vec![[Rational::ZERO; MAX_VARIABLES]; len];
+    let mut out = vec![[Fraction::ZERO; MAX_VARIABLES]; len];
     let groups = pi_groups(&vars, &repeating, &mut out)?;
-    let mut items = vec![Rational::from_int(i64::try_from(groups).unwrap())];
+    let mut items = vec![Fraction::from_int(i128::try_from(groups).unwrap())];
     for row in out.iter().take(groups) {
         items.extend(row.iter().take(vars.len()).copied());
     }
@@ -44,11 +44,11 @@ fn each_value(function: &str, mut body: impl FnMut(&str)) {
     }
 }
 
-/// The sum, in [`Rational`], of exponent times the dimension exponent of one base quantity.
-fn dimension_sum(vars: &[Dimension], row: &[Rational], base: usize) -> Rational {
-    let mut sum = Rational::ZERO;
+/// The sum, in [`Fraction`], of exponent times the dimension exponent of one base quantity.
+fn dimension_sum(vars: &[Dimension], row: &[Fraction], base: usize) -> Fraction {
+    let mut sum = Fraction::ZERO;
     for (var, exponent) in vars.iter().zip(row) {
-        let power = Rational::from_int(i64::from(var.exponents[base]));
+        let power = Fraction::from_int(i128::from(var.exponents[base]));
         sum = sum
             .checked_add(exponent.checked_mul(power).unwrap())
             .unwrap();
@@ -73,7 +73,7 @@ fn pi_groups_replays() {
 /// as the caller left them.
 #[test]
 fn groups_are_dimensionless() {
-    let sentinel = Rational::from_int(-7);
+    let sentinel = Fraction::from_int(-7);
     each_value("pi_groups", |text| {
         let (vars, rest) = common::variables(text);
         let count = usize::try_from(rest[0]).unwrap();
@@ -95,7 +95,7 @@ fn groups_are_dimensionless() {
         assert_eq!(free.len(), groups);
         for (group, &variable) in free.iter().enumerate() {
             let row = &out[group];
-            assert_eq!(row[variable], Rational::ONE);
+            assert_eq!(row[variable], Fraction::ONE);
             for (index, exponent) in row.iter().enumerate() {
                 let expected_one = index == variable;
                 let repeating_entry = repeating.contains(&index);
@@ -116,7 +116,7 @@ fn default_repeating_is_accepted() {
             let (vars, _) = common::variables(text);
             let mut indices = vec![0_usize; vars.len()];
             let rank = default_repeating(&vars, &mut indices).unwrap();
-            let mut out = vec![[Rational::ZERO; MAX_VARIABLES]; vars.len()];
+            let mut out = vec![[Fraction::ZERO; MAX_VARIABLES]; vars.len()];
             let groups = pi_groups(&vars, &indices[..rank], &mut out).unwrap();
             assert_eq!(groups, vars.len() - rank);
         });
@@ -128,10 +128,10 @@ fn default_repeating_is_accepted() {
 #[test]
 fn length_has_half_exponent_on_area() {
     let vars = [Dimension::AREA, Dimension::LENGTH, Dimension::TIME];
-    let mut out = [[Rational::ZERO; MAX_VARIABLES]; 1];
+    let mut out = [[Fraction::ZERO; MAX_VARIABLES]; 1];
     let groups = pi_groups(&vars, &[0, 2], &mut out).unwrap();
     assert_eq!(groups, 1);
-    assert_eq!(out[0][0], Rational::new(-1, 2).unwrap());
-    assert_eq!(out[0][1], Rational::ONE);
-    assert_eq!(out[0][2], Rational::ZERO);
+    assert_eq!(out[0][0], Fraction::new(-1, 2).unwrap());
+    assert_eq!(out[0][1], Fraction::ONE);
+    assert_eq!(out[0][2], Fraction::ZERO);
 }

@@ -3,7 +3,7 @@ mod common;
 use ricemath_dimensional::pi::{
     default_repeating, is_repeating_set, pi_groups, repeating_by_preference,
 };
-use ricemath_dimensional::{Dimension, Error, MAX_VARIABLES, Rational};
+use ricemath_dimensional::{Dimension, Error, Fraction, MAX_VARIABLES};
 
 fn indices(values: &[i64]) -> Vec<usize> {
     values
@@ -32,7 +32,7 @@ fn repeating_replays_and_properties() {
             repeating_by_preference(&vars, &order, &mut out).map(|r| {
                 assert!(out[r..].iter().all(|&v| v == usize::MAX));
                 assert_eq!(is_repeating_set(&vars, &out[..r]), Ok(true));
-                let mut groups = [[Rational::ZERO; MAX_VARIABLES]; MAX_VARIABLES];
+                let mut groups = [[Fraction::ZERO; MAX_VARIABLES]; MAX_VARIABLES];
                 assert_eq!(pi_groups(&vars, &out[..r], &mut groups), Ok(vars.len() - r));
                 let first = order.iter().find(|&&i| vars[i] != Dimension::DIMENSIONLESS);
                 assert_eq!(out[..r].first(), first.copied().as_ref());

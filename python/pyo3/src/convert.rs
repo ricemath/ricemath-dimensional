@@ -3,7 +3,7 @@
 use pyo3::buffer::{Element, PyBuffer};
 use pyo3::exceptions::{PyIndexError, PyValueError};
 use pyo3::prelude::*;
-use ricemath_dimensional::{Dimension, Error, Rational};
+use ricemath_dimensional::{Dimension, Error, Fraction};
 
 /// The exception of the core error `e`, through the one mapping function of the module.
 pub(crate) fn raise(m: &Bound<'_, PyModule>, e: &Error) -> PyErr {
@@ -67,16 +67,34 @@ pub(crate) fn dimensions(obj: &Bound<'_, PyAny>) -> PyResult<Vec<Dimension>> {
     obj.try_iter()?.map(|x| dimension(&x?)).collect()
 }
 
+/// A fraction from `i64` parts with the rules of this library: a divisor of 0 is invalid input,
+/// and a reduced part that does not fit `i64` is `NoValue`.
+fn exact(n: i64, d: i64) -> Result<Fraction, Error> {
+    if d == 0 {
+        return Err(Error::InvalidInput {
+            name: "divisor",
+            reason: "must not be 0",
+        });
+    }
+    let no_fit = Error::NoValue {
+        reason: "an exact result does not fit in its integer type",
+    };
+    let f = Fraction::new(i128::from(n), i128::from(d)).ok_or(no_fit)?;
+    i64::try_from(f.numer()).map_err(|_| no_fit)?;
+    i64::try_from(f.denom()).map_err(|_| no_fit)?;
+    Ok(f)
+}
+
 /// The exponents of the group `obj`, each read through `fractions.Fraction` as the ctypes
 /// layer reads it.
-pub(crate) fn group(m: &Bound<'_, PyModule>, obj: &Bound<'_, PyAny>) -> PyResult<Vec<Rational>> {
+pub(crate) fn group(m: &Bound<'_, PyModule>, obj: &Bound<'_, PyAny>) -> PyResult<Vec<Fraction>> {
     let fraction = m.py().import("fractions")?.getattr("Fraction")?;
     let mut out = Vec::new();
     for x in obj.try_iter()? {
         let value = fraction.call1((x?,))?;
         let num = value.getattr("numerator")?.extract::<i64>()?;
         let den = value.getattr("denominator")?.extract::<i64>()?;
-        out.push(Rational::new(num, den).map_err(|e| raise(m, &e))?);
+        out.push(exact(num, den).map_err(|e| raise(m, &e))?);
     }
     Ok(out)
 }

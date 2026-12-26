@@ -1,18 +1,18 @@
-//! Tests that pin exact results of `Rational` subtraction and the dimension notation edges.
+//! Tests that pin exact results of `Fraction` subtraction and the dimension notation edges.
 
 use ricemath_dimensional::notation::{format_dimension, parse_dimension};
-use ricemath_dimensional::{Dimension, Error, Rational};
+use ricemath_dimensional::{Dimension, Error, Fraction};
 
-fn r(n: i64, d: i64) -> Rational {
-    Rational::new(n, d).expect("test fraction must be representable")
+fn r(n: i128, d: i128) -> Fraction {
+    Fraction::new(n, d).expect("test fraction must be representable")
 }
 
 #[test]
 fn subtraction_with_unequal_denominators_is_exact() {
-    assert_eq!(r(3, 4).checked_sub(r(1, 6)), Ok(r(7, 12)));
-    assert_eq!(r(1, 6).checked_sub(r(3, 4)), Ok(r(-7, 12)));
-    assert_eq!(r(1, 3).checked_sub(r(1, 3)), Ok(Rational::ZERO));
-    assert_eq!(r(5, 7).checked_sub(Rational::ZERO), Ok(r(5, 7)));
+    assert_eq!(r(3, 4).checked_sub(r(1, 6)), Some(r(7, 12)));
+    assert_eq!(r(1, 6).checked_sub(r(3, 4)), Some(r(-7, 12)));
+    assert_eq!(r(1, 3).checked_sub(r(1, 3)), Some(Fraction::ZERO));
+    assert_eq!(r(5, 7).checked_sub(Fraction::ZERO), Some(r(5, 7)));
 }
 
 #[test]
@@ -21,7 +21,7 @@ fn reduced_results_have_positive_denominators() {
     assert_eq!((x.numer(), x.denom()), (-1, 3));
     let y = r(-4, -6);
     assert_eq!((y.numer(), y.denom()), (2, 3));
-    assert_eq!(r(1, 2).checked_sub(r(3, 2)), Ok(Rational::from_int(-1)));
+    assert_eq!(r(1, 2).checked_sub(r(3, 2)), Some(Fraction::from_int(-1)));
 }
 
 #[test]
@@ -46,16 +46,18 @@ fn format_and_parse_negative_and_signed_exponents() {
 
 #[test]
 fn subtraction_checks_the_reduced_integer_boundary() {
-    let maximum = Rational::from_int(i64::MAX);
-    let minimum = Rational::from_int(i64::MIN);
-    assert_eq!(maximum.checked_sub(Rational::ZERO), Ok(maximum));
-    assert_eq!(minimum.checked_sub(Rational::ZERO), Ok(minimum));
-    assert!(matches!(
-        maximum.checked_sub(Rational::from_int(-1)),
-        Err(Error::NoValue { .. })
-    ));
-    assert!(matches!(
-        minimum.checked_sub(Rational::ONE),
-        Err(Error::NoValue { .. })
-    ));
+    let maximum = Fraction::from_int(i128::from(i64::MAX));
+    let minimum = Fraction::from_int(i128::from(i64::MIN));
+    assert_eq!(maximum.checked_sub(Fraction::ZERO), Some(maximum));
+    assert_eq!(minimum.checked_sub(Fraction::ZERO), Some(minimum));
+    // The shared type holds `i128` parts: the result is exact. The `i64` limit of this
+    // library is checked where a result of this library is made (see tests/core_fraction.rs).
+    assert_eq!(
+        maximum.checked_sub(Fraction::from_int(-1)),
+        Some(Fraction::from_int(i128::from(i64::MAX) + 1))
+    );
+    assert_eq!(
+        minimum.checked_sub(Fraction::ONE),
+        Some(Fraction::from_int(i128::from(i64::MIN) - 1))
+    );
 }

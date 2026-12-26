@@ -7,15 +7,15 @@ Find dimensionless Buckingham pi (π) groups with exact rational exponents using
 This test uses area (m²) and length (m), so the group is length / sqrt(area), with unit 1. The block runs inside a test returning `Result<(), ricemath_dimensional::Error>`.
 
 ```rust
-use ricemath_dimensional::{Dimension, MAX_VARIABLES, Rational, default_repeating, pi_groups};
+use ricemath_dimensional::{Dimension, Fraction, MAX_VARIABLES, default_repeating, pi_groups};
 let vars = [Dimension::AREA, Dimension::LENGTH]; // m², m; dimensions only
 let mut repeating = [0; MAX_VARIABLES];
 let r = default_repeating(&vars, &mut repeating)?;
-let mut groups = [[Rational::ZERO; MAX_VARIABLES]; MAX_VARIABLES];
+let mut groups = [[Fraction::ZERO; MAX_VARIABLES]; MAX_VARIABLES];
 let count = pi_groups(&vars, &repeating[..r], &mut groups)?;
 assert_eq!(count, 1);
-assert_eq!(groups[0][0], Rational::new(-1, 2)?);
-assert_eq!(groups[0][1], Rational::ONE);
+assert_eq!(groups[0][0], Fraction::new(-1, 2).unwrap());
+assert_eq!(groups[0][1], Fraction::ONE);
 println!("Repeating indices: {:?}", &repeating[..r]);
 println!(
     "Group exponents (area, length): {:?}",

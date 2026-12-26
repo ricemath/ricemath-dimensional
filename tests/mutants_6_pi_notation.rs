@@ -4,13 +4,13 @@
 //! public API; see `docs/mutants/6-pi-notation.md`. These tests pin the facts
 //! that the equivalence argument uses, at the inputs next to each changed
 //! operator: an exponent of -1 and of 1 in the notation, exponent text that
-//! `parse_exponent` must refuse, a negative denominator in `Rational::reduce`,
+//! `parse_exponent` must refuse, a negative denominator in `Fraction::reduce`,
 //! and a zero exponent next to non-zero ones in `pi_value`.
 //! All reference values come from exact mathematics.
 
 use ricemath_dimensional::notation::{format_dimension, parse_dimension};
 use ricemath_dimensional::pi::{pi_value, prototype_value};
-use ricemath_dimensional::{Dimension, Error, Rational};
+use ricemath_dimensional::{Dimension, Error, Fraction};
 
 fn format(d: Dimension) -> Result<String, Error> {
     let mut buf = [0_u8; 64];
@@ -62,31 +62,31 @@ fn parse_accepts_a_signed_exponent() {
 
 #[test]
 fn reduce_moves_the_sign_to_the_numerator() {
-    let a = Rational::new(3, -6).unwrap();
+    let a = Fraction::new(3, -6).unwrap();
     assert_eq!((a.numer(), a.denom()), (-1, 2));
-    let b = Rational::new(-3, -6).unwrap();
+    let b = Fraction::new(-3, -6).unwrap();
     assert_eq!((b.numer(), b.denom()), (1, 2));
-    let c = Rational::new(0, -5).unwrap();
+    let c = Fraction::new(0, -5).unwrap();
     assert_eq!((c.numer(), c.denom()), (0, 1));
-    let d = Rational::new(5, -1).unwrap();
+    let d = Fraction::new(5, -1).unwrap();
     assert_eq!((d.numer(), d.denom()), (-5, 1));
-    assert!(Rational::new(1, 0).is_err());
+    assert!(Fraction::new(1, 0).is_none());
 }
 
 #[test]
 fn pi_value_ignores_a_variable_with_exponent_zero() {
     // pi = a^1 * b^0 * c^-1 with a = 8, b = 3, c = 2: pi = 4 exactly.
-    let group = [Rational::ONE, Rational::ZERO, Rational::from_int(-1)];
+    let group = [Fraction::ONE, Fraction::ZERO, Fraction::from_int(-1)];
     assert_eq!(pi_value(&group, &[8.0_f64, 3.0, 2.0]), Ok(4.0));
     // Half exponents: a^(1/2) with a = 16 and b^0: pi = 4 exactly.
-    let half = Rational::new(1, 2).unwrap();
-    assert_eq!(pi_value(&[half, Rational::ZERO], &[16.0_f64, 5.0]), Ok(4.0));
+    let half = Fraction::new(1, 2).unwrap();
+    assert_eq!(pi_value(&[half, Fraction::ZERO], &[16.0_f64, 5.0]), Ok(4.0));
 }
 
 #[test]
 fn prototype_value_with_a_zero_exponent_and_both_signs_of_the_unknown() {
     // pi = x * y^0 * z^-1. Model: x = 6, z = 3, so pi = 2. Prototype z = 5: x = 10.
-    let group = [Rational::ONE, Rational::ZERO, Rational::from_int(-1)];
+    let group = [Fraction::ONE, Fraction::ZERO, Fraction::from_int(-1)];
     assert_eq!(
         prototype_value(&group, &[6.0_f64, 7.0, 3.0], &[1.0, 9.0, 5.0], 0),
         Ok(10.0)

@@ -12,7 +12,7 @@
 //! `Error::InvalidInput` with the name `vars`. With this rule every entry of every step of
 //! the elimination is a quotient of two minors of at most 7 rows, so its numerator and
 //! denominator are at most `(16 sqrt(7))^7 < 2^38` (Hadamard's bound) and the `i128` steps of
-//! [`Rational`] cannot overflow: the exact functions never give `Error::NoValue` from the
+//! [`Fraction`] cannot overflow: the exact functions never give `Error::NoValue` from the
 //! elimination.
 //!
 //! | Spec | Functions | Fixture |
@@ -21,7 +21,7 @@
 
 use crate::dimension::{BASE_COUNT, Dimension};
 use crate::error::{Error, invalid, too_large};
-use crate::rational::Rational;
+use num_core::Fraction;
 
 /// The largest number of variables of a dimension matrix (16).
 pub const MAX_VARIABLES: usize = 16;
@@ -55,7 +55,7 @@ pub(crate) fn check_variables(vars: &[Dimension]) -> Result<(), Error> {
 /// independent columns in index order, and the entries are exact.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Echelon {
-    rows: [[Rational; MAX_VARIABLES]; BASE_COUNT],
+    rows: [[Fraction; MAX_VARIABLES]; BASE_COUNT],
     pivots: [usize; BASE_COUNT],
     rank: usize,
     variables: usize,
@@ -106,11 +106,11 @@ impl Echelon {
     /// Read about [Gauss–Jordan elimination](https://en.wikipedia.org/wiki/Gaussian_elimination) on Wikipedia.
     pub fn new(vars: &[Dimension]) -> Result<Self, Error> {
         check_variables(vars)?;
-        let mut rows = [[Rational::ZERO; MAX_VARIABLES]; BASE_COUNT];
+        let mut rows = [[Fraction::ZERO; MAX_VARIABLES]; BASE_COUNT];
         for (j, d) in vars.iter().enumerate() {
             for (row, &e) in rows.iter_mut().zip(&d.exponents) {
                 if let Some(slot) = row.get_mut(j) {
-                    *slot = Rational::from_int(i64::from(e));
+                    *slot = Fraction::from_int(i128::from(e));
                 }
             }
         }
@@ -140,17 +140,17 @@ impl Echelon {
         let Some((pivot_row, rest)) = tail.split_first_mut() else {
             return Err(too_large());
         };
-        let pivot = pivot_row.get(column).copied().unwrap_or(Rational::ONE);
+        let pivot = pivot_row.get(column).copied().unwrap_or(Fraction::ONE);
         for v in pivot_row.iter_mut() {
-            *v = v.checked_div(pivot)?;
+            *v = crate::rational::div(*v, pivot)?;
         }
         for row in head.iter_mut().chain(rest.iter_mut()) {
-            let f = row.get(column).copied().unwrap_or(Rational::ZERO);
+            let f = row.get(column).copied().unwrap_or(Fraction::ZERO);
             if f.is_zero() {
                 continue;
             }
             for (v, &p) in row.iter_mut().zip(pivot_row.iter()) {
-                *v = v.sub_mul(f, p)?;
+                *v = crate::rational::sub_mul(*v, f, p)?;
             }
         }
         if let Some(slot) = self.pivots.get_mut(r) {
@@ -272,11 +272,11 @@ impl Echelon {
     /// # Examples
     ///
     /// ```
-    /// use ricemath_dimensional::{Dimension, Echelon, Rational};
+    /// use ricemath_dimensional::{Dimension, Echelon, Fraction};
     /// let vars = [Dimension::AREA, Dimension::LENGTH, Dimension::TIME];
     /// let form = Echelon::new(&vars).unwrap();
-    /// assert_eq!(form.entry(0, 1), Rational::new(1, 2).unwrap());
-    /// assert_eq!(form.entry(9, 9), Rational::ZERO);
+    /// assert_eq!(form.entry(0, 1), Fraction::new(1, 2).unwrap());
+    /// assert_eq!(form.entry(9, 9), Fraction::ZERO);
     /// ```
     ///
     /// # See also
@@ -289,15 +289,15 @@ impl Echelon {
     /// Sources: no outside source (a definition of this library). Status: complete.
     ///
     /// # How it fits
-    /// Use [`crate::Echelon::variables`] for the active width and [`crate::Rational::numer`] to inspect the result.
+    /// Use [`crate::Echelon::variables`] for the active width and [`crate::Fraction::numer`] to inspect the result.
     /// Read about [matrix](https://en.wikipedia.org/wiki/Matrix_(mathematics)) on Wikipedia.
     #[must_use]
-    pub fn entry(&self, row: usize, column: usize) -> Rational {
+    pub fn entry(&self, row: usize, column: usize) -> Fraction {
         self.rows
             .get(row)
             .and_then(|r| r.get(column))
             .copied()
-            .unwrap_or(Rational::ZERO)
+            .unwrap_or(Fraction::ZERO)
     }
 }
 
@@ -421,7 +421,7 @@ mod tests {
     use super::{Echelon, product_dimension, rank};
     use crate::Error;
     use crate::dimension::Dimension;
-    use crate::rational::Rational;
+    use num_core::Fraction;
 
     #[test]
     fn echelon_of_the_pendulum() {
@@ -436,10 +436,10 @@ mod tests {
         assert_eq!((e.rank(), e.variables()), (3, 4));
         assert_eq!(e.pivots(), &[0, 1, 2]);
         // Column 3 (g = L T^-2) is 1 * L - 2 * T in the pivot variables.
-        assert_eq!(e.entry(0, 3), Rational::from_int(-2));
-        assert_eq!(e.entry(1, 3), Rational::ONE);
-        assert_eq!(e.entry(2, 3), Rational::ZERO);
-        assert_eq!(e.entry(9, 0), Rational::ZERO);
+        assert_eq!(e.entry(0, 3), Fraction::from_int(-2));
+        assert_eq!(e.entry(1, 3), Fraction::ONE);
+        assert_eq!(e.entry(2, 3), Fraction::ZERO);
+        assert_eq!(e.entry(9, 0), Fraction::ZERO);
     }
 
     #[test]

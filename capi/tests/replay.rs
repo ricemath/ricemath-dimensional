@@ -2,7 +2,7 @@
 #![cfg(test)]
 use core::ffi::c_char;
 use ricemath_dimensional::{
-    Dimension, Echelon, Error, Float, Rational, catalog, convection, flow, forces, heat, mass,
+    Dimension, Echelon, Error, Float, Fraction, catalog, convection, flow, forces, heat, mass,
     matrix, notation, nullspace, pi,
 };
 use ricemath_dimensional_capi::*;
@@ -383,7 +383,7 @@ fn exact_row(f: &str, s: &str) -> Decoded<Check> {
         "pi_groups" => {
             let count = size(*rest.first().ok_or("missing repeating count")?)?;
             let rep = rest.get(1..1+count).ok_or("short repeating")?.iter().map(|i| size(*i)).collect::<Decoded<Vec<_>>>()?;
-            rows!([Rational::from_int(MARK);16], |o: &mut [[Rational;16]]| pi::pi_groups(&vars,&rep,o), |v: Vec<[Rational;16]>| v.into_iter().map(|r| r.map(|x| rational_of(&x))).collect::<Vec<_>>(), rm_dimensional_pi_groups, rep.as_ptr(),rep.len())
+            rows!([Fraction::from_int(i128::from(MARK));16], |o: &mut [[Fraction;16]]| pi::pi_groups(&vars,&rep,o), |v: Vec<[Fraction;16]>| v.into_iter().map(|r| r.map(|x| rational_of(&x))).collect::<Vec<_>>(), rm_dimensional_pi_groups, rep.as_ptr(),rep.len())
         }
         _ => Err("unknown exact function".into()),
     }
@@ -427,7 +427,7 @@ fn similarity_row(f: &str, s: &str, small: bool) -> Decoded<Check> {
             let tokens: Vec<&str> = s.split(',').collect();
             let n = size(tokens.first().ok_or("missing n")?.parse::<i64>().map_err(|_| "bad n")?)?;
             let group = tokens.get(1..1 + n).ok_or("short group")?.iter()
-                .map(|t| t.parse::<i64>().map_err(|_| "bad numerator".to_string()).and_then(|v| Rational::new(v, 2).map_err(|e| format!("{e:?}"))))
+                .map(|t| t.parse::<i64>().map_err(|_| "bad numerator".to_string()).and_then(|v| Fraction::new(i128::from(v), 2).ok_or_else(|| "no fraction".to_string())))
                 .collect::<Decoded<Vec<_>>>()?;
             let cg: Vec<_> = group.iter().map(rational_of).collect();
             let rest = &tokens[1 + n..];

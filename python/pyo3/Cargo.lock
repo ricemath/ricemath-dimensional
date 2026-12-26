@@ -103,6 +103,7 @@ name = "pyrmathdimensional-pyo3"
 version = "0.1.2"
 dependencies = [
  "pyo3",
+ "ricemath-core",
  "ricemath-dimensional",
  "ricemath-dimensional-capi",
 ]
@@ -117,10 +118,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "ricemath-core"
+version = "0.1.3"
+dependencies = [
+ "libm",
+]
+
+[[package]]
 name = "ricemath-dimensional"
 version = "0.1.2"
 dependencies = [
  "libm",
+ "ricemath-core",
 ]
 
 [[package]]

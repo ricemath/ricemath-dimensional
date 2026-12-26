@@ -7,10 +7,10 @@
 
 use ricemath_dimensional::notation::{format_dimension, parse_dimension};
 use ricemath_dimensional::pi::{pi_value, prototype_value};
-use ricemath_dimensional::{Dimension, Error, Rational};
+use ricemath_dimensional::{Dimension, Error, Fraction};
 
-fn half(numerator: i64) -> Rational {
-    Rational::new(numerator, 2).unwrap()
+fn half(numerator: i128) -> Fraction {
+    Fraction::new(numerator, 2).unwrap()
 }
 
 #[test]
@@ -21,7 +21,7 @@ fn half_integer_exponents_give_exact_square_roots() {
     assert_eq!(pi_value(&[half(1)], &[16.0_f32]), Ok(4.0));
     // 2 * 16^(-1/2) * 64^(1/2) = 2 * 8 / 4 = 4.
     assert_eq!(
-        pi_value(&[Rational::ONE, half(-1), half(1)], &[2.0_f64, 16.0, 64.0]),
+        pi_value(&[Fraction::ONE, half(-1), half(1)], &[2.0_f64, 16.0, 64.0]),
         Ok(4.0)
     );
 }
@@ -29,13 +29,13 @@ fn half_integer_exponents_give_exact_square_roots() {
 #[test]
 fn prototype_with_half_integer_known_exponents_and_either_unknown_sign() {
     // pi = x * y^(-1/2): model 2 * 16^(-1/2) = 1/2, so x = 1/2 * 64^(1/2) = 4.
-    let group = [Rational::ONE, half(-1)];
+    let group = [Fraction::ONE, half(-1)];
     assert_eq!(
         prototype_value(&group, &[2.0_f64, 16.0], &[1.0, 64.0], 0),
         Ok(4.0)
     );
     // pi = x^-1 * y^(1/2): model 16^(1/2) / 2 = 2, so x = 64^(1/2) / 2 = 4.
-    let group = [Rational::from_int(-1), half(1)];
+    let group = [Fraction::from_int(-1), half(1)];
     assert_eq!(
         prototype_value(&group, &[2.0_f64, 16.0], &[1.0, 64.0], 0),
         Ok(4.0)
@@ -65,13 +65,13 @@ fn unit_exponents_of_either_sign_in_notation() {
 
 #[test]
 fn negative_denominators_move_their_sign_to_the_numerator() {
-    let value = Rational::new(6, -4).unwrap();
+    let value = Fraction::new(6, -4).unwrap();
     assert_eq!((value.numer(), value.denom()), (-3, 2));
-    let value = Rational::new(-6, -4).unwrap();
+    let value = Fraction::new(-6, -4).unwrap();
     assert_eq!((value.numer(), value.denom()), (3, 2));
-    let value = Rational::new(1, -1).unwrap();
+    let value = Fraction::new(1, -1).unwrap();
     assert_eq!((value.numer(), value.denom()), (-1, 1));
     // Division by a negative value reduces a negative intermediate denominator.
-    let value = half(1).checked_div(Rational::from_int(-3)).unwrap();
+    let value = half(1).checked_div(Fraction::from_int(-3)).unwrap();
     assert_eq!((value.numer(), value.denom()), (-1, 6));
 }

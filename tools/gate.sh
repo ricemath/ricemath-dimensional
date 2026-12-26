@@ -189,6 +189,10 @@ then
   fail "release files: CITATION.cff and .zenodo.json"
 fi
 
+step "the checked copy of the shared number crate matches its SNAPSHOT (standard-library check)"
+python3 -I tools/check_core_snapshot.py --self-test
+python3 -I tools/check_core_snapshot.py
+
 step "crates.io package: file list and size"
 if ! python3 -I - <<'CRATE_PACKAGE'
 import os

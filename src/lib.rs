@@ -4,7 +4,7 @@
 //! values for `f32` and `f64`.
 //!
 //! Release 0.1 holds the [`Dimension`] type (the exponents of the seven SI base quantities),
-//! exact [`Rational`] arithmetic, the reduced row echelon form ([`matrix::Echelon`]) and the
+//! exact [`Fraction`] arithmetic, the reduced row echelon form ([`matrix::Echelon`]) and the
 //! rank of a dimension matrix, an integer basis of its nullspace (the dimensionless groups),
 //! the pi groups of a chosen set of repeating variables, the text form of a dimension
 //! (`M L^-1 T^-2`), 24 functions for named dimensionless numbers, and a catalog that gives the
@@ -74,7 +74,21 @@ pub use dimension::{BASE_COUNT, BASE_SYMBOLS, Dimension};
 pub use error::Error;
 pub use float::Float;
 pub use matrix::{Echelon, MAX_EXPONENT, MAX_VARIABLES};
-pub use rational::Rational;
+pub use num_core::Fraction;
+
+/// The old name of [`Fraction`], the shared exact fraction type. Use `Fraction`.
+///
+/// A type name in user code still builds, with a deprecation warning:
+///
+/// ```compile_fail
+/// #![deny(deprecated)]
+/// let _one: ricemath_dimensional::Rational = ricemath_dimensional::Fraction::ONE;
+/// ```
+#[deprecated(
+    since = "0.2.0",
+    note = "use `Fraction`, the shared exact fraction type"
+)]
+pub type Rational = Fraction;
 
 // Root-level functions and catalog types.
 pub use catalog::{Factor, Number, catalog, find};

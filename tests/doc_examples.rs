@@ -473,10 +473,10 @@ fn readme_block_51() -> Result<(), ricemath_dimensional::Error> {
 #[rustfmt::skip] // The body must equal the narrow README block.
 fn readme_block_52() -> Result<(), ricemath_dimensional::Error> {
     use ricemath_dimensional::{
-        Dimension, MAX_VARIABLES, Rational, pi_groups,
+        Dimension, MAX_VARIABLES, Fraction, pi_groups,
     };
     let vars = [Dimension::AREA, Dimension::LENGTH];
-    let mut groups = [[Rational::ZERO; MAX_VARIABLES]; MAX_VARIABLES];
+    let mut groups = [[Fraction::ZERO; MAX_VARIABLES]; MAX_VARIABLES];
     let count = pi_groups(&vars, &[1], &mut groups)?;
     println!("groups: {count}");
     for power in &groups[0][..vars.len()] {
@@ -487,12 +487,12 @@ fn readme_block_52() -> Result<(), ricemath_dimensional::Error> {
 
 #[test]
 fn readme_block_53() -> Result<(), ricemath_dimensional::Error> {
-    use ricemath_dimensional::{Rational, pi::pi_value};
+    use ricemath_dimensional::{Fraction, pi::pi_value};
     let group = [
-        Rational::ONE,
-        Rational::ONE,
-        Rational::ONE,
-        Rational::from_int(-1),
+        Fraction::ONE,
+        Fraction::ONE,
+        Fraction::ONE,
+        Fraction::from_int(-1),
     ];
     let value = pi_value(&group, &[2.0_f64, 3.0, 4.0, 2.0])?;
     println!("{value}");
@@ -501,12 +501,12 @@ fn readme_block_53() -> Result<(), ricemath_dimensional::Error> {
 
 #[test]
 fn readme_block_54() -> Result<(), ricemath_dimensional::Error> {
-    use ricemath_dimensional::{Rational, pi::prototype_value};
+    use ricemath_dimensional::{Fraction, pi::prototype_value};
     let group = [
-        Rational::ONE,
-        Rational::ONE,
-        Rational::ONE,
-        Rational::from_int(-1),
+        Fraction::ONE,
+        Fraction::ONE,
+        Fraction::ONE,
+        Fraction::from_int(-1),
     ];
     let model = [2.0_f64, 3.0, 4.0, 2.0];
     let prototype = [2.0_f64, 1.0, 8.0, 2.0];
@@ -848,15 +848,15 @@ fn all_readme_guides_match_executable_tests() {
 
 #[test]
 fn buckingham_pi_groups_block_1() -> Result<(), ricemath_dimensional::Error> {
-    use ricemath_dimensional::{Dimension, MAX_VARIABLES, Rational, default_repeating, pi_groups};
+    use ricemath_dimensional::{Dimension, Fraction, MAX_VARIABLES, default_repeating, pi_groups};
     let vars = [Dimension::AREA, Dimension::LENGTH]; // m², m; dimensions only
     let mut repeating = [0; MAX_VARIABLES];
     let r = default_repeating(&vars, &mut repeating)?;
-    let mut groups = [[Rational::ZERO; MAX_VARIABLES]; MAX_VARIABLES];
+    let mut groups = [[Fraction::ZERO; MAX_VARIABLES]; MAX_VARIABLES];
     let count = pi_groups(&vars, &repeating[..r], &mut groups)?;
     assert_eq!(count, 1);
-    assert_eq!(groups[0][0], Rational::new(-1, 2)?);
-    assert_eq!(groups[0][1], Rational::ONE);
+    assert_eq!(groups[0][0], Fraction::new(-1, 2).unwrap());
+    assert_eq!(groups[0][1], Fraction::ONE);
     println!("Repeating indices: {:?}", &repeating[..r]);
     println!(
         "Group exponents (area, length): {:?}",

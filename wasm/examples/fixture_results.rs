@@ -268,7 +268,7 @@ fn row(
 
 /// Extra binding checks use B lines so existing fixture-only consumers retain their R count.
 fn binding_rows(out: &mut String) -> Result<(), String> {
-    use ricemath_dimensional::{Dimension, Echelon, Rational};
+    use ricemath_dimensional::{Dimension, Echelon, Fraction};
     let d = Dimension::LENGTH;
     let pair = [d.exponents, d.exponents].concat();
     let power = [d.exponents.as_slice(), &[2]].concat();
@@ -282,17 +282,17 @@ fn binding_rows(out: &mut String) -> Result<(), String> {
         writeln!(out, "B\tf64\t{name}\tbinding:1\t{args}\t{values}\t0\t-")
             .map_err(|e| e.to_string())?;
     }
-    let a = Rational::new(2, 3).map_err(|e| e.to_string())?;
-    let b = Rational::new(3, 4).map_err(|e| e.to_string())?;
+    let a = Fraction::new(2, 3).ok_or("fraction")?;
+    let b = Fraction::new(3, 4).ok_or("fraction")?;
     for (name, result) in [
-        ("rational_new", Rational::new(2, 3)),
+        ("rational_new", Fraction::new(2, 3)),
         ("rational_checked_neg", a.checked_neg()),
         ("rational_checked_add", a.checked_add(b)),
         ("rational_checked_sub", a.checked_sub(b)),
         ("rational_checked_mul", a.checked_mul(b)),
         ("rational_checked_div", a.checked_div(b)),
     ] {
-        let q = result.map_err(|e| e.to_string())?;
+        let q = result.ok_or("fraction")?;
         let values = [q.numer(), q.denom()].map(|v| i32::try_from(v).map(f64::from));
         let values = hex(&values
             .into_iter()

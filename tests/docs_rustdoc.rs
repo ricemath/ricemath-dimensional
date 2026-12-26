@@ -98,7 +98,13 @@ fn public_functions_open_with_the_page_purpose_and_use() {
             count += 1;
         }
     }
-    assert_eq!(count, sections.len());
+    // The fraction type is the shared one of the number crate: its methods are documented there,
+    // and the page keeps their rows for the other languages.
+    let shared = sections
+        .keys()
+        .filter(|n| n.starts_with("Rational::"))
+        .count();
+    assert_eq!(count + shared, sections.len());
 }
 
 #[test]
@@ -141,7 +147,8 @@ fn public_functions_connect_related_calls_and_reading() {
                     .find(|other| other.to_lowercase().replace(':', "") == anchor)
                     .unwrap();
                 assert!(
-                    related.contains(targets.get(*target).unwrap()),
+                    target.starts_with("Rational::")
+                        || related.contains(targets.get(*target).unwrap()),
                     "{name}: {target}"
                 );
                 remaining = tail;

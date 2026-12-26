@@ -7,7 +7,7 @@
 use core::cell::RefCell;
 use core::ffi::{CStr, c_char};
 use ricemath_dimensional::{
-    BASE_COUNT, Dimension, Error, Float, MAX_VARIABLES, Rational, catalog, convection, flow,
+    BASE_COUNT, Dimension, Error, Float, Fraction, MAX_VARIABLES, catalog, convection, flow,
     forces, heat, mass, matrix, notation, nullspace, pi,
     uncertain::{Propagated, UncertainError},
 };
@@ -212,21 +212,39 @@ fn indices(values: &[f64]) -> Result<Vec<usize>, Fault> {
     values.iter().map(|x| index(*x)).collect()
 }
 
+/// A fraction from `i64` parts with the rules of this library: a divisor of 0 is invalid input,
+/// and a reduced part that does not fit `i64` is `NoValue`.
+fn exact(n: i64, d: i64) -> Result<Fraction, Error> {
+    if d == 0 {
+        return Err(Error::InvalidInput {
+            name: "divisor",
+            reason: "must not be 0",
+        });
+    }
+    let no_fit = Error::NoValue {
+        reason: "an exact result does not fit in its integer type",
+    };
+    let f = Fraction::new(i128::from(n), i128::from(d)).ok_or(no_fit)?;
+    i64::try_from(f.numer()).map_err(|_| no_fit)?;
+    i64::try_from(f.denom()).map_err(|_| no_fit)?;
+    Ok(f)
+}
+
 /// The values as rationals: pairs of numerator and denominator.
-fn rationals(values: &[f64]) -> Result<Vec<Rational>, Fault> {
+fn rationals(values: &[f64]) -> Result<Vec<Fraction>, Fault> {
     let mut group = Vec::with_capacity(values.len() / 2);
     for pair in values.chunks(2) {
         let (n, d) = match pair {
             [n, d] => (int(*n)?, int(*d)?),
             _ => return Err(COUNT),
         };
-        group.push(core(Rational::new(n, d), &["group"])?);
+        group.push(core(exact(n, d), &["group"])?);
     }
     Ok(group)
 }
 
 /// Splits `[k, 2 k group values, rest...]` into the group and the rest.
-fn group_head(args: &[f64]) -> Result<(Vec<Rational>, &[f64]), Fault> {
+fn group_head(args: &[f64]) -> Result<(Vec<Fraction>, &[f64]), Fault> {
     let k = index(*args.first().ok_or(COUNT)?)?;
     let end = k
         .checked_mul(2)
@@ -333,13 +351,13 @@ fn pi_call(name: &[u8], args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
         }
         _ => {
             let (vars, rest) = head(args)?;
-            let mut rows = [[Rational::ZERO; MAX_VARIABLES]; MAX_VARIABLES];
+            let mut rows = [[Fraction::ZERO; MAX_VARIABLES]; MAX_VARIABLES];
             let r = pi::pi_groups(&vars, &indices(rest)?, &mut rows);
             let count = core(r, &["vars", "repeating", "out"])?;
             for row in rows.iter().take(count) {
                 for q in row.iter().take(vars.len()) {
-                    out.push(out_int(q.numer())?);
-                    out.push(out_int(q.denom())?);
+                    out.push(out_int(i64::try_from(q.numer()).map_err(|_| COUNT)?)?);
+                    out.push(out_int(i64::try_from(q.denom()).map_err(|_| COUNT)?)?);
                 }
             }
         }
@@ -893,12 +911,16 @@ mod tests {
             result("is_repeating_set", &repeating),
             Some(ints(&[i64::from(ok)]))
         );
-        let mut grid = [[Rational::ZERO; MAX_VARIABLES]; MAX_VARIABLES];
+        let mut grid = [[Fraction::ZERO; MAX_VARIABLES]; MAX_VARIABLES];
         let count = pi::pi_groups(&vars, &[0, 1], &mut grid).unwrap_or(0);
         let want: Vec<i64> = grid
             .iter()
             .take(count)
-            .flat_map(|r| r.iter().take(3).flat_map(|q| [q.numer(), q.denom()]))
+            .flat_map(|r| {
+                r.iter().take(3).flat_map(|q| {
+                    [q.numer(), q.denom()].map(|v| i64::try_from(v).unwrap_or(i64::MAX))
+                })
+            })
             .collect();
         assert!(count > 0);
         assert_eq!(result("pi_groups", &repeating), Some(ints(&want)));
@@ -906,7 +928,7 @@ mod tests {
 
     #[test]
     fn pi_value_and_prototype_value_give_the_core_bits() {
-        let group = [Rational::ONE, Rational::from_int(-1)];
+        let group = [Fraction::ONE, Fraction::from_int(-1)];
         let head = [2.0, 1.0, 1.0, -1.0, 1.0];
         let mut pi_args = head.to_vec();
         pi_args.extend([8.0, 2.0]);

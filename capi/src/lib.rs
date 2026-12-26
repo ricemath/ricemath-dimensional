@@ -11,7 +11,7 @@
 
 use core::ffi::c_char;
 use ricemath_dimensional::{
-    Dimension, Echelon, Error, Float, Rational, catalog, convection, flow, forces, heat, mass,
+    Dimension, Echelon, Error, Float, Fraction, catalog, convection, flow, forces, heat, mass,
     matrix, notation, nullspace, pi, uncertain::UncertainError,
 };
 
@@ -906,10 +906,10 @@ pub fn dimension_of(d: &Dimension) -> RmDimensionalDimension {
 
 /// The C struct of the core fraction `r`.
 #[must_use]
-pub fn rational_of(r: &Rational) -> RmDimensionalRational {
+pub fn rational_of(r: &Fraction) -> RmDimensionalRational {
     RmDimensionalRational {
-        num: r.numer(),
-        den: r.denom(),
+        num: i64::try_from(r.numer()).unwrap_or(i64::MAX),
+        den: i64::try_from(r.denom()).unwrap_or(i64::MAX),
     }
 }
 
@@ -1016,7 +1016,7 @@ unsafe fn default_repeating(v: Vars, n: usize, o: *mut usize, ol: usize, oc: *mu
 unsafe fn pi_groups(v: Vars, n: usize, r: *const usize, rn: usize, o: *mut Row<Rv>, ol: usize, oc: *mut usize) -> R {
     // SAFETY: `r` is not null and the caller gives `rn` entries.
     let rep = unsafe { core::slice::from_raw_parts(r, rn) };
-    let mut rows = [[Rational::ZERO; RM_DIMENSIONAL_MAX_VARIABLES]; RM_DIMENSIONAL_MAX_VARIABLES];
+    let mut rows = [[Fraction::ZERO; RM_DIMENSIONAL_MAX_VARIABLES]; RM_DIMENSIONAL_MAX_VARIABLES];
     let cap = rows
         .get_mut(..ol.min(RM_DIMENSIONAL_MAX_VARIABLES))
         .unwrap_or_default();
@@ -1075,9 +1075,45 @@ pub struct RmDimensionalNumber {
 /// Reduces a C fraction, accepting negative denominators.
 ///
 /// # Errors
-/// Returns the error of `Rational::new`.
-pub fn rational(r: &RmDimensionalRational) -> Result<Rational, Error> {
-    Rational::new(r.num, r.den)
+/// Returns the error of `Fraction::new`.
+pub fn rational(r: &RmDimensionalRational) -> Result<Fraction, Error> {
+    if r.den == 0 {
+        return Err(Error::InvalidInput {
+            name: "divisor",
+            reason: "must not be 0",
+        });
+    }
+    fit(Fraction::new(i128::from(r.num), i128::from(r.den)))
+}
+
+/// The one check of the `i64` limit of the C struct: a result that does not fit is `NoValue`.
+fn fit(value: Option<Fraction>) -> Result<Fraction, Error> {
+    const NO_FIT: Error = Error::NoValue {
+        reason: "an exact result does not fit in its integer type",
+    };
+    let f = value.ok_or(NO_FIT)?;
+    i64::try_from(f.numer()).map_err(|_| NO_FIT)?;
+    i64::try_from(f.denom()).map_err(|_| NO_FIT)?;
+    Ok(f)
+}
+
+fn fraction_add(a: Fraction, b: Fraction) -> Result<Fraction, Error> {
+    fit(a.checked_add(b))
+}
+fn fraction_sub(a: Fraction, b: Fraction) -> Result<Fraction, Error> {
+    fit(a.checked_sub(b))
+}
+fn fraction_mul(a: Fraction, b: Fraction) -> Result<Fraction, Error> {
+    fit(a.checked_mul(b))
+}
+fn fraction_div(a: Fraction, b: Fraction) -> Result<Fraction, Error> {
+    if b.is_zero() {
+        return Err(Error::InvalidInput {
+            name: "divisor",
+            reason: "must not be 0",
+        });
+    }
+    fit(a.checked_div(b))
 }
 
 /// Copies a whole text, including its final 0 byte, or refuses it.
@@ -1124,14 +1160,14 @@ pub fn number_of(n: &catalog::Number) -> Option<RmDimensionalNumber> {
 
 /// Reads an operand before any output write; all pointers are valid for the stated access.
 macro_rules! binary {
-    ($adapter:ident, $t:ty, $convert:expr, $of:ident, $method:ident) => {
+    ($adapter:ident, $t:ty, $convert:expr, $of:ident, $op:expr) => {
         unsafe fn $adapter(a: *const $t, b: *const $t, out: *mut $t) -> R {
             let read = $convert;
             // SAFETY: the export checked nulls; the caller gives readable structs.
             let a = read(unsafe { &*a }).map_err(|e| Fail::In(e, "a"))?;
             // SAFETY: as above; neither input is borrowed when the output is written.
             let b = read(unsafe { &*b }).map_err(|e| Fail::In(e, "b"))?;
-            let value = a.$method(b).map_err(Fail::Core)?;
+            let value = ($op)(a, b).map_err(Fail::Core)?;
             // SAFETY: the caller gives one writable output struct, possibly an input.
             unsafe { put(out, $of(&value)) };
             Ok(())
@@ -1143,19 +1179,19 @@ binary!(
     Dm,
     |d| Ok::<_, Error>(dimension(d)),
     dimension_of,
-    product
+    Dimension::product
 );
 binary!(
     dimension_quotient,
     Dm,
     |d| Ok::<_, Error>(dimension(d)),
     dimension_of,
-    quotient
+    Dimension::quotient
 );
-binary!(rational_add, Rv, rational, rational_of, checked_add);
-binary!(rational_sub, Rv, rational, rational_of, checked_sub);
-binary!(rational_mul, Rv, rational, rational_of, checked_mul);
-binary!(rational_div, Rv, rational, rational_of, checked_div);
+binary!(rational_add, Rv, rational, rational_of, fraction_add);
+binary!(rational_sub, Rv, rational, rational_of, fraction_sub);
+binary!(rational_mul, Rv, rational, rational_of, fraction_mul);
+binary!(rational_div, Rv, rational, rational_of, fraction_div);
 
 unsafe fn dimension_power(a: *const Dm, k: i32, out: *mut Dm) -> R {
     // SAFETY: the caller gives a readable input struct.
@@ -1165,7 +1201,7 @@ unsafe fn dimension_power(a: *const Dm, k: i32, out: *mut Dm) -> R {
     Ok(())
 }
 unsafe fn rational_new(num: i64, den: i64, out: *mut Rv) -> R {
-    let value = Rational::new(num, den).map_err(Fail::Core)?;
+    let value = rational(&RmDimensionalRational { num, den }).map_err(Fail::Core)?;
     // SAFETY: the caller gives a writable output struct.
     unsafe { put(out, rational_of(&value)) };
     Ok(())
@@ -1173,7 +1209,7 @@ unsafe fn rational_new(num: i64, den: i64, out: *mut Rv) -> R {
 unsafe fn rational_neg(a: *const Rv, out: *mut Rv) -> R {
     // SAFETY: the caller gives a readable input struct.
     let a = rational(unsafe { &*a }).map_err(|e| Fail::In(e, "a"))?;
-    let value = a.checked_neg().map_err(Fail::Core)?;
+    let value = fit(a.checked_neg()).map_err(Fail::Core)?;
     // SAFETY: the caller gives a writable output struct.
     unsafe { put(out, rational_of(&value)) };
     Ok(())
@@ -1780,8 +1816,8 @@ unsafe fn is_repeating_set(v: Vars, n: usize, r: *const usize, rn: usize, o: *mu
     Ok(())
 }
 
-unsafe fn read_group(group: *const Rv, len: usize) -> Result<[Rational; 17], Fail> {
-    let mut result = [Rational::ZERO; 17];
+unsafe fn read_group(group: *const Rv, len: usize) -> Result<[Fraction; 17], Fail> {
+    let mut result = [Fraction::ZERO; 17];
     for (i, slot) in result.iter_mut().take(len).enumerate() {
         // SAFETY: the caller provides `len` readable fractions.
         *slot = rational(unsafe { &*group.wrapping_add(i) }).map_err(|e| Fail::In(e, "group"))?;
@@ -2293,7 +2329,7 @@ mod tests {
             assert_eq!(c_rep(&c, &mut idx, &mut count), 0);
             let k = pi::default_repeating(&set, &mut want_idx).unwrap();
             assert_eq!((count, idx[..k] == want_idx[..k]), (k, true));
-            let (mut g, mut want_g) = ([[rat(MARK, 1); 16]; 16], [[Rational::ZERO; 16]; 16]);
+            let (mut g, mut want_g) = ([[rat(MARK, 1); 16]; 16], [[Fraction::ZERO; 16]; 16]);
             let n = pi::pi_groups(&set, &want_idx[..k], &mut want_g).unwrap();
             assert_eq!(c_pi(&c, &idx[..k], &mut g, &mut count, ND), 0);
             assert_eq!(count, n);
