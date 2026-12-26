@@ -147,6 +147,61 @@ is
       end if;
    end Monomial;
 
+   --  Index of the first input with a bad Std_Dev, or 0 when all are good.
+   function Bad_Std_Dev (A : Measured_Array) return Natural;
+
+   function Bad_Std_Dev (A : Measured_Array) return Natural is
+   begin
+      for I in 1 .. A'Length loop
+         if not Finite (A (A'First + I - 1).Std_Dev)
+           or else A (A'First + I - 1).Std_Dev < 0.0
+         then
+            return I;
+         end if;
+      end loop;
+      return 0;
+   end Bad_Std_Dev;
+
+   --  True when the first N rows and columns of Corr are not a valid
+   --  correlation matrix.
+   function Bad_Correlation
+     (Corr : Correlation_Matrix; N : Natural) return Boolean;
+
+   function Bad_Correlation
+     (Corr : Correlation_Matrix; N : Natural) return Boolean is
+   begin
+      for I in 1 .. N loop
+         for J in 1 .. N loop
+            if not Finite (Corr (I, J))
+              or else abs Corr (I, J) > 1.0
+              or else Corr (I, J) /= Corr (J, I)
+              or else (I = J and then Corr (I, J) /= 1.0)
+            then
+               return True;
+            end if;
+         end loop;
+      end loop;
+      return False;
+   end Bad_Correlation;
+
+   --  Scale * sqrt (sum of W(I) W(J) Corr(I,J) / Scale**2), same order.
+   function Combine
+     (W : Wide_Values; Corr : Correlation_Matrix; Scale : Wide) return Wide;
+
+   function Combine
+     (W : Wide_Values; Corr : Correlation_Matrix; Scale : Wide) return Wide
+   is
+      Sum : Wide := 0.0;
+   begin
+      for I in W'Range loop
+         for J in W'Range loop
+            Sum :=
+              Sum + (W (I) / Scale) * Wide (Corr (I, J)) * (W (J) / Scale);
+         end loop;
+      end loop;
+      return Scale * Wide_Elementary.Sqrt (Wide'Max (Sum, 0.0));
+   end Combine;
+
    function Propagate
      (A      : Measured_Array;
       P      : Powers;
@@ -158,7 +213,7 @@ is
    is
       N        : constant Natural := A'Length;
       X        : Wide_Values (1 .. N);
-      W        : array (1 .. N) of Wide;
+      W        : Wide_Values (1 .. N);
       Out_Note : Note;
       Res      : Measured_Result (True) :=
         (Ok       => True,
@@ -171,6 +226,7 @@ is
       Sum      : Wide := 0.0;
       Slope    : Wide;
       Good     : Boolean;
+      Bad      : Natural;
       Limit    : constant Wide := Wide (Real'Last);
    begin
       if not Plain.Ok then
@@ -179,31 +235,21 @@ is
       Res.Value := Plain.Value;
       for I in 1 .. N loop
          X (I) := Wide (A (A'First + I - 1).Value);
-         if not Finite (A (A'First + I - 1).Std_Dev)
-           or else A (A'First + I - 1).Std_Dev < 0.0
-         then
-            return
-              (False,
-               Invalid
-                 (Image (Labels (I)),
-                  "Std_Dev must be finite and not negative"));
-         end if;
       end loop;
-      for I in 1 .. N loop
-         for J in 1 .. N loop
-            if not Finite (Corr (I, J))
-              or else abs Corr (I, J) > 1.0
-              or else Corr (I, J) /= Corr (J, I)
-              or else (I = J and then Corr (I, J) /= 1.0)
-            then
-               return
-                 (False,
-                  Invalid
-                    ("correlation",
-                     "must be finite, symmetric with unit diagonal"));
-            end if;
-         end loop;
-      end loop;
+      Bad := Bad_Std_Dev (A);
+      if Bad /= 0 then
+         return
+           (False,
+            Invalid
+              (Image (Labels (Bad)),
+               "Std_Dev must be finite and not negative"));
+      end if;
+      if Bad_Correlation (Corr, N) then
+         return
+           (False,
+            Invalid
+              ("correlation", "must be finite, symmetric with unit diagonal"));
+      end if;
       for I in 1 .. N loop
          declare
             U  : constant Wide := Wide (A (A'First + I - 1).Std_Dev);
@@ -235,13 +281,7 @@ is
          end;
       end loop;
       if Scale > 0.0 then
-         for I in 1 .. N loop
-            for J in 1 .. N loop
-               Sum :=
-                 Sum + (W (I) / Scale) * Wide (Corr (I, J)) * (W (J) / Scale);
-            end loop;
-         end loop;
-         Sum := Scale * Wide_Elementary.Sqrt (Wide'Max (Sum, 0.0));
+         Sum := Combine (W, Corr, Scale);
          if not Wide_Finite (Sum) or else Sum > Limit then
             return
               (False,
