@@ -1,0 +1,6 @@
+DIMEN-GITHUB-GATE-RUNS-ONLY-FOR-SHARED-BRANCHES: prerequisite test reads the new ci.yml trigger
+
+The gate prerequisite test still asserted the old `on: [push, pull_request]`
+line. Update it to the branch-filtered trigger and concurrency text.
+
+Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
