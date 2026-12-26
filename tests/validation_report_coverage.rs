@@ -73,48 +73,48 @@ const NOT_IN_REPORT: &[(&str, &str)] = &[
         "method of the Float trait: checked by property tests, no reference rows",
     ),
     (
-        "Fraction::checked_add",
-        "method of the Fraction type: checked by property tests, no reference rows",
+        "Rational::checked_add",
+        "method of the Rational type: checked by property tests, no reference rows",
     ),
     (
-        "Fraction::checked_div",
-        "method of the Fraction type: checked by property tests, no reference rows",
+        "Rational::checked_div",
+        "method of the Rational type: checked by property tests, no reference rows",
     ),
     (
-        "Fraction::checked_mul",
-        "method of the Fraction type: checked by property tests, no reference rows",
+        "Rational::checked_mul",
+        "method of the Rational type: checked by property tests, no reference rows",
     ),
     (
-        "Fraction::checked_neg",
-        "method of the Fraction type: checked by property tests, no reference rows",
+        "Rational::checked_neg",
+        "method of the Rational type: checked by property tests, no reference rows",
     ),
     (
-        "Fraction::checked_sub",
-        "method of the Fraction type: checked by property tests, no reference rows",
+        "Rational::checked_sub",
+        "method of the Rational type: checked by property tests, no reference rows",
     ),
     (
-        "Fraction::denom",
-        "method of the Fraction type: checked by property tests, no reference rows",
+        "Rational::denom",
+        "method of the Rational type: checked by property tests, no reference rows",
     ),
     (
-        "Fraction::from_int",
-        "method of the Fraction type: checked by property tests, no reference rows",
+        "Rational::from_int",
+        "method of the Rational type: checked by property tests, no reference rows",
     ),
     (
-        "Fraction::is_integer",
-        "method of the Fraction type: checked by property tests, no reference rows",
+        "Rational::is_integer",
+        "method of the Rational type: checked by property tests, no reference rows",
     ),
     (
-        "Fraction::is_zero",
-        "method of the Fraction type: checked by property tests, no reference rows",
+        "Rational::is_zero",
+        "method of the Rational type: checked by property tests, no reference rows",
     ),
     (
-        "Fraction::new",
-        "method of the Fraction type: checked by property tests, no reference rows",
+        "Rational::new",
+        "method of the Rational type: checked by property tests, no reference rows",
     ),
     (
-        "Fraction::numer",
-        "method of the Fraction type: checked by property tests, no reference rows",
+        "Rational::numer",
+        "method of the Rational type: checked by property tests, no reference rows",
     ),
 ];
 

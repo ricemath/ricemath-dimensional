@@ -1567,7 +1567,7 @@ fn d5_10_go_errors_keep_variants_apart() {
 #[test]
 fn d5_12_go_cgo_maps_c_errors_to_core_errors() {
     let cgo = repo_text("go/cgo/dimensionalcgo.go");
-    for alias in ["Dimension", "Fraction"] {
+    for alias in ["Dimension", "Rational"] {
         let tail = format!("= dimensional.{alias}");
         assert!(cgo.contains(&tail), "cgo alias missing: {alias}");
     }
