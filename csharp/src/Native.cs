@@ -87,7 +87,7 @@ internal static unsafe partial class Native
 
         int kind = code & 0xFF;
         int parameter = (code >> 8) - 1;
-        ErrorKind k = kind is >= 1 and <= 5 ? (ErrorKind)kind : ErrorKind.UnknownError;
+        ErrorKind k = kind is >= 1 and <= 8 ? (ErrorKind)kind : ErrorKind.UnknownError;
         throw new DimensionalException(k, parameter, Text(d->Field, 32), Text(d->Reason, 128), d->Set, d->Expected, d->Found, d->Index, d->ExpectedValue, d->FoundValue);
     }
 

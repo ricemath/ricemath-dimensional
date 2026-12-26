@@ -17,6 +17,15 @@ public enum ErrorKind
 
     /// <summary>The C library gave a kind this package does not know.</summary>
     UnknownError = 5,
+
+    /// <summary>A standard deviation is negative, infinite or NaN.</summary>
+    BadStdDev = 6,
+
+    /// <summary>A correlation matrix breaks a rule.</summary>
+    BadCorrelation = 7,
+
+    /// <summary>The output has no usable standard deviation.</summary>
+    Unavailable = 8,
 }
 
 /// <summary>Thrown when the C library rejects a call. It holds the fields of the C error detail.</summary>
