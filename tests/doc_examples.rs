@@ -855,7 +855,7 @@ fn buckingham_pi_groups_block_1() -> Result<(), ricemath_dimensional::Error> {
     let mut groups = [[Fraction::ZERO; MAX_VARIABLES]; MAX_VARIABLES];
     let count = pi_groups(&vars, &repeating[..r], &mut groups)?;
     assert_eq!(count, 1);
-    assert_eq!(groups[0][0], Fraction::new(-1, 2)?);
+    assert_eq!(groups[0][0], Fraction::new(-1, 2).unwrap());
     assert_eq!(groups[0][1], Fraction::ONE);
     println!("Repeating indices: {:?}", &repeating[..r]);
     println!(

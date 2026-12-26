@@ -11,7 +11,7 @@ use ricemath_dimensional::Fraction;
 use ricemath_dimensional::pi::{pi_value, prototype_value};
 
 fn exponents(value: i64) -> [Fraction; 16] {
-    [Fraction::from_int(value); 16]
+    [Fraction::from_int(i128::from(value)); 16]
 }
 
 fn power_of_two(exponent: i32) -> f64 {
@@ -61,9 +61,9 @@ fn prototype_value_with_fifteen_known_exponents_of_magnitude_16() {
 #[test]
 fn equal_numerator_and_denominator_reduce_to_one() {
     // gcd(a, a) = a: the loop of `gcd` runs one step and stops.
-    assert_eq!(Fraction::new(7, 7), Ok(Fraction::ONE));
-    assert_eq!(Fraction::new(-7, -7), Ok(Fraction::ONE));
-    assert_eq!(Fraction::new(1, 1), Ok(Fraction::ONE));
+    assert_eq!(Fraction::new(7, 7), Some(Fraction::ONE));
+    assert_eq!(Fraction::new(-7, -7), Some(Fraction::ONE));
+    assert_eq!(Fraction::new(1, 1), Some(Fraction::ONE));
     let half = Fraction::new(-4, -8).unwrap();
     assert_eq!((half.numer(), half.denom()), (1, 2));
 }

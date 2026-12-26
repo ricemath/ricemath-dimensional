@@ -70,7 +70,7 @@ fn reduce_moves_the_sign_to_the_numerator() {
     assert_eq!((c.numer(), c.denom()), (0, 1));
     let d = Fraction::new(5, -1).unwrap();
     assert_eq!((d.numer(), d.denom()), (-5, 1));
-    assert!(Fraction::new(1, 0).is_err());
+    assert!(Fraction::new(1, 0).is_none());
 }
 
 #[test]
