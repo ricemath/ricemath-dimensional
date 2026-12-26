@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Rust API change (for release 0.2.0; the package version does not change): the measured-value types
+  `Measured`, `Uncertain`, `Warning`, `WarningKind`, `Unavailable` and `Field` are now the shared types of
+  `ricemath_core::measured`, the same types as in the other ricemath libraries, and
+  `ricemath_dimensional::uncertain` re-exports them (and `Fraction`, so `Measured::from_fraction` works).
+  `Measured::new` now gives `ricemath_core::measured::UncertainError`; `From` of it into the local
+  `UncertainError` keeps `?` working with the same texts. The `_u` and `_propagate` functions keep their
+  signatures and error type. No result, warning, error text, C struct or header changes.
 - Rust API change (for release 0.2.0; the package version does not change): the exact fraction is now the
   shared type `ricemath_core::Fraction` (crate alias `num_core`), the same type as in the other exact libraries,
   and `ricemath_dimensional::Fraction` re-exports it. `Rational` stays as a deprecated type alias.

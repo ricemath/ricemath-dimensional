@@ -1,5 +1,6 @@
 //! Optional first-order uncertainty for independent or correlated real inputs.
 //! Nominal values always come from the corresponding plain call.
+//! The measured-value types are shared by the ricemath libraries (`ricemath_core::measured`).
 use crate::{Error, Float};
 use core::fmt;
 
