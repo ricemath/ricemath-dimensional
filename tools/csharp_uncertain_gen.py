@@ -11,11 +11,13 @@ from pathlib import Path
 PLAIN = re.compile(r"rm_dimensional_(\w+?)\(((?:double \w+, )+)double\* result")
 
 
-def pascal(snake):
+def pascal(snake: str) -> str:
+    """Return the snake_case name in PascalCase."""
     return "".join(p[0].upper() + p[1:] for p in snake.split("_"))
 
 
-def main():
+def main() -> int:
+    """Write the generated C# files and the README sections."""
     src = Path("csharp/src/Native.Scalars.cs").read_text(encoding="utf-8")
     funcs = []
     for line in src.splitlines():
@@ -42,7 +44,8 @@ def main():
         p = pascal(fn)
         words = fn.replace("_", " ")
         native.append(
-            f"    [LibraryImport(Library)] internal static partial int rm_dimensional_{fn}_propagate("
+            "    [LibraryImport(Library)] internal static partial int "
+            f"rm_dimensional_{fn}_propagate("
             "double* value, double* stdDev, double* corr, double* outValue, double* outStdDev, "
             "int* outNote, double* outGrad, ErrorDetail* detail);"
         )
@@ -55,13 +58,18 @@ def main():
         dim += [
             f"    private static readonly string[] {p}Names = [{quoted}];",
             "",
-            f"    /// <summary>Calculates the {words} number with a measured number for each input.</summary>",
+            (
+                f"    /// <summary>Calculates the {words} number with a measured number "
+                "for each input.</summary>"
+            ),
             f"    public static Uncertain {p}({params}) =>",
             f"        {p}Propagate([{vals}], [{devs}]);",
             "",
             (
-                f"    /// <summary>Calculates the {words} number from spans of values and standard deviations, "
-                "with an optional correlation matrix (row by row, empty for independent inputs).</summary>"
+                f"    /// <summary>Calculates the {words} number from spans of values and "
+                "standard deviations, "
+                "with an optional correlation matrix (row by row, "
+                "empty for independent inputs).</summary>"
             ),
             (
                 f"    public static Uncertain {p}Propagate(ReadOnlySpan<double> values, "
@@ -76,10 +84,16 @@ def main():
             "        ErrorDetail det = default;",
             "        fixed (double* pv = values, ps = stdDevs, pc = correlation)",
             "        {",
-            f"            Native.Check(Native.rm_dimensional_{fn}_propagate(pv, ps, pc, &value, &stdDev, &note, grad, &det), &det);",
+            (
+                f"            Native.Check(Native.rm_dimensional_{fn}_propagate("
+                "pv, ps, pc, &value, &stdDev, &note, grad, &det), &det);"
+            ),
             "        }",
             "",
-            f"        return Uncertain.Make(value, stdDev, note, new ReadOnlySpan<double>(grad, {n}), {p}Names);",
+            (
+                "        return Uncertain.Make(value, stdDev, note, "
+                f"new ReadOnlySpan<double>(grad, {n}), {p}Names);"
+            ),
             "    }",
         ]
     native.append("}")
@@ -91,8 +105,8 @@ def main():
     return 0
 
 
-def plain_words(shared, heading):
-    """Gives the text after 'In plain words:' of one section of docs/pages/functions.md."""
+def plain_words(shared: str, heading: str) -> str:
+    """Return the text after 'In plain words:' of one section of docs/pages/functions.md."""
     pattern = rf"^### {re.escape(heading)}\n\n\*\*In plain words:\*\* (.+)$"
     m = re.search(pattern, shared, re.MULTILINE)
     if not m:
@@ -100,7 +114,7 @@ def plain_words(shared, heading):
     return m.group(1)
 
 
-def readme_sections(funcs):
+def readme_sections(funcs: list[tuple[str, list[str]]]) -> None:
     """Rewrites the part of csharp/README.md between the propagate markers."""
     shared = Path("docs/pages/functions.md").read_text(encoding="utf-8")
     begin = "<!-- propagate-sections begin (tools/csharp_uncertain_gen.py) -->"
@@ -114,13 +128,15 @@ def readme_sections(funcs):
             "",
             (
                 f"**Inputs:** `values` and `stdDevs` hold {len(names)} numbers in the order of "
-                f"`{pascal(fn)}`; `correlation` is empty or holds {len(names) ** 2} numbers, row by row."
+                f"`{pascal(fn)}`; `correlation` is empty or holds {len(names) ** 2} numbers, "
+                "row by row."
             ),
             "",
             "**Result:** An `Uncertain` record.",
             "",
             (
-                "**It fails when:** The plain call fails, a standard deviation or the matrix breaks a rule, "
+                "**It fails when:** The plain call fails, a standard deviation or the matrix "
+                "breaks a rule, "
                 "or the output is unavailable. C# throws `DimensionalException`."
             ),
             "",
@@ -129,7 +145,10 @@ def readme_sections(funcs):
     out += [
         "Not in this language: " + us,
         "",
-        "In C# the call with `Measured` inputs has the name of the plain method, so a `_u` name does not exist.",
+        (
+            "In C# the call with `Measured` inputs has the name of the plain method, "
+            "so a `_u` name does not exist."
+        ),
         "",
         end,
     ]
