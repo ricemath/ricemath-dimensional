@@ -916,7 +916,7 @@ mod tests {
         let want: Vec<i64> = grid
             .iter()
             .take(count)
-            .flat_map(|r| r.iter().take(3).flat_map(|q| [q.numer(), q.denom()]))
+            .flat_map(|r| r.iter().take(3).flat_map(|q| [q.numer(), q.denom()].map(|v| i64::try_from(v).unwrap_or(i64::MAX))))
             .collect();
         assert!(count > 0);
         assert_eq!(result("pi_groups", &repeating), Some(ints(&want)));

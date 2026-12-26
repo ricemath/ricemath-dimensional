@@ -282,8 +282,8 @@ fn binding_rows(out: &mut String) -> Result<(), String> {
         writeln!(out, "B\tf64\t{name}\tbinding:1\t{args}\t{values}\t0\t-")
             .map_err(|e| e.to_string())?;
     }
-    let a = Fraction::new(2, 3).map_err(|e| e.to_string())?;
-    let b = Fraction::new(3, 4).map_err(|e| e.to_string())?;
+    let a = Fraction::new(2, 3).ok_or("fraction")?;
+    let b = Fraction::new(3, 4).ok_or("fraction")?;
     for (name, result) in [
         ("rational_new", Fraction::new(2, 3)),
         ("rational_checked_neg", a.checked_neg()),
@@ -292,7 +292,7 @@ fn binding_rows(out: &mut String) -> Result<(), String> {
         ("rational_checked_mul", a.checked_mul(b)),
         ("rational_checked_div", a.checked_div(b)),
     ] {
-        let q = result.map_err(|e| e.to_string())?;
+        let q = result.ok_or("fraction")?;
         let values = [q.numer(), q.denom()].map(|v| i32::try_from(v).map(f64::from));
         let values = hex(&values
             .into_iter()
