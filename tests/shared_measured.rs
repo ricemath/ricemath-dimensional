@@ -21,6 +21,7 @@ fn from_fraction_has_no_uncertainty() {
 
 #[test]
 fn bad_std_dev_text_is_kept() {
-    let e: UncertainError = Measured::new(1.0_f64, -1.0).unwrap_err().into();
+    let f = || -> Result<Measured<f64>, UncertainError> { Ok(Measured::new(1.0_f64, -1.0)?) };
+    let e = f().unwrap_err();
     assert_eq!(e.to_string(), "std_dev is negative, infinite or NaN");
 }
