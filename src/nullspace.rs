@@ -140,7 +140,7 @@ fn primitive_for_column(
         *slot = Rational::ONE;
     }
     for (row, &pivot) in echelon.pivots().iter().enumerate() {
-        let against = echelon.entry(row, free).checked_neg()?;
+        let against = crate::rational::neg(echelon.entry(row, free))?;
         if let Some(slot) = values.get_mut(pivot) {
             *slot = against;
         }
@@ -156,11 +156,11 @@ fn primitive_integers(
     let multiple = values
         .iter()
         .take(width)
-        .try_fold(1_i64, |acc, value| checked_lcm(acc, value.denom()))?;
+        .try_fold(1_i64, |acc, value| checked_lcm(acc, crate::rational::denom64(*value)?))?;
     let mut ints = [0_i64; MAX_VARIABLES];
     for (slot, value) in ints.iter_mut().zip(values).take(width) {
-        let factor = multiple.checked_div(value.denom()).ok_or_else(too_large)?;
-        *slot = value.numer().checked_mul(factor).ok_or_else(too_large)?;
+        let factor = multiple.checked_div(crate::rational::denom64(*value)?).ok_or_else(too_large)?;
+        *slot = crate::rational::numer64(*value)?.checked_mul(factor).ok_or_else(too_large)?;
     }
     let divisor = ints
         .iter()

@@ -47,7 +47,7 @@
 //! (rank equal to `repeating.len()`).
 
 use crate::dimension::Dimension;
-use crate::error::{Error, Rule, check, invalid};
+use crate::error::{Error, Rule, check, invalid, too_large};
 use crate::float::Float;
 use crate::matrix::{Echelon, MAX_EXPONENT, MAX_VARIABLES, check_variables};
 use crate::rational::Rational;
@@ -405,7 +405,7 @@ fn fill_row(
 ) -> Result<(), Error> {
     row.fill(Rational::ZERO);
     for (pivot, &index) in repeating.iter().enumerate() {
-        let exponent = form.entry(pivot, at).checked_neg()?;
+        let exponent = crate::rational::neg(form.entry(pivot, at))?;
         if let Some(slot) = row.get_mut(index) {
             *slot = exponent;
         }
@@ -493,11 +493,10 @@ fn half_powers(group: &[Rational]) -> Result<[i64; MAX_VARIABLES], Error> {
     }
     let mut powers = [0; MAX_VARIABLES];
     for (slot, &a) in powers.iter_mut().zip(group) {
-        let bound = i128::from(MAX_EXPONENT) * i128::from(a.denom());
-        if a.denom() > 2 || i128::from(a.numer()).abs() > bound {
+        if a.denom() > 2 || a.numer().abs() > i128::from(MAX_EXPONENT) * a.denom() {
             return Err(invalid("group", "requires half-integers within +/-16"));
         }
-        *slot = a.numer() * (2 / a.denom());
+        *slot = i64::try_from(a.numer() * (2 / a.denom())).map_err(|_| too_large())?;
     }
     Ok(powers)
 }

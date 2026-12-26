@@ -142,7 +142,7 @@ impl Echelon {
         };
         let pivot = pivot_row.get(column).copied().unwrap_or(Rational::ONE);
         for v in pivot_row.iter_mut() {
-            *v = v.checked_div(pivot)?;
+            *v = crate::rational::div(*v, pivot)?;
         }
         for row in head.iter_mut().chain(rest.iter_mut()) {
             let f = row.get(column).copied().unwrap_or(Rational::ZERO);
@@ -150,7 +150,7 @@ impl Echelon {
                 continue;
             }
             for (v, &p) in row.iter_mut().zip(pivot_row.iter()) {
-                *v = v.sub_mul(f, p)?;
+                *v = crate::rational::sub_mul(*v, f, p)?;
             }
         }
         if let Some(slot) = self.pivots.get_mut(r) {
