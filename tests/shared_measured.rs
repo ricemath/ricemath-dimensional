@@ -1,7 +1,7 @@
 //! The shared measured-value type of the core crate goes into the `_u` functions with no conversion.
-use ricemath_dimensional::uncertain::{Fraction, Measured, UncertainError};
-use ricemath_dimensional::mach_u;
 use num_core::measured::Measured as CoreMeasured;
+use ricemath_dimensional::mach_u;
+use ricemath_dimensional::uncertain::{Fraction, Measured, UncertainError};
 
 #[test]
 fn core_measured_goes_into_u_function() {

@@ -6,9 +6,9 @@ use core::fmt;
 
 // The shared measured-value types of `ricemath-core` (alias `num_core`), shared by the
 // ricemath libraries. `Fraction` is exported so that `Measured::from_fraction` is usable.
-pub use num_core::measured::{Field, Measured, Uncertain, Unavailable, Warning, WarningKind};
 pub use num_core::Fraction;
 use num_core::measured::UncertainError as CoreUncertainError;
+pub use num_core::measured::{Field, Measured, Unavailable, Uncertain, Warning, WarningKind};
 
 /// Failure of an uncertainty calculation; plain errors are preserved.
 /// # Examples
