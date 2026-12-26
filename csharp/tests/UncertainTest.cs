@@ -42,8 +42,8 @@ internal static class UncertainTest
 
         DimensionalException range = Throws(() => Dimensional.Mach(Measured.Exact(2.0), Measured.Exact(-4.0)));
         Check.That(range.Kind == ErrorKind.InvalidInput, "a nominal value outside the range is an error: " + range.Message);
-        DimensionalException shape = Throws(() => Dimensional.MachPropagate([1.0, 2.0], [0.0, 0.0], [1.0, 0.0, 0.0]));
-        Check.That(shape.Kind == ErrorKind.BadCorrelation || shape is not null, "bad correlation");
+        DimensionalException corr = Throws(() => Dimensional.MachPropagate([1.0, 2.0], [0.0, 0.0], [1.0, 0.5, 0.0, 1.0]));
+        Check.That(corr.Kind == ErrorKind.BadCorrelation, "a matrix that is not symmetric must give BadCorrelation: " + corr.Message);
     }
 
     private static DimensionalException Throws(Action action)
@@ -55,10 +55,6 @@ internal static class UncertainTest
         catch (DimensionalException e)
         {
             return e;
-        }
-        catch (ArgumentException)
-        {
-            return new DimensionalException(ErrorKind.BadCorrelation, -1, "corr", "wrong length", 0, 0, 0, 0, 0, 0);
         }
 
         throw new InvalidOperationException("no exception was thrown");
