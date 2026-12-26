@@ -1,2 +1,0 @@
-- start: fix ci.yml trigger; gate-prerequisites.mjs out of scope, restore base; update tests reading old line
-- restored gate-prerequisites.mjs to base; it still asserts old line (fails gate). Asked owner via NEEDS_OWNER.json. Committing ci.yml+CHANGELOG.
