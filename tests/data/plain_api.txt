@@ -464,7 +464,7 @@ rust mass::mass_stanton	pub fn mass_stanton<T: Float>(hm: T, v: T) -> Result<T, 
 rust mass::schmidt	pub fn schmidt<T: Float>(nu: T, d: T) -> Result<T, Error>
 rust mass::sherwood	pub fn sherwood<T: Float>(hm: T, l: T, d: T) -> Result<T, Error>
 rust mass::thiele_modulus	pub fn thiele_modulus<T: Float>(l: T, k: T, d: T) -> Result<T, Error>
-rust matrix::Echelon::entry	pub fn entry(&self, row: usize, column: usize) -> Rational
+rust matrix::Echelon::entry	pub fn entry(&self, row: usize, column: usize) -> Fraction
 rust matrix::Echelon::new	pub fn new(vars: &[Dimension]) -> Result<Self, Error>
 rust matrix::Echelon::pivots	pub fn pivots(&self) -> &[usize]
 rust matrix::Echelon::rank	pub const fn rank(&self) -> usize
@@ -476,18 +476,7 @@ rust notation::parse_dimension	pub fn parse_dimension(text: &str) -> Result<Dime
 rust nullspace::nullspace_basis	pub fn nullspace_basis( vars: &[Dimension], out: &mut [[i64; MAX_VARIABLES]], ) -> Result<usize, Error>
 rust pi::default_repeating	pub fn default_repeating(vars: &[Dimension], out: &mut [usize]) -> Result<usize, Error>
 rust pi::is_repeating_set	pub fn is_repeating_set(vars: &[Dimension], repeating: &[usize]) -> Result<bool, Error>
-rust pi::pi_groups	pub fn pi_groups( vars: &[Dimension], repeating: &[usize], out: &mut [[Rational; MAX_VARIABLES]], ) -> Result<usize, Error>
-rust pi::pi_value	pub fn pi_value<T: Float>(group: &[Rational], values: &[T]) -> Result<T, Error>
-rust pi::prototype_value	pub fn prototype_value<T: Float>( group: &[Rational], model: &[T], prototype: &[T], unknown: usize, ) -> Result<T, Error>
+rust pi::pi_groups	pub fn pi_groups( vars: &[Dimension], repeating: &[usize], out: &mut [[Fraction; MAX_VARIABLES]], ) -> Result<usize, Error>
+rust pi::pi_value	pub fn pi_value<T: Float>(group: &[Fraction], values: &[T]) -> Result<T, Error>
+rust pi::prototype_value	pub fn prototype_value<T: Float>( group: &[Fraction], model: &[T], prototype: &[T], unknown: usize, ) -> Result<T, Error>
 rust pi::repeating_by_preference	pub fn repeating_by_preference( vars: &[Dimension], order: &[usize], out: &mut [usize], ) -> Result<usize, Error>
-rust rational::Rational::checked_add	pub fn checked_add(self, other: Self) -> Result<Self, Error>
-rust rational::Rational::checked_div	pub fn checked_div(self, other: Self) -> Result<Self, Error>
-rust rational::Rational::checked_mul	pub fn checked_mul(self, other: Self) -> Result<Self, Error>
-rust rational::Rational::checked_neg	pub fn checked_neg(self) -> Result<Self, Error>
-rust rational::Rational::checked_sub	pub fn checked_sub(self, other: Self) -> Result<Self, Error>
-rust rational::Rational::denom	pub const fn denom(self) -> i64
-rust rational::Rational::from_int	pub const fn from_int(n: i64) -> Self
-rust rational::Rational::is_integer	pub const fn is_integer(self) -> bool
-rust rational::Rational::is_zero	pub const fn is_zero(self) -> bool
-rust rational::Rational::new	pub fn new(num: i64, den: i64) -> Result<Self, Error>
-rust rational::Rational::numer	pub const fn numer(self) -> i64
