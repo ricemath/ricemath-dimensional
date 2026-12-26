@@ -84,7 +84,10 @@ pub use num_core::Fraction;
 /// #![deny(deprecated)]
 /// let _one: ricemath_dimensional::Rational = ricemath_dimensional::Fraction::ONE;
 /// ```
-#[deprecated(since = "0.2.0", note = "use `Fraction`, the shared exact fraction type")]
+#[deprecated(
+    since = "0.2.0",
+    note = "use `Fraction`, the shared exact fraction type"
+)]
 pub type Rational = Fraction;
 
 // Root-level functions and catalog types.

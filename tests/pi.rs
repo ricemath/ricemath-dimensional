@@ -5,7 +5,7 @@ mod common;
 
 use common::Out;
 use ricemath_dimensional::pi::{default_repeating, pi_groups};
-use ricemath_dimensional::{BASE_COUNT, Dimension, Error, MAX_VARIABLES, Fraction};
+use ricemath_dimensional::{BASE_COUNT, Dimension, Error, Fraction, MAX_VARIABLES};
 
 fn default_repeating_text(s: &str) -> Result<Out<f64>, Error> {
     let (vars, rest) = common::variables(s);

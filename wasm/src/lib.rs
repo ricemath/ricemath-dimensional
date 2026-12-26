@@ -7,7 +7,7 @@
 use core::cell::RefCell;
 use core::ffi::{CStr, c_char};
 use ricemath_dimensional::{
-    BASE_COUNT, Dimension, Error, Float, MAX_VARIABLES, Fraction, catalog, convection, flow,
+    BASE_COUNT, Dimension, Error, Float, Fraction, MAX_VARIABLES, catalog, convection, flow,
     forces, heat, mass, matrix, notation, nullspace, pi,
     uncertain::{Propagated, UncertainError},
 };
@@ -916,7 +916,11 @@ mod tests {
         let want: Vec<i64> = grid
             .iter()
             .take(count)
-            .flat_map(|r| r.iter().take(3).flat_map(|q| [q.numer(), q.denom()].map(|v| i64::try_from(v).unwrap_or(i64::MAX))))
+            .flat_map(|r| {
+                r.iter().take(3).flat_map(|q| {
+                    [q.numer(), q.denom()].map(|v| i64::try_from(v).unwrap_or(i64::MAX))
+                })
+            })
             .collect();
         assert!(count > 0);
         assert_eq!(result("pi_groups", &repeating), Some(ints(&want)));

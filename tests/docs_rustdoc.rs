@@ -100,7 +100,10 @@ fn public_functions_open_with_the_page_purpose_and_use() {
     }
     // The fraction type is the shared one of the number crate: its methods are documented there,
     // and the page keeps their rows for the other languages.
-    let shared = sections.keys().filter(|n| n.starts_with("Rational::")).count();
+    let shared = sections
+        .keys()
+        .filter(|n| n.starts_with("Rational::"))
+        .count();
     assert_eq!(count + shared, sections.len());
 }
 

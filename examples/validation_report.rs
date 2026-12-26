@@ -448,7 +448,7 @@ use ricemath_dimensional::pi::{
     is_repeating_set, pi_value, prototype_value, repeating_by_preference,
 };
 use ricemath_dimensional::{
-    Dimension, Error, MAX_VARIABLES, Fraction, biot, bond, capillary, catalog, default_repeating,
+    Dimension, Error, Fraction, MAX_VARIABLES, biot, bond, capillary, catalog, default_repeating,
     eckert, euler, find, format_dimension, fourier, froude, grashof, knudsen, lewis, mach,
     mass_peclet, nullspace_basis, nusselt, parse_dimension, peclet, pi_groups, prandtl,
     product_dimension, rank, rayleigh, reynolds, reynolds_kinematic, richardson, schmidt, sherwood,

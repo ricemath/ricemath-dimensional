@@ -1282,6 +1282,8 @@ A very small float result can round to zero.
 
 ## Exact fractions
 
+The rows below describe the shared exact fraction type `ricemath_core::Fraction` (crate alias `num_core`), the same type as in the other exact libraries. In Rust the old name `Rational` is a deprecated alias of `Fraction`, and `new` and the checked methods give `Option` in place of `Result` (Rust API change for release 0.2.0). Exponents of this library still must fit `i64`: a result that does not fit is `Error::NoValue`.
+
 ### Rational::from_int
 
 **In plain words:** Stores a whole number as an exact fraction. Use it when a later calculation needs fractions.

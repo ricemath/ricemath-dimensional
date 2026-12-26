@@ -2,7 +2,7 @@
 
 use ricemath_dimensional::notation::{format_dimension, parse_dimension};
 use ricemath_dimensional::pi::{pi_value, prototype_value};
-use ricemath_dimensional::{Dimension, Error, MAX_VARIABLES, Fraction};
+use ricemath_dimensional::{Dimension, Error, Fraction, MAX_VARIABLES};
 
 #[test]
 fn zero_exponents_are_omitted_from_notation() {

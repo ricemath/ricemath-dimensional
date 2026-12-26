@@ -3,7 +3,7 @@ mod common;
 use ricemath_dimensional::pi::{
     default_repeating, is_repeating_set, pi_groups, repeating_by_preference,
 };
-use ricemath_dimensional::{Dimension, Error, MAX_VARIABLES, Fraction};
+use ricemath_dimensional::{Dimension, Error, Fraction, MAX_VARIABLES};
 
 fn indices(values: &[i64]) -> Vec<usize> {
     values

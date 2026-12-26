@@ -292,7 +292,7 @@ use ricemath_dimensional::pi::{
     repeating_by_preference,
 };
 use ricemath_dimensional::{
-    BASE_COUNT, BASE_SYMBOLS, Dimension, Echelon, MAX_EXPONENT, MAX_VARIABLES, Fraction, catalog,
+    BASE_COUNT, BASE_SYMBOLS, Dimension, Echelon, Fraction, MAX_EXPONENT, MAX_VARIABLES, catalog,
     find, nullspace_basis, product_dimension,
 };
 
@@ -886,7 +886,12 @@ fn d4_2_nullspace_vectors() {
         }
         let rows: Vec<Vec<Fraction>> = out[..k]
             .iter()
-            .map(|r| r[..n].iter().map(|x| Fraction::from_int(i128::from(*x))).collect())
+            .map(|r| {
+                r[..n]
+                    .iter()
+                    .map(|x| Fraction::from_int(i128::from(*x)))
+                    .collect()
+            })
             .collect();
         assert_eq!(rank_fraction(&rows), k);
     }

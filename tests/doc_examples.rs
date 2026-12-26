@@ -848,7 +848,7 @@ fn all_readme_guides_match_executable_tests() {
 
 #[test]
 fn buckingham_pi_groups_block_1() -> Result<(), ricemath_dimensional::Error> {
-    use ricemath_dimensional::{Dimension, MAX_VARIABLES, Fraction, default_repeating, pi_groups};
+    use ricemath_dimensional::{Dimension, Fraction, MAX_VARIABLES, default_repeating, pi_groups};
     let vars = [Dimension::AREA, Dimension::LENGTH]; // m², m; dimensions only
     let mut repeating = [0; MAX_VARIABLES];
     let r = default_repeating(&vars, &mut repeating)?;

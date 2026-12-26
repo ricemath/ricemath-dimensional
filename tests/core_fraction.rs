@@ -27,11 +27,20 @@ fn the_i64_limit_and_the_divisor_rule_stay() {
     // Given exponents outside the limit of this library, when a function reads them,
     // then the error is the same as before.
     let bad = |r: Result<f64, Error>| {
-        assert!(matches!(r, Err(Error::InvalidInput { name: "group", .. })), "{r:?}");
+        assert!(
+            matches!(r, Err(Error::InvalidInput { name: "group", .. })),
+            "{r:?}"
+        );
     };
     bad(pi_value(&[CoreFraction::new(1, 3).unwrap()], &[2.0]));
-    bad(pi_value(&[CoreFraction::from_int(i128::from(i64::MAX))], &[2.0]));
-    bad(pi_value(&[CoreFraction::from_int(i128::from(i64::MIN))], &[2.0]));
+    bad(pi_value(
+        &[CoreFraction::from_int(i128::from(i64::MAX))],
+        &[2.0],
+    ));
+    bad(pi_value(
+        &[CoreFraction::from_int(i128::from(i64::MIN))],
+        &[2.0],
+    ));
     bad(pi_value(&[CoreFraction::from_int(i128::MAX)], &[2.0]));
     // A half exponent in range still works.
     let half = CoreFraction::new(1, 2).unwrap();

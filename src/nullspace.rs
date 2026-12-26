@@ -153,14 +153,17 @@ fn primitive_integers(
     values: &[Fraction; MAX_VARIABLES],
     width: usize,
 ) -> Result<[i64; MAX_VARIABLES], Error> {
-    let multiple = values
-        .iter()
-        .take(width)
-        .try_fold(1_i64, |acc, value| checked_lcm(acc, crate::rational::denom64(*value)?))?;
+    let multiple = values.iter().take(width).try_fold(1_i64, |acc, value| {
+        checked_lcm(acc, crate::rational::denom64(*value)?)
+    })?;
     let mut ints = [0_i64; MAX_VARIABLES];
     for (slot, value) in ints.iter_mut().zip(values).take(width) {
-        let factor = multiple.checked_div(crate::rational::denom64(*value)?).ok_or_else(too_large)?;
-        *slot = crate::rational::numer64(*value)?.checked_mul(factor).ok_or_else(too_large)?;
+        let factor = multiple
+            .checked_div(crate::rational::denom64(*value)?)
+            .ok_or_else(too_large)?;
+        *slot = crate::rational::numer64(*value)?
+            .checked_mul(factor)
+            .ok_or_else(too_large)?;
     }
     let divisor = ints
         .iter()
