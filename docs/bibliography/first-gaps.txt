@@ -1,14 +1,3 @@
-Rational::from_int
-Rational::new
-Rational::numer
-Rational::denom
-Rational::is_zero
-Rational::is_integer
-Rational::checked_add
-Rational::checked_sub
-Rational::checked_mul
-Rational::checked_div
-Rational::checked_neg
 catalog
 Echelon::new
 nullspace_basis

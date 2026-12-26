@@ -134,4 +134,4 @@ Read state: not read by the authors.
 - `format_dimension`: not read by the authors
 - `parse_dimension`: not read by the authors
 
-Complete functions: 74 of 80. Open gaps: 6.
+Complete functions: 63 of 69. Open gaps: 6.
