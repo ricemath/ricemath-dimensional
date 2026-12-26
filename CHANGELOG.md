@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Rust API change (for release 0.2.0; the package version does not change): the exact fraction is now the
+  shared type `ricemath_core::Fraction` (crate alias `num_core`), the same type as in the other exact libraries,
+  and `ricemath_dimensional::Fraction` re-exports it. `Rational` stays as a deprecated type alias.
+  `Fraction::new` and the checked methods give `Option` in place of `Result`, and `numer()` and `denom()`
+  give `i128`. Results of this library keep the `i64` limit: a reduced exponent that does not fit `i64` is
+  still `Error::NoValue`. The C struct `rm_dimensional_rational` keeps two `int64_t`; no value, error or
+  other language changes. `tools/check_core_snapshot.py` checks the vendored copy in the gate.
+
 - CI: the GitHub `gate` workflow runs on pushes to `main`, `dev-*`, `release/**` and tags, and on pull requests; task branches are no longer gated on GitHub.
 
 - C#: a `Measured` overload and a `...Propagate` method (spans and a correlation matrix) for each of the 42

@@ -52,3 +52,39 @@ fn rational_is_a_deprecated_alias() {
     let old: ricemath_dimensional::Rational = CoreFraction::ONE;
     assert_eq!(old, CoreFraction::ONE);
 }
+
+#[test]
+fn a_changed_byte_in_a_copy_of_the_vendor_folder_fails_and_names_the_file() {
+    // Given a changed byte in a copy of the vendor folder, when the checker reads it,
+    // then it fails and names the file.
+    use std::process::Command;
+    let copy = std::path::Path::new("target/core_fraction_copy");
+    let _ = std::fs::remove_dir_all(copy);
+    std::fs::create_dir_all(copy.join("src")).unwrap();
+    let source = std::path::Path::new("vendor/generated/num-core");
+    for name in std::fs::read_to_string(source.join("SNAPSHOT"))
+        .unwrap()
+        .lines()
+        .filter_map(|l| l.strip_prefix("file "))
+        .filter_map(|l| l.splitn(2, ' ').nth(1))
+    {
+        std::fs::copy(source.join(name), copy.join(name)).unwrap();
+    }
+    std::fs::copy(source.join("SNAPSHOT"), copy.join("SNAPSHOT")).unwrap();
+    let run = || {
+        Command::new("python3")
+            .args(["-I", "tools/check_core_snapshot.py"])
+            .arg(copy)
+            .output()
+            .unwrap()
+    };
+    assert!(run().status.success());
+    let file = copy.join("src/fraction.rs");
+    let mut bytes = std::fs::read(&file).unwrap();
+    bytes.push(b' ');
+    std::fs::write(&file, bytes).unwrap();
+    let out = run();
+    assert!(!out.status.success());
+    assert!(String::from_utf8_lossy(&out.stderr).contains("src/fraction.rs"));
+    std::fs::remove_dir_all(copy).unwrap();
+}

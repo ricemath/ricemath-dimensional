@@ -77,6 +77,13 @@ pub use matrix::{Echelon, MAX_EXPONENT, MAX_VARIABLES};
 pub use num_core::Fraction;
 
 /// The old name of [`Fraction`], the shared exact fraction type. Use `Fraction`.
+///
+/// A type name in user code still builds, with a deprecation warning:
+///
+/// ```compile_fail
+/// #![deny(deprecated)]
+/// let _one: ricemath_dimensional::Rational = ricemath_dimensional::Fraction::ONE;
+/// ```
 #[deprecated(since = "0.2.0", note = "use `Fraction`, the shared exact fraction type")]
 pub type Rational = Fraction;
 
