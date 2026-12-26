@@ -9,6 +9,7 @@ var failures = new List<string>();
     ("ReplayTest", ReplayTest.Run),
     ("ErrorTest", ErrorTest.Run),
     ("ThreadTest", ThreadTest.Run),
+    ("UncertainTest", UncertainTest.Run),
 ];
 foreach ((string name, Func<string, string> run) in tests)
 {

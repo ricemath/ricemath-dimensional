@@ -113,6 +113,464 @@ The example above shows the error for a negative density: the kind is `InvalidIn
 
 A status code of the C library never reaches your program as a number.
 
+## Numbers with an uncertainty
+
+Plain calls do not change: same signature, same result bits, no new argument. To add an uncertainty, replace each input with a `Measured(value, stdDev)` in the same order. `Measured.Exact(x)` is an input with no uncertainty (standard deviation 0).
+
+| Plain call | Call with uncertainty |
+|---|---|
+| `Dimensional.Mach(2.0, 1.0)` | `Dimensional.Mach(new Measured(2.0, 0.1), new Measured(1.0, 0.6))` |
+
+The result is an `Uncertain` record: `Value` (the bits of the plain result), `StdDev`, `Gradient` (one slope for each input), `Warnings` and `IsAvailable`. The standard deviation uses the variance of the first-order method, with the correlation matrix when you give one to the `MachPropagate`-style method (`ReadOnlySpan<double>` values, standard deviations and a row-by-row matrix). The example below is complete; run it with the argument `uncertain`.
+
+```csharp
+using RiceMath.Dimensional;
+
+Uncertain u = Dimensional.Reynolds(Measured.Exact(998.2), new Measured(1.5, 0.03), Measured.Exact(0.05), Measured.Exact(0.001002));
+Console.WriteLine("value: " + u.Value.ToString(System.Globalization.CultureInfo.InvariantCulture));
+Console.WriteLine("std_dev: " + u.StdDev.ToString(System.Globalization.CultureInfo.InvariantCulture));
+Console.WriteLine(Dimensional.Mach(new Measured(2.0, 0.1), new Measured(1.0, 0.6)));
+```
+
+<!-- expected output of csharp/examples/Example/Program.cs uncertain -->
+```text
+value: 74715.56886227545
+std_dev: 1494.311377245509
+2 +/- 1.2041594578792294 [near_limit: input c is within 2 standard deviations of its limit]
+```
+
+When an input is within 2 standard deviations of the edge of its range, you get the full result and a `near_limit` warning that names the input. It is not an error. A nominal value outside the range throws `DimensionalException`, as the plain call does.
+
+An output that has no usable standard deviation has `IsAvailable` false; to read `StdDev` then throws `DimensionalException` with kind `Unavailable` and the reason. A standard deviation that is negative, infinite or NaN throws kind `BadStdDev` (field `std_dev`). A bad correlation matrix throws kind `BadCorrelation`. Plain calls do not change.
+
+<!-- propagate-sections begin (tools/csharp_uncertain_gen.py) -->
+
+### ReynoldsPropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the reynolds number.
+
+**Inputs:** `values` and `stdDevs` hold 4 numbers in the order of `Reynolds`; `correlation` is empty or holds 16 numbers, row by row.
+
+**Result:** An `Uncertain` record.
+
+**It fails when:** The plain call fails, a standard deviation or the matrix breaks a rule, or the output is unavailable. C# throws `DimensionalException`.
+
+### ReynoldsKinematicPropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the reynolds kinematic number.
+
+**Inputs:** `values` and `stdDevs` hold 3 numbers in the order of `ReynoldsKinematic`; `correlation` is empty or holds 9 numbers, row by row.
+
+**Result:** An `Uncertain` record.
+
+**It fails when:** The plain call fails, a standard deviation or the matrix breaks a rule, or the output is unavailable. C# throws `DimensionalException`.
+
+### MachPropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the mach number.
+
+**Inputs:** `values` and `stdDevs` hold 2 numbers in the order of `Mach`; `correlation` is empty or holds 4 numbers, row by row.
+
+**Result:** An `Uncertain` record.
+
+**It fails when:** The plain call fails, a standard deviation or the matrix breaks a rule, or the output is unavailable. C# throws `DimensionalException`.
+
+### FroudePropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the froude number.
+
+**Inputs:** `values` and `stdDevs` hold 3 numbers in the order of `Froude`; `correlation` is empty or holds 9 numbers, row by row.
+
+**Result:** An `Uncertain` record.
+
+**It fails when:** The plain call fails, a standard deviation or the matrix breaks a rule, or the output is unavailable. C# throws `DimensionalException`.
+
+### EulerPropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the euler number.
+
+**Inputs:** `values` and `stdDevs` hold 3 numbers in the order of `Euler`; `correlation` is empty or holds 9 numbers, row by row.
+
+**Result:** An `Uncertain` record.
+
+**It fails when:** The plain call fails, a standard deviation or the matrix breaks a rule, or the output is unavailable. C# throws `DimensionalException`.
+
+### StrouhalPropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the strouhal number.
+
+**Inputs:** `values` and `stdDevs` hold 3 numbers in the order of `Strouhal`; `correlation` is empty or holds 9 numbers, row by row.
+
+**Result:** An `Uncertain` record.
+
+**It fails when:** The plain call fails, a standard deviation or the matrix breaks a rule, or the output is unavailable. C# throws `DimensionalException`.
+
+### KnudsenPropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the knudsen number.
+
+**Inputs:** `values` and `stdDevs` hold 2 numbers in the order of `Knudsen`; `correlation` is empty or holds 4 numbers, row by row.
+
+**Result:** An `Uncertain` record.
+
+**It fails when:** The plain call fails, a standard deviation or the matrix breaks a rule, or the output is unavailable. C# throws `DimensionalException`.
+
+### WeberPropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the weber number.
+
+**Inputs:** `values` and `stdDevs` hold 4 numbers in the order of `Weber`; `correlation` is empty or holds 16 numbers, row by row.
+
+**Result:** An `Uncertain` record.
+
+**It fails when:** The plain call fails, a standard deviation or the matrix breaks a rule, or the output is unavailable. C# throws `DimensionalException`.
+
+### CapillaryPropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the capillary number.
+
+**Inputs:** `values` and `stdDevs` hold 3 numbers in the order of `Capillary`; `correlation` is empty or holds 9 numbers, row by row.
+
+**Result:** An `Uncertain` record.
+
+**It fails when:** The plain call fails, a standard deviation or the matrix breaks a rule, or the output is unavailable. C# throws `DimensionalException`.
+
+### BondPropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the bond number.
+
+**Inputs:** `values` and `stdDevs` hold 4 numbers in the order of `Bond`; `correlation` is empty or holds 16 numbers, row by row.
+
+**Result:** An `Uncertain` record.
+
+**It fails when:** The plain call fails, a standard deviation or the matrix breaks a rule, or the output is unavailable. C# throws `DimensionalException`.
+
+### PrandtlPropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the prandtl number.
+
+**Inputs:** `values` and `stdDevs` hold 3 numbers in the order of `Prandtl`; `correlation` is empty or holds 9 numbers, row by row.
+
+**Result:** An `Uncertain` record.
+
+**It fails when:** The plain call fails, a standard deviation or the matrix breaks a rule, or the output is unavailable. C# throws `DimensionalException`.
+
+### NusseltPropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the nusselt number.
+
+**Inputs:** `values` and `stdDevs` hold 3 numbers in the order of `Nusselt`; `correlation` is empty or holds 9 numbers, row by row.
+
+**Result:** An `Uncertain` record.
+
+**It fails when:** The plain call fails, a standard deviation or the matrix breaks a rule, or the output is unavailable. C# throws `DimensionalException`.
+
+### BiotPropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the biot number.
+
+**Inputs:** `values` and `stdDevs` hold 3 numbers in the order of `Biot`; `correlation` is empty or holds 9 numbers, row by row.
+
+**Result:** An `Uncertain` record.
+
+**It fails when:** The plain call fails, a standard deviation or the matrix breaks a rule, or the output is unavailable. C# throws `DimensionalException`.
+
+### PecletPropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the peclet number.
+
+**Inputs:** `values` and `stdDevs` hold 3 numbers in the order of `Peclet`; `correlation` is empty or holds 9 numbers, row by row.
+
+**Result:** An `Uncertain` record.
+
+**It fails when:** The plain call fails, a standard deviation or the matrix breaks a rule, or the output is unavailable. C# throws `DimensionalException`.
+
+### StantonPropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the stanton number.
+
+**Inputs:** `values` and `stdDevs` hold 4 numbers in the order of `Stanton`; `correlation` is empty or holds 16 numbers, row by row.
+
+**Result:** An `Uncertain` record.
+
+**It fails when:** The plain call fails, a standard deviation or the matrix breaks a rule, or the output is unavailable. C# throws `DimensionalException`.
+
+### FourierPropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the fourier number.
+
+**Inputs:** `values` and `stdDevs` hold 3 numbers in the order of `Fourier`; `correlation` is empty or holds 9 numbers, row by row.
+
+**Result:** An `Uncertain` record.
+
+**It fails when:** The plain call fails, a standard deviation or the matrix breaks a rule, or the output is unavailable. C# throws `DimensionalException`.
+
+### SchmidtPropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the schmidt number.
+
+**Inputs:** `values` and `stdDevs` hold 2 numbers in the order of `Schmidt`; `correlation` is empty or holds 4 numbers, row by row.
+
+**Result:** An `Uncertain` record.
+
+**It fails when:** The plain call fails, a standard deviation or the matrix breaks a rule, or the output is unavailable. C# throws `DimensionalException`.
+
+### SherwoodPropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the sherwood number.
+
+**Inputs:** `values` and `stdDevs` hold 3 numbers in the order of `Sherwood`; `correlation` is empty or holds 9 numbers, row by row.
+
+**Result:** An `Uncertain` record.
+
+**It fails when:** The plain call fails, a standard deviation or the matrix breaks a rule, or the output is unavailable. C# throws `DimensionalException`.
+
+### LewisPropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the lewis number.
+
+**Inputs:** `values` and `stdDevs` hold 2 numbers in the order of `Lewis`; `correlation` is empty or holds 4 numbers, row by row.
+
+**Result:** An `Uncertain` record.
+
+**It fails when:** The plain call fails, a standard deviation or the matrix breaks a rule, or the output is unavailable. C# throws `DimensionalException`.
+
+### MassPecletPropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the mass peclet number.
+
+**Inputs:** `values` and `stdDevs` hold 3 numbers in the order of `MassPeclet`; `correlation` is empty or holds 9 numbers, row by row.
+
+**Result:** An `Uncertain` record.
+
+**It fails when:** The plain call fails, a standard deviation or the matrix breaks a rule, or the output is unavailable. C# throws `DimensionalException`.
+
+### GrashofPropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the grashof number.
+
+**Inputs:** `values` and `stdDevs` hold 5 numbers in the order of `Grashof`; `correlation` is empty or holds 25 numbers, row by row.
+
+**Result:** An `Uncertain` record.
+
+**It fails when:** The plain call fails, a standard deviation or the matrix breaks a rule, or the output is unavailable. C# throws `DimensionalException`.
+
+### RayleighPropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the rayleigh number.
+
+**Inputs:** `values` and `stdDevs` hold 6 numbers in the order of `Rayleigh`; `correlation` is empty or holds 36 numbers, row by row.
+
+**Result:** An `Uncertain` record.
+
+**It fails when:** The plain call fails, a standard deviation or the matrix breaks a rule, or the output is unavailable. C# throws `DimensionalException`.
+
+### RichardsonPropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the richardson number.
+
+**Inputs:** `values` and `stdDevs` hold 5 numbers in the order of `Richardson`; `correlation` is empty or holds 25 numbers, row by row.
+
+**Result:** An `Uncertain` record.
+
+**It fails when:** The plain call fails, a standard deviation or the matrix breaks a rule, or the output is unavailable. C# throws `DimensionalException`.
+
+### EckertPropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the eckert number.
+
+**Inputs:** `values` and `stdDevs` hold 3 numbers in the order of `Eckert`; `correlation` is empty or holds 9 numbers, row by row.
+
+**Result:** An `Uncertain` record.
+
+**It fails when:** The plain call fails, a standard deviation or the matrix breaks a rule, or the output is unavailable. C# throws `DimensionalException`.
+
+### ArchimedesPropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the archimedes number.
+
+**Inputs:** `values` and `stdDevs` hold 5 numbers in the order of `Archimedes`; `correlation` is empty or holds 25 numbers, row by row.
+
+**Result:** An `Uncertain` record.
+
+**It fails when:** The plain call fails, a standard deviation or the matrix breaks a rule, or the output is unavailable. C# throws `DimensionalException`.
+
+### GalileiPropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the galilei number.
+
+**Inputs:** `values` and `stdDevs` hold 3 numbers in the order of `Galilei`; `correlation` is empty or holds 9 numbers, row by row.
+
+**Result:** An `Uncertain` record.
+
+**It fails when:** The plain call fails, a standard deviation or the matrix breaks a rule, or the output is unavailable. C# throws `DimensionalException`.
+
+### MortonPropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the morton number.
+
+**Inputs:** `values` and `stdDevs` hold 5 numbers in the order of `Morton`; `correlation` is empty or holds 25 numbers, row by row.
+
+**Result:** An `Uncertain` record.
+
+**It fails when:** The plain call fails, a standard deviation or the matrix breaks a rule, or the output is unavailable. C# throws `DimensionalException`.
+
+### OhnesorgePropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the ohnesorge number.
+
+**Inputs:** `values` and `stdDevs` hold 4 numbers in the order of `Ohnesorge`; `correlation` is empty or holds 16 numbers, row by row.
+
+**Result:** An `Uncertain` record.
+
+**It fails when:** The plain call fails, a standard deviation or the matrix breaks a rule, or the output is unavailable. C# throws `DimensionalException`.
+
+### DeanPropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the dean number.
+
+**Inputs:** `values` and `stdDevs` hold 5 numbers in the order of `Dean`; `correlation` is empty or holds 25 numbers, row by row.
+
+**Result:** An `Uncertain` record.
+
+**It fails when:** The plain call fails, a standard deviation or the matrix breaks a rule, or the output is unavailable. C# throws `DimensionalException`.
+
+### RossbyPropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the rossby number.
+
+**Inputs:** `values` and `stdDevs` hold 3 numbers in the order of `Rossby`; `correlation` is empty or holds 9 numbers, row by row.
+
+**Result:** An `Uncertain` record.
+
+**It fails when:** The plain call fails, a standard deviation or the matrix breaks a rule, or the output is unavailable. C# throws `DimensionalException`.
+
+### EkmanPropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the ekman number.
+
+**Inputs:** `values` and `stdDevs` hold 3 numbers in the order of `Ekman`; `correlation` is empty or holds 9 numbers, row by row.
+
+**Result:** An `Uncertain` record.
+
+**It fails when:** The plain call fails, a standard deviation or the matrix breaks a rule, or the output is unavailable. C# throws `DimensionalException`.
+
+### CauchyPropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the cauchy number.
+
+**Inputs:** `values` and `stdDevs` hold 3 numbers in the order of `Cauchy`; `correlation` is empty or holds 9 numbers, row by row.
+
+**Result:** An `Uncertain` record.
+
+**It fails when:** The plain call fails, a standard deviation or the matrix breaks a rule, or the output is unavailable. C# throws `DimensionalException`.
+
+### StokesNumberPropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the stokes number number.
+
+**Inputs:** `values` and `stdDevs` hold 3 numbers in the order of `StokesNumber`; `correlation` is empty or holds 9 numbers, row by row.
+
+**Result:** An `Uncertain` record.
+
+**It fails when:** The plain call fails, a standard deviation or the matrix breaks a rule, or the output is unavailable. C# throws `DimensionalException`.
+
+### HartmannPropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the hartmann number.
+
+**Inputs:** `values` and `stdDevs` hold 4 numbers in the order of `Hartmann`; `correlation` is empty or holds 16 numbers, row by row.
+
+**Result:** An `Uncertain` record.
+
+**It fails when:** The plain call fails, a standard deviation or the matrix breaks a rule, or the output is unavailable. C# throws `DimensionalException`.
+
+### JakobPropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the jakob number.
+
+**Inputs:** `values` and `stdDevs` hold 3 numbers in the order of `Jakob`; `correlation` is empty or holds 9 numbers, row by row.
+
+**Result:** An `Uncertain` record.
+
+**It fails when:** The plain call fails, a standard deviation or the matrix breaks a rule, or the output is unavailable. C# throws `DimensionalException`.
+
+### StefanPropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the stefan number.
+
+**Inputs:** `values` and `stdDevs` hold 3 numbers in the order of `Stefan`; `correlation` is empty or holds 9 numbers, row by row.
+
+**Result:** An `Uncertain` record.
+
+**It fails when:** The plain call fails, a standard deviation or the matrix breaks a rule, or the output is unavailable. C# throws `DimensionalException`.
+
+### GraetzPropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the graetz number.
+
+**Inputs:** `values` and `stdDevs` hold 4 numbers in the order of `Graetz`; `correlation` is empty or holds 16 numbers, row by row.
+
+**Result:** An `Uncertain` record.
+
+**It fails when:** The plain call fails, a standard deviation or the matrix breaks a rule, or the output is unavailable. C# throws `DimensionalException`.
+
+### BoilingPropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the boiling number.
+
+**Inputs:** `values` and `stdDevs` hold 3 numbers in the order of `Boiling`; `correlation` is empty or holds 9 numbers, row by row.
+
+**Result:** An `Uncertain` record.
+
+**It fails when:** The plain call fails, a standard deviation or the matrix breaks a rule, or the output is unavailable. C# throws `DimensionalException`.
+
+### DamkohlerPropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the damkohler number.
+
+**Inputs:** `values` and `stdDevs` hold 3 numbers in the order of `Damkohler`; `correlation` is empty or holds 9 numbers, row by row.
+
+**Result:** An `Uncertain` record.
+
+**It fails when:** The plain call fails, a standard deviation or the matrix breaks a rule, or the output is unavailable. C# throws `DimensionalException`.
+
+### ThieleModulusPropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the thiele modulus number.
+
+**Inputs:** `values` and `stdDevs` hold 3 numbers in the order of `ThieleModulus`; `correlation` is empty or holds 9 numbers, row by row.
+
+**Result:** An `Uncertain` record.
+
+**It fails when:** The plain call fails, a standard deviation or the matrix breaks a rule, or the output is unavailable. C# throws `DimensionalException`.
+
+### MassStantonPropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the mass stanton number.
+
+**Inputs:** `values` and `stdDevs` hold 2 numbers in the order of `MassStanton`; `correlation` is empty or holds 4 numbers, row by row.
+
+**Result:** An `Uncertain` record.
+
+**It fails when:** The plain call fails, a standard deviation or the matrix breaks a rule, or the output is unavailable. C# throws `DimensionalException`.
+
+### MassBiotPropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the mass biot number.
+
+**Inputs:** `values` and `stdDevs` hold 3 numbers in the order of `MassBiot`; `correlation` is empty or holds 9 numbers, row by row.
+
+**Result:** An `Uncertain` record.
+
+**It fails when:** The plain call fails, a standard deviation or the matrix breaks a rule, or the output is unavailable. C# throws `DimensionalException`.
+
+Not in this language: reynolds_u, reynolds_kinematic_u, mach_u, froude_u, euler_u, strouhal_u, knudsen_u, weber_u, capillary_u, bond_u, prandtl_u, nusselt_u, biot_u, peclet_u, stanton_u, fourier_u, schmidt_u, sherwood_u, lewis_u, mass_peclet_u, grashof_u, rayleigh_u, richardson_u, eckert_u, archimedes_u, galilei_u, morton_u, ohnesorge_u, dean_u, rossby_u, ekman_u, cauchy_u, stokes_number_u, hartmann_u, jakob_u, stefan_u, graetz_u, boiling_u, damkohler_u, thiele_modulus_u, mass_stanton_u, mass_biot_u
+
+In C# the call with `Measured` inputs has the name of the plain method, so a `_u` name does not exist.
+
+<!-- propagate-sections end -->
+
 ## Functions and threads
 
 Every method is safe to call from more than one thread. Each call uses its own memory and keeps none after it returns. A span is copied for the call, so the library never keeps your data. A C struct result is a `readonly record struct`.
@@ -970,7 +1428,7 @@ Every method is safe to call from more than one thread. Each call uses its own m
 
 **It fails when:** An input breaks a rule, or the result does not fit its type. C# throws `DimensionalException`.
 
-Not in this language: reynolds_u, reynolds_propagate, reynolds_kinematic_u, reynolds_kinematic_propagate, mach_u, mach_propagate, froude_u, froude_propagate, euler_u, euler_propagate, strouhal_u, strouhal_propagate, knudsen_u, knudsen_propagate, weber_u, weber_propagate, capillary_u, capillary_propagate, bond_u, bond_propagate, grashof_u, grashof_propagate, rayleigh_u, rayleigh_propagate, richardson_u, richardson_propagate, eckert_u, eckert_propagate, archimedes_u, archimedes_propagate, galilei_u, galilei_propagate, morton_u, morton_propagate, ohnesorge_u, ohnesorge_propagate, dean_u, dean_propagate, rossby_u, rossby_propagate, ekman_u, ekman_propagate, cauchy_u, cauchy_propagate, stokes_number_u, stokes_number_propagate, hartmann_u, hartmann_propagate, prandtl_u, prandtl_propagate, nusselt_u, nusselt_propagate, biot_u, biot_propagate, peclet_u, peclet_propagate, , boiling_propagate, boiling_u, damkohler_propagate, damkohler_u, fourier_propagate, fourier_u, graetz_propagate, graetz_u, jakob_propagate, jakob_u, lewis_propagate, lewis_u, massbiot_propagate, massbiot_u, masspeclet_propagate, masspeclet_u, massstanton_propagate, massstanton_u, schmidt_propagate, schmidt_u, sherwood_propagate, sherwood_u, stanton_propagate, stanton_u, stefan_propagate, stefan_u, thielemodulus_propagate, thielemodulus_u
+The dimensionless numbers also have a `Measured` overload and a `Propagate` method. See [Numbers with an uncertainty](#numbers-with-an-uncertainty).
 
 ## Release notes
 

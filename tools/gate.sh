@@ -496,6 +496,10 @@ RICEMATH_DIMENSIONAL_LIB="$CS_LIB" dotnet "$CS_OUT/bin/Example/Example.dll" > "$
 awk '/^<!-- expected output of csharp\/examples\/Example\/Program.cs -->$/ { marker=1; next } marker && /^```text$/ { block=1; next } block && /^```$/ { exit } block { print }' csharp/README.md > "$CS_OUT/example.expected"
 test -s "$CS_OUT/example.expected"
 diff -u "$CS_OUT/example.expected" "$CS_OUT/example.actual"
+RICEMATH_DIMENSIONAL_LIB="$CS_LIB" dotnet "$CS_OUT/bin/Example/Example.dll" uncertain > "$CS_OUT/example-uncertain.actual"
+awk '/^<!-- expected output of csharp\/examples\/Example\/Program.cs uncertain -->$/ { marker=1; next } marker && /^```text$/ { block=1; next } block && /^```$/ { exit } block { print }' csharp/README.md > "$CS_OUT/example-uncertain.expected"
+test -s "$CS_OUT/example-uncertain.expected"
+diff -u "$CS_OUT/example-uncertain.expected" "$CS_OUT/example-uncertain.actual"
 
 step "C#: dotnet pack for this platform, then replay the tests from the package alone (no library variable)"
 case "$(uname -s)-$(uname -m)" in
