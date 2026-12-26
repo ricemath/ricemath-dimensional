@@ -539,7 +539,7 @@ fn groups_text(s: &str) -> Result<Out<f64>, Error> {
     let mut out = vec![[Fraction::ZERO; MAX_VARIABLES]; len];
     let k = pi_groups(&vars, &repeating, &mut out)?;
     let mut items = vec![Fraction::from_int(
-        i64::try_from(k).map_err(|_| bad_fixture())?,
+        i128::try_from(k).map_err(|_| bad_fixture())?,
     )];
     for row in out.iter().take(k) {
         items.extend(row.iter().take(vars.len()).copied());
@@ -555,7 +555,7 @@ fn similarity_value<T: Float>(s: &str, group_only: bool) -> Result<Out<T>, Error
     for _ in 0..n {
         // The fixture holds the numerator of a half-step exponent.
         let numerator: i64 = next()?.parse().map_err(|_| bad_fixture())?;
-        group.push(Fraction::new(numerator, 2)?);
+        group.push(Fraction::new(i128::from(numerator), 2).ok_or_else(bad_fixture)?);
     }
     let mut floats = |count: usize| -> Result<Vec<T>, Error> {
         (0..count)

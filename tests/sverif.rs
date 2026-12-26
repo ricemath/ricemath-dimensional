@@ -840,7 +840,7 @@ fn matrix_of(v: &[Dimension]) -> Vec<Vec<Fraction>> {
     (0..7)
         .map(|b| {
             v.iter()
-                .map(|d| Fraction::from_int(i64::from(d.exponents[b])))
+                .map(|d| Fraction::from_int(i128::from(d.exponents[b])))
                 .collect()
         })
         .collect()
@@ -886,7 +886,7 @@ fn d4_2_nullspace_vectors() {
         }
         let rows: Vec<Vec<Fraction>> = out[..k]
             .iter()
-            .map(|r| r[..n].iter().map(|x| Fraction::from_int(*x)).collect())
+            .map(|r| r[..n].iter().map(|x| Fraction::from_int(i128::from(*x))).collect())
             .collect();
         assert_eq!(rank_fraction(&rows), k);
     }
@@ -1152,7 +1152,7 @@ fn d4_17_similarity_conservation() {
         assert_eq!(pi_value(&vec![Fraction::ZERO; n], &vals), Ok(1.0));
         for sign in [1, -1] {
             let grp: Vec<Fraction> = (0..n)
-                .map(|i| Fraction::from_int(if i == 0 { sign } else { g.range(-2, 2) }))
+                .map(|i| Fraction::from_int(i128::from(if i == 0 { sign } else { g.range(-2, 2) })))
                 .collect();
             let x = prototype_value(&grp, &vals, &proto, 0).expect("prototype");
             let mut p = proto.clone();
@@ -1225,7 +1225,7 @@ fn d1_1_d1_2_public_types_and_constants() {
     assert_eq!(BASE_SYMBOLS, ["M", "L", "T", "I", "Θ", "N", "J"]);
     assert_eq!(Fraction::new(2, 4), Fraction::new(1, 2));
     assert_eq!(Fraction::new(-2, -4), Fraction::new(1, 2));
-    assert_eq!(Fraction::new(0, -5), Ok(Fraction::ZERO));
+    assert_eq!(Fraction::new(0, -5), Some(Fraction::ZERO));
     assert_eq!((takes::<f32>(), takes::<f64>()), (3.0, 3.0));
 }
 
