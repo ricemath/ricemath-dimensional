@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- CI: the GitHub `gate` workflow runs on pushes to `main`, `dev-*`, `release/**` and tags, and on pull requests; task branches are no longer gated on GitHub.
+
 - C#: a `Measured` overload and a `...Propagate` method (spans and a correlation matrix) for each of the 42
   functions in scope, with the `Uncertain` result (value, std_dev, gradient, warnings). Plain calls do not change.
   `csharp/src/*.Uncertain.cs` come from `tools/csharp_uncertain_gen.py`.
