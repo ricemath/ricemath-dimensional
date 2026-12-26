@@ -56,6 +56,8 @@ is
 
    function Sqrt (X : Real) return Real is
    begin
+      goto Here;
+      <<Here>>
       if Is_Nan (X) then
          return X;
       elsif X < 0.0 then

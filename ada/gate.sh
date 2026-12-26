@@ -6,7 +6,7 @@ step() { printf '\n== %s\n' "$*"; }
 skip() { printf 'SKIPPED: %s\n' "$1"; }
 
 # The gnatcheck tool may sit in a folder that is not on the default PATH.
-if [ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]; then
+if [ -d "${HOME:-/nonexistent}/.local/opt/gnatcheck/gate-bin" ]; then
   PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"
 fi
 
