@@ -1895,7 +1895,7 @@ These are the public items of `Dimension` and the matrix types:
 - `MAX_VARIABLES` (16) is the largest number of variables. `MAX_EXPONENT` (16) is the largest size of a base power.
 - `Echelon` holds an exact reduced matrix. Its methods are `Echelon::new`, `rank`, `variables`, `pivots` and `entry`.
 
-The methods of `Dimension`, `Rational` and `Echelon` have their own rows in the [shared function reference](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/pages/functions.md).
+The methods of `Dimension`, `Fraction` and `Echelon` have their own rows in the [shared function reference](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/pages/functions.md).
 
 - **Errors:**
 
@@ -2168,7 +2168,7 @@ true
 pub fn pi_groups(
     vars: &[Dimension],
     repeating: &[usize],
-    out: &mut [[Rational; MAX_VARIABLES]],
+    out: &mut [[Fraction; MAX_VARIABLES]],
 ) -> Result<usize, Error>
 ```
 
@@ -2176,14 +2176,14 @@ pub fn pi_groups(
 
   - `vars`: `&[Dimension]`; unit 1; 1 to 16 dimensions; each base exponent is from -16 to 16.
   - `repeating`: `&[usize]`; unit 1; rank distinct valid variable indices; their dimensions must be independent.
-  - `out`: `&mut [[Rational; MAX_VARIABLES]]`; unit 1; rows of 16 rational powers; at least variable count minus rank rows.
+  - `out`: `&mut [[Fraction; MAX_VARIABLES]]`; unit 1; rows of 16 rational powers; at least variable count minus rank rows.
 
 - **Result:** `Result<usize, Error>`. The number of groups written; one row per nonrepeating variable in input order, with its power 1; unused entries are zero and later rows unchanged.
 
-`Rational` is an exact fraction. Its fields are private. Read them with the methods `numer` and `denom`.
-The constants `Rational::ZERO` and `Rational::ONE` and the builders `Rational::from_int` and `Rational::new(numer, denom)` make values.
+`Fraction` is an exact fraction. Its fields are private. Read them with the methods `numer` and `denom`.
+The constants `Fraction::ZERO` and `Fraction::ONE` and the builders `Fraction::from_int` and `Fraction::new(numer, denom)` make values.
 The fraction is always reduced and its denominator is positive.
-`Rational` also has the checked methods `checked_add`, `checked_sub`, `checked_mul`, `checked_div` and `checked_neg`.
+`Fraction` also has the checked methods `checked_add`, `checked_sub`, `checked_mul`, `checked_div` and `checked_neg`.
 
 - **Errors:**
 
@@ -2194,10 +2194,10 @@ The fraction is always reduced and its denominator is positive.
 
 ```rust
 use ricemath_dimensional::{
-    Dimension, MAX_VARIABLES, Rational, pi_groups,
+    Dimension, MAX_VARIABLES, Fraction, pi_groups,
 };
 let vars = [Dimension::AREA, Dimension::LENGTH];
-let mut groups = [[Rational::ZERO; MAX_VARIABLES]; MAX_VARIABLES];
+let mut groups = [[Fraction::ZERO; MAX_VARIABLES]; MAX_VARIABLES];
 let count = pi_groups(&vars, &[1], &mut groups)?;
 println!("groups: {count}");
 for power in &groups[0][..vars.len()] {
@@ -2223,14 +2223,14 @@ power -2/1
 
 ```rust,ignore
 pub fn pi_value<T: Float>(
-    group: &[Rational],
+    group: &[Fraction],
     values: &[T],
 ) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-  - `group`: `&[Rational]`; unit 1; 1 to 16 rational powers; reduced denominators 1 or 2, with powers from -16 to 16.
+  - `group`: `&[Fraction]`; unit 1; 1 to 16 rational powers; reduced denominators 1 or 2, with powers from -16 to 16.
   - `values`: `&[T]`; coherent units matching the group; one finite, positive value for each power; none.
 
 - **Result:** `Result<T, Error>`. The group value (unit 1 for powers that cancel the input dimensions).
@@ -2243,12 +2243,12 @@ pub fn pi_value<T: Float>(
 - **Example:**
 
 ```rust
-use ricemath_dimensional::{Rational, pi::pi_value};
+use ricemath_dimensional::{Fraction, pi::pi_value};
 let group = [
-    Rational::ONE,
-    Rational::ONE,
-    Rational::ONE,
-    Rational::from_int(-1),
+    Fraction::ONE,
+    Fraction::ONE,
+    Fraction::ONE,
+    Fraction::from_int(-1),
 ];
 let value = pi_value(&group, &[2.0_f64, 3.0, 4.0, 2.0])?;
 println!("{value}");
@@ -2270,7 +2270,7 @@ Ok(())
 
 ```rust,ignore
 pub fn prototype_value<T: Float>(
-    group: &[Rational],
+    group: &[Fraction],
     model: &[T],
     prototype: &[T],
     unknown: usize,
@@ -2279,7 +2279,7 @@ pub fn prototype_value<T: Float>(
 
 - **Inputs:**
 
-  - `group`: `&[Rational]`; unit 1; 1 to 16 rational powers; reduced denominators 1 or 2, with powers from -16 to 16.
+  - `group`: `&[Fraction]`; unit 1; 1 to 16 rational powers; reduced denominators 1 or 2, with powers from -16 to 16.
   - `model`: `&[T]`; coherent units; one finite, positive measurement per power; none.
   - `prototype`: `&[T]`; same coherent units; one finite, positive measurement per power, including a positive placeholder at the unknown position; none.
   - `unknown`: `usize`; unit 1; a valid group index whose power is 1 or -1; none.
@@ -2294,12 +2294,12 @@ pub fn prototype_value<T: Float>(
 - **Example:**
 
 ```rust
-use ricemath_dimensional::{Rational, pi::prototype_value};
+use ricemath_dimensional::{Fraction, pi::prototype_value};
 let group = [
-    Rational::ONE,
-    Rational::ONE,
-    Rational::ONE,
-    Rational::from_int(-1),
+    Fraction::ONE,
+    Fraction::ONE,
+    Fraction::ONE,
+    Fraction::from_int(-1),
 ];
 let model = [2.0_f64, 3.0, 4.0, 2.0];
 let prototype = [2.0_f64, 1.0, 8.0, 2.0];
@@ -2499,7 +2499,7 @@ Each [specification](https://github.com/ricemath/ricemath-dimensional/blob/main/
 The 44 numeric functions accept `f32` and `f64` through the sealed `Float` trait.
 Choose the type with a suffix, for example `2.0_f32` or `2.0_f64`.
 A result can overflow one type and fit the other.
-The other functions use `Dimension`, `Rational` (exact fractions), `usize` (positions), `i64` (powers) and text.
+The other functions use `Dimension`, `Fraction` (exact fractions), `usize` (positions), `i64` (powers) and text.
 
 ## Numbers with an uncertainty
 
@@ -2571,7 +2571,7 @@ The newest release is first. [CHANGELOG.md](https://github.com/ricemath/ricemath
 
 - Describe quantities with `Dimension`, using powers of the seven SI base quantities.
   Combine dimensions with checked products, quotients and integer powers.
-- Keep fractions exact with checked `Rational` arithmetic.
+- Keep fractions exact with checked `Fraction` arithmetic.
 - Count independent dimensions with `rank` and inspect an exact reduced matrix with `Echelon`.
 - Find integer powers whose units cancel with `nullspace_basis`.
   Choose repeating variables with `default_repeating` and build groups with `pi_groups`.
