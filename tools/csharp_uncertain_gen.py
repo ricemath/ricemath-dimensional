@@ -1,11 +1,12 @@
-#!/usr/bin/env python3
 """Writes csharp/src/Native.Uncertain.cs and csharp/src/Dimensional.Uncertain.cs.
 
 The names and the input order come from csharp/src/Native.Scalars.cs (the double
 functions), so the overloads follow the plain methods. Run it from the repository root.
 """
+
 import re
 import sys
+from pathlib import Path
 
 PLAIN = re.compile(r"rm_dimensional_(\w+?)\(((?:double \w+, )+)double\* result")
 
@@ -15,7 +16,7 @@ def pascal(snake):
 
 
 def main():
-    src = open("csharp/src/Native.Scalars.cs", encoding="utf-8").read()
+    src = Path("csharp/src/Native.Scalars.cs").read_text(encoding="utf-8")
     funcs = []
     for line in src.splitlines():
         m = PLAIN.search(line)
@@ -39,43 +40,48 @@ def main():
     for i, (fn, names) in enumerate(funcs):
         n = len(names)
         p = pascal(fn)
+        words = fn.replace("_", " ")
         native.append(
-            "    [LibraryImport(Library)] internal static partial int rm_dimensional_%s_propagate(double* value, double* stdDev, double* corr, double* outValue, double* outStdDev, int* outNote, double* outGrad, ErrorDetail* detail);" % fn
+            f"    [LibraryImport(Library)] internal static partial int rm_dimensional_{fn}_propagate("
+            "double* value, double* stdDev, double* corr, double* outValue, double* outStdDev, "
+            "int* outNote, double* outGrad, ErrorDetail* detail);"
         )
         params = ", ".join("Measured " + x for x in names)
         vals = ", ".join(x + ".Value" for x in names)
         devs = ", ".join(x + ".StdDev" for x in names)
-        quoted = ", ".join('"%s"' % x for x in names)
+        quoted = ", ".join(f'"{x}"' for x in names)
         if i:
             dim.append("")
         dim += [
-            "    private static readonly string[] %sNames = [%s];" % (p, quoted),
+            f"    private static readonly string[] {p}Names = [{quoted}];",
             "",
-            "    /// <summary>Calculates the %s number with a measured number for each input.</summary>" % fn.replace("_", " "),
-            "    public static Uncertain %s(%s) =>" % (p, params),
-            "        %sPropagate([%s], [%s]);" % (p, vals, devs),
+            f"    /// <summary>Calculates the {words} number with a measured number for each input.</summary>",
+            f"    public static Uncertain {p}({params}) =>",
+            f"        {p}Propagate([{vals}], [{devs}]);",
             "",
-            "    /// <summary>Calculates the %s number from spans of values and standard deviations, with an optional correlation matrix (row by row, empty for independent inputs).</summary>" % fn.replace("_", " "),
-            "    public static Uncertain %sPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)" % p,
+            f"    /// <summary>Calculates the {words} number from spans of values and standard deviations, "
+            "with an optional correlation matrix (row by row, empty for independent inputs).</summary>",
+            f"    public static Uncertain {p}Propagate(ReadOnlySpan<double> values, "
+            "ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)",
             "    {",
-            "        Uncertain.CheckLengths(%d, values, stdDevs, correlation);" % n,
+            f"        Uncertain.CheckLengths({n}, values, stdDevs, correlation);",
             "        double value;",
             "        double stdDev;",
             "        int note;",
-            "        double* grad = stackalloc double[%d];" % n,
+            f"        double* grad = stackalloc double[{n}];",
             "        ErrorDetail det = default;",
             "        fixed (double* pv = values, ps = stdDevs, pc = correlation)",
             "        {",
-            "            Native.Check(Native.rm_dimensional_%s_propagate(pv, ps, pc, &value, &stdDev, &note, grad, &det), &det);" % fn,
+            f"            Native.Check(Native.rm_dimensional_{fn}_propagate(pv, ps, pc, &value, &stdDev, &note, grad, &det), &det);",
             "        }",
             "",
-            "        return Uncertain.Make(value, stdDev, note, new ReadOnlySpan<double>(grad, %d), %sNames);" % (n, p),
+            f"        return Uncertain.Make(value, stdDev, note, new ReadOnlySpan<double>(grad, {n}), {p}Names);",
             "    }",
         ]
     native.append("}")
     dim.append("}")
-    open("csharp/src/Native.Uncertain.cs", "w", encoding="utf-8").write("\n".join(native) + "\n")
-    open("csharp/src/Dimensional.Uncertain.cs", "w", encoding="utf-8").write("\n".join(dim) + "\n")
+    Path("csharp/src/Native.Uncertain.cs").write_text("\n".join(native) + "\n", encoding="utf-8")
+    Path("csharp/src/Dimensional.Uncertain.cs").write_text("\n".join(dim) + "\n", encoding="utf-8")
     readme_sections(funcs)
     print(len(funcs), "functions")
     return 0
@@ -83,7 +89,8 @@ def main():
 
 def plain_words(shared, heading):
     """Gives the text after 'In plain words:' of one section of docs/pages/functions.md."""
-    m = re.search(r"^### %s\n\n\*\*In plain words:\*\* (.+)$" % re.escape(heading), shared, re.MULTILINE)
+    pattern = rf"^### {re.escape(heading)}\n\n\*\*In plain words:\*\* (.+)$"
+    m = re.search(pattern, shared, re.MULTILINE)
     if not m:
         raise SystemExit("no section for " + heading)
     return m.group(1)
@@ -91,21 +98,23 @@ def plain_words(shared, heading):
 
 def readme_sections(funcs):
     """Rewrites the part of csharp/README.md between the propagate markers."""
-    shared = open("docs/pages/functions.md", encoding="utf-8").read()
+    shared = Path("docs/pages/functions.md").read_text(encoding="utf-8")
     begin = "<!-- propagate-sections begin (tools/csharp_uncertain_gen.py) -->"
     end = "<!-- propagate-sections end -->"
     out = [begin, ""]
     for fn, names in funcs:
         out += [
-            "### %sPropagate" % pascal(fn),
+            f"### {pascal(fn)}Propagate",
             "",
-            "**In plain words:** %s" % plain_words(shared, fn + "_propagate"),
+            f"**In plain words:** {plain_words(shared, fn + '_propagate')}",
             "",
-            "**Inputs:** `values` and `stdDevs` hold %d numbers in the order of `%s`; `correlation` is empty or holds %d numbers, row by row." % (len(names), pascal(fn), len(names) ** 2),
+            f"**Inputs:** `values` and `stdDevs` hold {len(names)} numbers in the order of "
+            f"`{pascal(fn)}`; `correlation` is empty or holds {len(names) ** 2} numbers, row by row.",
             "",
             "**Result:** An `Uncertain` record.",
             "",
-            "**It fails when:** The plain call fails, a standard deviation or the matrix breaks a rule, or the output is unavailable. C# throws `DimensionalException`.",
+            "**It fails when:** The plain call fails, a standard deviation or the matrix breaks a rule, "
+            "or the output is unavailable. C# throws `DimensionalException`.",
             "",
         ]
     us = ", ".join(fn + "_u" for fn, _ in funcs)
@@ -116,10 +125,11 @@ def readme_sections(funcs):
         "",
         end,
     ]
-    text = open("csharp/README.md", encoding="utf-8").read()
+    readme = Path("csharp/README.md")
+    text = readme.read_text(encoding="utf-8")
     a = text.index(begin)
     b = text.index(end) + len(end)
-    open("csharp/README.md", "w", encoding="utf-8").write(text[:a] + "\n".join(out) + text[b:])
+    readme.write_text(text[:a] + "\n".join(out) + text[b:], encoding="utf-8")
 
 
 if __name__ == "__main__":
