@@ -2511,6 +2511,8 @@ Import `ricemath_dimensional::uncertain::Measured` and the function with the suf
 |---|---|
 | `reynolds(998.2_f64, 1.5, 0.05, 1.002e-3)?` | `reynolds_u(Measured::exact(998.2_f64), Measured::new(1.5, 0.03)?, Measured::exact(0.05), Measured::exact(1.002e-3))?` |
 
+The `Measured` type is the shared type of `ricemath_core::measured`, so a measured value goes between the ricemath libraries with no conversion.
+
 Plain calls do not change. Read the [guide to numbers with an uncertainty](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/guide/numbers-with-an-uncertainty.md) for a full example, warnings and correlated inputs.
 
 ## Accuracy
@@ -2548,7 +2550,7 @@ This page states no equation, page or standard number beyond the recorded citati
 
 Not in this language: reynolds_u, reynolds_propagate, reynolds_kinematic_u, reynolds_kinematic_propagate, mach_u, mach_propagate, froude_u, froude_propagate, euler_u, euler_propagate, strouhal_u, strouhal_propagate, knudsen_u, knudsen_propagate, weber_u, weber_propagate, capillary_u, capillary_propagate, bond_u, bond_propagate, grashof_u, grashof_propagate, rayleigh_u, rayleigh_propagate, richardson_u, richardson_propagate, eckert_u, eckert_propagate, archimedes_u, archimedes_propagate, galilei_u, galilei_propagate, morton_u, morton_propagate, ohnesorge_u, ohnesorge_propagate, dean_u, dean_propagate, rossby_u, rossby_propagate, ekman_u, ekman_propagate, cauchy_u, cauchy_propagate, stokes_number_u, stokes_number_propagate, hartmann_u, hartmann_propagate, prandtl_u, prandtl_propagate, nusselt_u, nusselt_propagate, biot_u, biot_propagate, peclet_u, peclet_propagate, stanton_u, stanton_propagate, fourier_u, fourier_propagate, jakob_u, jakob_propagate, stefan_u, stefan_propagate, graetz_u, graetz_propagate, boiling_u, boiling_propagate, schmidt_u, schmidt_propagate, sherwood_u, sherwood_propagate, lewis_u, lewis_propagate, mass_peclet_u, mass_peclet_propagate, damkohler_u, damkohler_propagate, thiele_modulus_u, thiele_modulus_propagate, mass_stanton_u, mass_stanton_propagate, mass_biot_u, mass_biot_propagate
 
-Bibliography register: 63 of 69 public functions have a complete source and method entry; 6 are open gaps. See [the bibliography](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/pages/bibliography.md).
+Bibliography register: 59 of 65 public functions have a complete source and method entry; 6 are open gaps. See [the bibliography](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/pages/bibliography.md).
 
 ## Release notes
 

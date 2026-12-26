@@ -7,7 +7,3 @@ is_repeating_set
 pi_groups
 pi_value
 prototype_value
-Measured::new
-Measured::exact
-Measured::value
-Measured::std_dev

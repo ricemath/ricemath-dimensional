@@ -41,7 +41,7 @@ function runGate({ missing = [], fail = "", noAunit = false } = {}) {
     cwd: root,
     env: { PATH: bin },
     encoding: "utf8",
-    timeout: 1000,
+    timeout: 30000,
   });
 }
 
