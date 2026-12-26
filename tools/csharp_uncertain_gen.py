@@ -76,8 +76,50 @@ def main():
     dim.append("}")
     open("csharp/src/Native.Uncertain.cs", "w", encoding="utf-8").write("\n".join(native) + "\n")
     open("csharp/src/Dimensional.Uncertain.cs", "w", encoding="utf-8").write("\n".join(dim) + "\n")
+    readme_sections(funcs)
     print(len(funcs), "functions")
     return 0
+
+
+def plain_words(shared, heading):
+    """Gives the text after 'In plain words:' of one section of docs/pages/functions.md."""
+    m = re.search(r"^### %s\n\n\*\*In plain words:\*\* (.+)$" % re.escape(heading), shared, re.MULTILINE)
+    if not m:
+        raise SystemExit("no section for " + heading)
+    return m.group(1)
+
+
+def readme_sections(funcs):
+    """Rewrites the part of csharp/README.md between the propagate markers."""
+    shared = open("docs/pages/functions.md", encoding="utf-8").read()
+    begin = "<!-- propagate-sections begin (tools/csharp_uncertain_gen.py) -->"
+    end = "<!-- propagate-sections end -->"
+    out = [begin, ""]
+    for fn, names in funcs:
+        out += [
+            "### %sPropagate" % pascal(fn),
+            "",
+            "**In plain words:** %s" % plain_words(shared, fn + "_propagate"),
+            "",
+            "**Inputs:** `values` and `stdDevs` hold %d numbers in the order of `%s`; `correlation` is empty or holds %d numbers, row by row." % (len(names), pascal(fn), len(names) ** 2),
+            "",
+            "**Result:** An `Uncertain` record.",
+            "",
+            "**It fails when:** The plain call fails, a standard deviation or the matrix breaks a rule, or the output is unavailable. C# throws `DimensionalException`.",
+            "",
+        ]
+    us = ", ".join(fn + "_u" for fn, _ in funcs)
+    out += [
+        "Not in this language: " + us,
+        "",
+        "In C# the call with `Measured` inputs has the name of the plain method, so a `_u` name does not exist.",
+        "",
+        end,
+    ]
+    text = open("csharp/README.md", encoding="utf-8").read()
+    a = text.index(begin)
+    b = text.index(end) + len(end)
+    open("csharp/README.md", "w", encoding="utf-8").write(text[:a] + "\n".join(out) + text[b:])
 
 
 if __name__ == "__main__":
