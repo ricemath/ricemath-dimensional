@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Package tests: the crate package leaves out the tests that read files outside it or start another program (python3, node, git, a compiler). The gate and `release-ci.yml` run `cargo test` in the unpacked package; the other crates keep their function tests.
+
 - Ada gate: `ada/gate.sh` puts `$HOME/.local/opt/gnatcheck/gate-bin` first on PATH when it exists, so gnatcheck
   runs (the step still prints `SKIPPED: gnatcheck` when the tool is missing). A gnatcheck exit code other than 0
   fails the gate and prints `gnatcheck.out`. The rule name is `Metrics_Cyclomatic_Complexity:20` (the old name was

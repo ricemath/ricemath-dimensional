@@ -1,21 +1,25 @@
 # CI template
 
 This repository holds its own full workflow files. No workflow calls a workflow of another repository.
-The files in `.github/workflows/` are the template for the other libraries.
+The files use the roots template at commit `15fc77b485c44db343662499f8178473234f911f`.
+The source copies are in `docs/sources/ci-template/`.
+The wheel tests use `fixture_results` and `python/tests/test_replay.py`.
+The publish job keeps the existing PyPI configuration.
 
 ## Values to change
 
 Each file has one `env` block at the top. Change only these values for another library.
 
-| Name | Meaning | Files |
+| Name | Value | Files |
 | --- | --- | --- |
-| `LIB_CRATE` | Name of the main crate | `release-ci.yml` |
-| `LIB_CAPI_PACKAGE` | Cargo package of the C library | all three |
-| `LIB_CAPI_FILE` | File stem of the C library | `release-ci.yml`, `c-release.yml` |
-| `LIB_HEADER` | Name of the C header | `c-release.yml` |
-| `LIB_WASM_PACKAGE` | Cargo package of the wasm crate | `release-ci.yml`, `wheels.yml` |
-| `LIB_PYTHON_PACKAGE` | Name of the Python package | `release-ci.yml`, `wheels.yml` |
-| `LIB_REPLAY_EXAMPLE` | Example that writes the fixture replay | `release-ci.yml`, `wheels.yml` |
+| `LIB_CRATE` | `ricemath-dimensional` | `release-ci.yml` |
+| `LIB_CAPI_PACKAGE` | `ricemath-dimensional-capi` | all three |
+| `LIB_CAPI_FILE` | `ricemath_dimensional_capi` | all three |
+| `LIB_HEADER` | `ricemath_dimensional.h` | `c-release.yml` |
+| `LIB_WASM_PACKAGE` | `ricemath-dimensional-wasm` | `release-ci.yml`, `wheels.yml` |
+| `LIB_PYTHON_PACKAGE` | `pyrmathdimensional` | `release-ci.yml`, `wheels.yml` |
+| `LIB_REPLAY_EXAMPLE` | `fixture_results` | `release-ci.yml`, `wheels.yml` |
+| `LIB_RESULTS_VARIABLE` | `RICEMATH_DIMENSIONAL_RESULTS` | `wheels.yml` |
 
 The `publish` job of `wheels.yml` has fixed text, because PyPI and `tools/gate.sh` check it.
 Change its package name and URL by hand.
@@ -40,7 +44,7 @@ The job `check` runs the tests and a package check. The job `publish-crate` runs
 
 Values to change in the `env` block of `release.yml`:
 
-- `LIB_CRATE_INDEX_PATH`: the crates.io index path of the crate, for example `ri/ce/ricemath-roots`.
+- `LIB_CRATE_INDEX_PATH`: the crates.io index path of the crate, `ri/ce/ricemath-dimensional`.
 - `LIB_TOOLCHAIN`: the pinned Rust toolchain.
 
 Steps the owner does by hand:
@@ -49,3 +53,5 @@ Steps the owner does by hand:
 2. On crates.io, open the crate settings, then Trusted Publishing. Add this repository, the workflow file `release.yml` and the environment `crates-io`.
 3. Push one `v*` tag. The publish runs without the token.
 4. After that run works, delete the repository secret `CARGO_REGISTRY_TOKEN`.
+
+`release-ci.yml` tests the core crate from the unpacked package (`cargo package`, then `cargo test` in the unpacked folder) on each system; the emulated job reads `.github/cross.toml` through `CROSS_CONFIG`.
