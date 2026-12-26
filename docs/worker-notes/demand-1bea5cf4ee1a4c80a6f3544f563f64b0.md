@@ -7,3 +7,4 @@ Plan: fix rules name to Metrics_Cyclomatic_Complexity, add gate-bin PATH, fail g
 - 2026-12-26T12:34:30Z launcher: no commit for 60 s; 425 s elapsed. Files changed so far: ada/gate.sh, ada/gnatcheck.rules, ada/src/ricemath_dimensional-convection.adb, docs/worker-notes/demand-1bea5cf4ee1a4c80a6f3544f563f64b0.md.
 - 2026-12-26T12:35:31Z launcher: no commit for 60 s; 486 s elapsed. Files changed so far: ada/gate.sh, ada/gnatcheck.rules, ada/src/ricemath_dimensional-convection.adb, docs/worker-notes/demand-1bea5cf4ee1a4c80a6f3544f563f64b0.md.
 - 2026-12-26T12:36:32Z launcher: no commit for 60 s; 547 s elapsed. Files changed so far: ada/gate.sh, ada/gnatcheck.rules, ada/src/ricemath_dimensional-convection.adb, docs/worker-notes/demand-1bea5cf4ee1a4c80a6f3544f563f64b0.md.
+Done: rules fixed, gate.sh PATH+red on nonzero, Propagate split, ada/gate.sh passes, goto proof red (exit 1).

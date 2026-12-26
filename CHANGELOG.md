@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Ada gate: `ada/gate.sh` puts `$HOME/.local/opt/gnatcheck/gate-bin` first on PATH when it exists, so gnatcheck
+  runs (the step still prints `SKIPPED: gnatcheck` when the tool is missing). A gnatcheck exit code other than 0
+  fails the gate and prints `gnatcheck.out`. The rule name is `Metrics_Cyclomatic_Complexity:20` (the old name was
+  unknown). `Convection.Propagate` is split into private helpers; no result changes.
+
 - Rust API change (for release 0.2.0; the package version does not change): the exact fraction is now the
   shared type `ricemath_core::Fraction` (crate alias `num_core`), the same type as in the other exact libraries,
   and `ricemath_dimensional::Fraction` re-exports it. `Rational` stays as a deprecated type alias.
