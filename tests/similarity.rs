@@ -68,7 +68,7 @@ fn validation_order_and_rational_limits() {
     let bad = |result, want| {
         assert!(matches!(result, Err(Error::InvalidInput { name, .. }) if name == want));
     };
-    for exponent in [Fraction::new(1, 3).unwrap(), r(i64::MIN), r(i64::MAX)] {
+    for exponent in [Fraction::new(1, 3).unwrap(), r(i128::from(i64::MIN)), r(i128::from(i64::MAX))] {
         bad(pi_value(&[exponent], &[f64::NAN]), "group");
     }
     bad(pi_value::<f64>(&[r(1)], &[]), "values");

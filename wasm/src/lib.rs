@@ -212,6 +212,24 @@ fn indices(values: &[f64]) -> Result<Vec<usize>, Fault> {
     values.iter().map(|x| index(*x)).collect()
 }
 
+/// A fraction from `i64` parts with the rules of this library: a divisor of 0 is invalid input,
+/// and a reduced part that does not fit `i64` is `NoValue`.
+fn exact(n: i64, d: i64) -> Result<Fraction, Error> {
+    if d == 0 {
+        return Err(Error::InvalidInput {
+            name: "divisor",
+            reason: "must not be 0",
+        });
+    }
+    let no_fit = Error::NoValue {
+        reason: "an exact result does not fit in its integer type",
+    };
+    let f = Fraction::new(i128::from(n), i128::from(d)).ok_or(no_fit)?;
+    i64::try_from(f.numer()).map_err(|_| no_fit)?;
+    i64::try_from(f.denom()).map_err(|_| no_fit)?;
+    Ok(f)
+}
+
 /// The values as rationals: pairs of numerator and denominator.
 fn rationals(values: &[f64]) -> Result<Vec<Fraction>, Fault> {
     let mut group = Vec::with_capacity(values.len() / 2);
@@ -220,7 +238,7 @@ fn rationals(values: &[f64]) -> Result<Vec<Fraction>, Fault> {
             [n, d] => (int(*n)?, int(*d)?),
             _ => return Err(COUNT),
         };
-        group.push(core(Fraction::new(n, d), &["group"])?);
+        group.push(core(exact(n, d), &["group"])?);
     }
     Ok(group)
 }
@@ -338,8 +356,8 @@ fn pi_call(name: &[u8], args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
             let count = core(r, &["vars", "repeating", "out"])?;
             for row in rows.iter().take(count) {
                 for q in row.iter().take(vars.len()) {
-                    out.push(out_int(q.numer())?);
-                    out.push(out_int(q.denom())?);
+                    out.push(out_int(i64::try_from(q.numer()).map_err(|_| COUNT)?)?);
+                    out.push(out_int(i64::try_from(q.denom()).map_err(|_| COUNT)?)?);
                 }
             }
         }

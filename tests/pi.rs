@@ -29,7 +29,7 @@ fn pi_groups_text(s: &str) -> Result<Out<f64>, Error> {
     let len = usize::try_from(*rest.last().unwrap()).unwrap();
     let mut out = vec![[Fraction::ZERO; MAX_VARIABLES]; len];
     let groups = pi_groups(&vars, &repeating, &mut out)?;
-    let mut items = vec![Fraction::from_int(i64::try_from(groups).unwrap())];
+    let mut items = vec![Fraction::from_int(i128::try_from(groups).unwrap())];
     for row in out.iter().take(groups) {
         items.extend(row.iter().take(vars.len()).copied());
     }
@@ -48,7 +48,7 @@ fn each_value(function: &str, mut body: impl FnMut(&str)) {
 fn dimension_sum(vars: &[Dimension], row: &[Fraction], base: usize) -> Fraction {
     let mut sum = Fraction::ZERO;
     for (var, exponent) in vars.iter().zip(row) {
-        let power = Fraction::from_int(i64::from(var.exponents[base]));
+        let power = Fraction::from_int(i128::from(var.exponents[base]));
         sum = sum
             .checked_add(exponent.checked_mul(power).unwrap())
             .unwrap();
