@@ -295,7 +295,7 @@ test("Given empty owner fields in CITATION.cff, when the release-file step runs,
 test("Given ci.yml, when it is read, then push and pull request run the pinned gate", () => {
   const text = readFileSync(".github/workflows/ci.yml", "utf8");
   assert.match(text, /^name: gate$/m);
-  assert.match(text, /^on:\n {2}push:\n {4}branches: \[main, 'dev-\*', 'release\/\*\*'\]\n {4}tags: \['\*\*'\]\n {2}pull_request:\n/m);
+  assert.match(text, /^on: \[push, pull_request\]$/m);
   assert.match(text, /^permissions:\n {2}contents: read$/m);
   assert.match(text, /runs-on: ubuntu-24\.04/);
   const rustup = text.indexOf(
