@@ -292,7 +292,7 @@ use ricemath_dimensional::pi::{
     repeating_by_preference,
 };
 use ricemath_dimensional::{
-    BASE_COUNT, BASE_SYMBOLS, Dimension, Echelon, MAX_EXPONENT, MAX_VARIABLES, Rational, catalog,
+    BASE_COUNT, BASE_SYMBOLS, Dimension, Echelon, MAX_EXPONENT, MAX_VARIABLES, Fraction, catalog,
     find, nullspace_basis, product_dimension,
 };
 
@@ -490,7 +490,7 @@ fn d3_10_variable_count_and_exponent_boundaries() {
         "vars"
     );
     assert_eq!(invalid_field(default_repeating(&[], &mut rep)), "vars");
-    let mut g = [[Rational::ZERO; MAX_VARIABLES]; 17];
+    let mut g = [[Fraction::ZERO; MAX_VARIABLES]; 17];
     assert_eq!(invalid_field(pi_groups(&unit(17), &[0], &mut g)), "vars");
     let max = MAX_EXPONENT;
     let edge = dims(&[[max, 0, 0, 0, 0, 0, 0], [0, -max, 0, 0, 0, 0, 0]]);
@@ -548,9 +548,9 @@ fn d3_12_output_capacity() {
     assert!(repeating_by_preference(&v, &order, &mut p1).is_err());
     let mut p2 = [0usize; 2];
     assert_eq!(repeating_by_preference(&v, &order, &mut p2), Ok(2));
-    let mut gs = [[Rational::ZERO; MAX_VARIABLES]; 1];
+    let mut gs = [[Fraction::ZERO; MAX_VARIABLES]; 1];
     assert_eq!(invalid_field(pi_groups(&v, &r2, &mut gs)), "out");
-    let mut ge = [[Rational::ZERO; MAX_VARIABLES]; 2];
+    let mut ge = [[Fraction::ZERO; MAX_VARIABLES]; 2];
     assert_eq!(pi_groups(&v, &r2, &mut ge), Ok(2));
     let full = dims(&[[1, 0, 0, 0, 0, 0, 0], [0, 1, 0, 0, 0, 0, 0]]);
     let mut none: [[i64; MAX_VARIABLES]; 0] = [];
@@ -565,7 +565,7 @@ fn d3_13_pi_groups_repeating_set_checks() {
         [1, 1, 0, 0, 0, 0, 0],
         [2, 0, 0, 0, 0, 0, 0],
     ]);
-    let mut out = [[Rational::ZERO; MAX_VARIABLES]; 4];
+    let mut out = [[Fraction::ZERO; MAX_VARIABLES]; 4];
     assert!(pi_groups(&v, &[0, 0], &mut out).is_err(), "duplicate");
     assert!(pi_groups(&v, &[0, 9], &mut out).is_err(), "out of range");
     assert!(pi_groups(&v, &[0, 3], &mut out).is_err(), "dependent");
@@ -620,15 +620,15 @@ fn d3_15_pi_groups_with_half_exponents() {
         [0, 1, -1, 0, 0, 0, 0],
         [0, 0, 1, 0, 0, 0, 0],
     ]);
-    let mut out = [[Rational::ZERO; MAX_VARIABLES]; 3];
+    let mut out = [[Fraction::ZERO; MAX_VARIABLES]; 3];
     assert_eq!(pi_groups(&v, &[0, 2], &mut out), Ok(1));
     let g = out[0];
-    assert_eq!(g[1], Rational::ONE);
+    assert_eq!(g[1], Fraction::ONE);
     assert_eq!(g[0].denom(), 2, "exponent {:?}", g[0]);
     for base in 0..BASE_COUNT {
-        let mut s = Rational::ZERO;
+        let mut s = Fraction::ZERO;
         for (i, d) in v.iter().enumerate() {
-            let e = Rational::from_int(i64::from(d.exponents[base]));
+            let e = Fraction::from_int(i64::from(d.exponents[base]));
             s = s
                 .checked_add(g[i].checked_mul(e).expect("mul"))
                 .expect("add");
@@ -658,33 +658,33 @@ fn d3_16_dimension_overflow_and_cancellation() {
 
 #[test]
 fn d3_17_rational_checked_arithmetic() {
-    assert!(Rational::new(1, 0).is_err());
-    let r = Rational::new(6, -4).expect("reduce");
+    assert!(Fraction::new(1, 0).is_err());
+    let r = Fraction::new(6, -4).expect("reduce");
     assert_eq!((r.numer(), r.denom()), (-3, 2));
-    let max = Rational::from_int(i64::MAX);
+    let max = Fraction::from_int(i64::MAX);
     assert!(matches!(
-        max.checked_add(Rational::ONE),
+        max.checked_add(Fraction::ONE),
         Err(Error::NoValue { .. })
     ));
     assert!(matches!(
-        max.checked_mul(Rational::from_int(2)),
+        max.checked_mul(Fraction::from_int(2)),
         Err(Error::NoValue { .. })
     ));
-    let min = Rational::from_int(i64::MIN);
+    let min = Fraction::from_int(i64::MIN);
     assert!(min.checked_neg().is_err());
     assert!(matches!(
-        min.checked_sub(Rational::ONE),
+        min.checked_sub(Fraction::ONE),
         Err(Error::NoValue { .. })
     ));
-    assert!(Rational::ONE.checked_div(Rational::ZERO).is_err());
-    let third = Rational::new(1, 3).expect("third");
-    let half = Rational::new(1, 2).expect("half");
-    assert_eq!(third.checked_add(half), Rational::new(5, 6));
-    assert_eq!(third.checked_sub(half), Rational::new(-1, 6));
-    assert_eq!(third.checked_mul(half), Rational::new(1, 6));
-    assert_eq!(third.checked_div(half), Rational::new(2, 3));
-    assert_eq!(third.checked_neg(), Rational::new(-1, 3));
-    let tiny = Rational::new(1, i64::MAX).expect("tiny");
+    assert!(Fraction::ONE.checked_div(Fraction::ZERO).is_err());
+    let third = Fraction::new(1, 3).expect("third");
+    let half = Fraction::new(1, 2).expect("half");
+    assert_eq!(third.checked_add(half), Fraction::new(5, 6));
+    assert_eq!(third.checked_sub(half), Fraction::new(-1, 6));
+    assert_eq!(third.checked_mul(half), Fraction::new(1, 6));
+    assert_eq!(third.checked_div(half), Fraction::new(2, 3));
+    assert_eq!(third.checked_neg(), Fraction::new(-1, 3));
+    let tiny = Fraction::new(1, i64::MAX).expect("tiny");
     assert!(tiny.checked_mul(tiny).is_err());
 }
 
@@ -752,8 +752,8 @@ fn d3_20_catalog_and_find() {
 
 #[test]
 fn d3_21_similarity_argument_checks() {
-    let one = Rational::ONE;
-    let half = Rational::new(1, 2).expect("half");
+    let one = Fraction::ONE;
+    let half = Fraction::new(1, 2).expect("half");
     assert_eq!(pi_value(&[one, one], &[2.0f64, 3.0]), Ok(6.0));
     assert!(pi_value(&[half], &[4.0f64]).is_ok());
     assert!(pi_value::<f64>(&[], &[]).is_err());
@@ -763,11 +763,11 @@ fn d3_21_similarity_argument_checks() {
     assert!(pi_value(&[one], &[0.0f64]).is_err());
     assert!(pi_value(&[one], &[-1.0f64]).is_err());
     assert!(pi_value(&[one], &[f64::NAN]).is_err());
-    let third = Rational::new(1, 3).expect("third");
+    let third = Fraction::new(1, 3).expect("third");
     assert!(pi_value(&[third], &[2.0f64]).is_err(), "denominator 3");
-    assert!(pi_value(&[Rational::from_int(16)], &[1.0f64]).is_ok());
-    assert!(pi_value(&[Rational::from_int(17)], &[1.0f64]).is_err());
-    let g = [one, Rational::from_int(2), Rational::from_int(-1)];
+    assert!(pi_value(&[Fraction::from_int(16)], &[1.0f64]).is_ok());
+    assert!(pi_value(&[Fraction::from_int(17)], &[1.0f64]).is_err());
+    let g = [one, Fraction::from_int(2), Fraction::from_int(-1)];
     assert!(prototype_value(&g, &[1.0f64; 3], &[1.0; 3], 0).is_ok());
     assert!(prototype_value(&g, &[1.0f64; 3], &[1.0; 3], 2).is_ok());
     assert_eq!(
@@ -822,7 +822,7 @@ impl Gen {
     }
 }
 
-fn rank_fraction(rows: &[Vec<Rational>]) -> usize {
+fn rank_fraction(rows: &[Vec<Fraction>]) -> usize {
     let mut m = rows.to_vec();
     let (mut r, cols) = (0, m.first().map_or(0, Vec::len));
     for c in 0..cols {
@@ -844,11 +844,11 @@ fn rank_fraction(rows: &[Vec<Rational>]) -> usize {
     r
 }
 
-fn matrix_of(v: &[Dimension]) -> Vec<Vec<Rational>> {
+fn matrix_of(v: &[Dimension]) -> Vec<Vec<Fraction>> {
     (0..7)
         .map(|b| {
             v.iter()
-                .map(|d| Rational::from_int(i64::from(d.exponents[b])))
+                .map(|d| Fraction::from_int(i64::from(d.exponents[b])))
                 .collect()
         })
         .collect()
@@ -892,9 +892,9 @@ fn d4_2_nullspace_vectors() {
             assert!(d.is_dimensionless());
             assert_eq!(row[..n].iter().fold(0, |a, b| gcd(a, *b)), 1);
         }
-        let rows: Vec<Vec<Rational>> = out[..k]
+        let rows: Vec<Vec<Fraction>> = out[..k]
             .iter()
-            .map(|r| r[..n].iter().map(|x| Rational::from_int(*x)).collect())
+            .map(|r| r[..n].iter().map(|x| Fraction::from_int(*x)).collect())
             .collect();
         assert_eq!(rank_fraction(&rows), k);
     }
@@ -911,16 +911,16 @@ fn d4_3_pi_groups_are_dimensionless() {
         let c = default_repeating(&v, &mut rep).expect("default");
         assert_eq!(c, r);
         assert_eq!(is_repeating_set(&v, &rep[..c]), Ok(true));
-        let mut out = vec![[Rational::ZERO; MAX_VARIABLES]; n];
+        let mut out = vec![[Fraction::ZERO; MAX_VARIABLES]; n];
         let k = pi_groups(&v, &rep[..c], &mut out).expect("groups");
         assert_eq!(k, n - r);
         let free: Vec<usize> = (0..n).filter(|i| !rep[..c].contains(i)).collect();
         for (row, f) in out[..k].iter().zip(free) {
-            assert_eq!(row[f], Rational::ONE);
+            assert_eq!(row[f], Fraction::ONE);
             for base in 0..7 {
-                let mut s = Rational::ZERO;
+                let mut s = Fraction::ZERO;
                 for (i, d) in v.iter().enumerate() {
-                    let e = Rational::from_int(i64::from(d.exponents[base]));
+                    let e = Fraction::from_int(i64::from(d.exponents[base]));
                     s = s
                         .checked_add(row[i].checked_mul(e).expect("mul"))
                         .expect("add");
@@ -952,7 +952,7 @@ fn d4_4_preference_results_are_repeating_sets() {
         if let Some(first) = id.iter().find(|i| v[**i] != Dimension::DIMENSIONLESS) {
             assert!(b[..c].contains(first));
         }
-        let mut out = vec![[Rational::ZERO; MAX_VARIABLES]; n];
+        let mut out = vec![[Fraction::ZERO; MAX_VARIABLES]; n];
         assert_eq!(pi_groups(&v, &b[..c], &mut out), Ok(n - c));
     }
 }
@@ -1157,10 +1157,10 @@ fn d4_17_similarity_conservation() {
         let n = g.idx(1, 5);
         let vals: Vec<f64> = (0..n).map(|_| 1.0 + g.pos()).collect();
         let proto: Vec<f64> = (0..n).map(|_| 1.0 + g.pos()).collect();
-        assert_eq!(pi_value(&vec![Rational::ZERO; n], &vals), Ok(1.0));
+        assert_eq!(pi_value(&vec![Fraction::ZERO; n], &vals), Ok(1.0));
         for sign in [1, -1] {
-            let grp: Vec<Rational> = (0..n)
-                .map(|i| Rational::from_int(if i == 0 { sign } else { g.range(-2, 2) }))
+            let grp: Vec<Fraction> = (0..n)
+                .map(|i| Fraction::from_int(if i == 0 { sign } else { g.range(-2, 2) }))
                 .collect();
             let x = prototype_value(&grp, &vals, &proto, 0).expect("prototype");
             let mut p = proto.clone();
@@ -1231,9 +1231,9 @@ fn d1_1_d1_2_public_types_and_constants() {
     }
     assert_eq!((BASE_COUNT, MAX_EXPONENT, MAX_VARIABLES), (7, 16, 16));
     assert_eq!(BASE_SYMBOLS, ["M", "L", "T", "I", "Θ", "N", "J"]);
-    assert_eq!(Rational::new(2, 4), Rational::new(1, 2));
-    assert_eq!(Rational::new(-2, -4), Rational::new(1, 2));
-    assert_eq!(Rational::new(0, -5), Ok(Rational::ZERO));
+    assert_eq!(Fraction::new(2, 4), Fraction::new(1, 2));
+    assert_eq!(Fraction::new(-2, -4), Fraction::new(1, 2));
+    assert_eq!(Fraction::new(0, -5), Ok(Fraction::ZERO));
     assert_eq!((takes::<f32>(), takes::<f64>()), (3.0, 3.0));
 }
 
@@ -1243,7 +1243,7 @@ fn is_fn<F>(_f: F) {}
 fn d1_12_to_d1_14_signatures() {
     is_fn::<fn(&[Dimension], &mut [[i64; MAX_VARIABLES]]) -> Result<usize, Error>>(nullspace_basis);
     is_fn::<fn(&[Dimension], &mut [usize]) -> Result<usize, Error>>(default_repeating);
-    is_fn::<fn(&[Dimension], &[usize], &mut [[Rational; MAX_VARIABLES]]) -> Result<usize, Error>>(
+    is_fn::<fn(&[Dimension], &[usize], &mut [[Fraction; MAX_VARIABLES]]) -> Result<usize, Error>>(
         pi_groups,
     );
     is_fn::<for<'a> fn(Dimension, &'a mut [u8]) -> Result<&'a str, Error>>(format_dimension);
@@ -1254,10 +1254,10 @@ fn d1_12_to_d1_14_signatures() {
         repeating_by_preference,
     );
     is_fn::<fn(&[Dimension], &[usize]) -> Result<bool, Error>>(is_repeating_set);
-    is_fn::<fn(&[Rational], &[f32]) -> Result<f32, Error>>(pi_value::<f32>);
-    is_fn::<fn(&[Rational], &[f64]) -> Result<f64, Error>>(pi_value::<f64>);
-    is_fn::<fn(&[Rational], &[f32], &[f32], usize) -> Result<f32, Error>>(prototype_value::<f32>);
-    is_fn::<fn(&[Rational], &[f64], &[f64], usize) -> Result<f64, Error>>(prototype_value::<f64>);
+    is_fn::<fn(&[Fraction], &[f32]) -> Result<f32, Error>>(pi_value::<f32>);
+    is_fn::<fn(&[Fraction], &[f64]) -> Result<f64, Error>>(pi_value::<f64>);
+    is_fn::<fn(&[Fraction], &[f32], &[f32], usize) -> Result<f32, Error>>(prototype_value::<f32>);
+    is_fn::<fn(&[Fraction], &[f64], &[f64], usize) -> Result<f64, Error>>(prototype_value::<f64>);
     let f = ricemath_dimensional::Factor {
         name: "x",
         dimension: Dimension::LENGTH,
@@ -1575,7 +1575,7 @@ fn d5_10_go_errors_keep_variants_apart() {
 #[test]
 fn d5_12_go_cgo_maps_c_errors_to_core_errors() {
     let cgo = repo_text("go/cgo/dimensionalcgo.go");
-    for alias in ["Dimension", "Rational"] {
+    for alias in ["Dimension", "Fraction"] {
         let tail = format!("= dimensional.{alias}");
         assert!(cgo.contains(&tail), "cgo alias missing: {alias}");
     }

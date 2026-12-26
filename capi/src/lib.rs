@@ -11,7 +11,7 @@
 
 use core::ffi::c_char;
 use ricemath_dimensional::{
-    Dimension, Echelon, Error, Float, Rational, catalog, convection, flow, forces, heat, mass,
+    Dimension, Echelon, Error, Float, Fraction, catalog, convection, flow, forces, heat, mass,
     matrix, notation, nullspace, pi, uncertain::UncertainError,
 };
 
@@ -906,7 +906,7 @@ pub fn dimension_of(d: &Dimension) -> RmDimensionalDimension {
 
 /// The C struct of the core fraction `r`.
 #[must_use]
-pub fn rational_of(r: &Rational) -> RmDimensionalRational {
+pub fn rational_of(r: &Fraction) -> RmDimensionalRational {
     RmDimensionalRational {
         num: r.numer(),
         den: r.denom(),
@@ -1016,7 +1016,7 @@ unsafe fn default_repeating(v: Vars, n: usize, o: *mut usize, ol: usize, oc: *mu
 unsafe fn pi_groups(v: Vars, n: usize, r: *const usize, rn: usize, o: *mut Row<Rv>, ol: usize, oc: *mut usize) -> R {
     // SAFETY: `r` is not null and the caller gives `rn` entries.
     let rep = unsafe { core::slice::from_raw_parts(r, rn) };
-    let mut rows = [[Rational::ZERO; RM_DIMENSIONAL_MAX_VARIABLES]; RM_DIMENSIONAL_MAX_VARIABLES];
+    let mut rows = [[Fraction::ZERO; RM_DIMENSIONAL_MAX_VARIABLES]; RM_DIMENSIONAL_MAX_VARIABLES];
     let cap = rows
         .get_mut(..ol.min(RM_DIMENSIONAL_MAX_VARIABLES))
         .unwrap_or_default();
@@ -1075,9 +1075,9 @@ pub struct RmDimensionalNumber {
 /// Reduces a C fraction, accepting negative denominators.
 ///
 /// # Errors
-/// Returns the error of `Rational::new`.
-pub fn rational(r: &RmDimensionalRational) -> Result<Rational, Error> {
-    Rational::new(r.num, r.den)
+/// Returns the error of `Fraction::new`.
+pub fn rational(r: &RmDimensionalRational) -> Result<Fraction, Error> {
+    Fraction::new(r.num, r.den)
 }
 
 /// Copies a whole text, including its final 0 byte, or refuses it.
@@ -1165,7 +1165,7 @@ unsafe fn dimension_power(a: *const Dm, k: i32, out: *mut Dm) -> R {
     Ok(())
 }
 unsafe fn rational_new(num: i64, den: i64, out: *mut Rv) -> R {
-    let value = Rational::new(num, den).map_err(Fail::Core)?;
+    let value = Fraction::new(num, den).map_err(Fail::Core)?;
     // SAFETY: the caller gives a writable output struct.
     unsafe { put(out, rational_of(&value)) };
     Ok(())
@@ -1780,8 +1780,8 @@ unsafe fn is_repeating_set(v: Vars, n: usize, r: *const usize, rn: usize, o: *mu
     Ok(())
 }
 
-unsafe fn read_group(group: *const Rv, len: usize) -> Result<[Rational; 17], Fail> {
-    let mut result = [Rational::ZERO; 17];
+unsafe fn read_group(group: *const Rv, len: usize) -> Result<[Fraction; 17], Fail> {
+    let mut result = [Fraction::ZERO; 17];
     for (i, slot) in result.iter_mut().take(len).enumerate() {
         // SAFETY: the caller provides `len` readable fractions.
         *slot = rational(unsafe { &*group.wrapping_add(i) }).map_err(|e| Fail::In(e, "group"))?;
@@ -2293,7 +2293,7 @@ mod tests {
             assert_eq!(c_rep(&c, &mut idx, &mut count), 0);
             let k = pi::default_repeating(&set, &mut want_idx).unwrap();
             assert_eq!((count, idx[..k] == want_idx[..k]), (k, true));
-            let (mut g, mut want_g) = ([[rat(MARK, 1); 16]; 16], [[Rational::ZERO; 16]; 16]);
+            let (mut g, mut want_g) = ([[rat(MARK, 1); 16]; 16], [[Fraction::ZERO; 16]; 16]);
             let n = pi::pi_groups(&set, &want_idx[..k], &mut want_g).unwrap();
             assert_eq!(c_pi(&c, &idx[..k], &mut g, &mut count, ND), 0);
             assert_eq!(count, n);

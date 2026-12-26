@@ -2,7 +2,7 @@
 
 use ricemath_dimensional::notation::{format_dimension, parse_dimension};
 use ricemath_dimensional::pi::{pi_value, prototype_value};
-use ricemath_dimensional::{Dimension, Error, MAX_VARIABLES, Rational};
+use ricemath_dimensional::{Dimension, Error, MAX_VARIABLES, Fraction};
 
 #[test]
 fn zero_exponents_are_omitted_from_notation() {
@@ -60,7 +60,7 @@ fn exponent_syntax_and_integer_parser_agree_at_boundaries() {
 fn maximum_group_uses_every_factor_in_both_directions() {
     // A single 2 raised to +/-16 is exactly representable; move it through every slot.
     for exponent in [-16, 16] {
-        let group = [Rational::from_int(exponent); MAX_VARIABLES];
+        let group = [Fraction::from_int(exponent); MAX_VARIABLES];
         let expected: f64 = if exponent > 0 { 65536.0 } else { 1.0 / 65536.0 };
         for index in 0..MAX_VARIABLES {
             let mut values = [1.0_f64; MAX_VARIABLES];
@@ -78,8 +78,8 @@ fn prototype_keeps_all_factors_for_either_unknown_sign() {
     for exponent in [-16, 16] {
         for sign in [-1, 1] {
             for unknown in 0..MAX_VARIABLES {
-                let mut group = [Rational::from_int(exponent); MAX_VARIABLES];
-                group[unknown] = Rational::from_int(sign);
+                let mut group = [Fraction::from_int(exponent); MAX_VARIABLES];
+                group[unknown] = Fraction::from_int(sign);
                 let mut model = [1.0_f64; MAX_VARIABLES];
                 model[unknown] = 2.0;
                 for index in 0..MAX_VARIABLES {
@@ -108,7 +108,7 @@ fn prototype_keeps_all_factors_for_either_unknown_sign() {
 
 #[test]
 fn zero_powers_ignore_extreme_values_in_both_float_types() {
-    let group = [Rational::ZERO, Rational::ONE, Rational::ZERO];
+    let group = [Fraction::ZERO, Fraction::ONE, Fraction::ZERO];
     assert_eq!(
         pi_value(&group, &[f64::MAX, 2.0, f64::from_bits(1)])
             .unwrap()
@@ -135,15 +135,15 @@ fn zero_powers_ignore_extreme_values_in_both_float_types() {
 fn reduced_denominators_are_nonzero_including_zero_numerators() {
     for numerator in [i64::MIN, -1, 0, 1, i64::MAX] {
         for denominator in [i64::MIN, -1, 1, i64::MAX] {
-            if let Ok(value) = Rational::new(numerator, denominator) {
+            if let Ok(value) = Fraction::new(numerator, denominator) {
                 assert!(value.denom() > 0);
                 if numerator == 0 {
-                    assert_eq!(value, Rational::ZERO);
+                    assert_eq!(value, Fraction::ZERO);
                 }
             }
         }
         assert_eq!(
-            Rational::new(numerator, 0),
+            Fraction::new(numerator, 0),
             Err(Error::InvalidInput {
                 name: "divisor",
                 reason: "must not be 0",

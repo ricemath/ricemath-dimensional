@@ -1,13 +1,13 @@
 //! Given generated groups, when evaluated or scaled, then routes O, X and P agree.
 use ricemath_dimensional::pi::{pi_value, prototype_value};
-use ricemath_dimensional::{Error, Float, Rational, flow};
+use ricemath_dimensional::{Error, Float, Fraction, flow};
 fn replay<T: Float>(text: &str) {
     let mut counts = [0; 2];
     for line in text.lines().filter(|s| !s.starts_with('#')).skip(1) {
         let f: Vec<_> = line.split('\t').collect();
         let mut args = f[1].split(',');
         let n: usize = args.next().unwrap().parse().unwrap();
-        let half = |s: &str| Rational::new(s.parse().unwrap(), 2).unwrap();
+        let half = |s: &str| Fraction::new(s.parse().unwrap(), 2).unwrap();
         let group: Vec<_> = args.by_ref().take(n).map(half).collect();
         let float = |s: &str| T::from_f64(s.parse().unwrap());
         let mut values = || args.by_ref().take(n).map(float).collect::<Vec<_>>();
@@ -40,7 +40,7 @@ fn replay<T: Float>(text: &str) {
     assert_eq!(counts, [15, 15]);
 }
 fn properties<T: Float>() {
-    let r = Rational::from_int;
+    let r = Fraction::from_int;
     let a = [1.25, 2.5, 4.0, 0.5].map(T::from_f64);
     let group = [r(1), r(1), r(1), r(-1)];
     let close = |x: T, y: T| assert!((x - y).abs() <= T::from_f64(64.0) * T::EPSILON * y.abs());
@@ -64,11 +64,11 @@ fn generated_routes_and_properties() {
 }
 #[test]
 fn validation_order_and_rational_limits() {
-    let r = Rational::from_int;
+    let r = Fraction::from_int;
     let bad = |result, want| {
         assert!(matches!(result, Err(Error::InvalidInput { name, .. }) if name == want));
     };
-    for exponent in [Rational::new(1, 3).unwrap(), r(i64::MIN), r(i64::MAX)] {
+    for exponent in [Fraction::new(1, 3).unwrap(), r(i64::MIN), r(i64::MAX)] {
         bad(pi_value(&[exponent], &[f64::NAN]), "group");
     }
     bad(pi_value::<f64>(&[r(1)], &[]), "values");

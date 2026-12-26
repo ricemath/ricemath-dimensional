@@ -3,7 +3,7 @@
 use pyo3::buffer::{Element, PyBuffer};
 use pyo3::exceptions::{PyIndexError, PyValueError};
 use pyo3::prelude::*;
-use ricemath_dimensional::{Dimension, Error, Rational};
+use ricemath_dimensional::{Dimension, Error, Fraction};
 
 /// The exception of the core error `e`, through the one mapping function of the module.
 pub(crate) fn raise(m: &Bound<'_, PyModule>, e: &Error) -> PyErr {
@@ -69,14 +69,14 @@ pub(crate) fn dimensions(obj: &Bound<'_, PyAny>) -> PyResult<Vec<Dimension>> {
 
 /// The exponents of the group `obj`, each read through `fractions.Fraction` as the ctypes
 /// layer reads it.
-pub(crate) fn group(m: &Bound<'_, PyModule>, obj: &Bound<'_, PyAny>) -> PyResult<Vec<Rational>> {
+pub(crate) fn group(m: &Bound<'_, PyModule>, obj: &Bound<'_, PyAny>) -> PyResult<Vec<Fraction>> {
     let fraction = m.py().import("fractions")?.getattr("Fraction")?;
     let mut out = Vec::new();
     for x in obj.try_iter()? {
         let value = fraction.call1((x?,))?;
         let num = value.getattr("numerator")?.extract::<i64>()?;
         let den = value.getattr("denominator")?.extract::<i64>()?;
-        out.push(Rational::new(num, den).map_err(|e| raise(m, &e))?);
+        out.push(Fraction::new(num, den).map_err(|e| raise(m, &e))?);
     }
     Ok(out)
 }

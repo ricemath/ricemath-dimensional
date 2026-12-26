@@ -186,7 +186,7 @@ mod common {
         Ok((dims, rest.to_vec()))
     }
 
-    /// The comma-separated text of a list of values (integers or `Rational` values).
+    /// The comma-separated text of a list of values (integers or `Fraction` values).
     pub(crate) fn join<D: Display>(items: &[D]) -> String {
         items
             .iter()
@@ -448,7 +448,7 @@ use ricemath_dimensional::pi::{
     is_repeating_set, pi_value, prototype_value, repeating_by_preference,
 };
 use ricemath_dimensional::{
-    Dimension, Error, MAX_VARIABLES, Rational, biot, bond, capillary, catalog, default_repeating,
+    Dimension, Error, MAX_VARIABLES, Fraction, biot, bond, capillary, catalog, default_repeating,
     eckert, euler, find, format_dimension, fourier, froude, grashof, knudsen, lewis, mach,
     mass_peclet, nullspace_basis, nusselt, parse_dimension, peclet, pi_groups, prandtl,
     product_dimension, rank, rayleigh, reynolds, reynolds_kinematic, richardson, schmidt, sherwood,
@@ -536,9 +536,9 @@ fn groups_text(s: &str) -> Result<Out<f64>, Error> {
         .map(|&index| usize::try_from(index).map_err(|_| bad_fixture()))
         .collect::<Result<Vec<_>, _>>()?;
     let len = usize::try_from(*rest.last().ok_or_else(bad_fixture)?).map_err(|_| bad_fixture())?;
-    let mut out = vec![[Rational::ZERO; MAX_VARIABLES]; len];
+    let mut out = vec![[Fraction::ZERO; MAX_VARIABLES]; len];
     let k = pi_groups(&vars, &repeating, &mut out)?;
-    let mut items = vec![Rational::from_int(
+    let mut items = vec![Fraction::from_int(
         i64::try_from(k).map_err(|_| bad_fixture())?,
     )];
     for row in out.iter().take(k) {
@@ -555,7 +555,7 @@ fn similarity_value<T: Float>(s: &str, group_only: bool) -> Result<Out<T>, Error
     for _ in 0..n {
         // The fixture holds the numerator of a half-step exponent.
         let numerator: i64 = next()?.parse().map_err(|_| bad_fixture())?;
-        group.push(Rational::new(numerator, 2)?);
+        group.push(Fraction::new(numerator, 2)?);
     }
     let mut floats = |count: usize| -> Result<Vec<T>, Error> {
         (0..count)

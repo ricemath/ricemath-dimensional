@@ -7,12 +7,12 @@
 //! The reference value comes from exact mathematics: `x^256` for 16 factors
 //! of `x^16`.
 
-use ricemath_dimensional::Rational;
+use ricemath_dimensional::Fraction;
 use ricemath_dimensional::pi::pi_value;
 
 #[test]
 fn largest_group_uses_every_factor() {
-    let group = [Rational::from_int(16); 16];
+    let group = [Fraction::from_int(16); 16];
     let values = [1.0001_f64; 16];
     let got = pi_value(&group, &values).expect("finite value");
     let want = 1.0001_f64.powi(256);
@@ -21,7 +21,7 @@ fn largest_group_uses_every_factor() {
 
 #[test]
 fn largest_negative_group_uses_every_factor() {
-    let group = [Rational::from_int(-16); 16];
+    let group = [Fraction::from_int(-16); 16];
     let values = [1.0001_f64; 16];
     let got = pi_value(&group, &values).expect("finite value");
     let want = 1.0001_f64.powi(-256);

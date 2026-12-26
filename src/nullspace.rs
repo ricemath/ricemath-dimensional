@@ -28,7 +28,7 @@
 //! 1. e = crate::matrix::Echelon::new(vars)?; r = e.rank(); k = n - r.
 //! 2. For each free column j (a column that is not in e.pivots()) in increasing order:
 //!    v[j] = 1; v[pivots[i]] = -e.entry(i, j) for i in 0..r; every other entry 0
-//!    (exact Rational values).
+//!    (exact Fraction values).
 //! 3. Multiply v by the least common multiple of the denominators of its entries, then
 //!    divide by the greatest common divisor of the (integer) entries. The entry v[j] stays
 //!    greater than 0. Write the integers in the next row of out.
@@ -40,7 +40,7 @@
 use crate::dimension::Dimension;
 use crate::error::{Error, invalid, too_large};
 use crate::matrix::{Echelon, MAX_VARIABLES, check_variables};
-use crate::rational::Rational;
+use num_core::Fraction;
 
 /// Finds independent ways to combine measurements so their units cancel. Use it when you need whole-number powers.
 ///
@@ -135,9 +135,9 @@ fn primitive_for_column(
     free: usize,
     width: usize,
 ) -> Result<[i64; MAX_VARIABLES], Error> {
-    let mut values = [Rational::ZERO; MAX_VARIABLES];
+    let mut values = [Fraction::ZERO; MAX_VARIABLES];
     if let Some(slot) = values.get_mut(free) {
-        *slot = Rational::ONE;
+        *slot = Fraction::ONE;
     }
     for (row, &pivot) in echelon.pivots().iter().enumerate() {
         let against = crate::rational::neg(echelon.entry(row, free))?;
@@ -150,7 +150,7 @@ fn primitive_for_column(
 
 /// `values[..width]` times the lcm of the denominators, divided by the gcd of the entries.
 fn primitive_integers(
-    values: &[Rational; MAX_VARIABLES],
+    values: &[Fraction; MAX_VARIABLES],
     width: usize,
 ) -> Result<[i64; MAX_VARIABLES], Error> {
     let multiple = values

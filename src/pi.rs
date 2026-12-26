@@ -9,7 +9,7 @@
 //! ```text
 //! pub fn default_repeating(vars: &[Dimension], out: &mut [usize]) -> Result<usize, Error>
 //! pub fn pi_groups(vars: &[Dimension], repeating: &[usize],
-//!     out: &mut [[Rational; MAX_VARIABLES]]) -> Result<usize, Error>
+//!     out: &mut [[Fraction; MAX_VARIABLES]]) -> Result<usize, Error>
 //! ```
 //!
 //! | Spec | Functions | Fixture |
@@ -50,7 +50,7 @@ use crate::dimension::Dimension;
 use crate::error::{Error, Rule, check, invalid, too_large};
 use crate::float::Float;
 use crate::matrix::{Echelon, MAX_EXPONENT, MAX_VARIABLES, check_variables};
-use crate::rational::Rational;
+use num_core::Fraction;
 
 /// Chooses measurements that can cancel the units of the others. Use it when you have no preferred choice.
 ///
@@ -262,14 +262,14 @@ fn check_indices(vars: &[Dimension], indices: &[usize], name: &'static str) -> R
 ///
 /// ```
 /// use ricemath_dimensional::pi::pi_groups;
-/// use ricemath_dimensional::{Dimension, Rational, MAX_VARIABLES};
+/// use ricemath_dimensional::{Dimension, Fraction, MAX_VARIABLES};
 /// // Area, length and time. Repeating area and time: length has exponent -1/2 on area.
 /// let vars = [Dimension::AREA, Dimension::LENGTH, Dimension::TIME];
-/// let mut out = [[Rational::ZERO; MAX_VARIABLES]; 1];
+/// let mut out = [[Fraction::ZERO; MAX_VARIABLES]; 1];
 /// assert_eq!(pi_groups(&vars, &[0, 2], &mut out), Ok(1));
-/// assert_eq!(out[0][0], Rational::new(-1, 2).unwrap());
-/// assert_eq!(out[0][1], Rational::ONE);
-/// assert_eq!(out[0][2], Rational::ZERO);
+/// assert_eq!(out[0][0], Fraction::new(-1, 2).unwrap());
+/// assert_eq!(out[0][1], Fraction::ONE);
+/// assert_eq!(out[0][2], Fraction::ZERO);
 /// ```
 ///
 /// # See also
@@ -288,7 +288,7 @@ fn check_indices(vars: &[Dimension], indices: &[usize], name: &'static str) -> R
 pub fn pi_groups(
     vars: &[Dimension],
     repeating: &[usize],
-    out: &mut [[Rational; MAX_VARIABLES]],
+    out: &mut [[Fraction; MAX_VARIABLES]],
 ) -> Result<usize, Error> {
     check_variables(vars)?;
     let rank = Echelon::new(vars)?.rank();
@@ -397,13 +397,13 @@ fn store(
 /// Group of the free variable `variable` at permuted column `at`: exponent 1 there,
 /// `a_j = -e.entry(j, at)` on the repeating variables, and 0 everywhere else.
 fn fill_row(
-    row: &mut [Rational; MAX_VARIABLES],
+    row: &mut [Fraction; MAX_VARIABLES],
     form: &Echelon,
     repeating: &[usize],
     variable: usize,
     at: usize,
 ) -> Result<(), Error> {
-    row.fill(Rational::ZERO);
+    row.fill(Fraction::ZERO);
     for (pivot, &index) in repeating.iter().enumerate() {
         let exponent = crate::rational::neg(form.entry(pivot, at))?;
         if let Some(slot) = row.get_mut(index) {
@@ -411,7 +411,7 @@ fn fill_row(
         }
     }
     if let Some(slot) = row.get_mut(variable) {
-        *slot = Rational::ONE;
+        *slot = Fraction::ONE;
     }
     Ok(())
 }
@@ -427,8 +427,8 @@ fn fill_row(
 /// Returns [`Error::NoValue`] if the result overflows the float type.
 /// # Examples
 /// ```
-/// use ricemath_dimensional::{Rational, pi::pi_value};
-/// assert_eq!(pi_value(&[Rational::from_int(-1)], &[4.0]), Ok(0.25));
+/// use ricemath_dimensional::{Fraction, pi::pi_value};
+/// assert_eq!(pi_value(&[Fraction::from_int(-1)], &[4.0]), Ok(0.25));
 /// ```
 /// # See also
 /// [`pi_groups`] constructs groups; [`prototype_value`] preserves their values.
@@ -440,7 +440,7 @@ fn fill_row(
 /// # How it fits
 /// Use [`crate::pi::pi_groups`] to derive dimension-canceling powers, or [`crate::pi::prototype_value`] to match a group between two systems.
 /// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
-pub fn pi_value<T: Float>(group: &[Rational], values: &[T]) -> Result<T, Error> {
+pub fn pi_value<T: Float>(group: &[Fraction], values: &[T]) -> Result<T, Error> {
     let powers = half_powers(group)?;
     check_values(values, group.len(), "values")?;
     evaluate(&powers, values, None)
@@ -457,8 +457,8 @@ pub fn pi_value<T: Float>(group: &[Rational], values: &[T]) -> Result<T, Error> 
 /// Returns [`Error::NoValue`] if the result overflows the float type.
 /// # Examples
 /// ```
-/// use ricemath_dimensional::{Rational, pi::prototype_value};
-/// let group = [Rational::ONE, Rational::from_int(-1)];
+/// use ricemath_dimensional::{Fraction, pi::prototype_value};
+/// let group = [Fraction::ONE, Fraction::from_int(-1)];
 /// assert_eq!(prototype_value(&group, &[2.0, 4.0], &[1.0, 8.0], 0), Ok(4.0));
 /// ```
 /// # See also
@@ -472,7 +472,7 @@ pub fn pi_value<T: Float>(group: &[Rational], values: &[T]) -> Result<T, Error> 
 /// Use [`crate::pi::pi_value`] to compare group values and [`crate::pi::pi_groups`] to derive the group powers.
 /// Read about [floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic) on Wikipedia.
 pub fn prototype_value<T: Float>(
-    group: &[Rational],
+    group: &[Fraction],
     model: &[T],
     prototype: &[T],
     unknown: usize,
@@ -487,7 +487,7 @@ pub fn prototype_value<T: Float>(
     evaluate(&powers, model, Some((prototype, unknown, power / 2)))
 }
 
-fn half_powers(group: &[Rational]) -> Result<[i64; MAX_VARIABLES], Error> {
+fn half_powers(group: &[Fraction]) -> Result<[i64; MAX_VARIABLES], Error> {
     if group.is_empty() || group.len() > MAX_VARIABLES {
         return Err(invalid("group", "must hold 1 to 16 exponents"));
     }

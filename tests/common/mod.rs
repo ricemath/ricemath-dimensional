@@ -25,7 +25,7 @@ use std::collections::HashMap;
 use std::fs;
 use std::path::PathBuf;
 
-use ricemath_dimensional::{Dimension, Error, Float, Rational};
+use ricemath_dimensional::{Dimension, Error, Float, Fraction};
 
 /// One data row of a fixture file.
 #[derive(Clone, Debug)]
@@ -177,7 +177,7 @@ pub(crate) fn variables(s: &str) -> (Vec<Dimension>, Vec<i64>) {
     (dims, v[7 * n + 1..].to_vec())
 }
 
-/// The comma-separated text of a list of values (integers or [`Rational`] values).
+/// The comma-separated text of a list of values (integers or [`Fraction`] values).
 pub(crate) fn join<D: Display>(items: &[D]) -> String {
     items
         .iter()
@@ -200,8 +200,8 @@ fn check_decoders() {
     let (d, rest) = variables("2,1,-1,-2,0,0,0,0,0,1,0,0,0,0,0,5,-6");
     assert_eq!(d, [Dimension::PRESSURE, Dimension::LENGTH]);
     assert_eq!(rest, [5, -6]);
-    let half = Rational::new(-1, 2).unwrap();
-    assert_eq!(join(&[Rational::ONE, half]), "1,-1/2");
+    let half = Fraction::new(-1, 2).unwrap();
+    assert_eq!(join(&[Fraction::ONE, half]), "1,-1/2");
     assert_eq!(join(&ints("3,-4")), "3,-4");
     let kinds: [Out<f64>; 2] = [Out::Value(1.0), Out::Text("1".to_string())];
     assert_ne!(kinds[0], kinds[1]);

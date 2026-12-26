@@ -1,6 +1,6 @@
 //! Given exponent limits, when pi groups are evaluated, then exact values and errors agree.
 use ricemath_dimensional::pi::{pi_value, prototype_value};
-use ricemath_dimensional::{Error, Float, Rational};
+use ricemath_dimensional::{Error, Float, Fraction};
 
 fn exponent_boundaries<T: Float>() {
     // Given integral and half-integral exponents at both signs of the allowed boundary,
@@ -11,12 +11,12 @@ fn exponent_boundaries<T: Float>() {
         (31, 2, 2_147_483_648.0),
         (-31, 2, 1.0 / 2_147_483_648.0),
     ] {
-        let exponent = Rational::new(numerator, denominator).unwrap();
+        let exponent = Fraction::new(numerator, denominator).unwrap();
         let value = pi_value(&[exponent], &[T::from_f64(4.0)]).unwrap();
         assert_eq!(value.to_f64().to_bits(), expected.to_bits());
 
         // Solving x * 4^exponent = 1 gives the reciprocal, also an exact power of two.
-        let group = [Rational::ONE, exponent];
+        let group = [Fraction::ONE, exponent];
         let model = [T::ONE; 2];
         let prototype = [T::ONE, T::from_f64(4.0)];
         let solved = prototype_value(&group, &model, &prototype, 0).unwrap();
@@ -34,11 +34,11 @@ fn rejected_exponents<T: Float>() {
     // Given exponents just beyond either bound, when values are invalid too,
     // then group validation wins for both public entry points.
     for (numerator, denominator) in [(17, 1), (-17, 1), (33, 2), (-33, 2)] {
-        let exponent = Rational::new(numerator, denominator).unwrap();
+        let exponent = Fraction::new(numerator, denominator).unwrap();
         let invalid = T::from_f64(f64::NAN);
         for result in [
             pi_value(&[exponent], &[invalid]),
-            prototype_value(&[Rational::ONE, exponent], &[invalid; 2], &[invalid; 2], 0),
+            prototype_value(&[Fraction::ONE, exponent], &[invalid; 2], &[invalid; 2], 0),
         ] {
             assert_eq!(
                 result,
