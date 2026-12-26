@@ -4,7 +4,7 @@
 //! parts, always reduced, with checked operations that give `None` when a result does not fit.
 //! This library keeps its own limit: an exponent whose reduced numerator or denominator does
 //! not fit in `i64` is [`Error::NoValue`], and a division by 0 is [`Error::InvalidInput`] with
-//! the name `divisor`. Each result of this library goes through the private function [`fit`].
+//! the name `divisor`. Each result of this library goes through the private function `fit`.
 
 use num_core::Fraction;
 
