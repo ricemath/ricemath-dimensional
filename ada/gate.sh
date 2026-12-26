@@ -5,6 +5,11 @@ export RICEMATH_ADA_OBJ="$PWD/target/ada"
 step() { printf '\n== %s\n' "$*"; }
 skip() { printf 'SKIPPED: %s\n' "$1"; }
 
+# The gnatcheck tool may sit in a folder that is not on the default PATH.
+if [ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]; then
+  PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"
+fi
+
 build_ready=false
 if command -v gprbuild >/dev/null 2>&1 && command -v gnat >/dev/null 2>&1; then
   build_ready=true
@@ -23,7 +28,15 @@ else skip gnatformat; fi
 
 step "Ada: gnatcheck"
 if "$build_ready" && command -v gnatcheck >/dev/null 2>&1; then
-  (cd ada && gnatcheck -P ricemath_dimensional.gpr)
+  rc=0
+  (cd ada && gnatcheck -P ricemath_dimensional.gpr) || rc=$?
+  if [ "$rc" -ne 0 ]; then
+    if [ -s "$RICEMATH_ADA_OBJ/lib/gnatcheck.out" ]; then
+      cat "$RICEMATH_ADA_OBJ/lib/gnatcheck.out"
+    fi
+    printf 'gnatcheck failed with exit code %s\n' "$rc" >&2
+    exit "$rc"
+  fi
 else skip gnatcheck; fi
 
 step "Ada: gnatprove level 2, silver, on the SPARK units"
