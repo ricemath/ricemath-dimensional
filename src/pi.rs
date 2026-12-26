@@ -92,7 +92,7 @@ use num_core::Fraction;
 ///
 /// # References
 /// Method: [docs/methods/pi.md#default_repeating](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/methods/pi.md#default_repeating).
-/// Sources: `Buckingham pi theorem and dimensional analysis, textbook form (the spec names no single work) (unknown, unknown)`: not read by the authors. Status: open gap: Gauss-Jordan elimination; no source was read.
+/// Sources: no outside source (a definition of this library). Status: complete.
 ///
 /// # How it fits
 /// Pass the written positions to [`crate::pi::pi_groups`], or use [`crate::pi::repeating_by_preference`] to control selection order.
@@ -136,7 +136,7 @@ pub fn default_repeating(vars: &[Dimension], out: &mut [usize]) -> Result<usize,
 ///
 /// # References
 /// Method: [docs/methods/pi.md#repeating_by_preference](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/methods/pi.md#repeating_by_preference).
-/// Sources: `Buckingham pi theorem and dimensional analysis, textbook form (the spec names no single work) (unknown, unknown)`: not read by the authors. Status: open gap: Gauss-Jordan elimination; no source was read.
+/// Sources: no outside source (a definition of this library). Status: complete.
 ///
 /// # How it fits
 /// Pass its selected positions to [`crate::pi::pi_groups`], or use [`crate::pi::default_repeating`] for input order.
@@ -194,7 +194,7 @@ pub fn repeating_by_preference(
 ///
 /// # References
 /// Method: [docs/methods/pi.md#is_repeating_set](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/methods/pi.md#is_repeating_set).
-/// Sources: `Buckingham pi theorem and dimensional analysis, textbook form (the spec names no single work) (unknown, unknown)`: not read by the authors. Status: open gap: Gauss-Jordan elimination; no source was read.
+/// Sources: no outside source (a definition of this library). Status: complete.
 ///
 /// # How it fits
 /// Call it before [`crate::pi::pi_groups`] when checking a user-selected set, or let [`crate::pi::default_repeating`] choose one.

@@ -419,12 +419,10 @@ refs = [
 note = "exponent vector arithmetic; the SI Brochure is named as see-also and was not read"
 
 ["Echelon::new"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/matrix.md#echelonnew"
-refs = [
-  { work = "buckingham-pi", locator = "missing", read = "none", role = "see-also" },
-]
-note = "Gauss-Jordan elimination; no source was read"
+refs = []
+note = "reduced row echelon form; correctness derived in the section from the row-operation invariants"
 
 ["Echelon::*"]
 kind = "definition"
@@ -449,12 +447,10 @@ refs = [
 note = "sum of exponent vectors weighted by integer powers"
 
 ["nullspace_basis"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/nullspace.md#nullspace_basis"
-refs = [
-  { work = "buckingham-pi", locator = "missing", read = "none", role = "see-also" },
-]
-note = "null space from the echelon form; no source was read"
+refs = []
+note = "derived in the section: D k = 0 and the free columns of the reduced form"
 
 ["format_dimension"]
 kind = "definition"
@@ -487,28 +483,22 @@ refs = []
 note = "linear lookup in the catalog table"
 
 ["default_repeating"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/pi.md#default_repeating"
-refs = [
-  { work = "buckingham-pi", locator = "missing", read = "none", role = "see-also" },
-]
-note = "rank and pivots of Gauss-Jordan elimination; no source was read"
+refs = []
+note = "derived in the section: pivot columns are the greedy independent set in index order"
 
 ["repeating_by_preference"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/pi.md#repeating_by_preference"
-refs = [
-  { work = "buckingham-pi", locator = "missing", read = "none", role = "see-also" },
-]
-note = "rank and pivots of Gauss-Jordan elimination; no source was read"
+refs = []
+note = "derived in the section: greedy choice in the given order (exchange property)"
 
 ["is_repeating_set"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/pi.md#is_repeating_set"
-refs = [
-  { work = "buckingham-pi", locator = "missing", read = "none", role = "see-also" },
-]
-note = "rank and pivots of Gauss-Jordan elimination; no source was read"
+refs = []
+note = "derived in the section: independent columns, as many as the rank"
 
 ["pi_groups"]
 kind = "derived"

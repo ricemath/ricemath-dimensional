@@ -4,15 +4,21 @@ Notation: `n` = `vars.len()` (1 to 16), `r` = rank of the dimension matrix of `v
 
 ## default_repeating
 
-What it calculates: a default set of repeating variables. Steps: (1) `check_variables`. (2) `Echelon::new(vars)`. (3) If `out.len() < r`, return `Error::InvalidInput` naming `out`. (4) Copy the pivot columns to `out[0..r]` and return `r`. The pivots are the first independent columns in index order. The method is the Gauss-Jordan elimination of `Echelon::new`; no source was read.
+What it calculates: a default set of repeating variables. Steps: (1) `check_variables`. (2) `Echelon::new(vars)`. (3) If `out.len() < r`, return `Error::InvalidInput` naming `out`. (4) Copy the pivot columns to `out[0..r]` and return `r`. The pivots are the first independent columns in index order.
+
+Derivation: a set of variables is repeating if its columns are independent and as many as the rank `r`. In `Echelon::new` a column gets a pivot exactly when it is not a combination of the earlier columns (a nonzero entry is left below the current rank after the earlier columns are cleared), so the pivots are the columns that raise the rank when the columns are taken in index order. The pivot columns of `R` are the unit columns `e_0 .. e_{r-1}`, so they are independent, and there are `r` of them. Hence the pivot columns of the original matrix are independent (row operations keep each linear relation between the columns) and `r` in number, a repeating set.
 
 ## repeating_by_preference
 
-What it calculates: the first independent variables when the variables are taken in the order `order`. Steps: (1) `check_variables`. (2) `order.len()` must equal `n`, else `Error::InvalidInput` naming `order`; each index must be less than `n` and appear once (`check_indices`, name `order`). (3) Build the columns in the order of `order` and form `Echelon::new` of them. (4) If `out.len() < r`, return `Error::InvalidInput` naming `out`. (5) For each pivot position `p`, write `order[p]` to `out`. Return `r`. The method is the Gauss-Jordan elimination of `Echelon::new` on a permuted matrix; no source was read.
+What it calculates: the first independent variables when the variables are taken in the order `order`. Steps: (1) `check_variables`. (2) `order.len()` must equal `n`, else `Error::InvalidInput` naming `order`; each index must be less than `n` and appear once (`check_indices`, name `order`). (3) Build the columns in the order of `order` and form `Echelon::new` of them. (4) If `out.len() < r`, return `Error::InvalidInput` naming `out`. (5) For each pivot position `p`, write `order[p]` to `out`. Return `r`.
+
+Derivation: the code permutes the columns by `order` and applies the argument of `default_repeating`: a permuted position gets a pivot exactly when its column is not a combination of the earlier permuted columns, that is, when it raises the rank of the set kept so far. This is the greedy choice: go through the variables in the order and keep each one that raises the rank. The kept columns are independent by construction. They number `r`: if fewer, some skipped column would lie outside their span, but a skipped column is in the span of the earlier kept ones, so every column is in the span of the kept ones, the rank of the kept set is `r`, and `r` independent columns are `r` in number (the exchange property of independent sets). `order[p]` maps the permuted position back to the variable index.
 
 ## is_repeating_set
 
-What it calculates: whether `repeating` is a valid repeating set. Steps: (1) `check_variables`. (2) `check_indices` (range and no duplicate; name `repeating`). (3) `r` = rank of `vars`. (4) Return true when `repeating.len() == r` and the rank of the dimension matrix of the chosen variables alone is `r`. An empty set is valid exactly when `r = 0`. The method is the rank of `Echelon::new`; no source was read.
+What it calculates: whether `repeating` is a valid repeating set. Steps: (1) `check_variables`. (2) `check_indices` (range and no duplicate; name `repeating`). (3) `r` = rank of `vars`. (4) Return true when `repeating.len() == r` and the rank of the dimension matrix of the chosen variables alone is `r`. An empty set is valid exactly when `r = 0`.
+
+Derivation: by the definition above a set is repeating if its columns are independent and as many as the rank `r`. Independent columns have rank equal to their count. So the set is repeating exactly when `repeating.len() == r` and the rank of the chosen columns alone is `r` (that rank is at most the count, and equal to the count only for independent columns). With `r = 0` all variables are dimensionless and only the empty set passes.
 
 ## pi_groups
 

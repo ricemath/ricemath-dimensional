@@ -109,13 +109,8 @@ Buckingham pi theorem and dimensional analysis, textbook form (the spec names no
 
 Read state: not read by the authors.
 
-- `Echelon::new`: not read by the authors
 - `rank`: not read by the authors
 - `product_dimension`: not read by the authors
-- `nullspace_basis`: not read by the authors
-- `default_repeating`: not read by the authors
-- `repeating_by_preference`: not read by the authors
-- `is_repeating_set`: not read by the authors
 - `pi_groups`: not read by the authors
 - `pi_value`: not read by the authors
 - `prototype_value`: not read by the authors
@@ -134,4 +129,4 @@ Read state: not read by the authors.
 - `format_dimension`: not read by the authors
 - `parse_dimension`: not read by the authors
 
-Complete functions: 59 of 65. Open gaps: 6.
+Complete functions: 64 of 65. Open gaps: 1.
