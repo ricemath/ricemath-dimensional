@@ -135,19 +135,15 @@ fn zero_powers_ignore_extreme_values_in_both_float_types() {
 fn reduced_denominators_are_nonzero_including_zero_numerators() {
     for numerator in [i64::MIN, -1, 0, 1, i64::MAX] {
         for denominator in [i64::MIN, -1, 1, i64::MAX] {
-            if let Ok(value) = Fraction::new(numerator, denominator) {
+            if let Some(value) = Fraction::new(i128::from(numerator), i128::from(denominator)) {
                 assert!(value.denom() > 0);
                 if numerator == 0 {
                     assert_eq!(value, Fraction::ZERO);
                 }
             }
         }
-        assert_eq!(
-            Fraction::new(numerator, 0),
-            Err(Error::InvalidInput {
-                name: "divisor",
-                reason: "must not be 0",
-            })
-        );
+        // The shared type refuses a divisor of 0 with `None`; the error name `divisor` is
+        // given by the C and wasm adapters of this library.
+        assert_eq!(Fraction::new(i128::from(numerator), 0), None);
     }
 }

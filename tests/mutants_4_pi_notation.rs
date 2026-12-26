@@ -9,7 +9,7 @@ use ricemath_dimensional::notation::{format_dimension, parse_dimension};
 use ricemath_dimensional::pi::{pi_value, prototype_value};
 use ricemath_dimensional::{Dimension, Error, Fraction};
 
-fn half(numerator: i64) -> Fraction {
+fn half(numerator: i128) -> Fraction {
     Fraction::new(numerator, 2).unwrap()
 }
 

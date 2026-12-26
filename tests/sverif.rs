@@ -628,7 +628,7 @@ fn d3_15_pi_groups_with_half_exponents() {
     for base in 0..BASE_COUNT {
         let mut s = Fraction::ZERO;
         for (i, d) in v.iter().enumerate() {
-            let e = Fraction::from_int(i64::from(d.exponents[base]));
+            let e = Fraction::from_int(i128::from(d.exponents[base]));
             s = s
                 .checked_add(g[i].checked_mul(e).expect("mul"))
                 .expect("add");
@@ -658,25 +658,17 @@ fn d3_16_dimension_overflow_and_cancellation() {
 
 #[test]
 fn d3_17_rational_checked_arithmetic() {
-    assert!(Fraction::new(1, 0).is_err());
+    assert!(Fraction::new(1, 0).is_none());
     let r = Fraction::new(6, -4).expect("reduce");
     assert_eq!((r.numer(), r.denom()), (-3, 2));
-    let max = Fraction::from_int(i64::MAX);
-    assert!(matches!(
-        max.checked_add(Fraction::ONE),
-        Err(Error::NoValue { .. })
-    ));
-    assert!(matches!(
-        max.checked_mul(Fraction::from_int(2)),
-        Err(Error::NoValue { .. })
-    ));
-    let min = Fraction::from_int(i64::MIN);
-    assert!(min.checked_neg().is_err());
-    assert!(matches!(
-        min.checked_sub(Fraction::ONE),
-        Err(Error::NoValue { .. })
-    ));
-    assert!(Fraction::ONE.checked_div(Fraction::ZERO).is_err());
+    // The shared type holds `i128` parts and gives `None` at the `i128` limit.
+    let max = Fraction::from_int(i128::MAX);
+    assert!(max.checked_add(Fraction::ONE).is_none());
+    assert!(max.checked_mul(Fraction::from_int(2)).is_none());
+    let min = Fraction::from_int(i128::MIN);
+    assert!(min.checked_neg().is_none());
+    assert!(min.checked_sub(Fraction::ONE).is_none());
+    assert!(Fraction::ONE.checked_div(Fraction::ZERO).is_none());
     let third = Fraction::new(1, 3).expect("third");
     let half = Fraction::new(1, 2).expect("half");
     assert_eq!(third.checked_add(half), Fraction::new(5, 6));
@@ -684,8 +676,8 @@ fn d3_17_rational_checked_arithmetic() {
     assert_eq!(third.checked_mul(half), Fraction::new(1, 6));
     assert_eq!(third.checked_div(half), Fraction::new(2, 3));
     assert_eq!(third.checked_neg(), Fraction::new(-1, 3));
-    let tiny = Fraction::new(1, i64::MAX).expect("tiny");
-    assert!(tiny.checked_mul(tiny).is_err());
+    let tiny = Fraction::new(1, i128::MAX).expect("tiny");
+    assert!(tiny.checked_mul(tiny).is_none());
 }
 
 #[test]
@@ -920,7 +912,7 @@ fn d4_3_pi_groups_are_dimensionless() {
             for base in 0..7 {
                 let mut s = Fraction::ZERO;
                 for (i, d) in v.iter().enumerate() {
-                    let e = Fraction::from_int(i64::from(d.exponents[base]));
+                    let e = Fraction::from_int(i128::from(d.exponents[base]));
                     s = s
                         .checked_add(row[i].checked_mul(e).expect("mul"))
                         .expect("add");
