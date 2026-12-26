@@ -75,7 +75,7 @@ fn a_changed_byte_in_a_copy_of_the_vendor_folder_fails_and_names_the_file() {
         .unwrap()
         .lines()
         .filter_map(|l| l.strip_prefix("file "))
-        .filter_map(|l| l.splitn(2, ' ').nth(1))
+        .filter_map(|l| l.split_once(' ').map(|(_, name)| name))
     {
         std::fs::copy(source.join(name), copy.join(name)).unwrap();
     }
