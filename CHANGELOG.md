@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- C#: a `Measured` overload and a `...Propagate` method (spans and a correlation matrix) for each of the 42
+  functions in scope, with the `Uncertain` result (value, std_dev, gradient, warnings). Plain calls do not change.
+  `csharp/src/*.Uncertain.cs` come from `tools/csharp_uncertain_gen.py`.
 - Guide: a new page, numbers with an uncertainty (`docs/guide/numbers-with-an-uncertainty.md`), with a plain and an
   uncertain call side by side. README.md and the language pages link it. `docs/pages/functions.md` gives the
   uncertain form of each function in scope.

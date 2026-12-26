@@ -113,6 +113,36 @@ The example above shows the error for a negative density: the kind is `InvalidIn
 
 A status code of the C library never reaches your program as a number.
 
+## Numbers with an uncertainty
+
+Plain calls do not change: same signature, same result bits, no new argument. To add an uncertainty, replace each input with a `Measured(value, stdDev)` in the same order. `Measured.Exact(x)` is an input with no uncertainty (standard deviation 0).
+
+| Plain call | Call with uncertainty |
+|---|---|
+| `Dimensional.Mach(2.0, 1.0)` | `Dimensional.Mach(new Measured(2.0, 0.1), new Measured(1.0, 0.6))` |
+
+The result is an `Uncertain` record: `Value` (the bits of the plain result), `StdDev`, `Gradient` (one slope for each input), `Warnings` and `IsAvailable`. The standard deviation uses the variance of the first-order method, with the correlation matrix when you give one to the `MachPropagate`-style method (`ReadOnlySpan<double>` values, standard deviations and a row-by-row matrix). The example below is complete; run it with the argument `uncertain`.
+
+```csharp
+using RiceMath.Dimensional;
+
+Uncertain u = Dimensional.Reynolds(Measured.Exact(998.2), new Measured(1.5, 0.03), Measured.Exact(0.05), Measured.Exact(0.001002));
+Console.WriteLine("value: " + u.Value.ToString(System.Globalization.CultureInfo.InvariantCulture));
+Console.WriteLine("std_dev: " + u.StdDev.ToString(System.Globalization.CultureInfo.InvariantCulture));
+Console.WriteLine(Dimensional.Mach(new Measured(2.0, 0.1), new Measured(1.0, 0.6)));
+```
+
+<!-- expected output of csharp/examples/Example/Program.cs uncertain -->
+```text
+value: 74715.56886227545
+std_dev: 1494.311377245509
+2 +/- 1.2041594578792294 [near_limit: input c is within 2 standard deviations of its limit]
+```
+
+When an input is within 2 standard deviations of the edge of its range, you get the full result and a `near_limit` warning that names the input. It is not an error. A nominal value outside the range throws `DimensionalException`, as the plain call does.
+
+An output that has no usable standard deviation has `IsAvailable` false; to read `StdDev` then throws `DimensionalException` with kind `Unavailable` and the reason. A standard deviation that is negative, infinite or NaN throws kind `BadStdDev` (field `std_dev`). A bad correlation matrix throws kind `BadCorrelation`. Plain calls do not change.
+
 ## Functions and threads
 
 Every method is safe to call from more than one thread. Each call uses its own memory and keeps none after it returns. A span is copied for the call, so the library never keeps your data. A C struct result is a `readonly record struct`.

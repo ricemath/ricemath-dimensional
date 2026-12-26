@@ -52,6 +52,7 @@ The other languages use the same words. Plain call first, then the call with a m
 |---|---|---|
 | Java | `Dimensional.reynolds(998.2, 1.5, 0.05, 0.001002)` | `Dimensional.reynolds(Measured.exact(998.2), new Measured(1.5, 0.03), Measured.exact(0.05), Measured.exact(0.001002))` |
 | Python | `dim.reynolds(2.0, 3.0, 4.0, 2.0)` | `dim.reynolds(2.0, speed, 4.0, 2.0)`, where `speed` has the attributes `nominal` and `std_dev` |
+| C# | `Dimensional.Mach(6.0, 2.0)` | `Dimensional.Mach(new Measured(6.0, 0.3), new Measured(2.0, 0.1))` |
 | JavaScript | `m.f64.mach(6, 2)` | `m.f64.mach({value: 6, stdDev: 0.3}, {value: 2, stdDev: 0.1})` |
 | Perl | `mach(6, 2)` | `mach({value => 6, std_dev => 0.3}, {value => 2, std_dev => 0.1})` |
 
