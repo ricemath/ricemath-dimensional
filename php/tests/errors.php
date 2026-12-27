@@ -77,5 +77,20 @@ Check::that($u->stdDev > 0.0 && $u->note === 0 && $u->noteText() === 'none', 'me
 $p = Dimensional::reynoldsPropagate([998.2, 1.5, 0.05, 0.001002], [0.0, 0.03, 0.0, 0.0], null);
 Check::that(count($p->gradient) === 4, 'gradient has 4 entries');
 Check::that($p->stdDev === $u->stdDev, 'propagate and measured agree');
+// Functions that the replay files do not cover.
+$a = Dimensional::rationalNew(1, 2);
+$b = Dimensional::rationalNew(1, 3);
+Check::that(Dimensional::rationalCheckedAdd($a, $b)->toString() === '5/6', 'rational add');
+Check::that(Dimensional::rationalCheckedSub($a, $b)->toString() === '1/6', 'rational sub');
+Check::that(Dimensional::rationalCheckedMul($a, $b)->toString() === '1/6', 'rational mul');
+Check::that(Dimensional::rationalCheckedDiv($a, $b)->toString() === '3/2', 'rational div');
+Check::that(Dimensional::rationalCheckedNeg($a)->toString() === '-1/2', 'rational neg');
+$length = Dimensional::parseDimension('L');
+$time = Dimensional::parseDimension('T');
+Check::that(Dimensional::dimensionProduct($length, $time)->toString() === '0,1,1,0,0,0,0', 'product');
+Check::that(Dimensional::dimensionQuotient($length, $time)->toString() === '0,1,-1,0,0,0,0', 'quotient');
+Check::that(Dimensional::dimensionPower($length, 2)->toString() === '0,2,0,0,0,0,0', 'power');
+Check::that(Dimensional::echelonForm([$length, $time])->rank === 2, 'echelon rank');
+Check::that(Dimensional::catalogLen() > 0 && Dimensional::version() !== '', 'catalog and version');
 Check::that(Dimension::class !== '', 'class exists');
 Check::finish('errors');

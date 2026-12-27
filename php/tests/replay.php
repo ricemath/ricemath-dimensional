@@ -176,5 +176,5 @@ foreach (Headers::functions() as $function) {
 if ($missing !== []) {
     echo 'no replay data (the replay files have no row for it): ', implode(', ', $missing), "\n";
 }
-echo "skipped $skipped buffer-size rows\n";
-Check::finish('replay');
+echo "$skipped buffer-size rows left out: the package sizes the output itself\n";
+Check::finish("replay");
