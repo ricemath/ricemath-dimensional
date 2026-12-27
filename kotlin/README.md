@@ -93,6 +93,8 @@ Give each input as `measured(value, stdDev)`. Use `measured(value)` for an exact
 
 For correlated inputs, use the call with the ending `Propagate`. It takes arrays of values and standard deviations and an optional correlation matrix `corr`; the default is independent inputs.
 
+In the list of sections below, the names that end in `_u` or `_propagate` have no section of their own. Their forms (the `Measured` form and the `Propagate` form) share the section and the table line of the plain function.
+
 ## Functions and threads
 
 Every function is safe to call from more than one thread. Each call uses its own memory and keeps none after it returns.

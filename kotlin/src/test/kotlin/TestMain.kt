@@ -195,7 +195,7 @@ private fun replay(root: String) {
     check(rows > 1000, "too few rows replayed: $rows")
     for ((name, forms) in wrapperForms(root).toSortedMap()) {
         if (name in replayed) continue
-        val reason = if (name.endsWith("Propagate") || forms.any { it.contains("Measured") }) {
+        val reason = if (name.endsWith("Propagate") || forms.all { it.contains("Measured") }) {
             "the replay files hold plain calls only"
         } else {
             "the replay files have no rows for it"
