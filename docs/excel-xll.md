@@ -1,10 +1,26 @@
 # Excel XLL
 
-## Status
+## Install
 
 The XLL supports **64-bit Excel for Windows desktop only**. It is not signed and
-not published. The add-in is never code-signed (owner decision D55). No release,
+not published. The add-in is never code-signed. No release,
 installer or certificate is supplied.
+
+1. Build the XLL (see Technical notes at the end of this page), then copy `ricemath_dimensional.xll` to a trusted
+   folder on the Windows desktop host. Keep the file in that location.
+2. The add-in is never signed. For a downloaded file, right-click the XLL,
+   select **Properties**, tick **Unblock**, then select **Apply** and **OK** before
+   adding it to Excel. If Unblock is absent, Windows has not exposed a download
+   block for that file.
+3. In 64-bit Excel, open **File > Options > Add-ins**. Select **Excel Add-ins** in
+   the Manage list, select **Go**, then **Browse** to the copied XLL. Tick the
+   add-in and select **OK**. Unload the Office.js version before using these names.
+4. Windows SmartScreen or Excel may warn about an unsigned add-in. You
+   check the file's origin and follow the host's security policy before
+   allowing it. Managed policy may prevent loading an unsigned XLL; ask the
+   administrator in that case. Do not disable global security controls.
+5. Try `=DIMENSIONAL.REYNOLDS(2,3,4,2)`. To unload, clear its checkbox in the
+   Excel Add-ins dialog before moving or replacing the file.
 
 ## Which route
 
@@ -117,48 +133,6 @@ failures, including null-pointer, panic and unknown-error kinds. The cell carrie
 an Excel error value, without the Office.js hover detail. Check argument units,
 order and range before retrying.
 
-## Build
-
-Run from the repository root, with mingw-w64 (`x86_64-w64-mingw32-gcc`), the Rust
-`x86_64-pc-windows-gnu` target and Wine installed:
-
-```sh
-nice -n 10 tools/gate.sh
-```
-
-The gate uses offline, locked Cargo builds with two jobs. Its XLL static-library
-commands are:
-
-```sh
-cargo build --offline --locked -j 2 --release --target x86_64-pc-windows-gnu -p ricemath-dimensional-capi
-cargo rustc --offline --locked -j 2 --release --target x86_64-pc-windows-gnu -p ricemath-dimensional-capi --lib --crate-type staticlib -- --print native-static-libs
-```
-
-It links `excel-xll/src/xll.c` with the C static library and its native system
-libraries using mingw-w64. Output: `target/xll/ricemath_dimensional.xll`.
-The harness is `target/xll/harness.exe`. Missing optional tools produce SKIPPED
-steps; a complete XLL validation needs the tools above plus clang-tidy and
-cppcheck. A successful full gate ends with `GATE GREEN`.
-There is no signing step or certificate placeholder in the build.
-
-## Install and unblock (owner steps)
-
-1. Build and check the XLL, then copy `ricemath_dimensional.xll` to a trusted
-   folder on the Windows desktop host. Keep the file in that location.
-2. The add-in is never signed (D55). For a downloaded file, right-click the XLL,
-   select **Properties**, tick **Unblock**, then select **Apply** and **OK** before
-   adding it to Excel. If Unblock is absent, Windows has not exposed a download
-   block for that file.
-3. In 64-bit Excel, open **File > Options > Add-ins**. Select **Excel Add-ins** in
-   the Manage list, select **Go**, then **Browse** to the copied XLL. Tick the
-   add-in and select **OK**. Unload the Office.js version before using these names.
-4. Windows SmartScreen or Excel may warn about an unsigned add-in. The owner
-   checks the file's origin and follows the host's security policy before
-   allowing it. Managed policy may prevent loading an unsigned XLL; ask the
-   administrator in that case. Do not disable global security controls.
-5. Try `=DIMENSIONAL.REYNOLDS(2,3,4,2)`. To unload, clear its checkbox in the
-   Excel Add-ins dialog before moving or replacing the file.
-
 ## The declarations
 
 [The ABI header](../excel-xll/src/xll_abi.h) contains original interoperability
@@ -172,39 +146,6 @@ the 24-byte offset of `XLOPER12.xltype` and its 32-byte total size. They protect
 the layout used by the callbacks. Registrations use `Q` for XLOPER12 arguments
 and results, `B` for doubles and `$` for thread-safe calls. Results and spill
 storage are private to the calling thread.
-
-## Lint and tests
-
-The gate compiles the XLL and harness with these gcc flags, plus `-fanalyzer`,
-`-static-libgcc` and `-Wl,--gc-sections`:
-
-```text
--std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -Icapi/include -Iexcel-xll/src
-```
-
-The XLL adds `-shared`; the harness adds `-Wl,--export-all-symbols` to expose its
-Excel callback stub. clang-tidy uses `excel-xll/.clang-tidy`, warnings as errors,
-the Windows GNU target and mingw headers. cppcheck uses `--platform=win64`,
-`--library=windows`, `--enable=warning,style,performance,portability`,
-`--error-exitcode=1`, `--inline-suppr` and `--std=c11`.
-Exceptions use only `// NOLINT(<check>): <reason>` or
-`// cppcheck-suppress <id> ; <reason>`.
-
-The Wine harness checks registration names and signatures, all exported UDFs,
-malformed inputs and fixture replay against independently generated expected
-results. It also includes `excel-xll/tests/docs.c`: each registered name must
-appear once in this function table, and the example block must match exported
-UDF results line by line. It reports the first differing example line, including
-the document and harness values. A missing document fails the check.
-
-The gate generates the replay file and runs the harness from the repository
-root with a private Wine prefix at `target/xll/wine`, a runtime directory at
-`target/xll/runtime`, and `WINEDLLOVERRIDES="mscoree,mshtml="` to disable those DLLs:
-
-```sh
-cargo run --offline --locked -j 2 --quiet -p ricemath-dimensional-wasm --example fixture_results > target/xll/fixture_results.tsv
-XDG_RUNTIME_DIR="$PWD/target/xll/runtime" WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_dimensional.xll target/xll/fixture_results.tsv tests/data/uncertain_reference.tsv
-```
 
 ## Example
 
@@ -239,3 +180,62 @@ cannot work, because one cell holds one number.
   An XLL error cell cannot carry text, so the reason is not shown.
 
 The harness compares each `_U` function with `tests/data/uncertain_reference.tsv`.
+
+## Technical notes
+
+### Build
+
+Run from the repository root, with mingw-w64 (`x86_64-w64-mingw32-gcc`), the Rust
+`x86_64-pc-windows-gnu` target and Wine installed:
+
+```sh
+nice -n 10 tools/gate.sh
+```
+
+The gate uses offline, locked Cargo builds with two jobs. Its XLL static-library
+commands are:
+
+```sh
+cargo build --offline --locked -j 2 --release --target x86_64-pc-windows-gnu -p ricemath-dimensional-capi
+cargo rustc --offline --locked -j 2 --release --target x86_64-pc-windows-gnu -p ricemath-dimensional-capi --lib --crate-type staticlib -- --print native-static-libs
+```
+
+It links `excel-xll/src/xll.c` with the C static library and its native system
+libraries using mingw-w64. Output: `target/xll/ricemath_dimensional.xll`.
+The harness is `target/xll/harness.exe`. Missing optional tools produce SKIPPED
+steps; a complete XLL validation needs the tools above plus clang-tidy and
+cppcheck. A successful full gate ends with `GATE GREEN`.
+There is no signing step or certificate placeholder in the build.
+
+### Lint and tests
+
+The gate compiles the XLL and harness with these gcc flags, plus `-fanalyzer`,
+`-static-libgcc` and `-Wl,--gc-sections`:
+
+```text
+-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -Icapi/include -Iexcel-xll/src
+```
+
+The XLL adds `-shared`; the harness adds `-Wl,--export-all-symbols` to expose its
+Excel callback stub. clang-tidy uses `excel-xll/.clang-tidy`, warnings as errors,
+the Windows GNU target and mingw headers. cppcheck uses `--platform=win64`,
+`--library=windows`, `--enable=warning,style,performance,portability`,
+`--error-exitcode=1`, `--inline-suppr` and `--std=c11`.
+Exceptions use only `// NOLINT(<check>): <reason>` or
+`// cppcheck-suppress <id> ; <reason>`.
+
+The Wine harness checks registration names and signatures, all exported UDFs,
+malformed inputs and fixture replay against independently generated expected
+results. It also includes `excel-xll/tests/docs.c`: each registered name must
+appear once in this function table, and the example block must match exported
+UDF results line by line. It reports the first differing example line, including
+the document and harness values. A missing document fails the check.
+
+The gate generates the replay file and runs the harness from the repository
+root with a private Wine prefix at `target/xll/wine`, a runtime directory at
+`target/xll/runtime`, and `WINEDLLOVERRIDES="mscoree,mshtml="` to disable those DLLs:
+
+```sh
+cargo run --offline --locked -j 2 --quiet -p ricemath-dimensional-wasm --example fixture_results > target/xll/fixture_results.tsv
+XDG_RUNTIME_DIR="$PWD/target/xll/runtime" WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_dimensional.xll target/xll/fixture_results.tsv tests/data/uncertain_reference.tsv
+```

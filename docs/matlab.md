@@ -26,7 +26,7 @@ addpath(fullfile(pwd(), 'matlab/src'), fullfile(pwd(), 'matlab/generated'), full
 ### Build with Octave
 
 
-Use Octave 8 or later, `mkoctfile`, Cargo and Python 3 (for the package index). From the checkout root, build the static C library and the MEX as in the gate:
+Use Octave 8 or later, `mkoctfile`, Cargo and Python 3 (for the package index). From the checkout root, build the static C library and the MEX as follows:
 
 ```sh
 nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-dimensional-capi
@@ -65,7 +65,7 @@ addpath(fullfile(pwd(), 'matlab/src'), fullfile(pwd(), 'matlab/generated'), ...
         fullfile(pwd(), 'target/matlab'));
 ```
 
-Use the linker flags and static library filename appropriate to other hosts. The gate does not run MATLAB: no MATLAB licence is available to it. Running MATLAB `checkcode` is an owner step (D54); the Octave package manager is for Octave
+Use the linker flags and static library filename appropriate to other hosts. The Octave package manager is for Octave
 only.
 
 
@@ -73,7 +73,7 @@ only.
 
 - MATLAB builds the MEX file with `mex`. Octave builds it with `mkoctfile --mex`.
 - Octave can install the result as a package (`pkg install -local`). MATLAB uses the path only.
-- The tests run in Octave. No MATLAB licence is available to them, so MATLAB use is checked by the owner.
+- The tests run in Octave. MATLAB use is not tested here.
 - Both use the same C library and the same `ricemath.dimensional.*` calls and error identifiers.
 
 ## Quick start

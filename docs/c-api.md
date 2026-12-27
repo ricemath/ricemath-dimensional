@@ -1710,7 +1710,7 @@ Printed result:
 | `out_count` | `size_t *` | unit 1 | Where the number of rows or entries written goes | not NULL; written only when the code is 0 |
 | `detail` | `rm_dimensional_error_detail *` | unit 1 | Space for the error detail | may be NULL; written once for each call |
 
-- **Result:** The function returns an `int32_t` code: 0 for success. On success it writes the result to `out`. The number of rows written; each row holds integer powers, with unused entries zero and later rows unchanged.
+- **Result:** The function returns an `int32_t` code: 0 for success. On success it writes the result to `out`. The number of rows written; each row holds integer powers, with unused entries zero and the rows after them unchanged.
 - **Errors:** Gives kind 1 (`invalid_input`) when: The variables are invalid, output space is short, or an exact result exceeds its integer range. The code tells which argument is in error, and `detail->field` gives its name. Correct that argument and call again. Gives kind 3 (`null_pointer`) when an argument that must not be NULL is NULL.
 - **Method:** Reduces the matrix and makes each free-column vector a primitive integer vector.
 
@@ -1859,7 +1859,7 @@ Printed result:
 | `out_count` | `size_t *` | unit 1 | Where the number of rows or entries written goes | not NULL; written only when the code is 0 |
 | `detail` | `rm_dimensional_error_detail *` | unit 1 | Space for the error detail | may be NULL; written once for each call |
 
-- **Result:** The function returns an `int32_t` code: 0 for success. On success it writes the result to `out`. The number of groups written; one row per nonrepeating variable in input order, with its power 1; unused entries are zero and later rows unchanged.
+- **Result:** The function returns an `int32_t` code: 0 for success. On success it writes the result to `out`. The number of groups written; one row per nonrepeating variable in input order, with its power 1; unused entries are zero and the rows after them unchanged.
 - **Errors:** Gives kind 1 (`invalid_input`) when: The variables or repeating set are invalid, output space is short, or exact arithmetic exceeds its range. The code tells which argument is in error, and `detail->field` gives its name. Correct that argument and call again. Gives kind 3 (`null_pointer`) when an argument that must not be NULL is NULL.
 - **Method:** Uses exact rational row reduction.
 

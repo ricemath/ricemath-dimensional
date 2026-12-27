@@ -1074,7 +1074,7 @@ eckert status 0 value 1.0000000000000000
 | `out_len` | `integer(c_size_t)` |  | number of entries of `out` | 0 or greater |
 | `out_count` | `integer(c_size_t)` |  | number of entries or characters written | set by the call |
 
-- **Result:** `out`, `integer(c_int64_t)`: The number of rows written; each row holds integer powers, with unused entries zero and later rows unchanged. The function returns the status code; 0 is `rm_ok`. For a generic name of a number, the single-precision form has the same arguments with `real(c_float)`.
+- **Result:** `out`, `integer(c_int64_t)`: The number of rows written; each row holds integer powers, with unused entries zero and the rows after them unchanged. The function returns the status code; 0 is `rm_ok`. For a generic name of a number, the single-precision form has the same arguments with `real(c_float)`.
 - **Errors:**
   - Status 1 to 8: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `detail%field` names the input. Correct it: give a value inside the limits.
   - The variables are invalid, output space is short, or an exact result exceeds its integer range.
@@ -1154,7 +1154,7 @@ eckert status 0 value 1.0000000000000000
 | `out_len` | `integer(c_size_t)` |  | number of entries of `out` | 0 or greater |
 | `out_count` | `integer(c_size_t)` |  | number of entries or characters written | set by the call |
 
-- **Result:** `out`, `type(rm_rational)`: The number of groups written; one row per nonrepeating variable in input order, with its power 1; unused entries are zero and later rows unchanged. The function returns the status code; 0 is `rm_ok`. For a generic name of a number, the single-precision form has the same arguments with `real(c_float)`.
+- **Result:** `out`, `type(rm_rational)`: The number of groups written; one row per nonrepeating variable in input order, with its power 1; unused entries are zero and the rows after them unchanged. The function returns the status code; 0 is `rm_ok`. For a generic name of a number, the single-precision form has the same arguments with `real(c_float)`.
 - **Errors:**
   - Status 1 to 8: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `detail%field` names the input. Correct it: give a value inside the limits.
   - The variables or repeating set are invalid, output space is short, or exact arithmetic exceeds its range.
