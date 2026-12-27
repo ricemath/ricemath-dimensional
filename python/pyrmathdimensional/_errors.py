@@ -20,29 +20,24 @@ class ErrorKind(IntEnum):
 class DimensionalError(Exception):
     """A C status with its field, reason, position and optional numeric details."""
 
-    status: int
-    kind: ErrorKind | int
-    kind_name: str
-    name: str
-    reason: str
-    position: int | None
-    expected: int
-    found: int
-    index: int
-    expected_value: float
-    found_value: float
-
     def __init__(self, status: int, detail: ct.Structure) -> None:
         """Copy the details so no exception borrows mutable C storage."""
-        self.status = status
-        self.kind = ErrorKind(status & 255) if status & 255 <= 5 else status & 255
-        self.kind_name = LIB.rm_dimensional_error_kind_name(status).decode()
-        self.name, self.reason = detail.field.decode(), detail.reason.decode()
-        self.position = (status >> 8) - 1 if status >= 256 else None
-        fields = "expected found index expected_value found_value"
-        for bit, field in enumerate(fields.split()):
-            if detail.set & (1 << bit):
-                setattr(self, field, getattr(detail, field))
+        self.status: int = status
+        self.kind: ErrorKind | int = ErrorKind(status & 255) if status & 255 <= 5 else status & 255
+        self.kind_name: str = LIB.rm_dimensional_error_kind_name(status).decode()
+        self.name: str = detail.field.decode()
+        self.reason: str = detail.reason.decode()
+        self.position: int | None = (status >> 8) - 1 if status >= 256 else None
+        if detail.set & 1:
+            self.expected: int = detail.expected
+        if detail.set & 2:
+            self.found: int = detail.found
+        if detail.set & 4:
+            self.index: int = detail.index
+        if detail.set & 8:
+            self.expected_value: float = detail.expected_value
+        if detail.set & 16:
+            self.found_value: float = detail.found_value
         super().__init__(f"{self.kind_name}: {self.name}: {self.reason}")
 
 
