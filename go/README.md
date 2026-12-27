@@ -2022,7 +2022,7 @@ fmt.Println(dimensional.ProductDimension(vars, []int64{1, -1, 1}))
   |---|---|---|---|---|
   | `vars` | `[]Dimension` | unit 1 | 1 to 16 dimensions | each base exponent is from -16 to 16 |
   | `out` | `[][]int64` | unit 1 | output rows of 16 `i64` entries | at least variable count minus rank rows |
-- **Result:** `int, error`. The number of rows written; each row holds integer powers, with unused entries zero and later rows unchanged.
+- **Result:** `int, error`. The number of rows written; each row holds integer powers, with unused entries zero and the rows after them unchanged.
 - **Errors:** The variables are invalid, output space is short, or an exact result exceeds its integer range.
   - `*dimensional.InvalidInputError` when an input breaks its rule. Correct the argument that its `Name` field gives. `errors.Is(err, dimensional.ErrInvalidInput)` is true.
   - `*dimensional.NoValueError` when the inputs are valid but the result cannot be shown in the type. Use smaller values. `errors.Is(err, dimensional.ErrNoValue)` is true.
@@ -2154,7 +2154,7 @@ true <nil>
   | `vars` | `[]Dimension` | unit 1 | 1 to 16 dimensions | each base exponent is from -16 to 16 |
   | `repeating` | `[]int` | unit 1 | rank distinct valid variable indices | their dimensions must be independent |
   | `out` | `[][]Rational` | unit 1 | rows of 16 rational powers | at least variable count minus rank rows |
-- **Result:** `int, error`. The number of groups written; one row per nonrepeating variable in input order, with its power 1; unused entries are zero and later rows unchanged.
+- **Result:** `int, error`. The number of groups written; one row per nonrepeating variable in input order, with its power 1; unused entries are zero and the rows after them unchanged.
 - **Errors:** The variables or repeating set are invalid, output space is short, or exact arithmetic exceeds its range.
   - `*dimensional.InvalidInputError` when an input breaks its rule. Correct the argument that its `Name` field gives. `errors.Is(err, dimensional.ErrInvalidInput)` is true.
   - `*dimensional.NoValueError` when the inputs are valid but the result cannot be shown in the type. Use smaller values. `errors.Is(err, dimensional.ErrNoValue)` is true.

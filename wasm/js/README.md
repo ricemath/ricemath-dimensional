@@ -1447,7 +1447,7 @@ Printed result:
 | --- | --- | --- | --- | --- |
 | `vars` | `readonly Dimension[]` | unit 1 | 1 to 16 dimensions | each base exponent is from -16 to 16 |
 
-- **Result:** `readonly (readonly number[])[]`. The number of rows written; each row holds integer powers, with unused entries zero and later rows unchanged.
+- **Result:** `readonly (readonly number[])[]`. The number of rows written; each row holds integer powers, with unused entries zero and the rows after them unchanged.
 - **Errors:** Throws `DimensionalError` with `code` `invalid_input` when: The variables are invalid, output space is short, or an exact result exceeds its integer range. The field `input` names the argument in error. Correct that argument and call again.
 - **Method:** Reduces the matrix and makes each free-column vector a primitive integer vector.
 
@@ -1562,7 +1562,7 @@ true
 | `vars` | `readonly Dimension[]` | unit 1 | 1 to 16 dimensions | each base exponent is from -16 to 16 |
 | `repeating` | `readonly number[]` | unit 1 | rank distinct valid variable indices | their dimensions must be independent |
 
-- **Result:** `readonly (readonly Rational[])[]`. The number of groups written; one row per nonrepeating variable in input order, with its power 1; unused entries are zero and later rows unchanged.
+- **Result:** `readonly (readonly Rational[])[]`. The number of groups written; one row per nonrepeating variable in input order, with its power 1; unused entries are zero and the rows after them unchanged.
 - **Errors:** Throws `DimensionalError` with `code` `invalid_input` when: The variables or repeating set are invalid, output space is short, or exact arithmetic exceeds its range. The field `input` names the argument in error. Correct that argument and call again.
 - **Method:** Uses exact rational row reduction.
 

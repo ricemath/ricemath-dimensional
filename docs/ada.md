@@ -1585,7 +1585,7 @@ D : constant Matrix.Dimension_Results.Result :=
 - `vars` (unit 1): 1 to 16 dimensions; each base exponent is from -16 to 16.
 - `out` (unit 1): output rows of 16 `i64` entries; at least variable count minus rank rows.
 
-**Result:** The number of rows written; each row holds integer powers, with unused entries zero and later rows unchanged.
+**Result:** The number of rows written; each row holds integer powers, with unused entries zero and the rows after them unchanged.
 
 **It fails when:** The variables are invalid, output space is short, or an exact result exceeds its integer range.
 
@@ -1713,7 +1713,7 @@ Ok : constant Pi.Boolean_Results.Result :=
 - `repeating` (unit 1): rank distinct valid variable indices; their dimensions must be independent.
 - `out` (unit 1): rows of 16 rational powers; at least variable count minus rank rows.
 
-**Result:** The number of groups written; one row per nonrepeating variable in input order, with its power 1; unused entries are zero and later rows unchanged.
+**Result:** The number of groups written; one row per nonrepeating variable in input order, with its power 1; unused entries are zero and the rows after them unchanged.
 
 **It fails when:** The variables or repeating set are invalid, output space is short, or exact arithmetic exceeds its range.
 
