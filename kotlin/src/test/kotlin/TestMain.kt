@@ -1,6 +1,6 @@
-import com.ricemath.dimensional.kotlin.Dimension
-import com.ricemath.dimensional.kotlin.DimensionalException
-import com.ricemath.dimensional.kotlin.Rational
+import com.ricemath.dimensional.Dimension
+import com.ricemath.dimensional.DimensionalException
+import com.ricemath.dimensional.Rational
 import com.ricemath.dimensional.kotlin.catalog
 import com.ricemath.dimensional.kotlin.defaultRepeating
 import com.ricemath.dimensional.kotlin.find
