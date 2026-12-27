@@ -2,3 +2,6 @@
 - Then copy NOTICE to go/ and fortran/, copy LICENSE-MIT/APACHE+NOTICE into python/ for wheel, add npm/C NOTICE checks.
 - Keep edits small; run only focused tests, not the full gate.
 - wrote tools/third_party_notices.py; next: run --write
+- NOTICE written+libm fixed+go/NOTICE copied; next gate step, python copies, rust test
+- gate step, pyproject, gitignore, wheel check done; next: rust test tests/third_party_notice.rs
+- rust test passes 5/5; gate syntax ok; committing

@@ -7,7 +7,7 @@ name = "pyrmathdimensional"
 version = "0.1.2"
 description = "Calculate dimensionless numbers, such as the Reynolds number, and compare tests of different sizes."
 license = "MIT OR Apache-2.0"
-license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
+license-files = ["LICENSE-MIT", "LICENSE-APACHE", "NOTICE"]
 requires-python = ">=3.11"
 readme = "README.md"
 keywords = ["dimensional analysis", "dimensionless numbers", "Reynolds number", "Buckingham pi", "similarity", "fluid mechanics", "heat transfer", "engineering"]
