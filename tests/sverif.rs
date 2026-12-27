@@ -1591,7 +1591,7 @@ fn d5_14_python_error_types_are_distinct() {
         ("UnknownError", "(DimensionalError,)"),
     ] {
         assert!(
-            errs.contains(&format!("class {name}{}", base.trim_end_matches(','))),
+            errs.contains(&format!("class {name}{}", base.replace(",)", ")"))),
             "{name}"
         );
     }
