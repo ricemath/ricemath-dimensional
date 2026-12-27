@@ -1598,8 +1598,18 @@ fn d5_14_python_error_types_are_distinct() {
     assert!(errs.contains("self.name: str = detail.field.decode()"));
     assert!(errs.contains("self.reason: str = detail.reason.decode()"));
     assert!(errs.contains("raise _CLASSES[ErrorKind(min(code & 255, 5))](code, detail)"));
-    for kind in ["OK", "INVALID_INPUT", "NO_VALUE", "NULL_POINTER", "PANIC", "UNKNOWN_ERROR"] {
-        assert!(errs.contains(&format!("{kind} =")), "missing ErrorKind.{kind}");
+    for kind in [
+        "OK",
+        "INVALID_INPUT",
+        "NO_VALUE",
+        "NULL_POINTER",
+        "PANIC",
+        "UNKNOWN_ERROR",
+    ] {
+        assert!(
+            errs.contains(&format!("{kind} =")),
+            "missing ErrorKind.{kind}"
+        );
     }
     let init = repo_text("python/pyrmathdimensional/__init__.pyi");
     for n in [
