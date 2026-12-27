@@ -9,6 +9,14 @@ use std::process::Command;
 const SHORT_NAME: &str = "libricemath_dimensional_capi.so";
 
 fn built_shared_library() -> Result<PathBuf, String> {
+    // Given a stale file in target/, when the test runs, then it builds the library itself first.
+    let build = Command::new(env!("CARGO"))
+        .args(["build", "--offline", "-p", "ricemath-dimensional-capi"])
+        .status()
+        .map_err(|e| format!("cargo build must run: {e}"))?;
+    if !build.success() {
+        return Err("cargo build -p ricemath-dimensional-capi failed".to_owned());
+    }
     let root = env::var_os("CARGO_TARGET_DIR").map_or_else(
         || {
             Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -17,16 +25,12 @@ fn built_shared_library() -> Result<PathBuf, String> {
         },
         PathBuf::from,
     );
-    for profile in ["debug", "release"] {
-        let candidate = root.join(profile).join(SHORT_NAME);
-        if candidate.is_file() {
-            return Ok(candidate);
-        }
+    let candidate = root.join("debug").join(SHORT_NAME);
+    if candidate.is_file() {
+        Ok(candidate)
+    } else {
+        Err(format!("no {} after the build", candidate.display()))
     }
-    Err(format!(
-        "no {SHORT_NAME} under {}: run `cargo build --offline --locked -p ricemath-dimensional-capi` first",
-        root.display()
-    ))
 }
 
 fn readelf_dynamic(path: &Path) -> Result<String, String> {
@@ -75,6 +79,7 @@ fn program_linked_by_full_path_needs_only_short_name() -> Result<(), String> {
         .args(["-std=c99", "-I"])
         .arg(&include)
         .arg(&smoke)
+        .arg("-Wl,--no-as-needed")
         .arg(&lib)
         .arg("-lm")
         .arg("-ldl")
