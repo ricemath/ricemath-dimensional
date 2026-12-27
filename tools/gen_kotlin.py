@@ -201,6 +201,13 @@ def input_cell(doc: str) -> str:
     return ", ".join(parts) if parts else "none"
 
 
+def form_label(method: Method) -> str:
+    """Name the form of a method for the table."""
+    if method.name.endswith("Propagate"):
+        return "arrays and correlation"
+    return kotlin_type(method.params[0][0]) if method.params else "one form"
+
+
 def table_rows(methods: list[Method]) -> list[str]:
     """Write one table row for each function name; the other forms share the row."""
     names = list(dict.fromkeys(m.name for m in methods))
@@ -210,10 +217,7 @@ def table_rows(methods: list[Method]) -> list[str]:
             continue
         group = [m for m in methods if m.name in {name, name + "Propagate"}]
         first = group[0]
-        shown = {kotlin_type(m.params[0][0]) if m.params else "none" for m in group}
-        shown = {"arrays and correlation" if m.name.endswith("Propagate") else s
-                 for m, s in zip(group, (kotlin_type(g.params[0][0]) if g.params else "none"
-                                         for g in group), strict=True)}
+        shown = {form_label(m) for m in group}
         result = " ".join(t for _, t in doc_lines(first.doc, "return")).rstrip(".")
         cells = (f"`{name}`", input_cell(first.doc), result, ", ".join(sorted(shown)))
         rows.append("| " + " | ".join(c.replace("|", "\\|") for c in cells) + " |")
@@ -253,9 +257,10 @@ def render_block(methods: list[Method]) -> str:
     forms = forms_of(methods)
     sections = md_sections()
     out = ["## Function table", ""]
-    out += ["| Function | Inputs with units | Result with unit | Forms |", "| --- | --- | --- | --- |"]
-    out += table_rows(methods) + [""]
-    out += ["## Functions that Kotlin does not have", "", "| C function | Reason |", "| --- | --- |"]
+    out.append("| Function | Inputs with units | Result with unit | Forms |")
+    out += ["| --- | --- | --- | --- |", *table_rows(methods), ""]
+    out += ["## Functions that Kotlin does not have", ""]
+    out += ["| C function | Reason |", "| --- | --- |"]
     for line in render_tsv(methods).splitlines():
         name, reason = line.split("\t")
         out.append(f"| `{name}` | {reason} |")

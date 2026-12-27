@@ -77,3 +77,12 @@ fun UncertainResult.toUncertainValue(): UncertainValue =
             }
         UncertainValue(value(), null, null, warnings(), why)
     }
+
+/**
+ * Makes a measured input.
+ *
+ * @param value the value.
+ * @param stdDev the standard deviation; finite and not negative, 0 for an exact input.
+ * @return the measured input.
+ */
+fun measured(value: Double, stdDev: Double = 0.0): Measured = Measured(value, stdDev)
