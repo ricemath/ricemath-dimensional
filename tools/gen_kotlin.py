@@ -272,7 +272,7 @@ def render_block(methods: list[Method]) -> str:
     out += ["", "## Functions", ""]
     missing = []
     for title, fields in sections.items():
-        if "::" in title or title.endswith(("_u", "_propagate")):
+        if "::" in title:
             continue
         if camel(title) in forms:
             out.append(render_section(camel(title), fields))
