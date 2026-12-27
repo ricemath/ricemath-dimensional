@@ -69,7 +69,9 @@ _CLASSES: dict[ErrorKind, type[DimensionalError]] = {
     ErrorKind.PANIC: PanicError,
     ErrorKind.UNKNOWN_ERROR: UnknownError,
 }
-ERRORS: dict[str, type] = {cls.__name__: cls for cls in _CLASSES.values()} | {"ErrorKind": ErrorKind}
+ERRORS: dict[str, type] = {cls.__name__: cls for cls in _CLASSES.values()} | {
+    "ErrorKind": ErrorKind,
+}
 
 
 def check(code: int, detail: ct.Structure) -> None:
