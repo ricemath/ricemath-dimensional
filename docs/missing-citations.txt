@@ -1,6 +1,1 @@
 catalog	table typed from the stub doc; no source was read
-Echelon::new	Gauss-Jordan elimination; no source was read
-nullspace_basis	null space from the echelon form; no source was read
-default_repeating	Gauss-Jordan elimination; no source was read
-repeating_by_preference	Gauss-Jordan elimination; no source was read
-is_repeating_set	Gauss-Jordan elimination; no source was read

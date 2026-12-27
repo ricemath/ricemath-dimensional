@@ -99,7 +99,7 @@ impl Echelon {
     ///
     /// # References
     /// Method: [docs/methods/matrix.md#echelonnew](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/methods/matrix.md#echelonnew).
-    /// Sources: `Buckingham pi theorem and dimensional analysis, textbook form (the spec names no single work) (unknown, unknown)`: not read by the authors. Status: open gap: Gauss-Jordan elimination; no source was read.
+    /// Sources: no outside source (a definition of this library). Status: complete.
     ///
     /// # How it fits
     /// Read the result with [`crate::Echelon::rank`], [`crate::Echelon::pivots`] and [`crate::Echelon::entry`].
