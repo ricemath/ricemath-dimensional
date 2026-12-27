@@ -348,42 +348,38 @@ test("Given wheels.yml, when wheel steps are read, then each stages and checks l
   );
 });
 
-test("Given ci.yml, when it is read, then push and pull request run the pinned gate", () => {
+const gateImage =
+  "ghcr.io/ricemath/ricemath-gate@sha256:a4e8213b5523a5cd964912e30b0a91e267bc463c813272a43bc2542c72945046";
+test("Given ci.yml, when the gate job is read, then it runs in the shared gate image by digest", () => {
   const text = readFileSync(".github/workflows/ci.yml", "utf8");
   assert.match(text, /^name: gate$/m);
   assert.match(text, /^on:\n {2}push:\n {4}branches: \[main, 'dev-\*', 'release\/\*\*'\]\n {4}tags: \['\*\*'\]\n {2}pull_request:\n/m);
   assert.match(text, /^permissions:\n {2}contents: read$/m);
-  assert.match(text, /runs-on: ubuntu-24\.04/);
-  const rustup = text.indexOf(
-    "rustup toolchain install 1.100.1 --profile minimal --component clippy,rustfmt",
-  );
-  const rustDefault = text.indexOf("rustup default 1.100.1");
-  const setup = text.indexOf("bash .github/workflows/gate-setup.sh");
-  const prerequisites = text.indexOf(
+  assert.match(text, /^ {4}runs-on: ubuntu-24\.04$/m);
+  assert.match(text, new RegExp(`^ {6}image: ${gateImage.replace(/[.\/]/g, "\\$&")}$`, "m"));
+  assert.doesNotMatch(text, /ricemath-gate:(?!.*@sha256)/);
+});
+test("Given ci.yml, when the checkout is read, then it uses fetch-depth 0", () => {
+  const text = readFileSync(".github/workflows/ci.yml", "utf8");
+  assert.match(text, /- uses: actions\/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7\.0\.1\n {8}with:\n {10}fetch-depth: 0\n/);
+});
+test("Given ci.yml, when the steps are read, then safe.directory is set and gate runs last", () => {
+  const text = readFileSync(".github/workflows/ci.yml", "utf8");
+  assert.match(text, /git config --global --add safe\.directory "\$GITHUB_WORKSPACE"/);
+  const order = [
+    "git config --global --add safe.directory",
+    "bash .github/workflows/gate-setup.sh",
     "node --test .github/workflows/gate-prerequisites.mjs",
-  );
-  const gateRun = text.indexOf("nice -n 10 tools/gate.sh");
-  assert.ok(rustup !== -1 && rustDefault !== -1);
-  assert.ok(setup !== -1 && prerequisites !== -1 && gateRun !== -1);
-  assert.ok(
-    rustup < rustDefault &&
-      rustDefault < setup &&
-      setup < prerequisites &&
-      prerequisites < gateRun,
-  );
-  assert.match(text, /node-version: 22/);
-  assert.match(text, /go-version: '1\.26\.11'/);
-  assert.match(text, /cache: false/);
-  assert.doesNotMatch(text, /dtolnay\/rust-toolchain/);
+    "nice -n 10 tools/gate.sh",
+  ].map((step) => text.indexOf(step));
+  assert.ok(order.every((index) => index !== -1));
+  assert.deepEqual([...order].sort((a, b) => a - b), order);
+});
+test("Given ci.yml, when the steps are read, then no step installs a tool or language", () => {
+  const text = readFileSync(".github/workflows/ci.yml", "utf8");
+  assert.doesNotMatch(text, /rustup|setup-node|setup-go|apt-get|Install |PERL_TIDY_VERSION/);
   const uses = text.split("\n").filter((line) => /^\s*- uses:/.test(line));
-  assert.deepEqual(
-    uses.map((line) => line.trim()),
-    [
-      "- uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1",
-      "- uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0",
-      "- uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0",
-    ],
-  );
+  assert.equal(uses.length, 1);
   for (const line of uses) assert.match(line, /@[a-f0-9]{40} # \S+$/);
 });
 
@@ -537,37 +533,16 @@ test("Given release.yml without the crates-io environment, when it is checked, t
 });
 
 const setupSource = readFileSync(resolve(".github/workflows/gate-setup.sh"), "utf8");
-const ciSource = readFileSync(resolve(".github/workflows/ci.yml"), "utf8");
-// Where a gate tool comes from: a package, a pip or npm or go install, or the toolchain.
-const toolSetup = {
-  "c++": "build-essential", cargo: "rustup", cc: "build-essential",
-  "clang-tidy": "clang-tidy", cppcheck: "cppcheck", "g++": "build-essential",
-  gcc: "build-essential", go: "setup-go", gofumpt: "gofumpt",
-  goimports: "goimports", "golangci-lint": "golangci-lint",
-  mh_lint: "miss_hit", mh_metric: "miss_hit", mh_style: "miss_hit",
-  mkoctfile: "octave-dev", nm: "binutils", node: "setup-node", octave: "octave",
-  perl: "libtest2-suite-perl", perlcritic: "libperl-critic-perl",
-  perltidy: "Perl-Tidy", podchecker: "libtest2-suite-perl", prove: "libtest2-suite-perl",
-  python3: "pytest", ruff: "ruff", rustup: "rustup", staticcheck: "staticcheck",
-  R: "r-base", Rscript: "r-base",
-  dotnet: "dotnet-sdk-10.0", java: "openjdk-22-jdk", javac: "openjdk-22-jdk", javadoc: "openjdk-22-jdk",
-  tsc: "typescript", wine: "wine", "x86_64-w64-mingw32-gcc": "gcc-mingw-w64-x86-64",
-};
-const ciAndSetup = setupSource + ciSource;
-for (const tool of tools) {
-  test(`Given the setup, when ${tool} is looked up, then the setup installs it`, () => {
-    assert.ok(toolSetup[tool], `no setup entry listed for tool ${tool}`);
-    assert.ok(
-      ciAndSetup.includes(toolSetup[tool]),
-      `setup does not install ${tool} (${toolSetup[tool]})`,
-    );
-  });
-}
-test("Given the setup, when Perl::Tidy is read, then one fixed version is used in setup and gate step", () => {
-  assert.doesNotMatch(setupSource, /apt-get[^]*\bperltidy\b/);
-  assert.match(setupSource, /Perl-Tidy-\$\{PERL_TIDY_VERSION\}/);
-  const pins = ciSource.match(/PERL_TIDY_VERSION: '(\d{8})'/g) ?? [];
-  assert.equal(pins.length, 2);
-  assert.equal(new Set(pins).size, 1);
-  assert.match(setupSource, /PERL_TIDY_VERSION:-\d{8}/);
+test("Given gate-setup.sh, when it is read, then it installs no tool", () => {
+  assert.doesNotMatch(
+    setupSource,
+    /apt-get|apt |pip|npm |go install|rustup|cpanm|cargo install|dotnet|sudo |curl |wget /,
+  );
+});
+test("Given gate-setup.sh, when it is read, then it only fetches crates for each Cargo.lock", () => {
+  assert.match(setupSource, /git ls-files '\*Cargo\.lock'/);
+  assert.match(setupSource, /cargo fetch --locked --manifest-path/);
+  for (const line of setupSource.split("\n").filter((line) => /cargo /.test(line))) {
+    assert.match(line, /cargo fetch --locked/);
+  }
 });
