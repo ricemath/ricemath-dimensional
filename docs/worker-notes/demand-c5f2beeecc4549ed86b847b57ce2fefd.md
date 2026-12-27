@@ -1,0 +1,4 @@
+# worker notes demand-c5f2beeecc4549ed86b847b57ce2fefd
+Plan: add pyright --verifytypes gate step, fix untyped public names in python/pyrmathdimensional.
+Why: py.typed completeness is 89% (11 of 115 names incomplete); gate must enforce 100%.
+Budget: 40 min; run only focused checks, not whole gate.
