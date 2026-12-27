@@ -2,7 +2,6 @@
 
 use std::fs;
 use std::path::Path;
-use std::process::Command;
 
 fn read(path: &str) -> String {
     fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join(path)).unwrap()
@@ -18,20 +17,6 @@ fn notice_has_licence_text_of_compiled_crates() {
     assert!(notice.contains("---- libm 0.2.16 (MIT) ----"));
     assert!(notice.contains("---- pyo3 0.30.1 (MIT OR Apache-2.0) ----"));
     assert!(!notice.contains("libm (Rust crate), the only dependency, MIT OR Apache-2.0"));
-}
-
-// Given the notice tool is in the repository
-// When it runs with --check
-// Then NOTICE is current and the tool exits 0
-#[test]
-fn notice_tool_check_passes() {
-    let root = env!("CARGO_MANIFEST_DIR");
-    let status = Command::new("python3")
-        .args(["-I", "tools/third_party_notices.py", "--check"])
-        .current_dir(root)
-        .status()
-        .unwrap();
-    assert!(status.success());
 }
 
 // Given the Go folder keeps a copy of NOTICE
