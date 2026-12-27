@@ -5,13 +5,32 @@ from enum import IntEnum
 
 from ._native import LIB
 
-ErrorKind = IntEnum(
-    "ErrorKind", "OK INVALID_INPUT NO_VALUE NULL_POINTER PANIC UNKNOWN_ERROR", start=0
-)
+
+class ErrorKind(IntEnum):
+    """The status kinds of the C library, numbered as in the C header."""
+
+    OK = 0
+    INVALID_INPUT = 1
+    NO_VALUE = 2
+    NULL_POINTER = 3
+    PANIC = 4
+    UNKNOWN_ERROR = 5
 
 
 class DimensionalError(Exception):
     """A C status with its field, reason, position and optional numeric details."""
+
+    status: int
+    kind: ErrorKind | int
+    kind_name: str
+    name: str
+    reason: str
+    position: int | None
+    expected: int
+    found: int
+    index: int
+    expected_value: float
+    found_value: float
 
     def __init__(self, status: int, detail: ct.Structure) -> None:
         """Copy the details so no exception borrows mutable C storage."""
@@ -27,14 +46,35 @@ class DimensionalError(Exception):
         super().__init__(f"{self.kind_name}: {self.name}: {self.reason}")
 
 
-InvalidInputError = type("InvalidInputError", (DimensionalError, ValueError), {})
-NoValueError = type("NoValueError", (DimensionalError, ArithmeticError), {})
-NullPointerError = type("NullPointerError", (DimensionalError,), {})
-PanicError = type("PanicError", (DimensionalError,), {})
-UnknownError = type("UnknownError", (DimensionalError,), {})
-_CLASSES = [DimensionalError, InvalidInputError, NoValueError]
-_CLASSES += [NullPointerError, PanicError, UnknownError]
-ERRORS = {cls.__name__: cls for cls in _CLASSES} | {"ErrorKind": ErrorKind}
+class InvalidInputError(DimensionalError, ValueError):
+    """The input is outside the function's domain."""
+
+
+class NoValueError(DimensionalError, ArithmeticError):
+    """The function has no value for this input."""
+
+
+class NullPointerError(DimensionalError):
+    """A required pointer argument was null."""
+
+
+class PanicError(DimensionalError):
+    """The C library caught a panic."""
+
+
+class UnknownError(DimensionalError):
+    """The C library returned a status it does not name."""
+
+
+_CLASSES: list[type[DimensionalError]] = [
+    DimensionalError,
+    InvalidInputError,
+    NoValueError,
+    NullPointerError,
+    PanicError,
+    UnknownError,
+]
+ERRORS: dict[str, type] = {cls.__name__: cls for cls in _CLASSES} | {"ErrorKind": ErrorKind}
 
 
 def check(code: int, detail: ct.Structure) -> None:

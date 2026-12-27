@@ -2,3 +2,5 @@
 Plan: add pyright --verifytypes gate step, fix untyped public names in python/pyrmathdimensional.
 Why: py.typed completeness is 89% (11 of 115 names incomplete); gate must enforce 100%.
 Budget: 40 min; run only focused checks, not whole gate.
+- fixed _errors.py: explicit classes, annotations; re-running verifytypes
+- gate step added; verifytypes exit 0 at 100%. next: ruff + python tests
