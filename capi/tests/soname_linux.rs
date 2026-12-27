@@ -8,7 +8,7 @@ use std::process::Command;
 
 const SHORT_NAME: &str = "libricemath_dimensional_capi.so";
 
-fn built_shared_library() -> PathBuf {
+fn built_shared_library() -> Result<PathBuf, String> {
     let root = env::var_os("CARGO_TARGET_DIR").map_or_else(
         || {
             Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -20,23 +20,25 @@ fn built_shared_library() -> PathBuf {
     for profile in ["debug", "release"] {
         let candidate = root.join(profile).join(SHORT_NAME);
         if candidate.is_file() {
-            return candidate;
+            return Ok(candidate);
         }
     }
-    panic!(
+    Err(format!(
         "no {SHORT_NAME} under {}: run `cargo build --offline --locked -p ricemath-dimensional-capi` first",
         root.display()
-    );
+    ))
 }
 
-fn readelf_dynamic(path: &Path) -> String {
+fn readelf_dynamic(path: &Path) -> Result<String, String> {
     let out = Command::new("readelf")
         .arg("-d")
         .arg(path)
         .output()
-        .expect("readelf must run");
-    assert!(out.status.success(), "readelf failed on {}", path.display());
-    String::from_utf8_lossy(&out.stdout).into_owned()
+        .map_err(|e| format!("readelf must run: {e}"))?;
+    if !out.status.success() {
+        return Err(format!("readelf failed on {}", path.display()));
+    }
+    Ok(String::from_utf8_lossy(&out.stdout).into_owned())
 }
 
 fn needed_entries(dynamic: &str) -> Vec<String> {
@@ -48,20 +50,21 @@ fn needed_entries(dynamic: &str) -> Vec<String> {
 }
 
 #[test]
-fn shared_library_has_soname() {
-    let lib = built_shared_library();
-    let dynamic = readelf_dynamic(&lib);
+fn shared_library_has_soname() -> Result<(), String> {
+    let lib = built_shared_library()?;
+    let dynamic = readelf_dynamic(&lib)?;
     let expected = format!("Library soname: [{SHORT_NAME}]");
     assert!(
         dynamic.contains(&expected),
         "SONAME of {} is not {SHORT_NAME}:\n{dynamic}",
         lib.display()
     );
+    Ok(())
 }
 
 #[test]
-fn program_linked_by_full_path_needs_only_short_name() {
-    let lib = built_shared_library();
+fn program_linked_by_full_path_needs_only_short_name() -> Result<(), String> {
+    let lib = built_shared_library()?;
     let out_dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR"));
     let exe = out_dir.join("soname-check");
     let include = Path::new(env!("CARGO_MANIFEST_DIR")).join("include");
@@ -79,10 +82,10 @@ fn program_linked_by_full_path_needs_only_short_name() {
         .arg("-o")
         .arg(&exe)
         .status()
-        .expect("cc must run");
+        .map_err(|e| format!("cc must run: {e}"))?;
     assert!(status.success(), "linking by full path failed");
 
-    let needed = needed_entries(&readelf_dynamic(&exe));
+    let needed = needed_entries(&readelf_dynamic(&exe)?);
     assert!(
         needed.iter().any(|n| n == SHORT_NAME),
         "NEEDED has no {SHORT_NAME}: {needed:?}"
@@ -91,4 +94,5 @@ fn program_linked_by_full_path_needs_only_short_name() {
         needed.iter().all(|n| !n.contains('/')),
         "NEEDED holds a path: {needed:?}"
     );
+    Ok(())
 }
