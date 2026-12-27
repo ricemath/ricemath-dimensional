@@ -11,17 +11,17 @@ LICENCE_FILES = ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE")
 
 
 def normalized_line_ends(contents: bytes) -> bytes:
+    """Convert CRLF and CR line endings to LF."""
     return contents.replace(b"\r\n", b"\n").replace(b"\r", b"\n")
 
 
 def check_wheels(folder: Path) -> list[str]:
+    """Return errors for wheels missing or changing root licence files."""
     wheels = sorted(folder.glob("*.whl"))
     if not wheels:
         return [f"no .whl files found in {folder}"]
 
-    root_files = {
-        name: normalized_line_ends(Path(name).read_bytes()) for name in LICENCE_FILES
-    }
+    root_files = {name: normalized_line_ends(Path(name).read_bytes()) for name in LICENCE_FILES}
     errors = []
     for wheel_path in wheels:
         try:
@@ -31,9 +31,7 @@ def check_wheels(folder: Path) -> list[str]:
                     suffix = f".dist-info/licenses/{name}"
                     matches = [member for member in members if member.endswith(suffix)]
                     if len(matches) != 1:
-                        errors.append(
-                            f"{wheel_path}: expected one {suffix}, found {len(matches)}"
-                        )
+                        errors.append(f"{wheel_path}: expected one {suffix}, found {len(matches)}")
                     elif normalized_line_ends(wheel.read(matches[0])) != root_files[name]:
                         errors.append(f"{wheel_path}: {name} differs from root file")
         except (OSError, zipfile.BadZipFile) as error:
@@ -42,6 +40,7 @@ def check_wheels(folder: Path) -> list[str]:
 
 
 def main(argv: list[str]) -> int:
+    """Run the wheel licence check for one folder argument."""
     if len(argv) != 2:
         print(f"usage: {argv[0]} FOLDER", file=sys.stderr)
         return 2
