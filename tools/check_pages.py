@@ -203,7 +203,8 @@ def self_test() -> None:
     )
     waiting = page.replace(body, "<!-- package: in preparation -->\n")
     assert not check_page("kotlin/README.md", waiting, reference, set(reference))
-    assert check_page("kotlin/README.md", waiting.replace("<!-- package", "<!-- x"), reference, set(reference))
+    unmarked = waiting.replace("<!-- package", "<!-- x")
+    assert check_page("kotlin/README.md", unmarked, reference, set(reference))
     assert not check_page("test.md", "unmarked", reference, set(reference))
     alias_page = page.replace("ReynoldsKinematic", "Kinematic_Re")
     assert not check_page(

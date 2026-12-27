@@ -39,6 +39,7 @@ include = [
     "!/tests/wheels_manylinux.rs",
     "!/tests/bibliography/**", "!/tests/sverif/**", "!/tests/tool_present/**", "!/tests/support/**", "!/tests/fortran/**",
     "!/tests/data/plain_api.txt",
+    "!/kotlin/**", "!/php/**", "!/swift/**", "!/vb/**",
 ]
 
 [lib]

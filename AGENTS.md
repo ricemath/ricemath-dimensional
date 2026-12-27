@@ -70,6 +70,8 @@ rows).
     `tools/gate.sh`, which holds every Ada step. A lint exception is a `pragma Warnings (Off, "text",
     Reason => "why")` around the smallest region, closed by `pragma Warnings (On, "text")`. A unit with
     float arithmetic uses `SPARK_Mode => Off` with a one-line reason. Builds go to `target/ada`.
+11. The folders `kotlin/`, `php/`, `swift/` and `vb/` each have a package, its tests, its page and its own
+    `gate.sh`. A task of one language changes only its folder and its generator in `tools/`.
 
 ## 4. Citation rule
 
