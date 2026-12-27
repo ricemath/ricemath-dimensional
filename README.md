@@ -1983,7 +1983,7 @@ pub fn nullspace_basis(
   - `vars`: `&[Dimension]`; unit 1; 1 to 16 dimensions; each base exponent is from -16 to 16.
   - `out`: `&mut [[i64; MAX_VARIABLES]]`; unit 1; output rows of 16 `i64` entries; at least variable count minus rank rows.
 
-- **Result:** `Result<usize, Error>`. The number of rows written; each row holds integer powers, with unused entries zero and later rows unchanged.
+- **Result:** `Result<usize, Error>`. The number of rows written; each row holds integer powers, with unused entries zero and the rows after them unchanged.
 
 - **Errors:**
 
@@ -2178,7 +2178,7 @@ pub fn pi_groups(
   - `repeating`: `&[usize]`; unit 1; rank distinct valid variable indices; their dimensions must be independent.
   - `out`: `&mut [[Fraction; MAX_VARIABLES]]`; unit 1; rows of 16 rational powers; at least variable count minus rank rows.
 
-- **Result:** `Result<usize, Error>`. The number of groups written; one row per nonrepeating variable in input order, with its power 1; unused entries are zero and later rows unchanged.
+- **Result:** `Result<usize, Error>`. The number of groups written; one row per nonrepeating variable in input order, with its power 1; unused entries are zero and the rows after them unchanged.
 
 `Fraction` is the exact fraction type that all the exact libraries share (the crate `ricemath-core`, alias `num_core`). Its fields are private. The old name `Rational` is a deprecated alias. Read them with the methods `numer` and `denom`.
 The constants `Fraction::ZERO` and `Fraction::ONE` and the builders `Fraction::from_int` and `Fraction::new(numer, denom)` make values.
@@ -2530,7 +2530,6 @@ The largest reported error is 0.8936 for `f64` and 1.022 for `f32`. The unit of 
 `eps` is the size of the smallest step of the float type.
 These are measured errors, not general guarantees of relative error.
 Exact results compare without rounding.
-Run `nice -n 10 tools/gate.sh` in a checkout to replay the validation and to check examples, lints, docs and host `no_std` tests.
 
 ## Sources
 

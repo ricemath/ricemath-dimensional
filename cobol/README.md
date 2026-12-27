@@ -1145,7 +1145,7 @@ eckert status +0000000000 value 1
 | `out_len` | `BINARY-DOUBLE UNSIGNED` |  | number of entries of `out` | 0 or greater |
 | `out_count` | `reference` |  | number of entries or characters written | set by the call |
 
-- **Result:** The number of rows written; each row holds integer powers, with unused entries zero and later rows unchanged. The call returns the status code in `STATUS-CODE`; 0 is success. The `f32` form is `rm_dimensional_nullspace_basis_f32` with `COMP-1` items.
+- **Result:** The number of rows written; each row holds integer powers, with unused entries zero and the rows after them unchanged. The call returns the status code in `STATUS-CODE`; 0 is success. The `f32` form is `rm_dimensional_nullspace_basis_f32` with `COMP-1` items.
 - **Errors:**
   - Status other than 0: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `RM-D-FIELD` names the input. Correct it: give a value inside the limits.
   - The variables are invalid, output space is short, or an exact result exceeds its integer range.
@@ -1229,7 +1229,7 @@ eckert status +0000000000 value 1
 | `out_len` | `BINARY-DOUBLE UNSIGNED` |  | number of entries of `out` | 0 or greater |
 | `out_count` | `reference` |  | number of entries or characters written | set by the call |
 
-- **Result:** The number of groups written; one row per nonrepeating variable in input order, with its power 1; unused entries are zero and later rows unchanged. The call returns the status code in `STATUS-CODE`; 0 is success. The `f32` form is `rm_dimensional_pi_groups_f32` with `COMP-1` items.
+- **Result:** The number of groups written; one row per nonrepeating variable in input order, with its power 1; unused entries are zero and the rows after them unchanged. The call returns the status code in `STATUS-CODE`; 0 is success. The `f32` form is `rm_dimensional_pi_groups_f32` with `COMP-1` items.
 - **Errors:**
   - Status other than 0: an input breaks its limit, or the result does not fit the number type. The status is the kind plus 256 times the position of the input. `RM-D-FIELD` names the input. Correct it: give a value inside the limits.
   - The variables or repeating set are invalid, output space is short, or exact arithmetic exceeds its range.
@@ -1371,9 +1371,6 @@ status +0000000000 pi 74715.56886227545
 status +0000000769 field values
 ```
 
-The tests `cobol/tests/arrays.cob` replay data files of the folder `tests/` for the four functions.
-They are part of `tools/gate.sh`, with `cobol/tests/run.sh`. The scripts need `cobc` 3.2 or later.
-
 ## Measured inputs
 
 A measured call takes a value and a standard deviation for each input, in the order of the
@@ -1415,6 +1412,13 @@ Read the [full change log](https://github.com/ricemath/ricemath-dimensional/blob
 ## Help
 
 Report a fault or ask a question on the [issues page](https://github.com/ricemath/ricemath-dimensional/issues).
+
+## Technical notes
+
+### Tests
+
+The tests `cobol/tests/arrays.cob` replay data files of the folder `tests/` for the four functions.
+They are part of `tools/gate.sh`, with `cobol/tests/run.sh`. The scripts need `cobc` 3.2 or later.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

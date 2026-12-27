@@ -2113,7 +2113,7 @@ print show( product_dimension( \@vars, [ 1, -1, 1 ] ) ), "\n";
   |---|---|---|---|---|
   | `vars` | array reference | unit 1 | 1 to 16 dimensions | each base exponent is from -16 to 16 |
   | `out` | array reference | unit 1 | output rows of 16 `i64` entries | at least variable count minus rank rows |
-- **Result:** count of primitive integer rows written; capacity ≥ n − rank. The number of rows written; each row holds integer powers, with unused entries zero and later rows unchanged.
+- **Result:** count of primitive integer rows written; capacity ≥ n − rank. The number of rows written; each row holds integer powers, with unused entries zero and the rows after them unchanged.
 - **Errors:** The variables are invalid, output space is short, or an exact result exceeds its integer range.
   - `Math::RiceMath::Dimensional::Error::InvalidInput` when an input breaks its rule. Its `name` field names the argument to correct.
   - `Math::RiceMath::Dimensional::Error::NoValue` when the inputs are valid but the result is not finite or an integer overflows. Use smaller values.
@@ -2257,7 +2257,7 @@ yes
   | `vars` | array reference | unit 1 | 1 to 16 dimensions | each base exponent is from -16 to 16 |
   | `repeating` | array reference | unit 1 | rank distinct valid variable indices | their dimensions must be independent |
   | `out` | array reference | unit 1 | rows of 16 rational powers | at least variable count minus rank rows |
-- **Result:** count of Rational rows written; capacity ≥ n − rank. The number of groups written; one row per nonrepeating variable in input order, with its power 1; unused entries are zero and later rows unchanged.
+- **Result:** count of Rational rows written; capacity ≥ n − rank. The number of groups written; one row per nonrepeating variable in input order, with its power 1; unused entries are zero and the rows after them unchanged.
 - **Errors:** The variables or repeating set are invalid, output space is short, or exact arithmetic exceeds its range.
   - `Math::RiceMath::Dimensional::Error::InvalidInput` when an input breaks its rule. Its `name` field names the argument to correct.
   - `Math::RiceMath::Dimensional::Error::NoValue` when the inputs are valid but the result is not finite or an integer overflows. Use smaller values.

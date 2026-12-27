@@ -1585,7 +1585,7 @@ D : constant Matrix.Dimension_Results.Result :=
 - `vars` (unit 1): 1 to 16 dimensions; each base exponent is from -16 to 16.
 - `out` (unit 1): output rows of 16 `i64` entries; at least variable count minus rank rows.
 
-**Result:** The number of rows written; each row holds integer powers, with unused entries zero and later rows unchanged.
+**Result:** The number of rows written; each row holds integer powers, with unused entries zero and the rows after them unchanged.
 
 **It fails when:** The variables are invalid, output space is short, or an exact result exceeds its integer range.
 
@@ -1713,7 +1713,7 @@ Ok : constant Pi.Boolean_Results.Result :=
 - `repeating` (unit 1): rank distinct valid variable indices; their dimensions must be independent.
 - `out` (unit 1): rows of 16 rational powers; at least variable count minus rank rows.
 
-**Result:** The number of groups written; one row per nonrepeating variable in input order, with its power 1; unused entries are zero and later rows unchanged.
+**Result:** The number of groups written; one row per nonrepeating variable in input order, with its power 1; unused entries are zero and the rows after them unchanged.
 
 **It fails when:** The variables or repeating set are invalid, output space is short, or exact arithmetic exceeds its range.
 
@@ -1919,10 +1919,6 @@ Each output has a note. Read it with `Note_Of`, and write it as text with `Image
 
 The plain calls do not change: the same signatures, results, errors and speed, and plain calls with real literals still compile without qualification.
 
-## Tests
-
-From the repository root, run `tools/gate.sh`. The Ada steps build the library with warnings as errors, run the formatter and the checkers, and run the AUnit tests. The documentation tests check that the example and its output equal this page, and that this page has a section for each public function.
-
 ## Release notes
 
 ### Ada 0.1.1
@@ -1932,6 +1928,12 @@ The Ada library has the version of the Rust crate. It has the named numbers, the
 ## Licence
 
 MIT or Apache-2.0, at your option. See the licence links below.
+
+## Technical notes
+
+### Tests
+
+From the repository root, run `tools/gate.sh`. The Ada steps build the library with warnings as errors, run the formatter and the checkers, and run the AUnit tests. The documentation tests check that the example and its output equal this page, and that this page has a section for each public function.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
