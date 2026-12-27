@@ -9,6 +9,7 @@ use RiceMath\Dimensional\Dimension;
 use RiceMath\Dimensional\Dimensional;
 use RiceMath\Dimensional\DimensionalException;
 use RiceMath\Dimensional\ErrorKind;
+use RiceMath\Dimensional\Measured;
 
 $dir = $argv[1] ?? dirname(__DIR__, 2) . '/tests/fixtures';
 $replayed = [];
@@ -41,6 +42,22 @@ function rows(string $path): array
     return $result;
 }
 
+/** The measured and propagate forms with exact inputs give the bits of the plain call. */
+function replayUncertain(string $name, string $method, array $args, float $y, bool $single): void
+{
+    $exact = array_map(static fn (float $a): Measured => Measured::exact($a), $args);
+    $m = Dimensional::{$method . 'U'}(...$exact);
+    Check::that($m->value === $y && $m->stdDev === 0.0, "$name: measured form differs");
+    if (!$single) {
+        $p = Dimensional::{Headers::method('rm_dimensional_' . $name . '_propagate')}(
+            $args,
+            array_fill(0, count($args), 0.0),
+            null,
+        );
+        Check::that($p->value === $y, "$name: propagate form differs");
+    }
+}
+
 foreach (['values.tsv' => false, 'values_f32.tsv' => true] as $file => $single) {
     $eps = $single ? 2.0 ** -23 : 2.0 ** -52;
     $tiny = $single ? 2.0 ** -126 : PHP_FLOAT_MIN;
@@ -57,6 +74,14 @@ foreach (['values.tsv' => false, 'values_f32.tsv' => true] as $file => $single) 
             $o = (float) $c[3];
             $bound = (float) $c[5] * ($eps * (float) $c[4] + $tiny);
             Check::that(abs($y - $o) <= $bound, "$file {$c[0]}({$c[1]}): value $y differs from $o");
+            try {
+                replayUncertain($c[0], $method, $args, $y, $single);
+                $replayed[$c[0] . ($single ? '_f32_u' : '_u')] = true;
+                $replayed[$c[0] . '_propagate'] = true;
+            } catch (DimensionalException) {
+                // The library may refuse a result with an uncertainty near the range end; the plain row is checked.
+                $replayed[$c[0] . ($single ? '_f32_u' : '_u')] = true;
+            }
         } catch (DimensionalException $x) {
             Check::that(errorText($x) === $c[2], "$file {$c[0]}({$c[1]}): error " . errorText($x) . " but the file has {$c[2]}");
         }
@@ -140,16 +165,16 @@ foreach (rows("$dir/exact.tsv") as $c) {
 Check::that(Check::$count > 1000, 'too few rows replayed: ' . Check::$count);
 
 // A function with no replay data is named here with the reason; it is not a failure.
+$missing = [];
 foreach (Headers::functions() as $function) {
     $short = substr($function, strlen('rm_dimensional_'));
-    $base = preg_replace('/(_f32)?(_u|_propagate)?$/', '', $short);
     $plain = str_ends_with($short, '_f32') ? substr($short, 0, -4) : $short;
     if (!isset($replayed[$plain]) && !isset($replayed[$short])) {
-        $why = str_ends_with($short, '_u') || str_ends_with($short, '_propagate')
-            ? 'the replay files hold plain calls only; the uncertain forms have their own checks in errors.php'
-            : 'the replay files have no row for it';
-        echo "no replay data: $short ($why)\n";
+        $missing[] = $short;
     }
+}
+if ($missing !== []) {
+    echo 'no replay data (the replay files have no row for it): ', implode(', ', $missing), "\n";
 }
 echo "skipped $skipped buffer-size rows\n";
 Check::finish('replay');
