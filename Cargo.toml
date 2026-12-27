@@ -14,7 +14,7 @@ include = [
     "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
     "/CITATION.cff", "/Cargo.toml",
     "!/tests/doc_examples.rs", "!/tests/fn_docs.rs", "!/tests/lint_standard.rs",
-    "!/tests/sverif.rs", "!/examples/validation_report.rs",
+    "!/tests/sverif.rs", "!/examples/validation_report.rs", "!/tests/third_party_notice.rs",
     # Tests of the repository itself: they read files outside the package or start another program.
     "!/tests/capi_uncertain_abi.rs",
     "!/tests/core_fraction.rs",

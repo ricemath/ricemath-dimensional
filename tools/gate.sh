@@ -370,6 +370,9 @@ step "npm workflow publishes only on npm-v tags from environment npm; a manual r
 python3 -I tools/check_npm_workflow.py --self-test
 python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
 
+step "third-party notices: NOTICE carries the licence texts of the compiled crates (standard-library check)"
+python3 -I tools/third_party_notices.py --check
+
 step "wheels workflow: before-script-linux changes the folder only inside a subshell (standard-library check)"
 python3 -I tools/check_wheels_linux_cd.py --self-test
 python3 -I tools/check_wheels_linux_cd.py
@@ -830,7 +833,7 @@ command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing"
 {
   mkdir -p python/pyrmathdimensional/_lib target/wheels target/wheel-run
   cp target/release/libricemath_dimensional_capi.so python/pyrmathdimensional/_lib/
-  cp LICENSE-MIT LICENSE-APACHE python/
+  cp LICENSE-MIT LICENSE-APACHE NOTICE python/
   find target/wheels -name '*.whl' -delete
   (cd python && maturin build --offline --locked --release --quiet -o ../target/wheels)
   shopt -s nullglob
@@ -838,6 +841,16 @@ command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing"
   ALL_WHEELS=(target/wheels/*.whl)
   shopt -u nullglob
   [ "${#WHEELS[@]}" -eq 1 ] && [ "${#ALL_WHEELS[@]}" -eq 1 ] || fail "expected exactly one pyrmathdimensional-0.1.2-cp311-abi3-*.whl, found: ${ALL_WHEELS[*]}"
+  python3 -I - "${WHEELS[0]}" <<'WHEEL_LICENCES' || fail "wheel licence files differ from the root files"
+import sys
+import zipfile
+
+with zipfile.ZipFile(sys.argv[1]) as wheel:
+    for name in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
+        members = [m for m in wheel.namelist() if m.endswith(".dist-info/licenses/" + name)]
+        assert len(members) == 1, (name, members)
+        assert wheel.read(members[0]) == open(name, "rb").read(), f"{name} differs from the root file"
+WHEEL_LICENCES
   python3 -I -m zipfile -l "${WHEELS[0]}" | grep -q 'pyrmathdimensional/_native_pyo3\.' || fail "the wheel ${WHEELS[0]} holds no pyo3 module"
   python3 -I -m zipfile -l "${WHEELS[0]}" | grep -q 'pyrmathdimensional/_lib/libricemath_dimensional_capi' || fail "the wheel ${WHEELS[0]} holds no pyrmathdimensional/_lib/ C library"
   python3 -m venv --clear --system-site-packages target/wheel-venv
@@ -861,10 +874,10 @@ command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing"
   mkdir -p "$SDIST_DIR" target/licence-aside
   find "$SDIST_DIR" -name '*.tar.gz' -delete
   # maturin adds the licence files of the root crate; a copy in python/ would be added twice.
-  for f in LICENSE-MIT LICENSE-APACHE; do [ ! -e "python/$f" ] || mv "python/$f" target/licence-aside/; done
+  for f in LICENSE-MIT LICENSE-APACHE NOTICE; do [ ! -e "python/$f" ] || mv "python/$f" target/licence-aside/; done
   sdist_status=0
   (cd python && maturin sdist --out "$SDIST_DIR") || sdist_status=$?
-  for f in LICENSE-MIT LICENSE-APACHE; do [ ! -e "target/licence-aside/$f" ] || mv "target/licence-aside/$f" python/; done
+  for f in LICENSE-MIT LICENSE-APACHE NOTICE; do [ ! -e "target/licence-aside/$f" ] || mv "target/licence-aside/$f" python/; done
   [ "$sdist_status" -eq 0 ] || fail "maturin sdist failed"
   python3 -I - "$SDIST_DIR" <<'SDIST_CHECK' || fail "source package content"
 import sys

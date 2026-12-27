@@ -24,3 +24,4 @@ __pycache__/
 *.log
 /python/LICENSE-MIT
 /python/LICENSE-APACHE
+/python/NOTICE
