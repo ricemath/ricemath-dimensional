@@ -21,7 +21,10 @@ fn errors_py() -> String {
 fn class_order(text: &str) -> Vec<String> {
     text.lines()
         .filter_map(|l| l.trim().strip_prefix("ErrorKind."))
-        .filter_map(|l| l.split_once(':').map(|(_, class)| class.trim().trim_end_matches(',')))
+        .filter_map(|l| {
+            l.split_once(':')
+                .map(|(_, class)| class.trim().trim_end_matches(','))
+        })
         .map(str::to_string)
         .collect()
 }
@@ -29,9 +32,11 @@ fn class_order(text: &str) -> Vec<String> {
 /// The bases of `name` in `_errors.py`, from its typed class declaration.
 fn bases_of(text: &str, name: &str) -> Vec<String> {
     let class = format!("class {name}(");
-    let inner = text
-        .lines()
-        .find_map(|l| l.trim().strip_prefix(&class).and_then(|r| r.split_once(')')));
+    let inner = text.lines().find_map(|l| {
+        l.trim()
+            .strip_prefix(&class)
+            .and_then(|r| r.split_once(')'))
+    });
     let (inner, _) = inner.unwrap_or_else(|| panic!("no class {name}"));
     inner
         .split(',')
@@ -87,7 +92,10 @@ fn class_parity() {
         assert!(text.contains(&format!("self.{field}")), "field {field}");
     }
     for field in OPTIONAL_FIELDS {
-        assert!(text.contains(&format!("self.{field}:")), "optional field {field}");
+        assert!(
+            text.contains(&format!("self.{field}:")),
+            "optional field {field}"
+        );
     }
     for (status, kind) in KIND_NAMES.iter().enumerate() {
         assert!(
