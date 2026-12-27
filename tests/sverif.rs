@@ -1590,7 +1590,10 @@ fn d5_14_python_error_types_are_distinct() {
         ("PanicError", "(DimensionalError,)"),
         ("UnknownError", "(DimensionalError,)"),
     ] {
-        assert!(errs.contains(&format!("class {name}{base}")), "{name}");
+        assert!(
+            errs.contains(&format!("class {name}{}", base.trim_end_matches(','))),
+            "{name}"
+        );
     }
     assert!(errs.contains("self.name: str = detail.field.decode()"));
     assert!(errs.contains("self.reason: str = detail.reason.decode()"));
