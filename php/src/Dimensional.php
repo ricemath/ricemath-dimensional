@@ -14,7 +14,7 @@ final class Dimensional
     /** The version text of the C library. */
     public static function version(): string
     {
-        return FFI::string(Native::ffi()->rm_dimensional_version());
+        return (string) Native::ffi()->rm_dimensional_version();
     }
 
     /** The number of named numbers in the catalog. */
