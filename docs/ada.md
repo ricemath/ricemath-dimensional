@@ -1919,10 +1919,6 @@ Each output has a note. Read it with `Note_Of`, and write it as text with `Image
 
 The plain calls do not change: the same signatures, results, errors and speed, and plain calls with real literals still compile without qualification.
 
-## Tests
-
-From the repository root, run `tools/gate.sh`. The Ada steps build the library with warnings as errors, run the formatter and the checkers, and run the AUnit tests. The documentation tests check that the example and its output equal this page, and that this page has a section for each public function.
-
 ## Release notes
 
 ### Ada 0.1.1
@@ -1932,6 +1928,12 @@ The Ada library has the version of the Rust crate. It has the named numbers, the
 ## Licence
 
 MIT or Apache-2.0, at your option. See the licence links below.
+
+## Technical notes
+
+### Tests
+
+From the repository root, run `tools/gate.sh`. The Ada steps build the library with warnings as errors, run the formatter and the checkers, and run the AUnit tests. The documentation tests check that the example and its output equal this page, and that this page has a section for each public function.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

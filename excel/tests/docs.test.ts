@@ -26,7 +26,7 @@ function equalLines(actual: string, expected: string): void {
   }
 }
 
-await test("Given the Excel document, when read, then owner steps and all required sections exist", (): void => {
+await test("Given the Excel document, when read, then the hand steps and all required sections exist", (): void => {
   const document = readFileSync(documentUrl, "utf8");
   for (const section of [
     "Install",
@@ -43,7 +43,7 @@ await test("Given the Excel document, when read, then owner steps and all requir
   }
   for (const part of ["How it works", "Lint and tests", "Steps for the Office add-in"])
     assert.ok(document.includes(`### ${part}\n`), part);
-  assert.match(document, /owner steps/i);
+  assert.match(document, /Do these steps by hand/);
   assert.ok(!document.includes("TODO"));
   assert.match(document, /<!-- user-page -->/);
 });

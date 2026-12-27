@@ -25,7 +25,7 @@ The functions need an Excel host that supports custom functions (for the Office 
 ### Steps for the Office add-in
 
 
-These are owner steps, not run by the gate as a sideload or online validation:
+Do these steps by hand on your computer:
 
 1. Install the wasm target if needed: `rustup target add wasm32-unknown-unknown`.
 2. Build the Rust module from the repository root:
@@ -43,12 +43,10 @@ These are owner steps, not run by the gate as a sideload or online validation:
 5. In an Excel host that supports custom functions and the shared runtime, use
    **Insert > Add-ins > Upload My Add-in** and choose `target/excel/dist/manifest.xml`.
    Availability of the upload option depends on the host and administrator policy.
-6. As a separate owner check with network access and the manifest validator installed, run
-   `office-addin-manifest validate target/excel/dist/manifest.xml`. This online check is not
-   part of the gate. Try the formulas below in worksheet cells after the runtime loads.
+6. As a separate check that you can run, with network access and the manifest validator installed, run
+   `office-addin-manifest validate target/excel/dist/manifest.xml`. Try the formulas below in worksheet cells after the runtime loads.
 
-Nothing in these steps publishes the add-in. The gate builds assets and tests under Node;
-it does not start an HTTPS server, open Excel, sideload or run the online validator.
+Nothing in these steps publishes the add-in.
 
 ## Quick start
 

@@ -1371,9 +1371,6 @@ status +0000000000 pi 74715.56886227545
 status +0000000769 field values
 ```
 
-The tests `cobol/tests/arrays.cob` replay data files of the folder `tests/` for the four functions.
-They are part of `tools/gate.sh`, with `cobol/tests/run.sh`. The scripts need `cobc` 3.2 or later.
-
 ## Measured inputs
 
 A measured call takes a value and a standard deviation for each input, in the order of the
@@ -1415,6 +1412,13 @@ Read the [full change log](https://github.com/ricemath/ricemath-dimensional/blob
 ## Help
 
 Report a fault or ask a question on the [issues page](https://github.com/ricemath/ricemath-dimensional/issues).
+
+## Technical notes
+
+### Tests
+
+The tests `cobol/tests/arrays.cob` replay data files of the folder `tests/` for the four functions.
+They are part of `tools/gate.sh`, with `cobol/tests/run.sh`. The scripts need `cobc` 3.2 or later.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

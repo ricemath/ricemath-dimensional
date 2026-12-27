@@ -2530,7 +2530,6 @@ The largest reported error is 0.8936 for `f64` and 1.022 for `f32`. The unit of 
 `eps` is the size of the smallest step of the float type.
 These are measured errors, not general guarantees of relative error.
 Exact results compare without rounding.
-Run `nice -n 10 tools/gate.sh` in a checkout to replay the validation and to check examples, lints, docs and host `no_std` tests.
 
 ## Sources
 
