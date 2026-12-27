@@ -326,6 +326,13 @@ test("Given wheels.yml, when wheel steps are read, then each stages and checks l
   );
   assert.ok(changedCopy !== workflow);
   assert.match(wheelWorkflowErrors(changedCopy).join("\n"), /maturin build step does not stage licence files/);
+
+  const changedCheck = workflow.replaceAll(
+    "tools/python/check_wheel_licences.py",
+    "tools/python/missing_check_wheel_licences.py",
+  );
+  assert.ok(changedCheck !== workflow);
+  assert.match(wheelWorkflowErrors(changedCheck).join("\n"), /wheel licence check must run before upload/);
 });
 
 test("Given ci.yml, when it is read, then push and pull request run the pinned gate", () => {
