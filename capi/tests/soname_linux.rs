@@ -10,7 +10,11 @@ const SHORT_NAME: &str = "libricemath_dimensional_capi.so";
 
 fn built_shared_library() -> PathBuf {
     let root = env::var_os("CARGO_TARGET_DIR").map_or_else(
-        || Path::new(env!("CARGO_MANIFEST_DIR")).join("..").join("target"),
+        || {
+            Path::new(env!("CARGO_MANIFEST_DIR"))
+                .join("..")
+                .join("target")
+        },
         PathBuf::from,
     );
     for profile in ["debug", "release"] {
@@ -19,7 +23,10 @@ fn built_shared_library() -> PathBuf {
             return candidate;
         }
     }
-    panic!("no {SHORT_NAME} under {}: run `cargo build --offline --locked -p ricemath-dimensional-capi` first", root.display());
+    panic!(
+        "no {SHORT_NAME} under {}: run `cargo build --offline --locked -p ricemath-dimensional-capi` first",
+        root.display()
+    );
 }
 
 fn readelf_dynamic(path: &Path) -> String {
@@ -58,7 +65,9 @@ fn program_linked_by_full_path_needs_only_short_name() {
     let out_dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR"));
     let exe = out_dir.join("soname-check");
     let include = Path::new(env!("CARGO_MANIFEST_DIR")).join("include");
-    let smoke = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests").join("smoke.c");
+    let smoke = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("tests")
+        .join("smoke.c");
     let status = Command::new("cc")
         .args(["-std=c99", "-I"])
         .arg(&include)
