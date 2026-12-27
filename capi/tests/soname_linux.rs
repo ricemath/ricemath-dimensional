@@ -2,20 +2,24 @@
 //! with the full path of the file records only the short name.
 #![cfg(all(test, target_os = "linux"))]
 
+use std::env;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
 const SHORT_NAME: &str = "libricemath_dimensional_capi.so";
 
 fn built_shared_library() -> PathBuf {
-    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("..").join("target");
+    let root = env::var_os("CARGO_TARGET_DIR").map_or_else(
+        || Path::new(env!("CARGO_MANIFEST_DIR")).join("..").join("target"),
+        PathBuf::from,
+    );
     for profile in ["debug", "release"] {
         let candidate = root.join(profile).join(SHORT_NAME);
         if candidate.is_file() {
             return candidate;
         }
     }
-    panic!("no {SHORT_NAME} under {}: build the C package first", root.display());
+    panic!("no {SHORT_NAME} under {}: run `cargo build --offline --locked -p ricemath-dimensional-capi` first", root.display());
 }
 
 fn readelf_dynamic(path: &Path) -> String {
