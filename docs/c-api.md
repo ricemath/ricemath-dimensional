@@ -22,6 +22,7 @@ python3 -I tools/gen_capi.py --check
 ```
 
 The build gives a static library (`target/release/libricemath_dimensional_capi.a`) and a shared library. The header is `capi/include/ricemath_dimensional.h`.
+A program finds the shared library by its short name (`libricemath_dimensional_capi.so`, or `@rpath/...dylib` on macOS) in the folder where it is installed, not in the build folder. Link with `-L` and `-l` as shown below, or set an rpath.
 Include line: `#include "ricemath_dimensional.h"`. Compile a program `prog.c` against either library:
 
 ```sh
