@@ -1178,7 +1178,7 @@ fun piGroups(vars: Array<Dimension>, repeating: IntArray): Array<Array<Rational>
  * @return the value of the group
  * @throws DimensionalException when an input breaks a rule or the result overflows
  */
-fun piValue(group: Rational[], values: DoubleArray): Double =
+fun piValue(group: Array<Rational>, values: DoubleArray): Double =
     J.piValue(group, values)
 
 /**
@@ -1189,7 +1189,7 @@ fun piValue(group: Rational[], values: DoubleArray): Double =
  * @return the value of the group
  * @throws DimensionalException when an input breaks a rule or the result overflows
  */
-fun piValue(group: Rational[], values: float[]): Float =
+fun piValue(group: Array<Rational>, values: FloatArray): Float =
     J.piValue(group, values)
 
 /**
@@ -1202,7 +1202,7 @@ fun piValue(group: Rational[], values: float[]): Float =
  * @return the value of the unknown
  * @throws DimensionalException when an input breaks a rule or the result overflows
  */
-fun prototypeValue(group: Rational[], model: DoubleArray, prototype: DoubleArray, unknown: Int): Double =
+fun prototypeValue(group: Array<Rational>, model: DoubleArray, prototype: DoubleArray, unknown: Int): Double =
     J.prototypeValue(group, model, prototype, unknown)
 
 /**
@@ -1215,7 +1215,7 @@ fun prototypeValue(group: Rational[], model: DoubleArray, prototype: DoubleArray
  * @return the value of the unknown
  * @throws DimensionalException when an input breaks a rule or the result overflows
  */
-fun prototypeValue(group: Rational[], model: float[], prototype: float[], unknown: Int): Float =
+fun prototypeValue(group: Array<Rational>, model: FloatArray, prototype: FloatArray, unknown: Int): Float =
     J.prototypeValue(group, model, prototype, unknown)
 
 /**
@@ -1363,6 +1363,14 @@ fun catalog(index: Int): NamedNumber =
  */
 fun catalogLen(): Int =
     J.catalogLen()
+
+/**
+ * Gives the version of the C library.
+ *
+ * @return the version text
+ */
+fun version(): String =
+    J.version()
 
 /**
  * Propagates the uncertainty of the inputs of [reynolds] through it.

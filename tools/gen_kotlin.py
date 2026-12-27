@@ -33,6 +33,8 @@ TYPES = {
     "double[]": "DoubleArray",
     "int[]": "IntArray",
     "long[]": "LongArray",
+    "float[]": "FloatArray",
+    "Rational[]": "Array<Rational>",
     "double[][]": "Array<DoubleArray>",
     "long[][]": "Array<LongArray>",
     "Dimension[]": "Array<Dimension>",
@@ -82,7 +84,8 @@ def snake(name: str) -> str:
 def parse_java(text: str) -> list[Method]:
     """Read the documented public static methods of the Java class."""
     pattern = re.compile(
-        r"/\*\*((?:(?!\*/).)*)\*/\s*public static ([\w\[\]]+) (\w+)\(([^)]*)\)\s*\{",
+        r"/\*\*((?:(?!\*/).)*)\*/\s*(?:@\w+\([^)]*\)\s*)*"
+        r"public static ([\w\[\]]+) (\w+)\(([^)]*)\)\s*\{",
         re.DOTALL,
     )
     methods = []
@@ -152,8 +155,10 @@ def forms_of(methods: list[Method]) -> dict[str, set[str]]:
     """Map each wrapper name to the Kotlin types of the first parameter of its forms."""
     forms: dict[str, set[str]] = {}
     for m in methods:
-        first = kotlin_type(m.params[0][0]) if m.params else "none"
-        forms.setdefault(m.name, set()).add(first)
+        kinds = {kotlin_type(kind) for kind, _ in m.params} or {"none"}
+        if any("float" in kind for kind, _ in m.params):
+            kinds.add("Float")
+        forms.setdefault(m.name, set()).update(kinds)
     return forms
 
 

@@ -1,8 +1,5 @@
 rm_dimensional_error_kind	the package turns each status code into DimensionalException with a kind
 rm_dimensional_error_kind_name	the package turns each status code into DimensionalException with a kind
-rm_dimensional_version	the Java package has no call for this function
-rm_dimensional_pi_value_f32	the Java package has no call for this function
-rm_dimensional_prototype_value_f32	the Java package has no call for this function
 rm_dimensional_note_text	a note is a Warning value with a kind and the position of the input
 rm_dimensional_reynolds_f32_u	Java has no single precision call with measured inputs; use the double call
 rm_dimensional_reynolds_kinematic_f32_u	Java has no single precision call with measured inputs; use the double call
