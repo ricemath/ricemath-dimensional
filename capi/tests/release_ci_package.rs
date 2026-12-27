@@ -89,3 +89,52 @@ fn emulated_job_uses_the_cross_configuration() {
     }
     assert_eq!(cross.matches("runner = \"native\"").count(), 2);
 }
+
+fn check_capi_test_coverage(text: &str, test_files: &[String]) -> Result<(), String> {
+    let command = "cargo test --release --locked -p \"$LIB_CAPI_PACKAGE\"";
+    for name in ["native", "musl"] {
+        if !job(text, name).contains(command) {
+            return Err(format!("{name}: C package test command is missing"));
+        }
+    }
+    let emulated = job(text, "emulated");
+    if !emulated.contains("cross test --release --locked -p \"$LIB_CAPI_PACKAGE\"") {
+        return Err("emulated: C package test command is missing".into());
+    }
+    if test_files.is_empty() {
+        return Err("no C package Rust integration tests found".into());
+    }
+    Ok(())
+}
+
+fn capi_test_files() -> Vec<String> {
+    let path = format!("{}/tests", env!("CARGO_MANIFEST_DIR"));
+    let mut files: Vec<_> = fs::read_dir(path)
+        .expect("cannot read C tests")
+        .filter_map(Result::ok)
+        .filter_map(|entry| {
+            let path = entry.path();
+            (path.extension().is_some_and(|extension| extension == "rs"))
+                .then(|| path.file_name()?.to_str().map(str::to_owned))
+                .flatten()
+        })
+        .collect();
+    files.sort();
+    files
+}
+
+#[test]
+fn every_capi_test_file_is_covered_by_platform_jobs() {
+    check_capi_test_coverage(&workflow(), &capi_test_files()).unwrap();
+}
+
+#[test]
+fn coverage_check_fails_when_platform_commands_are_removed() {
+    let old_workflow = workflow()
+        .replace("cargo test --release --locked -p \"$LIB_CAPI_PACKAGE\"", "")
+        .replace(
+            "cross test --release --locked -p \"$LIB_CAPI_PACKAGE\"",
+            "",
+        );
+    assert!(check_capi_test_coverage(&old_workflow, &capi_test_files()).is_err());
+}
