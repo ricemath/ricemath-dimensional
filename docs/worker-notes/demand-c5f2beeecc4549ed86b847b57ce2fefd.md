@@ -1,0 +1,1 @@
+- Plan: fix vulture 'unused' findings in python/pyrmathdimensional/_errors.py (lines 12-33) by reading the module and reusing symbols or trimming bloat; run focused checks only.
