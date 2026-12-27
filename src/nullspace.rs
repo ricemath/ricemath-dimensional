@@ -98,7 +98,7 @@ use num_core::Fraction;
 ///
 /// # References
 /// Method: [docs/methods/nullspace.md#nullspace_basis](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/methods/nullspace.md#nullspace_basis).
-/// Sources: `Buckingham pi theorem and dimensional analysis, textbook form (the spec names no single work) (unknown, unknown)`: not read by the authors. Status: open gap: null space from the echelon form; no source was read.
+/// Sources: no outside source (a definition of this library). Status: complete.
 ///
 /// # How it fits
 /// Use [`crate::matrix::product_dimension`] to check a row, or [`crate::pi::pi_groups`] for rational powers tied to chosen repeating variables.

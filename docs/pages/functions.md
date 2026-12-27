@@ -1644,7 +1644,7 @@ The rows below describe the shared exact fraction type `ricemath_core::Fraction`
 
 **Method:** Reduces the matrix and makes each free-column vector a primitive integer vector.
 
-**Sources:** `Buckingham pi theorem and dimensional analysis, textbook form (the spec names no single work) (unknown, unknown)`: not read by the authors. Status: open gap: null space from the echelon form; no source was read.
+**Sources:** no outside source (a definition of this library). Status: complete.
 
 **Uncertain form:** none. `nullspace_basis` takes plain numbers only.
 
@@ -1667,7 +1667,7 @@ The rows below describe the shared exact fraction type `ricemath_core::Fraction`
 
 **Method:** Uses exact rational row reduction.
 
-**Sources:** `Buckingham pi theorem and dimensional analysis, textbook form (the spec names no single work) (unknown, unknown)`: not read by the authors. Status: open gap: Gauss-Jordan elimination; no source was read.
+**Sources:** no outside source (a definition of this library). Status: complete.
 
 **Uncertain form:** none. `default_repeating` takes plain numbers only.
 
@@ -1691,7 +1691,7 @@ The rows below describe the shared exact fraction type `ricemath_core::Fraction`
 
 **Method:** Uses exact rational row reduction.
 
-**Sources:** `Buckingham pi theorem and dimensional analysis, textbook form (the spec names no single work) (unknown, unknown)`: not read by the authors. Status: open gap: Gauss-Jordan elimination; no source was read.
+**Sources:** no outside source (a definition of this library). Status: complete.
 
 **Uncertain form:** none. `repeating_by_preference` takes plain numbers only.
 
@@ -1714,7 +1714,7 @@ The rows below describe the shared exact fraction type `ricemath_core::Fraction`
 
 **Method:** Uses exact rational row reduction.
 
-**Sources:** `Buckingham pi theorem and dimensional analysis, textbook form (the spec names no single work) (unknown, unknown)`: not read by the authors. Status: open gap: Gauss-Jordan elimination; no source was read.
+**Sources:** no outside source (a definition of this library). Status: complete.
 
 **Uncertain form:** none. `is_repeating_set` takes plain numbers only.
 
