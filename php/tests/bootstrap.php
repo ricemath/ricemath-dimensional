@@ -39,3 +39,45 @@ final class Check
         exit(0);
     }
 }
+
+/** Read the function names of the C headers and the names that the package leaves out. */
+final class Headers
+{
+    /** @return list<string> the names of the functions in the C headers */
+    public static function functions(): array
+    {
+        $names = [];
+        foreach (['ricemath_dimensional.h', 'ricemath_dimensional_uncertain.h'] as $file) {
+            $text = (string) file_get_contents(dirname(__DIR__, 2) . '/capi/include/' . $file);
+            preg_match_all(
+                '/^(?:int32_t|size_t|const char \*)\s*(rm_dimensional_\w+)\(/m',
+                $text,
+                $match,
+            );
+            array_push($names, ...$match[1]);
+        }
+        return array_values(array_unique($names));
+    }
+
+    /** @return array<string, string> function name to reason */
+    public static function left(): array
+    {
+        $left = [];
+        $path = dirname(__DIR__) . '/not-in-this-package.tsv';
+        foreach (file($path, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [] as $line) {
+            if ($line[0] === '#') {
+                continue;
+            }
+            $parts = explode("\t", $line, 2);
+            $left[$parts[0]] = $parts[1] ?? '';
+        }
+        return $left;
+    }
+
+    /** The PHP method name of a C function. */
+    public static function method(string $function): string
+    {
+        $parts = explode('_', substr($function, strlen('rm_dimensional_')));
+        return $parts[0] . implode('', array_map('ucfirst', array_slice($parts, 1)));
+    }
+}
