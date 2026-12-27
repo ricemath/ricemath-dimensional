@@ -41,6 +41,8 @@ fn python_metadata_names_notice() {
 #[test]
 fn npm_and_c_archive_copy_notice() {
     assert!(read("wasm/build-npm.sh").contains("cp LICENSE-MIT LICENSE-APACHE NOTICE wasm/js/"));
-    assert!(read(".github/workflows/c-release.yml")
-        .contains("cp LICENSE-MIT LICENSE-APACHE NOTICE \"$package/\""));
+    assert!(
+        read(".github/workflows/c-release.yml")
+            .contains("cp LICENSE-MIT LICENSE-APACHE NOTICE \"$package/\"")
+    );
 }
