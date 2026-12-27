@@ -132,9 +132,6 @@ fn every_capi_test_file_is_covered_by_platform_jobs() {
 fn coverage_check_fails_when_platform_commands_are_removed() {
     let old_workflow = workflow()
         .replace("cargo test --release --locked -p \"$LIB_CAPI_PACKAGE\"", "")
-        .replace(
-            "cross test --release --locked -p \"$LIB_CAPI_PACKAGE\"",
-            "",
-        );
+        .replace("cross test --release --locked -p \"$LIB_CAPI_PACKAGE\"", "");
     assert!(check_capi_test_coverage(&old_workflow, &capi_test_files()).is_err());
 }
