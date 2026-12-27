@@ -82,23 +82,20 @@ fn introduction_gives_a_concrete_use_before_the_technical_terms() {
 }
 
 #[test]
-fn missing_languages_have_anchors_status_and_no_dates() {
-    // Given the missing languages, when their page is read, then each has a usable section.
-    let page = std::fs::read_to_string("docs/pages/under-construction.md").unwrap();
-    for (key, language) in [
-        ("kotlin", "Kotlin"),
-        ("php", "PHP"),
-        ("swift", "Swift"),
-        ("vb", "Visual Basic"),
+fn waiting_languages_have_a_page_that_names_the_page_to_use() {
+    // Given the four new pages, when a user reads them, then they say the package is in preparation.
+    for (dir, language, target) in [
+        ("kotlin", "Kotlin", "java/README.md"),
+        ("php", "PHP", "docs/c-api.md"),
+        ("swift", "Swift", "docs/c-api.md"),
+        ("vb", "Visual Basic", "csharp/README.md"),
     ] {
-        let anchor = format!("<a id=\"{key}\"></a>");
-        let section = page.split(&anchor).nth(1).expect("language anchor");
-        let section = section.split("<a id=").next().unwrap();
-        let section = section.split("\n---\n").next().unwrap();
-        assert!(section.contains(&format!("## {language}\n")));
-        assert!(section.contains("Under construction"));
-        assert!(section.contains("[Rust page](../../README.md)"));
-        assert!(!section.chars().any(|c| c.is_ascii_digit()));
+        let page = std::fs::read_to_string(format!("{dir}/README.md")).unwrap();
+        assert!(page.contains("<!-- package: in preparation -->\n"));
+        assert!(page.contains(&format!("The {language} package is in preparation.")));
+        assert!(page.contains(&format!("blob/main/{target})")));
+        assert!(page.contains("No release yet."));
+        assert!(!page.contains("(under construction)"));
     }
 }
 
