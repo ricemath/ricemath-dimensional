@@ -1,1 +1,3 @@
 - Plan: fix vulture 'unused' findings in python/pyrmathdimensional/_errors.py (lines 12-33) by reading the module and reusing symbols or trimming bloat; run focused checks only.
+- Turn 4: enum members flagged; plan: key _CLASSES by ErrorKind (uses members), whitelist annotated fields in tools/ for vulture; verify with vulture + pyright + pytest on _errors.
+- Turn 6: enum members now used (dict keyed by ErrorKind). Vulture still flags 7 annotated fields + attrs kind/position (only stored, never loaded). Native lib absent, so pyright/pytest cannot run here. Last line: committing; ~5 min left.

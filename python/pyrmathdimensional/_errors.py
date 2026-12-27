@@ -66,18 +66,18 @@ class UnknownError(DimensionalError):
     """The C library returned a status it does not name."""
 
 
-_CLASSES: list[type[DimensionalError]] = [
-    DimensionalError,
-    InvalidInputError,
-    NoValueError,
-    NullPointerError,
-    PanicError,
-    UnknownError,
-]
-ERRORS: dict[str, type] = {cls.__name__: cls for cls in _CLASSES} | {"ErrorKind": ErrorKind}
+_CLASSES: dict[ErrorKind, type[DimensionalError]] = {
+    ErrorKind.OK: DimensionalError,
+    ErrorKind.INVALID_INPUT: InvalidInputError,
+    ErrorKind.NO_VALUE: NoValueError,
+    ErrorKind.NULL_POINTER: NullPointerError,
+    ErrorKind.PANIC: PanicError,
+    ErrorKind.UNKNOWN_ERROR: UnknownError,
+}
+ERRORS: dict[str, type] = {cls.__name__: cls for cls in _CLASSES.values()} | {"ErrorKind": ErrorKind}
 
 
 def check(code: int, detail: ct.Structure) -> None:
     """Raise the exception corresponding to this call's status and detail."""
     if code:
-        raise _CLASSES[min(code & 255, 5)](code, detail)
+        raise _CLASSES[ErrorKind(min(code & 255, 5))](code, detail)
