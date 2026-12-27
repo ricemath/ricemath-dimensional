@@ -83,7 +83,7 @@ fn scalar<T: Float, const N: usize>(
 /// A scalar call: the core path and the argument names in order.
 macro_rules! s {
     ($args:expr, $out:expr, $core:path, $($n:ident),+) => {
-        scalar::<T, _>($args, $out, &[$(stringify!($n)),+], |[$($n),+]| $core($($n),+))
+        scalar::<T, { [$(stringify!($n)),+].len() }>($args, $out, &[$(stringify!($n)),+], |[$($n),+]| $core($($n),+))
     };
 }
 
@@ -133,7 +133,7 @@ fn propagated<T: Float, const N: usize>(
 /// A propagation call: the core path and the argument names in order.
 macro_rules! u {
     ($args:expr, $out:expr, $core:path, $($n:ident),+) => {
-        propagated::<T, _>($args, $out, &[$(stringify!($n)),+], |v, d, c| $core(v, d, c))
+        propagated::<T, { [$(stringify!($n)),+].len() }>($args, $out, &[$(stringify!($n)),+], |v, d, c| $core(v, d, c))
     };
 }
 
