@@ -250,8 +250,8 @@ def table_text(functions: list[Function], pages: dict[str, dict[str, str]]) -> s
 
 def splice(text: str, begin: str, end: str, body: str) -> str:
     """Replace the text between two marker lines."""
-    pattern = re.compile(rf"({re.escape(begin)}\n).*?(\n{re.escape(end)})", re.DOTALL)
-    return pattern.sub(lambda m: m[1] + body + m[2], text)
+    pattern = re.compile(rf"({re.escape(begin)}\n)(?:.*?\n)?({re.escape(end)})", re.DOTALL)
+    return pattern.sub(lambda m: m[1] + body.rstrip("\n") + "\n" + m[2], text)
 
 
 def outputs() -> dict[str, str]:
