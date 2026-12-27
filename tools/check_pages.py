@@ -17,14 +17,14 @@ LANGUAGES = "**Languages:** " + " | ".join(
         ("Perl", "docs/perl.md"),
         ("Java", "java/README.md"),
         ("Ada", "docs/ada.md"),
-        ("Kotlin (under construction)", "docs/pages/under-construction.md#kotlin"),
+        ("Kotlin", "kotlin/README.md"),
         ("Fortran", "fortran/README.md"),
         ("MATLAB and Octave", "docs/matlab.md"),
         ("C# and .NET", "csharp/README.md"),
         ("Excel", "docs/excel.md"),
-        ("PHP (under construction)", "docs/pages/under-construction.md#php"),
-        ("Swift (under construction)", "docs/pages/under-construction.md#swift"),
-        ("Visual Basic (under construction)", "docs/pages/under-construction.md#vb"),
+        ("PHP", "php/README.md"),
+        ("Swift", "swift/README.md"),
+        ("Visual Basic", "vb/README.md"),
         ("COBOL", "cobol/README.md"),
     )
 )
@@ -156,6 +156,8 @@ def check_page(
         for row in re.findall(r"^Not in this language: (.+)$", main[0], re.MULTILINE)
         for n in row.split(",")
     }
+    if "<!-- package: in preparation -->" in main[0].splitlines():
+        return [f"{path}: {error}" for error in errors]
     if not shared or aliases is not None:
         errors.extend(
             f"missing function: {name}" for name in sorted(required - documented.keys() - omitted)
@@ -199,6 +201,9 @@ def self_test() -> None:
     assert check_page(
         "test.md", page + "\n## Technical notes\nfixture\n## Later\n", reference, set(reference)
     )
+    waiting = page.replace(body, "<!-- package: in preparation -->\n")
+    assert not check_page("kotlin/README.md", waiting, reference, set(reference))
+    assert check_page("kotlin/README.md", waiting.replace("<!-- package", "<!-- x"), reference, set(reference))
     assert not check_page("test.md", "unmarked", reference, set(reference))
     alias_page = page.replace("ReynoldsKinematic", "Kinematic_Re")
     assert not check_page(
@@ -244,6 +249,10 @@ def main() -> int:
             "r/README.md",
             "java/README.md",
             "csharp/README.md",
+            "kotlin/README.md",
+            "php/README.md",
+            "swift/README.md",
+            "vb/README.md",
         )
     ]
     paths.extend(p for d in ("docs", "docs/pages", "docs/guide") for p in (ROOT / d).glob("*.md"))
