@@ -5,3 +5,4 @@
 - NOTICE written+libm fixed+go/NOTICE copied; next gate step, python copies, rust test
 - gate step, pyproject, gitignore, wheel check done; next: rust test tests/third_party_notice.rs
 - rust test passes 5/5; gate syntax ok; committing
+- final: committed 46245e11; gate not run in full (session limit); CHANGELOG not edited.
