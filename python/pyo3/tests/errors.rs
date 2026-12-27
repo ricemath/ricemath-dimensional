@@ -20,20 +20,22 @@ fn errors_py() -> String {
 /// The class names of `_CLASSES` in `_errors.py`, in order.
 fn class_order(text: &str) -> Vec<String> {
     text.lines()
-        .filter(|l| l.starts_with("_CLASSES"))
-        .filter_map(|l| l.split_once('[').and_then(|(_, r)| r.split_once(']')))
-        .flat_map(|(inner, _)| inner.split(',').map(|n| n.trim().to_string()))
+        .filter_map(|l| l.trim().strip_prefix("ErrorKind."))
+        .filter_map(|l| {
+            l.split_once(':')
+                .map(|(_, class)| class.trim().trim_end_matches(','))
+        })
+        .map(str::to_string)
         .collect()
 }
 
-/// The bases of `name` in `_errors.py`, from `class name(bases)` or `type("name", (bases), {})`.
+/// The bases of `name` in `_errors.py`, from its typed class declaration.
 fn bases_of(text: &str, name: &str) -> Vec<String> {
     let class = format!("class {name}(");
-    let made = format!("{name} = type(\"{name}\", (");
     let inner = text.lines().find_map(|l| {
-        l.strip_prefix(&class)
+        l.trim()
+            .strip_prefix(&class)
             .and_then(|r| r.split_once(')'))
-            .or_else(|| l.strip_prefix(&made).and_then(|r| r.split_once(')')))
     });
     let (inner, _) = inner.unwrap_or_else(|| panic!("no class {name}"));
     inner
@@ -89,14 +91,19 @@ fn class_parity() {
     for field in FIELDS {
         assert!(text.contains(&format!("self.{field}")), "field {field}");
     }
-    let optional = format!("fields = \"{}\"", OPTIONAL_FIELDS.join(" "));
-    assert!(text.contains(&optional), "{optional}");
-    let kinds = format!(
-        "\"ErrorKind\", \"{}\"",
-        KIND_NAMES.map(str::to_uppercase).join(" ")
-    );
-    assert!(text.contains(&kinds), "{kinds}");
-    assert!(text.contains("raise _CLASSES[min(code & 255, 5)](code, detail)"));
+    for field in OPTIONAL_FIELDS {
+        assert!(
+            text.contains(&format!("self.{field}:")),
+            "optional field {field}"
+        );
+    }
+    for (status, kind) in KIND_NAMES.iter().enumerate() {
+        assert!(
+            text.contains(&format!("{} = {status}", kind.to_uppercase())),
+            "kind {kind}"
+        );
+    }
+    assert!(text.contains("raise _CLASSES[ErrorKind(min(code & 255, 5))](code, detail)"));
     assert!(text.contains("super().__init__(f\"{self.kind_name}: {self.name}: {self.reason}\")"));
 }
 

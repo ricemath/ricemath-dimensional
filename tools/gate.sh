@@ -816,6 +816,10 @@ cargo test --offline --locked $J --manifest-path python/pyo3/Cargo.toml
 step "Python: generated uncertain stubs are current"
 python3 -I tools/gen_python_stubs.py --check
 
+step "Python: every public name of the package has a complete type (pyright --verifytypes)"
+command -v pyright >/dev/null 2>&1 || fail "required tool pyright is not installed (the type check does not run without it)"
+PYTHONPATH=python pyright --verifytypes pyrmathdimensional --ignoreexternal
+
 step "Python: package tests under pytest (ctypes over the C library; pyo3 parity)"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-dimensional-wasm --example fixture_results > target/python/fixture_results.tsv
