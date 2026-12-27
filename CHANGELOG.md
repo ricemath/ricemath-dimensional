@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- CI: the platform jobs of `release-ci.yml` (native, musl and emulated) run all tests of the C package
+  (`cargo test --release --locked -p "$LIB_CAPI_PACKAGE"`, or `cross test` in the emulated job), so
+  `dimensional_measured`, `dimensional_propagate` and `replay` run on every platform. No test file of
+  `capi/tests/` is left out, so the list of exceptions is empty. `capi/tests/release_ci_package.rs` fails when a
+  job drops the command or a test file has no platform run. The offline run here could not start the workflow.
+
 - Minimum Rust version: the wasm crate builds with Rust 1.85 (the `rust-version` in Cargo.toml). The gate runs `cargo check --workspace --lib` with that toolchain when it is installed (CI=true makes a missing toolchain a fault).
 - Package tests: the crate package leaves out the tests that read files outside it or start another program (python3, node, git, a compiler). The gate and `release-ci.yml` run `cargo test` in the unpacked package; the other crates keep their function tests.
 - Rust API change (for release 0.2.0; the package version does not change): the measured-value types

@@ -74,6 +74,25 @@ fn platform_and_archive_workflows_match_the_pinned_template() {
                 "LIB_REPLAY_EXAMPLE: catalog_results",
                 "LIB_REPLAY_EXAMPLE: fixture_results",
             );
+        // The release workflow runs the whole C package test set in every platform job (native,
+        // musl, emulated), so every capi/tests/*.rs file runs there. The shared template copy stays as it is.
+        let expected = if workflow.contains("Test the C library Rust package tests") {
+            expected
+                .replace(
+                    "        run: cargo build --release --locked -p \"$LIB_CAPI_PACKAGE\"\n      - name: C smoke test on Linux and macOS\n",
+                    "        run: cargo build --release --locked -p \"$LIB_CAPI_PACKAGE\"\n      - name: Test the C library Rust package tests\n        run: cargo test --release --locked -p \"$LIB_CAPI_PACKAGE\"\n      - name: C smoke test on Linux and macOS\n",
+                )
+                .replace(
+                    "              cargo build --release --locked -p \"$LIB_CAPI_PACKAGE\"\n            '\n",
+                    "              cargo build --release --locked -p \"$LIB_CAPI_PACKAGE\"\n              cargo test --release --locked -p \"$LIB_CAPI_PACKAGE\"\n            '\n",
+                )
+                .replace(
+                    "          (cd \"$RUNNER_TEMP\"/unpacked/${LIB_CRATE}-* && cross test --release --target ${{ matrix.target }})\n",
+                    "          (cd \"$RUNNER_TEMP\"/unpacked/${LIB_CRATE}-* && cross test --release --target ${{ matrix.target }})\n      - name: Test the C library Rust package tests\n        env:\n          CROSS_CONFIG: ${{ github.workspace }}/.github/cross.toml\n        run: cross test --release --locked -p \"$LIB_CAPI_PACKAGE\" --target ${{ matrix.target }}\n",
+                )
+        } else {
+            expected
+        };
         assert_eq!(workflow, expected);
     }
     let source = include_str!("../docs/sources/ci-template/wheels.yml");
