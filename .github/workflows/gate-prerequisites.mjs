@@ -534,9 +534,13 @@ test("Given release.yml without the crates-io environment, when it is checked, t
 
 const setupSource = readFileSync(resolve(".github/workflows/gate-setup.sh"), "utf8");
 test("Given gate-setup.sh, when it is read, then it installs no tool", () => {
+  const commands = setupSource
+    .split("\n")
+    .filter((line) => !line.trimStart().startsWith("#"))
+    .join("\n");
   assert.doesNotMatch(
-    setupSource,
-    /apt-get|apt |pip|npm |go install|rustup|cpanm|cargo install|dotnet|sudo |curl |wget /,
+    commands,
+    /apt-get|apt |\bpip3? |npm |go install|rustup|cpanm|cargo install|dotnet|sudo |curl |wget /,
   );
 });
 test("Given gate-setup.sh, when it is read, then it only fetches crates for each Cargo.lock", () => {
