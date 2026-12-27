@@ -1,0 +1,2 @@
+- 23:46 excluded tests/third_party_notice.rs from crate package (reads files outside package); NOTICE already has section. running its test + package list.
+- 23:46 third_party_notice tests 4/4 pass; package list has no third_party_notice. Done; committing.
