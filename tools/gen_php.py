@@ -25,6 +25,7 @@ PROTOTYPE = re.compile(
 )
 PROPAGATE_ARGS = "array $value, array $stdDev, ?array $corr = null"
 FIELDS = ("In plain words", "Inputs", "Result", "It fails when")
+SHOWN = ("In plain words",)
 
 
 class Function(NamedTuple):
@@ -209,7 +210,7 @@ def sections_text(functions: list[Function], pages: dict[str, dict[str, str]]) -
             continue
         lines = [f"### {camel(key)}", ""]
         sig = signature(function)
-        for field in FIELDS:
+        for field in SHOWN:
             if field in fields:
                 lines.extend([f"**{field}:**{fields[field]}", ""])
             if field == "In plain words" and sig:
@@ -250,8 +251,8 @@ def table_text(functions: list[Function], pages: dict[str, dict[str, str]]) -> s
 
 def splice(text: str, begin: str, end: str, body: str) -> str:
     """Replace the text between two marker lines."""
-    pattern = re.compile(rf"({re.escape(begin)}\n)(?:.*?\n)?({re.escape(end)})", re.DOTALL)
-    return pattern.sub(lambda m: m[1] + body.rstrip("\n") + "\n" + m[2], text)
+    pattern = rf"({re.escape(begin)}\n)(?:.*?\n)?({re.escape(end)})"
+    return re.sub(pattern, lambda m: m[1] + body.rstrip("\n") + "\n" + m[2], text, flags=re.DOTALL)
 
 
 def outputs() -> dict[str, str]:

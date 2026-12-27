@@ -294,32 +294,11 @@ Each line shows a function, its inputs with their units, and its result with its
 
 **PHP call:** `Dimensional::reynolds(float $rho, float $v, float $l, float $mu): float`
 
-**Inputs:**
-
-- `rho` (kg/m³): density; finite, greater than 0.
-- `v` (m/s): flow speed; finite, 0 or greater.
-- `l` (m): characteristic length; finite, greater than 0.
-- `mu` (Pa s): dynamic viscosity; finite, greater than 0.
-
-**Result:** The reynolds value (unit 1).
-
-**It fails when:** An input breaks its listed rule, or the result overflows the chosen float type.
-
 ### reynoldsKinematic
 
 **In plain words:** Compares the tendency of a flow to keep moving with its resistance to flow. Use it when you know kinematic viscosity.
 
 **PHP call:** `Dimensional::reynoldsKinematic(float $v, float $l, float $nu): float`
-
-**Inputs:**
-
-- `v` (m/s): flow speed; finite, 0 or greater.
-- `l` (m): characteristic length; finite, greater than 0.
-- `nu` (m²/s): kinematic viscosity; finite, greater than 0.
-
-**Result:** The reynolds kinematic value (unit 1).
-
-**It fails when:** An input breaks its listed rule, or the result overflows the chosen float type.
 
 ### mach
 
@@ -327,30 +306,11 @@ Each line shows a function, its inputs with their units, and its result with its
 
 **PHP call:** `Dimensional::mach(float $v, float $c): float`
 
-**Inputs:**
-
-- `v` (m/s): flow speed; finite, 0 or greater.
-- `c` (m/s): speed of sound; finite, greater than 0.
-
-**Result:** The mach value (unit 1).
-
-**It fails when:** An input breaks its listed rule, or the result overflows the chosen float type.
-
 ### froude
 
 **In plain words:** Compares flow motion with the effect of gravity. Use it to compare flows with a free surface.
 
 **PHP call:** `Dimensional::froude(float $v, float $g, float $l): float`
-
-**Inputs:**
-
-- `v` (m/s): flow speed; finite, 0 or greater.
-- `g` (m/s²): acceleration due to gravity; finite, greater than 0.
-- `l` (m): characteristic length; finite, greater than 0.
-
-**Result:** The froude value (unit 1).
-
-**It fails when:** An input breaks its listed rule, or the result overflows the chosen float type.
 
 ### euler
 
@@ -358,31 +318,11 @@ Each line shows a function, its inputs with their units, and its result with its
 
 **PHP call:** `Dimensional::euler(float $dp, float $rho, float $v): float`
 
-**Inputs:**
-
-- `dp` (Pa): signed pressure difference; finite, any sign.
-- `rho` (kg/m³): density; finite, greater than 0.
-- `v` (m/s): flow speed; finite, greater than 0.
-
-**Result:** The euler value (unit 1).
-
-**It fails when:** An input breaks its listed rule, or the result overflows the chosen float type.
-
 ### strouhal
 
 **In plain words:** Compares the rate of a repeated motion with the time for flow to pass a length. Use it to compare pulsing flows or repeated shedding behind an object.
 
 **PHP call:** `Dimensional::strouhal(float $f, float $l, float $v): float`
-
-**Inputs:**
-
-- `f` (Hz): frequency; finite, 0 or greater.
-- `l` (m): characteristic length; finite, greater than 0.
-- `v` (m/s): flow speed; finite, greater than 0.
-
-**Result:** The strouhal value (unit 1).
-
-**It fails when:** An input breaks its listed rule, or the result overflows the chosen float type.
 
 ### knudsen
 
@@ -390,31 +330,11 @@ Each line shows a function, its inputs with their units, and its result with its
 
 **PHP call:** `Dimensional::knudsen(float $lambda, float $l): float`
 
-**Inputs:**
-
-- `lambda` (m): mean distance between molecular collisions; finite, greater than 0.
-- `l` (m): characteristic length; finite, greater than 0.
-
-**Result:** The knudsen value (unit 1).
-
-**It fails when:** An input breaks its listed rule, or the result overflows the chosen float type.
-
 ### weber
 
 **In plain words:** Compares flow motion with the force that holds a liquid surface together. Use it to compare drops, bubbles or sprays.
 
 **PHP call:** `Dimensional::weber(float $rho, float $v, float $l, float $sigma): float`
-
-**Inputs:**
-
-- `rho` (kg/m³): density; finite, greater than 0.
-- `v` (m/s): flow speed; finite, 0 or greater.
-- `l` (m): characteristic length; finite, greater than 0.
-- `sigma` (N/m): surface tension; finite, greater than 0.
-
-**Result:** The weber value (unit 1).
-
-**It fails when:** An input breaks its listed rule, or the result overflows the chosen float type.
 
 ### capillary
 
@@ -422,32 +342,11 @@ Each line shows a function, its inputs with their units, and its result with its
 
 **PHP call:** `Dimensional::capillary(float $mu, float $v, float $sigma): float`
 
-**Inputs:**
-
-- `mu` (Pa s): dynamic viscosity; finite, greater than 0.
-- `v` (m/s): flow speed; finite, 0 or greater.
-- `sigma` (N/m): surface tension; finite, greater than 0.
-
-**Result:** The capillary value (unit 1).
-
-**It fails when:** An input breaks its listed rule, or the result overflows the chosen float type.
-
 ### bond
 
 **In plain words:** Compares the effect of gravity with the force that holds a liquid surface together. Use it to compare the shapes of drops or bubbles.
 
 **PHP call:** `Dimensional::bond(float $drho, float $g, float $l, float $sigma): float`
-
-**Inputs:**
-
-- `drho` (kg/m³): signed density difference; finite, any sign.
-- `g` (m/s²): acceleration due to gravity; finite, greater than 0.
-- `l` (m): characteristic length; finite, greater than 0.
-- `sigma` (N/m): surface tension; finite, greater than 0.
-
-**Result:** The bond value (unit 1).
-
-**It fails when:** An input breaks its listed rule, or the result overflows the chosen float type.
 
 ### prandtl
 
@@ -455,31 +354,11 @@ Each line shows a function, its inputs with their units, and its result with its
 
 **PHP call:** `Dimensional::prandtl(float $cp, float $mu, float $k): float`
 
-**Inputs:**
-
-- `cp` (J/(kg K)): specific heat capacity; finite, greater than 0.
-- `mu` (Pa s): dynamic viscosity; finite, greater than 0.
-- `k` (W/(m K)): thermal conductivity; finite, greater than 0.
-
-**Result:** The prandtl value (unit 1).
-
-**It fails when:** An input breaks its listed rule, or the result overflows the chosen float type.
-
 ### nusselt
 
 **In plain words:** Compares heat transfer at a surface with conduction through the fluid. Use it to compare cooling or heating by fluid motion.
 
 **PHP call:** `Dimensional::nusselt(float $h, float $l, float $k): float`
-
-**Inputs:**
-
-- `h` (W/(m² K)): heat transfer coefficient; finite, 0 or greater.
-- `l` (m): characteristic length; finite, greater than 0.
-- `k` (W/(m K)): thermal conductivity of the fluid; finite, greater than 0.
-
-**Result:** The nusselt value (unit 1).
-
-**It fails when:** An input breaks its listed rule, or the result overflows the chosen float type.
 
 ### biot
 
@@ -487,31 +366,11 @@ Each line shows a function, its inputs with their units, and its result with its
 
 **PHP call:** `Dimensional::biot(float $h, float $l, float $k): float`
 
-**Inputs:**
-
-- `h` (W/(m² K)): heat transfer coefficient; finite, 0 or greater.
-- `l` (m): characteristic length; finite, greater than 0.
-- `k` (W/(m K)): thermal conductivity of the solid; finite, greater than 0.
-
-**Result:** The biot value (unit 1).
-
-**It fails when:** An input breaks its listed rule, or the result overflows the chosen float type.
-
 ### peclet
 
 **In plain words:** Compares heat carried by moving fluid with heat spreading by diffusion. Use it to compare heat transport along a flow.
 
 **PHP call:** `Dimensional::peclet(float $v, float $l, float $alpha): float`
-
-**Inputs:**
-
-- `v` (m/s): flow speed; finite, 0 or greater.
-- `l` (m): characteristic length; finite, greater than 0.
-- `alpha` (m²/s): thermal diffusivity; finite, greater than 0.
-
-**Result:** The peclet value (unit 1).
-
-**It fails when:** An input breaks its listed rule, or the result overflows the chosen float type.
 
 ### stanton
 
@@ -519,32 +378,11 @@ Each line shows a function, its inputs with their units, and its result with its
 
 **PHP call:** `Dimensional::stanton(float $h, float $rho, float $v, float $cp): float`
 
-**Inputs:**
-
-- `h` (W/(m² K)): heat transfer coefficient; finite, 0 or greater.
-- `rho` (kg/m³): density; finite, greater than 0.
-- `v` (m/s): flow speed; finite, greater than 0.
-- `cp` (J/(kg K)): specific heat capacity; finite, greater than 0.
-
-**Result:** The stanton value (unit 1).
-
-**It fails when:** An input breaks its listed rule, or the result overflows the chosen float type.
-
 ### fourier
 
 **In plain words:** Compares elapsed time with the time for heat to spread across a length. Use it to compare heating or cooling at different times.
 
 **PHP call:** `Dimensional::fourier(float $alpha, float $t, float $l): float`
-
-**Inputs:**
-
-- `alpha` (m²/s): thermal diffusivity; finite, greater than 0.
-- `t` (s): elapsed time; finite, 0 or greater.
-- `l` (m): characteristic length; finite, greater than 0.
-
-**Result:** The fourier value (unit 1).
-
-**It fails when:** An input breaks its listed rule, or the result overflows the chosen float type.
 
 ### schmidt
 
@@ -552,30 +390,11 @@ Each line shows a function, its inputs with their units, and its result with its
 
 **PHP call:** `Dimensional::schmidt(float $nu, float $d): float`
 
-**Inputs:**
-
-- `nu` (m²/s): kinematic viscosity; finite, greater than 0.
-- `d` (m²/s): mass diffusivity; finite, greater than 0.
-
-**Result:** The schmidt value (unit 1).
-
-**It fails when:** An input breaks its listed rule, or the result overflows the chosen float type.
-
 ### sherwood
 
 **In plain words:** Compares substance transfer at a boundary with spreading by diffusion. Use it to compare transfer between a surface and a fluid.
 
 **PHP call:** `Dimensional::sherwood(float $hm, float $l, float $d): float`
-
-**Inputs:**
-
-- `hm` (m/s): mass transfer coefficient; finite, 0 or greater.
-- `l` (m): characteristic length; finite, greater than 0.
-- `d` (m²/s): mass diffusivity; finite, greater than 0.
-
-**Result:** The sherwood value (unit 1).
-
-**It fails when:** An input breaks its listed rule, or the result overflows the chosen float type.
 
 ### lewis
 
@@ -583,30 +402,11 @@ Each line shows a function, its inputs with their units, and its result with its
 
 **PHP call:** `Dimensional::lewis(float $alpha, float $d): float`
 
-**Inputs:**
-
-- `alpha` (m²/s): thermal diffusivity; finite, greater than 0.
-- `d` (m²/s): mass diffusivity; finite, greater than 0.
-
-**Result:** The lewis value (unit 1).
-
-**It fails when:** An input breaks its listed rule, or the result overflows the chosen float type.
-
 ### massPeclet
 
 **In plain words:** Compares transport by moving fluid with spreading of a substance by diffusion. Use it to compare mixing along a flow.
 
 **PHP call:** `Dimensional::massPeclet(float $v, float $l, float $d): float`
-
-**Inputs:**
-
-- `v` (m/s): flow speed; finite, 0 or greater.
-- `l` (m): characteristic length; finite, greater than 0.
-- `d` (m²/s): mass diffusivity; finite, greater than 0.
-
-**Result:** The mass peclet value (unit 1).
-
-**It fails when:** An input breaks its listed rule, or the result overflows the chosen float type.
 
 ### grashof
 
@@ -614,36 +414,11 @@ Each line shows a function, its inputs with their units, and its result with its
 
 **PHP call:** `Dimensional::grashof(float $g, float $beta, float $dt, float $l, float $nu): float`
 
-**Inputs:**
-
-- `g` (m/s²): acceleration due to gravity; finite, greater than 0.
-- `beta` (1/K): thermal expansion coefficient; finite, any sign.
-- `dt` (K): signed temperature difference; finite, any sign.
-- `l` (m): characteristic length; finite, greater than 0.
-- `nu` (m²/s): kinematic viscosity; finite, greater than 0.
-
-**Result:** The grashof value (unit 1).
-
-**It fails when:** An input breaks its listed rule, or the result overflows the chosen float type.
-
 ### rayleigh
 
 **In plain words:** Compares motion caused by heating with the spreading of both heat and motion. Use it to compare natural circulation.
 
 **PHP call:** `Dimensional::rayleigh(float $g, float $beta, float $dt, float $l, float $nu, float $alpha): float`
-
-**Inputs:**
-
-- `g` (m/s²): acceleration due to gravity; finite, greater than 0.
-- `beta` (1/K): thermal expansion coefficient; finite, any sign.
-- `dt` (K): signed temperature difference; finite, any sign.
-- `l` (m): characteristic length; finite, greater than 0.
-- `nu` (m²/s): kinematic viscosity; finite, greater than 0.
-- `alpha` (m²/s): thermal diffusivity; finite, greater than 0.
-
-**Result:** The rayleigh value (unit 1).
-
-**It fails when:** An input breaks its listed rule, or the result overflows the chosen float type.
 
 ### richardson
 
@@ -651,147 +426,47 @@ Each line shows a function, its inputs with their units, and its result with its
 
 **PHP call:** `Dimensional::richardson(float $g, float $beta, float $dt, float $l, float $v): float`
 
-**Inputs:**
-
-- `g` (m/s²): acceleration due to gravity; finite, greater than 0.
-- `beta` (1/K): thermal expansion coefficient; finite, any sign.
-- `dt` (K): signed temperature difference; finite, any sign.
-- `l` (m): characteristic length; finite, greater than 0.
-- `v` (m/s): flow speed; finite, greater than 0.
-
-**Result:** The richardson value (unit 1).
-
-**It fails when:** An input breaks its listed rule, or the result overflows the chosen float type.
-
 ### eckert
 
 **In plain words:** Compares energy of flow motion with heat from a temperature difference. Use it to judge the role of flow energy in heating.
 
 **PHP call:** `Dimensional::eckert(float $v, float $cp, float $dt): float`
 
-**Inputs:**
-
-- `v` (m/s): flow speed; finite, 0 or greater.
-- `cp` (J/(kg K)): specific heat capacity; finite, greater than 0.
-- `dt` (K): signed temperature difference; finite, any sign, but not 0.
-
-**Result:** The eckert value (unit 1).
-
-**It fails when:** An input breaks its listed rule, or the result overflows the chosen float type.
-
 ### rank
 
 **In plain words:** Counts the independent measurement kinds in a list. Use it to find how many combinations can have their units cancel.
-
-**Inputs:**
-
-- `vars` (unit 1): 1 to 16 dimensions; each base exponent is from -16 to 16.
-
-**Result:** The rank (unit 1), from 0 to 7; the group count is the variable count minus rank.
-
-**It fails when:** The variable list breaks its listed limits.
 
 ### productDimension
 
 **In plain words:** Finds which units remain in a product of powered quantities. Use it to check whether a proposed combination has no units.
 
-**Inputs:**
-
-- `vars` (unit 1): 1 to 16 dimensions; each base exponent is from -16 to 16.
-- `exponents` (unit 1): one `i64` power for each variable; every `i64` value is allowed.
-
-**Result:** The dimension of the product.
-
-**It fails when:** The variables are invalid, the list lengths differ, or a resulting exponent is outside `i32`.
-
 ### nullspaceBasis
 
 **In plain words:** Finds independent ways to combine measurements so their units cancel. Use it when you need whole-number powers.
-
-**Inputs:**
-
-- `vars` (unit 1): 1 to 16 dimensions; each base exponent is from -16 to 16.
-- `out` (unit 1): output rows of 16 `i64` entries; at least variable count minus rank rows.
-
-**Result:** The number of rows written; each row holds integer powers, with unused entries zero and later rows unchanged.
-
-**It fails when:** The variables are invalid, output space is short, or an exact result exceeds its integer range.
 
 ### defaultRepeating
 
 **In plain words:** Chooses measurements that can cancel the units of the others. Use it when you have no preferred choice.
 
-**Inputs:**
-
-- `vars` (unit 1): 1 to 16 dimensions; each base exponent is from -16 to 16.
-- `out` (unit 1): an index buffer with at least rank entries.
-
-**Result:** The count written; the first independent variable indices, in input order; later entries are unchanged.
-
-**It fails when:** The variables are invalid or output space is short.
-
 ### piGroups
 
 **In plain words:** Builds combinations of measurements whose units cancel. Use it when you want each remaining measurement to have its own comparison group.
-
-**Inputs:**
-
-- `vars` (unit 1): 1 to 16 dimensions; each base exponent is from -16 to 16.
-- `repeating` (unit 1): rank distinct valid variable indices; their dimensions must be independent.
-- `out` (unit 1): rows of 16 rational powers; at least variable count minus rank rows.
-
-**Result:** The number of groups written; one row per nonrepeating variable in input order, with its power 1; unused entries are zero and later rows unchanged.
-
-**It fails when:** The variables or repeating set are invalid, output space is short, or exact arithmetic exceeds its range.
 
 ### formatDimension
 
 **In plain words:** Writes the kind of measurement as short text. Use it to display a dimension without storing a measured value.
 
-**Inputs:**
-
-- `d` (unit 1): any dimension with `i32` exponents.
-- `buf` (bytes): a writable buffer large enough for the complete UTF-8 text.
-
-**Result:** Text borrowed from the buffer, such as `M L^-1 T^-2`; `1` means no units.
-
-**It fails when:** The buffer is too short.
-
 ### parseDimension
 
 **In plain words:** Reads a kind of measurement from short text. Use it when a user or file supplies a dimension.
-
-**Inputs:**
-
-- `text` (no physical units): `1` alone, or symbols `M L T I Θ N J` with optional signed decimal `i32` powers after `^`; `Theta` also means `Θ`; separators are spaces, `*` or `·`.
-
-**Result:** The parsed dimension; repeated symbols have their powers added.
-
-**It fails when:** The text breaks the grammar, an individual power does not fit in `i32`, or a sum of powers overflows `i32`.
 
 ### find
 
 **In plain words:** Looks up the meaning of a named comparison number. Use it when you know its exact symbol.
 
-**Inputs:**
-
-- `symbol` (text, no physical units): an exact catalog symbol such as `Re`; case and spaces matter.
-
-**Result:** A borrowed definition with its name, calculation function and factors.
-
-**It fails when:** The symbol is not in the catalog.
-
 ### catalog
 
 **In plain words:** Lists the named comparison numbers that have stored definitions. Use it to browse the meanings of symbols and inputs.
-
-**Inputs:**
-
-- None.
-
-**Result:** A borrowed list of 23 named definitions, including factor dimensions and powers; Reynolds has two calculation forms.
-
-**It fails when:** Never.
 
 ### archimedes
 
@@ -799,33 +474,11 @@ Each line shows a function, its inputs with their units, and its result with its
 
 **PHP call:** `Dimensional::archimedes(float $rho, float $drho, float $g, float $l, float $mu): float`
 
-**Inputs:**
-
-- `rho` (kg/m³): density; finite, greater than 0.
-- `drho` (kg/m³): signed density difference; finite, any sign.
-- `g` (m/s²): acceleration due to gravity; finite, greater than 0.
-- `l` (m): characteristic length; finite, greater than 0.
-- `mu` (Pa s): dynamic viscosity; finite, greater than 0.
-
-**Result:** The archimedes value (unit 1).
-
-**It fails when:** An input breaks its listed rule, or the result overflows the chosen float type.
-
 ### galilei
 
 **In plain words:** Compares the effect of gravity with resistance to flow. Use it when you know a length and kinematic viscosity.
 
 **PHP call:** `Dimensional::galilei(float $g, float $l, float $nu): float`
-
-**Inputs:**
-
-- `g` (m/s²): acceleration due to gravity; finite, greater than 0.
-- `l` (m): characteristic length; finite, greater than 0.
-- `nu` (m²/s): kinematic viscosity; finite, greater than 0.
-
-**Result:** The galilei value (unit 1).
-
-**It fails when:** An input breaks its listed rule, or the result overflows the chosen float type.
 
 ### morton
 
@@ -833,34 +486,11 @@ Each line shows a function, its inputs with their units, and its result with its
 
 **PHP call:** `Dimensional::morton(float $g, float $mu, float $drho, float $rho, float $sigma): float`
 
-**Inputs:**
-
-- `g` (m/s²): acceleration due to gravity; finite, greater than 0.
-- `mu` (Pa s): dynamic viscosity; finite, 0 or greater.
-- `drho` (kg/m³): signed density difference; finite, any sign.
-- `rho` (kg/m³): density; finite, greater than 0.
-- `sigma` (N/m): surface tension; finite, greater than 0.
-
-**Result:** The morton value (unit 1).
-
-**It fails when:** An input breaks its listed rule, or the result overflows the chosen float type.
-
 ### ohnesorge
 
 **In plain words:** Compares resistance to flow with motion and liquid surface forces. Use it to compare the breakup of drops or jets.
 
 **PHP call:** `Dimensional::ohnesorge(float $mu, float $rho, float $sigma, float $l): float`
-
-**Inputs:**
-
-- `mu` (Pa s): dynamic viscosity; finite, 0 or greater.
-- `rho` (kg/m³): density; finite, greater than 0.
-- `sigma` (N/m): surface tension; finite, greater than 0.
-- `l` (m): characteristic length; finite, greater than 0.
-
-**Result:** The ohnesorge value (unit 1).
-
-**It fails when:** An input breaks its listed rule, or the result overflows the chosen float type.
 
 ### dean
 
@@ -868,33 +498,11 @@ Each line shows a function, its inputs with their units, and its result with its
 
 **PHP call:** `Dimensional::dean(float $rho, float $v, float $d, float $mu, float $dc): float`
 
-**Inputs:**
-
-- `rho` (kg/m³): density; finite, greater than 0.
-- `v` (m/s): flow speed; finite, 0 or greater.
-- `d` (m): pipe diameter; finite, greater than 0.
-- `mu` (Pa s): dynamic viscosity; finite, greater than 0.
-- `dc` (m): coil diameter; finite, greater than 0.
-
-**Result:** The dean value (unit 1).
-
-**It fails when:** An input breaks its listed rule, or the result overflows the chosen float type.
-
 ### rossby
 
 **In plain words:** Compares flow motion with the turning effect of rotation. Use it to compare flows in rotating systems.
 
 **PHP call:** `Dimensional::rossby(float $v, float $f, float $l): float`
-
-**Inputs:**
-
-- `v` (m/s): flow speed; finite, 0 or greater.
-- `f` (rad/s): Coriolis parameter, supplied directly; finite, greater than 0.
-- `l` (m): characteristic length; finite, greater than 0.
-
-**Result:** The rossby value (unit 1).
-
-**It fails when:** An input breaks its listed rule, or the result overflows the chosen float type.
 
 ### ekman
 
@@ -902,31 +510,11 @@ Each line shows a function, its inputs with their units, and its result with its
 
 **PHP call:** `Dimensional::ekman(float $nu, float $f, float $l): float`
 
-**Inputs:**
-
-- `nu` (m²/s): kinematic viscosity; finite, 0 or greater.
-- `f` (rad/s): Coriolis parameter, supplied directly; finite, greater than 0.
-- `l` (m): characteristic length; finite, greater than 0.
-
-**Result:** The ekman value (unit 1).
-
-**It fails when:** An input breaks its listed rule, or the result overflows the chosen float type.
-
 ### cauchy
 
 **In plain words:** Compares flow motion with resistance to compression. Use it when a pressure change can compress the material.
 
 **PHP call:** `Dimensional::cauchy(float $rho, float $v, float $kBulk): float`
-
-**Inputs:**
-
-- `rho` (kg/m³): density; finite, greater than 0.
-- `v` (m/s): flow speed; finite, 0 or greater.
-- `k_bulk` (Pa): bulk modulus; finite, greater than 0.
-
-**Result:** The cauchy value (unit 1).
-
-**It fails when:** An input breaks its listed rule, or the result overflows the chosen float type.
 
 ### stokesNumber
 
@@ -934,32 +522,11 @@ Each line shows a function, its inputs with their units, and its result with its
 
 **PHP call:** `Dimensional::stokesNumber(float $tau, float $v, float $l): float`
 
-**Inputs:**
-
-- `tau` (s): particle relaxation time; finite, 0 or greater.
-- `v` (m/s): flow speed; finite, 0 or greater.
-- `l` (m): characteristic length; finite, greater than 0.
-
-**Result:** The stokes number value (unit 1).
-
-**It fails when:** An input breaks its listed rule, or the result overflows the chosen float type.
-
 ### hartmann
 
 **In plain words:** Compares magnetic effects with resistance to flow. Use it for an electrically conducting fluid in a magnetic field.
 
 **PHP call:** `Dimensional::hartmann(float $b, float $l, float $sigmaE, float $mu): float`
-
-**Inputs:**
-
-- `b` (T): magnetic flux density; finite, 0 or greater.
-- `l` (m): characteristic length; finite, greater than 0.
-- `sigma_e` (S/m): electrical conductivity; finite, 0 or greater.
-- `mu` (Pa s): dynamic viscosity; finite, greater than 0.
-
-**Result:** The hartmann value (unit 1).
-
-**It fails when:** An input breaks its listed rule, or the result overflows the chosen float type.
 
 ### jakob
 
@@ -967,31 +534,11 @@ Each line shows a function, its inputs with their units, and its result with its
 
 **PHP call:** `Dimensional::jakob(float $cp, float $dt, float $hFg): float`
 
-**Inputs:**
-
-- `cp` (J/(kg K)): specific heat capacity; finite, greater than 0.
-- `dt` (K): wall temperature minus saturation temperature; finite, any sign.
-- `h_fg` (J/kg): latent heat of vaporization; finite, greater than 0.
-
-**Result:** The jakob value (unit 1).
-
-**It fails when:** An input breaks its listed rule, or the result overflows the chosen float type.
-
 ### stefan
 
 **In plain words:** Compares heat from a temperature change with heat needed for melting. Use it for melting or freezing calculations.
 
 **PHP call:** `Dimensional::stefan(float $cp, float $dt, float $lF): float`
-
-**Inputs:**
-
-- `cp` (J/(kg K)): specific heat capacity; finite, greater than 0.
-- `dt` (K): signed temperature difference; finite, any sign.
-- `l_f` (J/kg): latent heat of melting; finite, greater than 0.
-
-**Result:** The stefan value (unit 1).
-
-**It fails when:** An input breaks its listed rule, or the result overflows the chosen float type.
 
 ### graetz
 
@@ -999,32 +546,11 @@ Each line shows a function, its inputs with their units, and its result with its
 
 **PHP call:** `Dimensional::graetz(float $v, float $d, float $x, float $alpha): float`
 
-**Inputs:**
-
-- `v` (m/s): flow speed; finite, 0 or greater.
-- `d` (m): pipe diameter; finite, greater than 0.
-- `x` (m): distance from the entrance; finite, greater than 0.
-- `alpha` (m²/s): thermal diffusivity; finite, greater than 0.
-
-**Result:** The graetz value (unit 1).
-
-**It fails when:** An input breaks its listed rule, or the result overflows the chosen float type.
-
 ### boiling
 
 **In plain words:** Compares heat supplied at a surface with heat needed to vaporize the flowing mass. Use it to compare boiling conditions.
 
 **PHP call:** `Dimensional::boiling(float $q, float $massFlux, float $hFg): float`
-
-**Inputs:**
-
-- `q` (W/m²): heat flux at the surface; finite, 0 or greater.
-- `mass_flux` (kg/(m² s)): mass flow per area; finite, greater than 0.
-- `h_fg` (J/kg): latent heat of vaporization; finite, greater than 0.
-
-**Result:** The boiling value (unit 1).
-
-**It fails when:** An input breaks its listed rule, or the result overflows the chosen float type.
 
 ### damkohler
 
@@ -1032,31 +558,11 @@ Each line shows a function, its inputs with their units, and its result with its
 
 **PHP call:** `Dimensional::damkohler(float $k, float $l, float $v): float`
 
-**Inputs:**
-
-- `k` (1/s): first-order reaction rate constant; finite, 0 or greater.
-- `l` (m): characteristic length; finite, greater than 0.
-- `v` (m/s): flow speed; finite, greater than 0.
-
-**Result:** The damkohler value (unit 1).
-
-**It fails when:** An input breaks its listed rule, or the result overflows the chosen float type.
-
 ### thieleModulus
 
 **In plain words:** Compares a first-order reaction with spreading inside a material. Use it to judge whether a substance can reach the interior before it reacts.
 
 **PHP call:** `Dimensional::thieleModulus(float $l, float $k, float $d): float`
-
-**Inputs:**
-
-- `l` (m): characteristic length; finite, 0 or greater.
-- `k` (1/s): first-order reaction rate constant; finite, 0 or greater.
-- `d` (m²/s): effective diffusivity inside the material; finite, greater than 0.
-
-**Result:** The thiele modulus value (unit 1).
-
-**It fails when:** An input breaks its listed rule, or the result overflows the chosen float type.
 
 ### massStanton
 
@@ -1064,85 +570,27 @@ Each line shows a function, its inputs with their units, and its result with its
 
 **PHP call:** `Dimensional::massStanton(float $hm, float $v): float`
 
-**Inputs:**
-
-- `hm` (m/s): mass transfer coefficient; finite, 0 or greater.
-- `v` (m/s): flow speed; finite, greater than 0.
-
-**Result:** The mass stanton value (unit 1).
-
-**It fails when:** An input breaks its listed rule, or the result overflows the chosen float type.
-
 ### massBiot
 
 **In plain words:** Compares substance transfer at a boundary with spreading inside a solid. Use it to compare the resistance at the surface with the resistance inside.
 
 **PHP call:** `Dimensional::massBiot(float $hm, float $l, float $d): float`
 
-**Inputs:**
-
-- `hm` (m/s): mass transfer coefficient; finite, 0 or greater.
-- `l` (m): characteristic length; finite, greater than 0.
-- `d` (m²/s): diffusivity inside the solid; finite, greater than 0.
-
-**Result:** The mass biot value (unit 1).
-
-**It fails when:** An input breaks its listed rule, or the result overflows the chosen float type.
-
 ### repeatingByPreference
 
 **In plain words:** Chooses measurements that can cancel the units of the others in your preferred order. Use it when some measurements are easier to control.
-
-**Inputs:**
-
-- `vars` (unit 1): 1 to 16 dimensions; each base exponent is from -16 to 16.
-- `order` (unit 1): every variable index exactly once, in preference order.
-- `out` (unit 1): an index buffer with at least rank entries.
-
-**Result:** The count written; independent variable indices in preference order, with later entries unchanged.
-
-**It fails when:** The variables are invalid, order is not a permutation, or output space is short.
 
 ### isRepeatingSet
 
 **In plain words:** Checks whether your chosen measurements can cancel all the other units. Use it before you build groups with a chosen set.
 
-**Inputs:**
-
-- `vars` (unit 1): 1 to 16 dimensions; each base exponent is from -16 to 16.
-- `repeating` (unit 1): distinct indices, each less than the variable count.
-
-**Result:** True for an independent set of rank variables; false for dependent sets or a wrong count.
-
-**It fails when:** The variables are invalid or an index is repeated or outside the variable list.
-
 ### piValue
 
 **In plain words:** Calculates the value of a combination whose units cancel. Use it after you have chosen the powers of the measurements.
 
-**Inputs:**
-
-- `group` (unit 1): 1 to 16 rational powers; reduced denominators 1 or 2, with powers from -16 to 16.
-- `values` (coherent units matching the group): one finite, positive value for each power.
-
-**Result:** The group value (unit 1 for powers that cancel the input dimensions).
-
-**It fails when:** The powers break their rules, values have the wrong count or are not finite and positive, or the result overflows.
-
 ### prototypeValue
 
 **In plain words:** Finds a measurement for a full-size system that keeps the same comparison number as a model. Use it to match one group between the two systems.
-
-**Inputs:**
-
-- `group` (unit 1): 1 to 16 rational powers; reduced denominators 1 or 2, with powers from -16 to 16.
-- `model` (coherent units): one finite, positive measurement per power.
-- `prototype` (same coherent units): one finite, positive measurement per power, including a positive placeholder at the unknown position.
-- `unknown` (unit 1): a valid group index whose power is 1 or -1.
-
-**Result:** The unknown prototype measurement, in the same unit as that model entry.
-
-**It fails when:** The group, model, prototype or unknown breaks its listed rules, or the result overflows.
 
 ### reynoldsPropagate
 
@@ -1150,23 +598,11 @@ Each line shows a function, its inputs with their units, and its result with its
 
 **PHP call:** `Dimensional::reynoldsPropagate(array $value, array $stdDev, ?array $corr = null): UncertainResult`
 
-**Inputs:** Arrays of 4 values and standard deviations in plain argument order; optional correlation matrix.
-
-**Result:** Plain nominal value and propagated standard deviation, plus the full gradient. NearLimit names the first input whose two-sigma interval reaches its domain boundary: rho, v, l, mu. Smooth zero crossings of signed inputs need no warning. There are no formula jumps or corners in the valid domain.
-
-**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite. Correlations must be finite, symmetric, positive semidefinite and have diagonal 1.
-
 ### reynoldsKinematicPropagate
 
 **In plain words:** Returns the full gradient and correlated uncertainty of the reynolds kinematic number.
 
 **PHP call:** `Dimensional::reynoldsKinematicPropagate(array $value, array $stdDev, ?array $corr = null): UncertainResult`
-
-**Inputs:** Arrays of 3 values and standard deviations in plain argument order; optional correlation matrix.
-
-**Result:** Plain nominal value and propagated standard deviation, plus the full gradient. NearLimit names the first input whose two-sigma interval reaches its domain boundary: v, l, nu. Smooth zero crossings of signed inputs need no warning. There are no formula jumps or corners in the valid domain.
-
-**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite. Correlations must be finite, symmetric, positive semidefinite and have diagonal 1.
 
 ### machPropagate
 
@@ -1174,23 +610,11 @@ Each line shows a function, its inputs with their units, and its result with its
 
 **PHP call:** `Dimensional::machPropagate(array $value, array $stdDev, ?array $corr = null): UncertainResult`
 
-**Inputs:** Arrays of 2 values and standard deviations in plain argument order; optional correlation matrix.
-
-**Result:** Plain nominal value and propagated standard deviation, plus the full gradient. NearLimit names the first input whose two-sigma interval reaches its domain boundary: v, c. Smooth zero crossings of signed inputs need no warning. There are no formula jumps or corners in the valid domain.
-
-**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite. Correlations must be finite, symmetric, positive semidefinite and have diagonal 1.
-
 ### froudePropagate
 
 **In plain words:** Returns the full gradient and correlated uncertainty of the froude number.
 
 **PHP call:** `Dimensional::froudePropagate(array $value, array $stdDev, ?array $corr = null): UncertainResult`
-
-**Inputs:** Arrays of 3 values and standard deviations in plain argument order; optional correlation matrix.
-
-**Result:** Plain nominal value and propagated standard deviation, plus the full gradient. NearLimit names the first input whose two-sigma interval reaches its domain boundary: v, g, l. Smooth zero crossings of signed inputs need no warning. There are no formula jumps or corners in the valid domain.
-
-**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite. Correlations must be finite, symmetric, positive semidefinite and have diagonal 1.
 
 ### eulerPropagate
 
@@ -1198,23 +622,11 @@ Each line shows a function, its inputs with their units, and its result with its
 
 **PHP call:** `Dimensional::eulerPropagate(array $value, array $stdDev, ?array $corr = null): UncertainResult`
 
-**Inputs:** Arrays of 3 values and standard deviations in plain argument order; optional correlation matrix.
-
-**Result:** Plain nominal value and propagated standard deviation, plus the full gradient. NearLimit names the first input whose two-sigma interval reaches its domain boundary: rho, v. Smooth zero crossings of signed inputs need no warning. There are no formula jumps or corners in the valid domain.
-
-**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite. Correlations must be finite, symmetric, positive semidefinite and have diagonal 1.
-
 ### strouhalPropagate
 
 **In plain words:** Returns the full gradient and correlated uncertainty of the strouhal number.
 
 **PHP call:** `Dimensional::strouhalPropagate(array $value, array $stdDev, ?array $corr = null): UncertainResult`
-
-**Inputs:** Arrays of 3 values and standard deviations in plain argument order; optional correlation matrix.
-
-**Result:** Plain nominal value and propagated standard deviation, plus the full gradient. NearLimit names the first input whose two-sigma interval reaches its domain boundary: f, l, v. Smooth zero crossings of signed inputs need no warning. There are no formula jumps or corners in the valid domain.
-
-**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite. Correlations must be finite, symmetric, positive semidefinite and have diagonal 1.
 
 ### knudsenPropagate
 
@@ -1222,23 +634,11 @@ Each line shows a function, its inputs with their units, and its result with its
 
 **PHP call:** `Dimensional::knudsenPropagate(array $value, array $stdDev, ?array $corr = null): UncertainResult`
 
-**Inputs:** Arrays of 2 values and standard deviations in plain argument order; optional correlation matrix.
-
-**Result:** Plain nominal value and propagated standard deviation, plus the full gradient. NearLimit names the first input whose two-sigma interval reaches its domain boundary: lambda, l. Smooth zero crossings of signed inputs need no warning. There are no formula jumps or corners in the valid domain.
-
-**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite. Correlations must be finite, symmetric, positive semidefinite and have diagonal 1.
-
 ### weberPropagate
 
 **In plain words:** Returns the full gradient and correlated uncertainty of the weber number.
 
 **PHP call:** `Dimensional::weberPropagate(array $value, array $stdDev, ?array $corr = null): UncertainResult`
-
-**Inputs:** Arrays of 4 values and standard deviations in plain argument order; optional correlation matrix.
-
-**Result:** Plain nominal value and propagated standard deviation, plus the full gradient. NearLimit names the first input whose two-sigma interval reaches its domain boundary: rho, v, l, sigma. Smooth zero crossings of signed inputs need no warning. There are no formula jumps or corners in the valid domain.
-
-**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite. Correlations must be finite, symmetric, positive semidefinite and have diagonal 1.
 
 ### capillaryPropagate
 
@@ -1246,23 +646,11 @@ Each line shows a function, its inputs with their units, and its result with its
 
 **PHP call:** `Dimensional::capillaryPropagate(array $value, array $stdDev, ?array $corr = null): UncertainResult`
 
-**Inputs:** Arrays of 3 values and standard deviations in plain argument order; optional correlation matrix.
-
-**Result:** Plain nominal value and propagated standard deviation, plus the full gradient. NearLimit names the first input whose two-sigma interval reaches its domain boundary: mu, v, sigma. Smooth zero crossings of signed inputs need no warning. There are no formula jumps or corners in the valid domain.
-
-**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite. Correlations must be finite, symmetric, positive semidefinite and have diagonal 1.
-
 ### bondPropagate
 
 **In plain words:** Returns the full gradient and correlated uncertainty of the bond number.
 
 **PHP call:** `Dimensional::bondPropagate(array $value, array $stdDev, ?array $corr = null): UncertainResult`
-
-**Inputs:** Arrays of 4 values and standard deviations in plain argument order; optional correlation matrix.
-
-**Result:** Plain nominal value and propagated standard deviation, plus the full gradient. NearLimit names the first input whose two-sigma interval reaches its domain boundary: g, l, sigma. Smooth zero crossings of signed inputs need no warning. There are no formula jumps or corners in the valid domain.
-
-**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite. Correlations must be finite, symmetric, positive semidefinite and have diagonal 1.
 
 ### prandtlPropagate
 
@@ -1270,23 +658,11 @@ Each line shows a function, its inputs with their units, and its result with its
 
 **PHP call:** `Dimensional::prandtlPropagate(array $value, array $stdDev, ?array $corr = null): UncertainResult`
 
-**Inputs:** Arrays of 3 values and standard deviations in plain argument order; optional correlation matrix.
-
-**Result:** Plain nominal value and propagated standard deviation, plus the full gradient. NearLimit names the first input whose two-sigma interval reaches its domain boundary: cp, mu, k. Smooth zero crossings of signed inputs need no warning. There are no formula jumps or corners in the valid domain.
-
-**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite. Correlations must be finite, symmetric, positive semidefinite and have diagonal 1.
-
 ### nusseltPropagate
 
 **In plain words:** Returns the full gradient and correlated uncertainty of the nusselt number.
 
 **PHP call:** `Dimensional::nusseltPropagate(array $value, array $stdDev, ?array $corr = null): UncertainResult`
-
-**Inputs:** Arrays of 3 values and standard deviations in plain argument order; optional correlation matrix.
-
-**Result:** Plain nominal value and propagated standard deviation, plus the full gradient. NearLimit names the first input whose two-sigma interval reaches its domain boundary: h, l, k. Smooth zero crossings of signed inputs need no warning. There are no formula jumps or corners in the valid domain.
-
-**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite. Correlations must be finite, symmetric, positive semidefinite and have diagonal 1.
 
 ### biotPropagate
 
@@ -1294,23 +670,11 @@ Each line shows a function, its inputs with their units, and its result with its
 
 **PHP call:** `Dimensional::biotPropagate(array $value, array $stdDev, ?array $corr = null): UncertainResult`
 
-**Inputs:** Arrays of 3 values and standard deviations in plain argument order; optional correlation matrix.
-
-**Result:** Plain nominal value and propagated standard deviation, plus the full gradient. NearLimit names the first input whose two-sigma interval reaches its domain boundary: h, l, k. Smooth zero crossings of signed inputs need no warning. There are no formula jumps or corners in the valid domain.
-
-**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite. Correlations must be finite, symmetric, positive semidefinite and have diagonal 1.
-
 ### pecletPropagate
 
 **In plain words:** Returns the full gradient and correlated uncertainty of the peclet number.
 
 **PHP call:** `Dimensional::pecletPropagate(array $value, array $stdDev, ?array $corr = null): UncertainResult`
-
-**Inputs:** Arrays of 3 values and standard deviations in plain argument order; optional correlation matrix.
-
-**Result:** Plain nominal value and propagated standard deviation, plus the full gradient. NearLimit names the first input whose two-sigma interval reaches its domain boundary: v, l, alpha. Smooth zero crossings of signed inputs need no warning. There are no formula jumps or corners in the valid domain.
-
-**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite. Correlations must be finite, symmetric, positive semidefinite and have diagonal 1.
 
 ### stantonPropagate
 
@@ -1318,23 +682,11 @@ Each line shows a function, its inputs with their units, and its result with its
 
 **PHP call:** `Dimensional::stantonPropagate(array $value, array $stdDev, ?array $corr = null): UncertainResult`
 
-**Inputs:** Arrays of 4 values and standard deviations in plain argument order; optional correlation matrix.
-
-**Result:** Plain nominal value and propagated standard deviation, plus the full gradient. NearLimit names the first input whose two-sigma interval reaches its domain boundary: h, rho, v, cp. There are no formula jumps or corners in the valid domain.
-
-**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite. Correlations must be finite, symmetric, positive semidefinite and have diagonal 1.
-
 ### fourierPropagate
 
 **In plain words:** Returns the full gradient and correlated uncertainty of the fourier number.
 
 **PHP call:** `Dimensional::fourierPropagate(array $value, array $stdDev, ?array $corr = null): UncertainResult`
-
-**Inputs:** Arrays of 3 values and standard deviations in plain argument order; optional correlation matrix.
-
-**Result:** Plain nominal value and propagated standard deviation, plus the full gradient. NearLimit names the first input whose two-sigma interval reaches its domain boundary: alpha, t, l. There are no formula jumps or corners in the valid domain.
-
-**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite. Correlations must be finite, symmetric, positive semidefinite and have diagonal 1.
 
 ### schmidtPropagate
 
@@ -1342,23 +694,11 @@ Each line shows a function, its inputs with their units, and its result with its
 
 **PHP call:** `Dimensional::schmidtPropagate(array $value, array $stdDev, ?array $corr = null): UncertainResult`
 
-**Inputs:** Arrays of 2 values and standard deviations in plain argument order; optional correlation matrix.
-
-**Result:** Plain nominal value and propagated standard deviation, plus the full gradient. NearLimit names the first input whose two-sigma interval reaches its domain boundary: nu, d. There are no formula jumps or corners in the valid domain.
-
-**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite. Correlations must be finite, symmetric, positive semidefinite and have diagonal 1.
-
 ### sherwoodPropagate
 
 **In plain words:** Returns the full gradient and correlated uncertainty of the sherwood number.
 
 **PHP call:** `Dimensional::sherwoodPropagate(array $value, array $stdDev, ?array $corr = null): UncertainResult`
-
-**Inputs:** Arrays of 3 values and standard deviations in plain argument order; optional correlation matrix.
-
-**Result:** Plain nominal value and propagated standard deviation, plus the full gradient. NearLimit names the first input whose two-sigma interval reaches its domain boundary: hm, l, d. There are no formula jumps or corners in the valid domain.
-
-**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite. Correlations must be finite, symmetric, positive semidefinite and have diagonal 1.
 
 ### lewisPropagate
 
@@ -1366,23 +706,11 @@ Each line shows a function, its inputs with their units, and its result with its
 
 **PHP call:** `Dimensional::lewisPropagate(array $value, array $stdDev, ?array $corr = null): UncertainResult`
 
-**Inputs:** Arrays of 2 values and standard deviations in plain argument order; optional correlation matrix.
-
-**Result:** Plain nominal value and propagated standard deviation, plus the full gradient. NearLimit names the first input whose two-sigma interval reaches its domain boundary: alpha, d. There are no formula jumps or corners in the valid domain.
-
-**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite. Correlations must be finite, symmetric, positive semidefinite and have diagonal 1.
-
 ### massPecletPropagate
 
 **In plain words:** Returns the full gradient and correlated uncertainty of the mass peclet number.
 
 **PHP call:** `Dimensional::massPecletPropagate(array $value, array $stdDev, ?array $corr = null): UncertainResult`
-
-**Inputs:** Arrays of 3 values and standard deviations in plain argument order; optional correlation matrix.
-
-**Result:** Plain nominal value and propagated standard deviation, plus the full gradient. NearLimit names the first input whose two-sigma interval reaches its domain boundary: v, l, d. There are no formula jumps or corners in the valid domain.
-
-**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite. Correlations must be finite, symmetric, positive semidefinite and have diagonal 1.
 
 ### grashofPropagate
 
@@ -1390,23 +718,11 @@ Each line shows a function, its inputs with their units, and its result with its
 
 **PHP call:** `Dimensional::grashofPropagate(array $value, array $stdDev, ?array $corr = null): UncertainResult`
 
-**Inputs:** Arrays of 5 values and standard deviations in plain argument order; optional correlation matrix.
-
-**Result:** Plain nominal value and propagated standard deviation, plus the full gradient. NearLimit names the first input whose two-sigma interval reaches its domain boundary: g, l, nu. Smooth zero crossings of signed inputs need no warning. There are no formula jumps or corners in the valid domain.
-
-**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite. Correlations must be finite, symmetric, positive semidefinite and have diagonal 1.
-
 ### rayleighPropagate
 
 **In plain words:** Returns the full gradient and correlated uncertainty of the rayleigh number.
 
 **PHP call:** `Dimensional::rayleighPropagate(array $value, array $stdDev, ?array $corr = null): UncertainResult`
-
-**Inputs:** Arrays of 6 values and standard deviations in plain argument order; optional correlation matrix.
-
-**Result:** Plain nominal value and propagated standard deviation, plus the full gradient. NearLimit names the first input whose two-sigma interval reaches its domain boundary: g, l, nu, alpha. Smooth zero crossings of signed inputs need no warning. There are no formula jumps or corners in the valid domain.
-
-**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite. Correlations must be finite, symmetric, positive semidefinite and have diagonal 1.
 
 ### richardsonPropagate
 
@@ -1414,23 +730,11 @@ Each line shows a function, its inputs with their units, and its result with its
 
 **PHP call:** `Dimensional::richardsonPropagate(array $value, array $stdDev, ?array $corr = null): UncertainResult`
 
-**Inputs:** Arrays of 5 values and standard deviations in plain argument order; optional correlation matrix.
-
-**Result:** Plain nominal value and propagated standard deviation, plus the full gradient. NearLimit names the first input whose two-sigma interval reaches its domain boundary: g, l, v. Smooth zero crossings of signed inputs need no warning. There are no formula jumps or corners in the valid domain.
-
-**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite. Correlations must be finite, symmetric, positive semidefinite and have diagonal 1.
-
 ### eckertPropagate
 
 **In plain words:** Returns the full gradient and correlated uncertainty of the eckert number.
 
 **PHP call:** `Dimensional::eckertPropagate(array $value, array $stdDev, ?array $corr = null): UncertainResult`
-
-**Inputs:** Arrays of 3 values and standard deviations in plain argument order; optional correlation matrix.
-
-**Result:** Plain nominal value and propagated standard deviation, plus the full gradient. NearLimit names the first input whose two-sigma interval reaches its domain boundary: v, cp. Smooth zero crossings of signed inputs need no warning. Eckert is unavailable when the two-sigma interval for dt reaches zero.
-
-**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite. Correlations must be finite, symmetric, positive semidefinite and have diagonal 1.
 
 ### archimedesPropagate
 
@@ -1438,23 +742,11 @@ Each line shows a function, its inputs with their units, and its result with its
 
 **PHP call:** `Dimensional::archimedesPropagate(array $value, array $stdDev, ?array $corr = null): UncertainResult`
 
-**Inputs:** Arrays of 5 values and standard deviations in plain argument order; optional correlation matrix.
-
-**Result:** Plain nominal value and propagated standard deviation, plus the full gradient. NearLimit names the first input whose two-sigma interval reaches its domain boundary: rho, g, l, mu. Smooth zero crossings of signed inputs need no warning. There are no formula jumps or corners in the valid domain.
-
-**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite. Correlations must be finite, symmetric, positive semidefinite and have diagonal 1.
-
 ### galileiPropagate
 
 **In plain words:** Returns the full gradient and correlated uncertainty of the galilei number.
 
 **PHP call:** `Dimensional::galileiPropagate(array $value, array $stdDev, ?array $corr = null): UncertainResult`
-
-**Inputs:** Arrays of 3 values and standard deviations in plain argument order; optional correlation matrix.
-
-**Result:** Plain nominal value and propagated standard deviation, plus the full gradient. NearLimit names the first input whose two-sigma interval reaches its domain boundary: g, l, nu. Smooth zero crossings of signed inputs need no warning. There are no formula jumps or corners in the valid domain.
-
-**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite. Correlations must be finite, symmetric, positive semidefinite and have diagonal 1.
 
 ### mortonPropagate
 
@@ -1462,23 +754,11 @@ Each line shows a function, its inputs with their units, and its result with its
 
 **PHP call:** `Dimensional::mortonPropagate(array $value, array $stdDev, ?array $corr = null): UncertainResult`
 
-**Inputs:** Arrays of 5 values and standard deviations in plain argument order; optional correlation matrix.
-
-**Result:** Plain nominal value and propagated standard deviation, plus the full gradient. NearLimit names the first input whose two-sigma interval reaches its domain boundary: g, mu, rho, sigma. Smooth zero crossings of signed inputs need no warning. There are no formula jumps or corners in the valid domain.
-
-**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite. Correlations must be finite, symmetric, positive semidefinite and have diagonal 1.
-
 ### ohnesorgePropagate
 
 **In plain words:** Returns the full gradient and correlated uncertainty of the ohnesorge number.
 
 **PHP call:** `Dimensional::ohnesorgePropagate(array $value, array $stdDev, ?array $corr = null): UncertainResult`
-
-**Inputs:** Arrays of 4 values and standard deviations in plain argument order; optional correlation matrix.
-
-**Result:** Plain nominal value and propagated standard deviation, plus the full gradient. NearLimit names the first input whose two-sigma interval reaches its domain boundary: mu, rho, sigma, l. Smooth zero crossings of signed inputs need no warning. There are no formula jumps or corners in the valid domain.
-
-**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite. Correlations must be finite, symmetric, positive semidefinite and have diagonal 1.
 
 ### deanPropagate
 
@@ -1486,23 +766,11 @@ Each line shows a function, its inputs with their units, and its result with its
 
 **PHP call:** `Dimensional::deanPropagate(array $value, array $stdDev, ?array $corr = null): UncertainResult`
 
-**Inputs:** Arrays of 5 values and standard deviations in plain argument order; optional correlation matrix.
-
-**Result:** Plain nominal value and propagated standard deviation, plus the full gradient. NearLimit names the first input whose two-sigma interval reaches its domain boundary: rho, v, d, mu, dc. Smooth zero crossings of signed inputs need no warning. There are no formula jumps or corners in the valid domain.
-
-**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite. Correlations must be finite, symmetric, positive semidefinite and have diagonal 1.
-
 ### rossbyPropagate
 
 **In plain words:** Returns the full gradient and correlated uncertainty of the rossby number.
 
 **PHP call:** `Dimensional::rossbyPropagate(array $value, array $stdDev, ?array $corr = null): UncertainResult`
-
-**Inputs:** Arrays of 3 values and standard deviations in plain argument order; optional correlation matrix.
-
-**Result:** Plain nominal value and propagated standard deviation, plus the full gradient. NearLimit names the first input whose two-sigma interval reaches its domain boundary: v, f, l. Smooth zero crossings of signed inputs need no warning. There are no formula jumps or corners in the valid domain.
-
-**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite. Correlations must be finite, symmetric, positive semidefinite and have diagonal 1.
 
 ### ekmanPropagate
 
@@ -1510,23 +778,11 @@ Each line shows a function, its inputs with their units, and its result with its
 
 **PHP call:** `Dimensional::ekmanPropagate(array $value, array $stdDev, ?array $corr = null): UncertainResult`
 
-**Inputs:** Arrays of 3 values and standard deviations in plain argument order; optional correlation matrix.
-
-**Result:** Plain nominal value and propagated standard deviation, plus the full gradient. NearLimit names the first input whose two-sigma interval reaches its domain boundary: nu, f, l. Smooth zero crossings of signed inputs need no warning. There are no formula jumps or corners in the valid domain.
-
-**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite. Correlations must be finite, symmetric, positive semidefinite and have diagonal 1.
-
 ### cauchyPropagate
 
 **In plain words:** Returns the full gradient and correlated uncertainty of the cauchy number.
 
 **PHP call:** `Dimensional::cauchyPropagate(array $value, array $stdDev, ?array $corr = null): UncertainResult`
-
-**Inputs:** Arrays of 3 values and standard deviations in plain argument order; optional correlation matrix.
-
-**Result:** Plain nominal value and propagated standard deviation, plus the full gradient. NearLimit names the first input whose two-sigma interval reaches its domain boundary: rho, v, k_bulk. Smooth zero crossings of signed inputs need no warning. There are no formula jumps or corners in the valid domain.
-
-**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite. Correlations must be finite, symmetric, positive semidefinite and have diagonal 1.
 
 ### stokesNumberPropagate
 
@@ -1534,23 +790,11 @@ Each line shows a function, its inputs with their units, and its result with its
 
 **PHP call:** `Dimensional::stokesNumberPropagate(array $value, array $stdDev, ?array $corr = null): UncertainResult`
 
-**Inputs:** Arrays of 3 values and standard deviations in plain argument order; optional correlation matrix.
-
-**Result:** Plain nominal value and propagated standard deviation, plus the full gradient. NearLimit names the first input whose two-sigma interval reaches its domain boundary: tau, v, l. Smooth zero crossings of signed inputs need no warning. There are no formula jumps or corners in the valid domain.
-
-**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite. Correlations must be finite, symmetric, positive semidefinite and have diagonal 1.
-
 ### hartmannPropagate
 
 **In plain words:** Returns the full gradient and correlated uncertainty of the hartmann number.
 
 **PHP call:** `Dimensional::hartmannPropagate(array $value, array $stdDev, ?array $corr = null): UncertainResult`
-
-**Inputs:** Arrays of 4 values and standard deviations in plain argument order; optional correlation matrix.
-
-**Result:** Plain nominal value and propagated standard deviation, plus the full gradient. NearLimit names the first input whose two-sigma interval reaches its domain boundary: b, l, sigma_e, mu. Smooth zero crossings of signed inputs need no warning. It is unavailable when sigma_e is 0 and has a deviation: the slope is vertical there. There are no formula jumps or corners in the valid domain.
-
-**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite. Correlations must be finite, symmetric, positive semidefinite and have diagonal 1.
 
 ### jakobPropagate
 
@@ -1558,23 +802,11 @@ Each line shows a function, its inputs with their units, and its result with its
 
 **PHP call:** `Dimensional::jakobPropagate(array $value, array $stdDev, ?array $corr = null): UncertainResult`
 
-**Inputs:** Arrays of 3 values and standard deviations in plain argument order; optional correlation matrix.
-
-**Result:** Plain nominal value and propagated standard deviation, plus the full gradient. NearLimit names the first input whose two-sigma interval reaches its domain boundary: cp, h_fg. Smooth zero crossings of signed inputs need no warning. There are no formula jumps or corners in the valid domain.
-
-**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite. Correlations must be finite, symmetric, positive semidefinite and have diagonal 1.
-
 ### stefanPropagate
 
 **In plain words:** Returns the full gradient and correlated uncertainty of the stefan number.
 
 **PHP call:** `Dimensional::stefanPropagate(array $value, array $stdDev, ?array $corr = null): UncertainResult`
-
-**Inputs:** Arrays of 3 values and standard deviations in plain argument order; optional correlation matrix.
-
-**Result:** Plain nominal value and propagated standard deviation, plus the full gradient. NearLimit names the first input whose two-sigma interval reaches its domain boundary: cp, l_f. Smooth zero crossings of signed inputs need no warning. There are no formula jumps or corners in the valid domain.
-
-**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite. Correlations must be finite, symmetric, positive semidefinite and have diagonal 1.
 
 ### graetzPropagate
 
@@ -1582,23 +814,11 @@ Each line shows a function, its inputs with their units, and its result with its
 
 **PHP call:** `Dimensional::graetzPropagate(array $value, array $stdDev, ?array $corr = null): UncertainResult`
 
-**Inputs:** Arrays of 4 values and standard deviations in plain argument order; optional correlation matrix.
-
-**Result:** Plain nominal value and propagated standard deviation, plus the full gradient. NearLimit names the first input whose two-sigma interval reaches its domain boundary: v, d, x, alpha. There are no formula jumps or corners in the valid domain.
-
-**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite. Correlations must be finite, symmetric, positive semidefinite and have diagonal 1.
-
 ### boilingPropagate
 
 **In plain words:** Returns the full gradient and correlated uncertainty of the boiling number.
 
 **PHP call:** `Dimensional::boilingPropagate(array $value, array $stdDev, ?array $corr = null): UncertainResult`
-
-**Inputs:** Arrays of 3 values and standard deviations in plain argument order; optional correlation matrix.
-
-**Result:** Plain nominal value and propagated standard deviation, plus the full gradient. NearLimit names the first input whose two-sigma interval reaches its domain boundary: q, mass_flux, h_fg. There are no formula jumps or corners in the valid domain.
-
-**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite. Correlations must be finite, symmetric, positive semidefinite and have diagonal 1.
 
 ### damkohlerPropagate
 
@@ -1606,23 +826,11 @@ Each line shows a function, its inputs with their units, and its result with its
 
 **PHP call:** `Dimensional::damkohlerPropagate(array $value, array $stdDev, ?array $corr = null): UncertainResult`
 
-**Inputs:** Arrays of 3 values and standard deviations in plain argument order; optional correlation matrix.
-
-**Result:** Plain nominal value and propagated standard deviation, plus the full gradient. NearLimit names the first input whose two-sigma interval reaches its domain boundary: k, l, v. There are no formula jumps or corners in the valid domain.
-
-**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite. Correlations must be finite, symmetric, positive semidefinite and have diagonal 1.
-
 ### thieleModulusPropagate
 
 **In plain words:** Returns the full gradient and correlated uncertainty of the thiele modulus number.
 
 **PHP call:** `Dimensional::thieleModulusPropagate(array $value, array $stdDev, ?array $corr = null): UncertainResult`
-
-**Inputs:** Arrays of 3 values and standard deviations in plain argument order; optional correlation matrix.
-
-**Result:** Plain nominal value and propagated standard deviation, plus the full gradient. NearLimit names the first input whose two-sigma interval reaches its domain boundary: l, k, d. At k = 0 the slope is infinite: the output is unavailable when k has a standard deviation above 0, and the reason names k. There are no formula jumps in the valid domain.
-
-**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite. Correlations must be finite, symmetric, positive semidefinite and have diagonal 1.
 
 ### massStantonPropagate
 
@@ -1630,23 +838,11 @@ Each line shows a function, its inputs with their units, and its result with its
 
 **PHP call:** `Dimensional::massStantonPropagate(array $value, array $stdDev, ?array $corr = null): UncertainResult`
 
-**Inputs:** Arrays of 2 values and standard deviations in plain argument order; optional correlation matrix.
-
-**Result:** Plain nominal value and propagated standard deviation, plus the full gradient. NearLimit names the first input whose two-sigma interval reaches its domain boundary: hm, v. There are no formula jumps or corners in the valid domain.
-
-**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite. Correlations must be finite, symmetric, positive semidefinite and have diagonal 1.
-
 ### massBiotPropagate
 
 **In plain words:** Returns the full gradient and correlated uncertainty of the mass biot number.
 
 **PHP call:** `Dimensional::massBiotPropagate(array $value, array $stdDev, ?array $corr = null): UncertainResult`
-
-**Inputs:** Arrays of 3 values and standard deviations in plain argument order; optional correlation matrix.
-
-**Result:** Plain nominal value and propagated standard deviation, plus the full gradient. NearLimit names the first input whose two-sigma interval reaches its domain boundary: hm, l, d. There are no formula jumps or corners in the valid domain.
-
-**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite. Correlations must be finite, symmetric, positive semidefinite and have diagonal 1.
 
 ### reynoldsU
 
@@ -1654,23 +850,11 @@ Each line shows a function, its inputs with their units, and its result with its
 
 **PHP call:** `Dimensional::reynoldsU(Measured $rho, Measured $v, Measured $l, Measured $mu): UncertainResult`
 
-**Inputs:** Measured inputs rho, v, l, mu in plain argument order and coherent units.
-
-**Result:** Plain nominal value and propagated standard deviation. NearLimit names the first input whose two-sigma interval reaches its domain boundary: rho, v, l, mu. Smooth zero crossings of signed inputs need no warning. There are no formula jumps or corners in the valid domain.
-
-**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite.
-
 ### reynoldsKinematicU
 
 **In plain words:** Calculates the reynolds kinematic number with input standard deviations.
 
 **PHP call:** `Dimensional::reynoldsKinematicU(Measured $v, Measured $l, Measured $nu): UncertainResult`
-
-**Inputs:** Measured inputs v, l, nu in plain argument order and coherent units.
-
-**Result:** Plain nominal value and propagated standard deviation. NearLimit names the first input whose two-sigma interval reaches its domain boundary: v, l, nu. Smooth zero crossings of signed inputs need no warning. There are no formula jumps or corners in the valid domain.
-
-**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite.
 
 ### machU
 
@@ -1678,23 +862,11 @@ Each line shows a function, its inputs with their units, and its result with its
 
 **PHP call:** `Dimensional::machU(Measured $v, Measured $c): UncertainResult`
 
-**Inputs:** Measured inputs v, c in plain argument order and coherent units.
-
-**Result:** Plain nominal value and propagated standard deviation. NearLimit names the first input whose two-sigma interval reaches its domain boundary: v, c. Smooth zero crossings of signed inputs need no warning. There are no formula jumps or corners in the valid domain.
-
-**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite.
-
 ### froudeU
 
 **In plain words:** Calculates the froude number with input standard deviations.
 
 **PHP call:** `Dimensional::froudeU(Measured $v, Measured $g, Measured $l): UncertainResult`
-
-**Inputs:** Measured inputs v, g, l in plain argument order and coherent units.
-
-**Result:** Plain nominal value and propagated standard deviation. NearLimit names the first input whose two-sigma interval reaches its domain boundary: v, g, l. Smooth zero crossings of signed inputs need no warning. There are no formula jumps or corners in the valid domain.
-
-**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite.
 
 ### eulerU
 
@@ -1702,23 +874,11 @@ Each line shows a function, its inputs with their units, and its result with its
 
 **PHP call:** `Dimensional::eulerU(Measured $dp, Measured $rho, Measured $v): UncertainResult`
 
-**Inputs:** Measured inputs dp, rho, v in plain argument order and coherent units.
-
-**Result:** Plain nominal value and propagated standard deviation. NearLimit names the first input whose two-sigma interval reaches its domain boundary: rho, v. Smooth zero crossings of signed inputs need no warning. There are no formula jumps or corners in the valid domain.
-
-**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite.
-
 ### strouhalU
 
 **In plain words:** Calculates the strouhal number with input standard deviations.
 
 **PHP call:** `Dimensional::strouhalU(Measured $f, Measured $l, Measured $v): UncertainResult`
-
-**Inputs:** Measured inputs f, l, v in plain argument order and coherent units.
-
-**Result:** Plain nominal value and propagated standard deviation. NearLimit names the first input whose two-sigma interval reaches its domain boundary: f, l, v. Smooth zero crossings of signed inputs need no warning. There are no formula jumps or corners in the valid domain.
-
-**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite.
 
 ### knudsenU
 
@@ -1726,23 +886,11 @@ Each line shows a function, its inputs with their units, and its result with its
 
 **PHP call:** `Dimensional::knudsenU(Measured $lambda, Measured $l): UncertainResult`
 
-**Inputs:** Measured inputs lambda, l in plain argument order and coherent units.
-
-**Result:** Plain nominal value and propagated standard deviation. NearLimit names the first input whose two-sigma interval reaches its domain boundary: lambda, l. Smooth zero crossings of signed inputs need no warning. There are no formula jumps or corners in the valid domain.
-
-**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite.
-
 ### weberU
 
 **In plain words:** Calculates the weber number with input standard deviations.
 
 **PHP call:** `Dimensional::weberU(Measured $rho, Measured $v, Measured $l, Measured $sigma): UncertainResult`
-
-**Inputs:** Measured inputs rho, v, l, sigma in plain argument order and coherent units.
-
-**Result:** Plain nominal value and propagated standard deviation. NearLimit names the first input whose two-sigma interval reaches its domain boundary: rho, v, l, sigma. Smooth zero crossings of signed inputs need no warning. There are no formula jumps or corners in the valid domain.
-
-**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite.
 
 ### capillaryU
 
@@ -1750,23 +898,11 @@ Each line shows a function, its inputs with their units, and its result with its
 
 **PHP call:** `Dimensional::capillaryU(Measured $mu, Measured $v, Measured $sigma): UncertainResult`
 
-**Inputs:** Measured inputs mu, v, sigma in plain argument order and coherent units.
-
-**Result:** Plain nominal value and propagated standard deviation. NearLimit names the first input whose two-sigma interval reaches its domain boundary: mu, v, sigma. Smooth zero crossings of signed inputs need no warning. There are no formula jumps or corners in the valid domain.
-
-**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite.
-
 ### bondU
 
 **In plain words:** Calculates the bond number with input standard deviations.
 
 **PHP call:** `Dimensional::bondU(Measured $drho, Measured $g, Measured $l, Measured $sigma): UncertainResult`
-
-**Inputs:** Measured inputs drho, g, l, sigma in plain argument order and coherent units.
-
-**Result:** Plain nominal value and propagated standard deviation. NearLimit names the first input whose two-sigma interval reaches its domain boundary: g, l, sigma. Smooth zero crossings of signed inputs need no warning. There are no formula jumps or corners in the valid domain.
-
-**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite.
 
 ### prandtlU
 
@@ -1774,23 +910,11 @@ Each line shows a function, its inputs with their units, and its result with its
 
 **PHP call:** `Dimensional::prandtlU(Measured $cp, Measured $mu, Measured $k): UncertainResult`
 
-**Inputs:** Measured inputs cp, mu, k in plain argument order and coherent units.
-
-**Result:** Plain nominal value and propagated standard deviation. NearLimit names the first input whose two-sigma interval reaches its domain boundary: cp, mu, k. Smooth zero crossings of signed inputs need no warning. There are no formula jumps or corners in the valid domain.
-
-**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite.
-
 ### nusseltU
 
 **In plain words:** Calculates the nusselt number with input standard deviations.
 
 **PHP call:** `Dimensional::nusseltU(Measured $h, Measured $l, Measured $k): UncertainResult`
-
-**Inputs:** Measured inputs h, l, k in plain argument order and coherent units.
-
-**Result:** Plain nominal value and propagated standard deviation. NearLimit names the first input whose two-sigma interval reaches its domain boundary: h, l, k. Smooth zero crossings of signed inputs need no warning. There are no formula jumps or corners in the valid domain.
-
-**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite.
 
 ### biotU
 
@@ -1798,23 +922,11 @@ Each line shows a function, its inputs with their units, and its result with its
 
 **PHP call:** `Dimensional::biotU(Measured $h, Measured $l, Measured $k): UncertainResult`
 
-**Inputs:** Measured inputs h, l, k in plain argument order and coherent units.
-
-**Result:** Plain nominal value and propagated standard deviation. NearLimit names the first input whose two-sigma interval reaches its domain boundary: h, l, k. Smooth zero crossings of signed inputs need no warning. There are no formula jumps or corners in the valid domain.
-
-**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite.
-
 ### pecletU
 
 **In plain words:** Calculates the peclet number with input standard deviations.
 
 **PHP call:** `Dimensional::pecletU(Measured $v, Measured $l, Measured $alpha): UncertainResult`
-
-**Inputs:** Measured inputs v, l, alpha in plain argument order and coherent units.
-
-**Result:** Plain nominal value and propagated standard deviation. NearLimit names the first input whose two-sigma interval reaches its domain boundary: v, l, alpha. Smooth zero crossings of signed inputs need no warning. There are no formula jumps or corners in the valid domain.
-
-**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite.
 
 ### stantonU
 
@@ -1822,23 +934,11 @@ Each line shows a function, its inputs with their units, and its result with its
 
 **PHP call:** `Dimensional::stantonU(Measured $h, Measured $rho, Measured $v, Measured $cp): UncertainResult`
 
-**Inputs:** Measured inputs h, rho, v, cp in plain argument order and coherent units.
-
-**Result:** Plain nominal value and propagated standard deviation. NearLimit names the first input whose two-sigma interval reaches its domain boundary: h, rho, v, cp. There are no formula jumps or corners in the valid domain.
-
-**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite.
-
 ### fourierU
 
 **In plain words:** Calculates the fourier number with input standard deviations.
 
 **PHP call:** `Dimensional::fourierU(Measured $alpha, Measured $t, Measured $l): UncertainResult`
-
-**Inputs:** Measured inputs alpha, t, l in plain argument order and coherent units.
-
-**Result:** Plain nominal value and propagated standard deviation. NearLimit names the first input whose two-sigma interval reaches its domain boundary: alpha, t, l. There are no formula jumps or corners in the valid domain.
-
-**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite.
 
 ### schmidtU
 
@@ -1846,23 +946,11 @@ Each line shows a function, its inputs with their units, and its result with its
 
 **PHP call:** `Dimensional::schmidtU(Measured $nu, Measured $d): UncertainResult`
 
-**Inputs:** Measured inputs nu, d in plain argument order and coherent units.
-
-**Result:** Plain nominal value and propagated standard deviation. NearLimit names the first input whose two-sigma interval reaches its domain boundary: nu, d. There are no formula jumps or corners in the valid domain.
-
-**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite.
-
 ### sherwoodU
 
 **In plain words:** Calculates the sherwood number with input standard deviations.
 
 **PHP call:** `Dimensional::sherwoodU(Measured $hm, Measured $l, Measured $d): UncertainResult`
-
-**Inputs:** Measured inputs hm, l, d in plain argument order and coherent units.
-
-**Result:** Plain nominal value and propagated standard deviation. NearLimit names the first input whose two-sigma interval reaches its domain boundary: hm, l, d. There are no formula jumps or corners in the valid domain.
-
-**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite.
 
 ### lewisU
 
@@ -1870,23 +958,11 @@ Each line shows a function, its inputs with their units, and its result with its
 
 **PHP call:** `Dimensional::lewisU(Measured $alpha, Measured $d): UncertainResult`
 
-**Inputs:** Measured inputs alpha, d in plain argument order and coherent units.
-
-**Result:** Plain nominal value and propagated standard deviation. NearLimit names the first input whose two-sigma interval reaches its domain boundary: alpha, d. There are no formula jumps or corners in the valid domain.
-
-**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite.
-
 ### massPecletU
 
 **In plain words:** Calculates the mass peclet number with input standard deviations.
 
 **PHP call:** `Dimensional::massPecletU(Measured $v, Measured $l, Measured $d): UncertainResult`
-
-**Inputs:** Measured inputs v, l, d in plain argument order and coherent units.
-
-**Result:** Plain nominal value and propagated standard deviation. NearLimit names the first input whose two-sigma interval reaches its domain boundary: v, l, d. There are no formula jumps or corners in the valid domain.
-
-**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite.
 
 ### grashofU
 
@@ -1894,23 +970,11 @@ Each line shows a function, its inputs with their units, and its result with its
 
 **PHP call:** `Dimensional::grashofU(Measured $g, Measured $beta, Measured $dt, Measured $l, Measured $nu): UncertainResult`
 
-**Inputs:** Measured inputs g, beta, dt, l, nu in plain argument order and coherent units.
-
-**Result:** Plain nominal value and propagated standard deviation. NearLimit names the first input whose two-sigma interval reaches its domain boundary: g, l, nu. Smooth zero crossings of signed inputs need no warning. There are no formula jumps or corners in the valid domain.
-
-**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite.
-
 ### rayleighU
 
 **In plain words:** Calculates the rayleigh number with input standard deviations.
 
 **PHP call:** `Dimensional::rayleighU(Measured $g, Measured $beta, Measured $dt, Measured $l, Measured $nu, Measured $alpha): UncertainResult`
-
-**Inputs:** Measured inputs g, beta, dt, l, nu, alpha in plain argument order and coherent units.
-
-**Result:** Plain nominal value and propagated standard deviation. NearLimit names the first input whose two-sigma interval reaches its domain boundary: g, l, nu, alpha. Smooth zero crossings of signed inputs need no warning. There are no formula jumps or corners in the valid domain.
-
-**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite.
 
 ### richardsonU
 
@@ -1918,23 +982,11 @@ Each line shows a function, its inputs with their units, and its result with its
 
 **PHP call:** `Dimensional::richardsonU(Measured $g, Measured $beta, Measured $dt, Measured $l, Measured $v): UncertainResult`
 
-**Inputs:** Measured inputs g, beta, dt, l, v in plain argument order and coherent units.
-
-**Result:** Plain nominal value and propagated standard deviation. NearLimit names the first input whose two-sigma interval reaches its domain boundary: g, l, v. Smooth zero crossings of signed inputs need no warning. There are no formula jumps or corners in the valid domain.
-
-**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite.
-
 ### eckertU
 
 **In plain words:** Calculates the eckert number with input standard deviations.
 
 **PHP call:** `Dimensional::eckertU(Measured $v, Measured $cp, Measured $dt): UncertainResult`
-
-**Inputs:** Measured inputs v, cp, dt in plain argument order and coherent units.
-
-**Result:** Plain nominal value and propagated standard deviation. NearLimit names the first input whose two-sigma interval reaches its domain boundary: v, cp. Smooth zero crossings of signed inputs need no warning. Eckert is unavailable when the two-sigma interval for dt reaches zero.
-
-**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite.
 
 ### archimedesU
 
@@ -1942,23 +994,11 @@ Each line shows a function, its inputs with their units, and its result with its
 
 **PHP call:** `Dimensional::archimedesU(Measured $rho, Measured $drho, Measured $g, Measured $l, Measured $mu): UncertainResult`
 
-**Inputs:** Measured inputs rho, drho, g, l, mu in plain argument order and coherent units.
-
-**Result:** Plain nominal value and propagated standard deviation. NearLimit names the first input whose two-sigma interval reaches its domain boundary: rho, g, l, mu. Smooth zero crossings of signed inputs need no warning. There are no formula jumps or corners in the valid domain.
-
-**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite.
-
 ### galileiU
 
 **In plain words:** Calculates the galilei number with input standard deviations.
 
 **PHP call:** `Dimensional::galileiU(Measured $g, Measured $l, Measured $nu): UncertainResult`
-
-**Inputs:** Measured inputs g, l, nu in plain argument order and coherent units.
-
-**Result:** Plain nominal value and propagated standard deviation. NearLimit names the first input whose two-sigma interval reaches its domain boundary: g, l, nu. Smooth zero crossings of signed inputs need no warning. There are no formula jumps or corners in the valid domain.
-
-**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite.
 
 ### mortonU
 
@@ -1966,23 +1006,11 @@ Each line shows a function, its inputs with their units, and its result with its
 
 **PHP call:** `Dimensional::mortonU(Measured $g, Measured $mu, Measured $drho, Measured $rho, Measured $sigma): UncertainResult`
 
-**Inputs:** Measured inputs g, mu, drho, rho, sigma in plain argument order and coherent units.
-
-**Result:** Plain nominal value and propagated standard deviation. NearLimit names the first input whose two-sigma interval reaches its domain boundary: g, mu, rho, sigma. Smooth zero crossings of signed inputs need no warning. There are no formula jumps or corners in the valid domain.
-
-**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite.
-
 ### ohnesorgeU
 
 **In plain words:** Calculates the ohnesorge number with input standard deviations.
 
 **PHP call:** `Dimensional::ohnesorgeU(Measured $mu, Measured $rho, Measured $sigma, Measured $l): UncertainResult`
-
-**Inputs:** Measured inputs mu, rho, sigma, l in plain argument order and coherent units.
-
-**Result:** Plain nominal value and propagated standard deviation. NearLimit names the first input whose two-sigma interval reaches its domain boundary: mu, rho, sigma, l. Smooth zero crossings of signed inputs need no warning. There are no formula jumps or corners in the valid domain.
-
-**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite.
 
 ### deanU
 
@@ -1990,23 +1018,11 @@ Each line shows a function, its inputs with their units, and its result with its
 
 **PHP call:** `Dimensional::deanU(Measured $rho, Measured $v, Measured $d, Measured $mu, Measured $dc): UncertainResult`
 
-**Inputs:** Measured inputs rho, v, d, mu, dc in plain argument order and coherent units.
-
-**Result:** Plain nominal value and propagated standard deviation. NearLimit names the first input whose two-sigma interval reaches its domain boundary: rho, v, d, mu, dc. Smooth zero crossings of signed inputs need no warning. There are no formula jumps or corners in the valid domain.
-
-**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite.
-
 ### rossbyU
 
 **In plain words:** Calculates the rossby number with input standard deviations.
 
 **PHP call:** `Dimensional::rossbyU(Measured $v, Measured $f, Measured $l): UncertainResult`
-
-**Inputs:** Measured inputs v, f, l in plain argument order and coherent units.
-
-**Result:** Plain nominal value and propagated standard deviation. NearLimit names the first input whose two-sigma interval reaches its domain boundary: v, f, l. Smooth zero crossings of signed inputs need no warning. There are no formula jumps or corners in the valid domain.
-
-**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite.
 
 ### ekmanU
 
@@ -2014,23 +1030,11 @@ Each line shows a function, its inputs with their units, and its result with its
 
 **PHP call:** `Dimensional::ekmanU(Measured $nu, Measured $f, Measured $l): UncertainResult`
 
-**Inputs:** Measured inputs nu, f, l in plain argument order and coherent units.
-
-**Result:** Plain nominal value and propagated standard deviation. NearLimit names the first input whose two-sigma interval reaches its domain boundary: nu, f, l. Smooth zero crossings of signed inputs need no warning. There are no formula jumps or corners in the valid domain.
-
-**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite.
-
 ### cauchyU
 
 **In plain words:** Calculates the cauchy number with input standard deviations.
 
 **PHP call:** `Dimensional::cauchyU(Measured $rho, Measured $v, Measured $kBulk): UncertainResult`
-
-**Inputs:** Measured inputs rho, v, k_bulk in plain argument order and coherent units.
-
-**Result:** Plain nominal value and propagated standard deviation. NearLimit names the first input whose two-sigma interval reaches its domain boundary: rho, v, k_bulk. Smooth zero crossings of signed inputs need no warning. There are no formula jumps or corners in the valid domain.
-
-**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite.
 
 ### stokesNumberU
 
@@ -2038,23 +1042,11 @@ Each line shows a function, its inputs with their units, and its result with its
 
 **PHP call:** `Dimensional::stokesNumberU(Measured $tau, Measured $v, Measured $l): UncertainResult`
 
-**Inputs:** Measured inputs tau, v, l in plain argument order and coherent units.
-
-**Result:** Plain nominal value and propagated standard deviation. NearLimit names the first input whose two-sigma interval reaches its domain boundary: tau, v, l. Smooth zero crossings of signed inputs need no warning. There are no formula jumps or corners in the valid domain.
-
-**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite.
-
 ### hartmannU
 
 **In plain words:** Calculates the hartmann number with input standard deviations.
 
 **PHP call:** `Dimensional::hartmannU(Measured $b, Measured $l, Measured $sigmaE, Measured $mu): UncertainResult`
-
-**Inputs:** Measured inputs b, l, sigma_e, mu in plain argument order and coherent units.
-
-**Result:** Plain nominal value and propagated standard deviation. NearLimit names the first input whose two-sigma interval reaches its domain boundary: b, l, sigma_e, mu. Smooth zero crossings of signed inputs need no warning. It is unavailable when sigma_e is 0 and has a deviation: the slope is vertical there. There are no formula jumps or corners in the valid domain.
-
-**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite.
 
 ### jakobU
 
@@ -2062,23 +1054,11 @@ Each line shows a function, its inputs with their units, and its result with its
 
 **PHP call:** `Dimensional::jakobU(Measured $cp, Measured $dt, Measured $hFg): UncertainResult`
 
-**Inputs:** Measured inputs cp, dt, h_fg in plain argument order and coherent units.
-
-**Result:** Plain nominal value and propagated standard deviation. NearLimit names the first input whose two-sigma interval reaches its domain boundary: cp, h_fg. Smooth zero crossings of signed inputs need no warning. There are no formula jumps or corners in the valid domain.
-
-**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite.
-
 ### stefanU
 
 **In plain words:** Calculates the stefan number with input standard deviations.
 
 **PHP call:** `Dimensional::stefanU(Measured $cp, Measured $dt, Measured $lF): UncertainResult`
-
-**Inputs:** Measured inputs cp, dt, l_f in plain argument order and coherent units.
-
-**Result:** Plain nominal value and propagated standard deviation. NearLimit names the first input whose two-sigma interval reaches its domain boundary: cp, l_f. Smooth zero crossings of signed inputs need no warning. There are no formula jumps or corners in the valid domain.
-
-**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite.
 
 ### graetzU
 
@@ -2086,23 +1066,11 @@ Each line shows a function, its inputs with their units, and its result with its
 
 **PHP call:** `Dimensional::graetzU(Measured $v, Measured $d, Measured $x, Measured $alpha): UncertainResult`
 
-**Inputs:** Measured inputs v, d, x, alpha in plain argument order and coherent units.
-
-**Result:** Plain nominal value and propagated standard deviation. NearLimit names the first input whose two-sigma interval reaches its domain boundary: v, d, x, alpha. There are no formula jumps or corners in the valid domain.
-
-**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite.
-
 ### boilingU
 
 **In plain words:** Calculates the boiling number with input standard deviations.
 
 **PHP call:** `Dimensional::boilingU(Measured $q, Measured $massFlux, Measured $hFg): UncertainResult`
-
-**Inputs:** Measured inputs q, mass_flux, h_fg in plain argument order and coherent units.
-
-**Result:** Plain nominal value and propagated standard deviation. NearLimit names the first input whose two-sigma interval reaches its domain boundary: q, mass_flux, h_fg. There are no formula jumps or corners in the valid domain.
-
-**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite.
 
 ### damkohlerU
 
@@ -2110,23 +1078,11 @@ Each line shows a function, its inputs with their units, and its result with its
 
 **PHP call:** `Dimensional::damkohlerU(Measured $k, Measured $l, Measured $v): UncertainResult`
 
-**Inputs:** Measured inputs k, l, v in plain argument order and coherent units.
-
-**Result:** Plain nominal value and propagated standard deviation. NearLimit names the first input whose two-sigma interval reaches its domain boundary: k, l, v. There are no formula jumps or corners in the valid domain.
-
-**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite.
-
 ### thieleModulusU
 
 **In plain words:** Calculates the thiele modulus number with input standard deviations.
 
 **PHP call:** `Dimensional::thieleModulusU(Measured $l, Measured $k, Measured $d): UncertainResult`
-
-**Inputs:** Measured inputs l, k, d in plain argument order and coherent units.
-
-**Result:** Plain nominal value and propagated standard deviation. NearLimit names the first input whose two-sigma interval reaches its domain boundary: l, k, d. At k = 0 the slope is infinite: the output is unavailable when k has a standard deviation above 0, and the reason names k. There are no formula jumps in the valid domain.
-
-**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite.
 
 ### massStantonU
 
@@ -2134,23 +1090,11 @@ Each line shows a function, its inputs with their units, and its result with its
 
 **PHP call:** `Dimensional::massStantonU(Measured $hm, Measured $v): UncertainResult`
 
-**Inputs:** Measured inputs hm, v in plain argument order and coherent units.
-
-**Result:** Plain nominal value and propagated standard deviation. NearLimit names the first input whose two-sigma interval reaches its domain boundary: hm, v. There are no formula jumps or corners in the valid domain.
-
-**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite.
-
 ### massBiotU
 
 **In plain words:** Calculates the mass biot number with input standard deviations.
 
 **PHP call:** `Dimensional::massBiotU(Measured $hm, Measured $l, Measured $d): UncertainResult`
-
-**Inputs:** Measured inputs hm, l, d in plain argument order and coherent units.
-
-**Result:** Plain nominal value and propagated standard deviation. NearLimit names the first input whose two-sigma interval reaches its domain boundary: hm, l, d. There are no formula jumps or corners in the valid domain.
-
-**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite.
 <!-- gen_php:sections end -->
 
 ## Release notes
