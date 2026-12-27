@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import {
   chmodSync,
+  existsSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
@@ -317,22 +318,34 @@ test("Given empty owner fields in CITATION.cff, when the release-file step runs,
 });
 
 test("Given wheels.yml, when wheel steps are read, then each stages and checks licences", () => {
-  const workflow = readFileSync(".github/workflows/wheels.yml", "utf8");
-  assert.deepEqual(wheelWorkflowErrors(workflow), []);
+  const workflowPaths = [".github/workflows/wheels.yml"];
+  const platformWorkflow = ".github/workflows/platform-wheels.yml";
+  if (existsSync(platformWorkflow)) workflowPaths.push(platformWorkflow);
+  const workflows = workflowPaths.map((path) => readFileSync(path, "utf8"));
+  for (const workflow of workflows) {
+    assert.deepEqual(wheelWorkflowErrors(workflow), []);
+  }
 
+  const workflow = workflows[0];
   const changedCopy = workflow.replace(
     "bash tools/python/stage_licences.sh",
     "bash tools/python/missing_stage_licences.sh",
   );
   assert.ok(changedCopy !== workflow);
-  assert.match(wheelWorkflowErrors(changedCopy).join("\n"), /maturin build step does not stage licence files/);
+  assert.match(
+    wheelWorkflowErrors(changedCopy).join("\n"),
+    /maturin build step does not stage licence files/,
+  );
 
   const changedCheck = workflow.replaceAll(
     "tools/python/check_wheel_licences.py",
     "tools/python/missing_check_wheel_licences.py",
   );
   assert.ok(changedCheck !== workflow);
-  assert.match(wheelWorkflowErrors(changedCheck).join("\n"), /wheel licence check must run before upload/);
+  assert.match(
+    wheelWorkflowErrors(changedCheck).join("\n"),
+    /wheel licence check must run before upload/,
+  );
 });
 
 test("Given ci.yml, when it is read, then push and pull request run the pinned gate", () => {
