@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import {
   chmodSync,
+  existsSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
@@ -26,6 +27,30 @@ after(() => {
 
 const gate = resolve("tools/gate.sh");
 const source = readFileSync(gate, "utf8");
+function wheelWorkflowErrors(text) {
+  const jobs = text.split(/^  (?=[a-z][a-z-]*:\s*$)/m).slice(1);
+  const errors = [];
+  for (const job of jobs) {
+    if (!/maturin build/.test(job)) continue;
+    const name = job.split(":", 1)[0];
+    const steps = job.split(/^      - (?=name:|uses:)/m);
+    for (const step of steps) {
+      if (
+        /maturin build/.test(step) &&
+        !/tools\/python\/stage_licences\.sh/.test(step)
+      ) {
+        errors.push(`${name}: maturin build step does not stage licence files`);
+      }
+    }
+    const check = job.indexOf("tools/python/check_wheel_licences.py");
+    const upload = job.indexOf("actions/upload-artifact@");
+    if (check === -1 || (upload !== -1 && check > upload)) {
+      errors.push(`${name}: wheel licence check must run before upload`);
+    }
+  }
+  return errors;
+}
+
 const tools = `c++ cargo cc clang-tidy cppcheck dotnet g++ gcc go gofumpt goimports
   golangci-lint java javac javadoc mh_lint mh_metric mh_style mkoctfile nm node octave perl
   perlcritic perltidy podchecker prove python3 ruff rustup staticcheck tsc
@@ -290,6 +315,37 @@ test("Given empty owner fields in CITATION.cff, when the release-file step runs,
   const result = runStep("release files: CITATION.cff and .zenodo.json", root);
   assert.ifError(result.error);
   assert.equal(result.status, 0, result.stdout + result.stderr);
+});
+
+test("Given wheels.yml, when wheel steps are read, then each stages and checks licences", () => {
+  const workflowPaths = [".github/workflows/wheels.yml"];
+  const platformWorkflow = ".github/workflows/platform-wheels.yml";
+  if (existsSync(platformWorkflow)) workflowPaths.push(platformWorkflow);
+  const workflows = workflowPaths.map((path) => readFileSync(path, "utf8"));
+  for (const workflow of workflows) {
+    assert.deepEqual(wheelWorkflowErrors(workflow), []);
+  }
+
+  const workflow = workflows[0];
+  const changedCopy = workflow.replace(
+    "bash tools/python/stage_licences.sh",
+    "bash tools/python/missing_stage_licences.sh",
+  );
+  assert.ok(changedCopy !== workflow);
+  assert.match(
+    wheelWorkflowErrors(changedCopy).join("\n"),
+    /maturin build step does not stage licence files/,
+  );
+
+  const changedCheck = workflow.replaceAll(
+    "tools/python/check_wheel_licences.py",
+    "tools/python/missing_check_wheel_licences.py",
+  );
+  assert.ok(changedCheck !== workflow);
+  assert.match(
+    wheelWorkflowErrors(changedCheck).join("\n"),
+    /wheel licence check must run before upload/,
+  );
 });
 
 test("Given ci.yml, when it is read, then push and pull request run the pinned gate", () => {

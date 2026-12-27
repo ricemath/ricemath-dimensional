@@ -833,7 +833,7 @@ command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing"
 {
   mkdir -p python/pyrmathdimensional/_lib target/wheels target/wheel-run
   cp target/release/libricemath_dimensional_capi.so python/pyrmathdimensional/_lib/
-  cp LICENSE-MIT LICENSE-APACHE NOTICE python/
+  bash tools/python/stage_licences.sh
   find target/wheels -name '*.whl' -delete
   (cd python && maturin build --offline --locked --release --quiet -o ../target/wheels)
   shopt -s nullglob
@@ -841,16 +841,7 @@ command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing"
   ALL_WHEELS=(target/wheels/*.whl)
   shopt -u nullglob
   [ "${#WHEELS[@]}" -eq 1 ] && [ "${#ALL_WHEELS[@]}" -eq 1 ] || fail "expected exactly one pyrmathdimensional-0.1.2-cp311-abi3-*.whl, found: ${ALL_WHEELS[*]}"
-  python3 -I - "${WHEELS[0]}" <<'WHEEL_LICENCES' || fail "wheel licence files differ from the root files"
-import sys
-import zipfile
-
-with zipfile.ZipFile(sys.argv[1]) as wheel:
-    for name in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
-        members = [m for m in wheel.namelist() if m.endswith(".dist-info/licenses/" + name)]
-        assert len(members) == 1, (name, members)
-        assert wheel.read(members[0]) == open(name, "rb").read(), f"{name} differs from the root file"
-WHEEL_LICENCES
+  python3 -I tools/python/check_wheel_licences.py target/wheels || fail "wheel licence files differ from the root files"
   python3 -I -m zipfile -l "${WHEELS[0]}" | grep -q 'pyrmathdimensional/_native_pyo3\.' || fail "the wheel ${WHEELS[0]} holds no pyo3 module"
   python3 -I -m zipfile -l "${WHEELS[0]}" | grep -q 'pyrmathdimensional/_lib/libricemath_dimensional_capi' || fail "the wheel ${WHEELS[0]} holds no pyrmathdimensional/_lib/ C library"
   python3 -m venv --clear --system-site-packages target/wheel-venv
