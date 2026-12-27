@@ -1,0 +1,4 @@
+- Plan: add tools/third_party_notices.py (text from packet), run --write to build NOTICE last section, fix libm licence line, add gate step --check.
+- Then copy NOTICE to go/ and fortran/, copy LICENSE-MIT/APACHE+NOTICE into python/ for wheel, add npm/C NOTICE checks.
+- Keep edits small; run only focused tests, not the full gate.
+- wrote tools/third_party_notices.py; next: run --write
