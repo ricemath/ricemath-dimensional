@@ -2,7 +2,94 @@
 
 **Languages:** [Rust](https://github.com/ricemath/ricemath-dimensional/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-dimensional/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-dimensional/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-dimensional/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-dimensional/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-dimensional/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/ada.md) | [Kotlin](https://github.com/ricemath/ricemath-dimensional/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-dimensional/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-dimensional/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/excel.md) | [PHP](https://github.com/ricemath/ricemath-dimensional/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-dimensional/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-dimensional/blob/main/vb/README.md) | [COBOL](https://github.com/ricemath/ricemath-dimensional/blob/main/cobol/README.md)
 
-PLACEHOLDER-INTRO
+Find combinations of measurements whose units cancel, and compute named numbers such as the Reynolds number. Use it in Swift 6 on Linux.
+
+Source and issues: [github.com/ricemath/ricemath-dimensional/tree/main/swift](https://github.com/ricemath/ricemath-dimensional/tree/main/swift).
+
+## What the library does
+
+The library takes measurements, such as speed, pipe width and the fluid's resistance to flow. It gives you numbers whose units cancel. You can compare two flows with these numbers, for example a small test pipe and a large pipe.
+
+The package is `RiceMathDimensional`. Each function is a free function with named arguments. Each function has a form for `Double` and a form for `Float`. A form with `Measured` inputs gives a result with a standard deviation and a note. A call that the library rejects throws `DimensionalError`. The package does no calculation itself: it calls the C library `ricemath_dimensional_capi`.
+
+This release is for Swift 6 on Linux. The parts for iPhone and Mac are not in this release.
+
+## Install
+
+The package is not in a package index. Build it from the source. You need Swift 6, `cargo` and a checkout of the repository.
+
+1. Build the C library: `cargo build --release -p ricemath-dimensional-capi`. This makes `target/release/libricemath_dimensional_capi.so`.
+2. In your `Package.swift`, add a path dependency on the `swift/` folder of the checkout: `.package(path: "../ricemath-dimensional/swift")`. Add the product to your target: `.product(name: "RiceMathDimensional", package: "swift")`. The name of the package is the name of its folder.
+3. Build your program with the folder of the C library on the linker path and on the run path: `swift build -Xlinker -L -Xlinker <folder of the C library> -Xlinker -rpath -Xlinker <folder of the C library>`.
+
+## Quick start
+
+This program is complete. It computes one Reynolds number, shows an error, and then makes a call with a measured input.
+
+```swift
+import RiceMathDimensional
+
+let re = try reynolds(rho: 998.2, v: 1.5, l: 0.05, mu: 0.001002)
+print("Reynolds number: \(re)")
+do {
+    _ = try reynolds(rho: -1.0, v: 1.5, l: 0.05, mu: 0.001002)
+} catch let error as DimensionalError {
+    print("kind: \(error.kind)")
+    print("field: \(error.field)")
+    print("reason: \(error.reason)")
+}
+let result = try reynolds(
+    rho: Measured(998.2), v: Measured(1.5, stdDev: 0.03), l: Measured(0.05),
+    mu: Measured(0.001002))
+print("value: \(result.value)")
+print("stdDev: \(result.stdDev)")
+print("note: \(result.note)")
+```
+
+<!-- expected output of swift/examples/main.swift -->
+```text
+Reynolds number: 74715.56886227545
+kind: invalidInput
+field: rho
+reason: must be finite and greater than 0
+value: 74715.56886227545
+stdDev: 1494.311377245509
+note: none
+```
+
+## Errors
+
+A call that the library rejects throws `DimensionalError`. The process goes on. Swift makes you write `try`.
+
+- `kind` is an `ErrorKind`: `invalidInput` (an input breaks its rule), `noValue` (the calculation has no value), `badStdDev`, `badCorrelation`, `unavailable`, and the kinds of a fault in the call.
+- `field` is the name of the input that caused the error, for example `rho`.
+- `reason` says what is wrong in plain words.
+- `position` is the zero-based place of the input, or `nil`.
+
+```swift
+do {
+    _ = try reynolds(rho: -1.0, v: 1.5, l: 0.05, mu: 0.001002)
+} catch let error as DimensionalError {
+    print(error.kind, error.field, error.reason)
+}
+```
+
+## Results with a standard deviation
+
+A function with `Measured` inputs takes one `Measured(value, stdDev:)` for each input. Use `stdDev: 0` for an exact input. The `Float` form takes `MeasuredFloat`. The result has `value`, `stdDev` and `note`.
+
+The `note` tells you about a risk. Read it after each call. A note is not an error: `value` is still the plain result.
+
+- `note.kind == .none`: no report.
+- `note.kind == .nearLimit`: the interval of two standard deviations of an input reaches the edge of the range of the function. `note.input` is the zero-based place of that input.
+- `note.kind == .unavailable`: the library cannot give a usable `stdDev`.
+
+A function with the name `...Propagate` takes arrays: `values`, `stdDevs` and an optional `correlation` matrix (row by row, with a unit diagonal). It gives a `PropagationResult` with the slope of the result for each input in `gradient`.
+
+## Functions and threads
+
+A call keeps no state. You can call the functions from many threads at the same time. All result types are `Sendable`. The type for dimensions is `DimensionVector`, so it does not clash with `Dimension` of Foundation.
+
 
 <!-- functions: begin (written by tools/gen_swift.py, do not edit) -->
 ## Function table
@@ -130,6 +217,16 @@ PLACEHOLDER-INTRO
 
 **It fails when:** An input breaks its listed rule, or the result overflows the chosen float type.
 
+### reynolds_u (call `reynolds` with `Measured` inputs)
+
+**In plain words:** Calculates the reynolds number with input standard deviations.
+
+**Inputs:** Measured inputs rho, v, l, mu in plain argument order and coherent units.
+
+**Result:** Plain nominal value and propagated standard deviation. NearLimit names the first input whose two-sigma interval reaches its domain boundary: rho, v, l, mu. Smooth zero crossings of signed inputs need no warning. There are no formula jumps or corners in the valid domain.
+
+**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite.
+
 ### reynoldsKinematic
 
 **In plain words:** Compares the tendency of a flow to keep moving with its resistance to flow. Use it when you know kinematic viscosity.
@@ -144,6 +241,16 @@ PLACEHOLDER-INTRO
 
 **It fails when:** An input breaks its listed rule, or the result overflows the chosen float type.
 
+### reynolds_kinematic_u (call `reynoldsKinematic` with `Measured` inputs)
+
+**In plain words:** Calculates the reynolds kinematic number with input standard deviations.
+
+**Inputs:** Measured inputs v, l, nu in plain argument order and coherent units.
+
+**Result:** Plain nominal value and propagated standard deviation. NearLimit names the first input whose two-sigma interval reaches its domain boundary: v, l, nu. Smooth zero crossings of signed inputs need no warning. There are no formula jumps or corners in the valid domain.
+
+**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite.
+
 ### mach
 
 **In plain words:** Compares the speed of a flow with the speed of sound. Use it to check how fast the flow is relative to sound.
@@ -156,6 +263,16 @@ PLACEHOLDER-INTRO
 **Result:** The mach value (unit 1).
 
 **It fails when:** An input breaks its listed rule, or the result overflows the chosen float type.
+
+### mach_u (call `mach` with `Measured` inputs)
+
+**In plain words:** Calculates the mach number with input standard deviations.
+
+**Inputs:** Measured inputs v, c in plain argument order and coherent units.
+
+**Result:** Plain nominal value and propagated standard deviation. NearLimit names the first input whose two-sigma interval reaches its domain boundary: v, c. Smooth zero crossings of signed inputs need no warning. There are no formula jumps or corners in the valid domain.
+
+**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite.
 
 ### froude
 
@@ -171,6 +288,16 @@ PLACEHOLDER-INTRO
 
 **It fails when:** An input breaks its listed rule, or the result overflows the chosen float type.
 
+### froude_u (call `froude` with `Measured` inputs)
+
+**In plain words:** Calculates the froude number with input standard deviations.
+
+**Inputs:** Measured inputs v, g, l in plain argument order and coherent units.
+
+**Result:** Plain nominal value and propagated standard deviation. NearLimit names the first input whose two-sigma interval reaches its domain boundary: v, g, l. Smooth zero crossings of signed inputs need no warning. There are no formula jumps or corners in the valid domain.
+
+**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite.
+
 ### euler
 
 **In plain words:** Compares a pressure difference with the effect of flow motion. Use it to compare pressure changes in flows of different sizes.
@@ -184,6 +311,16 @@ PLACEHOLDER-INTRO
 **Result:** The euler value (unit 1).
 
 **It fails when:** An input breaks its listed rule, or the result overflows the chosen float type.
+
+### euler_u (call `euler` with `Measured` inputs)
+
+**In plain words:** Calculates the euler number with input standard deviations.
+
+**Inputs:** Measured inputs dp, rho, v in plain argument order and coherent units.
+
+**Result:** Plain nominal value and propagated standard deviation. NearLimit names the first input whose two-sigma interval reaches its domain boundary: rho, v. Smooth zero crossings of signed inputs need no warning. There are no formula jumps or corners in the valid domain.
+
+**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite.
 
 ### strouhal
 
@@ -199,6 +336,16 @@ PLACEHOLDER-INTRO
 
 **It fails when:** An input breaks its listed rule, or the result overflows the chosen float type.
 
+### strouhal_u (call `strouhal` with `Measured` inputs)
+
+**In plain words:** Calculates the strouhal number with input standard deviations.
+
+**Inputs:** Measured inputs f, l, v in plain argument order and coherent units.
+
+**Result:** Plain nominal value and propagated standard deviation. NearLimit names the first input whose two-sigma interval reaches its domain boundary: f, l, v. Smooth zero crossings of signed inputs need no warning. There are no formula jumps or corners in the valid domain.
+
+**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite.
+
 ### knudsen
 
 **In plain words:** Compares the distance a molecule travels between collisions with the size of a passage. Use it to judge whether individual molecular motion matters.
@@ -211,6 +358,16 @@ PLACEHOLDER-INTRO
 **Result:** The knudsen value (unit 1).
 
 **It fails when:** An input breaks its listed rule, or the result overflows the chosen float type.
+
+### knudsen_u (call `knudsen` with `Measured` inputs)
+
+**In plain words:** Calculates the knudsen number with input standard deviations.
+
+**Inputs:** Measured inputs lambda, l in plain argument order and coherent units.
+
+**Result:** Plain nominal value and propagated standard deviation. NearLimit names the first input whose two-sigma interval reaches its domain boundary: lambda, l. Smooth zero crossings of signed inputs need no warning. There are no formula jumps or corners in the valid domain.
+
+**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite.
 
 ### weber
 
@@ -227,6 +384,16 @@ PLACEHOLDER-INTRO
 
 **It fails when:** An input breaks its listed rule, or the result overflows the chosen float type.
 
+### weber_u (call `weber` with `Measured` inputs)
+
+**In plain words:** Calculates the weber number with input standard deviations.
+
+**Inputs:** Measured inputs rho, v, l, sigma in plain argument order and coherent units.
+
+**Result:** Plain nominal value and propagated standard deviation. NearLimit names the first input whose two-sigma interval reaches its domain boundary: rho, v, l, sigma. Smooth zero crossings of signed inputs need no warning. There are no formula jumps or corners in the valid domain.
+
+**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite.
+
 ### capillary
 
 **In plain words:** Compares resistance to flow with the force that holds a liquid surface together. Use it when a moving fluid has a free surface.
@@ -240,6 +407,16 @@ PLACEHOLDER-INTRO
 **Result:** The capillary value (unit 1).
 
 **It fails when:** An input breaks its listed rule, or the result overflows the chosen float type.
+
+### capillary_u (call `capillary` with `Measured` inputs)
+
+**In plain words:** Calculates the capillary number with input standard deviations.
+
+**Inputs:** Measured inputs mu, v, sigma in plain argument order and coherent units.
+
+**Result:** Plain nominal value and propagated standard deviation. NearLimit names the first input whose two-sigma interval reaches its domain boundary: mu, v, sigma. Smooth zero crossings of signed inputs need no warning. There are no formula jumps or corners in the valid domain.
+
+**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite.
 
 ### bond
 
@@ -255,6 +432,16 @@ PLACEHOLDER-INTRO
 **Result:** The bond value (unit 1).
 
 **It fails when:** An input breaks its listed rule, or the result overflows the chosen float type.
+
+### bond_u (call `bond` with `Measured` inputs)
+
+**In plain words:** Calculates the bond number with input standard deviations.
+
+**Inputs:** Measured inputs drho, g, l, sigma in plain argument order and coherent units.
+
+**Result:** Plain nominal value and propagated standard deviation. NearLimit names the first input whose two-sigma interval reaches its domain boundary: g, l, sigma. Smooth zero crossings of signed inputs need no warning. There are no formula jumps or corners in the valid domain.
+
+**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite.
 
 ### archimedes
 
@@ -272,6 +459,16 @@ PLACEHOLDER-INTRO
 
 **It fails when:** An input breaks its listed rule, or the result overflows the chosen float type.
 
+### archimedes_u (call `archimedes` with `Measured` inputs)
+
+**In plain words:** Calculates the archimedes number with input standard deviations.
+
+**Inputs:** Measured inputs rho, drho, g, l, mu in plain argument order and coherent units.
+
+**Result:** Plain nominal value and propagated standard deviation. NearLimit names the first input whose two-sigma interval reaches its domain boundary: rho, g, l, mu. Smooth zero crossings of signed inputs need no warning. There are no formula jumps or corners in the valid domain.
+
+**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite.
+
 ### galilei
 
 **In plain words:** Compares the effect of gravity with resistance to flow. Use it when you know a length and kinematic viscosity.
@@ -285,6 +482,16 @@ PLACEHOLDER-INTRO
 **Result:** The galilei value (unit 1).
 
 **It fails when:** An input breaks its listed rule, or the result overflows the chosen float type.
+
+### galilei_u (call `galilei` with `Measured` inputs)
+
+**In plain words:** Calculates the galilei number with input standard deviations.
+
+**Inputs:** Measured inputs g, l, nu in plain argument order and coherent units.
+
+**Result:** Plain nominal value and propagated standard deviation. NearLimit names the first input whose two-sigma interval reaches its domain boundary: g, l, nu. Smooth zero crossings of signed inputs need no warning. There are no formula jumps or corners in the valid domain.
+
+**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite.
 
 ### morton
 
@@ -302,6 +509,16 @@ PLACEHOLDER-INTRO
 
 **It fails when:** An input breaks its listed rule, or the result overflows the chosen float type.
 
+### morton_u (call `morton` with `Measured` inputs)
+
+**In plain words:** Calculates the morton number with input standard deviations.
+
+**Inputs:** Measured inputs g, mu, drho, rho, sigma in plain argument order and coherent units.
+
+**Result:** Plain nominal value and propagated standard deviation. NearLimit names the first input whose two-sigma interval reaches its domain boundary: g, mu, rho, sigma. Smooth zero crossings of signed inputs need no warning. There are no formula jumps or corners in the valid domain.
+
+**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite.
+
 ### ohnesorge
 
 **In plain words:** Compares resistance to flow with motion and liquid surface forces. Use it to compare the breakup of drops or jets.
@@ -316,6 +533,16 @@ PLACEHOLDER-INTRO
 **Result:** The ohnesorge value (unit 1).
 
 **It fails when:** An input breaks its listed rule, or the result overflows the chosen float type.
+
+### ohnesorge_u (call `ohnesorge` with `Measured` inputs)
+
+**In plain words:** Calculates the ohnesorge number with input standard deviations.
+
+**Inputs:** Measured inputs mu, rho, sigma, l in plain argument order and coherent units.
+
+**Result:** Plain nominal value and propagated standard deviation. NearLimit names the first input whose two-sigma interval reaches its domain boundary: mu, rho, sigma, l. Smooth zero crossings of signed inputs need no warning. There are no formula jumps or corners in the valid domain.
+
+**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite.
 
 ### dean
 
@@ -333,6 +560,16 @@ PLACEHOLDER-INTRO
 
 **It fails when:** An input breaks its listed rule, or the result overflows the chosen float type.
 
+### dean_u (call `dean` with `Measured` inputs)
+
+**In plain words:** Calculates the dean number with input standard deviations.
+
+**Inputs:** Measured inputs rho, v, d, mu, dc in plain argument order and coherent units.
+
+**Result:** Plain nominal value and propagated standard deviation. NearLimit names the first input whose two-sigma interval reaches its domain boundary: rho, v, d, mu, dc. Smooth zero crossings of signed inputs need no warning. There are no formula jumps or corners in the valid domain.
+
+**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite.
+
 ### rossby
 
 **In plain words:** Compares flow motion with the turning effect of rotation. Use it to compare flows in rotating systems.
@@ -346,6 +583,16 @@ PLACEHOLDER-INTRO
 **Result:** The rossby value (unit 1).
 
 **It fails when:** An input breaks its listed rule, or the result overflows the chosen float type.
+
+### rossby_u (call `rossby` with `Measured` inputs)
+
+**In plain words:** Calculates the rossby number with input standard deviations.
+
+**Inputs:** Measured inputs v, f, l in plain argument order and coherent units.
+
+**Result:** Plain nominal value and propagated standard deviation. NearLimit names the first input whose two-sigma interval reaches its domain boundary: v, f, l. Smooth zero crossings of signed inputs need no warning. There are no formula jumps or corners in the valid domain.
+
+**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite.
 
 ### ekman
 
@@ -361,6 +608,16 @@ PLACEHOLDER-INTRO
 
 **It fails when:** An input breaks its listed rule, or the result overflows the chosen float type.
 
+### ekman_u (call `ekman` with `Measured` inputs)
+
+**In plain words:** Calculates the ekman number with input standard deviations.
+
+**Inputs:** Measured inputs nu, f, l in plain argument order and coherent units.
+
+**Result:** Plain nominal value and propagated standard deviation. NearLimit names the first input whose two-sigma interval reaches its domain boundary: nu, f, l. Smooth zero crossings of signed inputs need no warning. There are no formula jumps or corners in the valid domain.
+
+**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite.
+
 ### cauchy
 
 **In plain words:** Compares flow motion with resistance to compression. Use it when a pressure change can compress the material.
@@ -375,6 +632,16 @@ PLACEHOLDER-INTRO
 
 **It fails when:** An input breaks its listed rule, or the result overflows the chosen float type.
 
+### cauchy_u (call `cauchy` with `Measured` inputs)
+
+**In plain words:** Calculates the cauchy number with input standard deviations.
+
+**Inputs:** Measured inputs rho, v, k_bulk in plain argument order and coherent units.
+
+**Result:** Plain nominal value and propagated standard deviation. NearLimit names the first input whose two-sigma interval reaches its domain boundary: rho, v, k_bulk. Smooth zero crossings of signed inputs need no warning. There are no formula jumps or corners in the valid domain.
+
+**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite.
+
 ### stokesNumber
 
 **In plain words:** Compares the time a particle needs to adjust its speed with the time for flow to pass an object. Use it to compare how closely particles follow a flow.
@@ -388,6 +655,16 @@ PLACEHOLDER-INTRO
 **Result:** The stokes number value (unit 1).
 
 **It fails when:** An input breaks its listed rule, or the result overflows the chosen float type.
+
+### stokes_number_u (call `stokesNumber` with `Measured` inputs)
+
+**In plain words:** Calculates the stokes number number with input standard deviations.
+
+**Inputs:** Measured inputs tau, v, l in plain argument order and coherent units.
+
+**Result:** Plain nominal value and propagated standard deviation. NearLimit names the first input whose two-sigma interval reaches its domain boundary: tau, v, l. Smooth zero crossings of signed inputs need no warning. There are no formula jumps or corners in the valid domain.
+
+**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite.
 
 ### hartmann
 
@@ -404,6 +681,16 @@ PLACEHOLDER-INTRO
 
 **It fails when:** An input breaks its listed rule, or the result overflows the chosen float type.
 
+### hartmann_u (call `hartmann` with `Measured` inputs)
+
+**In plain words:** Calculates the hartmann number with input standard deviations.
+
+**Inputs:** Measured inputs b, l, sigma_e, mu in plain argument order and coherent units.
+
+**Result:** Plain nominal value and propagated standard deviation. NearLimit names the first input whose two-sigma interval reaches its domain boundary: b, l, sigma_e, mu. Smooth zero crossings of signed inputs need no warning. It is unavailable when sigma_e is 0 and has a deviation: the slope is vertical there. There are no formula jumps or corners in the valid domain.
+
+**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite.
+
 ### schmidt
 
 **In plain words:** Compares how fast motion spreads with how fast a substance spreads. Use it to compare mixing processes.
@@ -416,6 +703,16 @@ PLACEHOLDER-INTRO
 **Result:** The schmidt value (unit 1).
 
 **It fails when:** An input breaks its listed rule, or the result overflows the chosen float type.
+
+### schmidt_u (call `schmidt` with `Measured` inputs)
+
+**In plain words:** Calculates the schmidt number with input standard deviations.
+
+**Inputs:** Measured inputs nu, d in plain argument order and coherent units.
+
+**Result:** Plain nominal value and propagated standard deviation. NearLimit names the first input whose two-sigma interval reaches its domain boundary: nu, d. There are no formula jumps or corners in the valid domain.
+
+**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite.
 
 ### sherwood
 
@@ -431,6 +728,16 @@ PLACEHOLDER-INTRO
 
 **It fails when:** An input breaks its listed rule, or the result overflows the chosen float type.
 
+### sherwood_u (call `sherwood` with `Measured` inputs)
+
+**In plain words:** Calculates the sherwood number with input standard deviations.
+
+**Inputs:** Measured inputs hm, l, d in plain argument order and coherent units.
+
+**Result:** Plain nominal value and propagated standard deviation. NearLimit names the first input whose two-sigma interval reaches its domain boundary: hm, l, d. There are no formula jumps or corners in the valid domain.
+
+**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite.
+
 ### lewis
 
 **In plain words:** Compares how fast heat spreads with how fast a substance spreads. Use it when heat and mixing occur together.
@@ -443,6 +750,16 @@ PLACEHOLDER-INTRO
 **Result:** The lewis value (unit 1).
 
 **It fails when:** An input breaks its listed rule, or the result overflows the chosen float type.
+
+### lewis_u (call `lewis` with `Measured` inputs)
+
+**In plain words:** Calculates the lewis number with input standard deviations.
+
+**Inputs:** Measured inputs alpha, d in plain argument order and coherent units.
+
+**Result:** Plain nominal value and propagated standard deviation. NearLimit names the first input whose two-sigma interval reaches its domain boundary: alpha, d. There are no formula jumps or corners in the valid domain.
+
+**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite.
 
 ### massPeclet
 
@@ -458,6 +775,16 @@ PLACEHOLDER-INTRO
 
 **It fails when:** An input breaks its listed rule, or the result overflows the chosen float type.
 
+### mass_peclet_u (call `massPeclet` with `Measured` inputs)
+
+**In plain words:** Calculates the mass peclet number with input standard deviations.
+
+**Inputs:** Measured inputs v, l, d in plain argument order and coherent units.
+
+**Result:** Plain nominal value and propagated standard deviation. NearLimit names the first input whose two-sigma interval reaches its domain boundary: v, l, d. There are no formula jumps or corners in the valid domain.
+
+**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite.
+
 ### damkohler
 
 **In plain words:** Compares the rate of a first-order reaction with transport by moving fluid. Use it to judge whether reaction or travel time has the larger effect.
@@ -471,6 +798,16 @@ PLACEHOLDER-INTRO
 **Result:** The damkohler value (unit 1).
 
 **It fails when:** An input breaks its listed rule, or the result overflows the chosen float type.
+
+### damkohler_u (call `damkohler` with `Measured` inputs)
+
+**In plain words:** Calculates the damkohler number with input standard deviations.
+
+**Inputs:** Measured inputs k, l, v in plain argument order and coherent units.
+
+**Result:** Plain nominal value and propagated standard deviation. NearLimit names the first input whose two-sigma interval reaches its domain boundary: k, l, v. There are no formula jumps or corners in the valid domain.
+
+**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite.
 
 ### thieleModulus
 
@@ -486,6 +823,16 @@ PLACEHOLDER-INTRO
 
 **It fails when:** An input breaks its listed rule, or the result overflows the chosen float type.
 
+### thiele_modulus_u (call `thieleModulus` with `Measured` inputs)
+
+**In plain words:** Calculates the thiele modulus number with input standard deviations.
+
+**Inputs:** Measured inputs l, k, d in plain argument order and coherent units.
+
+**Result:** Plain nominal value and propagated standard deviation. NearLimit names the first input whose two-sigma interval reaches its domain boundary: l, k, d. At k = 0 the slope is infinite: the output is unavailable when k has a standard deviation above 0, and the reason names k. There are no formula jumps in the valid domain.
+
+**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite.
+
 ### massStanton
 
 **In plain words:** Compares substance transfer at a boundary with transport by moving fluid. Use it when you know the transfer coefficient and flow speed.
@@ -498,6 +845,16 @@ PLACEHOLDER-INTRO
 **Result:** The mass stanton value (unit 1).
 
 **It fails when:** An input breaks its listed rule, or the result overflows the chosen float type.
+
+### mass_stanton_u (call `massStanton` with `Measured` inputs)
+
+**In plain words:** Calculates the mass stanton number with input standard deviations.
+
+**Inputs:** Measured inputs hm, v in plain argument order and coherent units.
+
+**Result:** Plain nominal value and propagated standard deviation. NearLimit names the first input whose two-sigma interval reaches its domain boundary: hm, v. There are no formula jumps or corners in the valid domain.
+
+**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite.
 
 ### massBiot
 
@@ -513,6 +870,16 @@ PLACEHOLDER-INTRO
 
 **It fails when:** An input breaks its listed rule, or the result overflows the chosen float type.
 
+### mass_biot_u (call `massBiot` with `Measured` inputs)
+
+**In plain words:** Calculates the mass biot number with input standard deviations.
+
+**Inputs:** Measured inputs hm, l, d in plain argument order and coherent units.
+
+**Result:** Plain nominal value and propagated standard deviation. NearLimit names the first input whose two-sigma interval reaches its domain boundary: hm, l, d. There are no formula jumps or corners in the valid domain.
+
+**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite.
+
 ### prandtl
 
 **In plain words:** Compares how fast motion spreads with how fast heat spreads. Use it to compare heat transfer in different fluids.
@@ -526,6 +893,16 @@ PLACEHOLDER-INTRO
 **Result:** The prandtl value (unit 1).
 
 **It fails when:** An input breaks its listed rule, or the result overflows the chosen float type.
+
+### prandtl_u (call `prandtl` with `Measured` inputs)
+
+**In plain words:** Calculates the prandtl number with input standard deviations.
+
+**Inputs:** Measured inputs cp, mu, k in plain argument order and coherent units.
+
+**Result:** Plain nominal value and propagated standard deviation. NearLimit names the first input whose two-sigma interval reaches its domain boundary: cp, mu, k. Smooth zero crossings of signed inputs need no warning. There are no formula jumps or corners in the valid domain.
+
+**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite.
 
 ### nusselt
 
@@ -541,6 +918,16 @@ PLACEHOLDER-INTRO
 
 **It fails when:** An input breaks its listed rule, or the result overflows the chosen float type.
 
+### nusselt_u (call `nusselt` with `Measured` inputs)
+
+**In plain words:** Calculates the nusselt number with input standard deviations.
+
+**Inputs:** Measured inputs h, l, k in plain argument order and coherent units.
+
+**Result:** Plain nominal value and propagated standard deviation. NearLimit names the first input whose two-sigma interval reaches its domain boundary: h, l, k. Smooth zero crossings of signed inputs need no warning. There are no formula jumps or corners in the valid domain.
+
+**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite.
+
 ### biot
 
 **In plain words:** Compares heat transfer at a surface with conduction inside a solid. Use it to judge how strongly the temperature can vary inside the solid.
@@ -555,6 +942,16 @@ PLACEHOLDER-INTRO
 
 **It fails when:** An input breaks its listed rule, or the result overflows the chosen float type.
 
+### biot_u (call `biot` with `Measured` inputs)
+
+**In plain words:** Calculates the biot number with input standard deviations.
+
+**Inputs:** Measured inputs h, l, k in plain argument order and coherent units.
+
+**Result:** Plain nominal value and propagated standard deviation. NearLimit names the first input whose two-sigma interval reaches its domain boundary: h, l, k. Smooth zero crossings of signed inputs need no warning. There are no formula jumps or corners in the valid domain.
+
+**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite.
+
 ### peclet
 
 **In plain words:** Compares heat carried by moving fluid with heat spreading by diffusion. Use it to compare heat transport along a flow.
@@ -568,6 +965,16 @@ PLACEHOLDER-INTRO
 **Result:** The peclet value (unit 1).
 
 **It fails when:** An input breaks its listed rule, or the result overflows the chosen float type.
+
+### peclet_u (call `peclet` with `Measured` inputs)
+
+**In plain words:** Calculates the peclet number with input standard deviations.
+
+**Inputs:** Measured inputs v, l, alpha in plain argument order and coherent units.
+
+**Result:** Plain nominal value and propagated standard deviation. NearLimit names the first input whose two-sigma interval reaches its domain boundary: v, l, alpha. Smooth zero crossings of signed inputs need no warning. There are no formula jumps or corners in the valid domain.
+
+**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite.
 
 ### stanton
 
@@ -584,6 +991,16 @@ PLACEHOLDER-INTRO
 
 **It fails when:** An input breaks its listed rule, or the result overflows the chosen float type.
 
+### stanton_u (call `stanton` with `Measured` inputs)
+
+**In plain words:** Calculates the stanton number with input standard deviations.
+
+**Inputs:** Measured inputs h, rho, v, cp in plain argument order and coherent units.
+
+**Result:** Plain nominal value and propagated standard deviation. NearLimit names the first input whose two-sigma interval reaches its domain boundary: h, rho, v, cp. There are no formula jumps or corners in the valid domain.
+
+**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite.
+
 ### fourier
 
 **In plain words:** Compares elapsed time with the time for heat to spread across a length. Use it to compare heating or cooling at different times.
@@ -597,6 +1014,16 @@ PLACEHOLDER-INTRO
 **Result:** The fourier value (unit 1).
 
 **It fails when:** An input breaks its listed rule, or the result overflows the chosen float type.
+
+### fourier_u (call `fourier` with `Measured` inputs)
+
+**In plain words:** Calculates the fourier number with input standard deviations.
+
+**Inputs:** Measured inputs alpha, t, l in plain argument order and coherent units.
+
+**Result:** Plain nominal value and propagated standard deviation. NearLimit names the first input whose two-sigma interval reaches its domain boundary: alpha, t, l. There are no formula jumps or corners in the valid domain.
+
+**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite.
 
 ### jakob
 
@@ -612,6 +1039,16 @@ PLACEHOLDER-INTRO
 
 **It fails when:** An input breaks its listed rule, or the result overflows the chosen float type.
 
+### jakob_u (call `jakob` with `Measured` inputs)
+
+**In plain words:** Calculates the jakob number with input standard deviations.
+
+**Inputs:** Measured inputs cp, dt, h_fg in plain argument order and coherent units.
+
+**Result:** Plain nominal value and propagated standard deviation. NearLimit names the first input whose two-sigma interval reaches its domain boundary: cp, h_fg. Smooth zero crossings of signed inputs need no warning. There are no formula jumps or corners in the valid domain.
+
+**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite.
+
 ### stefan
 
 **In plain words:** Compares heat from a temperature change with heat needed for melting. Use it for melting or freezing calculations.
@@ -625,6 +1062,16 @@ PLACEHOLDER-INTRO
 **Result:** The stefan value (unit 1).
 
 **It fails when:** An input breaks its listed rule, or the result overflows the chosen float type.
+
+### stefan_u (call `stefan` with `Measured` inputs)
+
+**In plain words:** Calculates the stefan number with input standard deviations.
+
+**Inputs:** Measured inputs cp, dt, l_f in plain argument order and coherent units.
+
+**Result:** Plain nominal value and propagated standard deviation. NearLimit names the first input whose two-sigma interval reaches its domain boundary: cp, l_f. Smooth zero crossings of signed inputs need no warning. There are no formula jumps or corners in the valid domain.
+
+**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite.
 
 ### graetz
 
@@ -641,6 +1088,16 @@ PLACEHOLDER-INTRO
 
 **It fails when:** An input breaks its listed rule, or the result overflows the chosen float type.
 
+### graetz_u (call `graetz` with `Measured` inputs)
+
+**In plain words:** Calculates the graetz number with input standard deviations.
+
+**Inputs:** Measured inputs v, d, x, alpha in plain argument order and coherent units.
+
+**Result:** Plain nominal value and propagated standard deviation. NearLimit names the first input whose two-sigma interval reaches its domain boundary: v, d, x, alpha. There are no formula jumps or corners in the valid domain.
+
+**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite.
+
 ### boiling
 
 **In plain words:** Compares heat supplied at a surface with heat needed to vaporize the flowing mass. Use it to compare boiling conditions.
@@ -654,6 +1111,16 @@ PLACEHOLDER-INTRO
 **Result:** The boiling value (unit 1).
 
 **It fails when:** An input breaks its listed rule, or the result overflows the chosen float type.
+
+### boiling_u (call `boiling` with `Measured` inputs)
+
+**In plain words:** Calculates the boiling number with input standard deviations.
+
+**Inputs:** Measured inputs q, mass_flux, h_fg in plain argument order and coherent units.
+
+**Result:** Plain nominal value and propagated standard deviation. NearLimit names the first input whose two-sigma interval reaches its domain boundary: q, mass_flux, h_fg. There are no formula jumps or corners in the valid domain.
+
+**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite.
 
 ### grashof
 
@@ -670,6 +1137,16 @@ PLACEHOLDER-INTRO
 **Result:** The grashof value (unit 1).
 
 **It fails when:** An input breaks its listed rule, or the result overflows the chosen float type.
+
+### grashof_u (call `grashof` with `Measured` inputs)
+
+**In plain words:** Calculates the grashof number with input standard deviations.
+
+**Inputs:** Measured inputs g, beta, dt, l, nu in plain argument order and coherent units.
+
+**Result:** Plain nominal value and propagated standard deviation. NearLimit names the first input whose two-sigma interval reaches its domain boundary: g, l, nu. Smooth zero crossings of signed inputs need no warning. There are no formula jumps or corners in the valid domain.
+
+**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite.
 
 ### rayleigh
 
@@ -688,6 +1165,16 @@ PLACEHOLDER-INTRO
 
 **It fails when:** An input breaks its listed rule, or the result overflows the chosen float type.
 
+### rayleigh_u (call `rayleigh` with `Measured` inputs)
+
+**In plain words:** Calculates the rayleigh number with input standard deviations.
+
+**Inputs:** Measured inputs g, beta, dt, l, nu, alpha in plain argument order and coherent units.
+
+**Result:** Plain nominal value and propagated standard deviation. NearLimit names the first input whose two-sigma interval reaches its domain boundary: g, l, nu, alpha. Smooth zero crossings of signed inputs need no warning. There are no formula jumps or corners in the valid domain.
+
+**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite.
+
 ### richardson
 
 **In plain words:** Compares motion caused by heating with motion supplied by a flow. Use it when both effects can move the fluid.
@@ -704,6 +1191,16 @@ PLACEHOLDER-INTRO
 
 **It fails when:** An input breaks its listed rule, or the result overflows the chosen float type.
 
+### richardson_u (call `richardson` with `Measured` inputs)
+
+**In plain words:** Calculates the richardson number with input standard deviations.
+
+**Inputs:** Measured inputs g, beta, dt, l, v in plain argument order and coherent units.
+
+**Result:** Plain nominal value and propagated standard deviation. NearLimit names the first input whose two-sigma interval reaches its domain boundary: g, l, v. Smooth zero crossings of signed inputs need no warning. There are no formula jumps or corners in the valid domain.
+
+**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite.
+
 ### eckert
 
 **In plain words:** Compares energy of flow motion with heat from a temperature difference. Use it to judge the role of flow energy in heating.
@@ -717,6 +1214,16 @@ PLACEHOLDER-INTRO
 **Result:** The eckert value (unit 1).
 
 **It fails when:** An input breaks its listed rule, or the result overflows the chosen float type.
+
+### eckert_u (call `eckert` with `Measured` inputs)
+
+**In plain words:** Calculates the eckert number with input standard deviations.
+
+**Inputs:** Measured inputs v, cp, dt in plain argument order and coherent units.
+
+**Result:** Plain nominal value and propagated standard deviation. NearLimit names the first input whose two-sigma interval reaches its domain boundary: v, cp. Smooth zero crossings of signed inputs need no warning. Eckert is unavailable when the two-sigma interval for dt reaches zero.
+
+**It fails when:** The plain call fails, a standard deviation is negative or nonfinite, or a required slope or output uncertainty is not finite.
 
 ### rank
 
@@ -1303,7 +1810,7 @@ PLACEHOLDER-INTRO
 
 ## Release notes
 
-PLACEHOLDER-NOTES
+Version 0.1.2. The first release of the Swift package: Swift 6 on Linux, a call for each function of the C library, a form for `Double` and a form for `Float`, results with a standard deviation and a note, and `DimensionalError` for each error.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

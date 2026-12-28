@@ -47,7 +47,7 @@ final class ReplayTests: XCTestCase {
         XCTAssertGreaterThan(f.rows, 300)
         let all = Set(doubleFunctions.keys).union(floatFunctions.keys)
         for name in all.sorted() where !d.names.contains(name) || !f.names.contains(name) {
-            print("REPLAY: \(name) has no replay data in at least one of the two precisions")
+            print("REPLAY: \(name) has no row in the replay files for at least one precision, so it is not replayed")
         }
         print("REPLAY: \(d.rows) double rows and \(f.rows) float rows agree")
     }

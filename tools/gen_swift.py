@@ -264,9 +264,9 @@ def swift_function_names() -> set[str]:
     return set(re.findall(r"^public func (\w+)", wrapper_text(), re.MULTILINE))
 
 
-def render_section(name: str, fields: dict[str, str]) -> str:
+def render_section(name: str, fields: dict[str, str], note: str = "") -> str:
     """Write one function section of the page."""
-    out = [f"### {name}"]
+    out = [f"### {name}{note}"]
     for label in FIELDS:
         text = fields.get(label, "")
         out.append(f"**{label}:**\n\n{text}" if "\n" in text else f"**{label}:** {text}")
@@ -289,6 +289,10 @@ def render_block(decls: list[Declaration], generated: str) -> str:
             missing.append(title)
             continue
         shown.append(render_section(camel(title), fields))
+        measured = sections.get(f"{title}_u")
+        if measured:
+            note = f" (call `{camel(title)}` with `Measured` inputs)"
+            shown.append(render_section(f"{title}_u", measured, note))
         forms = function_forms(decls, hand, title)
         cells = (f"`{camel(title)}`", input_cell(fields), result_cell(fields), forms)
         rows.append("| " + " | ".join(cells) + " |")
