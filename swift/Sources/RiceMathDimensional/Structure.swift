@@ -17,13 +17,13 @@ typealias RationalRow = (
 
 private let rowLength = 16
 
-private func cDimension(_ d: Dimension) -> rm_dimensional_dimension {
+private func cDimension(_ d: DimensionVector) -> rm_dimensional_dimension {
     let e = d.exponents
     return rm_dimensional_dimension(exponents: (e[0], e[1], e[2], e[3], e[4], e[5], e[6]))
 }
 
-private func swiftDimension(_ c: rm_dimensional_dimension) -> Dimension {
-    Dimension(withUnsafeBytes(of: c.exponents) { Array($0.bindMemory(to: Int32.self)) })
+private func swiftDimension(_ c: rm_dimensional_dimension) -> DimensionVector {
+    DimensionVector(withUnsafeBytes(of: c.exponents) { Array($0.bindMemory(to: Int32.self)) })
 }
 
 private func cRational(_ r: Rational) -> rm_dimensional_rational {
@@ -47,7 +47,7 @@ private func swiftNumber(_ n: rm_dimensional_number) -> NamedNumber {
 }
 
 /// Reduces the exponents of the variables to the exact echelon form.
-public func echelonForm(_ vars: [Dimension]) throws -> Echelon {
+public func echelonForm(_ vars: [DimensionVector]) throws -> Echelon {
     let c = vars.map(cDimension)
     var out = rm_dimensional_echelon()
     var detail = Detail()
@@ -63,7 +63,7 @@ public func echelonForm(_ vars: [Dimension]) throws -> Echelon {
 }
 
 /// Counts the independent base dimensions of the variables.
-public func rank(_ vars: [Dimension]) throws -> Int {
+public func rank(_ vars: [DimensionVector]) throws -> Int {
     let c = vars.map(cDimension)
     var out = 0
     var detail = Detail()
@@ -72,7 +72,7 @@ public func rank(_ vars: [Dimension]) throws -> Int {
 }
 
 /// Multiplies the variables, each to its exponent, and gives the dimension of the product.
-public func productDimension(_ vars: [Dimension], exponents: [Int64]) throws -> Dimension {
+public func productDimension(_ vars: [DimensionVector], exponents: [Int64]) throws -> DimensionVector {
     let c = vars.map(cDimension)
     var out = rm_dimensional_dimension()
     var detail = Detail()
@@ -83,7 +83,7 @@ public func productDimension(_ vars: [Dimension], exponents: [Int64]) throws -> 
 }
 
 /// Gives a basis of the exponent lists whose product has no dimension.
-public func nullspaceBasis(_ vars: [Dimension]) throws -> [[Int64]] {
+public func nullspaceBasis(_ vars: [DimensionVector]) throws -> [[Int64]] {
     let c = vars.map(cDimension)
     var buffer = [Int64](repeating: 0, count: rowLength * rowLength)
     var count = 0
@@ -98,7 +98,7 @@ public func nullspaceBasis(_ vars: [Dimension]) throws -> [[Int64]] {
 }
 
 /// Gives the positions of a default set of repeating variables.
-public func defaultRepeating(_ vars: [Dimension]) throws -> [Int] {
+public func defaultRepeating(_ vars: [DimensionVector]) throws -> [Int] {
     let c = vars.map(cDimension)
     var out = [Int](repeating: 0, count: rowLength)
     var count = 0
@@ -109,7 +109,7 @@ public func defaultRepeating(_ vars: [Dimension]) throws -> [Int] {
 }
 
 /// Gives the repeating variables that come first in the order that the caller prefers.
-public func repeatingByPreference(_ vars: [Dimension], order: [Int]) throws -> [Int] {
+public func repeatingByPreference(_ vars: [DimensionVector], order: [Int]) throws -> [Int] {
     let c = vars.map(cDimension)
     var out = [Int](repeating: 0, count: rowLength)
     var count = 0
@@ -121,7 +121,7 @@ public func repeatingByPreference(_ vars: [Dimension], order: [Int]) throws -> [
 }
 
 /// Tells whether the chosen variables can repeat.
-public func isRepeatingSet(_ vars: [Dimension], repeating: [Int]) throws -> Bool {
+public func isRepeatingSet(_ vars: [DimensionVector], repeating: [Int]) throws -> Bool {
     let c = vars.map(cDimension)
     var out = 0
     var detail = Detail()
@@ -132,7 +132,7 @@ public func isRepeatingSet(_ vars: [Dimension], repeating: [Int]) throws -> Bool
 }
 
 /// Gives the powers of each variable for each pi group.
-public func piGroups(_ vars: [Dimension], repeating: [Int]) throws -> [[Rational]] {
+public func piGroups(_ vars: [DimensionVector], repeating: [Int]) throws -> [[Rational]] {
     let c = vars.map(cDimension)
     var buffer = [rm_dimensional_rational](
         repeating: rm_dimensional_rational(num: 0, den: 1), count: rowLength * rowLength)
@@ -196,7 +196,7 @@ public func prototypeValue(
 }
 
 /// Multiplies two dimensions.
-public func dimensionProduct(_ a: Dimension, _ b: Dimension) throws -> Dimension {
+public func dimensionProduct(_ a: DimensionVector, _ b: DimensionVector) throws -> DimensionVector {
     var x = cDimension(a)
     var y = cDimension(b)
     var out = rm_dimensional_dimension()
@@ -206,7 +206,7 @@ public func dimensionProduct(_ a: Dimension, _ b: Dimension) throws -> Dimension
 }
 
 /// Divides one dimension by another.
-public func dimensionQuotient(_ a: Dimension, _ b: Dimension) throws -> Dimension {
+public func dimensionQuotient(_ a: DimensionVector, _ b: DimensionVector) throws -> DimensionVector {
     var x = cDimension(a)
     var y = cDimension(b)
     var out = rm_dimensional_dimension()
@@ -216,7 +216,7 @@ public func dimensionQuotient(_ a: Dimension, _ b: Dimension) throws -> Dimensio
 }
 
 /// Raises a dimension to an integer power.
-public func dimensionPower(_ a: Dimension, _ k: Int32) throws -> Dimension {
+public func dimensionPower(_ a: DimensionVector, _ k: Int32) throws -> DimensionVector {
     var x = cDimension(a)
     var out = rm_dimensional_dimension()
     var detail = Detail()
@@ -277,7 +277,7 @@ public func rationalCheckedNeg(_ a: Rational) throws -> Rational {
 }
 
 /// Writes a dimension as text, for example `L T^-1`.
-public func formatDimension(_ d: Dimension) throws -> String {
+public func formatDimension(_ d: DimensionVector) throws -> String {
     var x = cDimension(d)
     var buffer = [CChar](repeating: 0, count: Int(RM_DIMENSIONAL_TEXT_SIZE))
     var length = 0
@@ -288,7 +288,7 @@ public func formatDimension(_ d: Dimension) throws -> String {
 }
 
 /// Reads a dimension from its text.
-public func parseDimension(_ input: String) throws -> Dimension {
+public func parseDimension(_ input: String) throws -> DimensionVector {
     var out = rm_dimensional_dimension()
     var detail = Detail()
     let code = input.withCString {

@@ -125,7 +125,7 @@ public struct PropagationResult: Sendable, Equatable {
 }
 
 /// The seven base exponents of a dimension: M L T I Theta N J.
-public struct Dimension: Sendable, Equatable {
+public struct DimensionVector: Sendable, Equatable {
     public var exponents: [Int32]
     public init(_ exponents: [Int32]) {
         precondition(exponents.count == 7, "a dimension has 7 exponents")
@@ -147,7 +147,7 @@ public struct Rational: Sendable, Equatable {
 public struct Factor: Sendable, Equatable {
     public let name: String
     public let exponent: Int32
-    public let dimension: Dimension
+    public let dimension: DimensionVector
 }
 
 /// A named number of the catalog.

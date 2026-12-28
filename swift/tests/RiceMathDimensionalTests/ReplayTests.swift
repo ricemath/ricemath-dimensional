@@ -52,11 +52,11 @@ final class ReplayTests: XCTestCase {
         print("REPLAY: \(d.rows) double rows and \(f.rows) float rows agree")
     }
 
-    private func dims(_ p: [String], _ n: Int) -> [Dimension] {
-        (0..<n).map { i in Dimension((0..<7).map { Int32(p[1 + 7 * i + $0])! }) }
+    private func dims(_ p: [String], _ n: Int) -> [DimensionVector] {
+        (0..<n).map { i in DimensionVector((0..<7).map { Int32(p[1 + 7 * i + $0])! }) }
     }
 
-    private func csv(_ d: Dimension) -> String { d.exponents.map(String.init).joined(separator: ",") }
+    private func csv(_ d: DimensionVector) -> String { d.exponents.map { String($0) }.joined(separator: ",") }
 
     private func fraction(_ r: Rational) -> String { r.den == 1 ? "\(r.num)" : "\(r.num)/\(r.den)" }
 
@@ -71,19 +71,24 @@ final class ReplayTests: XCTestCase {
             return csv(try productDimension(dims(p, n), exponents: e))
         case "nullspace_basis":
             let rows = try nullspaceBasis(dims(p, Int(p[0])!))
-            return ([String(rows.count)] + rows.map { $0.map(String.init).joined(separator: ",") })
-                .joined(separator: ",")
+            var parts: [String] = [String(rows.count)]
+            for row in rows { parts.append(row.map { String($0) }.joined(separator: ",")) }
+            return parts.joined(separator: ",")
         case "default_repeating":
             let r = try defaultRepeating(dims(p, Int(p[0])!))
-            return ([String(r.count)] + r.map(String.init)).joined(separator: ",")
+            var parts: [String] = [String(r.count)]
+            parts += r.map { String($0) }
+            return parts.joined(separator: ",")
         case "pi_groups":
             let n = Int(p[0])!
             let count = Int(p[1 + 7 * n])!
             let repeating = (0..<count).map { Int(p[2 + 7 * n + $0])! }
             let g = try piGroups(dims(p, n), repeating: repeating)
-            return ([String(g.count)] + g.flatMap { $0.map(fraction) }).joined(separator: ",")
+            var parts: [String] = [String(g.count)]
+            for row in g { parts += row.map { fraction($0) } }
+            return parts.joined(separator: ",")
         case "format_dimension":
-            return try formatDimension(Dimension(p.prefix(7).map { Int32($0)! }))
+            return try formatDimension(DimensionVector(p.prefix(7).map { Int32($0)! } as [Int32]))
         case "parse_dimension":
             return csv(try parseDimension(text))
         case "find":
@@ -91,8 +96,9 @@ final class ReplayTests: XCTestCase {
         case "catalog":
             let n = try catalog(Int(text)!)
             let f = n.factors.map { "\($0.name):\($0.exponent):\(csv($0.dimension))" }
-            return [n.symbol, n.name, n.function, n.definition, String(n.denominator),
-                    f.joined(separator: ";")].joined(separator: "|")
+            let head: [String] = [n.symbol, n.name, n.function, n.definition]
+            let tail: [String] = [String(n.denominator), f.joined(separator: ";")]
+            return (head + tail).joined(separator: "|")
         default:
             throw invalid("function", "unknown function \(function)")
         }
