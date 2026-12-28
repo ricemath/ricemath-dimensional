@@ -980,6 +980,437 @@ Each function has the same name, inputs and result as in the page [C# and .NET](
 
 The dimensionless numbers also have a `Measured` overload and a `Propagate` method. See [Numbers with a standard deviation](#numbers-with-a-standard-deviation).
 
+## Methods with a correlation matrix
+
+Each dimensionless number also has a `Propagate` method. It takes arrays of values and standard deviations, and an array with the correlation matrix, row by row. The array can be empty when the inputs are not correlated.
+
+Not in this language: reynolds_u, reynolds_kinematic_u, mach_u, froude_u, euler_u, strouhal_u, knudsen_u, weber_u, capillary_u, bond_u, prandtl_u, nusselt_u, biot_u, peclet_u, stanton_u, fourier_u, schmidt_u, sherwood_u, lewis_u, mass_peclet_u, grashof_u, rayleigh_u, richardson_u, eckert_u, archimedes_u, galilei_u, morton_u, ohnesorge_u, dean_u, rossby_u, ekman_u, cauchy_u, stokes_number_u, hartmann_u, jakob_u, stefan_u, graetz_u, boiling_u, damkohler_u, thiele_modulus_u, mass_stanton_u, mass_biot_u
+
+### ReynoldsPropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the reynolds number.
+
+**Inputs:** `values` and `stdDevs` hold 4 numbers in the order of `Reynolds`; `correlation` is empty or holds 16 numbers, row by row.
+
+**Result:** An `Uncertain` record.
+
+**It fails when:** The plain call fails, a standard deviation or the matrix breaks a rule, or the output is unavailable. Visual Basic throws `DimensionalException`.
+
+### ReynoldsKinematicPropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the reynolds kinematic number.
+
+**Inputs:** `values` and `stdDevs` hold 3 numbers in the order of `ReynoldsKinematic`; `correlation` is empty or holds 9 numbers, row by row.
+
+**Result:** An `Uncertain` record.
+
+**It fails when:** The plain call fails, a standard deviation or the matrix breaks a rule, or the output is unavailable. Visual Basic throws `DimensionalException`.
+
+### MachPropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the mach number.
+
+**Inputs:** `values` and `stdDevs` hold 2 numbers in the order of `Mach`; `correlation` is empty or holds 4 numbers, row by row.
+
+**Result:** An `Uncertain` record.
+
+**It fails when:** The plain call fails, a standard deviation or the matrix breaks a rule, or the output is unavailable. Visual Basic throws `DimensionalException`.
+
+### FroudePropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the froude number.
+
+**Inputs:** `values` and `stdDevs` hold 3 numbers in the order of `Froude`; `correlation` is empty or holds 9 numbers, row by row.
+
+**Result:** An `Uncertain` record.
+
+**It fails when:** The plain call fails, a standard deviation or the matrix breaks a rule, or the output is unavailable. Visual Basic throws `DimensionalException`.
+
+### EulerPropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the euler number.
+
+**Inputs:** `values` and `stdDevs` hold 3 numbers in the order of `Euler`; `correlation` is empty or holds 9 numbers, row by row.
+
+**Result:** An `Uncertain` record.
+
+**It fails when:** The plain call fails, a standard deviation or the matrix breaks a rule, or the output is unavailable. Visual Basic throws `DimensionalException`.
+
+### StrouhalPropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the strouhal number.
+
+**Inputs:** `values` and `stdDevs` hold 3 numbers in the order of `Strouhal`; `correlation` is empty or holds 9 numbers, row by row.
+
+**Result:** An `Uncertain` record.
+
+**It fails when:** The plain call fails, a standard deviation or the matrix breaks a rule, or the output is unavailable. Visual Basic throws `DimensionalException`.
+
+### KnudsenPropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the knudsen number.
+
+**Inputs:** `values` and `stdDevs` hold 2 numbers in the order of `Knudsen`; `correlation` is empty or holds 4 numbers, row by row.
+
+**Result:** An `Uncertain` record.
+
+**It fails when:** The plain call fails, a standard deviation or the matrix breaks a rule, or the output is unavailable. Visual Basic throws `DimensionalException`.
+
+### WeberPropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the weber number.
+
+**Inputs:** `values` and `stdDevs` hold 4 numbers in the order of `Weber`; `correlation` is empty or holds 16 numbers, row by row.
+
+**Result:** An `Uncertain` record.
+
+**It fails when:** The plain call fails, a standard deviation or the matrix breaks a rule, or the output is unavailable. Visual Basic throws `DimensionalException`.
+
+### CapillaryPropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the capillary number.
+
+**Inputs:** `values` and `stdDevs` hold 3 numbers in the order of `Capillary`; `correlation` is empty or holds 9 numbers, row by row.
+
+**Result:** An `Uncertain` record.
+
+**It fails when:** The plain call fails, a standard deviation or the matrix breaks a rule, or the output is unavailable. Visual Basic throws `DimensionalException`.
+
+### BondPropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the bond number.
+
+**Inputs:** `values` and `stdDevs` hold 4 numbers in the order of `Bond`; `correlation` is empty or holds 16 numbers, row by row.
+
+**Result:** An `Uncertain` record.
+
+**It fails when:** The plain call fails, a standard deviation or the matrix breaks a rule, or the output is unavailable. Visual Basic throws `DimensionalException`.
+
+### PrandtlPropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the prandtl number.
+
+**Inputs:** `values` and `stdDevs` hold 3 numbers in the order of `Prandtl`; `correlation` is empty or holds 9 numbers, row by row.
+
+**Result:** An `Uncertain` record.
+
+**It fails when:** The plain call fails, a standard deviation or the matrix breaks a rule, or the output is unavailable. Visual Basic throws `DimensionalException`.
+
+### NusseltPropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the nusselt number.
+
+**Inputs:** `values` and `stdDevs` hold 3 numbers in the order of `Nusselt`; `correlation` is empty or holds 9 numbers, row by row.
+
+**Result:** An `Uncertain` record.
+
+**It fails when:** The plain call fails, a standard deviation or the matrix breaks a rule, or the output is unavailable. Visual Basic throws `DimensionalException`.
+
+### BiotPropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the biot number.
+
+**Inputs:** `values` and `stdDevs` hold 3 numbers in the order of `Biot`; `correlation` is empty or holds 9 numbers, row by row.
+
+**Result:** An `Uncertain` record.
+
+**It fails when:** The plain call fails, a standard deviation or the matrix breaks a rule, or the output is unavailable. Visual Basic throws `DimensionalException`.
+
+### PecletPropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the peclet number.
+
+**Inputs:** `values` and `stdDevs` hold 3 numbers in the order of `Peclet`; `correlation` is empty or holds 9 numbers, row by row.
+
+**Result:** An `Uncertain` record.
+
+**It fails when:** The plain call fails, a standard deviation or the matrix breaks a rule, or the output is unavailable. Visual Basic throws `DimensionalException`.
+
+### StantonPropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the stanton number.
+
+**Inputs:** `values` and `stdDevs` hold 4 numbers in the order of `Stanton`; `correlation` is empty or holds 16 numbers, row by row.
+
+**Result:** An `Uncertain` record.
+
+**It fails when:** The plain call fails, a standard deviation or the matrix breaks a rule, or the output is unavailable. Visual Basic throws `DimensionalException`.
+
+### FourierPropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the fourier number.
+
+**Inputs:** `values` and `stdDevs` hold 3 numbers in the order of `Fourier`; `correlation` is empty or holds 9 numbers, row by row.
+
+**Result:** An `Uncertain` record.
+
+**It fails when:** The plain call fails, a standard deviation or the matrix breaks a rule, or the output is unavailable. Visual Basic throws `DimensionalException`.
+
+### SchmidtPropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the schmidt number.
+
+**Inputs:** `values` and `stdDevs` hold 2 numbers in the order of `Schmidt`; `correlation` is empty or holds 4 numbers, row by row.
+
+**Result:** An `Uncertain` record.
+
+**It fails when:** The plain call fails, a standard deviation or the matrix breaks a rule, or the output is unavailable. Visual Basic throws `DimensionalException`.
+
+### SherwoodPropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the sherwood number.
+
+**Inputs:** `values` and `stdDevs` hold 3 numbers in the order of `Sherwood`; `correlation` is empty or holds 9 numbers, row by row.
+
+**Result:** An `Uncertain` record.
+
+**It fails when:** The plain call fails, a standard deviation or the matrix breaks a rule, or the output is unavailable. Visual Basic throws `DimensionalException`.
+
+### LewisPropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the lewis number.
+
+**Inputs:** `values` and `stdDevs` hold 2 numbers in the order of `Lewis`; `correlation` is empty or holds 4 numbers, row by row.
+
+**Result:** An `Uncertain` record.
+
+**It fails when:** The plain call fails, a standard deviation or the matrix breaks a rule, or the output is unavailable. Visual Basic throws `DimensionalException`.
+
+### MassPecletPropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the mass peclet number.
+
+**Inputs:** `values` and `stdDevs` hold 3 numbers in the order of `MassPeclet`; `correlation` is empty or holds 9 numbers, row by row.
+
+**Result:** An `Uncertain` record.
+
+**It fails when:** The plain call fails, a standard deviation or the matrix breaks a rule, or the output is unavailable. Visual Basic throws `DimensionalException`.
+
+### GrashofPropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the grashof number.
+
+**Inputs:** `values` and `stdDevs` hold 5 numbers in the order of `Grashof`; `correlation` is empty or holds 25 numbers, row by row.
+
+**Result:** An `Uncertain` record.
+
+**It fails when:** The plain call fails, a standard deviation or the matrix breaks a rule, or the output is unavailable. Visual Basic throws `DimensionalException`.
+
+### RayleighPropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the rayleigh number.
+
+**Inputs:** `values` and `stdDevs` hold 6 numbers in the order of `Rayleigh`; `correlation` is empty or holds 36 numbers, row by row.
+
+**Result:** An `Uncertain` record.
+
+**It fails when:** The plain call fails, a standard deviation or the matrix breaks a rule, or the output is unavailable. Visual Basic throws `DimensionalException`.
+
+### RichardsonPropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the richardson number.
+
+**Inputs:** `values` and `stdDevs` hold 5 numbers in the order of `Richardson`; `correlation` is empty or holds 25 numbers, row by row.
+
+**Result:** An `Uncertain` record.
+
+**It fails when:** The plain call fails, a standard deviation or the matrix breaks a rule, or the output is unavailable. Visual Basic throws `DimensionalException`.
+
+### EckertPropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the eckert number.
+
+**Inputs:** `values` and `stdDevs` hold 3 numbers in the order of `Eckert`; `correlation` is empty or holds 9 numbers, row by row.
+
+**Result:** An `Uncertain` record.
+
+**It fails when:** The plain call fails, a standard deviation or the matrix breaks a rule, or the output is unavailable. Visual Basic throws `DimensionalException`.
+
+### ArchimedesPropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the archimedes number.
+
+**Inputs:** `values` and `stdDevs` hold 5 numbers in the order of `Archimedes`; `correlation` is empty or holds 25 numbers, row by row.
+
+**Result:** An `Uncertain` record.
+
+**It fails when:** The plain call fails, a standard deviation or the matrix breaks a rule, or the output is unavailable. Visual Basic throws `DimensionalException`.
+
+### GalileiPropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the galilei number.
+
+**Inputs:** `values` and `stdDevs` hold 3 numbers in the order of `Galilei`; `correlation` is empty or holds 9 numbers, row by row.
+
+**Result:** An `Uncertain` record.
+
+**It fails when:** The plain call fails, a standard deviation or the matrix breaks a rule, or the output is unavailable. Visual Basic throws `DimensionalException`.
+
+### MortonPropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the morton number.
+
+**Inputs:** `values` and `stdDevs` hold 5 numbers in the order of `Morton`; `correlation` is empty or holds 25 numbers, row by row.
+
+**Result:** An `Uncertain` record.
+
+**It fails when:** The plain call fails, a standard deviation or the matrix breaks a rule, or the output is unavailable. Visual Basic throws `DimensionalException`.
+
+### OhnesorgePropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the ohnesorge number.
+
+**Inputs:** `values` and `stdDevs` hold 4 numbers in the order of `Ohnesorge`; `correlation` is empty or holds 16 numbers, row by row.
+
+**Result:** An `Uncertain` record.
+
+**It fails when:** The plain call fails, a standard deviation or the matrix breaks a rule, or the output is unavailable. Visual Basic throws `DimensionalException`.
+
+### DeanPropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the dean number.
+
+**Inputs:** `values` and `stdDevs` hold 5 numbers in the order of `Dean`; `correlation` is empty or holds 25 numbers, row by row.
+
+**Result:** An `Uncertain` record.
+
+**It fails when:** The plain call fails, a standard deviation or the matrix breaks a rule, or the output is unavailable. Visual Basic throws `DimensionalException`.
+
+### RossbyPropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the rossby number.
+
+**Inputs:** `values` and `stdDevs` hold 3 numbers in the order of `Rossby`; `correlation` is empty or holds 9 numbers, row by row.
+
+**Result:** An `Uncertain` record.
+
+**It fails when:** The plain call fails, a standard deviation or the matrix breaks a rule, or the output is unavailable. Visual Basic throws `DimensionalException`.
+
+### EkmanPropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the ekman number.
+
+**Inputs:** `values` and `stdDevs` hold 3 numbers in the order of `Ekman`; `correlation` is empty or holds 9 numbers, row by row.
+
+**Result:** An `Uncertain` record.
+
+**It fails when:** The plain call fails, a standard deviation or the matrix breaks a rule, or the output is unavailable. Visual Basic throws `DimensionalException`.
+
+### CauchyPropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the cauchy number.
+
+**Inputs:** `values` and `stdDevs` hold 3 numbers in the order of `Cauchy`; `correlation` is empty or holds 9 numbers, row by row.
+
+**Result:** An `Uncertain` record.
+
+**It fails when:** The plain call fails, a standard deviation or the matrix breaks a rule, or the output is unavailable. Visual Basic throws `DimensionalException`.
+
+### StokesNumberPropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the stokes number number.
+
+**Inputs:** `values` and `stdDevs` hold 3 numbers in the order of `StokesNumber`; `correlation` is empty or holds 9 numbers, row by row.
+
+**Result:** An `Uncertain` record.
+
+**It fails when:** The plain call fails, a standard deviation or the matrix breaks a rule, or the output is unavailable. Visual Basic throws `DimensionalException`.
+
+### HartmannPropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the hartmann number.
+
+**Inputs:** `values` and `stdDevs` hold 4 numbers in the order of `Hartmann`; `correlation` is empty or holds 16 numbers, row by row.
+
+**Result:** An `Uncertain` record.
+
+**It fails when:** The plain call fails, a standard deviation or the matrix breaks a rule, or the output is unavailable. Visual Basic throws `DimensionalException`.
+
+### JakobPropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the jakob number.
+
+**Inputs:** `values` and `stdDevs` hold 3 numbers in the order of `Jakob`; `correlation` is empty or holds 9 numbers, row by row.
+
+**Result:** An `Uncertain` record.
+
+**It fails when:** The plain call fails, a standard deviation or the matrix breaks a rule, or the output is unavailable. Visual Basic throws `DimensionalException`.
+
+### StefanPropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the stefan number.
+
+**Inputs:** `values` and `stdDevs` hold 3 numbers in the order of `Stefan`; `correlation` is empty or holds 9 numbers, row by row.
+
+**Result:** An `Uncertain` record.
+
+**It fails when:** The plain call fails, a standard deviation or the matrix breaks a rule, or the output is unavailable. Visual Basic throws `DimensionalException`.
+
+### GraetzPropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the graetz number.
+
+**Inputs:** `values` and `stdDevs` hold 4 numbers in the order of `Graetz`; `correlation` is empty or holds 16 numbers, row by row.
+
+**Result:** An `Uncertain` record.
+
+**It fails when:** The plain call fails, a standard deviation or the matrix breaks a rule, or the output is unavailable. Visual Basic throws `DimensionalException`.
+
+### BoilingPropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the boiling number.
+
+**Inputs:** `values` and `stdDevs` hold 3 numbers in the order of `Boiling`; `correlation` is empty or holds 9 numbers, row by row.
+
+**Result:** An `Uncertain` record.
+
+**It fails when:** The plain call fails, a standard deviation or the matrix breaks a rule, or the output is unavailable. Visual Basic throws `DimensionalException`.
+
+### DamkohlerPropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the damkohler number.
+
+**Inputs:** `values` and `stdDevs` hold 3 numbers in the order of `Damkohler`; `correlation` is empty or holds 9 numbers, row by row.
+
+**Result:** An `Uncertain` record.
+
+**It fails when:** The plain call fails, a standard deviation or the matrix breaks a rule, or the output is unavailable. Visual Basic throws `DimensionalException`.
+
+### ThieleModulusPropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the thiele modulus number.
+
+**Inputs:** `values` and `stdDevs` hold 3 numbers in the order of `ThieleModulus`; `correlation` is empty or holds 9 numbers, row by row.
+
+**Result:** An `Uncertain` record.
+
+**It fails when:** The plain call fails, a standard deviation or the matrix breaks a rule, or the output is unavailable. Visual Basic throws `DimensionalException`.
+
+### MassStantonPropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the mass stanton number.
+
+**Inputs:** `values` and `stdDevs` hold 2 numbers in the order of `MassStanton`; `correlation` is empty or holds 4 numbers, row by row.
+
+**Result:** An `Uncertain` record.
+
+**It fails when:** The plain call fails, a standard deviation or the matrix breaks a rule, or the output is unavailable. Visual Basic throws `DimensionalException`.
+
+### MassBiotPropagate
+
+**In plain words:** Returns the full gradient and correlated uncertainty of the mass biot number.
+
+**Inputs:** `values` and `stdDevs` hold 3 numbers in the order of `MassBiot`; `correlation` is empty or holds 9 numbers, row by row.
+
+**Result:** An `Uncertain` record.
+
+**It fails when:** The plain call fails, a standard deviation or the matrix breaks a rule, or the output is unavailable. Visual Basic throws `DimensionalException`.
+
+Not in this language: reynolds_u, reynolds_kinematic_u, mach_u, froude_u, euler_u, strouhal_u, knudsen_u, weber_u, capillary_u, bond_u, prandtl_u, nusselt_u, biot_u, peclet_u, stanton_u, fourier_u, schmidt_u, sherwood_u, lewis_u, mass_peclet_u, grashof_u, rayleigh_u, richardson_u, eckert_u, archimedes_u, galilei_u, morton_u, ohnesorge_u, dean_u, rossby_u, ekman_u, cauchy_u, stokes_number_u, hartmann_u, jakob_u, stefan_u, graetz_u, boiling_u, damkohler_u, thiele_modulus_u, mass_stanton_u, mass_biot_u
+
+In Visual Basic the call with `Measured` inputs has the name of the plain method, so a `_u` name does not exist.
+
+
 ## Release notes
 
 No release yet.
