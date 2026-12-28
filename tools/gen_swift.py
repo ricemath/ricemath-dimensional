@@ -10,6 +10,8 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 
+from gen_kotlin import camel, md_sections
+
 ROOT = Path(__file__).resolve().parents[1]
 HEADERS = (
     ROOT / "capi/include/ricemath_dimensional.h",
@@ -38,12 +40,6 @@ class Declaration:
 
     name: str
     params: tuple[tuple[str, str], ...]
-
-
-def camel(snake: str) -> str:
-    """Return the lower camel case spelling of a snake case name."""
-    head, *tail = snake.split("_")
-    return head + "".join(p[:1].upper() + p[1:] for p in tail)
 
 
 def parse_headers() -> list[Declaration]:
@@ -135,8 +131,7 @@ def render_propagate(decl: Declaration, count: int, doc: str) -> str:
 
 def plain_words(sections: dict[str, dict[str, str]], name: str) -> str:
     """Write the doc comment of a function from the shared page."""
-    fields = sections.get(name, {})
-    words = fields.get("In plain words", "")
+    words = sections.get(name, {}).get("In plain words", "")
     return "".join(f"/// {line}\n" for line in words.splitlines() if line.strip())
 
 
@@ -207,25 +202,6 @@ def render_tsv(decls: list[Declaration], generated: str) -> str:
             raise SystemExit(message)
         rows.append(f"{PREFIX}{decl.name}\t{reason}\n")
     return "".join(rows)
-
-
-def md_sections() -> dict[str, dict[str, str]]:
-    """Read the fields of each function section of docs/pages/functions.md."""
-    text = FUNCTIONS_MD.read_text(encoding="utf-8")
-    result: dict[str, dict[str, str]] = {}
-    for block in re.split(r"(?=^#{1,3} )", text, flags=re.MULTILINE):
-        if not block.startswith("### "):
-            continue
-        title, _, body = block.partition("\n")
-        fields = {}
-        for label in FIELDS:
-            match = re.search(
-                rf"\*\*{label}:\*\*(.*?)(?=\n\*\*[A-Za-z ]+:\*\*|\Z)", body, re.DOTALL
-            )
-            if match:
-                fields[label] = match[1].strip()
-        result[title[4:].strip(" `")] = fields
-    return result
 
 
 def input_cell(fields: dict[str, str]) -> str:
@@ -329,22 +305,23 @@ def outputs() -> dict[Path, str]:
     }
 
 
+def differs(path: Path, text: str) -> bool:
+    """Return True when the file does not hold the text."""
+    return (path.read_text(encoding="utf-8") if path.exists() else "") != text
+
+
 def main(argv: list[str]) -> int:
     """Write the files, or with `--check` compare them and return 1 on a difference."""
-    check = "--check" in argv
-    status = 0
-    for path, text in outputs().items():
-        current = path.read_text(encoding="utf-8") if path.exists() else ""
-        if current == text:
-            continue
-        if check:
+    changed = [(path, text) for path, text in outputs().items() if differs(path, text)]
+    if "--check" in argv:
+        for path, _ in changed:
             message = f"{path.relative_to(ROOT)} differs from the output of tools/gen_swift.py"
             print(message, file=sys.stderr)
-            status = 1
-        else:
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(text, encoding="utf-8")
-    return status
+        return int(bool(changed))
+    for path, text in changed:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+    return 0
 
 
 if __name__ == "__main__":
