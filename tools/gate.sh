@@ -267,8 +267,9 @@ import sys
 import tempfile
 
 repo = os.getcwd()
-target = os.path.join(repo, "target", "package-test")
 work = tempfile.mkdtemp(prefix="package-test-")
+# A new build folder for each run: a reused one keeps test binaries that name an old unpack folder.
+target = os.path.join(work, "target")
 code = 1
 
 
