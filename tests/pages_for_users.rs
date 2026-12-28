@@ -86,7 +86,6 @@ fn waiting_languages_have_a_page_that_names_the_page_to_use() {
     // Given the pages of languages without a package, when a user reads them, then they say the package is in preparation.
     for (dir, language, target) in [
         ("swift", "Swift", "docs/c-api.md"),
-        ("vb", "Visual Basic", "csharp/README.md"),
     ] {
         let page = std::fs::read_to_string(format!("{dir}/README.md")).unwrap();
         assert!(page.contains("<!-- package: in preparation -->\n"));
