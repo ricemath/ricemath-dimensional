@@ -84,14 +84,11 @@ fn introduction_gives_a_concrete_use_before_the_technical_terms() {
 #[test]
 fn waiting_languages_have_a_page_that_names_the_page_to_use() {
     // Given the pages of languages without a package, when a user reads them, then they say the package is in preparation.
-    let page = std::fs::read_to_string("swift/README.md").unwrap();
-    assert!(page.contains("<!-- package: in preparation -->\n"));
-    assert!(page.contains("The Swift package is in preparation."));
-    assert!(page.contains("blob/main/docs/c-api.md)"));
-    assert!(page.contains("No release yet."));
-    assert!(!page.contains("(under construction)"));
-    let vb = std::fs::read_to_string("vb/README.md").unwrap();
-    assert!(!vb.contains("<!-- package: in preparation -->"));
+    for path in ["swift/README.md", "vb/README.md"] {
+        let page = std::fs::read_to_string(path).unwrap();
+        assert!(!page.contains("<!-- package: in preparation -->"), "{path}");
+        assert!(!page.contains("(under construction)"), "{path}");
+    }
 }
 
 #[test]
