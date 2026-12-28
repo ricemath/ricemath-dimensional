@@ -69,14 +69,12 @@ fn introduction_gives_a_concrete_use_before_the_technical_terms() {
         .split("**Main topics:**")
         .next()
         .unwrap();
-    assert!(
-        (2..=5).contains(
-            &audience
-                .lines()
-                .filter(|line| line.starts_with("- "))
-                .count()
-        )
-    );
+    assert!((2..=5).contains(
+        &audience
+            .lines()
+            .filter(|line| line.starts_with("- "))
+            .count()
+    ));
     assert!(audience.contains("engineer"));
     assert!(audience.contains("students"));
 }
@@ -84,9 +82,7 @@ fn introduction_gives_a_concrete_use_before_the_technical_terms() {
 #[test]
 fn waiting_languages_have_a_page_that_names_the_page_to_use() {
     // Given the pages of languages without a package, when a user reads them, then they say the package is in preparation.
-    for (dir, language, target) in [
-        ("swift", "Swift", "docs/c-api.md"),
-    ] {
+    for (dir, language, target) in [("swift", "Swift", "docs/c-api.md")] {
         let page = std::fs::read_to_string(format!("{dir}/README.md")).unwrap();
         assert!(page.contains("<!-- package: in preparation -->\n"));
         assert!(page.contains(&format!("The {language} package is in preparation.")));
