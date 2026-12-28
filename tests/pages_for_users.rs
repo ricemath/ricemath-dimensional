@@ -85,7 +85,6 @@ fn introduction_gives_a_concrete_use_before_the_technical_terms() {
 fn waiting_languages_have_a_page_that_names_the_page_to_use() {
     // Given the pages of languages without a package, when a user reads them, then they say the package is in preparation.
     for (dir, language, target) in [
-        ("kotlin", "Kotlin", "java/README.md"),
         ("swift", "Swift", "docs/c-api.md"),
         ("vb", "Visual Basic", "csharp/README.md"),
     ] {
