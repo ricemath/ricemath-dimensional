@@ -5,11 +5,13 @@ Use `--check` to compare the written files with the text that this tool would wr
 without changing a file.
 """
 
+import importlib
 import re
 import sys
 from dataclasses import dataclass
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 ROOT = Path(__file__).resolve().parents[1]
 HEADERS = (
     ROOT / "capi/include/ricemath_dimensional.h",
@@ -31,10 +33,9 @@ REASONS = {
 DECLARATION = re.compile(r"^(?:static inline )?[\w ]+?[ *](rm_dimensional_\w+)\((.*?)\)(?:;|$)")
 
 
-def camel(snake: str) -> str:
-    """Return the lower camel case spelling of a snake case name."""
-    head, *tail = snake.split("_")
-    return head + "".join(p[:1].upper() + p[1:] for p in tail)
+def spell(name: str) -> str:
+    """Return the lower camel case spelling made by the Kotlin generator."""
+    return importlib.import_module("gen_kotlin").camel(name)
 
 
 def md_sections() -> dict[str, dict[str, str]]:
@@ -105,17 +106,17 @@ def shape(decl: Declaration) -> tuple[str, list[str]] | None:
 
 def swift_params(names: list[str], kind: str) -> str:
     """Write the labelled Swift parameter list of a function."""
-    return ", ".join(f"{camel(n)}: {kind}" for n in names)
+    return ", ".join(f"{spell(n)}: {kind}" for n in names)
 
 
 def render_scalar(decl: Declaration, names: list[str], doc: str) -> str:
     """Write a function over `Double` or `Float` values."""
     kind = "Float" if decl.name.endswith("_f32") else "Double"
     bare = decl.name.removesuffix("_f32")
-    args = ", ".join(camel(n) for n in names)
+    args = ", ".join(spell(n) for n in names)
     zero = "0" if kind == "Float" else "0.0"
     return (
-        f"{doc}public func {camel(bare)}({swift_params(names, kind)}) throws -> {kind} {{\n"
+        f"{doc}public func {spell(bare)}({swift_params(names, kind)}) throws -> {kind} {{\n"
         f"    var out: {kind} = {zero}\n    var detail = Detail()\n"
         f"    try check({PREFIX}{decl.name}({args}, &out, &detail), detail)\n    return out\n}}\n"
     )
@@ -129,9 +130,9 @@ def render_measured(decl: Declaration, names: list[str], doc: str) -> str:
         kind, result = "MeasuredFloat", "MeasuredResultFloat"
     out_type = "rm_measured_out_f32" if single else "rm_measured_out"
     bare = decl.name.removesuffix("_f32_u" if single else "_u")
-    args = ", ".join(f"{camel(n)}.c" for n in names)
+    args = ", ".join(f"{spell(n)}.c" for n in names)
     return (
-        f"{doc}public func {camel(bare)}({swift_params(names, kind)}) throws -> {result} {{\n"
+        f"{doc}public func {spell(bare)}({swift_params(names, kind)}) throws -> {result} {{\n"
         f"    var out = {out_type}()\n    var detail = Detail()\n"
         f"    try check({PREFIX}{decl.name}({args}, &out, &detail), detail)\n"
         f"    return {result}(out)\n}}\n"
@@ -140,7 +141,7 @@ def render_measured(decl: Declaration, names: list[str], doc: str) -> str:
 
 def render_propagate(decl: Declaration, count: int, doc: str) -> str:
     """Write a function that propagates standard deviations."""
-    name = camel(decl.name)
+    name = spell(decl.name)
     return (
         f"{doc}public func {name}(\n"
         "    values: [Double], stdDevs: [Double], correlation: [Double]? = nil\n"
@@ -199,8 +200,8 @@ def render_table(decls: list[Declaration]) -> str:
                 continue
             bare = decl.name.removesuffix("_f32")
             names = found[1]
-            args = ", ".join(f"{camel(n)}: a[{i}]" for i, n in enumerate(names))
-            body = f"try need(a, {len(names)}); return try {camel(bare)}({args})"
+            args = ", ".join(f"{spell(n)}: a[{i}]" for i, n in enumerate(names))
+            body = f"try need(a, {len(names)}); return try {spell(bare)}({args})"
             out.append(f'    "{bare}": {{ a in {body} }},')
         out.append("]\n")
     return "\n".join(out)
@@ -283,16 +284,16 @@ def render_block(decls: list[Declaration], generated: str) -> str:
     for title, fields in sections.items():
         if "::" in title or title.endswith("_u"):
             continue
-        if camel(title) not in known:
+        if spell(title) not in known:
             missing.append(title)
             continue
-        shown.append(render_section(camel(title), fields))
+        shown.append(render_section(spell(title), fields))
         measured = sections.get(f"{title}_u")
         if measured:
-            note = f" (call `{camel(title)}` with `Measured` inputs)"
+            note = f" (call `{spell(title)}` with `Measured` inputs)"
             shown.append(render_section(f"{title}_u", measured, note))
         forms = function_forms(decls, hand, title)
-        cells = (f"`{camel(title)}`", input_cell(fields), result_cell(fields), forms)
+        cells = (f"`{spell(title)}`", input_cell(fields), result_cell(fields), forms)
         rows.append("| " + " | ".join(cells) + " |")
     out = ["## Function table", "", "| Function | Inputs with units | Result with unit | Forms |"]
     out += ["| --- | --- | --- | --- |", *rows, ""]
