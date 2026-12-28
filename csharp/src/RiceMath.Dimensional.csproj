@@ -5,7 +5,8 @@
     <PackageId>RiceMath.Dimensional</PackageId>
     <Version>0.1.2</Version>
     <Description>Dimensional analysis for .NET: find combinations of measurements whose units cancel, and compute named numbers such as the Reynolds number. The package holds the C library for each platform.</Description>
-    <Authors>RiceMath</Authors>
+    <Authors>Kevin J. Rice</Authors>
+    <PackageTags>dimensional-analysis;units;buckingham-pi;reynolds-number;ricemath</PackageTags>
     <PackageProjectUrl>https://ricemath.com</PackageProjectUrl>
     <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
     <RepositoryUrl>https://github.com/ricemath/ricemath-dimensional</RepositoryUrl>
@@ -18,8 +19,8 @@
   <ItemGroup>
     <None Include="../README.md" Pack="true" PackagePath="/" />
   </ItemGroup>
-  <!-- NativeDir holds <rid>/<file> folders; each file goes to runtimes/<rid>/native/ in the package. -->
+  <!-- NativeDir holds <rid>/native/<file>; each file goes to runtimes/<rid>/native/<file> in the package. -->
   <ItemGroup Condition="'$(NativeDir)' != ''">
-    <None Include="$(NativeDir)/**/*" Pack="true" PackagePath="runtimes/%(RecursiveDir)native/%(Filename)%(Extension)" />
+    <None Include="$(NativeDir)/**/*" Pack="true" PackagePath="runtimes/%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>
