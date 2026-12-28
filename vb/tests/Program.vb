@@ -42,9 +42,9 @@ Module Program
         End Select
     End Function
 
-    Private Function DataRows(root As String, path As String, name As String) As List(Of String())
+    Private Function DataRows(root As String, file As String, name As String) As List(Of String())
         Dim result As New List(Of String())
-        For Each line As String In File.ReadAllLines(Path.Combine(root, path))
+        For Each line As String In File.ReadAllLines(Path.Combine(root, file))
             If line.StartsWith("#", StringComparison.Ordinal) Then Continue For
             Dim c As String() = line.Split(vbTab(0))
             If c(0) = name Then result.Add(c)
