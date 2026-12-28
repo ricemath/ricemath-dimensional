@@ -167,13 +167,15 @@ def render_swift(decls: list[Declaration], sections: dict[str, dict[str, str]]) 
 
 def render_table(decls: list[Declaration]) -> str:
     """Write the test file that maps each function name to a call with a list of numbers."""
-    out = [
+    banner = (
         "// DO NOT EDIT. Written by tools/gen_swift.py from the C headers.\n"
         "// Change the headers or the tool, then run the tool again.\n\n"
         "@testable import RiceMathDimensional\n"
-    ]
+    )
+    out = [banner]
     for kind in ("Double", "Float"):
-        out.append(f"let {kind.lower()}Functions: [String: @Sendable ([{kind}]) throws -> {kind}] = [")
+        table = f"[String: @Sendable ([{kind}]) throws -> {kind}]"
+        out.append(f"let {kind.lower()}Functions: {table} = [")
         for decl in decls:
             found = shape(decl)
             if not found or found[0] != kind.lower():
