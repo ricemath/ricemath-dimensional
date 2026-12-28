@@ -1,0 +1,15 @@
+{
+    "name": "ricemath/dimensional",
+    "description": "Dimensional analysis and named dimensionless numbers for PHP, over the ricemath-dimensional C library with FFI.",
+    "type": "library",
+    "license": "MIT OR Apache-2.0",
+    "require": {
+        "php": ">=8.2",
+        "ext-ffi": "*"
+    },
+    "autoload": {
+        "psr-4": {
+            "RiceMath\\Dimensional\\": "src/"
+        }
+    }
+}

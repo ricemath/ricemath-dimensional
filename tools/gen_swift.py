@@ -10,8 +10,6 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 
-from gen_kotlin import camel, md_sections
-
 ROOT = Path(__file__).resolve().parents[1]
 HEADERS = (
     ROOT / "capi/include/ricemath_dimensional.h",
@@ -31,6 +29,31 @@ REASONS = {
     "note_text": "a note is a Swift value with a kind and the position of the input",
 }
 DECLARATION = re.compile(r"^(?:static inline )?[\w ]+?[ *](rm_dimensional_\w+)\((.*?)\)(?:;|$)")
+
+
+def camel(snake: str) -> str:
+    """Return the lower camel case spelling of a snake case name."""
+    head, *tail = snake.split("_")
+    return head + "".join(p[:1].upper() + p[1:] for p in tail)
+
+
+def md_sections() -> dict[str, dict[str, str]]:
+    """Read the four fields of each function section of docs/pages/functions.md."""
+    text = (ROOT / "docs/pages/functions.md").read_text(encoding="utf-8")
+    result: dict[str, dict[str, str]] = {}
+    for block in re.split(r"(?=^#{1,3} )", text, flags=re.MULTILINE):
+        if not block.startswith("### "):
+            continue
+        title, _, body = block.partition("\n")
+        fields = {}
+        for label in FIELDS:
+            match = re.search(
+                rf"\*\*{label}:\*\*(.*?)(?=\n\*\*[A-Za-z ]+:\*\*|\Z)", body, re.DOTALL
+            )
+            if match:
+                fields[label] = match[1].strip()
+        result[title[4:].strip(" `")] = fields
+    return result
 
 
 @dataclass(frozen=True)

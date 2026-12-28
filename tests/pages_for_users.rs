@@ -83,9 +83,8 @@ fn introduction_gives_a_concrete_use_before_the_technical_terms() {
 
 #[test]
 fn waiting_languages_have_a_page_that_names_the_page_to_use() {
-    // Given the two waiting pages, when a user reads them, then they say the package is in preparation.
+    // Given the pages of languages without a package, when a user reads them, then they say the package is in preparation.
     for (dir, language, target) in [
-        ("php", "PHP", "docs/c-api.md"),
         ("vb", "Visual Basic", "csharp/README.md"),
     ] {
         let page = std::fs::read_to_string(format!("{dir}/README.md")).unwrap();

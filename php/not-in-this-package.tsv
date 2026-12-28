@@ -1,0 +1,2 @@
+rm_dimensional_error_kind	The exception of the package holds the kind as the enum ErrorKind, so no program needs the status code.
+rm_dimensional_error_kind_name	The name of the kind is the name of the case of ErrorKind.
