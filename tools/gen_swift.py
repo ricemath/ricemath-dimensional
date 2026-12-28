@@ -17,7 +17,6 @@ HEADERS = (
     ROOT / "capi/include/ricemath_dimensional.h",
     ROOT / "capi/include/ricemath_dimensional_uncertain.h",
 )
-FUNCTIONS_MD = ROOT / "docs/pages/functions.md"
 SOURCES = ROOT / "swift/Sources/RiceMathDimensional"
 OUT_SWIFT = SOURCES / "Generated.swift"
 STRUCTURE = SOURCES / "Structure.swift"
