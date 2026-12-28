@@ -1,0 +1,45 @@
+rm_dimensional_error_kind	the package turns each status code into DimensionalException with a kind
+rm_dimensional_error_kind_name	the package turns each status code into DimensionalException with a kind
+rm_dimensional_note_text	a note is a Warning value with a kind and the position of the input
+rm_dimensional_reynolds_f32_u	Java has no single precision call with measured inputs; use the double call
+rm_dimensional_reynolds_kinematic_f32_u	Java has no single precision call with measured inputs; use the double call
+rm_dimensional_mach_f32_u	Java has no single precision call with measured inputs; use the double call
+rm_dimensional_froude_f32_u	Java has no single precision call with measured inputs; use the double call
+rm_dimensional_euler_f32_u	Java has no single precision call with measured inputs; use the double call
+rm_dimensional_strouhal_f32_u	Java has no single precision call with measured inputs; use the double call
+rm_dimensional_knudsen_f32_u	Java has no single precision call with measured inputs; use the double call
+rm_dimensional_weber_f32_u	Java has no single precision call with measured inputs; use the double call
+rm_dimensional_capillary_f32_u	Java has no single precision call with measured inputs; use the double call
+rm_dimensional_bond_f32_u	Java has no single precision call with measured inputs; use the double call
+rm_dimensional_prandtl_f32_u	Java has no single precision call with measured inputs; use the double call
+rm_dimensional_nusselt_f32_u	Java has no single precision call with measured inputs; use the double call
+rm_dimensional_biot_f32_u	Java has no single precision call with measured inputs; use the double call
+rm_dimensional_peclet_f32_u	Java has no single precision call with measured inputs; use the double call
+rm_dimensional_stanton_f32_u	Java has no single precision call with measured inputs; use the double call
+rm_dimensional_fourier_f32_u	Java has no single precision call with measured inputs; use the double call
+rm_dimensional_schmidt_f32_u	Java has no single precision call with measured inputs; use the double call
+rm_dimensional_sherwood_f32_u	Java has no single precision call with measured inputs; use the double call
+rm_dimensional_lewis_f32_u	Java has no single precision call with measured inputs; use the double call
+rm_dimensional_mass_peclet_f32_u	Java has no single precision call with measured inputs; use the double call
+rm_dimensional_grashof_f32_u	Java has no single precision call with measured inputs; use the double call
+rm_dimensional_rayleigh_f32_u	Java has no single precision call with measured inputs; use the double call
+rm_dimensional_richardson_f32_u	Java has no single precision call with measured inputs; use the double call
+rm_dimensional_eckert_f32_u	Java has no single precision call with measured inputs; use the double call
+rm_dimensional_archimedes_f32_u	Java has no single precision call with measured inputs; use the double call
+rm_dimensional_galilei_f32_u	Java has no single precision call with measured inputs; use the double call
+rm_dimensional_morton_f32_u	Java has no single precision call with measured inputs; use the double call
+rm_dimensional_ohnesorge_f32_u	Java has no single precision call with measured inputs; use the double call
+rm_dimensional_dean_f32_u	Java has no single precision call with measured inputs; use the double call
+rm_dimensional_rossby_f32_u	Java has no single precision call with measured inputs; use the double call
+rm_dimensional_ekman_f32_u	Java has no single precision call with measured inputs; use the double call
+rm_dimensional_cauchy_f32_u	Java has no single precision call with measured inputs; use the double call
+rm_dimensional_stokes_number_f32_u	Java has no single precision call with measured inputs; use the double call
+rm_dimensional_hartmann_f32_u	Java has no single precision call with measured inputs; use the double call
+rm_dimensional_jakob_f32_u	Java has no single precision call with measured inputs; use the double call
+rm_dimensional_stefan_f32_u	Java has no single precision call with measured inputs; use the double call
+rm_dimensional_graetz_f32_u	Java has no single precision call with measured inputs; use the double call
+rm_dimensional_boiling_f32_u	Java has no single precision call with measured inputs; use the double call
+rm_dimensional_damkohler_f32_u	Java has no single precision call with measured inputs; use the double call
+rm_dimensional_thiele_modulus_f32_u	Java has no single precision call with measured inputs; use the double call
+rm_dimensional_mass_stanton_f32_u	Java has no single precision call with measured inputs; use the double call
+rm_dimensional_mass_biot_f32_u	Java has no single precision call with measured inputs; use the double call
