@@ -19,6 +19,7 @@ FUNCTIONS_MD = ROOT / "docs/pages/functions.md"
 SOURCES = ROOT / "swift/Sources/RiceMathDimensional"
 OUT_SWIFT = SOURCES / "Generated.swift"
 STRUCTURE = SOURCES / "Structure.swift"
+OUT_TABLE = ROOT / "swift/tests/RiceMathDimensionalTests/ReplayTable.swift"
 OUT_TSV = ROOT / "swift/not-in-this-package.tsv"
 PAGE = ROOT / "swift/README.md"
 BEGIN = "<!-- functions: begin (written by tools/gen_swift.py, do not edit) -->"
@@ -164,6 +165,28 @@ def render_swift(decls: list[Declaration], sections: dict[str, dict[str, str]]) 
     return "\n".join(out)
 
 
+def render_table(decls: list[Declaration]) -> str:
+    """Write the test file that maps each function name to a call with a list of numbers."""
+    out = [
+        "// DO NOT EDIT. Written by tools/gen_swift.py from the C headers.\n"
+        "// Change the headers or the tool, then run the tool again.\n\n"
+        "@testable import RiceMathDimensional\n"
+    ]
+    for kind in ("Double", "Float"):
+        out.append(f"let {kind.lower()}Functions: [String: @Sendable ([{kind}]) throws -> {kind}] = [")
+        for decl in decls:
+            found = shape(decl)
+            if not found or found[0] != kind.lower():
+                continue
+            bare = decl.name.removesuffix("_f32")
+            names = found[1]
+            args = ", ".join(f"{camel(n)}: a[{i}]" for i, n in enumerate(names))
+            body = f"try need(a, {len(names)}); return try {camel(bare)}({args})"
+            out.append(f'    "{bare}": {{ a in {body} }},')
+        out.append("]\n")
+    return "\n".join(out)
+
+
 def wrapper_text() -> str:
     """Read the text of the hand-written file of the wrapper."""
     return STRUCTURE.read_text(encoding="utf-8")
@@ -294,6 +317,7 @@ def outputs() -> dict[Path, str]:
     page = PAGE.read_text(encoding="utf-8")
     return {
         OUT_SWIFT: generated,
+        OUT_TABLE: render_table(decls),
         OUT_TSV: render_tsv(decls, generated),
         PAGE: splice(page, render_block(decls, generated)),
     }
