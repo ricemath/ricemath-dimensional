@@ -1,1 +1,0 @@
-- Replaced duplicate camel in tools/gen_swift.py with gen_kotlin.camel via sys.path + importlib; ruff clean; python3 -I gen_swift.py --check exit 0. No conflict markers left in tests/pages_for_users.rs.
