@@ -44,6 +44,8 @@ Wheels are built for these platforms:
 
 To build the package from a checkout, read the [Python document](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/python.md).
 
+[Try it in a notebook](https://colab.research.google.com/github/ricemath/ricemath-dimensional/blob/main/notebooks/first_steps.ipynb).
+
 ## Quick start
 
 This program gets a Reynolds number and one pi group.

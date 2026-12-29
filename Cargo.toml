@@ -30,6 +30,7 @@ include = [
     "!/tests/matlab_uncertain.rs",
     "!/tests/overview_page.rs",
     "!/tests/pages_for_users.rs",
+    "!/tests/notebook_first_steps.rs",
     "!/tests/perl_uncertain.rs",
     "!/tests/plain_api_unchanged.rs",
     "!/tests/python_uncertain.rs",
