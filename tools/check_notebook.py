@@ -1,15 +1,16 @@
 """Replay trusted notebook cells with the gate package and compare all stored text."""
 
 import argparse
+import ast
 import builtins
 import json
 import math
 import re
 import sys
 from pathlib import Path
-from types import ModuleType
+from types import ModuleType, SimpleNamespace
 
-from gen_notebook import NOTEBOOK, ROOT, execute, run_cell
+from gen_notebook import NOTEBOOK, ROOT, SOURCE, cells_from_markdown, execute, run_cell
 
 NUMBER = re.compile(r"(?<![\w.])[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+)?(?![\w.])")
 
@@ -125,16 +126,29 @@ def self_test() -> None:
 
 def optional_import_cases() -> None:
     """Verify that a silent optional import produces the same bytes with either outcome."""
-    source = "try:\n    import matplotlib\nexcept ImportError:\n    pass\n"
+    table = next(
+        cell
+        for cell in cells_from_markdown(SOURCE.read_text(encoding="utf-8"))
+        if cell["cell_type"] == "code" and "import matplotlib" in "".join(cell["source"])
+    )
+    tree = ast.parse("".join(table["source"]))
+    source = ast.unparse(next(node for node in tree.body if isinstance(node, ast.Try)))
+    axes = SimpleNamespace(plot=lambda *_: None, set=lambda **_: None)
+    module = ModuleType("matplotlib")
+    module.pyplot = SimpleNamespace(subplots=lambda: (None, axes), close=lambda _: None)
     for present in (False, True):
 
         def optional_import(name: str, *args: object, available: bool = present) -> ModuleType:
             del args
             if not available:
                 raise ImportError(name)
-            return ModuleType(name)
+            return module
 
-        namespace = {"__builtins__": {**vars(builtins), "__import__": optional_import}}
+        namespace = {
+            "__builtins__": {**vars(builtins), "__import__": optional_import},
+            "speeds": [1.0, 2.0, 3.0],
+            "reynolds_values": [4.0, 8.0, 12.0],
+        }
         assert not run_cell(source, namespace, "optional plot")
 
 
