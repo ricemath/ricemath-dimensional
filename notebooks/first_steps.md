@@ -63,12 +63,28 @@ gr
 
 Read [numbers with an uncertainty](../docs/guide/numbers-with-an-uncertainty.md).
 Give the speed as 3 m/s with standard deviation 0.03 m/s. Keep the other flow inputs exact.
-An object with `nominal` and `std_dev` attributes is enough. No extra package is needed.
+The helper below carries `nominal` and `std_dev` and supports arithmetic for this one uncertain input.
+No extra package is needed. Use a full uncertainty type when several inputs share errors.
 The output standard deviation is a first-order estimate, in unit 1.
 
 ```python
-from types import SimpleNamespace
-measured_speed = SimpleNamespace(nominal=3.0, std_dev=0.03)
+class Measured:
+    """One independent measurement, with arithmetic for this example."""
+
+    def __init__(self, nominal, std_dev):
+        self.nominal = nominal
+        self.std_dev = std_dev
+
+    def __sub__(self, offset):
+        return Measured(self.nominal - offset, self.std_dev)
+
+    def __rmul__(self, factor):
+        return Measured(factor * self.nominal, abs(factor) * self.std_dev)
+
+    def __radd__(self, offset):
+        return Measured(offset + self.nominal, self.std_dev)
+
+measured_speed = Measured(3.0, 0.03)
 measured_re = dim.reynolds(density, measured_speed, length, viscosity)
 print("Reynolds:", measured_re.nominal)
 print("Standard deviation:", measured_re.std_dev)
