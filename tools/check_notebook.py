@@ -47,11 +47,14 @@ def compare_cell(stored: dict, actual: dict, index: int) -> None:
     if len(stored["outputs"]) != len(actual["outputs"]):
         message = f"{label}: output count differs"
         raise ValueError(message)
-    for number, (left, right) in enumerate(zip(stored["outputs"], actual["outputs"], strict=True), 1):
+    pairs = zip(stored["outputs"], actual["outputs"], strict=True)
+    for number, (left, right) in enumerate(pairs, 1):
         if left["output_type"] != right["output_type"] or not text_agrees(
             output_text(left), output_text(right)
         ):
-            message = f"{label}: output {number} differs: {output_text(left)!r} != {output_text(right)!r}"
+            message = (
+                f"{label}: output {number} differs: {output_text(left)!r} != {output_text(right)!r}"
+            )
             raise ValueError(message)
 
 
@@ -125,8 +128,9 @@ def optional_import_cases() -> None:
     source = "try:\n    import matplotlib\nexcept ImportError:\n    pass\n"
     for present in (False, True):
 
-        def optional_import(name: str) -> ModuleType:
-            if not present:
+        def optional_import(name: str, *args: object, available: bool = present) -> ModuleType:
+            del args
+            if not available:
                 raise ImportError(name)
             return ModuleType(name)
 

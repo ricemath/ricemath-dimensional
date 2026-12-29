@@ -65,7 +65,11 @@ fn stored_outputs_match_the_gate_package() {
         return;
     }
     let output = python("check_notebook.py").output().unwrap();
-    assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
     assert!(String::from_utf8_lossy(&output.stdout).contains("6 guide results"));
 }
 
@@ -80,7 +84,11 @@ fn changed_number_fails_and_names_its_cell() {
     assert_ne!(original, changed);
     let path = PathBuf::from("target").join(format!("notebook-bad-{}.ipynb", std::process::id()));
     std::fs::write(&path, changed).unwrap();
-    let output = python("check_notebook.py").arg("--notebook").arg(path).output().unwrap();
+    let output = python("check_notebook.py")
+        .arg("--notebook")
+        .arg(path)
+        .output()
+        .unwrap();
     assert!(!output.status.success());
     assert!(String::from_utf8_lossy(&output.stderr).contains("cell 6"));
 }
@@ -91,7 +99,13 @@ fn runner_handles_expressions_tolerance_and_optional_plotting() {
     if !tool_present::tool_present("python3", "--version") {
         return;
     }
-    assert!(python("check_notebook.py").arg("--self-test").status().unwrap().success());
+    assert!(
+        python("check_notebook.py")
+            .arg("--self-test")
+            .status()
+            .unwrap()
+            .success()
+    );
 }
 
 #[test]
