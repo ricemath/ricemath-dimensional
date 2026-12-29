@@ -61,7 +61,7 @@ def run_cell(source: str, namespace: dict, label: str) -> list[dict]:
     with contextlib.redirect_stdout(stream):
         FunctionType(compile(tree, label, "exec"), namespace)()
         value = None
-        if expression is not None:
+        if isinstance(expression, ast.Expr):
             final = ast.Expression(expression.value)
             value = FunctionType(compile(final, label, "eval"), namespace)()
     outputs = []

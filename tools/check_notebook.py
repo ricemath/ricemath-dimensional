@@ -135,7 +135,7 @@ def optional_import_cases() -> None:
     source = ast.unparse(next(node for node in tree.body if isinstance(node, ast.Try)))
     axes = SimpleNamespace(plot=lambda *_: None, set=lambda **_: None)
     module = ModuleType("matplotlib")
-    module.pyplot = SimpleNamespace(subplots=lambda: (None, axes), close=lambda _: None)
+    module.__dict__["pyplot"] = SimpleNamespace(subplots=lambda: (None, axes), close=lambda _: None)
     for present in (False, True):
 
         def optional_import(name: str, *args: object, available: bool = present) -> ModuleType:
