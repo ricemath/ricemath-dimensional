@@ -761,6 +761,11 @@ mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-dimensional-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_DIMENSIONAL_LIB="$PWD/target/release/libricemath_dimensional_capi.so" RICEMATH_DIMENSIONAL_RESULTS="$PWD/target/python/fixture_results.tsv" RICEMATH_DIMENSIONAL_PYO3="$PWD/python/pyo3/target/debug/lib_native_pyo3.so" python3 -m pytest -q -p no:cacheprovider python/tests
 
+step "Python: deterministic first-steps notebook and stored output replay"
+PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_DIMENSIONAL_LIB="$PWD/target/release/libricemath_dimensional_capi.so" python3 tools/gen_notebook.py --check
+PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_DIMENSIONAL_LIB="$PWD/target/release/libricemath_dimensional_capi.so" python3 tools/check_notebook.py
+cargo test --offline --locked $J --test notebook_first_steps
+
 step "Python: maturin wheel build (pyo3 module and ctypes layer), install and replay through pyo3"
 command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing"
 {
