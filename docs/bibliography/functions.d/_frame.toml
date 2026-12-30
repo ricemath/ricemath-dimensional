@@ -523,4 +523,3 @@ refs = [
   { work = "buckingham-pi", locator = "missing", read = "none", role = "see-also" },
 ]
 note = "solved in the section from the equality of two pi groups"
-

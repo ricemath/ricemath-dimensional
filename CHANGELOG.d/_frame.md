@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+<!-- parts -->
 - Pages: Kotlin, PHP, Swift and Visual Basic have a page that says the package is in preparation. The Languages line links to them, and the gate has a step for each language.
 - C library: the shared library names itself (SONAME on Linux, install name on macOS), so a program that is linked with it starts after the library is moved to another folder. The release check runs the staged library from a folder with no build folder.
 - CI: the platform jobs of `release-ci.yml` (native, musl and emulated) run all tests of the C package
