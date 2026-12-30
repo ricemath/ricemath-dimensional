@@ -8,7 +8,9 @@ use std::process::Command;
 const SETUP_JAVA: &str = "actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961";
 
 fn read(name: &str) -> String {
-    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join(".github/workflows").join(name);
+    let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join(".github/workflows")
+        .join(name);
     fs::read_to_string(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display()))
 }
 
@@ -16,8 +18,15 @@ fn workflows() -> Vec<(String, String)> {
     let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join(".github/workflows");
     let mut out = Vec::new();
     for entry in fs::read_dir(dir).expect("workflow folder") {
-        let name = entry.expect("entry").file_name().to_string_lossy().into_owned();
-        if name.ends_with(".yml") {
+        let name = entry
+            .expect("entry")
+            .file_name()
+            .to_string_lossy()
+            .into_owned();
+        if Path::new(&name)
+            .extension()
+            .is_some_and(|ext| ext.eq_ignore_ascii_case("yml"))
+        {
             let text = read(&name);
             out.push((name, text));
         }
@@ -37,7 +46,8 @@ fn jobs(text: &str) -> Vec<(String, String)> {
         if !in_jobs {
             continue;
         }
-        let is_key = line.starts_with("  ") && !line.starts_with("   ") && line.trim_end().ends_with(':');
+        let is_key =
+            line.starts_with("  ") && !line.starts_with("   ") && line.trim_end().ends_with(':');
         if is_key {
             out.push((line.trim().trim_end_matches(':').to_string(), String::new()));
         } else if let Some(last) = out.last_mut() {
@@ -71,12 +81,17 @@ fn undefined_lib_names(text: &str) -> Vec<String> {
     while let Some(off) = text[i..].find("LIB_") {
         let start = i + off;
         let mut end = start;
-        while end < bytes.len() && (bytes[end].is_ascii_uppercase() || bytes[end] == b'_' || bytes[end].is_ascii_digit()) {
+        while end < bytes.len()
+            && (bytes[end].is_ascii_uppercase()
+                || bytes[end] == b'_'
+                || bytes[end].is_ascii_digit())
+        {
             end += 1;
         }
         let name = &text[start..end];
         let before = if start > 0 { bytes[start - 1] } else { b' ' };
-        let used = before == b'$' || before == b'{' || (before == b'.' && text[..start].ends_with("env."));
+        let used =
+            before == b'$' || before == b'{' || (before == b'.' && text[..start].ends_with("env."));
         if used && !defined.contains(name) {
             missing.insert(name.to_string());
         }
@@ -100,7 +115,8 @@ fn undefined_lib_name_is_found_and_named() {
 }
 
 fn first_line_with(job: &str, needle: &str) -> Option<usize> {
-    job.lines().position(|l| l.contains(needle) && !l.trim_start().starts_with('#'))
+    job.lines()
+        .position(|l| l.contains(needle) && !l.trim_start().starts_with('#'))
 }
 
 #[test]
@@ -109,15 +125,27 @@ fn cpanm_and_pytest_are_installed_before_use() {
         for (name, job) in jobs(&text) {
             if let Some(use_at) = first_line_with(&job, "cpanm --notest") {
                 let install = first_line_with(&job, "apt-get install -y cpanminus");
-                assert!(install.is_some_and(|i| i < use_at), "{file}:{name}: cpanm not installed first");
-                let env = first_line_with(&job, "PERL5LIB=$HOME/perl5/lib/perl5\" >> \"$GITHUB_ENV\"");
-                assert!(env.is_some_and(|i| i < use_at), "{file}:{name}: no PERL5LIB in GITHUB_ENV");
+                assert!(
+                    install.is_some_and(|i| i < use_at),
+                    "{file}:{name}: cpanm not installed first"
+                );
+                let env =
+                    first_line_with(&job, "PERL5LIB=$HOME/perl5/lib/perl5\" >> \"$GITHUB_ENV\"");
+                assert!(
+                    env.is_some_and(|i| i < use_at),
+                    "{file}:{name}: no PERL5LIB in GITHUB_ENV"
+                );
                 let path = first_line_with(&job, "$HOME/perl5/bin\" >> \"$GITHUB_PATH\"");
                 assert!(path.is_some(), "{file}:{name}: no perl5/bin in GITHUB_PATH");
             }
             if let Some(use_at) = first_line_with(&job, "-m pytest") {
-                let install = job.lines().position(|l| l.contains("pip install") && l.contains("pytest"));
-                assert!(install.is_some_and(|i| i < use_at), "{file}:{name}: pytest not installed first");
+                let install = job
+                    .lines()
+                    .position(|l| l.contains("pip install") && l.contains("pytest"));
+                assert!(
+                    install.is_some_and(|i| i < use_at),
+                    "{file}:{name}: pytest not installed first"
+                );
             }
         }
     }
@@ -126,18 +154,32 @@ fn cpanm_and_pytest_are_installed_before_use() {
 #[test]
 fn java_jobs_have_setup_java() {
     for (file, text) in workflows() {
-        assert!(!text.contains("JAVA_HOME_"), "{file}: search over JAVA_HOME names");
+        assert!(
+            !text.contains("JAVA_HOME_"),
+            "{file}: search over JAVA_HOME names"
+        );
         for (name, job) in jobs(&text) {
             let uses_java = job.lines().any(|l| {
                 let t = l.trim_start();
                 !t.starts_with('#')
-                    && (t.starts_with("javac ") || t.starts_with("java ") || t.contains("mvn -B") || t.contains("$(find java") && t.contains("javac"))
+                    && (t.starts_with("javac ")
+                        || t.starts_with("java ")
+                        || t.contains("mvn -B")
+                        || t.contains("$(find java") && t.contains("javac"))
             });
             if uses_java {
-                let setup = first_line_with(&job, SETUP_JAVA).unwrap_or_else(|| panic!("{file}:{name}: no setup-java"));
-                let first = job.lines().position(|l| l.contains("javac ") || l.contains("java --") || l.contains("mvn -B")).expect("use");
+                let setup = first_line_with(&job, SETUP_JAVA)
+                    .unwrap_or_else(|| panic!("{file}:{name}: no setup-java"));
+                let first = job
+                    .lines()
+                    .position(|l| {
+                        l.contains("javac ") || l.contains("java --") || l.contains("mvn -B")
+                    })
+                    .expect("use");
                 assert!(setup < first, "{file}:{name}: setup-java after first use");
-                assert!(job.contains("distribution: temurin") && job.contains("java-version: '25'"));
+                assert!(
+                    job.contains("distribution: temurin") && job.contains("java-version: '25'")
+                );
             }
         }
     }
@@ -147,8 +189,13 @@ fn java_jobs_have_setup_java() {
 fn release_check_script() -> String {
     let text = read("cpan.yml");
     let lines: Vec<&str> = text.lines().collect();
-    let at = lines.iter().position(|l| l.contains("- name: Check version and skip existing release")).expect("step");
-    let run = (at..lines.len()).find(|&i| lines[i].trim() == "run: |").expect("run");
+    let at = lines
+        .iter()
+        .position(|l| l.contains("- name: Check version and skip existing release"))
+        .expect("step");
+    let run = (at..lines.len())
+        .find(|&i| lines[i].trim() == "run: |")
+        .expect("run");
     let indent = lines[run + 1].len() - lines[run + 1].trim_start().len();
     let mut script = String::new();
     for l in &lines[run + 1..] {
@@ -168,9 +215,17 @@ fn run_check(tag: &str) -> bool {
     fs::write(tmp.join("Math-RiceMath-Dimensional-v0.2.0.tar.gz"), "").expect("tarball");
     let curl = bin.join("curl");
     fs::write(&curl, "#!/bin/sh\nprintf 404\n").expect("curl");
-    let status = Command::new("chmod").arg("+x").arg(&curl).status().expect("chmod");
+    let status = Command::new("chmod")
+        .arg("+x")
+        .arg(&curl)
+        .status()
+        .expect("chmod");
     assert!(status.success());
-    let path = format!("{}:{}", bin.display(), std::env::var("PATH").unwrap_or_default());
+    let path = format!(
+        "{}:{}",
+        bin.display(),
+        std::env::var("PATH").unwrap_or_default()
+    );
     let out = Command::new("bash")
         .args(["-e", "-c", &release_check_script()])
         .current_dir(&tmp)
