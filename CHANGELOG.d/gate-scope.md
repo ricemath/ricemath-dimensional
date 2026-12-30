@@ -1,0 +1,1 @@
+- Review runs now skip the steps of languages a change does not touch (tools/gate_scope.py, SKYBUILD_REVIEW_BASE). The merge gate is unchanged.
