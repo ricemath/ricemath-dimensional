@@ -500,6 +500,25 @@ LD_LIBRARY_PATH=target/release target/capi/example-shared > target/capi/example-
 diff -u target/capi/example.expected target/capi/example.actual
 diff -u target/capi/example.expected target/capi/example-shared.actual
 
+step "Repository basics: the check tool and its self-test"
+python3 -I tools/check_basics.py --self-test
+python3 -I tools/check_basics.py
+
+step "C library: parts list and pkg-config file of the package"
+BASICS_TMP=$(mktemp -d)
+python3 -I tools/make_sbom.py ricemath-dimensional-capi "$BASICS_TMP/capi.cdx.json"
+test -s "$BASICS_TMP/capi.cdx.json"
+mkdir -p "$BASICS_TMP/pkg/include" "$BASICS_TMP/pkg/lib"
+cp capi/include/*.h "$BASICS_TMP/pkg/include/"
+cp target/release/libricemath_dimensional_capi.so "$BASICS_TMP/pkg/lib/"
+python3 -I tools/c_pkg_config.py "$BASICS_TMP/pkg" ricemath_dimensional_capi
+PKG_CONFIG_PATH="$BASICS_TMP/pkg/lib/pkgconfig" pkg-config --exists ricemath_dimensional_capi
+# shellcheck disable=SC2046
+cc -std=c99 -Wall -Wextra -Werror -pedantic capi/examples/example.c $(PKG_CONFIG_PATH="$BASICS_TMP/pkg/lib/pkgconfig" pkg-config --cflags --libs ricemath_dimensional_capi) -o "$BASICS_TMP/example"
+LD_LIBRARY_PATH="$BASICS_TMP/pkg/lib" "$BASICS_TMP/example" > "$BASICS_TMP/example.actual"
+diff -u target/capi/example.expected "$BASICS_TMP/example.actual"
+rm -rf "$BASICS_TMP"
+
 step "R: build, install and test (r/)"
 sh r/tools/run_tests.sh
 
