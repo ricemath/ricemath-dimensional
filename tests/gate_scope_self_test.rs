@@ -1,4 +1,4 @@
-//! Runs the self-test of tools/gate_scope.py (the review gate that leaves out steps of unchanged languages).
+//! Runs the self-test of `tools/gate_scope.py` (the review gate that leaves out steps of unchanged languages).
 
 use std::path::Path;
 use std::process::Command;
@@ -29,5 +29,8 @@ fn gate_scope_self_test_passes() {
         "gate_scope self-test failed:\n{text}{}",
         String::from_utf8_lossy(&out.stderr)
     );
-    assert!(text.contains("gate_scope self-test: ok"), "unexpected output: {text}");
+    assert!(
+        text.contains("gate_scope self-test: ok"),
+        "unexpected output: {text}"
+    );
 }
