@@ -34,7 +34,7 @@ fn shared_pages_cover_the_api() {
 #[test]
 fn release_notes_name_published_versions_and_dates() {
     // Given the releases, when notes are read, then each registry release has its date.
-    let notes = include_str!("../CHANGELOG.md");
+    let notes = joined("CHANGELOG.md");
     for header in [
         "## Rust 0.1.0 — 2026-12-07",
         "## Rust 0.1.1 — 2026-12-08",
@@ -101,4 +101,15 @@ fn gate_runs_the_page_check_and_its_self_test() {
         .unwrap();
     let success = gate.rfind("GATE GREEN").unwrap();
     assert!(self_test < check && check < success);
+}
+
+/// The text of a joined file, made at run time by `tools/parts.py`.
+fn joined(name: &str) -> String {
+    let out = Command::new("python3")
+        .args(["-I", "tools/parts.py", "--show", name])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .output()
+        .expect("run tools/parts.py");
+    assert!(out.status.success(), "tools/parts.py --show {name} failed");
+    String::from_utf8(out.stdout).expect("utf-8 text")
 }
