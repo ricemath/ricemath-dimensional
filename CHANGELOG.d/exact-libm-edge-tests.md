@@ -1,0 +1,2 @@
+- libm: the version is exact (`=0.2.16`) in `Cargo.toml`, so the same input gives the same bits in each build; a test reads `Cargo.toml` and fails on another version.
+- Tests: new `tests/edge_inputs.rs` (NaN, infinity, -0.0, subnormal and largest numbers in each argument of each plain function, wrong lengths), `tests/properties.rs` (laws with a fixed seed) and `tests/api_names.rs` (each plain function has a pin, an edge test and a place in the validation report or in `docs/validation-gaps.tsv`). The edge test found no function that panics or gives NaN: no behaviour changed.
