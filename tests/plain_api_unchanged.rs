@@ -324,3 +324,13 @@ fn dump_plain_snapshot() {
     }
     println!("END PLAIN SNAPSHOT");
 }
+
+#[test]
+fn libm_version_is_exact() {
+    let manifest = fs::read_to_string("Cargo.toml").unwrap();
+    let line = manifest
+        .lines()
+        .find(|line| line.trim_start().starts_with("libm"))
+        .unwrap();
+    assert!(line.contains("\"=0.2.16\""), "libm is not pinned: {line}");
+}
