@@ -324,3 +324,47 @@ fn dump_plain_snapshot() {
     }
     println!("END PLAIN SNAPSHOT");
 }
+
+#[test]
+fn libm_version_is_exact() {
+    let manifest = fs::read_to_string("Cargo.toml").unwrap();
+    let line = manifest
+        .lines()
+        .find(|line| line.trim_start().starts_with("libm"))
+        .unwrap();
+    assert!(line.contains("\"=0.2.16\""), "libm is not pinned: {line}");
+}
+
+// The functions below have no bit pin: the result is not one float. Each signature is pinned in
+// tests/data/plain_api.txt, and tests/replay_guard.rs and tests/edge_inputs.rs run them.
+// not here: catalog: signature pinned in tests/data/plain_api.txt, result is not a float
+// not here: catalog_len: signature pinned in tests/data/plain_api.txt, result is not a float
+// not here: default_repeating: signature pinned in tests/data/plain_api.txt, result is not a float
+// not here: dimension_power: signature pinned in tests/data/plain_api.txt, result is not a float
+// not here: dimension_product: signature pinned in tests/data/plain_api.txt, result is not a float
+// not here: dimension_quotient: signature pinned in tests/data/plain_api.txt, result is not a float
+// not here: echelon_form: signature pinned in tests/data/plain_api.txt, result is not a float
+// not here: error_kind: signature pinned in tests/data/plain_api.txt, result is not a float
+// not here: error_kind_name: signature pinned in tests/data/plain_api.txt, result is not a float
+// not here: format_dimension: signature pinned in tests/data/plain_api.txt, result is not a float
+// not here: is_repeating_set: signature pinned in tests/data/plain_api.txt, result is not a float
+// not here: note_text: a text function of the uncertain C header, tested in tests/capi_uncertain_abi.rs
+// not here: nullspace_basis: signature pinned in tests/data/plain_api.txt, result is not a float
+// not here: parse_dimension: signature pinned in tests/data/plain_api.txt, result is not a float
+// not here: pi_groups: signature pinned in tests/data/plain_api.txt, result is not a float
+// not here: pi_value: signature pinned in tests/data/plain_api.txt, result is not a float
+// not here: product_dimension: signature pinned in tests/data/plain_api.txt, result is not a float
+// not here: prototype_value: signature pinned in tests/data/plain_api.txt, result is not a float
+// not here: rank: signature pinned in tests/data/plain_api.txt, result is not a float
+// not here: rational_checked_add: signature pinned in tests/data/plain_api.txt, result is not a float
+// not here: rational_checked_div: signature pinned in tests/data/plain_api.txt, result is not a float
+// not here: rational_checked_mul: signature pinned in tests/data/plain_api.txt, result is not a float
+// not here: rational_checked_neg: signature pinned in tests/data/plain_api.txt, result is not a float
+// not here: rational_checked_sub: signature pinned in tests/data/plain_api.txt, result is not a float
+// not here: rational_new: signature pinned in tests/data/plain_api.txt, result is not a float
+// not here: repeating_by_preference: signature pinned in tests/data/plain_api.txt, result is not a float
+// not here: version: signature pinned in tests/data/plain_api.txt, result is not a float
+// not here: is_dimensionless: signature pinned in tests/data/plain_api.txt, result is not a float
+// not here: power: signature pinned in tests/data/plain_api.txt, result is not a float
+// not here: product: signature pinned in tests/data/plain_api.txt, result is not a float
+// not here: quotient: signature pinned in tests/data/plain_api.txt, result is not a float
