@@ -1,7 +1,8 @@
 """Print the state of the interpreter lock before and after the import of the package.
 
-Run it in a fresh process: `python3 gil_probe.py`, or call `probe` in a spawned process. The output is two words, `before after`, each
-`True` or `False`. A Python that has no `sys._is_gil_enabled` always has the lock.
+Run it in a fresh process: `python3 gil_probe.py`, or call `probe` in a spawned process.
+The output is two words, `before after`, each `True` or `False`.
+A Python that has no `sys._is_gil_enabled` always has the lock.
 """
 
 import sys
