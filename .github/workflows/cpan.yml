@@ -13,6 +13,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install cpanm
+        run: |
+          sudo apt-get update && sudo apt-get install -y cpanminus
+          echo "PERL5LIB=$HOME/perl5/lib/perl5" >> "$GITHUB_ENV"
+          echo "$HOME/perl5/bin" >> "$GITHUB_PATH"
       - name: Install test dependency
         run: cpanm --notest Test2::V0
       - name: Build distribution
@@ -51,23 +56,30 @@ jobs:
         run: |
           tag="${GITHUB_REF_NAME#perl-}"
           tag="${tag#v}"
-          archive=(Math-RiceMath-Dimensional-*.tar.gz)
-          test -f "${archive[0]}"
-          dist="${archive[0]#Math-RiceMath-Dimensional-}"
+          archive="$(basename "$(find . -maxdepth 1 -name 'Math-RiceMath-Dimensional-*.tar.gz' -print -quit)")"
+          test -f "$archive"
+          dist="${archive#Math-RiceMath-Dimensional-}"
           dist="${dist%.tar.gz}"
-          test "$tag" = "$dist"
+          test "$tag" = "${dist#v}"
           status="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' "https://fastapi.metacpan.org/v1/release/Math-RiceMath-Dimensional-${dist}")"
+          echo "archive=$archive" >> "$GITHUB_OUTPUT"
           if [ "$status" = 200 ]; then
             echo "already_exists=true" >> "$GITHUB_OUTPUT"
           else
             echo "already_exists=false" >> "$GITHUB_OUTPUT"
           fi
+      - name: Install cpanm
+        if: steps.release.outputs.already_exists == 'false'
+        run: |
+          sudo apt-get update && sudo apt-get install -y cpanminus
+          echo "PERL5LIB=$HOME/perl5/lib/perl5" >> "$GITHUB_ENV"
+          echo "$HOME/perl5/bin" >> "$GITHUB_PATH"
       - name: Install CPAN::Uploader
         if: steps.release.outputs.already_exists == 'false'
         run: cpanm --notest CPAN::Uploader
       - name: Upload to PAUSE
         if: steps.release.outputs.already_exists == 'false'
-        run: cpan-upload -u "$PAUSE_USER" -p "$PAUSE_PASSWORD" "${archive[0]}"
+        run: cpan-upload -u "$PAUSE_USER" -p "$PAUSE_PASSWORD" "${{ steps.release.outputs.archive }}"
         env:
           PAUSE_USER: ${{ secrets.PAUSE_USER }}
           PAUSE_PASSWORD: ${{ secrets.PAUSE_PASSWORD }}
