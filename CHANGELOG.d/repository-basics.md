@@ -1,0 +1,3 @@
+- Repository checks: `tools/check_basics.py` checks the needed files, one version in all packages, pinned actions, links and words of the user pages, and the crate file; the gate runs it with its self-test. The Fortran and R packages now have the version of the crate, and the Rust toolchain is one exact version.
+- Release: the crate file and the C archives have a parts list (SBOM) and a build proof in a public repository, the C archives have a pkg-config file, and the release checks that the crate is compatible with the version on crates.io.
+- Python: a test checks that the import of the package does not turn the interpreter lock on.
