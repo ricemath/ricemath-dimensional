@@ -74,6 +74,21 @@ fn platform_and_archive_workflows_match_the_pinned_template() {
                 "LIB_REPLAY_EXAMPLE: catalog_results",
                 "LIB_REPLAY_EXAMPLE: fixture_results",
             );
+        // The archive workflow also writes a pkg-config file, a parts list and a build proof.
+        let expected = expected
+            .replace(
+                "      - name: Compile and link the staged Unix libraries\n",
+                "      - name: Write the pkg-config file\n        if: runner.os != 'Windows'\n        run: python3 -I tools/c_pkg_config.py \"$PACKAGE\" \"$LIB_CAPI_FILE\"\n      - name: Compile and link the staged Unix libraries\n",
+            )
+            .replace(
+                "    permissions:\n      contents: write\n    steps:\n",
+                "    permissions:\n      contents: write\n      id-token: write\n      attestations: write\n    steps:\n",
+            )
+            .replace(
+                "      - name: Attach the verified archives to the tag release\n",
+                "      - name: Parts list\n        run: python3 -I tools/make_sbom.py ricemath-dimensional-capi dist/ricemath-dimensional-capi.cdx.json\n      - name: Build proof\n        if: ${{ !github.event.repository.private }}\n        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2\n        with:\n          subject-path: \"dist/*.*\"\n      - name: Proof of the parts list\n        if: ${{ !github.event.repository.private }}\n        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2\n        with:\n          subject-path: \"dist/*.*\"\n          sbom-path: dist/ricemath-dimensional-capi.cdx.json\n      - name: Attach the verified archives to the tag release\n",
+            )
+            .replace(" --clobber", " dist/ricemath-dimensional-capi.cdx.json --clobber");
         // The release workflow runs the whole C package test set in every platform job (native,
         // musl, emulated), so every capi/tests/*.rs file runs there. The shared template copy stays as it is.
         let expected = if workflow.contains("Test the C library Rust package tests") {
