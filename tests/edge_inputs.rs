@@ -4,6 +4,7 @@
 use core::fmt::Debug;
 use core::panic::AssertUnwindSafe;
 use ricemath_dimensional::*;
+use ricemath_dimensional::pi::{is_repeating_set, pi_value, prototype_value, repeating_by_preference};
 use std::panic::catch_unwind;
 
 const SPECIAL: [f64; 12] = [
