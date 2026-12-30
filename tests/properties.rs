@@ -53,10 +53,21 @@ const FEW_OPERATIONS: f64 = 1.0e-14;
 fn reynolds_scales_with_speed_and_matches_its_kinematic_form() {
     law(
         13,
-        [(0.5, 2.0e3), (0.01, 50.0), (0.01, 5.0), (1.0e-5, 1.0), (0.5, 4.0)],
+        [
+            (0.5, 2.0e3),
+            (0.01, 50.0),
+            (0.01, 5.0),
+            (1.0e-5, 1.0),
+            (0.5, 4.0),
+        ],
         |[rho, v, l, mu, k]| {
             let base = reynolds(rho, v, l, mu).unwrap();
-            close("scale", reynolds(rho, k * v, l, mu).unwrap(), k * base, FEW_OPERATIONS);
+            close(
+                "scale",
+                reynolds(rho, k * v, l, mu).unwrap(),
+                k * base,
+                FEW_OPERATIONS,
+            );
             close(
                 "kinematic",
                 reynolds_kinematic(v, l, mu / rho).unwrap(),
@@ -71,7 +82,15 @@ fn reynolds_scales_with_speed_and_matches_its_kinematic_form() {
 fn rayleigh_is_grashof_times_prandtl() {
     law(
         29,
-        [(1.0, 20.0), (1.0e-4, 1.0e-2), (1.0, 80.0), (0.1, 5.0), (1.0e-6, 1.0e-4), (1.0e-7, 1.0e-3), (1.0e-6, 1.0e-3)],
+        [
+            (1.0, 20.0),
+            (1.0e-4, 1.0e-2),
+            (1.0, 80.0),
+            (0.1, 5.0),
+            (1.0e-6, 1.0e-4),
+            (1.0e-7, 1.0e-3),
+            (1.0e-6, 1.0e-3),
+        ],
         |[g, beta, dt, l, nu, alpha, d]| {
             let ra = rayleigh(g, beta, dt, l, nu, alpha).unwrap();
             let gr = grashof(g, beta, dt, l, nu).unwrap();
@@ -83,33 +102,74 @@ fn rayleigh_is_grashof_times_prandtl() {
 
 #[test]
 fn nusselt_equals_biot_and_sherwood_equals_mass_biot() {
-    law(31, [(0.1, 1.0e3), (0.001, 10.0), (0.01, 400.0)], |[h, l, k]| {
-        assert_eq!(nusselt(h, l, k).unwrap().to_bits(), biot(h, l, k).unwrap().to_bits());
-        let nu = mass::mass_biot(h, l, k).unwrap();
-        assert_eq!(sherwood(h, l, k).unwrap().to_bits(), nu.to_bits());
-    });
+    law(
+        31,
+        [(0.1, 1.0e3), (0.001, 10.0), (0.01, 400.0)],
+        |[h, l, k]| {
+            assert_eq!(
+                nusselt(h, l, k).unwrap().to_bits(),
+                biot(h, l, k).unwrap().to_bits()
+            );
+            let nu = mass::mass_biot(h, l, k).unwrap();
+            assert_eq!(sherwood(h, l, k).unwrap().to_bits(), nu.to_bits());
+        },
+    );
 }
 
 #[test]
 fn peclet_is_symmetric_in_speed_and_length_and_scales() {
-    law(37, [(0.01, 50.0), (0.01, 5.0), (1.0e-7, 1.0e-3), (0.5, 4.0)], |[v, l, alpha, k]| {
-        assert_eq!(
-            peclet(v, l, alpha).unwrap().to_bits(),
-            peclet(l, v, alpha).unwrap().to_bits()
-        );
-        close("scale", peclet(k * v, l, alpha).unwrap(), k * peclet(v, l, alpha).unwrap(), FEW_OPERATIONS);
-        close("stanton", stanton(k, 1.0, v, 1.0).unwrap(), k / v, FEW_OPERATIONS);
-    });
+    law(
+        37,
+        [(0.01, 50.0), (0.01, 5.0), (1.0e-7, 1.0e-3), (0.5, 4.0)],
+        |[v, l, alpha, k]| {
+            assert_eq!(
+                peclet(v, l, alpha).unwrap().to_bits(),
+                peclet(l, v, alpha).unwrap().to_bits()
+            );
+            close(
+                "scale",
+                peclet(k * v, l, alpha).unwrap(),
+                k * peclet(v, l, alpha).unwrap(),
+                FEW_OPERATIONS,
+            );
+            close(
+                "stanton",
+                stanton(k, 1.0, v, 1.0).unwrap(),
+                k / v,
+                FEW_OPERATIONS,
+            );
+        },
+    );
 }
 
 #[test]
 fn bond_scales_with_the_square_of_the_length() {
-    law(41, [(1.0, 1.0e3), (1.0, 20.0), (1.0e-4, 1.0), (0.01, 0.5), (0.5, 4.0)], |[drho, g, l, sigma, k]| {
-        let base = bond(drho, g, l, sigma).unwrap();
-        close("bond", bond(drho, g, k * l, sigma).unwrap(), k * k * base, FEW_OPERATIONS);
-        let flip = weber(drho, g, l, sigma).unwrap();
-        close("weber", weber(drho, k * g, l, sigma).unwrap(), k * k * flip, FEW_OPERATIONS);
-    });
+    law(
+        41,
+        [
+            (1.0, 1.0e3),
+            (1.0, 20.0),
+            (1.0e-4, 1.0),
+            (0.01, 0.5),
+            (0.5, 4.0),
+        ],
+        |[drho, g, l, sigma, k]| {
+            let base = bond(drho, g, l, sigma).unwrap();
+            close(
+                "bond",
+                bond(drho, g, k * l, sigma).unwrap(),
+                k * k * base,
+                FEW_OPERATIONS,
+            );
+            let flip = weber(drho, g, l, sigma).unwrap();
+            close(
+                "weber",
+                weber(drho, k * g, l, sigma).unwrap(),
+                k * k * flip,
+                FEW_OPERATIONS,
+            );
+        },
+    );
 }
 
 /// A list of `count` random dimensions with small exponents.
@@ -159,12 +219,31 @@ fn the_text_of_a_dimension_parses_back_and_the_product_has_an_inverse() {
 #[test]
 fn a_pi_group_scales_with_its_powers() {
     let group = [Fraction::ONE, Fraction::from_int(-2), Fraction::from_int(3)];
-    law(53, [(0.5, 20.0), (0.5, 20.0), (0.5, 20.0), (0.5, 4.0)], |[a, b, c, k]| {
-        let base = pi_value(&group, &[a, b, c]).unwrap();
-        close("first", pi_value(&group, &[k * a, b, c]).unwrap(), k * base, FEW_OPERATIONS);
-        close("second", pi_value(&group, &[a, k * b, c]).unwrap(), base / (k * k), FEW_OPERATIONS);
-        close("third", pi_value(&group, &[a, b, k * c]).unwrap(), base * k * k * k, FEW_OPERATIONS);
-    });
+    law(
+        53,
+        [(0.5, 20.0), (0.5, 20.0), (0.5, 20.0), (0.5, 4.0)],
+        |[a, b, c, k]| {
+            let base = pi_value(&group, &[a, b, c]).unwrap();
+            close(
+                "first",
+                pi_value(&group, &[k * a, b, c]).unwrap(),
+                k * base,
+                FEW_OPERATIONS,
+            );
+            close(
+                "second",
+                pi_value(&group, &[a, k * b, c]).unwrap(),
+                base / (k * k),
+                FEW_OPERATIONS,
+            );
+            close(
+                "third",
+                pi_value(&group, &[a, b, k * c]).unwrap(),
+                base * k * k * k,
+                FEW_OPERATIONS,
+            );
+        },
+    );
 }
 
 #[test]
