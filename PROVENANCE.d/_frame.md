@@ -13,6 +13,7 @@ Sources an agent may read for this repository. Add a row here first, after a lic
 | E. Buckingham, the pi theorem | - | - | not read | named by the plan row; the theorem as recalled (`read: none`) |
 | pint, sympy.physics.units, uom | - | BSD-3-Clause, BSD-3-Clause, MIT OR Apache-2.0 | not read | units libraries: not read, not ported |
 | `linalg-small` (ricemath) | - | - | not used | named by the plan row; a private elimination is used instead (offline gate) |
+<!-- parts -->
 
 Values: mpmath 1.4.1, numpy 2.5.5, scipy 1.18.1 and fluids 1.3.1 (Python 3.14.4, the oracle environment of
 the owner). The generator calls these packages for values. Their source code was not read.

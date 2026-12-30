@@ -257,7 +257,7 @@ fn given_validation_report_when_counted_then_no_lint_exceptions_remain() {
         "0\n\n"
     );
     assert!(
-        !include_str!("../tools/lint/baseline.txt")
+        !joined("tools/lint/baseline.txt")
             .lines()
             .any(|line| line.starts_with("examples/validation_report.rs "))
     );
@@ -271,8 +271,19 @@ fn given_this_file_when_counted_then_no_expect_remains_for_dead_code_or_unused_i
     }
     assert_eq!(exceptions(include_str!("lint_standard.rs")), "0\n\n");
     assert!(
-        !include_str!("../tools/lint/baseline.txt")
+        !joined("tools/lint/baseline.txt")
             .lines()
             .any(|line| line.starts_with("tests/lint_standard.rs "))
     );
+}
+
+/// The text of a joined file, made at run time by `tools/parts.py`.
+fn joined(name: &str) -> String {
+    let out = Command::new("python3")
+        .args(["-I", "tools/parts.py", "--show", name])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .output()
+        .expect("run tools/parts.py");
+    assert!(out.status.success(), "tools/parts.py --show {name} failed");
+    String::from_utf8(out.stdout).expect("utf-8 text")
 }

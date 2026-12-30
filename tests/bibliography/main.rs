@@ -169,8 +169,20 @@ fn direct_ref_without_locator_fails() {
 #[test]
 fn written_file_that_differs_fails() {
     let s = Sample::new("differs");
+    s.put(
+        "docs/pages/functions.md",
+        "### alpha\n\n**Method:** m.\n\n**Sources:** old.\n",
+    );
+    s.fails_with("docs/pages/functions.md: differs from what --write gives");
+}
+
+#[test]
+fn check_writes_the_made_files_and_does_not_compare_them() {
+    let s = Sample::new("made");
     s.put("docs/pages/bibliography.md", "old\n");
-    s.fails_with("docs/pages/bibliography.md: differs from what --write gives");
+    assert_eq!(s.run("--check").0, 0);
+    let page = fs::read_to_string(s.0.join("docs/pages/bibliography.md")).unwrap();
+    assert!(page.starts_with("# Bibliography"));
 }
 
 #[test]

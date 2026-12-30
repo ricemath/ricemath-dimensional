@@ -3,7 +3,7 @@
 python3 -I tools/bibliography.py --check   fail when the register and the code disagree
 python3 -I tools/bibliography.py --write   write works.bib, the bibliography page, the
                                            `# References` part of each rustdoc, the Sources
-                                           lines of docs/pages/functions.md and one README line
+                                           lines of docs/pages/functions.md
 python3 -I tools/bibliography.py --list    print the public functions found in src/
 Add `--root DIR` to work on another tree (the tests use a small sample tree).
 The form of the files is in docs/bibliography/README.md.
@@ -24,6 +24,7 @@ READ_WORDS = {
 BIB_TYPE = {"paper": "article", "book": "book", "report": "techreport"}
 KINDS = {"published", "textbook", "derived", "definition", "algorithm", "constants", "same-as"}
 ROLES = {"formula", "algorithm", "constants", "range", "see-also"}
+MADE = ("docs/bibliography/works.bib", "docs/pages/bibliography.md")
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 
@@ -392,52 +393,29 @@ class Register:
                 placed = True
         return "\n".join(out)
 
-    def readme(self, text: str) -> str:
-        """Write the README line with the counts."""
-        done = sum(1 for n in self.code if self.complete(n))
-        line = (
-            f"Bibliography register: {done} of {len(self.code)} public functions have a complete "
-            f"source and method entry; {len(self.gaps)} are open gaps. "
-            f"See [the bibliography]({BASE}docs/pages/bibliography.md)."
-        )
-        lines: list[str] = []
-        for x in text.split("\n"):
-            if x.startswith("Bibliography register:"):
-                if lines and lines[-1] == "":
-                    lines.pop()
-                continue
-            lines.append(x)
-        at = next((n for n, x in enumerate(lines) if x == "## Sources"), None)
-        if at is None:
-            return text
-        end = at + 1
-        while end < len(lines) and not lines[end].startswith("## "):
-            end += 1
-        while lines[end - 1] == "":
-            end -= 1
-        return "\n".join([*lines[:end], "", line, *lines[end:]])
-
     def outputs(self) -> dict[str, str]:
         """Make the text of every generated file."""
         out = {"docs/bibliography/works.bib": self.bib(), "docs/pages/bibliography.md": self.page()}
         for rel in sorted({f for f, _ in self.code.values()}):
             out[rel] = self.rustdoc(rel, (self.root / rel).read_text(encoding="utf-8"))
-        for rel, fn in (
-            ("docs/pages/functions.md", self.functions_page),
-            ("README.md", self.readme),
-        ):
-            if (self.root / rel).is_file():
-                out[rel] = fn((self.root / rel).read_text(encoding="utf-8"))
+        rel = "docs/pages/functions.md"
+        if (self.root / rel).is_file():
+            out[rel] = self.functions_page((self.root / rel).read_text(encoding="utf-8"))
         return out
+
+
+def write_one(reg: Register, rel: str, text: str) -> None:
+    """Write one generated file when it differs."""
+    path = reg.root / rel
+    if not path.is_file() or path.read_text(encoding="utf-8") != text:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
 
 
 def write_all(reg: Register) -> None:
     """Write each generated file that differs."""
     for rel, text in reg.outputs().items():
-        path = reg.root / rel
-        if not path.is_file() or path.read_text(encoding="utf-8") != text:
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(text, encoding="utf-8")
+        write_one(reg, rel, text)
 
 
 def check_all(reg: Register) -> int:
@@ -447,7 +425,9 @@ def check_all(reg: Register) -> int:
     if not reg.errors:
         for rel, text in reg.outputs().items():
             path = reg.root / rel
-            if not path.is_file() or path.read_text(encoding="utf-8") != text:
+            if rel in MADE:
+                write_one(reg, rel, text)
+            elif not path.is_file() or path.read_text(encoding="utf-8") != text:
                 reg.errors.append(
                     f"{rel}: differs from what --write gives; "
                     "run python3 -I tools/bibliography.py --write"
