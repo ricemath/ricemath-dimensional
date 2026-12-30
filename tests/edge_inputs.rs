@@ -288,3 +288,44 @@ fn pi_values_with_special_numbers() {
         }
     }
 }
+
+#[test]
+fn exact_fractions_with_extreme_whole_numbers() {
+    let values = [0_i128, 1, -1, i128::MIN, i128::MAX, i128::from(i64::MAX)];
+    for n in values {
+        for d in values {
+            no_panic("rational_new", || Fraction::new(n, d));
+            let Some(a) = Fraction::new(n, d) else {
+                continue;
+            };
+            no_panic("rational_checked_neg", || a.checked_neg());
+            for m in values {
+                for e in values {
+                    let Some(b) = Fraction::new(m, e) else {
+                        continue;
+                    };
+                    no_panic("rational_checked_add", || a.checked_add(b));
+                    no_panic("rational_checked_sub", || a.checked_sub(b));
+                    no_panic("rational_checked_mul", || a.checked_mul(b));
+                    no_panic("rational_checked_div", || a.checked_div(b));
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn functions_without_a_number_argument() {
+    assert!(!catalog().is_empty());
+    assert!(!VERSION.is_empty());
+}
+
+// not here: catalog_len: the length of catalog(), checked in functions_without_a_number_argument
+// not here: dimension_power: tested as Dimension::power in dimension_methods_and_exact_whole_numbers
+// not here: dimension_product: tested as Dimension::product in dimension_methods_and_exact_whole_numbers
+// not here: dimension_quotient: tested as Dimension::quotient in dimension_methods_and_exact_whole_numbers
+// not here: echelon_form: tested as Echelon::new in rank_product_dimension_and_nullspace_with_extreme_numbers
+// not here: error_kind: maps an integer code to a kind, no float argument and no panic path in the C layer
+// not here: error_kind_name: gives a text
+// not here: note_text: gives a text
+// not here: version: gives a text, checked in functions_without_a_number_argument

@@ -1,0 +1,16 @@
+# function<TAB>reason: plain functions of the C header that have no rows in validation-report.json
+catalog_len	gives the length of the catalog, a whole number: compared in tests/catalog.rs
+dimension_power	exact whole numbers: compared bit for bit in tests/similarity.rs and checked by laws in tests/properties.rs
+dimension_product	exact whole numbers: checked by laws in tests/properties.rs
+dimension_quotient	exact whole numbers: checked by laws in tests/properties.rs
+echelon_form	exact fractions: compared in tests/matrix.rs
+error_kind	maps an error code to a kind, a whole number
+error_kind_name	gives a text
+note_text	gives a text
+rational_checked_add	exact whole numbers: no float result
+rational_checked_div	exact whole numbers: no float result
+rational_checked_mul	exact whole numbers: no float result
+rational_checked_neg	exact whole numbers: no float result
+rational_checked_sub	exact whole numbers: no float result
+rational_new	exact whole numbers: no float result
+version	gives a text
