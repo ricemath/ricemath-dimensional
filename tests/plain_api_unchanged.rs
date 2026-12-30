@@ -364,3 +364,7 @@ fn libm_version_is_exact() {
 // not here: rational_new: signature pinned in tests/data/plain_api.txt, result is not a float
 // not here: repeating_by_preference: signature pinned in tests/data/plain_api.txt, result is not a float
 // not here: version: signature pinned in tests/data/plain_api.txt, result is not a float
+// not here: is_dimensionless: signature pinned in tests/data/plain_api.txt, result is not a float
+// not here: power: signature pinned in tests/data/plain_api.txt, result is not a float
+// not here: product: signature pinned in tests/data/plain_api.txt, result is not a float
+// not here: quotient: signature pinned in tests/data/plain_api.txt, result is not a float

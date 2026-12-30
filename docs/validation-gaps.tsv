@@ -14,3 +14,8 @@ rational_checked_neg	exact whole numbers: no float result
 rational_checked_sub	exact whole numbers: no float result
 rational_new	exact whole numbers: no float result
 version	gives a text
+is_dimensionless	gives a flag, not a number: checked in tests/edge_inputs.rs
+new	method of Dimension with whole numbers: no float result
+power	exact whole numbers: checked by laws in tests/properties.rs
+product	exact whole numbers: checked by laws in tests/properties.rs
+quotient	exact whole numbers: checked by laws in tests/properties.rs
