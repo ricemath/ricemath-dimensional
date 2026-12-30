@@ -169,7 +169,10 @@ fn direct_ref_without_locator_fails() {
 #[test]
 fn written_file_that_differs_fails() {
     let s = Sample::new("differs");
-    s.put("docs/pages/functions.md", "### alpha\n\n**Method:** m.\n\n**Sources:** old.\n");
+    s.put(
+        "docs/pages/functions.md",
+        "### alpha\n\n**Method:** m.\n\n**Sources:** old.\n",
+    );
     s.fails_with("docs/pages/functions.md: differs from what --write gives");
 }
 
