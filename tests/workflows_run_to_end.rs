@@ -17,6 +17,10 @@ fn read(name: &str) -> String {
 fn workflows() -> Vec<(String, String)> {
     let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join(".github/workflows");
     let mut out = Vec::new();
+    if !dir.is_dir() {
+        println!("no .github/workflows folder here (unpacked crate): skipped");
+        return out;
+    }
     for entry in fs::read_dir(dir).expect("workflow folder") {
         let name = entry
             .expect("entry")
@@ -239,6 +243,13 @@ fn run_check(tag: &str) -> bool {
 
 #[test]
 fn tag_check_passes_for_matching_tags_and_fails_for_other() {
+    if !Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join(".github/workflows")
+        .is_dir()
+    {
+        println!("no .github/workflows folder here (unpacked crate): skipped");
+        return;
+    }
     assert!(run_check("v0.2.0"));
     assert!(run_check("perl-v0.2.0"));
     assert!(!run_check("v0.2.1"));
