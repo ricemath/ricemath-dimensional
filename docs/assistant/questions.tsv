@@ -1,0 +1,35 @@
+is the flow in my pipe turbulent or laminar	reynolds
+how fast is the aircraft compared with the speed of sound	mach
+what is the open channel flow regime with a free surface	froude
+will my droplet break up in the spray	weber
+how strongly does heating drive natural convection	rayleigh
+how many independent base units are in my list of quantities	rank
+which quantities should I repeat when I build dimensionless groups without any preference	default_repeating
+how do I scale a model test up to the full size system	prototype_value
+read the units from a text string	parse_dimension
+is the reaction in my catalyst pellet limited by pore diffusion	thiele_modulus
+how fast does ice melt with a given temperature difference	stefan
+heat entering a pipe near the entrance	graetz
+vortex shedding frequency behind a cylinder	strouhal
+is the gas rarefied in a tiny channel	knudsen
+viscous heating in very high speed flow	eckert
+how strong is the secondary flow in a coiled tube	dean
+liquid metal flow in a magnetic field	hartmann
+how well does a particle follow an air stream	stokes_number
+look up a dimensionless number from its symbol	find
+list all the named dimensionless numbers	catalog
+does the product of these quantities cancel the units	product_dimension
+write a dimension as text	format_dimension
+flow in a rotating weather system with the Coriolis effect	rossby
+how fast does a dissolved substance mix compared with momentum	schmidt
+heat flux over latent heat for a flowing liquid that vaporizes	boiling
+lumped capacitance check for a quenching solid	biot
+convection coefficient of a cooled surface compared with conduction	nusselt
+water hammer and compressibility of a liquid	cauchy
+jet breakup in inkjet printing	ohnesorge
+which set of repeating variables is valid	is_repeating_set
+ratio of thermal diffusivity to mass diffusivity in evaporation cooling	lewis
+whole number powers that make the units cancel	nullspace_basis
+what is the value of a dimensionless group for my measurements	pi_value
+reactor conversion from reaction time and residence time	damkohler
+shape of a bubble rising in a liquid	morton
