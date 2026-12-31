@@ -8,6 +8,17 @@ use core::fmt;
 use crate::float::Float;
 
 /// Why a function gave no value.
+///
+/// The first invalid argument in signature order is reported, even if a numerator is zero.
+/// An argument that becomes nonfinite after conversion to f32 gives InvalidInput.
+/// With valid finite arguments, result overflow gives NoValue.
+///
+/// # Examples
+/// ```
+/// use ricemath_dimensional::{mach, Error};
+/// assert!(matches!(mach(1.0_f64, 0.0), Err(Error::InvalidInput { name: "c", .. })));
+/// assert!(matches!(mach(f64::MAX, 0.5), Err(Error::NoValue { .. })));
+/// ```
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum Error {

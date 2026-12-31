@@ -1,3 +1,19 @@
+///
+/// # Examples
+/// ```
+/// use ricemath_dimensional::{find, Number};
+/// let number: &Number = find("Fr")?;
+/// assert_eq!(number.function, "froude");
+/// assert_eq!(number.denominator, 2);
+/// # Ok::<(), ricemath_dimensional::Error>(())
+/// ```
+///
+/// # Examples
+/// ```
+/// use ricemath_dimensional::{Dimension, Factor};
+/// let factor = Factor { name: "l", dimension: Dimension::LENGTH, exponent: 1 };
+/// assert_eq!(factor.dimension, Dimension::LENGTH);
+/// ```
 //! The catalog of the named dimensionless numbers of the crate: symbol, name, function,
 //! definition and the dimensions of the factors.
 //!

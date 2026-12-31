@@ -24,9 +24,24 @@ use crate::error::{Error, invalid, too_large};
 use num_core::Fraction;
 
 /// The largest number of variables of a dimension matrix (16).
+///
+/// # Examples
+/// ```
+/// use ricemath_dimensional::{rank, Dimension, MAX_VARIABLES};
+/// let vars = [Dimension::LENGTH; MAX_VARIABLES];
+/// assert_eq!(rank(&vars), Ok(1));
+/// ```
 pub const MAX_VARIABLES: usize = 16;
 
 /// The largest magnitude of an exponent of a variable of a dimension matrix (16).
+///
+/// # Examples
+/// ```
+/// use ricemath_dimensional::{rank, Dimension, MAX_EXPONENT};
+/// let dimension = Dimension::LENGTH.power(i64::from(MAX_EXPONENT))?;
+/// assert_eq!(rank(&[dimension]), Ok(1));
+/// # Ok::<(), ricemath_dimensional::Error>(())
+/// ```
 pub const MAX_EXPONENT: i32 = 16;
 
 /// Checks the input rule of `vars`.
@@ -53,6 +68,15 @@ pub(crate) fn check_variables(vars: &[Dimension]) -> Result<(), Error> {
 /// entry at or below the current row; the pivot row is divided by the pivot; the column is
 /// cleared in every other row. The result is unique: the pivot columns are the first
 /// independent columns in index order, and the entries are exact.
+///
+/// # Examples
+/// ```
+/// use ricemath_dimensional::{Dimension, Echelon};
+/// let form = Echelon::new(&[Dimension::LENGTH, Dimension::AREA, Dimension::TIME])?;
+/// assert_eq!(form.rank(), 2);
+/// assert_eq!(form.variables(), 3);
+/// # Ok::<(), ricemath_dimensional::Error>(())
+/// ```
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Echelon {
     rows: [[Fraction; MAX_VARIABLES]; BASE_COUNT],

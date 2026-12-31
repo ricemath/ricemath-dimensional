@@ -11,6 +11,15 @@ Engineers, scientists and students can use it in their own programs.
 
 The C library is a thin layer over the Rust library. It has no formula of its own. It uses stack arrays, no allocation and no state. The header `ricemath_dimensional.h` also works in C++.
 
+## Argument errors
+
+For numeric domain errors, the first invalid argument in signature order is reported,
+even when a numerator is zero. All arguments must pass validation before evaluation.
+Null-pointer checks precede argument conversion and core validation.
+An argument that becomes nonfinite after conversion to `f32` gives `InvalidInput`
+(`invalid_input` in the C status). A result overflow with valid finite inputs gives
+`NoValue` (`no_value` in the C status).
+
 ## Install
 
 The C library is in this repository. It is in no package registry. Build it from a checkout.

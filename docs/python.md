@@ -1,5 +1,13 @@
 # Python package
 
+## Argument errors
+
+For numeric domain errors, the first invalid argument in signature order is reported,
+even when a numerator is zero. All arguments must pass validation before evaluation.
+An argument that becomes nonfinite after conversion to `f32` gives `InvalidInput`
+(`invalid_input` in the C status). A result overflow with valid finite inputs gives
+`NoValue` (`no_value` in the C status).
+
 ## Install
 
 ```sh

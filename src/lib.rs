@@ -82,6 +82,8 @@ pub use number::ExactNumber;
 
 /// The old name of [`Fraction`], the shared exact fraction type. Use `Fraction`.
 ///
+/// # Examples
+///
 /// A type name in user code still builds, with a deprecation warning:
 ///
 /// ```compile_fail
@@ -107,6 +109,12 @@ pub use nullspace::nullspace_basis;
 pub use pi::{default_repeating, pi_groups};
 
 /// The crate version, from `Cargo.toml`.
+///
+/// # Examples
+/// ```
+/// use ricemath_dimensional::VERSION;
+/// assert!(!VERSION.is_empty());
+/// ```
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
 // Integer and exact-ratio forms.
