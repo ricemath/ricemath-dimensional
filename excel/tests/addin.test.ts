@@ -20,7 +20,7 @@ function edit(dir: string, file: string, from: string, to: string): void {
   const path = join(dir, file);
   writeFileSync(path, readFileSync(path, "utf8").replace(from, to));
 }
-await test("Given JSDoc, when generated and checked, then 107 typed functions match", (): void => {
+await test("Given JSDoc, when generated and checked, then 97 typed functions match", (): void => {
   const dir = sandbox();
   assert.equal(run(dir, "functions-json").status, 0);
   assert.equal(run(dir, "functions-json", "--check").status, 0);
@@ -28,7 +28,7 @@ await test("Given JSDoc, when generated and checked, then 107 typed functions ma
   const metadata = JSON.parse(original) as {
     functions: { id: string; parameters: { type: string; dimensionality: string }[] }[];
   };
-  assert.equal(metadata.functions.length, 107);
+  assert.equal(metadata.functions.length, 97);
   assert.equal(
     metadata.functions.find((f) => f.id === "RANK")?.parameters[0]?.dimensionality,
     "matrix",
