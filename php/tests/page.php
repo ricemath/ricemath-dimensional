@@ -7,15 +7,14 @@ require __DIR__ . '/bootstrap.php';
 
 $page = (string) file_get_contents(dirname(__DIR__) . '/README.md');
 Check::that(!str_contains($page, 'in preparation'), 'the page still says in preparation');
-foreach (['Maven Central', 'Packagist', 'NuGet', 'composer require ricemath/'] as $banned) {
-    $line = '';
-    foreach (explode("\n", $page) as $l) {
-        if (str_contains($l, $banned) && !str_contains($l, 'not on') && !str_contains($l, 'not ')) {
-            $line = $l;
-        }
-    }
-    Check::that($line === '', "the page says: $line");
-}
+$command = (int) strpos($page, 'composer require ricemath/dimensional');
+$fallback = (int) strpos($page, 'If the registry does not have this version');
+Check::that($command > 0, 'the install command is missing');
+Check::that($command < $fallback, 'the install command must come before the build fallback');
+Check::that(
+    preg_match('/\bnot\s+(?:yet\s+)?(?:on|in)\s+(?:NuGet|Maven Central|npm|CPAN|PyPI|crates\.io|Packagist)\b/i', $page) === 0,
+    'the page says that the package is absent from a registry'
+);
 foreach (['## Release notes', 'ffi.enable', 'preload', 'RICEMATH_DIMENSIONAL_LIB', 'path repository'] as $word) {
     Check::that(str_contains($page, $word), "the page lacks $word");
 }
