@@ -1,0 +1,1 @@
+- Add generated integer and exact-ratio forms for flow, forces, heat, mass transfer and convection. Keep square-root definitions rounded and record unsupported generator forms in the module lists.
