@@ -45,4 +45,11 @@ mod tests {
         let big = pi_value_ratio(&[Fraction::from_int(-1)], &[9_007_199_254_740_993_i64], &mut [0.0; 64]);
         assert_eq!(big.err(), Some(number::refused("values")));
     }
+
+    #[test]
+    fn prototype_value_forms() {
+        assert_eq!(prototype_value_ratio(&[Fraction::from_int(1)], &[4_i64], &[1_i64], 0, &mut [0.0; 64]), super::super::prototype_value(&[Fraction::from_int(1)], &[4.0], &[1.0], 0));
+        let big = prototype_value_ratio(&[Fraction::from_int(1)], &[9_007_199_254_740_993_i64], &[1_i64], 0, &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("model")));
+    }
 }

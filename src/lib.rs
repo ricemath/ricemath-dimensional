@@ -109,6 +109,14 @@ pub use pi::{default_repeating, pi_groups};
 /// The crate version, from `Cargo.toml`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
+// Integer and exact-ratio forms.
+pub use convection::{grashof_ratio, rayleigh_ratio, richardson_ratio, eckert_ratio};
+pub use flow::{reynolds_ratio, reynolds_kinematic_ratio, mach_ratio, froude_ratio, euler_ratio};
+pub use forces::{strouhal_ratio, weber_ratio, capillary_ratio, bond_ratio, archimedes_ratio, galilei_ratio, morton_ratio, ohnesorge_ratio, dean_ratio, rossby_ratio, ekman_ratio, cauchy_ratio, stokes_number_ratio, hartmann_ratio};
+pub use heat::{prandtl_ratio, nusselt_ratio, biot_ratio, peclet_ratio, stanton_ratio, fourier_ratio, jakob_ratio, stefan_ratio, graetz_ratio, boiling_ratio};
+pub use mass::{schmidt_ratio, sherwood_ratio, lewis_ratio, mass_peclet_ratio, damkohler_ratio, thiele_modulus_ratio, mass_stanton_ratio, mass_biot_ratio};
+pub use pi::{pi_value_ratio, prototype_value_ratio};
+
 // Optional uncertainty forms.
 pub use convection::{
     eckert_propagate, eckert_u, grashof_propagate, grashof_u, rayleigh_propagate, rayleigh_u,

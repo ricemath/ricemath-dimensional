@@ -1,11 +1,11 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-prandtl	yes	native	yes	rounded	yes		2.0_f64, 3.0, 4.0	
-nusselt	yes	native	yes	rounded	yes		3.0_f64, 2.0, 4.0	
-biot	yes	native	yes	rounded	yes		3.0_f64, 2.0, 4.0	
-peclet	yes	native	yes	rounded	yes		3.0_f64, 2.0, 4.0	
-stanton	yes	native	yes	rounded	yes		3.0_f64, 2.0, 1.0, 4.0	
-fourier	yes	native	yes	rounded	yes		2.0_f64, 3.0, 4.0	
-jakob	yes	native	yes	rounded	yes		2.0_f64, 3.0, 4.0	
-stefan	yes	native	yes	rounded	yes		2.0_f64, 3.0, 4.0	
-graetz	yes	native	yes	rounded	yes		2.0_f64, 4.0, 8.0, 2.0	
-boiling	yes	native	yes	rounded	yes		8.0_f64, 2.0, 4.0	
+prandtl	yes	native	yes	exact	yes	cp * mu / (k)	2.0_f64, 3.0, 4.0	
+nusselt	yes	native	yes	exact	yes	h * l / (k)	3.0_f64, 2.0, 4.0	
+biot	yes	native	yes	exact	yes	h * l / (k)	3.0_f64, 2.0, 4.0	
+peclet	yes	native	yes	exact	yes	v * l / (alpha)	3.0_f64, 2.0, 4.0	
+stanton	yes	native	yes	exact	yes	h / (rho * v * cp)	3.0_f64, 2.0, 1.0, 4.0	
+fourier	yes	native	yes	exact	yes	alpha * t / (l * l)	2.0_f64, 3.0, 4.0	
+jakob	yes	native	yes	exact	yes	cp * dt / (h_fg)	2.0_f64, 3.0, 4.0	
+stefan	yes	native	yes	exact	yes	cp * dt / (l_f)	2.0_f64, 3.0, 4.0	
+graetz	yes	native	yes	exact	yes	v * d * d / (x * alpha)	2.0_f64, 4.0, 8.0, 2.0	
+boiling	yes	native	yes	exact	yes	q / (mass_flux * h_fg)	8.0_f64, 2.0, 4.0	

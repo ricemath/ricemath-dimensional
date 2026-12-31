@@ -1,16 +1,16 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-strouhal	yes	native	yes	rounded	yes		3.0_f64, 2.0, 4.0	
-knudsen	yes	native	yes	rounded	yes		2.0_f64, 4.0	
-weber	yes	native	yes	rounded	yes		3.0_f64, 2.0, 4.0, 2.0	
-capillary	yes	native	yes	rounded	yes		3.0_f64, 2.0, 4.0	
-bond	yes	native	yes	rounded	yes		3.0_f64, 2.0, 4.0, 2.0	
-archimedes	yes	native	yes	rounded	yes		1.0_f64, 1.0, 1.0, 1.0, 1.0	
-galilei	yes	native	yes	rounded	yes		1.0_f64, 1.0, 1.0	
-morton	yes	native	yes	rounded	yes		1.0_f64, 1.0, 1.0, 1.0, 1.0	
+strouhal	yes	native	yes	exact	yes	f * l / (v)	3.0_f64, 2.0, 4.0	
+knudsen	yes	native	yes	-	-		2.0_f64, 4.0	ratio: generator formula parser treats parameter lambda as a keyword
+weber	yes	native	yes	exact	yes	rho * v * v * l / (sigma)	3.0_f64, 2.0, 4.0, 2.0	
+capillary	yes	native	yes	exact	yes	mu * v / (sigma)	3.0_f64, 2.0, 4.0	
+bond	yes	native	yes	exact	yes	drho * g * l * l / (sigma)	3.0_f64, 2.0, 4.0, 2.0	
+archimedes	yes	native	yes	exact	yes	rho * drho * g * l * l * l / (mu * mu)	1.0_f64, 1.0, 1.0, 1.0, 1.0	
+galilei	yes	native	yes	exact	yes	g * l * l * l / (nu * nu)	1.0_f64, 1.0, 1.0	
+morton	yes	native	yes	exact	yes	g * mu * mu * mu * mu * drho / (rho * rho * sigma * sigma * sigma)	1.0_f64, 1.0, 1.0, 1.0, 1.0	
 ohnesorge	yes	native	yes	rounded	yes		1.0_f64, 1.0, 1.0, 1.0	
 dean	yes	native	yes	rounded	yes		1.0_f64, 1.0, 1.0, 1.0, 1.0	
-rossby	yes	native	yes	rounded	yes		1.0_f64, 1.0, 1.0	
-ekman	yes	native	yes	rounded	yes		1.0_f64, 1.0, 1.0	
-cauchy	yes	native	yes	rounded	yes		1.0_f64, 1.0, 1.0	
-stokes_number	yes	native	yes	rounded	yes		1.0_f64, 1.0, 1.0	
+rossby	yes	native	yes	exact	yes	v / (f * l)	1.0_f64, 1.0, 1.0	
+ekman	yes	native	yes	exact	yes	nu / (f * l * l)	1.0_f64, 1.0, 1.0	
+cauchy	yes	native	yes	exact	yes	rho * v * v / (k_bulk)	1.0_f64, 1.0, 1.0	
+stokes_number	yes	native	yes	exact	yes	tau * v / (l)	1.0_f64, 1.0, 1.0	
 hartmann	yes	native	yes	rounded	yes		1.0_f64, 1.0, 1.0, 1.0	
