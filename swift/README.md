@@ -16,11 +16,17 @@ This release is for Swift 6 on Linux. The parts for iPhone and Mac are not in th
 
 ## Install
 
-The package is not in a package index. Build it from the source. You need Swift 6, `cargo` and a checkout of the repository.
+Add the package product from a checkout in your `Package.swift`:
+
+```swift
+.package(path: "../ricemath-dimensional/swift")
+.product(name: "RiceMathDimensional", package: "swift")
+```
+
+If the registry does not have this version, build it from the source. You need Swift 6, `cargo` and a checkout of the repository.
 
 1. Build the C library: `cargo build --release -p ricemath-dimensional-capi`. This makes `target/release/libricemath_dimensional_capi.so`.
-2. In your `Package.swift`, add a path dependency on the `swift/` folder of the checkout: `.package(path: "../ricemath-dimensional/swift")`. Add the product to your target: `.product(name: "RiceMathDimensional", package: "swift")`. The name of the package is the name of its folder.
-3. Build your program with the folder of the C library on the linker path and on the run path: `swift build -Xlinker -L -Xlinker <folder of the C library> -Xlinker -rpath -Xlinker <folder of the C library>`.
+2. Build your program with the folder of the C library on the linker path and on the run path: `swift build -Xlinker -L -Xlinker <folder of the C library> -Xlinker -rpath -Xlinker <folder of the C library>`.
 
 ## Quick start
 

@@ -16,7 +16,11 @@ Visual Basic has no separate package. It calls the assembly `RiceMath.Dimensiona
 
 ## Install
 
-The package is not on NuGet. Build it from the source:
+```text
+dotnet add package RiceMath.Dimensional --version 0.1.2
+```
+
+If the registry does not have this version, build it from the source:
 
 1. Build the C library from a checkout of the repository: `cargo build --release -p ricemath-dimensional-capi`. This makes `target/release/libricemath_dimensional_capi.so` (`.dylib` on macOS, `.dll` on Windows).
 2. Add a project reference to the assembly project from your project: `<ProjectReference Include="csharp/src/RiceMath.Dimensional.csproj" />`. Use the right path from your project file.

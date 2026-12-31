@@ -41,6 +41,6 @@ swift run --package-path swift --scratch-path "$OUT" -Xswiftc -warnings-as-error
 awk '/^<!-- expected output of swift\/examples\/main.swift -->$/ { marker=1; next } marker && /^```text$/ { block=1; next } block && /^```$/ { exit } block { print }' swift/README.md > "$OUT/example.expected"
 test -s "$OUT/example.expected" || fail "the page has no expected output of the example"
 diff -u "$OUT/example.expected" "$OUT/example.actual"
-EXAMPLE_ON_PAGE=$(awk '/^```swift$/ { block=1; next } block && /^```$/ { exit } block { print }' swift/README.md)
+EXAMPLE_ON_PAGE=$(awk '/^## Quick start$/ { quick_start=1; next } quick_start && /^```swift$/ { block=1; next } block && /^```$/ { exit } block { print }' swift/README.md)
 test "$EXAMPLE_ON_PAGE" = "$(cat swift/examples/main.swift)" || fail "the example on the page differs from swift/examples/main.swift"
 echo "Swift gate passed"
