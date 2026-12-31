@@ -82,6 +82,18 @@ fn grashof_forms() {
         Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
         expected
     );
+    assert_eq!(
+        call!(rm_dimensional_grashof_ratio(
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 1, den: 1 },
+            RmRatio { num: 1, den: 1 },
+            RmRatio { num: 1, den: 1 },
+            RmRatio { num: 1, den: 1 },
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        257
+    );
 }
 
 #[test]
@@ -161,6 +173,19 @@ fn rayleigh_forms() {
         Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
         expected
     );
+    assert_eq!(
+        call!(rm_dimensional_rayleigh_ratio(
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 1, den: 1 },
+            RmRatio { num: 1, den: 1 },
+            RmRatio { num: 1, den: 1 },
+            RmRatio { num: 1, den: 1 },
+            RmRatio { num: 1, den: 1 },
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        257
+    );
 }
 
 #[test]
@@ -236,6 +261,18 @@ fn richardson_forms() {
         Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
         expected
     );
+    assert_eq!(
+        call!(rm_dimensional_richardson_ratio(
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 1, den: 1 },
+            RmRatio { num: 1, den: 1 },
+            RmRatio { num: 1, den: 1 },
+            RmRatio { num: 1, den: 1 },
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        257
+    );
 }
 
 #[test]
@@ -296,6 +333,16 @@ fn eckert_forms() {
     assert_eq!(
         Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
         expected
+    );
+    assert_eq!(
+        call!(rm_dimensional_eckert_ratio(
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 1, den: 1 },
+            RmRatio { num: 1, den: 1 },
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        257
     );
 }
 
@@ -367,6 +414,17 @@ fn reynolds_forms() {
         Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
         expected
     );
+    assert_eq!(
+        call!(rm_dimensional_reynolds_ratio(
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 1, den: 1 },
+            RmRatio { num: 1, den: 1 },
+            RmRatio { num: 1, den: 1 },
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        257
+    );
 }
 
 #[test]
@@ -433,6 +491,16 @@ fn reynolds_kinematic_forms() {
         Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
         expected
     );
+    assert_eq!(
+        call!(rm_dimensional_reynolds_kinematic_ratio(
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 1, den: 1 },
+            RmRatio { num: 1, den: 1 },
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        257
+    );
 }
 
 #[test]
@@ -487,6 +555,15 @@ fn mach_forms() {
         Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
         expected
     );
+    assert_eq!(
+        call!(rm_dimensional_mach_ratio(
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 1, den: 1 },
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        257
+    );
 }
 
 #[test]
@@ -536,6 +613,40 @@ fn froude_forms() {
     );
     let expected = ricemath_dimensional::flow::froude_ratio(3_i64, 2_i64, 9_i64).unwrap();
     assert_eq!(r, expected);
+    assert_eq!(
+        call!(rm_dimensional_froude_ratio(
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 1, den: 1 },
+            RmRatio { num: 1, den: 1 },
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        257
+    );
+
+    assert_eq!(
+        call!(rm_dimensional_froude_i64(
+            9_007_199_254_740_993,
+            1,
+            1,
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        257
+    );
+    assert_eq!(
+        call!(rm_dimensional_froude_ratio(
+            RmRatio {
+                num: 9_007_199_254_740_993,
+                den: 1
+            },
+            RmRatio { num: 1, den: 1 },
+            RmRatio { num: 1, den: 1 },
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        257
+    );
 }
 
 #[test]
@@ -593,6 +704,16 @@ fn euler_forms() {
     assert_eq!(
         Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
         expected
+    );
+    assert_eq!(
+        call!(rm_dimensional_euler_ratio(
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 1, den: 1 },
+            RmRatio { num: 1, den: 1 },
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        257
     );
 }
 
@@ -654,6 +775,16 @@ fn strouhal_forms() {
     assert_eq!(
         Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
         expected
+    );
+    assert_eq!(
+        call!(rm_dimensional_strouhal_ratio(
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 1, den: 1 },
+            RmRatio { num: 1, den: 1 },
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        257
     );
 }
 
@@ -720,6 +851,17 @@ fn weber_forms() {
         Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
         expected
     );
+    assert_eq!(
+        call!(rm_dimensional_weber_ratio(
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 1, den: 1 },
+            RmRatio { num: 1, den: 1 },
+            RmRatio { num: 1, den: 1 },
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        257
+    );
 }
 
 #[test]
@@ -780,6 +922,16 @@ fn capillary_forms() {
     assert_eq!(
         Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
         expected
+    );
+    assert_eq!(
+        call!(rm_dimensional_capillary_ratio(
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 1, den: 1 },
+            RmRatio { num: 1, den: 1 },
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        257
     );
 }
 
@@ -845,6 +997,17 @@ fn bond_forms() {
     assert_eq!(
         Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
         expected
+    );
+    assert_eq!(
+        call!(rm_dimensional_bond_ratio(
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 1, den: 1 },
+            RmRatio { num: 1, den: 1 },
+            RmRatio { num: 1, den: 1 },
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        257
     );
 }
 
@@ -919,6 +1082,18 @@ fn archimedes_forms() {
         Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
         expected
     );
+    assert_eq!(
+        call!(rm_dimensional_archimedes_ratio(
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 1, den: 1 },
+            RmRatio { num: 1, den: 1 },
+            RmRatio { num: 1, den: 1 },
+            RmRatio { num: 1, den: 1 },
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        257
+    );
 }
 
 #[test]
@@ -976,6 +1151,16 @@ fn galilei_forms() {
     assert_eq!(
         Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
         expected
+    );
+    assert_eq!(
+        call!(rm_dimensional_galilei_ratio(
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 1, den: 1 },
+            RmRatio { num: 1, den: 1 },
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        257
     );
 }
 
@@ -1048,6 +1233,18 @@ fn morton_forms() {
         Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
         expected
     );
+    assert_eq!(
+        call!(rm_dimensional_morton_ratio(
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 1, den: 1 },
+            RmRatio { num: 1, den: 1 },
+            RmRatio { num: 1, den: 1 },
+            RmRatio { num: 1, den: 1 },
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        257
+    );
 }
 
 #[test]
@@ -1105,6 +1302,43 @@ fn ohnesorge_forms() {
     let expected =
         ricemath_dimensional::forces::ohnesorge_ratio(1_i64, 1_i64, 1_i64, 1_i64).unwrap();
     assert_eq!(r, expected);
+    assert_eq!(
+        call!(rm_dimensional_ohnesorge_ratio(
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 1, den: 1 },
+            RmRatio { num: 1, den: 1 },
+            RmRatio { num: 1, den: 1 },
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        257
+    );
+
+    assert_eq!(
+        call!(rm_dimensional_ohnesorge_i64(
+            9_007_199_254_740_993,
+            1,
+            1,
+            1,
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        257
+    );
+    assert_eq!(
+        call!(rm_dimensional_ohnesorge_ratio(
+            RmRatio {
+                num: 9_007_199_254_740_993,
+                den: 1
+            },
+            RmRatio { num: 1, den: 1 },
+            RmRatio { num: 1, den: 1 },
+            RmRatio { num: 1, den: 1 },
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        257
+    );
 }
 
 #[test]
@@ -1167,6 +1401,46 @@ fn dean_forms() {
     let expected =
         ricemath_dimensional::forces::dean_ratio(1_i64, 1_i64, 1_i64, 1_i64, 1_i64).unwrap();
     assert_eq!(r, expected);
+    assert_eq!(
+        call!(rm_dimensional_dean_ratio(
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 1, den: 1 },
+            RmRatio { num: 1, den: 1 },
+            RmRatio { num: 1, den: 1 },
+            RmRatio { num: 1, den: 1 },
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        257
+    );
+
+    assert_eq!(
+        call!(rm_dimensional_dean_i64(
+            9_007_199_254_740_993,
+            1,
+            1,
+            1,
+            1,
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        257
+    );
+    assert_eq!(
+        call!(rm_dimensional_dean_ratio(
+            RmRatio {
+                num: 9_007_199_254_740_993,
+                den: 1
+            },
+            RmRatio { num: 1, den: 1 },
+            RmRatio { num: 1, den: 1 },
+            RmRatio { num: 1, den: 1 },
+            RmRatio { num: 1, den: 1 },
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        257
+    );
 }
 
 #[test]
@@ -1224,6 +1498,16 @@ fn rossby_forms() {
     assert_eq!(
         Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
         expected
+    );
+    assert_eq!(
+        call!(rm_dimensional_rossby_ratio(
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 1, den: 1 },
+            RmRatio { num: 1, den: 1 },
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        257
     );
 }
 
@@ -1283,6 +1567,16 @@ fn ekman_forms() {
         Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
         expected
     );
+    assert_eq!(
+        call!(rm_dimensional_ekman_ratio(
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 1, den: 1 },
+            RmRatio { num: 1, den: 1 },
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        257
+    );
 }
 
 #[test]
@@ -1340,6 +1634,16 @@ fn cauchy_forms() {
     assert_eq!(
         Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
         expected
+    );
+    assert_eq!(
+        call!(rm_dimensional_cauchy_ratio(
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 1, den: 1 },
+            RmRatio { num: 1, den: 1 },
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        257
     );
 }
 
@@ -1402,6 +1706,16 @@ fn stokes_number_forms() {
         Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
         expected
     );
+    assert_eq!(
+        call!(rm_dimensional_stokes_number_ratio(
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 1, den: 1 },
+            RmRatio { num: 1, den: 1 },
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        257
+    );
 }
 
 #[test]
@@ -1459,6 +1773,43 @@ fn hartmann_forms() {
     let expected =
         ricemath_dimensional::forces::hartmann_ratio(1_i64, 1_i64, 1_i64, 1_i64).unwrap();
     assert_eq!(r, expected);
+    assert_eq!(
+        call!(rm_dimensional_hartmann_ratio(
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 1, den: 1 },
+            RmRatio { num: 1, den: 1 },
+            RmRatio { num: 1, den: 1 },
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        257
+    );
+
+    assert_eq!(
+        call!(rm_dimensional_hartmann_i64(
+            9_007_199_254_740_993,
+            1,
+            1,
+            1,
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        257
+    );
+    assert_eq!(
+        call!(rm_dimensional_hartmann_ratio(
+            RmRatio {
+                num: 9_007_199_254_740_993,
+                den: 1
+            },
+            RmRatio { num: 1, den: 1 },
+            RmRatio { num: 1, den: 1 },
+            RmRatio { num: 1, den: 1 },
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        257
+    );
 }
 
 #[test]
@@ -1516,6 +1867,16 @@ fn prandtl_forms() {
     assert_eq!(
         Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
         expected
+    );
+    assert_eq!(
+        call!(rm_dimensional_prandtl_ratio(
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 1, den: 1 },
+            RmRatio { num: 1, den: 1 },
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        257
     );
 }
 
@@ -1575,6 +1936,16 @@ fn nusselt_forms() {
         Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
         expected
     );
+    assert_eq!(
+        call!(rm_dimensional_nusselt_ratio(
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 1, den: 1 },
+            RmRatio { num: 1, den: 1 },
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        257
+    );
 }
 
 #[test]
@@ -1633,6 +2004,16 @@ fn biot_forms() {
         Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
         expected
     );
+    assert_eq!(
+        call!(rm_dimensional_biot_ratio(
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 1, den: 1 },
+            RmRatio { num: 1, den: 1 },
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        257
+    );
 }
 
 #[test]
@@ -1690,6 +2071,16 @@ fn peclet_forms() {
     assert_eq!(
         Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
         expected
+    );
+    assert_eq!(
+        call!(rm_dimensional_peclet_ratio(
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 1, den: 1 },
+            RmRatio { num: 1, den: 1 },
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        257
     );
 }
 
@@ -1756,6 +2147,17 @@ fn stanton_forms() {
         Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
         expected
     );
+    assert_eq!(
+        call!(rm_dimensional_stanton_ratio(
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 1, den: 1 },
+            RmRatio { num: 1, den: 1 },
+            RmRatio { num: 1, den: 1 },
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        257
+    );
 }
 
 #[test]
@@ -1813,6 +2215,16 @@ fn fourier_forms() {
     assert_eq!(
         Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
         expected
+    );
+    assert_eq!(
+        call!(rm_dimensional_fourier_ratio(
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 1, den: 1 },
+            RmRatio { num: 1, den: 1 },
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        257
     );
 }
 
@@ -1872,6 +2284,16 @@ fn jakob_forms() {
         Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
         expected
     );
+    assert_eq!(
+        call!(rm_dimensional_jakob_ratio(
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 1, den: 1 },
+            RmRatio { num: 1, den: 1 },
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        257
+    );
 }
 
 #[test]
@@ -1929,6 +2351,16 @@ fn stefan_forms() {
     assert_eq!(
         Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
         expected
+    );
+    assert_eq!(
+        call!(rm_dimensional_stefan_ratio(
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 1, den: 1 },
+            RmRatio { num: 1, den: 1 },
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        257
     );
 }
 
@@ -1995,6 +2427,17 @@ fn graetz_forms() {
         Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
         expected
     );
+    assert_eq!(
+        call!(rm_dimensional_graetz_ratio(
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 1, den: 1 },
+            RmRatio { num: 1, den: 1 },
+            RmRatio { num: 1, den: 1 },
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        257
+    );
 }
 
 #[test]
@@ -2053,6 +2496,16 @@ fn boiling_forms() {
         Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
         expected
     );
+    assert_eq!(
+        call!(rm_dimensional_boiling_ratio(
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 1, den: 1 },
+            RmRatio { num: 1, den: 1 },
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        257
+    );
 }
 
 #[test]
@@ -2106,6 +2559,15 @@ fn schmidt_forms() {
     assert_eq!(
         Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
         expected
+    );
+    assert_eq!(
+        call!(rm_dimensional_schmidt_ratio(
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 1, den: 1 },
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        257
     );
 }
 
@@ -2165,6 +2627,16 @@ fn sherwood_forms() {
         Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
         expected
     );
+    assert_eq!(
+        call!(rm_dimensional_sherwood_ratio(
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 1, den: 1 },
+            RmRatio { num: 1, den: 1 },
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        257
+    );
 }
 
 #[test]
@@ -2217,6 +2689,15 @@ fn lewis_forms() {
     assert_eq!(
         Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
         expected
+    );
+    assert_eq!(
+        call!(rm_dimensional_lewis_ratio(
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 1, den: 1 },
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        257
     );
 }
 
@@ -2279,6 +2760,16 @@ fn mass_peclet_forms() {
         Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
         expected
     );
+    assert_eq!(
+        call!(rm_dimensional_mass_peclet_ratio(
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 1, den: 1 },
+            RmRatio { num: 1, den: 1 },
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        257
+    );
 }
 
 #[test]
@@ -2337,6 +2828,16 @@ fn damkohler_forms() {
         Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
         expected
     );
+    assert_eq!(
+        call!(rm_dimensional_damkohler_ratio(
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 1, den: 1 },
+            RmRatio { num: 1, den: 1 },
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        257
+    );
 }
 
 #[test]
@@ -2389,6 +2890,40 @@ fn thiele_modulus_forms() {
     );
     let expected = ricemath_dimensional::mass::thiele_modulus_ratio(2_i64, 4_i64, 1_i64).unwrap();
     assert_eq!(r, expected);
+    assert_eq!(
+        call!(rm_dimensional_thiele_modulus_ratio(
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 1, den: 1 },
+            RmRatio { num: 1, den: 1 },
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        257
+    );
+
+    assert_eq!(
+        call!(rm_dimensional_thiele_modulus_i64(
+            9_007_199_254_740_993,
+            1,
+            1,
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        257
+    );
+    assert_eq!(
+        call!(rm_dimensional_thiele_modulus_ratio(
+            RmRatio {
+                num: 9_007_199_254_740_993,
+                den: 1
+            },
+            RmRatio { num: 1, den: 1 },
+            RmRatio { num: 1, den: 1 },
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        257
+    );
 }
 
 #[test]
@@ -2442,6 +2977,15 @@ fn mass_stanton_forms() {
     assert_eq!(
         Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
         expected
+    );
+    assert_eq!(
+        call!(rm_dimensional_mass_stanton_ratio(
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 1, den: 1 },
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        257
     );
 }
 
@@ -2500,5 +3044,15 @@ fn mass_biot_forms() {
     assert_eq!(
         Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
         expected
+    );
+    assert_eq!(
+        call!(rm_dimensional_mass_biot_ratio(
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 1, den: 1 },
+            RmRatio { num: 1, den: 1 },
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        257
     );
 }
