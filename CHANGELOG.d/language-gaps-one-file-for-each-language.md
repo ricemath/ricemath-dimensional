@@ -1,0 +1,2 @@
+- The list of functions that a language does not have yet is one file for each language: tools/language_gaps/LANGUAGE.txt (tools/check_language_functions.py, AGENTS.md).
+- Repository-only language gap tests run in the language-pages harness and stay out of the crate package; a regression test checks the package file list.

@@ -1,4 +1,7 @@
-//! The pages of Fortran and COBOL name every function of the shared page of functions.
+//! Repository checks for language pages and per-language function gaps.
+
+#[path = "support/language_parity.rs"]
+mod language_parity;
 
 use std::fs;
 use std::process::Command;
