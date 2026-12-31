@@ -216,7 +216,7 @@ def self_test() -> None:
     stale = "The package is not on NuGet yet."
     assert any(
         error.startswith("csharp/README.md:") and "registry availability claim" in error
-        for error in install_errors("csharp/README.md", stale)
+        for error in check_page("csharp/README.md", stale, {}, set())
     )
     assert not install_errors("python/README.md", "| source package | not on PyPI yet |")
     waiting = page.replace(body, "<!-- package: in preparation -->\n")
