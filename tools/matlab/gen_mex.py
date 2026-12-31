@@ -311,7 +311,8 @@ def generate() -> tuple[dict[Path, str], list[str], list[str]]:
         "% CATALOG_LEN Return the number of entries in the C catalog.\n"
         "% Usage: count = ricemath.dimensional.catalog_len(); no inputs.\n"
         "% Output: uint64 scalar; the optional second output is empty.\n" + COPYRIGHT +
-        "    [varargout{1:nargout}] = ricemath_dimensional_call('catalog_len', varargin{:});\nend\n")
+        "    [varargout{1:nargout}] = ricemath_dimensional_call('catalog_len',"
+        " varargin{:});\nend\n")
     code += ["static const char *function_names[] = {" +
              ",".join(f'"{n}"' for n in [*names, "version"]) + "};",
              ("static mxArray *dispatch(const char *name, int nrhs, const mxArray *args[],"
