@@ -3,3 +3,4 @@ I will preserve existing Ada names and record justified mappings rather than dup
 I will regenerate the language gap list and run focused Ada and parity checks.
 The full project gate is deferred to the factory as required by the session budget.
 Inspection found five existing equivalents and six missing operations; next I will add failing Ada tests before implementation.
+The new Ada tests failed on all six absent operations as expected. Implemented checked operations and existing-name mappings; compiling and formatting next.
