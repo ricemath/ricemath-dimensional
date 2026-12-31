@@ -47,4 +47,7 @@ manifest-path = "pyo3/Cargo.toml"
 python-source = "."
 python-packages = ["pyrmathdimensional"]
 # The ctypes layer: the C library that tools/gate.sh and wheels.yml copy into pyrmathdimensional/_lib/.
-include = [{ path = "pyrmathdimensional/_lib/*", format = "wheel" }]
+include = [
+    { path = "pyrmathdimensional/_lib/*", format = "wheel" },
+    { path = "pyrmathdimensional/assistant.json", format = "wheel" },
+]

@@ -1,0 +1,1 @@
+- Python package ships assistant.json (docs/assistant/functions.json); tools/check_assistant.py checks entries, examples and a word search of 35 questions (gate step 55-assistant.sh).
