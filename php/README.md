@@ -199,6 +199,88 @@ Each line shows a function, its inputs with their units, and its result with its
 | `isRepeatingSet` | `vars` (unit 1), `repeating` (unit 1) | see the function section |
 | `piValue`, `piValueF32` | `group` (unit 1), `values` (coherent units matching the group) | (unit 1 for powers that cancel the input dimensions) |
 | `prototypeValue`, `prototypeValueF32` | `group` (unit 1), `model` (coherent units), `prototype` (same coherent units), `unknown` (unit 1) | see the function section |
+| `grashofRatio` | `g`, `beta`, `dt`, `l`, `nu` | see the function section |
+| `grashofI64` | `g`, `beta`, `dt`, `l`, `nu` | see the function section |
+| `rayleighRatio` | `g`, `beta`, `dt`, `l`, `nu`, `alpha` | see the function section |
+| `rayleighI64` | `g`, `beta`, `dt`, `l`, `nu`, `alpha` | see the function section |
+| `richardsonRatio` | `g`, `beta`, `dt`, `l`, `v` | see the function section |
+| `richardsonI64` | `g`, `beta`, `dt`, `l`, `v` | see the function section |
+| `eckertRatio` | `v`, `cp`, `dt` | see the function section |
+| `eckertI64` | `v`, `cp`, `dt` | see the function section |
+| `reynoldsRatio` | `rho`, `v`, `l`, `mu` | see the function section |
+| `reynoldsI64` | `rho`, `v`, `l`, `mu` | see the function section |
+| `reynoldsKinematicRatio` | `v`, `l`, `nu` | see the function section |
+| `reynoldsKinematicI64` | `v`, `l`, `nu` | see the function section |
+| `machRatio` | `v`, `c` | see the function section |
+| `machI64` | `v`, `c` | see the function section |
+| `froudeRatio` | `v`, `g`, `l` | see the function section |
+| `froudeI64` | `v`, `g`, `l` | see the function section |
+| `eulerRatio` | `dp`, `rho`, `v` | see the function section |
+| `eulerI64` | `dp`, `rho`, `v` | see the function section |
+| `strouhalRatio` | `f`, `l`, `v` | see the function section |
+| `strouhalI64` | `f`, `l`, `v` | see the function section |
+| `weberRatio` | `rho`, `v`, `l`, `sigma` | see the function section |
+| `weberI64` | `rho`, `v`, `l`, `sigma` | see the function section |
+| `capillaryRatio` | `mu`, `v`, `sigma` | see the function section |
+| `capillaryI64` | `mu`, `v`, `sigma` | see the function section |
+| `bondRatio` | `drho`, `g`, `l`, `sigma` | see the function section |
+| `bondI64` | `drho`, `g`, `l`, `sigma` | see the function section |
+| `archimedesRatio` | `rho`, `drho`, `g`, `l`, `mu` | see the function section |
+| `archimedesI64` | `rho`, `drho`, `g`, `l`, `mu` | see the function section |
+| `galileiRatio` | `g`, `l`, `nu` | see the function section |
+| `galileiI64` | `g`, `l`, `nu` | see the function section |
+| `mortonRatio` | `g`, `mu`, `drho`, `rho`, `sigma` | see the function section |
+| `mortonI64` | `g`, `mu`, `drho`, `rho`, `sigma` | see the function section |
+| `ohnesorgeRatio` | `mu`, `rho`, `sigma`, `l` | see the function section |
+| `ohnesorgeI64` | `mu`, `rho`, `sigma`, `l` | see the function section |
+| `deanRatio` | `rho`, `v`, `d`, `mu`, `dc` | see the function section |
+| `deanI64` | `rho`, `v`, `d`, `mu`, `dc` | see the function section |
+| `rossbyRatio` | `v`, `f`, `l` | see the function section |
+| `rossbyI64` | `v`, `f`, `l` | see the function section |
+| `ekmanRatio` | `nu`, `f`, `l` | see the function section |
+| `ekmanI64` | `nu`, `f`, `l` | see the function section |
+| `cauchyRatio` | `rho`, `v`, `k_bulk` | see the function section |
+| `cauchyI64` | `rho`, `v`, `k_bulk` | see the function section |
+| `stokesNumberRatio` | `tau`, `v`, `l` | see the function section |
+| `stokesNumberI64` | `tau`, `v`, `l` | see the function section |
+| `hartmannRatio` | `b`, `l`, `sigma_e`, `mu` | see the function section |
+| `hartmannI64` | `b`, `l`, `sigma_e`, `mu` | see the function section |
+| `prandtlRatio` | `cp`, `mu`, `k` | see the function section |
+| `prandtlI64` | `cp`, `mu`, `k` | see the function section |
+| `nusseltRatio` | `h`, `l`, `k` | see the function section |
+| `nusseltI64` | `h`, `l`, `k` | see the function section |
+| `biotRatio` | `h`, `l`, `k` | see the function section |
+| `biotI64` | `h`, `l`, `k` | see the function section |
+| `pecletRatio` | `v`, `l`, `alpha` | see the function section |
+| `pecletI64` | `v`, `l`, `alpha` | see the function section |
+| `stantonRatio` | `h`, `rho`, `v`, `cp` | see the function section |
+| `stantonI64` | `h`, `rho`, `v`, `cp` | see the function section |
+| `fourierRatio` | `alpha`, `t`, `l` | see the function section |
+| `fourierI64` | `alpha`, `t`, `l` | see the function section |
+| `jakobRatio` | `cp`, `dt`, `h_fg` | see the function section |
+| `jakobI64` | `cp`, `dt`, `h_fg` | see the function section |
+| `stefanRatio` | `cp`, `dt`, `l_f` | see the function section |
+| `stefanI64` | `cp`, `dt`, `l_f` | see the function section |
+| `graetzRatio` | `v`, `d`, `x`, `alpha` | see the function section |
+| `graetzI64` | `v`, `d`, `x`, `alpha` | see the function section |
+| `boilingRatio` | `q`, `mass_flux`, `h_fg` | see the function section |
+| `boilingI64` | `q`, `mass_flux`, `h_fg` | see the function section |
+| `schmidtRatio` | `nu`, `d` | see the function section |
+| `schmidtI64` | `nu`, `d` | see the function section |
+| `sherwoodRatio` | `hm`, `l`, `d` | see the function section |
+| `sherwoodI64` | `hm`, `l`, `d` | see the function section |
+| `lewisRatio` | `alpha`, `d` | see the function section |
+| `lewisI64` | `alpha`, `d` | see the function section |
+| `massPecletRatio` | `v`, `l`, `d` | see the function section |
+| `massPecletI64` | `v`, `l`, `d` | see the function section |
+| `damkohlerRatio` | `k`, `l`, `v` | see the function section |
+| `damkohlerI64` | `k`, `l`, `v` | see the function section |
+| `thieleModulusRatio` | `l`, `k`, `d` | see the function section |
+| `thieleModulusI64` | `l`, `k`, `d` | see the function section |
+| `massStantonRatio` | `hm`, `v` | see the function section |
+| `massStantonI64` | `hm`, `v` | see the function section |
+| `massBiotRatio` | `hm`, `l`, `d` | see the function section |
+| `massBiotI64` | `hm`, `l`, `d` | see the function section |
 | `reynoldsPropagate` | `value`, `std_dev`, `corr`, `out_value`, `out_std_dev`, `out_note` | `UncertainResult`: value, standard deviation, note |
 | `reynoldsKinematicPropagate` | `value`, `std_dev`, `corr`, `out_value`, `out_std_dev`, `out_note` | `UncertainResult`: value, standard deviation, note |
 | `machPropagate` | `value`, `std_dev`, `corr`, `out_value`, `out_std_dev`, `out_note` | `UncertainResult`: value, standard deviation, note |

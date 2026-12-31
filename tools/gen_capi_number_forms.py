@@ -77,7 +77,6 @@ def tests(row: dict[str, str]) -> str:
     """Exercise each form with the index example and an integer example."""
     name = row["function"]
     module = row["module"]
-    args = row["args"].split(",")
     values = [value.strip().replace("_f64", "") for value in row["example"].split(",")]
     fractions = [Fraction(value) for value in values]
     ratios = ", ".join(f"RmRatio {{ num: {v.numerator}, den: {v.denominator} }}" for v in fractions)
@@ -154,7 +153,7 @@ fn narrow(value: Fraction) -> Result<RmRatio, Error> {
     })
 }
 """
-    test = BANNER + "use ricemath_dimensional_capi::*;\nuse ricemath_dimensional::Fraction;\n"
+    test = BANNER + "//! Index examples for the generated C number forms.\nuse ricemath_dimensional_capi::*;\nuse ricemath_dimensional::Fraction;\n"
     for row in entries:
         for form in ("ratio", "i64"):
             source += wrapper(row, form)
