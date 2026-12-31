@@ -3,6 +3,10 @@
 use ricemath_dimensional::Fraction;
 use ricemath_dimensional_capi::*;
 
+fn q(num: i64, den: i64) -> RmRatio {
+    RmRatio { num, den }
+}
+
 // Each invocation checks pointers to live local outputs or deliberately passes null.
 macro_rules! call {
     ($function:ident($($arg:expr),* $(,)?)) => {{
@@ -37,11 +41,11 @@ fn grashof_forms() {
     let plain = ricemath_dimensional::convection::grashof::<f64>(2.0, 0.5, 4.0, 2.0, 2.0).unwrap();
     assert_eq!(
         call!(rm_dimensional_grashof_ratio(
-            RmRatio { num: 2, den: 1 },
-            RmRatio { num: 1, den: 2 },
-            RmRatio { num: 4, den: 1 },
-            RmRatio { num: 2, den: 1 },
-            RmRatio { num: 2, den: 1 },
+            q(2, 1),
+            q(1, 2),
+            q(4, 1),
+            q(2, 1),
+            q(2, 1),
             &raw mut r,
             core::ptr::null_mut()
         )),
@@ -84,11 +88,11 @@ fn grashof_forms() {
     );
     assert_eq!(
         call!(rm_dimensional_grashof_ratio(
-            RmRatio { num: 1, den: 0 },
-            RmRatio { num: 1, den: 1 },
-            RmRatio { num: 1, den: 1 },
-            RmRatio { num: 1, den: 1 },
-            RmRatio { num: 1, den: 1 },
+            q(1, 0),
+            q(1, 1),
+            q(1, 1),
+            q(1, 1),
+            q(1, 1),
             &raw mut r,
             core::ptr::null_mut()
         )),
@@ -124,12 +128,12 @@ fn rayleigh_forms() {
         ricemath_dimensional::convection::rayleigh::<f64>(2.0, 0.5, 4.0, 2.0, 2.0, 1.0).unwrap();
     assert_eq!(
         call!(rm_dimensional_rayleigh_ratio(
-            RmRatio { num: 2, den: 1 },
-            RmRatio { num: 1, den: 2 },
-            RmRatio { num: 4, den: 1 },
-            RmRatio { num: 2, den: 1 },
-            RmRatio { num: 2, den: 1 },
-            RmRatio { num: 1, den: 1 },
+            q(2, 1),
+            q(1, 2),
+            q(4, 1),
+            q(2, 1),
+            q(2, 1),
+            q(1, 1),
             &raw mut r,
             core::ptr::null_mut()
         )),
@@ -175,12 +179,12 @@ fn rayleigh_forms() {
     );
     assert_eq!(
         call!(rm_dimensional_rayleigh_ratio(
-            RmRatio { num: 1, den: 0 },
-            RmRatio { num: 1, den: 1 },
-            RmRatio { num: 1, den: 1 },
-            RmRatio { num: 1, den: 1 },
-            RmRatio { num: 1, den: 1 },
-            RmRatio { num: 1, den: 1 },
+            q(1, 0),
+            q(1, 1),
+            q(1, 1),
+            q(1, 1),
+            q(1, 1),
+            q(1, 1),
             &raw mut r,
             core::ptr::null_mut()
         )),
@@ -215,11 +219,11 @@ fn richardson_forms() {
         ricemath_dimensional::convection::richardson::<f64>(2.0, 0.5, 4.0, 2.0, 2.0).unwrap();
     assert_eq!(
         call!(rm_dimensional_richardson_ratio(
-            RmRatio { num: 2, den: 1 },
-            RmRatio { num: 1, den: 2 },
-            RmRatio { num: 4, den: 1 },
-            RmRatio { num: 2, den: 1 },
-            RmRatio { num: 2, den: 1 },
+            q(2, 1),
+            q(1, 2),
+            q(4, 1),
+            q(2, 1),
+            q(2, 1),
             &raw mut r,
             core::ptr::null_mut()
         )),
@@ -263,11 +267,11 @@ fn richardson_forms() {
     );
     assert_eq!(
         call!(rm_dimensional_richardson_ratio(
-            RmRatio { num: 1, den: 0 },
-            RmRatio { num: 1, den: 1 },
-            RmRatio { num: 1, den: 1 },
-            RmRatio { num: 1, den: 1 },
-            RmRatio { num: 1, den: 1 },
+            q(1, 0),
+            q(1, 1),
+            q(1, 1),
+            q(1, 1),
+            q(1, 1),
             &raw mut r,
             core::ptr::null_mut()
         )),
@@ -296,9 +300,9 @@ fn eckert_forms() {
     let plain = ricemath_dimensional::convection::eckert::<f64>(2.0, 2.0, 4.0).unwrap();
     assert_eq!(
         call!(rm_dimensional_eckert_ratio(
-            RmRatio { num: 2, den: 1 },
-            RmRatio { num: 2, den: 1 },
-            RmRatio { num: 4, den: 1 },
+            q(2, 1),
+            q(2, 1),
+            q(4, 1),
             &raw mut r,
             core::ptr::null_mut()
         )),
@@ -336,9 +340,9 @@ fn eckert_forms() {
     );
     assert_eq!(
         call!(rm_dimensional_eckert_ratio(
-            RmRatio { num: 1, den: 0 },
-            RmRatio { num: 1, den: 1 },
-            RmRatio { num: 1, den: 1 },
+            q(1, 0),
+            q(1, 1),
+            q(1, 1),
             &raw mut r,
             core::ptr::null_mut()
         )),
@@ -369,13 +373,10 @@ fn reynolds_forms() {
     let plain = ricemath_dimensional::flow::reynolds::<f64>(998.2, 1.5, 0.05, 1.002e-3).unwrap();
     assert_eq!(
         call!(rm_dimensional_reynolds_ratio(
-            RmRatio { num: 4_991, den: 5 },
-            RmRatio { num: 3, den: 2 },
-            RmRatio { num: 1, den: 20 },
-            RmRatio {
-                num: 501,
-                den: 500_000
-            },
+            q(4_991, 5),
+            q(3, 2),
+            q(1, 20),
+            q(501, 500_000),
             &raw mut r,
             core::ptr::null_mut()
         )),
@@ -416,10 +417,10 @@ fn reynolds_forms() {
     );
     assert_eq!(
         call!(rm_dimensional_reynolds_ratio(
-            RmRatio { num: 1, den: 0 },
-            RmRatio { num: 1, den: 1 },
-            RmRatio { num: 1, den: 1 },
-            RmRatio { num: 1, den: 1 },
+            q(1, 0),
+            q(1, 1),
+            q(1, 1),
+            q(1, 1),
             &raw mut r,
             core::ptr::null_mut()
         )),
@@ -449,12 +450,9 @@ fn reynolds_kinematic_forms() {
     let plain = ricemath_dimensional::flow::reynolds_kinematic::<f64>(1.5, 0.05, 1.0e-6).unwrap();
     assert_eq!(
         call!(rm_dimensional_reynolds_kinematic_ratio(
-            RmRatio { num: 3, den: 2 },
-            RmRatio { num: 1, den: 20 },
-            RmRatio {
-                num: 1,
-                den: 1_000_000
-            },
+            q(3, 2),
+            q(1, 20),
+            q(1, 1_000_000),
             &raw mut r,
             core::ptr::null_mut()
         )),
@@ -493,9 +491,9 @@ fn reynolds_kinematic_forms() {
     );
     assert_eq!(
         call!(rm_dimensional_reynolds_kinematic_ratio(
-            RmRatio { num: 1, den: 0 },
-            RmRatio { num: 1, den: 1 },
-            RmRatio { num: 1, den: 1 },
+            q(1, 0),
+            q(1, 1),
+            q(1, 1),
             &raw mut r,
             core::ptr::null_mut()
         )),
@@ -523,8 +521,8 @@ fn mach_forms() {
     let plain = ricemath_dimensional::flow::mach::<f64>(170.0, 340.0).unwrap();
     assert_eq!(
         call!(rm_dimensional_mach_ratio(
-            RmRatio { num: 170, den: 1 },
-            RmRatio { num: 340, den: 1 },
+            q(170, 1),
+            q(340, 1),
             &raw mut r,
             core::ptr::null_mut()
         )),
@@ -557,8 +555,8 @@ fn mach_forms() {
     );
     assert_eq!(
         call!(rm_dimensional_mach_ratio(
-            RmRatio { num: 1, den: 0 },
-            RmRatio { num: 1, den: 1 },
+            q(1, 0),
+            q(1, 1),
             &raw mut r,
             core::ptr::null_mut()
         )),
@@ -587,9 +585,9 @@ fn froude_forms() {
     let plain = ricemath_dimensional::flow::froude::<f64>(3.0, 2.0, 4.5).unwrap();
     assert_eq!(
         call!(rm_dimensional_froude_ratio(
-            RmRatio { num: 3, den: 1 },
-            RmRatio { num: 2, den: 1 },
-            RmRatio { num: 9, den: 2 },
+            q(3, 1),
+            q(2, 1),
+            q(9, 2),
             &raw mut r,
             core::ptr::null_mut()
         )),
@@ -615,9 +613,9 @@ fn froude_forms() {
     assert_eq!(r, expected);
     assert_eq!(
         call!(rm_dimensional_froude_ratio(
-            RmRatio { num: 1, den: 0 },
-            RmRatio { num: 1, den: 1 },
-            RmRatio { num: 1, den: 1 },
+            q(1, 0),
+            q(1, 1),
+            q(1, 1),
             &raw mut r,
             core::ptr::null_mut()
         )),
@@ -636,12 +634,9 @@ fn froude_forms() {
     );
     assert_eq!(
         call!(rm_dimensional_froude_ratio(
-            RmRatio {
-                num: 9_007_199_254_740_993,
-                den: 1
-            },
-            RmRatio { num: 1, den: 1 },
-            RmRatio { num: 1, den: 1 },
+            q(9_007_199_254_740_993, 1),
+            q(1, 1),
+            q(1, 1),
             &raw mut r,
             core::ptr::null_mut()
         )),
@@ -670,9 +665,9 @@ fn euler_forms() {
     let plain = ricemath_dimensional::flow::euler::<f64>(-8.0, 2.0, 2.0).unwrap();
     assert_eq!(
         call!(rm_dimensional_euler_ratio(
-            RmRatio { num: -8, den: 1 },
-            RmRatio { num: 2, den: 1 },
-            RmRatio { num: 2, den: 1 },
+            q(-8, 1),
+            q(2, 1),
+            q(2, 1),
             &raw mut r,
             core::ptr::null_mut()
         )),
@@ -707,9 +702,9 @@ fn euler_forms() {
     );
     assert_eq!(
         call!(rm_dimensional_euler_ratio(
-            RmRatio { num: 1, den: 0 },
-            RmRatio { num: 1, den: 1 },
-            RmRatio { num: 1, den: 1 },
+            q(1, 0),
+            q(1, 1),
+            q(1, 1),
             &raw mut r,
             core::ptr::null_mut()
         )),
@@ -738,9 +733,9 @@ fn strouhal_forms() {
     let plain = ricemath_dimensional::forces::strouhal::<f64>(3.0, 2.0, 4.0).unwrap();
     assert_eq!(
         call!(rm_dimensional_strouhal_ratio(
-            RmRatio { num: 3, den: 1 },
-            RmRatio { num: 2, den: 1 },
-            RmRatio { num: 4, den: 1 },
+            q(3, 1),
+            q(2, 1),
+            q(4, 1),
             &raw mut r,
             core::ptr::null_mut()
         )),
@@ -778,9 +773,9 @@ fn strouhal_forms() {
     );
     assert_eq!(
         call!(rm_dimensional_strouhal_ratio(
-            RmRatio { num: 1, den: 0 },
-            RmRatio { num: 1, den: 1 },
-            RmRatio { num: 1, den: 1 },
+            q(1, 0),
+            q(1, 1),
+            q(1, 1),
             &raw mut r,
             core::ptr::null_mut()
         )),
@@ -810,10 +805,10 @@ fn weber_forms() {
     let plain = ricemath_dimensional::forces::weber::<f64>(3.0, 2.0, 4.0, 2.0).unwrap();
     assert_eq!(
         call!(rm_dimensional_weber_ratio(
-            RmRatio { num: 3, den: 1 },
-            RmRatio { num: 2, den: 1 },
-            RmRatio { num: 4, den: 1 },
-            RmRatio { num: 2, den: 1 },
+            q(3, 1),
+            q(2, 1),
+            q(4, 1),
+            q(2, 1),
             &raw mut r,
             core::ptr::null_mut()
         )),
@@ -853,10 +848,10 @@ fn weber_forms() {
     );
     assert_eq!(
         call!(rm_dimensional_weber_ratio(
-            RmRatio { num: 1, den: 0 },
-            RmRatio { num: 1, den: 1 },
-            RmRatio { num: 1, den: 1 },
-            RmRatio { num: 1, den: 1 },
+            q(1, 0),
+            q(1, 1),
+            q(1, 1),
+            q(1, 1),
             &raw mut r,
             core::ptr::null_mut()
         )),
@@ -885,9 +880,9 @@ fn capillary_forms() {
     let plain = ricemath_dimensional::forces::capillary::<f64>(3.0, 2.0, 4.0).unwrap();
     assert_eq!(
         call!(rm_dimensional_capillary_ratio(
-            RmRatio { num: 3, den: 1 },
-            RmRatio { num: 2, den: 1 },
-            RmRatio { num: 4, den: 1 },
+            q(3, 1),
+            q(2, 1),
+            q(4, 1),
             &raw mut r,
             core::ptr::null_mut()
         )),
@@ -925,9 +920,9 @@ fn capillary_forms() {
     );
     assert_eq!(
         call!(rm_dimensional_capillary_ratio(
-            RmRatio { num: 1, den: 0 },
-            RmRatio { num: 1, den: 1 },
-            RmRatio { num: 1, den: 1 },
+            q(1, 0),
+            q(1, 1),
+            q(1, 1),
             &raw mut r,
             core::ptr::null_mut()
         )),
@@ -957,10 +952,10 @@ fn bond_forms() {
     let plain = ricemath_dimensional::forces::bond::<f64>(3.0, 2.0, 4.0, 2.0).unwrap();
     assert_eq!(
         call!(rm_dimensional_bond_ratio(
-            RmRatio { num: 3, den: 1 },
-            RmRatio { num: 2, den: 1 },
-            RmRatio { num: 4, den: 1 },
-            RmRatio { num: 2, den: 1 },
+            q(3, 1),
+            q(2, 1),
+            q(4, 1),
+            q(2, 1),
             &raw mut r,
             core::ptr::null_mut()
         )),
@@ -1000,10 +995,10 @@ fn bond_forms() {
     );
     assert_eq!(
         call!(rm_dimensional_bond_ratio(
-            RmRatio { num: 1, den: 0 },
-            RmRatio { num: 1, den: 1 },
-            RmRatio { num: 1, den: 1 },
-            RmRatio { num: 1, den: 1 },
+            q(1, 0),
+            q(1, 1),
+            q(1, 1),
+            q(1, 1),
             &raw mut r,
             core::ptr::null_mut()
         )),
@@ -1037,11 +1032,11 @@ fn archimedes_forms() {
     let plain = ricemath_dimensional::forces::archimedes::<f64>(1.0, 1.0, 1.0, 1.0, 1.0).unwrap();
     assert_eq!(
         call!(rm_dimensional_archimedes_ratio(
-            RmRatio { num: 1, den: 1 },
-            RmRatio { num: 1, den: 1 },
-            RmRatio { num: 1, den: 1 },
-            RmRatio { num: 1, den: 1 },
-            RmRatio { num: 1, den: 1 },
+            q(1, 1),
+            q(1, 1),
+            q(1, 1),
+            q(1, 1),
+            q(1, 1),
             &raw mut r,
             core::ptr::null_mut()
         )),
@@ -1084,11 +1079,11 @@ fn archimedes_forms() {
     );
     assert_eq!(
         call!(rm_dimensional_archimedes_ratio(
-            RmRatio { num: 1, den: 0 },
-            RmRatio { num: 1, den: 1 },
-            RmRatio { num: 1, den: 1 },
-            RmRatio { num: 1, den: 1 },
-            RmRatio { num: 1, den: 1 },
+            q(1, 0),
+            q(1, 1),
+            q(1, 1),
+            q(1, 1),
+            q(1, 1),
             &raw mut r,
             core::ptr::null_mut()
         )),
@@ -1117,9 +1112,9 @@ fn galilei_forms() {
     let plain = ricemath_dimensional::forces::galilei::<f64>(1.0, 1.0, 1.0).unwrap();
     assert_eq!(
         call!(rm_dimensional_galilei_ratio(
-            RmRatio { num: 1, den: 1 },
-            RmRatio { num: 1, den: 1 },
-            RmRatio { num: 1, den: 1 },
+            q(1, 1),
+            q(1, 1),
+            q(1, 1),
             &raw mut r,
             core::ptr::null_mut()
         )),
@@ -1154,9 +1149,9 @@ fn galilei_forms() {
     );
     assert_eq!(
         call!(rm_dimensional_galilei_ratio(
-            RmRatio { num: 1, den: 0 },
-            RmRatio { num: 1, den: 1 },
-            RmRatio { num: 1, den: 1 },
+            q(1, 0),
+            q(1, 1),
+            q(1, 1),
             &raw mut r,
             core::ptr::null_mut()
         )),
@@ -1188,11 +1183,11 @@ fn morton_forms() {
     let plain = ricemath_dimensional::forces::morton::<f64>(1.0, 1.0, 1.0, 1.0, 1.0).unwrap();
     assert_eq!(
         call!(rm_dimensional_morton_ratio(
-            RmRatio { num: 1, den: 1 },
-            RmRatio { num: 1, den: 1 },
-            RmRatio { num: 1, den: 1 },
-            RmRatio { num: 1, den: 1 },
-            RmRatio { num: 1, den: 1 },
+            q(1, 1),
+            q(1, 1),
+            q(1, 1),
+            q(1, 1),
+            q(1, 1),
             &raw mut r,
             core::ptr::null_mut()
         )),
@@ -1235,11 +1230,11 @@ fn morton_forms() {
     );
     assert_eq!(
         call!(rm_dimensional_morton_ratio(
-            RmRatio { num: 1, den: 0 },
-            RmRatio { num: 1, den: 1 },
-            RmRatio { num: 1, den: 1 },
-            RmRatio { num: 1, den: 1 },
-            RmRatio { num: 1, den: 1 },
+            q(1, 0),
+            q(1, 1),
+            q(1, 1),
+            q(1, 1),
+            q(1, 1),
             &raw mut r,
             core::ptr::null_mut()
         )),
@@ -1269,10 +1264,10 @@ fn ohnesorge_forms() {
     let plain = ricemath_dimensional::forces::ohnesorge::<f64>(1.0, 1.0, 1.0, 1.0).unwrap();
     assert_eq!(
         call!(rm_dimensional_ohnesorge_ratio(
-            RmRatio { num: 1, den: 1 },
-            RmRatio { num: 1, den: 1 },
-            RmRatio { num: 1, den: 1 },
-            RmRatio { num: 1, den: 1 },
+            q(1, 1),
+            q(1, 1),
+            q(1, 1),
+            q(1, 1),
             &raw mut r,
             core::ptr::null_mut()
         )),
@@ -1304,10 +1299,10 @@ fn ohnesorge_forms() {
     assert_eq!(r, expected);
     assert_eq!(
         call!(rm_dimensional_ohnesorge_ratio(
-            RmRatio { num: 1, den: 0 },
-            RmRatio { num: 1, den: 1 },
-            RmRatio { num: 1, den: 1 },
-            RmRatio { num: 1, den: 1 },
+            q(1, 0),
+            q(1, 1),
+            q(1, 1),
+            q(1, 1),
             &raw mut r,
             core::ptr::null_mut()
         )),
@@ -1327,13 +1322,10 @@ fn ohnesorge_forms() {
     );
     assert_eq!(
         call!(rm_dimensional_ohnesorge_ratio(
-            RmRatio {
-                num: 9_007_199_254_740_993,
-                den: 1
-            },
-            RmRatio { num: 1, den: 1 },
-            RmRatio { num: 1, den: 1 },
-            RmRatio { num: 1, den: 1 },
+            q(9_007_199_254_740_993, 1),
+            q(1, 1),
+            q(1, 1),
+            q(1, 1),
             &raw mut r,
             core::ptr::null_mut()
         )),
@@ -1365,11 +1357,11 @@ fn dean_forms() {
     let plain = ricemath_dimensional::forces::dean::<f64>(1.0, 1.0, 1.0, 1.0, 1.0).unwrap();
     assert_eq!(
         call!(rm_dimensional_dean_ratio(
-            RmRatio { num: 1, den: 1 },
-            RmRatio { num: 1, den: 1 },
-            RmRatio { num: 1, den: 1 },
-            RmRatio { num: 1, den: 1 },
-            RmRatio { num: 1, den: 1 },
+            q(1, 1),
+            q(1, 1),
+            q(1, 1),
+            q(1, 1),
+            q(1, 1),
             &raw mut r,
             core::ptr::null_mut()
         )),
@@ -1403,11 +1395,11 @@ fn dean_forms() {
     assert_eq!(r, expected);
     assert_eq!(
         call!(rm_dimensional_dean_ratio(
-            RmRatio { num: 1, den: 0 },
-            RmRatio { num: 1, den: 1 },
-            RmRatio { num: 1, den: 1 },
-            RmRatio { num: 1, den: 1 },
-            RmRatio { num: 1, den: 1 },
+            q(1, 0),
+            q(1, 1),
+            q(1, 1),
+            q(1, 1),
+            q(1, 1),
             &raw mut r,
             core::ptr::null_mut()
         )),
@@ -1428,14 +1420,11 @@ fn dean_forms() {
     );
     assert_eq!(
         call!(rm_dimensional_dean_ratio(
-            RmRatio {
-                num: 9_007_199_254_740_993,
-                den: 1
-            },
-            RmRatio { num: 1, den: 1 },
-            RmRatio { num: 1, den: 1 },
-            RmRatio { num: 1, den: 1 },
-            RmRatio { num: 1, den: 1 },
+            q(9_007_199_254_740_993, 1),
+            q(1, 1),
+            q(1, 1),
+            q(1, 1),
+            q(1, 1),
             &raw mut r,
             core::ptr::null_mut()
         )),
@@ -1464,9 +1453,9 @@ fn rossby_forms() {
     let plain = ricemath_dimensional::forces::rossby::<f64>(1.0, 1.0, 1.0).unwrap();
     assert_eq!(
         call!(rm_dimensional_rossby_ratio(
-            RmRatio { num: 1, den: 1 },
-            RmRatio { num: 1, den: 1 },
-            RmRatio { num: 1, den: 1 },
+            q(1, 1),
+            q(1, 1),
+            q(1, 1),
             &raw mut r,
             core::ptr::null_mut()
         )),
@@ -1501,9 +1490,9 @@ fn rossby_forms() {
     );
     assert_eq!(
         call!(rm_dimensional_rossby_ratio(
-            RmRatio { num: 1, den: 0 },
-            RmRatio { num: 1, den: 1 },
-            RmRatio { num: 1, den: 1 },
+            q(1, 0),
+            q(1, 1),
+            q(1, 1),
             &raw mut r,
             core::ptr::null_mut()
         )),
@@ -1532,9 +1521,9 @@ fn ekman_forms() {
     let plain = ricemath_dimensional::forces::ekman::<f64>(1.0, 1.0, 1.0).unwrap();
     assert_eq!(
         call!(rm_dimensional_ekman_ratio(
-            RmRatio { num: 1, den: 1 },
-            RmRatio { num: 1, den: 1 },
-            RmRatio { num: 1, den: 1 },
+            q(1, 1),
+            q(1, 1),
+            q(1, 1),
             &raw mut r,
             core::ptr::null_mut()
         )),
@@ -1569,9 +1558,9 @@ fn ekman_forms() {
     );
     assert_eq!(
         call!(rm_dimensional_ekman_ratio(
-            RmRatio { num: 1, den: 0 },
-            RmRatio { num: 1, den: 1 },
-            RmRatio { num: 1, den: 1 },
+            q(1, 0),
+            q(1, 1),
+            q(1, 1),
             &raw mut r,
             core::ptr::null_mut()
         )),
@@ -1600,9 +1589,9 @@ fn cauchy_forms() {
     let plain = ricemath_dimensional::forces::cauchy::<f64>(1.0, 1.0, 1.0).unwrap();
     assert_eq!(
         call!(rm_dimensional_cauchy_ratio(
-            RmRatio { num: 1, den: 1 },
-            RmRatio { num: 1, den: 1 },
-            RmRatio { num: 1, den: 1 },
+            q(1, 1),
+            q(1, 1),
+            q(1, 1),
             &raw mut r,
             core::ptr::null_mut()
         )),
@@ -1637,9 +1626,9 @@ fn cauchy_forms() {
     );
     assert_eq!(
         call!(rm_dimensional_cauchy_ratio(
-            RmRatio { num: 1, den: 0 },
-            RmRatio { num: 1, den: 1 },
-            RmRatio { num: 1, den: 1 },
+            q(1, 0),
+            q(1, 1),
+            q(1, 1),
             &raw mut r,
             core::ptr::null_mut()
         )),
@@ -1668,9 +1657,9 @@ fn stokes_number_forms() {
     let plain = ricemath_dimensional::forces::stokes_number::<f64>(1.0, 1.0, 1.0).unwrap();
     assert_eq!(
         call!(rm_dimensional_stokes_number_ratio(
-            RmRatio { num: 1, den: 1 },
-            RmRatio { num: 1, den: 1 },
-            RmRatio { num: 1, den: 1 },
+            q(1, 1),
+            q(1, 1),
+            q(1, 1),
             &raw mut r,
             core::ptr::null_mut()
         )),
@@ -1708,9 +1697,9 @@ fn stokes_number_forms() {
     );
     assert_eq!(
         call!(rm_dimensional_stokes_number_ratio(
-            RmRatio { num: 1, den: 0 },
-            RmRatio { num: 1, den: 1 },
-            RmRatio { num: 1, den: 1 },
+            q(1, 0),
+            q(1, 1),
+            q(1, 1),
             &raw mut r,
             core::ptr::null_mut()
         )),
@@ -1740,10 +1729,10 @@ fn hartmann_forms() {
     let plain = ricemath_dimensional::forces::hartmann::<f64>(1.0, 1.0, 1.0, 1.0).unwrap();
     assert_eq!(
         call!(rm_dimensional_hartmann_ratio(
-            RmRatio { num: 1, den: 1 },
-            RmRatio { num: 1, den: 1 },
-            RmRatio { num: 1, den: 1 },
-            RmRatio { num: 1, den: 1 },
+            q(1, 1),
+            q(1, 1),
+            q(1, 1),
+            q(1, 1),
             &raw mut r,
             core::ptr::null_mut()
         )),
@@ -1775,10 +1764,10 @@ fn hartmann_forms() {
     assert_eq!(r, expected);
     assert_eq!(
         call!(rm_dimensional_hartmann_ratio(
-            RmRatio { num: 1, den: 0 },
-            RmRatio { num: 1, den: 1 },
-            RmRatio { num: 1, den: 1 },
-            RmRatio { num: 1, den: 1 },
+            q(1, 0),
+            q(1, 1),
+            q(1, 1),
+            q(1, 1),
             &raw mut r,
             core::ptr::null_mut()
         )),
@@ -1798,13 +1787,10 @@ fn hartmann_forms() {
     );
     assert_eq!(
         call!(rm_dimensional_hartmann_ratio(
-            RmRatio {
-                num: 9_007_199_254_740_993,
-                den: 1
-            },
-            RmRatio { num: 1, den: 1 },
-            RmRatio { num: 1, den: 1 },
-            RmRatio { num: 1, den: 1 },
+            q(9_007_199_254_740_993, 1),
+            q(1, 1),
+            q(1, 1),
+            q(1, 1),
             &raw mut r,
             core::ptr::null_mut()
         )),
@@ -1833,9 +1819,9 @@ fn prandtl_forms() {
     let plain = ricemath_dimensional::heat::prandtl::<f64>(2.0, 3.0, 4.0).unwrap();
     assert_eq!(
         call!(rm_dimensional_prandtl_ratio(
-            RmRatio { num: 2, den: 1 },
-            RmRatio { num: 3, den: 1 },
-            RmRatio { num: 4, den: 1 },
+            q(2, 1),
+            q(3, 1),
+            q(4, 1),
             &raw mut r,
             core::ptr::null_mut()
         )),
@@ -1870,9 +1856,9 @@ fn prandtl_forms() {
     );
     assert_eq!(
         call!(rm_dimensional_prandtl_ratio(
-            RmRatio { num: 1, den: 0 },
-            RmRatio { num: 1, den: 1 },
-            RmRatio { num: 1, den: 1 },
+            q(1, 0),
+            q(1, 1),
+            q(1, 1),
             &raw mut r,
             core::ptr::null_mut()
         )),
@@ -1901,9 +1887,9 @@ fn nusselt_forms() {
     let plain = ricemath_dimensional::heat::nusselt::<f64>(3.0, 2.0, 4.0).unwrap();
     assert_eq!(
         call!(rm_dimensional_nusselt_ratio(
-            RmRatio { num: 3, den: 1 },
-            RmRatio { num: 2, den: 1 },
-            RmRatio { num: 4, den: 1 },
+            q(3, 1),
+            q(2, 1),
+            q(4, 1),
             &raw mut r,
             core::ptr::null_mut()
         )),
@@ -1938,9 +1924,9 @@ fn nusselt_forms() {
     );
     assert_eq!(
         call!(rm_dimensional_nusselt_ratio(
-            RmRatio { num: 1, den: 0 },
-            RmRatio { num: 1, den: 1 },
-            RmRatio { num: 1, den: 1 },
+            q(1, 0),
+            q(1, 1),
+            q(1, 1),
             &raw mut r,
             core::ptr::null_mut()
         )),
@@ -1969,9 +1955,9 @@ fn biot_forms() {
     let plain = ricemath_dimensional::heat::biot::<f64>(3.0, 2.0, 4.0).unwrap();
     assert_eq!(
         call!(rm_dimensional_biot_ratio(
-            RmRatio { num: 3, den: 1 },
-            RmRatio { num: 2, den: 1 },
-            RmRatio { num: 4, den: 1 },
+            q(3, 1),
+            q(2, 1),
+            q(4, 1),
             &raw mut r,
             core::ptr::null_mut()
         )),
@@ -2006,9 +1992,9 @@ fn biot_forms() {
     );
     assert_eq!(
         call!(rm_dimensional_biot_ratio(
-            RmRatio { num: 1, den: 0 },
-            RmRatio { num: 1, den: 1 },
-            RmRatio { num: 1, den: 1 },
+            q(1, 0),
+            q(1, 1),
+            q(1, 1),
             &raw mut r,
             core::ptr::null_mut()
         )),
@@ -2037,9 +2023,9 @@ fn peclet_forms() {
     let plain = ricemath_dimensional::heat::peclet::<f64>(3.0, 2.0, 4.0).unwrap();
     assert_eq!(
         call!(rm_dimensional_peclet_ratio(
-            RmRatio { num: 3, den: 1 },
-            RmRatio { num: 2, den: 1 },
-            RmRatio { num: 4, den: 1 },
+            q(3, 1),
+            q(2, 1),
+            q(4, 1),
             &raw mut r,
             core::ptr::null_mut()
         )),
@@ -2074,9 +2060,9 @@ fn peclet_forms() {
     );
     assert_eq!(
         call!(rm_dimensional_peclet_ratio(
-            RmRatio { num: 1, den: 0 },
-            RmRatio { num: 1, den: 1 },
-            RmRatio { num: 1, den: 1 },
+            q(1, 0),
+            q(1, 1),
+            q(1, 1),
             &raw mut r,
             core::ptr::null_mut()
         )),
@@ -2106,10 +2092,10 @@ fn stanton_forms() {
     let plain = ricemath_dimensional::heat::stanton::<f64>(3.0, 2.0, 1.0, 4.0).unwrap();
     assert_eq!(
         call!(rm_dimensional_stanton_ratio(
-            RmRatio { num: 3, den: 1 },
-            RmRatio { num: 2, den: 1 },
-            RmRatio { num: 1, den: 1 },
-            RmRatio { num: 4, den: 1 },
+            q(3, 1),
+            q(2, 1),
+            q(1, 1),
+            q(4, 1),
             &raw mut r,
             core::ptr::null_mut()
         )),
@@ -2149,10 +2135,10 @@ fn stanton_forms() {
     );
     assert_eq!(
         call!(rm_dimensional_stanton_ratio(
-            RmRatio { num: 1, den: 0 },
-            RmRatio { num: 1, den: 1 },
-            RmRatio { num: 1, den: 1 },
-            RmRatio { num: 1, den: 1 },
+            q(1, 0),
+            q(1, 1),
+            q(1, 1),
+            q(1, 1),
             &raw mut r,
             core::ptr::null_mut()
         )),
@@ -2181,9 +2167,9 @@ fn fourier_forms() {
     let plain = ricemath_dimensional::heat::fourier::<f64>(2.0, 3.0, 4.0).unwrap();
     assert_eq!(
         call!(rm_dimensional_fourier_ratio(
-            RmRatio { num: 2, den: 1 },
-            RmRatio { num: 3, den: 1 },
-            RmRatio { num: 4, den: 1 },
+            q(2, 1),
+            q(3, 1),
+            q(4, 1),
             &raw mut r,
             core::ptr::null_mut()
         )),
@@ -2218,9 +2204,9 @@ fn fourier_forms() {
     );
     assert_eq!(
         call!(rm_dimensional_fourier_ratio(
-            RmRatio { num: 1, den: 0 },
-            RmRatio { num: 1, den: 1 },
-            RmRatio { num: 1, den: 1 },
+            q(1, 0),
+            q(1, 1),
+            q(1, 1),
             &raw mut r,
             core::ptr::null_mut()
         )),
@@ -2249,9 +2235,9 @@ fn jakob_forms() {
     let plain = ricemath_dimensional::heat::jakob::<f64>(2.0, 3.0, 4.0).unwrap();
     assert_eq!(
         call!(rm_dimensional_jakob_ratio(
-            RmRatio { num: 2, den: 1 },
-            RmRatio { num: 3, den: 1 },
-            RmRatio { num: 4, den: 1 },
+            q(2, 1),
+            q(3, 1),
+            q(4, 1),
             &raw mut r,
             core::ptr::null_mut()
         )),
@@ -2286,9 +2272,9 @@ fn jakob_forms() {
     );
     assert_eq!(
         call!(rm_dimensional_jakob_ratio(
-            RmRatio { num: 1, den: 0 },
-            RmRatio { num: 1, den: 1 },
-            RmRatio { num: 1, den: 1 },
+            q(1, 0),
+            q(1, 1),
+            q(1, 1),
             &raw mut r,
             core::ptr::null_mut()
         )),
@@ -2317,9 +2303,9 @@ fn stefan_forms() {
     let plain = ricemath_dimensional::heat::stefan::<f64>(2.0, 3.0, 4.0).unwrap();
     assert_eq!(
         call!(rm_dimensional_stefan_ratio(
-            RmRatio { num: 2, den: 1 },
-            RmRatio { num: 3, den: 1 },
-            RmRatio { num: 4, den: 1 },
+            q(2, 1),
+            q(3, 1),
+            q(4, 1),
             &raw mut r,
             core::ptr::null_mut()
         )),
@@ -2354,9 +2340,9 @@ fn stefan_forms() {
     );
     assert_eq!(
         call!(rm_dimensional_stefan_ratio(
-            RmRatio { num: 1, den: 0 },
-            RmRatio { num: 1, den: 1 },
-            RmRatio { num: 1, den: 1 },
+            q(1, 0),
+            q(1, 1),
+            q(1, 1),
             &raw mut r,
             core::ptr::null_mut()
         )),
@@ -2386,10 +2372,10 @@ fn graetz_forms() {
     let plain = ricemath_dimensional::heat::graetz::<f64>(2.0, 4.0, 8.0, 2.0).unwrap();
     assert_eq!(
         call!(rm_dimensional_graetz_ratio(
-            RmRatio { num: 2, den: 1 },
-            RmRatio { num: 4, den: 1 },
-            RmRatio { num: 8, den: 1 },
-            RmRatio { num: 2, den: 1 },
+            q(2, 1),
+            q(4, 1),
+            q(8, 1),
+            q(2, 1),
             &raw mut r,
             core::ptr::null_mut()
         )),
@@ -2429,10 +2415,10 @@ fn graetz_forms() {
     );
     assert_eq!(
         call!(rm_dimensional_graetz_ratio(
-            RmRatio { num: 1, den: 0 },
-            RmRatio { num: 1, den: 1 },
-            RmRatio { num: 1, den: 1 },
-            RmRatio { num: 1, den: 1 },
+            q(1, 0),
+            q(1, 1),
+            q(1, 1),
+            q(1, 1),
             &raw mut r,
             core::ptr::null_mut()
         )),
@@ -2461,9 +2447,9 @@ fn boiling_forms() {
     let plain = ricemath_dimensional::heat::boiling::<f64>(8.0, 2.0, 4.0).unwrap();
     assert_eq!(
         call!(rm_dimensional_boiling_ratio(
-            RmRatio { num: 8, den: 1 },
-            RmRatio { num: 2, den: 1 },
-            RmRatio { num: 4, den: 1 },
+            q(8, 1),
+            q(2, 1),
+            q(4, 1),
             &raw mut r,
             core::ptr::null_mut()
         )),
@@ -2498,9 +2484,9 @@ fn boiling_forms() {
     );
     assert_eq!(
         call!(rm_dimensional_boiling_ratio(
-            RmRatio { num: 1, den: 0 },
-            RmRatio { num: 1, den: 1 },
-            RmRatio { num: 1, den: 1 },
+            q(1, 0),
+            q(1, 1),
+            q(1, 1),
             &raw mut r,
             core::ptr::null_mut()
         )),
@@ -2528,8 +2514,8 @@ fn schmidt_forms() {
     let plain = ricemath_dimensional::mass::schmidt::<f64>(2.0, 4.0).unwrap();
     assert_eq!(
         call!(rm_dimensional_schmidt_ratio(
-            RmRatio { num: 2, den: 1 },
-            RmRatio { num: 4, den: 1 },
+            q(2, 1),
+            q(4, 1),
             &raw mut r,
             core::ptr::null_mut()
         )),
@@ -2562,8 +2548,8 @@ fn schmidt_forms() {
     );
     assert_eq!(
         call!(rm_dimensional_schmidt_ratio(
-            RmRatio { num: 1, den: 0 },
-            RmRatio { num: 1, den: 1 },
+            q(1, 0),
+            q(1, 1),
             &raw mut r,
             core::ptr::null_mut()
         )),
@@ -2592,9 +2578,9 @@ fn sherwood_forms() {
     let plain = ricemath_dimensional::mass::sherwood::<f64>(3.0, 2.0, 4.0).unwrap();
     assert_eq!(
         call!(rm_dimensional_sherwood_ratio(
-            RmRatio { num: 3, den: 1 },
-            RmRatio { num: 2, den: 1 },
-            RmRatio { num: 4, den: 1 },
+            q(3, 1),
+            q(2, 1),
+            q(4, 1),
             &raw mut r,
             core::ptr::null_mut()
         )),
@@ -2629,9 +2615,9 @@ fn sherwood_forms() {
     );
     assert_eq!(
         call!(rm_dimensional_sherwood_ratio(
-            RmRatio { num: 1, den: 0 },
-            RmRatio { num: 1, den: 1 },
-            RmRatio { num: 1, den: 1 },
+            q(1, 0),
+            q(1, 1),
+            q(1, 1),
             &raw mut r,
             core::ptr::null_mut()
         )),
@@ -2659,8 +2645,8 @@ fn lewis_forms() {
     let plain = ricemath_dimensional::mass::lewis::<f64>(2.0, 4.0).unwrap();
     assert_eq!(
         call!(rm_dimensional_lewis_ratio(
-            RmRatio { num: 2, den: 1 },
-            RmRatio { num: 4, den: 1 },
+            q(2, 1),
+            q(4, 1),
             &raw mut r,
             core::ptr::null_mut()
         )),
@@ -2692,8 +2678,8 @@ fn lewis_forms() {
     );
     assert_eq!(
         call!(rm_dimensional_lewis_ratio(
-            RmRatio { num: 1, den: 0 },
-            RmRatio { num: 1, den: 1 },
+            q(1, 0),
+            q(1, 1),
             &raw mut r,
             core::ptr::null_mut()
         )),
@@ -2722,9 +2708,9 @@ fn mass_peclet_forms() {
     let plain = ricemath_dimensional::mass::mass_peclet::<f64>(3.0, 2.0, 4.0).unwrap();
     assert_eq!(
         call!(rm_dimensional_mass_peclet_ratio(
-            RmRatio { num: 3, den: 1 },
-            RmRatio { num: 2, den: 1 },
-            RmRatio { num: 4, den: 1 },
+            q(3, 1),
+            q(2, 1),
+            q(4, 1),
             &raw mut r,
             core::ptr::null_mut()
         )),
@@ -2762,9 +2748,9 @@ fn mass_peclet_forms() {
     );
     assert_eq!(
         call!(rm_dimensional_mass_peclet_ratio(
-            RmRatio { num: 1, den: 0 },
-            RmRatio { num: 1, den: 1 },
-            RmRatio { num: 1, den: 1 },
+            q(1, 0),
+            q(1, 1),
+            q(1, 1),
             &raw mut r,
             core::ptr::null_mut()
         )),
@@ -2793,9 +2779,9 @@ fn damkohler_forms() {
     let plain = ricemath_dimensional::mass::damkohler::<f64>(2.0, 4.0, 1.0).unwrap();
     assert_eq!(
         call!(rm_dimensional_damkohler_ratio(
-            RmRatio { num: 2, den: 1 },
-            RmRatio { num: 4, den: 1 },
-            RmRatio { num: 1, den: 1 },
+            q(2, 1),
+            q(4, 1),
+            q(1, 1),
             &raw mut r,
             core::ptr::null_mut()
         )),
@@ -2830,9 +2816,9 @@ fn damkohler_forms() {
     );
     assert_eq!(
         call!(rm_dimensional_damkohler_ratio(
-            RmRatio { num: 1, den: 0 },
-            RmRatio { num: 1, den: 1 },
-            RmRatio { num: 1, den: 1 },
+            q(1, 0),
+            q(1, 1),
+            q(1, 1),
             &raw mut r,
             core::ptr::null_mut()
         )),
@@ -2861,9 +2847,9 @@ fn thiele_modulus_forms() {
     let plain = ricemath_dimensional::mass::thiele_modulus::<f64>(2.0, 4.0, 1.0).unwrap();
     assert_eq!(
         call!(rm_dimensional_thiele_modulus_ratio(
-            RmRatio { num: 2, den: 1 },
-            RmRatio { num: 4, den: 1 },
-            RmRatio { num: 1, den: 1 },
+            q(2, 1),
+            q(4, 1),
+            q(1, 1),
             &raw mut r,
             core::ptr::null_mut()
         )),
@@ -2892,9 +2878,9 @@ fn thiele_modulus_forms() {
     assert_eq!(r, expected);
     assert_eq!(
         call!(rm_dimensional_thiele_modulus_ratio(
-            RmRatio { num: 1, den: 0 },
-            RmRatio { num: 1, den: 1 },
-            RmRatio { num: 1, den: 1 },
+            q(1, 0),
+            q(1, 1),
+            q(1, 1),
             &raw mut r,
             core::ptr::null_mut()
         )),
@@ -2913,12 +2899,9 @@ fn thiele_modulus_forms() {
     );
     assert_eq!(
         call!(rm_dimensional_thiele_modulus_ratio(
-            RmRatio {
-                num: 9_007_199_254_740_993,
-                den: 1
-            },
-            RmRatio { num: 1, den: 1 },
-            RmRatio { num: 1, den: 1 },
+            q(9_007_199_254_740_993, 1),
+            q(1, 1),
+            q(1, 1),
             &raw mut r,
             core::ptr::null_mut()
         )),
@@ -2946,8 +2929,8 @@ fn mass_stanton_forms() {
     let plain = ricemath_dimensional::mass::mass_stanton::<f64>(2.0, 4.0).unwrap();
     assert_eq!(
         call!(rm_dimensional_mass_stanton_ratio(
-            RmRatio { num: 2, den: 1 },
-            RmRatio { num: 4, den: 1 },
+            q(2, 1),
+            q(4, 1),
             &raw mut r,
             core::ptr::null_mut()
         )),
@@ -2980,8 +2963,8 @@ fn mass_stanton_forms() {
     );
     assert_eq!(
         call!(rm_dimensional_mass_stanton_ratio(
-            RmRatio { num: 1, den: 0 },
-            RmRatio { num: 1, den: 1 },
+            q(1, 0),
+            q(1, 1),
             &raw mut r,
             core::ptr::null_mut()
         )),
@@ -3010,9 +2993,9 @@ fn mass_biot_forms() {
     let plain = ricemath_dimensional::mass::mass_biot::<f64>(3.0, 2.0, 4.0).unwrap();
     assert_eq!(
         call!(rm_dimensional_mass_biot_ratio(
-            RmRatio { num: 3, den: 1 },
-            RmRatio { num: 2, den: 1 },
-            RmRatio { num: 4, den: 1 },
+            q(3, 1),
+            q(2, 1),
+            q(4, 1),
             &raw mut r,
             core::ptr::null_mut()
         )),
@@ -3047,9 +3030,9 @@ fn mass_biot_forms() {
     );
     assert_eq!(
         call!(rm_dimensional_mass_biot_ratio(
-            RmRatio { num: 1, den: 0 },
-            RmRatio { num: 1, den: 1 },
-            RmRatio { num: 1, den: 1 },
+            q(1, 0),
+            q(1, 1),
+            q(1, 1),
             &raw mut r,
             core::ptr::null_mut()
         )),

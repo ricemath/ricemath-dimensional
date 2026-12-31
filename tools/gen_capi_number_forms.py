@@ -86,7 +86,7 @@ def tests(row: dict[str, str]) -> str:
     module = row["module"]
     values = [value.strip().replace("_f64", "") for value in row["example"].split(",")]
     fractions = [Fraction(value) for value in values]
-    ratios = ", ".join(f"RmRatio {{ num: {v.numerator:_}, den: {v.denominator:_} }}" for v in fractions)
+    ratios = ", ".join(f"q({v.numerator:_}, {v.denominator:_})" for v in fractions)
     singles = ", ".join(f"{value}_f32" for value in values)
     doubles = ", ".join(values)
     integers = ", ".join(str(v.numerator) for v in fractions)
@@ -98,11 +98,11 @@ def tests(row: dict[str, str]) -> str:
     real = f"{fraction}.to_float::<f64>().unwrap()" if exact else "r"
     core_ints = ", ".join(f"{v.numerator:_}_i64" for v in fractions)
     count = len(values)
-    bad_ratio = ", ".join(["RmRatio { num: 1, den: 0 }"] +
-                          ["RmRatio { num: 1, den: 1 }"] * (count - 1))
+    bad_ratio = ", ".join(["q(1, 0)"] +
+                          ["q(1, 1)"] * (count - 1))
     large = ", ".join(["9_007_199_254_740_993"] + ["1"] * (count - 1))
-    large_ratio = ", ".join(["RmRatio { num: 9_007_199_254_740_993, den: 1 }"] +
-                            ["RmRatio { num: 1, den: 1 }"] * (count - 1))
+    large_ratio = ", ".join(["q(9_007_199_254_740_993, 1)"] +
+                            ["q(1, 1)"] * (count - 1))
     boundary = ""
     if not exact:
         boundary = f"""
@@ -187,6 +187,8 @@ fn narrow(value: Fraction) -> Result<RmRatio, Error> {
     test = (BANNER + "//! Index examples for the generated C number forms.\n"
             "use ricemath_dimensional_capi::*;\nuse ricemath_dimensional::Fraction;\n")
     test += """
+fn q(num: i64, den: i64) -> RmRatio { RmRatio { num, den } }
+
 // Each invocation checks pointers to live local outputs or deliberately passes null.
 macro_rules! call {
     ($function:ident($($arg:expr),* $(,)?)) => {{
