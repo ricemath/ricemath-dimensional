@@ -84,6 +84,7 @@ static void numeric(const XLOPER12 *v, double expected) {
 static void error(const XLOPER12 *v) { check(v != NULL && v->xltype == xltypeErr && v->val.err == xlerrNum); }
 /* The gate compiles one translation unit, so the replay is included here. */
 #include "replay.h"
+#include "exact.h"
 #include "docs.h"
 #include "uncertain.h"
 int main(int argc, char **argv) {
@@ -101,6 +102,7 @@ int main(int argc, char **argv) {
     failures += uncertain_reference(dll, argc > 3 ? argv[3] : "");
     uncertain_edges(dll);
     failures += coverage(dll);
+    exact_edges(dll);
     failures += docs_check(dll);
     check(frees == 1); numeric(catalog(), (double)rm_dimensional_catalog_len());
     XCHAR re[] = {2, 'R', 'e'};
