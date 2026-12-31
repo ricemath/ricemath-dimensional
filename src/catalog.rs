@@ -233,5 +233,15 @@ pub fn catalog() -> &'static [Number] {
 /// [`catalog`] returns all definitions; [`crate::reynolds`] computes the value for `Re`.
 ///
 /// # References
-/// Method: [docs/methods/catalog.md#find](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/methods/catalog.m
-KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 503 bytes)
+/// Method: [docs/methods/catalog.md#find](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/methods/catalog.md#find).
+/// Sources: no outside source (a definition of this library). Status: complete.
+///
+/// # How it fits
+/// Use [`crate::catalog::catalog()`] to list the symbols accepted by this lookup.
+/// Read about [linear search](https://en.wikipedia.org/wiki/Linear_search) on Wikipedia.
+pub fn find(symbol: &str) -> Result<&'static Number, Error> {
+    catalog()
+        .iter()
+        .find(|number| number.symbol == symbol)
+        .ok_or_else(|| invalid("symbol", "must be a known catalog symbol"))
+}

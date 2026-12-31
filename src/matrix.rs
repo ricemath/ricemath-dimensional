@@ -38,7 +38,7 @@ pub const MAX_VARIABLES: usize = 16;
 /// # Examples
 /// ```
 /// use ricemath_dimensional::{rank, Dimension, MAX_EXPONENT};
-/// let dimension = Dimension::LENGTH.power(i64::from(MAX_EXPONENT))?;
+/// let dimension = Dimension::LENGTH.power(MAX_EXPONENT)?;
 /// assert_eq!(rank(&[dimension]), Ok(1));
 /// # Ok::<(), ricemath_dimensional::Error>(())
 /// ```
