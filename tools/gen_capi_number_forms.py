@@ -42,7 +42,7 @@ def wrapper(row: dict[str, str], form: str) -> str:
     output = "RmRatio" if exact else "f64"
     kind = "RmRatio" if form == "ratio" else "i64"
     params = ", ".join(f"{arg}: {kind}" for arg in args)
-    names = ", ".join(f'"{arg}"' for arg in [*args, "out"])
+    names = ", ".join(f'"{arg}"' for arg in (*args, "out"))
     convert = ""
     if form == "ratio":
         convert = "\n".join(
@@ -211,7 +211,7 @@ macro_rules! call {
             source += wrapper(row, form)
         test += tests(row)
     failed = False
-    for path, text in [(OUTPUT, source), (TESTS, test)]:
+    for path, text in ((OUTPUT, source), (TESTS, test)):
         content = formatted(text)
         if "--check" in sys.argv[1:]:
             if not path.exists() or path.read_text(encoding="utf-8") != content:
