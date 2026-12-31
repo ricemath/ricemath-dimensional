@@ -69,7 +69,10 @@ fn exact_forms_keep_input_rules_and_detect_arithmetic_overflow() {
 fn rounded_forms_match_plain_bits_and_refuse_inexact_integers() {
     // Given a square-root definition, when ratios are converted, then plain result bits agree.
     let ratio = froude_ratio((3_i32, 2_i32), 2_i64, (9_i64, 2_i64)).unwrap();
-    assert_eq!(ratio.to_bits(), froude(1.5_f64, 2.0, 4.5).unwrap().to_bits());
+    assert_eq!(
+        ratio.to_bits(),
+        froude(1.5_f64, 2.0, 4.5).unwrap().to_bits()
+    );
     assert!(matches!(
         froude_ratio(9_007_199_254_740_993_i64, 2_i32, 1_i32),
         Err(Error::InvalidInput { name: "v", .. })
