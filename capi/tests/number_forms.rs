@@ -16,10 +16,18 @@ fn indexed_forms_have_c_declarations() {
         .unwrap();
     let header = std::fs::read_to_string(root.join("capi/include/ricemath_dimensional.h")).unwrap();
     let index = std::fs::read_to_string(root.join("docs/number-forms.tsv")).unwrap();
+    let page = std::fs::read_to_string(root.join("docs/c-api.md")).unwrap();
     for row in index.lines().skip(1) {
         let cells: Vec<_> = row.split('\t').collect();
         if cells[2] != "yes" {
             continue;
+        }
+        if cells[5] == "-" || cells[6] == "-" {
+            assert!(
+                page.contains(&format!("`{}`", cells[1])),
+                "missing explanation: {}",
+                cells[1]
+            );
         }
         for (column, suffix) in [(3, "f32"), (5, "ratio"), (6, "i64")] {
             if cells[column] != "-" {
@@ -31,6 +39,53 @@ fn indexed_forms_have_c_declarations() {
             }
         }
     }
+}
+
+#[test]
+fn remaining_single_precision_examples_match_the_index() {
+    // Given the scalar and array examples without ratio forms, when called, then f32 agrees.
+    let mut out = 0.0;
+    let inverse = [RmDimensionalRational { num: -1, den: 1 }];
+    let direct = [RmDimensionalRational { num: 1, den: 1 }];
+    let model = [4.0_f32];
+    let prototype = [1.0_f32];
+    assert_eq!(
+        call!(rm_dimensional_knudsen_f32(
+            2.0,
+            4.0,
+            &raw mut out,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    assert_eq!(out, 0.5);
+    assert_eq!(
+        call!(rm_dimensional_pi_value_f32(
+            inverse.as_ptr(),
+            1,
+            model.as_ptr(),
+            1,
+            &raw mut out,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    assert_eq!(out, 0.25);
+    assert_eq!(
+        call!(rm_dimensional_prototype_value_f32(
+            direct.as_ptr(),
+            1,
+            model.as_ptr(),
+            1,
+            prototype.as_ptr(),
+            1,
+            0,
+            &raw mut out,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    assert_eq!(out, 4.0);
 }
 
 #[test]
