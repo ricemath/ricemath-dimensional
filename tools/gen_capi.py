@@ -6,7 +6,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 HEADER = Path("capi/include/ricemath_dimensional.h")
-TYPES = {"RmRatio": "rm_ratio", "i32": "int32_t", "i64": "int64_t", "u32": "uint32_t", 
+TYPES = {"RmRatio": "rm_ratio", "i32": "int32_t", "i64": "int64_t", "u32": "uint32_t",
          "u64": "uint64_t",
          "usize": "size_t", "f64": "double", "f32": "float", "c_char": "char"}
 CONSTANTS = {"RM_DIMENSIONAL_BASE_COUNT": "7", "RM_DIMENSIONAL_MAX_VARIABLES": "16"}

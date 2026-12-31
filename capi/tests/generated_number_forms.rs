@@ -3,2403 +3,2502 @@
 use ricemath_dimensional::Fraction;
 use ricemath_dimensional_capi::*;
 
+// Each invocation checks pointers to live local outputs or deliberately passes null.
+macro_rules! call {
+    ($function:ident($($arg:expr),* $(,)?)) => {{
+        // SAFETY: test outputs are aligned local storage with no overlap, or null as tested.
+        unsafe { $function($($arg),*) }
+    }};
+}
+
 #[test]
 fn grashof_forms() {
     let mut single = 0.0;
     let mut r = RmRatio { num: 0, den: 1 };
-    // SAFETY: local outputs are aligned, live, distinct and valid for the calls.
-    unsafe {
-        assert_eq!(
-            rm_dimensional_grashof_f32(
-                2.0_f32,
-                0.5_f32,
-                4.0_f32,
-                2.0_f32,
-                2.0_f32,
-                &raw mut single,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(
-            single,
-            ricemath_dimensional::convection::grashof::<f32>(
-                2.0_f32, 0.5_f32, 4.0_f32, 2.0_f32, 2.0_f32
-            )
-            .unwrap()
-        );
-        let plain =
-            ricemath_dimensional::convection::grashof::<f64>(2.0, 0.5, 4.0, 2.0, 2.0).unwrap();
-        assert_eq!(
-            rm_dimensional_grashof_ratio(
-                RmRatio { num: 2, den: 1 },
-                RmRatio { num: 1, den: 2 },
-                RmRatio { num: 4, den: 1 },
-                RmRatio { num: 2, den: 1 },
-                RmRatio { num: 2, den: 1 },
-                &raw mut r,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        let expected = ricemath_dimensional::convection::grashof_ratio(
-            (2_i64, 1_i64),
-            (1_i64, 2_i64),
-            (4_i64, 1_i64),
-            (2_i64, 1_i64),
-            (2_i64, 1_i64),
+    assert_eq!(
+        call!(rm_dimensional_grashof_f32(
+            2.0_f32,
+            0.5_f32,
+            4.0_f32,
+            2.0_f32,
+            2.0_f32,
+            &raw mut single,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    assert_eq!(
+        single,
+        ricemath_dimensional::convection::grashof::<f32>(
+            2.0_f32, 0.5_f32, 4.0_f32, 2.0_f32, 2.0_f32
         )
+        .unwrap()
+    );
+    let plain = ricemath_dimensional::convection::grashof::<f64>(2.0, 0.5, 4.0, 2.0, 2.0).unwrap();
+    assert_eq!(
+        call!(rm_dimensional_grashof_ratio(
+            RmRatio { num: 2, den: 1 },
+            RmRatio { num: 1, den: 2 },
+            RmRatio { num: 4, den: 1 },
+            RmRatio { num: 2, den: 1 },
+            RmRatio { num: 2, den: 1 },
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    let expected = ricemath_dimensional::convection::grashof_ratio(
+        (2_i64, 1_i64),
+        (1_i64, 2_i64),
+        (4_i64, 1_i64),
+        (2_i64, 1_i64),
+        (2_i64, 1_i64),
+    )
+    .unwrap();
+    assert_eq!(
+        Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
+        expected
+    );
+    let real = Fraction::new(i128::from(r.num), i128::from(r.den))
+        .unwrap()
+        .to_float::<f64>()
         .unwrap();
-        assert_eq!(
-            Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
-            expected
-        );
-        let real = Fraction::new(i128::from(r.num), i128::from(r.den))
-            .unwrap()
-            .to_float::<f64>()
-            .unwrap();
-        assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
-        assert_eq!(
-            rm_dimensional_grashof_i64(2, 1, 4, 2, 2, &raw mut r, core::ptr::null_mut()),
-            0
-        );
-        let expected =
-            ricemath_dimensional::convection::grashof_ratio(2_i64, 1_i64, 4_i64, 2_i64, 2_i64)
-                .unwrap();
-        assert_eq!(
-            Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
-            expected
-        );
-    }
+    assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
+    assert_eq!(
+        call!(rm_dimensional_grashof_i64(
+            2,
+            1,
+            4,
+            2,
+            2,
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    let expected =
+        ricemath_dimensional::convection::grashof_ratio(2_i64, 1_i64, 4_i64, 2_i64, 2_i64).unwrap();
+    assert_eq!(
+        Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
+        expected
+    );
 }
 
 #[test]
 fn rayleigh_forms() {
     let mut single = 0.0;
     let mut r = RmRatio { num: 0, den: 1 };
-    // SAFETY: local outputs are aligned, live, distinct and valid for the calls.
-    unsafe {
-        assert_eq!(
-            rm_dimensional_rayleigh_f32(
-                2.0_f32,
-                0.5_f32,
-                4.0_f32,
-                2.0_f32,
-                2.0_f32,
-                1.0_f32,
-                &raw mut single,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(
-            single,
-            ricemath_dimensional::convection::rayleigh::<f32>(
-                2.0_f32, 0.5_f32, 4.0_f32, 2.0_f32, 2.0_f32, 1.0_f32
-            )
-            .unwrap()
-        );
-        let plain = ricemath_dimensional::convection::rayleigh::<f64>(2.0, 0.5, 4.0, 2.0, 2.0, 1.0)
-            .unwrap();
-        assert_eq!(
-            rm_dimensional_rayleigh_ratio(
-                RmRatio { num: 2, den: 1 },
-                RmRatio { num: 1, den: 2 },
-                RmRatio { num: 4, den: 1 },
-                RmRatio { num: 2, den: 1 },
-                RmRatio { num: 2, den: 1 },
-                RmRatio { num: 1, den: 1 },
-                &raw mut r,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        let expected = ricemath_dimensional::convection::rayleigh_ratio(
-            (2_i64, 1_i64),
-            (1_i64, 2_i64),
-            (4_i64, 1_i64),
-            (2_i64, 1_i64),
-            (2_i64, 1_i64),
-            (1_i64, 1_i64),
+    assert_eq!(
+        call!(rm_dimensional_rayleigh_f32(
+            2.0_f32,
+            0.5_f32,
+            4.0_f32,
+            2.0_f32,
+            2.0_f32,
+            1.0_f32,
+            &raw mut single,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    assert_eq!(
+        single,
+        ricemath_dimensional::convection::rayleigh::<f32>(
+            2.0_f32, 0.5_f32, 4.0_f32, 2.0_f32, 2.0_f32, 1.0_f32
         )
+        .unwrap()
+    );
+    let plain =
+        ricemath_dimensional::convection::rayleigh::<f64>(2.0, 0.5, 4.0, 2.0, 2.0, 1.0).unwrap();
+    assert_eq!(
+        call!(rm_dimensional_rayleigh_ratio(
+            RmRatio { num: 2, den: 1 },
+            RmRatio { num: 1, den: 2 },
+            RmRatio { num: 4, den: 1 },
+            RmRatio { num: 2, den: 1 },
+            RmRatio { num: 2, den: 1 },
+            RmRatio { num: 1, den: 1 },
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    let expected = ricemath_dimensional::convection::rayleigh_ratio(
+        (2_i64, 1_i64),
+        (1_i64, 2_i64),
+        (4_i64, 1_i64),
+        (2_i64, 1_i64),
+        (2_i64, 1_i64),
+        (1_i64, 1_i64),
+    )
+    .unwrap();
+    assert_eq!(
+        Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
+        expected
+    );
+    let real = Fraction::new(i128::from(r.num), i128::from(r.den))
+        .unwrap()
+        .to_float::<f64>()
         .unwrap();
-        assert_eq!(
-            Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
-            expected
-        );
-        let real = Fraction::new(i128::from(r.num), i128::from(r.den))
-            .unwrap()
-            .to_float::<f64>()
+    assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
+    assert_eq!(
+        call!(rm_dimensional_rayleigh_i64(
+            2,
+            1,
+            4,
+            2,
+            2,
+            1,
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    let expected =
+        ricemath_dimensional::convection::rayleigh_ratio(2_i64, 1_i64, 4_i64, 2_i64, 2_i64, 1_i64)
             .unwrap();
-        assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
-        assert_eq!(
-            rm_dimensional_rayleigh_i64(2, 1, 4, 2, 2, 1, &raw mut r, core::ptr::null_mut()),
-            0
-        );
-        let expected = ricemath_dimensional::convection::rayleigh_ratio(
-            2_i64, 1_i64, 4_i64, 2_i64, 2_i64, 1_i64,
-        )
-        .unwrap();
-        assert_eq!(
-            Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
-            expected
-        );
-    }
+    assert_eq!(
+        Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
+        expected
+    );
 }
 
 #[test]
 fn richardson_forms() {
     let mut single = 0.0;
     let mut r = RmRatio { num: 0, den: 1 };
-    // SAFETY: local outputs are aligned, live, distinct and valid for the calls.
-    unsafe {
-        assert_eq!(
-            rm_dimensional_richardson_f32(
-                2.0_f32,
-                0.5_f32,
-                4.0_f32,
-                2.0_f32,
-                2.0_f32,
-                &raw mut single,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(
-            single,
-            ricemath_dimensional::convection::richardson::<f32>(
-                2.0_f32, 0.5_f32, 4.0_f32, 2.0_f32, 2.0_f32
-            )
-            .unwrap()
-        );
-        let plain =
-            ricemath_dimensional::convection::richardson::<f64>(2.0, 0.5, 4.0, 2.0, 2.0).unwrap();
-        assert_eq!(
-            rm_dimensional_richardson_ratio(
-                RmRatio { num: 2, den: 1 },
-                RmRatio { num: 1, den: 2 },
-                RmRatio { num: 4, den: 1 },
-                RmRatio { num: 2, den: 1 },
-                RmRatio { num: 2, den: 1 },
-                &raw mut r,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        let expected = ricemath_dimensional::convection::richardson_ratio(
-            (2_i64, 1_i64),
-            (1_i64, 2_i64),
-            (4_i64, 1_i64),
-            (2_i64, 1_i64),
-            (2_i64, 1_i64),
+    assert_eq!(
+        call!(rm_dimensional_richardson_f32(
+            2.0_f32,
+            0.5_f32,
+            4.0_f32,
+            2.0_f32,
+            2.0_f32,
+            &raw mut single,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    assert_eq!(
+        single,
+        ricemath_dimensional::convection::richardson::<f32>(
+            2.0_f32, 0.5_f32, 4.0_f32, 2.0_f32, 2.0_f32
         )
+        .unwrap()
+    );
+    let plain =
+        ricemath_dimensional::convection::richardson::<f64>(2.0, 0.5, 4.0, 2.0, 2.0).unwrap();
+    assert_eq!(
+        call!(rm_dimensional_richardson_ratio(
+            RmRatio { num: 2, den: 1 },
+            RmRatio { num: 1, den: 2 },
+            RmRatio { num: 4, den: 1 },
+            RmRatio { num: 2, den: 1 },
+            RmRatio { num: 2, den: 1 },
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    let expected = ricemath_dimensional::convection::richardson_ratio(
+        (2_i64, 1_i64),
+        (1_i64, 2_i64),
+        (4_i64, 1_i64),
+        (2_i64, 1_i64),
+        (2_i64, 1_i64),
+    )
+    .unwrap();
+    assert_eq!(
+        Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
+        expected
+    );
+    let real = Fraction::new(i128::from(r.num), i128::from(r.den))
+        .unwrap()
+        .to_float::<f64>()
         .unwrap();
-        assert_eq!(
-            Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
-            expected
-        );
-        let real = Fraction::new(i128::from(r.num), i128::from(r.den))
-            .unwrap()
-            .to_float::<f64>()
+    assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
+    assert_eq!(
+        call!(rm_dimensional_richardson_i64(
+            2,
+            1,
+            4,
+            2,
+            2,
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    let expected =
+        ricemath_dimensional::convection::richardson_ratio(2_i64, 1_i64, 4_i64, 2_i64, 2_i64)
             .unwrap();
-        assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
-        assert_eq!(
-            rm_dimensional_richardson_i64(2, 1, 4, 2, 2, &raw mut r, core::ptr::null_mut()),
-            0
-        );
-        let expected =
-            ricemath_dimensional::convection::richardson_ratio(2_i64, 1_i64, 4_i64, 2_i64, 2_i64)
-                .unwrap();
-        assert_eq!(
-            Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
-            expected
-        );
-    }
+    assert_eq!(
+        Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
+        expected
+    );
 }
 
 #[test]
 fn eckert_forms() {
     let mut single = 0.0;
     let mut r = RmRatio { num: 0, den: 1 };
-    // SAFETY: local outputs are aligned, live, distinct and valid for the calls.
-    unsafe {
-        assert_eq!(
-            rm_dimensional_eckert_f32(
-                2.0_f32,
-                2.0_f32,
-                4.0_f32,
-                &raw mut single,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(
-            single,
-            ricemath_dimensional::convection::eckert::<f32>(2.0_f32, 2.0_f32, 4.0_f32).unwrap()
-        );
-        let plain = ricemath_dimensional::convection::eckert::<f64>(2.0, 2.0, 4.0).unwrap();
-        assert_eq!(
-            rm_dimensional_eckert_ratio(
-                RmRatio { num: 2, den: 1 },
-                RmRatio { num: 2, den: 1 },
-                RmRatio { num: 4, den: 1 },
-                &raw mut r,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        let expected = ricemath_dimensional::convection::eckert_ratio(
-            (2_i64, 1_i64),
-            (2_i64, 1_i64),
-            (4_i64, 1_i64),
-        )
+    assert_eq!(
+        call!(rm_dimensional_eckert_f32(
+            2.0_f32,
+            2.0_f32,
+            4.0_f32,
+            &raw mut single,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    assert_eq!(
+        single,
+        ricemath_dimensional::convection::eckert::<f32>(2.0_f32, 2.0_f32, 4.0_f32).unwrap()
+    );
+    let plain = ricemath_dimensional::convection::eckert::<f64>(2.0, 2.0, 4.0).unwrap();
+    assert_eq!(
+        call!(rm_dimensional_eckert_ratio(
+            RmRatio { num: 2, den: 1 },
+            RmRatio { num: 2, den: 1 },
+            RmRatio { num: 4, den: 1 },
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    let expected = ricemath_dimensional::convection::eckert_ratio(
+        (2_i64, 1_i64),
+        (2_i64, 1_i64),
+        (4_i64, 1_i64),
+    )
+    .unwrap();
+    assert_eq!(
+        Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
+        expected
+    );
+    let real = Fraction::new(i128::from(r.num), i128::from(r.den))
+        .unwrap()
+        .to_float::<f64>()
         .unwrap();
-        assert_eq!(
-            Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
-            expected
-        );
-        let real = Fraction::new(i128::from(r.num), i128::from(r.den))
-            .unwrap()
-            .to_float::<f64>()
-            .unwrap();
-        assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
-        assert_eq!(
-            rm_dimensional_eckert_i64(2, 2, 4, &raw mut r, core::ptr::null_mut()),
-            0
-        );
-        let expected = ricemath_dimensional::convection::eckert_ratio(2_i64, 2_i64, 4_i64).unwrap();
-        assert_eq!(
-            Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
-            expected
-        );
-    }
+    assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
+    assert_eq!(
+        call!(rm_dimensional_eckert_i64(
+            2,
+            2,
+            4,
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    let expected = ricemath_dimensional::convection::eckert_ratio(2_i64, 2_i64, 4_i64).unwrap();
+    assert_eq!(
+        Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
+        expected
+    );
 }
 
 #[test]
 fn reynolds_forms() {
     let mut single = 0.0;
     let mut r = RmRatio { num: 0, den: 1 };
-    // SAFETY: local outputs are aligned, live, distinct and valid for the calls.
-    unsafe {
-        assert_eq!(
-            rm_dimensional_reynolds_f32(
-                998.2_f32,
-                1.5_f32,
-                0.05_f32,
-                1.002e-3_f32,
-                &raw mut single,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(
-            single,
-            ricemath_dimensional::flow::reynolds::<f32>(998.2_f32, 1.5_f32, 0.05_f32, 1.002e-3_f32)
-                .unwrap()
-        );
-        let plain =
-            ricemath_dimensional::flow::reynolds::<f64>(998.2, 1.5, 0.05, 1.002e-3).unwrap();
-        assert_eq!(
-            rm_dimensional_reynolds_ratio(
-                RmRatio { num: 4991, den: 5 },
-                RmRatio { num: 3, den: 2 },
-                RmRatio { num: 1, den: 20 },
-                RmRatio {
-                    num: 501,
-                    den: 500000
-                },
-                &raw mut r,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        let expected = ricemath_dimensional::flow::reynolds_ratio(
-            (4991_i64, 5_i64),
-            (3_i64, 2_i64),
-            (1_i64, 20_i64),
-            (501_i64, 500000_i64),
-        )
-        .unwrap();
-        assert_eq!(
-            Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
-            expected
-        );
-        let real = Fraction::new(i128::from(r.num), i128::from(r.den))
+    assert_eq!(
+        call!(rm_dimensional_reynolds_f32(
+            998.2_f32,
+            1.5_f32,
+            0.05_f32,
+            1.002e-3_f32,
+            &raw mut single,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    assert_eq!(
+        single,
+        ricemath_dimensional::flow::reynolds::<f32>(998.2_f32, 1.5_f32, 0.05_f32, 1.002e-3_f32)
             .unwrap()
-            .to_float::<f64>()
-            .unwrap();
-        assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
-        assert_eq!(
-            rm_dimensional_reynolds_i64(4991, 3, 1, 501, &raw mut r, core::ptr::null_mut()),
-            0
-        );
-        let expected =
-            ricemath_dimensional::flow::reynolds_ratio(4991_i64, 3_i64, 1_i64, 501_i64).unwrap();
-        assert_eq!(
-            Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
-            expected
-        );
-    }
+    );
+    let plain = ricemath_dimensional::flow::reynolds::<f64>(998.2, 1.5, 0.05, 1.002e-3).unwrap();
+    assert_eq!(
+        call!(rm_dimensional_reynolds_ratio(
+            RmRatio { num: 4991, den: 5 },
+            RmRatio { num: 3, den: 2 },
+            RmRatio { num: 1, den: 20 },
+            RmRatio {
+                num: 501,
+                den: 500000
+            },
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    let expected = ricemath_dimensional::flow::reynolds_ratio(
+        (4991_i64, 5_i64),
+        (3_i64, 2_i64),
+        (1_i64, 20_i64),
+        (501_i64, 500000_i64),
+    )
+    .unwrap();
+    assert_eq!(
+        Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
+        expected
+    );
+    let real = Fraction::new(i128::from(r.num), i128::from(r.den))
+        .unwrap()
+        .to_float::<f64>()
+        .unwrap();
+    assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
+    assert_eq!(
+        call!(rm_dimensional_reynolds_i64(
+            4991,
+            3,
+            1,
+            501,
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    let expected =
+        ricemath_dimensional::flow::reynolds_ratio(4991_i64, 3_i64, 1_i64, 501_i64).unwrap();
+    assert_eq!(
+        Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
+        expected
+    );
 }
 
 #[test]
 fn reynolds_kinematic_forms() {
     let mut single = 0.0;
     let mut r = RmRatio { num: 0, den: 1 };
-    // SAFETY: local outputs are aligned, live, distinct and valid for the calls.
-    unsafe {
-        assert_eq!(
-            rm_dimensional_reynolds_kinematic_f32(
-                1.5_f32,
-                0.05_f32,
-                1.0e-6_f32,
-                &raw mut single,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(
-            single,
-            ricemath_dimensional::flow::reynolds_kinematic::<f32>(1.5_f32, 0.05_f32, 1.0e-6_f32)
-                .unwrap()
-        );
-        let plain =
-            ricemath_dimensional::flow::reynolds_kinematic::<f64>(1.5, 0.05, 1.0e-6).unwrap();
-        assert_eq!(
-            rm_dimensional_reynolds_kinematic_ratio(
-                RmRatio { num: 3, den: 2 },
-                RmRatio { num: 1, den: 20 },
-                RmRatio {
-                    num: 1,
-                    den: 1000000
-                },
-                &raw mut r,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        let expected = ricemath_dimensional::flow::reynolds_kinematic_ratio(
-            (3_i64, 2_i64),
-            (1_i64, 20_i64),
-            (1_i64, 1000000_i64),
-        )
-        .unwrap();
-        assert_eq!(
-            Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
-            expected
-        );
-        let real = Fraction::new(i128::from(r.num), i128::from(r.den))
+    assert_eq!(
+        call!(rm_dimensional_reynolds_kinematic_f32(
+            1.5_f32,
+            0.05_f32,
+            1.0e-6_f32,
+            &raw mut single,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    assert_eq!(
+        single,
+        ricemath_dimensional::flow::reynolds_kinematic::<f32>(1.5_f32, 0.05_f32, 1.0e-6_f32)
             .unwrap()
-            .to_float::<f64>()
-            .unwrap();
-        assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
-        assert_eq!(
-            rm_dimensional_reynolds_kinematic_i64(3, 1, 1, &raw mut r, core::ptr::null_mut()),
-            0
-        );
-        let expected =
-            ricemath_dimensional::flow::reynolds_kinematic_ratio(3_i64, 1_i64, 1_i64).unwrap();
-        assert_eq!(
-            Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
-            expected
-        );
-    }
+    );
+    let plain = ricemath_dimensional::flow::reynolds_kinematic::<f64>(1.5, 0.05, 1.0e-6).unwrap();
+    assert_eq!(
+        call!(rm_dimensional_reynolds_kinematic_ratio(
+            RmRatio { num: 3, den: 2 },
+            RmRatio { num: 1, den: 20 },
+            RmRatio {
+                num: 1,
+                den: 1000000
+            },
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    let expected = ricemath_dimensional::flow::reynolds_kinematic_ratio(
+        (3_i64, 2_i64),
+        (1_i64, 20_i64),
+        (1_i64, 1000000_i64),
+    )
+    .unwrap();
+    assert_eq!(
+        Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
+        expected
+    );
+    let real = Fraction::new(i128::from(r.num), i128::from(r.den))
+        .unwrap()
+        .to_float::<f64>()
+        .unwrap();
+    assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
+    assert_eq!(
+        call!(rm_dimensional_reynolds_kinematic_i64(
+            3,
+            1,
+            1,
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    let expected =
+        ricemath_dimensional::flow::reynolds_kinematic_ratio(3_i64, 1_i64, 1_i64).unwrap();
+    assert_eq!(
+        Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
+        expected
+    );
 }
 
 #[test]
 fn mach_forms() {
     let mut single = 0.0;
     let mut r = RmRatio { num: 0, den: 1 };
-    // SAFETY: local outputs are aligned, live, distinct and valid for the calls.
-    unsafe {
-        assert_eq!(
-            rm_dimensional_mach_f32(170.0_f32, 340.0_f32, &raw mut single, core::ptr::null_mut()),
-            0
-        );
-        assert_eq!(
-            single,
-            ricemath_dimensional::flow::mach::<f32>(170.0_f32, 340.0_f32).unwrap()
-        );
-        let plain = ricemath_dimensional::flow::mach::<f64>(170.0, 340.0).unwrap();
-        assert_eq!(
-            rm_dimensional_mach_ratio(
-                RmRatio { num: 170, den: 1 },
-                RmRatio { num: 340, den: 1 },
-                &raw mut r,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        let expected =
-            ricemath_dimensional::flow::mach_ratio((170_i64, 1_i64), (340_i64, 1_i64)).unwrap();
-        assert_eq!(
-            Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
-            expected
-        );
-        let real = Fraction::new(i128::from(r.num), i128::from(r.den))
-            .unwrap()
-            .to_float::<f64>()
-            .unwrap();
-        assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
-        assert_eq!(
-            rm_dimensional_mach_i64(170, 340, &raw mut r, core::ptr::null_mut()),
-            0
-        );
-        let expected = ricemath_dimensional::flow::mach_ratio(170_i64, 340_i64).unwrap();
-        assert_eq!(
-            Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
-            expected
-        );
-    }
+    assert_eq!(
+        call!(rm_dimensional_mach_f32(
+            170.0_f32,
+            340.0_f32,
+            &raw mut single,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    assert_eq!(
+        single,
+        ricemath_dimensional::flow::mach::<f32>(170.0_f32, 340.0_f32).unwrap()
+    );
+    let plain = ricemath_dimensional::flow::mach::<f64>(170.0, 340.0).unwrap();
+    assert_eq!(
+        call!(rm_dimensional_mach_ratio(
+            RmRatio { num: 170, den: 1 },
+            RmRatio { num: 340, den: 1 },
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    let expected =
+        ricemath_dimensional::flow::mach_ratio((170_i64, 1_i64), (340_i64, 1_i64)).unwrap();
+    assert_eq!(
+        Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
+        expected
+    );
+    let real = Fraction::new(i128::from(r.num), i128::from(r.den))
+        .unwrap()
+        .to_float::<f64>()
+        .unwrap();
+    assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
+    assert_eq!(
+        call!(rm_dimensional_mach_i64(
+            170,
+            340,
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    let expected = ricemath_dimensional::flow::mach_ratio(170_i64, 340_i64).unwrap();
+    assert_eq!(
+        Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
+        expected
+    );
 }
 
 #[test]
 fn froude_forms() {
     let mut single = 0.0;
     let mut r = 0.0;
-    // SAFETY: local outputs are aligned, live, distinct and valid for the calls.
-    unsafe {
-        assert_eq!(
-            rm_dimensional_froude_f32(
-                3.0_f32,
-                2.0_f32,
-                4.5_f32,
-                &raw mut single,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(
-            single,
-            ricemath_dimensional::flow::froude::<f32>(3.0_f32, 2.0_f32, 4.5_f32).unwrap()
-        );
-        let plain = ricemath_dimensional::flow::froude::<f64>(3.0, 2.0, 4.5).unwrap();
-        assert_eq!(
-            rm_dimensional_froude_ratio(
-                RmRatio { num: 3, den: 1 },
-                RmRatio { num: 2, den: 1 },
-                RmRatio { num: 9, den: 2 },
-                &raw mut r,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        let expected = ricemath_dimensional::flow::froude_ratio(
-            (3_i64, 1_i64),
-            (2_i64, 1_i64),
-            (9_i64, 2_i64),
-        )
-        .unwrap();
-        assert_eq!(r, expected);
-        let real = r;
-        assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
-        assert_eq!(
-            rm_dimensional_froude_i64(3, 2, 9, &raw mut r, core::ptr::null_mut()),
-            0
-        );
-        let expected = ricemath_dimensional::flow::froude_ratio(3_i64, 2_i64, 9_i64).unwrap();
-        assert_eq!(r, expected);
-    }
+    assert_eq!(
+        call!(rm_dimensional_froude_f32(
+            3.0_f32,
+            2.0_f32,
+            4.5_f32,
+            &raw mut single,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    assert_eq!(
+        single,
+        ricemath_dimensional::flow::froude::<f32>(3.0_f32, 2.0_f32, 4.5_f32).unwrap()
+    );
+    let plain = ricemath_dimensional::flow::froude::<f64>(3.0, 2.0, 4.5).unwrap();
+    assert_eq!(
+        call!(rm_dimensional_froude_ratio(
+            RmRatio { num: 3, den: 1 },
+            RmRatio { num: 2, den: 1 },
+            RmRatio { num: 9, den: 2 },
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    let expected =
+        ricemath_dimensional::flow::froude_ratio((3_i64, 1_i64), (2_i64, 1_i64), (9_i64, 2_i64))
+            .unwrap();
+    assert_eq!(r, expected);
+    let real = r;
+    assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
+    assert_eq!(
+        call!(rm_dimensional_froude_i64(
+            3,
+            2,
+            9,
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    let expected = ricemath_dimensional::flow::froude_ratio(3_i64, 2_i64, 9_i64).unwrap();
+    assert_eq!(r, expected);
 }
 
 #[test]
 fn euler_forms() {
     let mut single = 0.0;
     let mut r = RmRatio { num: 0, den: 1 };
-    // SAFETY: local outputs are aligned, live, distinct and valid for the calls.
-    unsafe {
-        assert_eq!(
-            rm_dimensional_euler_f32(
-                -8.0_f32,
-                2.0_f32,
-                2.0_f32,
-                &raw mut single,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(
-            single,
-            ricemath_dimensional::flow::euler::<f32>(-8.0_f32, 2.0_f32, 2.0_f32).unwrap()
-        );
-        let plain = ricemath_dimensional::flow::euler::<f64>(-8.0, 2.0, 2.0).unwrap();
-        assert_eq!(
-            rm_dimensional_euler_ratio(
-                RmRatio { num: -8, den: 1 },
-                RmRatio { num: 2, den: 1 },
-                RmRatio { num: 2, den: 1 },
-                &raw mut r,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        let expected = ricemath_dimensional::flow::euler_ratio(
-            (-8_i64, 1_i64),
-            (2_i64, 1_i64),
-            (2_i64, 1_i64),
-        )
-        .unwrap();
-        assert_eq!(
-            Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
-            expected
-        );
-        let real = Fraction::new(i128::from(r.num), i128::from(r.den))
-            .unwrap()
-            .to_float::<f64>()
+    assert_eq!(
+        call!(rm_dimensional_euler_f32(
+            -8.0_f32,
+            2.0_f32,
+            2.0_f32,
+            &raw mut single,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    assert_eq!(
+        single,
+        ricemath_dimensional::flow::euler::<f32>(-8.0_f32, 2.0_f32, 2.0_f32).unwrap()
+    );
+    let plain = ricemath_dimensional::flow::euler::<f64>(-8.0, 2.0, 2.0).unwrap();
+    assert_eq!(
+        call!(rm_dimensional_euler_ratio(
+            RmRatio { num: -8, den: 1 },
+            RmRatio { num: 2, den: 1 },
+            RmRatio { num: 2, den: 1 },
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    let expected =
+        ricemath_dimensional::flow::euler_ratio((-8_i64, 1_i64), (2_i64, 1_i64), (2_i64, 1_i64))
             .unwrap();
-        assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
-        assert_eq!(
-            rm_dimensional_euler_i64(-8, 2, 2, &raw mut r, core::ptr::null_mut()),
-            0
-        );
-        let expected = ricemath_dimensional::flow::euler_ratio(-8_i64, 2_i64, 2_i64).unwrap();
-        assert_eq!(
-            Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
-            expected
-        );
-    }
+    assert_eq!(
+        Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
+        expected
+    );
+    let real = Fraction::new(i128::from(r.num), i128::from(r.den))
+        .unwrap()
+        .to_float::<f64>()
+        .unwrap();
+    assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
+    assert_eq!(
+        call!(rm_dimensional_euler_i64(
+            -8,
+            2,
+            2,
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    let expected = ricemath_dimensional::flow::euler_ratio(-8_i64, 2_i64, 2_i64).unwrap();
+    assert_eq!(
+        Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
+        expected
+    );
 }
 
 #[test]
 fn strouhal_forms() {
     let mut single = 0.0;
     let mut r = RmRatio { num: 0, den: 1 };
-    // SAFETY: local outputs are aligned, live, distinct and valid for the calls.
-    unsafe {
-        assert_eq!(
-            rm_dimensional_strouhal_f32(
-                3.0_f32,
-                2.0_f32,
-                4.0_f32,
-                &raw mut single,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(
-            single,
-            ricemath_dimensional::forces::strouhal::<f32>(3.0_f32, 2.0_f32, 4.0_f32).unwrap()
-        );
-        let plain = ricemath_dimensional::forces::strouhal::<f64>(3.0, 2.0, 4.0).unwrap();
-        assert_eq!(
-            rm_dimensional_strouhal_ratio(
-                RmRatio { num: 3, den: 1 },
-                RmRatio { num: 2, den: 1 },
-                RmRatio { num: 4, den: 1 },
-                &raw mut r,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        let expected = ricemath_dimensional::forces::strouhal_ratio(
-            (3_i64, 1_i64),
-            (2_i64, 1_i64),
-            (4_i64, 1_i64),
-        )
+    assert_eq!(
+        call!(rm_dimensional_strouhal_f32(
+            3.0_f32,
+            2.0_f32,
+            4.0_f32,
+            &raw mut single,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    assert_eq!(
+        single,
+        ricemath_dimensional::forces::strouhal::<f32>(3.0_f32, 2.0_f32, 4.0_f32).unwrap()
+    );
+    let plain = ricemath_dimensional::forces::strouhal::<f64>(3.0, 2.0, 4.0).unwrap();
+    assert_eq!(
+        call!(rm_dimensional_strouhal_ratio(
+            RmRatio { num: 3, den: 1 },
+            RmRatio { num: 2, den: 1 },
+            RmRatio { num: 4, den: 1 },
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    let expected = ricemath_dimensional::forces::strouhal_ratio(
+        (3_i64, 1_i64),
+        (2_i64, 1_i64),
+        (4_i64, 1_i64),
+    )
+    .unwrap();
+    assert_eq!(
+        Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
+        expected
+    );
+    let real = Fraction::new(i128::from(r.num), i128::from(r.den))
+        .unwrap()
+        .to_float::<f64>()
         .unwrap();
-        assert_eq!(
-            Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
-            expected
-        );
-        let real = Fraction::new(i128::from(r.num), i128::from(r.den))
-            .unwrap()
-            .to_float::<f64>()
-            .unwrap();
-        assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
-        assert_eq!(
-            rm_dimensional_strouhal_i64(3, 2, 4, &raw mut r, core::ptr::null_mut()),
-            0
-        );
-        let expected = ricemath_dimensional::forces::strouhal_ratio(3_i64, 2_i64, 4_i64).unwrap();
-        assert_eq!(
-            Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
-            expected
-        );
-    }
+    assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
+    assert_eq!(
+        call!(rm_dimensional_strouhal_i64(
+            3,
+            2,
+            4,
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    let expected = ricemath_dimensional::forces::strouhal_ratio(3_i64, 2_i64, 4_i64).unwrap();
+    assert_eq!(
+        Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
+        expected
+    );
 }
 
 #[test]
 fn weber_forms() {
     let mut single = 0.0;
     let mut r = RmRatio { num: 0, den: 1 };
-    // SAFETY: local outputs are aligned, live, distinct and valid for the calls.
-    unsafe {
-        assert_eq!(
-            rm_dimensional_weber_f32(
-                3.0_f32,
-                2.0_f32,
-                4.0_f32,
-                2.0_f32,
-                &raw mut single,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(
-            single,
-            ricemath_dimensional::forces::weber::<f32>(3.0_f32, 2.0_f32, 4.0_f32, 2.0_f32).unwrap()
-        );
-        let plain = ricemath_dimensional::forces::weber::<f64>(3.0, 2.0, 4.0, 2.0).unwrap();
-        assert_eq!(
-            rm_dimensional_weber_ratio(
-                RmRatio { num: 3, den: 1 },
-                RmRatio { num: 2, den: 1 },
-                RmRatio { num: 4, den: 1 },
-                RmRatio { num: 2, den: 1 },
-                &raw mut r,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        let expected = ricemath_dimensional::forces::weber_ratio(
-            (3_i64, 1_i64),
-            (2_i64, 1_i64),
-            (4_i64, 1_i64),
-            (2_i64, 1_i64),
-        )
+    assert_eq!(
+        call!(rm_dimensional_weber_f32(
+            3.0_f32,
+            2.0_f32,
+            4.0_f32,
+            2.0_f32,
+            &raw mut single,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    assert_eq!(
+        single,
+        ricemath_dimensional::forces::weber::<f32>(3.0_f32, 2.0_f32, 4.0_f32, 2.0_f32).unwrap()
+    );
+    let plain = ricemath_dimensional::forces::weber::<f64>(3.0, 2.0, 4.0, 2.0).unwrap();
+    assert_eq!(
+        call!(rm_dimensional_weber_ratio(
+            RmRatio { num: 3, den: 1 },
+            RmRatio { num: 2, den: 1 },
+            RmRatio { num: 4, den: 1 },
+            RmRatio { num: 2, den: 1 },
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    let expected = ricemath_dimensional::forces::weber_ratio(
+        (3_i64, 1_i64),
+        (2_i64, 1_i64),
+        (4_i64, 1_i64),
+        (2_i64, 1_i64),
+    )
+    .unwrap();
+    assert_eq!(
+        Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
+        expected
+    );
+    let real = Fraction::new(i128::from(r.num), i128::from(r.den))
+        .unwrap()
+        .to_float::<f64>()
         .unwrap();
-        assert_eq!(
-            Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
-            expected
-        );
-        let real = Fraction::new(i128::from(r.num), i128::from(r.den))
-            .unwrap()
-            .to_float::<f64>()
-            .unwrap();
-        assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
-        assert_eq!(
-            rm_dimensional_weber_i64(3, 2, 4, 2, &raw mut r, core::ptr::null_mut()),
-            0
-        );
-        let expected =
-            ricemath_dimensional::forces::weber_ratio(3_i64, 2_i64, 4_i64, 2_i64).unwrap();
-        assert_eq!(
-            Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
-            expected
-        );
-    }
+    assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
+    assert_eq!(
+        call!(rm_dimensional_weber_i64(
+            3,
+            2,
+            4,
+            2,
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    let expected = ricemath_dimensional::forces::weber_ratio(3_i64, 2_i64, 4_i64, 2_i64).unwrap();
+    assert_eq!(
+        Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
+        expected
+    );
 }
 
 #[test]
 fn capillary_forms() {
     let mut single = 0.0;
     let mut r = RmRatio { num: 0, den: 1 };
-    // SAFETY: local outputs are aligned, live, distinct and valid for the calls.
-    unsafe {
-        assert_eq!(
-            rm_dimensional_capillary_f32(
-                3.0_f32,
-                2.0_f32,
-                4.0_f32,
-                &raw mut single,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(
-            single,
-            ricemath_dimensional::forces::capillary::<f32>(3.0_f32, 2.0_f32, 4.0_f32).unwrap()
-        );
-        let plain = ricemath_dimensional::forces::capillary::<f64>(3.0, 2.0, 4.0).unwrap();
-        assert_eq!(
-            rm_dimensional_capillary_ratio(
-                RmRatio { num: 3, den: 1 },
-                RmRatio { num: 2, den: 1 },
-                RmRatio { num: 4, den: 1 },
-                &raw mut r,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        let expected = ricemath_dimensional::forces::capillary_ratio(
-            (3_i64, 1_i64),
-            (2_i64, 1_i64),
-            (4_i64, 1_i64),
-        )
+    assert_eq!(
+        call!(rm_dimensional_capillary_f32(
+            3.0_f32,
+            2.0_f32,
+            4.0_f32,
+            &raw mut single,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    assert_eq!(
+        single,
+        ricemath_dimensional::forces::capillary::<f32>(3.0_f32, 2.0_f32, 4.0_f32).unwrap()
+    );
+    let plain = ricemath_dimensional::forces::capillary::<f64>(3.0, 2.0, 4.0).unwrap();
+    assert_eq!(
+        call!(rm_dimensional_capillary_ratio(
+            RmRatio { num: 3, den: 1 },
+            RmRatio { num: 2, den: 1 },
+            RmRatio { num: 4, den: 1 },
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    let expected = ricemath_dimensional::forces::capillary_ratio(
+        (3_i64, 1_i64),
+        (2_i64, 1_i64),
+        (4_i64, 1_i64),
+    )
+    .unwrap();
+    assert_eq!(
+        Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
+        expected
+    );
+    let real = Fraction::new(i128::from(r.num), i128::from(r.den))
+        .unwrap()
+        .to_float::<f64>()
         .unwrap();
-        assert_eq!(
-            Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
-            expected
-        );
-        let real = Fraction::new(i128::from(r.num), i128::from(r.den))
-            .unwrap()
-            .to_float::<f64>()
-            .unwrap();
-        assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
-        assert_eq!(
-            rm_dimensional_capillary_i64(3, 2, 4, &raw mut r, core::ptr::null_mut()),
-            0
-        );
-        let expected = ricemath_dimensional::forces::capillary_ratio(3_i64, 2_i64, 4_i64).unwrap();
-        assert_eq!(
-            Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
-            expected
-        );
-    }
+    assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
+    assert_eq!(
+        call!(rm_dimensional_capillary_i64(
+            3,
+            2,
+            4,
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    let expected = ricemath_dimensional::forces::capillary_ratio(3_i64, 2_i64, 4_i64).unwrap();
+    assert_eq!(
+        Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
+        expected
+    );
 }
 
 #[test]
 fn bond_forms() {
     let mut single = 0.0;
     let mut r = RmRatio { num: 0, den: 1 };
-    // SAFETY: local outputs are aligned, live, distinct and valid for the calls.
-    unsafe {
-        assert_eq!(
-            rm_dimensional_bond_f32(
-                3.0_f32,
-                2.0_f32,
-                4.0_f32,
-                2.0_f32,
-                &raw mut single,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(
-            single,
-            ricemath_dimensional::forces::bond::<f32>(3.0_f32, 2.0_f32, 4.0_f32, 2.0_f32).unwrap()
-        );
-        let plain = ricemath_dimensional::forces::bond::<f64>(3.0, 2.0, 4.0, 2.0).unwrap();
-        assert_eq!(
-            rm_dimensional_bond_ratio(
-                RmRatio { num: 3, den: 1 },
-                RmRatio { num: 2, den: 1 },
-                RmRatio { num: 4, den: 1 },
-                RmRatio { num: 2, den: 1 },
-                &raw mut r,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        let expected = ricemath_dimensional::forces::bond_ratio(
-            (3_i64, 1_i64),
-            (2_i64, 1_i64),
-            (4_i64, 1_i64),
-            (2_i64, 1_i64),
-        )
+    assert_eq!(
+        call!(rm_dimensional_bond_f32(
+            3.0_f32,
+            2.0_f32,
+            4.0_f32,
+            2.0_f32,
+            &raw mut single,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    assert_eq!(
+        single,
+        ricemath_dimensional::forces::bond::<f32>(3.0_f32, 2.0_f32, 4.0_f32, 2.0_f32).unwrap()
+    );
+    let plain = ricemath_dimensional::forces::bond::<f64>(3.0, 2.0, 4.0, 2.0).unwrap();
+    assert_eq!(
+        call!(rm_dimensional_bond_ratio(
+            RmRatio { num: 3, den: 1 },
+            RmRatio { num: 2, den: 1 },
+            RmRatio { num: 4, den: 1 },
+            RmRatio { num: 2, den: 1 },
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    let expected = ricemath_dimensional::forces::bond_ratio(
+        (3_i64, 1_i64),
+        (2_i64, 1_i64),
+        (4_i64, 1_i64),
+        (2_i64, 1_i64),
+    )
+    .unwrap();
+    assert_eq!(
+        Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
+        expected
+    );
+    let real = Fraction::new(i128::from(r.num), i128::from(r.den))
+        .unwrap()
+        .to_float::<f64>()
         .unwrap();
-        assert_eq!(
-            Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
-            expected
-        );
-        let real = Fraction::new(i128::from(r.num), i128::from(r.den))
-            .unwrap()
-            .to_float::<f64>()
-            .unwrap();
-        assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
-        assert_eq!(
-            rm_dimensional_bond_i64(3, 2, 4, 2, &raw mut r, core::ptr::null_mut()),
-            0
-        );
-        let expected =
-            ricemath_dimensional::forces::bond_ratio(3_i64, 2_i64, 4_i64, 2_i64).unwrap();
-        assert_eq!(
-            Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
-            expected
-        );
-    }
+    assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
+    assert_eq!(
+        call!(rm_dimensional_bond_i64(
+            3,
+            2,
+            4,
+            2,
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    let expected = ricemath_dimensional::forces::bond_ratio(3_i64, 2_i64, 4_i64, 2_i64).unwrap();
+    assert_eq!(
+        Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
+        expected
+    );
 }
 
 #[test]
 fn archimedes_forms() {
     let mut single = 0.0;
     let mut r = RmRatio { num: 0, den: 1 };
-    // SAFETY: local outputs are aligned, live, distinct and valid for the calls.
-    unsafe {
-        assert_eq!(
-            rm_dimensional_archimedes_f32(
-                1.0_f32,
-                1.0_f32,
-                1.0_f32,
-                1.0_f32,
-                1.0_f32,
-                &raw mut single,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(
-            single,
-            ricemath_dimensional::forces::archimedes::<f32>(
-                1.0_f32, 1.0_f32, 1.0_f32, 1.0_f32, 1.0_f32
-            )
-            .unwrap()
-        );
-        let plain =
-            ricemath_dimensional::forces::archimedes::<f64>(1.0, 1.0, 1.0, 1.0, 1.0).unwrap();
-        assert_eq!(
-            rm_dimensional_archimedes_ratio(
-                RmRatio { num: 1, den: 1 },
-                RmRatio { num: 1, den: 1 },
-                RmRatio { num: 1, den: 1 },
-                RmRatio { num: 1, den: 1 },
-                RmRatio { num: 1, den: 1 },
-                &raw mut r,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        let expected = ricemath_dimensional::forces::archimedes_ratio(
-            (1_i64, 1_i64),
-            (1_i64, 1_i64),
-            (1_i64, 1_i64),
-            (1_i64, 1_i64),
-            (1_i64, 1_i64),
+    assert_eq!(
+        call!(rm_dimensional_archimedes_f32(
+            1.0_f32,
+            1.0_f32,
+            1.0_f32,
+            1.0_f32,
+            1.0_f32,
+            &raw mut single,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    assert_eq!(
+        single,
+        ricemath_dimensional::forces::archimedes::<f32>(
+            1.0_f32, 1.0_f32, 1.0_f32, 1.0_f32, 1.0_f32
         )
+        .unwrap()
+    );
+    let plain = ricemath_dimensional::forces::archimedes::<f64>(1.0, 1.0, 1.0, 1.0, 1.0).unwrap();
+    assert_eq!(
+        call!(rm_dimensional_archimedes_ratio(
+            RmRatio { num: 1, den: 1 },
+            RmRatio { num: 1, den: 1 },
+            RmRatio { num: 1, den: 1 },
+            RmRatio { num: 1, den: 1 },
+            RmRatio { num: 1, den: 1 },
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    let expected = ricemath_dimensional::forces::archimedes_ratio(
+        (1_i64, 1_i64),
+        (1_i64, 1_i64),
+        (1_i64, 1_i64),
+        (1_i64, 1_i64),
+        (1_i64, 1_i64),
+    )
+    .unwrap();
+    assert_eq!(
+        Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
+        expected
+    );
+    let real = Fraction::new(i128::from(r.num), i128::from(r.den))
+        .unwrap()
+        .to_float::<f64>()
         .unwrap();
-        assert_eq!(
-            Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
-            expected
-        );
-        let real = Fraction::new(i128::from(r.num), i128::from(r.den))
-            .unwrap()
-            .to_float::<f64>()
-            .unwrap();
-        assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
-        assert_eq!(
-            rm_dimensional_archimedes_i64(1, 1, 1, 1, 1, &raw mut r, core::ptr::null_mut()),
-            0
-        );
-        let expected =
-            ricemath_dimensional::forces::archimedes_ratio(1_i64, 1_i64, 1_i64, 1_i64, 1_i64)
-                .unwrap();
-        assert_eq!(
-            Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
-            expected
-        );
-    }
+    assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
+    assert_eq!(
+        call!(rm_dimensional_archimedes_i64(
+            1,
+            1,
+            1,
+            1,
+            1,
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    let expected =
+        ricemath_dimensional::forces::archimedes_ratio(1_i64, 1_i64, 1_i64, 1_i64, 1_i64).unwrap();
+    assert_eq!(
+        Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
+        expected
+    );
 }
 
 #[test]
 fn galilei_forms() {
     let mut single = 0.0;
     let mut r = RmRatio { num: 0, den: 1 };
-    // SAFETY: local outputs are aligned, live, distinct and valid for the calls.
-    unsafe {
-        assert_eq!(
-            rm_dimensional_galilei_f32(
-                1.0_f32,
-                1.0_f32,
-                1.0_f32,
-                &raw mut single,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(
-            single,
-            ricemath_dimensional::forces::galilei::<f32>(1.0_f32, 1.0_f32, 1.0_f32).unwrap()
-        );
-        let plain = ricemath_dimensional::forces::galilei::<f64>(1.0, 1.0, 1.0).unwrap();
-        assert_eq!(
-            rm_dimensional_galilei_ratio(
-                RmRatio { num: 1, den: 1 },
-                RmRatio { num: 1, den: 1 },
-                RmRatio { num: 1, den: 1 },
-                &raw mut r,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        let expected = ricemath_dimensional::forces::galilei_ratio(
-            (1_i64, 1_i64),
-            (1_i64, 1_i64),
-            (1_i64, 1_i64),
-        )
-        .unwrap();
-        assert_eq!(
-            Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
-            expected
-        );
-        let real = Fraction::new(i128::from(r.num), i128::from(r.den))
-            .unwrap()
-            .to_float::<f64>()
+    assert_eq!(
+        call!(rm_dimensional_galilei_f32(
+            1.0_f32,
+            1.0_f32,
+            1.0_f32,
+            &raw mut single,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    assert_eq!(
+        single,
+        ricemath_dimensional::forces::galilei::<f32>(1.0_f32, 1.0_f32, 1.0_f32).unwrap()
+    );
+    let plain = ricemath_dimensional::forces::galilei::<f64>(1.0, 1.0, 1.0).unwrap();
+    assert_eq!(
+        call!(rm_dimensional_galilei_ratio(
+            RmRatio { num: 1, den: 1 },
+            RmRatio { num: 1, den: 1 },
+            RmRatio { num: 1, den: 1 },
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    let expected =
+        ricemath_dimensional::forces::galilei_ratio((1_i64, 1_i64), (1_i64, 1_i64), (1_i64, 1_i64))
             .unwrap();
-        assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
-        assert_eq!(
-            rm_dimensional_galilei_i64(1, 1, 1, &raw mut r, core::ptr::null_mut()),
-            0
-        );
-        let expected = ricemath_dimensional::forces::galilei_ratio(1_i64, 1_i64, 1_i64).unwrap();
-        assert_eq!(
-            Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
-            expected
-        );
-    }
+    assert_eq!(
+        Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
+        expected
+    );
+    let real = Fraction::new(i128::from(r.num), i128::from(r.den))
+        .unwrap()
+        .to_float::<f64>()
+        .unwrap();
+    assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
+    assert_eq!(
+        call!(rm_dimensional_galilei_i64(
+            1,
+            1,
+            1,
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    let expected = ricemath_dimensional::forces::galilei_ratio(1_i64, 1_i64, 1_i64).unwrap();
+    assert_eq!(
+        Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
+        expected
+    );
 }
 
 #[test]
 fn morton_forms() {
     let mut single = 0.0;
     let mut r = RmRatio { num: 0, den: 1 };
-    // SAFETY: local outputs are aligned, live, distinct and valid for the calls.
-    unsafe {
-        assert_eq!(
-            rm_dimensional_morton_f32(
-                1.0_f32,
-                1.0_f32,
-                1.0_f32,
-                1.0_f32,
-                1.0_f32,
-                &raw mut single,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(
-            single,
-            ricemath_dimensional::forces::morton::<f32>(
-                1.0_f32, 1.0_f32, 1.0_f32, 1.0_f32, 1.0_f32
-            )
+    assert_eq!(
+        call!(rm_dimensional_morton_f32(
+            1.0_f32,
+            1.0_f32,
+            1.0_f32,
+            1.0_f32,
+            1.0_f32,
+            &raw mut single,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    assert_eq!(
+        single,
+        ricemath_dimensional::forces::morton::<f32>(1.0_f32, 1.0_f32, 1.0_f32, 1.0_f32, 1.0_f32)
             .unwrap()
-        );
-        let plain = ricemath_dimensional::forces::morton::<f64>(1.0, 1.0, 1.0, 1.0, 1.0).unwrap();
-        assert_eq!(
-            rm_dimensional_morton_ratio(
-                RmRatio { num: 1, den: 1 },
-                RmRatio { num: 1, den: 1 },
-                RmRatio { num: 1, den: 1 },
-                RmRatio { num: 1, den: 1 },
-                RmRatio { num: 1, den: 1 },
-                &raw mut r,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        let expected = ricemath_dimensional::forces::morton_ratio(
-            (1_i64, 1_i64),
-            (1_i64, 1_i64),
-            (1_i64, 1_i64),
-            (1_i64, 1_i64),
-            (1_i64, 1_i64),
-        )
+    );
+    let plain = ricemath_dimensional::forces::morton::<f64>(1.0, 1.0, 1.0, 1.0, 1.0).unwrap();
+    assert_eq!(
+        call!(rm_dimensional_morton_ratio(
+            RmRatio { num: 1, den: 1 },
+            RmRatio { num: 1, den: 1 },
+            RmRatio { num: 1, den: 1 },
+            RmRatio { num: 1, den: 1 },
+            RmRatio { num: 1, den: 1 },
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    let expected = ricemath_dimensional::forces::morton_ratio(
+        (1_i64, 1_i64),
+        (1_i64, 1_i64),
+        (1_i64, 1_i64),
+        (1_i64, 1_i64),
+        (1_i64, 1_i64),
+    )
+    .unwrap();
+    assert_eq!(
+        Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
+        expected
+    );
+    let real = Fraction::new(i128::from(r.num), i128::from(r.den))
+        .unwrap()
+        .to_float::<f64>()
         .unwrap();
-        assert_eq!(
-            Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
-            expected
-        );
-        let real = Fraction::new(i128::from(r.num), i128::from(r.den))
-            .unwrap()
-            .to_float::<f64>()
-            .unwrap();
-        assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
-        assert_eq!(
-            rm_dimensional_morton_i64(1, 1, 1, 1, 1, &raw mut r, core::ptr::null_mut()),
-            0
-        );
-        let expected =
-            ricemath_dimensional::forces::morton_ratio(1_i64, 1_i64, 1_i64, 1_i64, 1_i64).unwrap();
-        assert_eq!(
-            Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
-            expected
-        );
-    }
+    assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
+    assert_eq!(
+        call!(rm_dimensional_morton_i64(
+            1,
+            1,
+            1,
+            1,
+            1,
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    let expected =
+        ricemath_dimensional::forces::morton_ratio(1_i64, 1_i64, 1_i64, 1_i64, 1_i64).unwrap();
+    assert_eq!(
+        Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
+        expected
+    );
 }
 
 #[test]
 fn ohnesorge_forms() {
     let mut single = 0.0;
     let mut r = 0.0;
-    // SAFETY: local outputs are aligned, live, distinct and valid for the calls.
-    unsafe {
-        assert_eq!(
-            rm_dimensional_ohnesorge_f32(
-                1.0_f32,
-                1.0_f32,
-                1.0_f32,
-                1.0_f32,
-                &raw mut single,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(
-            single,
-            ricemath_dimensional::forces::ohnesorge::<f32>(1.0_f32, 1.0_f32, 1.0_f32, 1.0_f32)
-                .unwrap()
-        );
-        let plain = ricemath_dimensional::forces::ohnesorge::<f64>(1.0, 1.0, 1.0, 1.0).unwrap();
-        assert_eq!(
-            rm_dimensional_ohnesorge_ratio(
-                RmRatio { num: 1, den: 1 },
-                RmRatio { num: 1, den: 1 },
-                RmRatio { num: 1, den: 1 },
-                RmRatio { num: 1, den: 1 },
-                &raw mut r,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        let expected = ricemath_dimensional::forces::ohnesorge_ratio(
-            (1_i64, 1_i64),
-            (1_i64, 1_i64),
-            (1_i64, 1_i64),
-            (1_i64, 1_i64),
-        )
-        .unwrap();
-        assert_eq!(r, expected);
-        let real = r;
-        assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
-        assert_eq!(
-            rm_dimensional_ohnesorge_i64(1, 1, 1, 1, &raw mut r, core::ptr::null_mut()),
-            0
-        );
-        let expected =
-            ricemath_dimensional::forces::ohnesorge_ratio(1_i64, 1_i64, 1_i64, 1_i64).unwrap();
-        assert_eq!(r, expected);
-    }
+    assert_eq!(
+        call!(rm_dimensional_ohnesorge_f32(
+            1.0_f32,
+            1.0_f32,
+            1.0_f32,
+            1.0_f32,
+            &raw mut single,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    assert_eq!(
+        single,
+        ricemath_dimensional::forces::ohnesorge::<f32>(1.0_f32, 1.0_f32, 1.0_f32, 1.0_f32).unwrap()
+    );
+    let plain = ricemath_dimensional::forces::ohnesorge::<f64>(1.0, 1.0, 1.0, 1.0).unwrap();
+    assert_eq!(
+        call!(rm_dimensional_ohnesorge_ratio(
+            RmRatio { num: 1, den: 1 },
+            RmRatio { num: 1, den: 1 },
+            RmRatio { num: 1, den: 1 },
+            RmRatio { num: 1, den: 1 },
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    let expected = ricemath_dimensional::forces::ohnesorge_ratio(
+        (1_i64, 1_i64),
+        (1_i64, 1_i64),
+        (1_i64, 1_i64),
+        (1_i64, 1_i64),
+    )
+    .unwrap();
+    assert_eq!(r, expected);
+    let real = r;
+    assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
+    assert_eq!(
+        call!(rm_dimensional_ohnesorge_i64(
+            1,
+            1,
+            1,
+            1,
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    let expected =
+        ricemath_dimensional::forces::ohnesorge_ratio(1_i64, 1_i64, 1_i64, 1_i64).unwrap();
+    assert_eq!(r, expected);
 }
 
 #[test]
 fn dean_forms() {
     let mut single = 0.0;
     let mut r = 0.0;
-    // SAFETY: local outputs are aligned, live, distinct and valid for the calls.
-    unsafe {
-        assert_eq!(
-            rm_dimensional_dean_f32(
-                1.0_f32,
-                1.0_f32,
-                1.0_f32,
-                1.0_f32,
-                1.0_f32,
-                &raw mut single,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(
-            single,
-            ricemath_dimensional::forces::dean::<f32>(1.0_f32, 1.0_f32, 1.0_f32, 1.0_f32, 1.0_f32)
-                .unwrap()
-        );
-        let plain = ricemath_dimensional::forces::dean::<f64>(1.0, 1.0, 1.0, 1.0, 1.0).unwrap();
-        assert_eq!(
-            rm_dimensional_dean_ratio(
-                RmRatio { num: 1, den: 1 },
-                RmRatio { num: 1, den: 1 },
-                RmRatio { num: 1, den: 1 },
-                RmRatio { num: 1, den: 1 },
-                RmRatio { num: 1, den: 1 },
-                &raw mut r,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        let expected = ricemath_dimensional::forces::dean_ratio(
-            (1_i64, 1_i64),
-            (1_i64, 1_i64),
-            (1_i64, 1_i64),
-            (1_i64, 1_i64),
-            (1_i64, 1_i64),
-        )
-        .unwrap();
-        assert_eq!(r, expected);
-        let real = r;
-        assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
-        assert_eq!(
-            rm_dimensional_dean_i64(1, 1, 1, 1, 1, &raw mut r, core::ptr::null_mut()),
-            0
-        );
-        let expected =
-            ricemath_dimensional::forces::dean_ratio(1_i64, 1_i64, 1_i64, 1_i64, 1_i64).unwrap();
-        assert_eq!(r, expected);
-    }
+    assert_eq!(
+        call!(rm_dimensional_dean_f32(
+            1.0_f32,
+            1.0_f32,
+            1.0_f32,
+            1.0_f32,
+            1.0_f32,
+            &raw mut single,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    assert_eq!(
+        single,
+        ricemath_dimensional::forces::dean::<f32>(1.0_f32, 1.0_f32, 1.0_f32, 1.0_f32, 1.0_f32)
+            .unwrap()
+    );
+    let plain = ricemath_dimensional::forces::dean::<f64>(1.0, 1.0, 1.0, 1.0, 1.0).unwrap();
+    assert_eq!(
+        call!(rm_dimensional_dean_ratio(
+            RmRatio { num: 1, den: 1 },
+            RmRatio { num: 1, den: 1 },
+            RmRatio { num: 1, den: 1 },
+            RmRatio { num: 1, den: 1 },
+            RmRatio { num: 1, den: 1 },
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    let expected = ricemath_dimensional::forces::dean_ratio(
+        (1_i64, 1_i64),
+        (1_i64, 1_i64),
+        (1_i64, 1_i64),
+        (1_i64, 1_i64),
+        (1_i64, 1_i64),
+    )
+    .unwrap();
+    assert_eq!(r, expected);
+    let real = r;
+    assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
+    assert_eq!(
+        call!(rm_dimensional_dean_i64(
+            1,
+            1,
+            1,
+            1,
+            1,
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    let expected =
+        ricemath_dimensional::forces::dean_ratio(1_i64, 1_i64, 1_i64, 1_i64, 1_i64).unwrap();
+    assert_eq!(r, expected);
 }
 
 #[test]
 fn rossby_forms() {
     let mut single = 0.0;
     let mut r = RmRatio { num: 0, den: 1 };
-    // SAFETY: local outputs are aligned, live, distinct and valid for the calls.
-    unsafe {
-        assert_eq!(
-            rm_dimensional_rossby_f32(
-                1.0_f32,
-                1.0_f32,
-                1.0_f32,
-                &raw mut single,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(
-            single,
-            ricemath_dimensional::forces::rossby::<f32>(1.0_f32, 1.0_f32, 1.0_f32).unwrap()
-        );
-        let plain = ricemath_dimensional::forces::rossby::<f64>(1.0, 1.0, 1.0).unwrap();
-        assert_eq!(
-            rm_dimensional_rossby_ratio(
-                RmRatio { num: 1, den: 1 },
-                RmRatio { num: 1, den: 1 },
-                RmRatio { num: 1, den: 1 },
-                &raw mut r,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        let expected = ricemath_dimensional::forces::rossby_ratio(
-            (1_i64, 1_i64),
-            (1_i64, 1_i64),
-            (1_i64, 1_i64),
-        )
-        .unwrap();
-        assert_eq!(
-            Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
-            expected
-        );
-        let real = Fraction::new(i128::from(r.num), i128::from(r.den))
-            .unwrap()
-            .to_float::<f64>()
+    assert_eq!(
+        call!(rm_dimensional_rossby_f32(
+            1.0_f32,
+            1.0_f32,
+            1.0_f32,
+            &raw mut single,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    assert_eq!(
+        single,
+        ricemath_dimensional::forces::rossby::<f32>(1.0_f32, 1.0_f32, 1.0_f32).unwrap()
+    );
+    let plain = ricemath_dimensional::forces::rossby::<f64>(1.0, 1.0, 1.0).unwrap();
+    assert_eq!(
+        call!(rm_dimensional_rossby_ratio(
+            RmRatio { num: 1, den: 1 },
+            RmRatio { num: 1, den: 1 },
+            RmRatio { num: 1, den: 1 },
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    let expected =
+        ricemath_dimensional::forces::rossby_ratio((1_i64, 1_i64), (1_i64, 1_i64), (1_i64, 1_i64))
             .unwrap();
-        assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
-        assert_eq!(
-            rm_dimensional_rossby_i64(1, 1, 1, &raw mut r, core::ptr::null_mut()),
-            0
-        );
-        let expected = ricemath_dimensional::forces::rossby_ratio(1_i64, 1_i64, 1_i64).unwrap();
-        assert_eq!(
-            Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
-            expected
-        );
-    }
+    assert_eq!(
+        Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
+        expected
+    );
+    let real = Fraction::new(i128::from(r.num), i128::from(r.den))
+        .unwrap()
+        .to_float::<f64>()
+        .unwrap();
+    assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
+    assert_eq!(
+        call!(rm_dimensional_rossby_i64(
+            1,
+            1,
+            1,
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    let expected = ricemath_dimensional::forces::rossby_ratio(1_i64, 1_i64, 1_i64).unwrap();
+    assert_eq!(
+        Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
+        expected
+    );
 }
 
 #[test]
 fn ekman_forms() {
     let mut single = 0.0;
     let mut r = RmRatio { num: 0, den: 1 };
-    // SAFETY: local outputs are aligned, live, distinct and valid for the calls.
-    unsafe {
-        assert_eq!(
-            rm_dimensional_ekman_f32(
-                1.0_f32,
-                1.0_f32,
-                1.0_f32,
-                &raw mut single,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(
-            single,
-            ricemath_dimensional::forces::ekman::<f32>(1.0_f32, 1.0_f32, 1.0_f32).unwrap()
-        );
-        let plain = ricemath_dimensional::forces::ekman::<f64>(1.0, 1.0, 1.0).unwrap();
-        assert_eq!(
-            rm_dimensional_ekman_ratio(
-                RmRatio { num: 1, den: 1 },
-                RmRatio { num: 1, den: 1 },
-                RmRatio { num: 1, den: 1 },
-                &raw mut r,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        let expected = ricemath_dimensional::forces::ekman_ratio(
-            (1_i64, 1_i64),
-            (1_i64, 1_i64),
-            (1_i64, 1_i64),
-        )
-        .unwrap();
-        assert_eq!(
-            Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
-            expected
-        );
-        let real = Fraction::new(i128::from(r.num), i128::from(r.den))
-            .unwrap()
-            .to_float::<f64>()
+    assert_eq!(
+        call!(rm_dimensional_ekman_f32(
+            1.0_f32,
+            1.0_f32,
+            1.0_f32,
+            &raw mut single,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    assert_eq!(
+        single,
+        ricemath_dimensional::forces::ekman::<f32>(1.0_f32, 1.0_f32, 1.0_f32).unwrap()
+    );
+    let plain = ricemath_dimensional::forces::ekman::<f64>(1.0, 1.0, 1.0).unwrap();
+    assert_eq!(
+        call!(rm_dimensional_ekman_ratio(
+            RmRatio { num: 1, den: 1 },
+            RmRatio { num: 1, den: 1 },
+            RmRatio { num: 1, den: 1 },
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    let expected =
+        ricemath_dimensional::forces::ekman_ratio((1_i64, 1_i64), (1_i64, 1_i64), (1_i64, 1_i64))
             .unwrap();
-        assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
-        assert_eq!(
-            rm_dimensional_ekman_i64(1, 1, 1, &raw mut r, core::ptr::null_mut()),
-            0
-        );
-        let expected = ricemath_dimensional::forces::ekman_ratio(1_i64, 1_i64, 1_i64).unwrap();
-        assert_eq!(
-            Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
-            expected
-        );
-    }
+    assert_eq!(
+        Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
+        expected
+    );
+    let real = Fraction::new(i128::from(r.num), i128::from(r.den))
+        .unwrap()
+        .to_float::<f64>()
+        .unwrap();
+    assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
+    assert_eq!(
+        call!(rm_dimensional_ekman_i64(
+            1,
+            1,
+            1,
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    let expected = ricemath_dimensional::forces::ekman_ratio(1_i64, 1_i64, 1_i64).unwrap();
+    assert_eq!(
+        Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
+        expected
+    );
 }
 
 #[test]
 fn cauchy_forms() {
     let mut single = 0.0;
     let mut r = RmRatio { num: 0, den: 1 };
-    // SAFETY: local outputs are aligned, live, distinct and valid for the calls.
-    unsafe {
-        assert_eq!(
-            rm_dimensional_cauchy_f32(
-                1.0_f32,
-                1.0_f32,
-                1.0_f32,
-                &raw mut single,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(
-            single,
-            ricemath_dimensional::forces::cauchy::<f32>(1.0_f32, 1.0_f32, 1.0_f32).unwrap()
-        );
-        let plain = ricemath_dimensional::forces::cauchy::<f64>(1.0, 1.0, 1.0).unwrap();
-        assert_eq!(
-            rm_dimensional_cauchy_ratio(
-                RmRatio { num: 1, den: 1 },
-                RmRatio { num: 1, den: 1 },
-                RmRatio { num: 1, den: 1 },
-                &raw mut r,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        let expected = ricemath_dimensional::forces::cauchy_ratio(
-            (1_i64, 1_i64),
-            (1_i64, 1_i64),
-            (1_i64, 1_i64),
-        )
-        .unwrap();
-        assert_eq!(
-            Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
-            expected
-        );
-        let real = Fraction::new(i128::from(r.num), i128::from(r.den))
-            .unwrap()
-            .to_float::<f64>()
+    assert_eq!(
+        call!(rm_dimensional_cauchy_f32(
+            1.0_f32,
+            1.0_f32,
+            1.0_f32,
+            &raw mut single,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    assert_eq!(
+        single,
+        ricemath_dimensional::forces::cauchy::<f32>(1.0_f32, 1.0_f32, 1.0_f32).unwrap()
+    );
+    let plain = ricemath_dimensional::forces::cauchy::<f64>(1.0, 1.0, 1.0).unwrap();
+    assert_eq!(
+        call!(rm_dimensional_cauchy_ratio(
+            RmRatio { num: 1, den: 1 },
+            RmRatio { num: 1, den: 1 },
+            RmRatio { num: 1, den: 1 },
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    let expected =
+        ricemath_dimensional::forces::cauchy_ratio((1_i64, 1_i64), (1_i64, 1_i64), (1_i64, 1_i64))
             .unwrap();
-        assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
-        assert_eq!(
-            rm_dimensional_cauchy_i64(1, 1, 1, &raw mut r, core::ptr::null_mut()),
-            0
-        );
-        let expected = ricemath_dimensional::forces::cauchy_ratio(1_i64, 1_i64, 1_i64).unwrap();
-        assert_eq!(
-            Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
-            expected
-        );
-    }
+    assert_eq!(
+        Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
+        expected
+    );
+    let real = Fraction::new(i128::from(r.num), i128::from(r.den))
+        .unwrap()
+        .to_float::<f64>()
+        .unwrap();
+    assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
+    assert_eq!(
+        call!(rm_dimensional_cauchy_i64(
+            1,
+            1,
+            1,
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    let expected = ricemath_dimensional::forces::cauchy_ratio(1_i64, 1_i64, 1_i64).unwrap();
+    assert_eq!(
+        Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
+        expected
+    );
 }
 
 #[test]
 fn stokes_number_forms() {
     let mut single = 0.0;
     let mut r = RmRatio { num: 0, den: 1 };
-    // SAFETY: local outputs are aligned, live, distinct and valid for the calls.
-    unsafe {
-        assert_eq!(
-            rm_dimensional_stokes_number_f32(
-                1.0_f32,
-                1.0_f32,
-                1.0_f32,
-                &raw mut single,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(
-            single,
-            ricemath_dimensional::forces::stokes_number::<f32>(1.0_f32, 1.0_f32, 1.0_f32).unwrap()
-        );
-        let plain = ricemath_dimensional::forces::stokes_number::<f64>(1.0, 1.0, 1.0).unwrap();
-        assert_eq!(
-            rm_dimensional_stokes_number_ratio(
-                RmRatio { num: 1, den: 1 },
-                RmRatio { num: 1, den: 1 },
-                RmRatio { num: 1, den: 1 },
-                &raw mut r,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        let expected = ricemath_dimensional::forces::stokes_number_ratio(
-            (1_i64, 1_i64),
-            (1_i64, 1_i64),
-            (1_i64, 1_i64),
-        )
+    assert_eq!(
+        call!(rm_dimensional_stokes_number_f32(
+            1.0_f32,
+            1.0_f32,
+            1.0_f32,
+            &raw mut single,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    assert_eq!(
+        single,
+        ricemath_dimensional::forces::stokes_number::<f32>(1.0_f32, 1.0_f32, 1.0_f32).unwrap()
+    );
+    let plain = ricemath_dimensional::forces::stokes_number::<f64>(1.0, 1.0, 1.0).unwrap();
+    assert_eq!(
+        call!(rm_dimensional_stokes_number_ratio(
+            RmRatio { num: 1, den: 1 },
+            RmRatio { num: 1, den: 1 },
+            RmRatio { num: 1, den: 1 },
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    let expected = ricemath_dimensional::forces::stokes_number_ratio(
+        (1_i64, 1_i64),
+        (1_i64, 1_i64),
+        (1_i64, 1_i64),
+    )
+    .unwrap();
+    assert_eq!(
+        Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
+        expected
+    );
+    let real = Fraction::new(i128::from(r.num), i128::from(r.den))
+        .unwrap()
+        .to_float::<f64>()
         .unwrap();
-        assert_eq!(
-            Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
-            expected
-        );
-        let real = Fraction::new(i128::from(r.num), i128::from(r.den))
-            .unwrap()
-            .to_float::<f64>()
-            .unwrap();
-        assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
-        assert_eq!(
-            rm_dimensional_stokes_number_i64(1, 1, 1, &raw mut r, core::ptr::null_mut()),
-            0
-        );
-        let expected =
-            ricemath_dimensional::forces::stokes_number_ratio(1_i64, 1_i64, 1_i64).unwrap();
-        assert_eq!(
-            Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
-            expected
-        );
-    }
+    assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
+    assert_eq!(
+        call!(rm_dimensional_stokes_number_i64(
+            1,
+            1,
+            1,
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    let expected = ricemath_dimensional::forces::stokes_number_ratio(1_i64, 1_i64, 1_i64).unwrap();
+    assert_eq!(
+        Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
+        expected
+    );
 }
 
 #[test]
 fn hartmann_forms() {
     let mut single = 0.0;
     let mut r = 0.0;
-    // SAFETY: local outputs are aligned, live, distinct and valid for the calls.
-    unsafe {
-        assert_eq!(
-            rm_dimensional_hartmann_f32(
-                1.0_f32,
-                1.0_f32,
-                1.0_f32,
-                1.0_f32,
-                &raw mut single,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(
-            single,
-            ricemath_dimensional::forces::hartmann::<f32>(1.0_f32, 1.0_f32, 1.0_f32, 1.0_f32)
-                .unwrap()
-        );
-        let plain = ricemath_dimensional::forces::hartmann::<f64>(1.0, 1.0, 1.0, 1.0).unwrap();
-        assert_eq!(
-            rm_dimensional_hartmann_ratio(
-                RmRatio { num: 1, den: 1 },
-                RmRatio { num: 1, den: 1 },
-                RmRatio { num: 1, den: 1 },
-                RmRatio { num: 1, den: 1 },
-                &raw mut r,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        let expected = ricemath_dimensional::forces::hartmann_ratio(
-            (1_i64, 1_i64),
-            (1_i64, 1_i64),
-            (1_i64, 1_i64),
-            (1_i64, 1_i64),
-        )
-        .unwrap();
-        assert_eq!(r, expected);
-        let real = r;
-        assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
-        assert_eq!(
-            rm_dimensional_hartmann_i64(1, 1, 1, 1, &raw mut r, core::ptr::null_mut()),
-            0
-        );
-        let expected =
-            ricemath_dimensional::forces::hartmann_ratio(1_i64, 1_i64, 1_i64, 1_i64).unwrap();
-        assert_eq!(r, expected);
-    }
+    assert_eq!(
+        call!(rm_dimensional_hartmann_f32(
+            1.0_f32,
+            1.0_f32,
+            1.0_f32,
+            1.0_f32,
+            &raw mut single,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    assert_eq!(
+        single,
+        ricemath_dimensional::forces::hartmann::<f32>(1.0_f32, 1.0_f32, 1.0_f32, 1.0_f32).unwrap()
+    );
+    let plain = ricemath_dimensional::forces::hartmann::<f64>(1.0, 1.0, 1.0, 1.0).unwrap();
+    assert_eq!(
+        call!(rm_dimensional_hartmann_ratio(
+            RmRatio { num: 1, den: 1 },
+            RmRatio { num: 1, den: 1 },
+            RmRatio { num: 1, den: 1 },
+            RmRatio { num: 1, den: 1 },
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    let expected = ricemath_dimensional::forces::hartmann_ratio(
+        (1_i64, 1_i64),
+        (1_i64, 1_i64),
+        (1_i64, 1_i64),
+        (1_i64, 1_i64),
+    )
+    .unwrap();
+    assert_eq!(r, expected);
+    let real = r;
+    assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
+    assert_eq!(
+        call!(rm_dimensional_hartmann_i64(
+            1,
+            1,
+            1,
+            1,
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    let expected =
+        ricemath_dimensional::forces::hartmann_ratio(1_i64, 1_i64, 1_i64, 1_i64).unwrap();
+    assert_eq!(r, expected);
 }
 
 #[test]
 fn prandtl_forms() {
     let mut single = 0.0;
     let mut r = RmRatio { num: 0, den: 1 };
-    // SAFETY: local outputs are aligned, live, distinct and valid for the calls.
-    unsafe {
-        assert_eq!(
-            rm_dimensional_prandtl_f32(
-                2.0_f32,
-                3.0_f32,
-                4.0_f32,
-                &raw mut single,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(
-            single,
-            ricemath_dimensional::heat::prandtl::<f32>(2.0_f32, 3.0_f32, 4.0_f32).unwrap()
-        );
-        let plain = ricemath_dimensional::heat::prandtl::<f64>(2.0, 3.0, 4.0).unwrap();
-        assert_eq!(
-            rm_dimensional_prandtl_ratio(
-                RmRatio { num: 2, den: 1 },
-                RmRatio { num: 3, den: 1 },
-                RmRatio { num: 4, den: 1 },
-                &raw mut r,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        let expected = ricemath_dimensional::heat::prandtl_ratio(
-            (2_i64, 1_i64),
-            (3_i64, 1_i64),
-            (4_i64, 1_i64),
-        )
-        .unwrap();
-        assert_eq!(
-            Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
-            expected
-        );
-        let real = Fraction::new(i128::from(r.num), i128::from(r.den))
-            .unwrap()
-            .to_float::<f64>()
+    assert_eq!(
+        call!(rm_dimensional_prandtl_f32(
+            2.0_f32,
+            3.0_f32,
+            4.0_f32,
+            &raw mut single,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    assert_eq!(
+        single,
+        ricemath_dimensional::heat::prandtl::<f32>(2.0_f32, 3.0_f32, 4.0_f32).unwrap()
+    );
+    let plain = ricemath_dimensional::heat::prandtl::<f64>(2.0, 3.0, 4.0).unwrap();
+    assert_eq!(
+        call!(rm_dimensional_prandtl_ratio(
+            RmRatio { num: 2, den: 1 },
+            RmRatio { num: 3, den: 1 },
+            RmRatio { num: 4, den: 1 },
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    let expected =
+        ricemath_dimensional::heat::prandtl_ratio((2_i64, 1_i64), (3_i64, 1_i64), (4_i64, 1_i64))
             .unwrap();
-        assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
-        assert_eq!(
-            rm_dimensional_prandtl_i64(2, 3, 4, &raw mut r, core::ptr::null_mut()),
-            0
-        );
-        let expected = ricemath_dimensional::heat::prandtl_ratio(2_i64, 3_i64, 4_i64).unwrap();
-        assert_eq!(
-            Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
-            expected
-        );
-    }
+    assert_eq!(
+        Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
+        expected
+    );
+    let real = Fraction::new(i128::from(r.num), i128::from(r.den))
+        .unwrap()
+        .to_float::<f64>()
+        .unwrap();
+    assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
+    assert_eq!(
+        call!(rm_dimensional_prandtl_i64(
+            2,
+            3,
+            4,
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    let expected = ricemath_dimensional::heat::prandtl_ratio(2_i64, 3_i64, 4_i64).unwrap();
+    assert_eq!(
+        Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
+        expected
+    );
 }
 
 #[test]
 fn nusselt_forms() {
     let mut single = 0.0;
     let mut r = RmRatio { num: 0, den: 1 };
-    // SAFETY: local outputs are aligned, live, distinct and valid for the calls.
-    unsafe {
-        assert_eq!(
-            rm_dimensional_nusselt_f32(
-                3.0_f32,
-                2.0_f32,
-                4.0_f32,
-                &raw mut single,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(
-            single,
-            ricemath_dimensional::heat::nusselt::<f32>(3.0_f32, 2.0_f32, 4.0_f32).unwrap()
-        );
-        let plain = ricemath_dimensional::heat::nusselt::<f64>(3.0, 2.0, 4.0).unwrap();
-        assert_eq!(
-            rm_dimensional_nusselt_ratio(
-                RmRatio { num: 3, den: 1 },
-                RmRatio { num: 2, den: 1 },
-                RmRatio { num: 4, den: 1 },
-                &raw mut r,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        let expected = ricemath_dimensional::heat::nusselt_ratio(
-            (3_i64, 1_i64),
-            (2_i64, 1_i64),
-            (4_i64, 1_i64),
-        )
-        .unwrap();
-        assert_eq!(
-            Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
-            expected
-        );
-        let real = Fraction::new(i128::from(r.num), i128::from(r.den))
-            .unwrap()
-            .to_float::<f64>()
+    assert_eq!(
+        call!(rm_dimensional_nusselt_f32(
+            3.0_f32,
+            2.0_f32,
+            4.0_f32,
+            &raw mut single,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    assert_eq!(
+        single,
+        ricemath_dimensional::heat::nusselt::<f32>(3.0_f32, 2.0_f32, 4.0_f32).unwrap()
+    );
+    let plain = ricemath_dimensional::heat::nusselt::<f64>(3.0, 2.0, 4.0).unwrap();
+    assert_eq!(
+        call!(rm_dimensional_nusselt_ratio(
+            RmRatio { num: 3, den: 1 },
+            RmRatio { num: 2, den: 1 },
+            RmRatio { num: 4, den: 1 },
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    let expected =
+        ricemath_dimensional::heat::nusselt_ratio((3_i64, 1_i64), (2_i64, 1_i64), (4_i64, 1_i64))
             .unwrap();
-        assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
-        assert_eq!(
-            rm_dimensional_nusselt_i64(3, 2, 4, &raw mut r, core::ptr::null_mut()),
-            0
-        );
-        let expected = ricemath_dimensional::heat::nusselt_ratio(3_i64, 2_i64, 4_i64).unwrap();
-        assert_eq!(
-            Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
-            expected
-        );
-    }
+    assert_eq!(
+        Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
+        expected
+    );
+    let real = Fraction::new(i128::from(r.num), i128::from(r.den))
+        .unwrap()
+        .to_float::<f64>()
+        .unwrap();
+    assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
+    assert_eq!(
+        call!(rm_dimensional_nusselt_i64(
+            3,
+            2,
+            4,
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    let expected = ricemath_dimensional::heat::nusselt_ratio(3_i64, 2_i64, 4_i64).unwrap();
+    assert_eq!(
+        Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
+        expected
+    );
 }
 
 #[test]
 fn biot_forms() {
     let mut single = 0.0;
     let mut r = RmRatio { num: 0, den: 1 };
-    // SAFETY: local outputs are aligned, live, distinct and valid for the calls.
-    unsafe {
-        assert_eq!(
-            rm_dimensional_biot_f32(
-                3.0_f32,
-                2.0_f32,
-                4.0_f32,
-                &raw mut single,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(
-            single,
-            ricemath_dimensional::heat::biot::<f32>(3.0_f32, 2.0_f32, 4.0_f32).unwrap()
-        );
-        let plain = ricemath_dimensional::heat::biot::<f64>(3.0, 2.0, 4.0).unwrap();
-        assert_eq!(
-            rm_dimensional_biot_ratio(
-                RmRatio { num: 3, den: 1 },
-                RmRatio { num: 2, den: 1 },
-                RmRatio { num: 4, den: 1 },
-                &raw mut r,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        let expected =
-            ricemath_dimensional::heat::biot_ratio((3_i64, 1_i64), (2_i64, 1_i64), (4_i64, 1_i64))
-                .unwrap();
-        assert_eq!(
-            Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
-            expected
-        );
-        let real = Fraction::new(i128::from(r.num), i128::from(r.den))
-            .unwrap()
-            .to_float::<f64>()
+    assert_eq!(
+        call!(rm_dimensional_biot_f32(
+            3.0_f32,
+            2.0_f32,
+            4.0_f32,
+            &raw mut single,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    assert_eq!(
+        single,
+        ricemath_dimensional::heat::biot::<f32>(3.0_f32, 2.0_f32, 4.0_f32).unwrap()
+    );
+    let plain = ricemath_dimensional::heat::biot::<f64>(3.0, 2.0, 4.0).unwrap();
+    assert_eq!(
+        call!(rm_dimensional_biot_ratio(
+            RmRatio { num: 3, den: 1 },
+            RmRatio { num: 2, den: 1 },
+            RmRatio { num: 4, den: 1 },
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    let expected =
+        ricemath_dimensional::heat::biot_ratio((3_i64, 1_i64), (2_i64, 1_i64), (4_i64, 1_i64))
             .unwrap();
-        assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
-        assert_eq!(
-            rm_dimensional_biot_i64(3, 2, 4, &raw mut r, core::ptr::null_mut()),
-            0
-        );
-        let expected = ricemath_dimensional::heat::biot_ratio(3_i64, 2_i64, 4_i64).unwrap();
-        assert_eq!(
-            Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
-            expected
-        );
-    }
+    assert_eq!(
+        Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
+        expected
+    );
+    let real = Fraction::new(i128::from(r.num), i128::from(r.den))
+        .unwrap()
+        .to_float::<f64>()
+        .unwrap();
+    assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
+    assert_eq!(
+        call!(rm_dimensional_biot_i64(
+            3,
+            2,
+            4,
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    let expected = ricemath_dimensional::heat::biot_ratio(3_i64, 2_i64, 4_i64).unwrap();
+    assert_eq!(
+        Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
+        expected
+    );
 }
 
 #[test]
 fn peclet_forms() {
     let mut single = 0.0;
     let mut r = RmRatio { num: 0, den: 1 };
-    // SAFETY: local outputs are aligned, live, distinct and valid for the calls.
-    unsafe {
-        assert_eq!(
-            rm_dimensional_peclet_f32(
-                3.0_f32,
-                2.0_f32,
-                4.0_f32,
-                &raw mut single,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(
-            single,
-            ricemath_dimensional::heat::peclet::<f32>(3.0_f32, 2.0_f32, 4.0_f32).unwrap()
-        );
-        let plain = ricemath_dimensional::heat::peclet::<f64>(3.0, 2.0, 4.0).unwrap();
-        assert_eq!(
-            rm_dimensional_peclet_ratio(
-                RmRatio { num: 3, den: 1 },
-                RmRatio { num: 2, den: 1 },
-                RmRatio { num: 4, den: 1 },
-                &raw mut r,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        let expected = ricemath_dimensional::heat::peclet_ratio(
-            (3_i64, 1_i64),
-            (2_i64, 1_i64),
-            (4_i64, 1_i64),
-        )
-        .unwrap();
-        assert_eq!(
-            Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
-            expected
-        );
-        let real = Fraction::new(i128::from(r.num), i128::from(r.den))
-            .unwrap()
-            .to_float::<f64>()
+    assert_eq!(
+        call!(rm_dimensional_peclet_f32(
+            3.0_f32,
+            2.0_f32,
+            4.0_f32,
+            &raw mut single,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    assert_eq!(
+        single,
+        ricemath_dimensional::heat::peclet::<f32>(3.0_f32, 2.0_f32, 4.0_f32).unwrap()
+    );
+    let plain = ricemath_dimensional::heat::peclet::<f64>(3.0, 2.0, 4.0).unwrap();
+    assert_eq!(
+        call!(rm_dimensional_peclet_ratio(
+            RmRatio { num: 3, den: 1 },
+            RmRatio { num: 2, den: 1 },
+            RmRatio { num: 4, den: 1 },
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    let expected =
+        ricemath_dimensional::heat::peclet_ratio((3_i64, 1_i64), (2_i64, 1_i64), (4_i64, 1_i64))
             .unwrap();
-        assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
-        assert_eq!(
-            rm_dimensional_peclet_i64(3, 2, 4, &raw mut r, core::ptr::null_mut()),
-            0
-        );
-        let expected = ricemath_dimensional::heat::peclet_ratio(3_i64, 2_i64, 4_i64).unwrap();
-        assert_eq!(
-            Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
-            expected
-        );
-    }
+    assert_eq!(
+        Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
+        expected
+    );
+    let real = Fraction::new(i128::from(r.num), i128::from(r.den))
+        .unwrap()
+        .to_float::<f64>()
+        .unwrap();
+    assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
+    assert_eq!(
+        call!(rm_dimensional_peclet_i64(
+            3,
+            2,
+            4,
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    let expected = ricemath_dimensional::heat::peclet_ratio(3_i64, 2_i64, 4_i64).unwrap();
+    assert_eq!(
+        Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
+        expected
+    );
 }
 
 #[test]
 fn stanton_forms() {
     let mut single = 0.0;
     let mut r = RmRatio { num: 0, den: 1 };
-    // SAFETY: local outputs are aligned, live, distinct and valid for the calls.
-    unsafe {
-        assert_eq!(
-            rm_dimensional_stanton_f32(
-                3.0_f32,
-                2.0_f32,
-                1.0_f32,
-                4.0_f32,
-                &raw mut single,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(
-            single,
-            ricemath_dimensional::heat::stanton::<f32>(3.0_f32, 2.0_f32, 1.0_f32, 4.0_f32).unwrap()
-        );
-        let plain = ricemath_dimensional::heat::stanton::<f64>(3.0, 2.0, 1.0, 4.0).unwrap();
-        assert_eq!(
-            rm_dimensional_stanton_ratio(
-                RmRatio { num: 3, den: 1 },
-                RmRatio { num: 2, den: 1 },
-                RmRatio { num: 1, den: 1 },
-                RmRatio { num: 4, den: 1 },
-                &raw mut r,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        let expected = ricemath_dimensional::heat::stanton_ratio(
-            (3_i64, 1_i64),
-            (2_i64, 1_i64),
-            (1_i64, 1_i64),
-            (4_i64, 1_i64),
-        )
+    assert_eq!(
+        call!(rm_dimensional_stanton_f32(
+            3.0_f32,
+            2.0_f32,
+            1.0_f32,
+            4.0_f32,
+            &raw mut single,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    assert_eq!(
+        single,
+        ricemath_dimensional::heat::stanton::<f32>(3.0_f32, 2.0_f32, 1.0_f32, 4.0_f32).unwrap()
+    );
+    let plain = ricemath_dimensional::heat::stanton::<f64>(3.0, 2.0, 1.0, 4.0).unwrap();
+    assert_eq!(
+        call!(rm_dimensional_stanton_ratio(
+            RmRatio { num: 3, den: 1 },
+            RmRatio { num: 2, den: 1 },
+            RmRatio { num: 1, den: 1 },
+            RmRatio { num: 4, den: 1 },
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    let expected = ricemath_dimensional::heat::stanton_ratio(
+        (3_i64, 1_i64),
+        (2_i64, 1_i64),
+        (1_i64, 1_i64),
+        (4_i64, 1_i64),
+    )
+    .unwrap();
+    assert_eq!(
+        Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
+        expected
+    );
+    let real = Fraction::new(i128::from(r.num), i128::from(r.den))
+        .unwrap()
+        .to_float::<f64>()
         .unwrap();
-        assert_eq!(
-            Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
-            expected
-        );
-        let real = Fraction::new(i128::from(r.num), i128::from(r.den))
-            .unwrap()
-            .to_float::<f64>()
-            .unwrap();
-        assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
-        assert_eq!(
-            rm_dimensional_stanton_i64(3, 2, 1, 4, &raw mut r, core::ptr::null_mut()),
-            0
-        );
-        let expected =
-            ricemath_dimensional::heat::stanton_ratio(3_i64, 2_i64, 1_i64, 4_i64).unwrap();
-        assert_eq!(
-            Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
-            expected
-        );
-    }
+    assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
+    assert_eq!(
+        call!(rm_dimensional_stanton_i64(
+            3,
+            2,
+            1,
+            4,
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    let expected = ricemath_dimensional::heat::stanton_ratio(3_i64, 2_i64, 1_i64, 4_i64).unwrap();
+    assert_eq!(
+        Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
+        expected
+    );
 }
 
 #[test]
 fn fourier_forms() {
     let mut single = 0.0;
     let mut r = RmRatio { num: 0, den: 1 };
-    // SAFETY: local outputs are aligned, live, distinct and valid for the calls.
-    unsafe {
-        assert_eq!(
-            rm_dimensional_fourier_f32(
-                2.0_f32,
-                3.0_f32,
-                4.0_f32,
-                &raw mut single,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(
-            single,
-            ricemath_dimensional::heat::fourier::<f32>(2.0_f32, 3.0_f32, 4.0_f32).unwrap()
-        );
-        let plain = ricemath_dimensional::heat::fourier::<f64>(2.0, 3.0, 4.0).unwrap();
-        assert_eq!(
-            rm_dimensional_fourier_ratio(
-                RmRatio { num: 2, den: 1 },
-                RmRatio { num: 3, den: 1 },
-                RmRatio { num: 4, den: 1 },
-                &raw mut r,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        let expected = ricemath_dimensional::heat::fourier_ratio(
-            (2_i64, 1_i64),
-            (3_i64, 1_i64),
-            (4_i64, 1_i64),
-        )
-        .unwrap();
-        assert_eq!(
-            Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
-            expected
-        );
-        let real = Fraction::new(i128::from(r.num), i128::from(r.den))
-            .unwrap()
-            .to_float::<f64>()
+    assert_eq!(
+        call!(rm_dimensional_fourier_f32(
+            2.0_f32,
+            3.0_f32,
+            4.0_f32,
+            &raw mut single,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    assert_eq!(
+        single,
+        ricemath_dimensional::heat::fourier::<f32>(2.0_f32, 3.0_f32, 4.0_f32).unwrap()
+    );
+    let plain = ricemath_dimensional::heat::fourier::<f64>(2.0, 3.0, 4.0).unwrap();
+    assert_eq!(
+        call!(rm_dimensional_fourier_ratio(
+            RmRatio { num: 2, den: 1 },
+            RmRatio { num: 3, den: 1 },
+            RmRatio { num: 4, den: 1 },
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    let expected =
+        ricemath_dimensional::heat::fourier_ratio((2_i64, 1_i64), (3_i64, 1_i64), (4_i64, 1_i64))
             .unwrap();
-        assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
-        assert_eq!(
-            rm_dimensional_fourier_i64(2, 3, 4, &raw mut r, core::ptr::null_mut()),
-            0
-        );
-        let expected = ricemath_dimensional::heat::fourier_ratio(2_i64, 3_i64, 4_i64).unwrap();
-        assert_eq!(
-            Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
-            expected
-        );
-    }
+    assert_eq!(
+        Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
+        expected
+    );
+    let real = Fraction::new(i128::from(r.num), i128::from(r.den))
+        .unwrap()
+        .to_float::<f64>()
+        .unwrap();
+    assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
+    assert_eq!(
+        call!(rm_dimensional_fourier_i64(
+            2,
+            3,
+            4,
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    let expected = ricemath_dimensional::heat::fourier_ratio(2_i64, 3_i64, 4_i64).unwrap();
+    assert_eq!(
+        Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
+        expected
+    );
 }
 
 #[test]
 fn jakob_forms() {
     let mut single = 0.0;
     let mut r = RmRatio { num: 0, den: 1 };
-    // SAFETY: local outputs are aligned, live, distinct and valid for the calls.
-    unsafe {
-        assert_eq!(
-            rm_dimensional_jakob_f32(
-                2.0_f32,
-                3.0_f32,
-                4.0_f32,
-                &raw mut single,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(
-            single,
-            ricemath_dimensional::heat::jakob::<f32>(2.0_f32, 3.0_f32, 4.0_f32).unwrap()
-        );
-        let plain = ricemath_dimensional::heat::jakob::<f64>(2.0, 3.0, 4.0).unwrap();
-        assert_eq!(
-            rm_dimensional_jakob_ratio(
-                RmRatio { num: 2, den: 1 },
-                RmRatio { num: 3, den: 1 },
-                RmRatio { num: 4, den: 1 },
-                &raw mut r,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        let expected =
-            ricemath_dimensional::heat::jakob_ratio((2_i64, 1_i64), (3_i64, 1_i64), (4_i64, 1_i64))
-                .unwrap();
-        assert_eq!(
-            Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
-            expected
-        );
-        let real = Fraction::new(i128::from(r.num), i128::from(r.den))
-            .unwrap()
-            .to_float::<f64>()
+    assert_eq!(
+        call!(rm_dimensional_jakob_f32(
+            2.0_f32,
+            3.0_f32,
+            4.0_f32,
+            &raw mut single,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    assert_eq!(
+        single,
+        ricemath_dimensional::heat::jakob::<f32>(2.0_f32, 3.0_f32, 4.0_f32).unwrap()
+    );
+    let plain = ricemath_dimensional::heat::jakob::<f64>(2.0, 3.0, 4.0).unwrap();
+    assert_eq!(
+        call!(rm_dimensional_jakob_ratio(
+            RmRatio { num: 2, den: 1 },
+            RmRatio { num: 3, den: 1 },
+            RmRatio { num: 4, den: 1 },
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    let expected =
+        ricemath_dimensional::heat::jakob_ratio((2_i64, 1_i64), (3_i64, 1_i64), (4_i64, 1_i64))
             .unwrap();
-        assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
-        assert_eq!(
-            rm_dimensional_jakob_i64(2, 3, 4, &raw mut r, core::ptr::null_mut()),
-            0
-        );
-        let expected = ricemath_dimensional::heat::jakob_ratio(2_i64, 3_i64, 4_i64).unwrap();
-        assert_eq!(
-            Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
-            expected
-        );
-    }
+    assert_eq!(
+        Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
+        expected
+    );
+    let real = Fraction::new(i128::from(r.num), i128::from(r.den))
+        .unwrap()
+        .to_float::<f64>()
+        .unwrap();
+    assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
+    assert_eq!(
+        call!(rm_dimensional_jakob_i64(
+            2,
+            3,
+            4,
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    let expected = ricemath_dimensional::heat::jakob_ratio(2_i64, 3_i64, 4_i64).unwrap();
+    assert_eq!(
+        Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
+        expected
+    );
 }
 
 #[test]
 fn stefan_forms() {
     let mut single = 0.0;
     let mut r = RmRatio { num: 0, den: 1 };
-    // SAFETY: local outputs are aligned, live, distinct and valid for the calls.
-    unsafe {
-        assert_eq!(
-            rm_dimensional_stefan_f32(
-                2.0_f32,
-                3.0_f32,
-                4.0_f32,
-                &raw mut single,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(
-            single,
-            ricemath_dimensional::heat::stefan::<f32>(2.0_f32, 3.0_f32, 4.0_f32).unwrap()
-        );
-        let plain = ricemath_dimensional::heat::stefan::<f64>(2.0, 3.0, 4.0).unwrap();
-        assert_eq!(
-            rm_dimensional_stefan_ratio(
-                RmRatio { num: 2, den: 1 },
-                RmRatio { num: 3, den: 1 },
-                RmRatio { num: 4, den: 1 },
-                &raw mut r,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        let expected = ricemath_dimensional::heat::stefan_ratio(
-            (2_i64, 1_i64),
-            (3_i64, 1_i64),
-            (4_i64, 1_i64),
-        )
-        .unwrap();
-        assert_eq!(
-            Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
-            expected
-        );
-        let real = Fraction::new(i128::from(r.num), i128::from(r.den))
-            .unwrap()
-            .to_float::<f64>()
+    assert_eq!(
+        call!(rm_dimensional_stefan_f32(
+            2.0_f32,
+            3.0_f32,
+            4.0_f32,
+            &raw mut single,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    assert_eq!(
+        single,
+        ricemath_dimensional::heat::stefan::<f32>(2.0_f32, 3.0_f32, 4.0_f32).unwrap()
+    );
+    let plain = ricemath_dimensional::heat::stefan::<f64>(2.0, 3.0, 4.0).unwrap();
+    assert_eq!(
+        call!(rm_dimensional_stefan_ratio(
+            RmRatio { num: 2, den: 1 },
+            RmRatio { num: 3, den: 1 },
+            RmRatio { num: 4, den: 1 },
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    let expected =
+        ricemath_dimensional::heat::stefan_ratio((2_i64, 1_i64), (3_i64, 1_i64), (4_i64, 1_i64))
             .unwrap();
-        assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
-        assert_eq!(
-            rm_dimensional_stefan_i64(2, 3, 4, &raw mut r, core::ptr::null_mut()),
-            0
-        );
-        let expected = ricemath_dimensional::heat::stefan_ratio(2_i64, 3_i64, 4_i64).unwrap();
-        assert_eq!(
-            Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
-            expected
-        );
-    }
+    assert_eq!(
+        Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
+        expected
+    );
+    let real = Fraction::new(i128::from(r.num), i128::from(r.den))
+        .unwrap()
+        .to_float::<f64>()
+        .unwrap();
+    assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
+    assert_eq!(
+        call!(rm_dimensional_stefan_i64(
+            2,
+            3,
+            4,
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    let expected = ricemath_dimensional::heat::stefan_ratio(2_i64, 3_i64, 4_i64).unwrap();
+    assert_eq!(
+        Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
+        expected
+    );
 }
 
 #[test]
 fn graetz_forms() {
     let mut single = 0.0;
     let mut r = RmRatio { num: 0, den: 1 };
-    // SAFETY: local outputs are aligned, live, distinct and valid for the calls.
-    unsafe {
-        assert_eq!(
-            rm_dimensional_graetz_f32(
-                2.0_f32,
-                4.0_f32,
-                8.0_f32,
-                2.0_f32,
-                &raw mut single,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(
-            single,
-            ricemath_dimensional::heat::graetz::<f32>(2.0_f32, 4.0_f32, 8.0_f32, 2.0_f32).unwrap()
-        );
-        let plain = ricemath_dimensional::heat::graetz::<f64>(2.0, 4.0, 8.0, 2.0).unwrap();
-        assert_eq!(
-            rm_dimensional_graetz_ratio(
-                RmRatio { num: 2, den: 1 },
-                RmRatio { num: 4, den: 1 },
-                RmRatio { num: 8, den: 1 },
-                RmRatio { num: 2, den: 1 },
-                &raw mut r,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        let expected = ricemath_dimensional::heat::graetz_ratio(
-            (2_i64, 1_i64),
-            (4_i64, 1_i64),
-            (8_i64, 1_i64),
-            (2_i64, 1_i64),
-        )
+    assert_eq!(
+        call!(rm_dimensional_graetz_f32(
+            2.0_f32,
+            4.0_f32,
+            8.0_f32,
+            2.0_f32,
+            &raw mut single,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    assert_eq!(
+        single,
+        ricemath_dimensional::heat::graetz::<f32>(2.0_f32, 4.0_f32, 8.0_f32, 2.0_f32).unwrap()
+    );
+    let plain = ricemath_dimensional::heat::graetz::<f64>(2.0, 4.0, 8.0, 2.0).unwrap();
+    assert_eq!(
+        call!(rm_dimensional_graetz_ratio(
+            RmRatio { num: 2, den: 1 },
+            RmRatio { num: 4, den: 1 },
+            RmRatio { num: 8, den: 1 },
+            RmRatio { num: 2, den: 1 },
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    let expected = ricemath_dimensional::heat::graetz_ratio(
+        (2_i64, 1_i64),
+        (4_i64, 1_i64),
+        (8_i64, 1_i64),
+        (2_i64, 1_i64),
+    )
+    .unwrap();
+    assert_eq!(
+        Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
+        expected
+    );
+    let real = Fraction::new(i128::from(r.num), i128::from(r.den))
+        .unwrap()
+        .to_float::<f64>()
         .unwrap();
-        assert_eq!(
-            Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
-            expected
-        );
-        let real = Fraction::new(i128::from(r.num), i128::from(r.den))
-            .unwrap()
-            .to_float::<f64>()
-            .unwrap();
-        assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
-        assert_eq!(
-            rm_dimensional_graetz_i64(2, 4, 8, 2, &raw mut r, core::ptr::null_mut()),
-            0
-        );
-        let expected =
-            ricemath_dimensional::heat::graetz_ratio(2_i64, 4_i64, 8_i64, 2_i64).unwrap();
-        assert_eq!(
-            Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
-            expected
-        );
-    }
+    assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
+    assert_eq!(
+        call!(rm_dimensional_graetz_i64(
+            2,
+            4,
+            8,
+            2,
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    let expected = ricemath_dimensional::heat::graetz_ratio(2_i64, 4_i64, 8_i64, 2_i64).unwrap();
+    assert_eq!(
+        Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
+        expected
+    );
 }
 
 #[test]
 fn boiling_forms() {
     let mut single = 0.0;
     let mut r = RmRatio { num: 0, den: 1 };
-    // SAFETY: local outputs are aligned, live, distinct and valid for the calls.
-    unsafe {
-        assert_eq!(
-            rm_dimensional_boiling_f32(
-                8.0_f32,
-                2.0_f32,
-                4.0_f32,
-                &raw mut single,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(
-            single,
-            ricemath_dimensional::heat::boiling::<f32>(8.0_f32, 2.0_f32, 4.0_f32).unwrap()
-        );
-        let plain = ricemath_dimensional::heat::boiling::<f64>(8.0, 2.0, 4.0).unwrap();
-        assert_eq!(
-            rm_dimensional_boiling_ratio(
-                RmRatio { num: 8, den: 1 },
-                RmRatio { num: 2, den: 1 },
-                RmRatio { num: 4, den: 1 },
-                &raw mut r,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        let expected = ricemath_dimensional::heat::boiling_ratio(
-            (8_i64, 1_i64),
-            (2_i64, 1_i64),
-            (4_i64, 1_i64),
-        )
-        .unwrap();
-        assert_eq!(
-            Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
-            expected
-        );
-        let real = Fraction::new(i128::from(r.num), i128::from(r.den))
-            .unwrap()
-            .to_float::<f64>()
+    assert_eq!(
+        call!(rm_dimensional_boiling_f32(
+            8.0_f32,
+            2.0_f32,
+            4.0_f32,
+            &raw mut single,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    assert_eq!(
+        single,
+        ricemath_dimensional::heat::boiling::<f32>(8.0_f32, 2.0_f32, 4.0_f32).unwrap()
+    );
+    let plain = ricemath_dimensional::heat::boiling::<f64>(8.0, 2.0, 4.0).unwrap();
+    assert_eq!(
+        call!(rm_dimensional_boiling_ratio(
+            RmRatio { num: 8, den: 1 },
+            RmRatio { num: 2, den: 1 },
+            RmRatio { num: 4, den: 1 },
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    let expected =
+        ricemath_dimensional::heat::boiling_ratio((8_i64, 1_i64), (2_i64, 1_i64), (4_i64, 1_i64))
             .unwrap();
-        assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
-        assert_eq!(
-            rm_dimensional_boiling_i64(8, 2, 4, &raw mut r, core::ptr::null_mut()),
-            0
-        );
-        let expected = ricemath_dimensional::heat::boiling_ratio(8_i64, 2_i64, 4_i64).unwrap();
-        assert_eq!(
-            Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
-            expected
-        );
-    }
+    assert_eq!(
+        Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
+        expected
+    );
+    let real = Fraction::new(i128::from(r.num), i128::from(r.den))
+        .unwrap()
+        .to_float::<f64>()
+        .unwrap();
+    assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
+    assert_eq!(
+        call!(rm_dimensional_boiling_i64(
+            8,
+            2,
+            4,
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    let expected = ricemath_dimensional::heat::boiling_ratio(8_i64, 2_i64, 4_i64).unwrap();
+    assert_eq!(
+        Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
+        expected
+    );
 }
 
 #[test]
 fn schmidt_forms() {
     let mut single = 0.0;
     let mut r = RmRatio { num: 0, den: 1 };
-    // SAFETY: local outputs are aligned, live, distinct and valid for the calls.
-    unsafe {
-        assert_eq!(
-            rm_dimensional_schmidt_f32(2.0_f32, 4.0_f32, &raw mut single, core::ptr::null_mut()),
-            0
-        );
-        assert_eq!(
-            single,
-            ricemath_dimensional::mass::schmidt::<f32>(2.0_f32, 4.0_f32).unwrap()
-        );
-        let plain = ricemath_dimensional::mass::schmidt::<f64>(2.0, 4.0).unwrap();
-        assert_eq!(
-            rm_dimensional_schmidt_ratio(
-                RmRatio { num: 2, den: 1 },
-                RmRatio { num: 4, den: 1 },
-                &raw mut r,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        let expected =
-            ricemath_dimensional::mass::schmidt_ratio((2_i64, 1_i64), (4_i64, 1_i64)).unwrap();
-        assert_eq!(
-            Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
-            expected
-        );
-        let real = Fraction::new(i128::from(r.num), i128::from(r.den))
-            .unwrap()
-            .to_float::<f64>()
-            .unwrap();
-        assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
-        assert_eq!(
-            rm_dimensional_schmidt_i64(2, 4, &raw mut r, core::ptr::null_mut()),
-            0
-        );
-        let expected = ricemath_dimensional::mass::schmidt_ratio(2_i64, 4_i64).unwrap();
-        assert_eq!(
-            Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
-            expected
-        );
-    }
+    assert_eq!(
+        call!(rm_dimensional_schmidt_f32(
+            2.0_f32,
+            4.0_f32,
+            &raw mut single,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    assert_eq!(
+        single,
+        ricemath_dimensional::mass::schmidt::<f32>(2.0_f32, 4.0_f32).unwrap()
+    );
+    let plain = ricemath_dimensional::mass::schmidt::<f64>(2.0, 4.0).unwrap();
+    assert_eq!(
+        call!(rm_dimensional_schmidt_ratio(
+            RmRatio { num: 2, den: 1 },
+            RmRatio { num: 4, den: 1 },
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    let expected =
+        ricemath_dimensional::mass::schmidt_ratio((2_i64, 1_i64), (4_i64, 1_i64)).unwrap();
+    assert_eq!(
+        Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
+        expected
+    );
+    let real = Fraction::new(i128::from(r.num), i128::from(r.den))
+        .unwrap()
+        .to_float::<f64>()
+        .unwrap();
+    assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
+    assert_eq!(
+        call!(rm_dimensional_schmidt_i64(
+            2,
+            4,
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    let expected = ricemath_dimensional::mass::schmidt_ratio(2_i64, 4_i64).unwrap();
+    assert_eq!(
+        Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
+        expected
+    );
 }
 
 #[test]
 fn sherwood_forms() {
     let mut single = 0.0;
     let mut r = RmRatio { num: 0, den: 1 };
-    // SAFETY: local outputs are aligned, live, distinct and valid for the calls.
-    unsafe {
-        assert_eq!(
-            rm_dimensional_sherwood_f32(
-                3.0_f32,
-                2.0_f32,
-                4.0_f32,
-                &raw mut single,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(
-            single,
-            ricemath_dimensional::mass::sherwood::<f32>(3.0_f32, 2.0_f32, 4.0_f32).unwrap()
-        );
-        let plain = ricemath_dimensional::mass::sherwood::<f64>(3.0, 2.0, 4.0).unwrap();
-        assert_eq!(
-            rm_dimensional_sherwood_ratio(
-                RmRatio { num: 3, den: 1 },
-                RmRatio { num: 2, den: 1 },
-                RmRatio { num: 4, den: 1 },
-                &raw mut r,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        let expected = ricemath_dimensional::mass::sherwood_ratio(
-            (3_i64, 1_i64),
-            (2_i64, 1_i64),
-            (4_i64, 1_i64),
-        )
-        .unwrap();
-        assert_eq!(
-            Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
-            expected
-        );
-        let real = Fraction::new(i128::from(r.num), i128::from(r.den))
-            .unwrap()
-            .to_float::<f64>()
+    assert_eq!(
+        call!(rm_dimensional_sherwood_f32(
+            3.0_f32,
+            2.0_f32,
+            4.0_f32,
+            &raw mut single,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    assert_eq!(
+        single,
+        ricemath_dimensional::mass::sherwood::<f32>(3.0_f32, 2.0_f32, 4.0_f32).unwrap()
+    );
+    let plain = ricemath_dimensional::mass::sherwood::<f64>(3.0, 2.0, 4.0).unwrap();
+    assert_eq!(
+        call!(rm_dimensional_sherwood_ratio(
+            RmRatio { num: 3, den: 1 },
+            RmRatio { num: 2, den: 1 },
+            RmRatio { num: 4, den: 1 },
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    let expected =
+        ricemath_dimensional::mass::sherwood_ratio((3_i64, 1_i64), (2_i64, 1_i64), (4_i64, 1_i64))
             .unwrap();
-        assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
-        assert_eq!(
-            rm_dimensional_sherwood_i64(3, 2, 4, &raw mut r, core::ptr::null_mut()),
-            0
-        );
-        let expected = ricemath_dimensional::mass::sherwood_ratio(3_i64, 2_i64, 4_i64).unwrap();
-        assert_eq!(
-            Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
-            expected
-        );
-    }
+    assert_eq!(
+        Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
+        expected
+    );
+    let real = Fraction::new(i128::from(r.num), i128::from(r.den))
+        .unwrap()
+        .to_float::<f64>()
+        .unwrap();
+    assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
+    assert_eq!(
+        call!(rm_dimensional_sherwood_i64(
+            3,
+            2,
+            4,
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    let expected = ricemath_dimensional::mass::sherwood_ratio(3_i64, 2_i64, 4_i64).unwrap();
+    assert_eq!(
+        Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
+        expected
+    );
 }
 
 #[test]
 fn lewis_forms() {
     let mut single = 0.0;
     let mut r = RmRatio { num: 0, den: 1 };
-    // SAFETY: local outputs are aligned, live, distinct and valid for the calls.
-    unsafe {
-        assert_eq!(
-            rm_dimensional_lewis_f32(2.0_f32, 4.0_f32, &raw mut single, core::ptr::null_mut()),
-            0
-        );
-        assert_eq!(
-            single,
-            ricemath_dimensional::mass::lewis::<f32>(2.0_f32, 4.0_f32).unwrap()
-        );
-        let plain = ricemath_dimensional::mass::lewis::<f64>(2.0, 4.0).unwrap();
-        assert_eq!(
-            rm_dimensional_lewis_ratio(
-                RmRatio { num: 2, den: 1 },
-                RmRatio { num: 4, den: 1 },
-                &raw mut r,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        let expected =
-            ricemath_dimensional::mass::lewis_ratio((2_i64, 1_i64), (4_i64, 1_i64)).unwrap();
-        assert_eq!(
-            Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
-            expected
-        );
-        let real = Fraction::new(i128::from(r.num), i128::from(r.den))
-            .unwrap()
-            .to_float::<f64>()
-            .unwrap();
-        assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
-        assert_eq!(
-            rm_dimensional_lewis_i64(2, 4, &raw mut r, core::ptr::null_mut()),
-            0
-        );
-        let expected = ricemath_dimensional::mass::lewis_ratio(2_i64, 4_i64).unwrap();
-        assert_eq!(
-            Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
-            expected
-        );
-    }
+    assert_eq!(
+        call!(rm_dimensional_lewis_f32(
+            2.0_f32,
+            4.0_f32,
+            &raw mut single,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    assert_eq!(
+        single,
+        ricemath_dimensional::mass::lewis::<f32>(2.0_f32, 4.0_f32).unwrap()
+    );
+    let plain = ricemath_dimensional::mass::lewis::<f64>(2.0, 4.0).unwrap();
+    assert_eq!(
+        call!(rm_dimensional_lewis_ratio(
+            RmRatio { num: 2, den: 1 },
+            RmRatio { num: 4, den: 1 },
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    let expected = ricemath_dimensional::mass::lewis_ratio((2_i64, 1_i64), (4_i64, 1_i64)).unwrap();
+    assert_eq!(
+        Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
+        expected
+    );
+    let real = Fraction::new(i128::from(r.num), i128::from(r.den))
+        .unwrap()
+        .to_float::<f64>()
+        .unwrap();
+    assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
+    assert_eq!(
+        call!(rm_dimensional_lewis_i64(
+            2,
+            4,
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    let expected = ricemath_dimensional::mass::lewis_ratio(2_i64, 4_i64).unwrap();
+    assert_eq!(
+        Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
+        expected
+    );
 }
 
 #[test]
 fn mass_peclet_forms() {
     let mut single = 0.0;
     let mut r = RmRatio { num: 0, den: 1 };
-    // SAFETY: local outputs are aligned, live, distinct and valid for the calls.
-    unsafe {
-        assert_eq!(
-            rm_dimensional_mass_peclet_f32(
-                3.0_f32,
-                2.0_f32,
-                4.0_f32,
-                &raw mut single,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(
-            single,
-            ricemath_dimensional::mass::mass_peclet::<f32>(3.0_f32, 2.0_f32, 4.0_f32).unwrap()
-        );
-        let plain = ricemath_dimensional::mass::mass_peclet::<f64>(3.0, 2.0, 4.0).unwrap();
-        assert_eq!(
-            rm_dimensional_mass_peclet_ratio(
-                RmRatio { num: 3, den: 1 },
-                RmRatio { num: 2, den: 1 },
-                RmRatio { num: 4, den: 1 },
-                &raw mut r,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        let expected = ricemath_dimensional::mass::mass_peclet_ratio(
-            (3_i64, 1_i64),
-            (2_i64, 1_i64),
-            (4_i64, 1_i64),
-        )
+    assert_eq!(
+        call!(rm_dimensional_mass_peclet_f32(
+            3.0_f32,
+            2.0_f32,
+            4.0_f32,
+            &raw mut single,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    assert_eq!(
+        single,
+        ricemath_dimensional::mass::mass_peclet::<f32>(3.0_f32, 2.0_f32, 4.0_f32).unwrap()
+    );
+    let plain = ricemath_dimensional::mass::mass_peclet::<f64>(3.0, 2.0, 4.0).unwrap();
+    assert_eq!(
+        call!(rm_dimensional_mass_peclet_ratio(
+            RmRatio { num: 3, den: 1 },
+            RmRatio { num: 2, den: 1 },
+            RmRatio { num: 4, den: 1 },
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    let expected = ricemath_dimensional::mass::mass_peclet_ratio(
+        (3_i64, 1_i64),
+        (2_i64, 1_i64),
+        (4_i64, 1_i64),
+    )
+    .unwrap();
+    assert_eq!(
+        Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
+        expected
+    );
+    let real = Fraction::new(i128::from(r.num), i128::from(r.den))
+        .unwrap()
+        .to_float::<f64>()
         .unwrap();
-        assert_eq!(
-            Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
-            expected
-        );
-        let real = Fraction::new(i128::from(r.num), i128::from(r.den))
-            .unwrap()
-            .to_float::<f64>()
-            .unwrap();
-        assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
-        assert_eq!(
-            rm_dimensional_mass_peclet_i64(3, 2, 4, &raw mut r, core::ptr::null_mut()),
-            0
-        );
-        let expected = ricemath_dimensional::mass::mass_peclet_ratio(3_i64, 2_i64, 4_i64).unwrap();
-        assert_eq!(
-            Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
-            expected
-        );
-    }
+    assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
+    assert_eq!(
+        call!(rm_dimensional_mass_peclet_i64(
+            3,
+            2,
+            4,
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    let expected = ricemath_dimensional::mass::mass_peclet_ratio(3_i64, 2_i64, 4_i64).unwrap();
+    assert_eq!(
+        Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
+        expected
+    );
 }
 
 #[test]
 fn damkohler_forms() {
     let mut single = 0.0;
     let mut r = RmRatio { num: 0, den: 1 };
-    // SAFETY: local outputs are aligned, live, distinct and valid for the calls.
-    unsafe {
-        assert_eq!(
-            rm_dimensional_damkohler_f32(
-                2.0_f32,
-                4.0_f32,
-                1.0_f32,
-                &raw mut single,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(
-            single,
-            ricemath_dimensional::mass::damkohler::<f32>(2.0_f32, 4.0_f32, 1.0_f32).unwrap()
-        );
-        let plain = ricemath_dimensional::mass::damkohler::<f64>(2.0, 4.0, 1.0).unwrap();
-        assert_eq!(
-            rm_dimensional_damkohler_ratio(
-                RmRatio { num: 2, den: 1 },
-                RmRatio { num: 4, den: 1 },
-                RmRatio { num: 1, den: 1 },
-                &raw mut r,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        let expected = ricemath_dimensional::mass::damkohler_ratio(
-            (2_i64, 1_i64),
-            (4_i64, 1_i64),
-            (1_i64, 1_i64),
-        )
-        .unwrap();
-        assert_eq!(
-            Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
-            expected
-        );
-        let real = Fraction::new(i128::from(r.num), i128::from(r.den))
-            .unwrap()
-            .to_float::<f64>()
+    assert_eq!(
+        call!(rm_dimensional_damkohler_f32(
+            2.0_f32,
+            4.0_f32,
+            1.0_f32,
+            &raw mut single,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    assert_eq!(
+        single,
+        ricemath_dimensional::mass::damkohler::<f32>(2.0_f32, 4.0_f32, 1.0_f32).unwrap()
+    );
+    let plain = ricemath_dimensional::mass::damkohler::<f64>(2.0, 4.0, 1.0).unwrap();
+    assert_eq!(
+        call!(rm_dimensional_damkohler_ratio(
+            RmRatio { num: 2, den: 1 },
+            RmRatio { num: 4, den: 1 },
+            RmRatio { num: 1, den: 1 },
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    let expected =
+        ricemath_dimensional::mass::damkohler_ratio((2_i64, 1_i64), (4_i64, 1_i64), (1_i64, 1_i64))
             .unwrap();
-        assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
-        assert_eq!(
-            rm_dimensional_damkohler_i64(2, 4, 1, &raw mut r, core::ptr::null_mut()),
-            0
-        );
-        let expected = ricemath_dimensional::mass::damkohler_ratio(2_i64, 4_i64, 1_i64).unwrap();
-        assert_eq!(
-            Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
-            expected
-        );
-    }
+    assert_eq!(
+        Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
+        expected
+    );
+    let real = Fraction::new(i128::from(r.num), i128::from(r.den))
+        .unwrap()
+        .to_float::<f64>()
+        .unwrap();
+    assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
+    assert_eq!(
+        call!(rm_dimensional_damkohler_i64(
+            2,
+            4,
+            1,
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    let expected = ricemath_dimensional::mass::damkohler_ratio(2_i64, 4_i64, 1_i64).unwrap();
+    assert_eq!(
+        Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
+        expected
+    );
 }
 
 #[test]
 fn thiele_modulus_forms() {
     let mut single = 0.0;
     let mut r = 0.0;
-    // SAFETY: local outputs are aligned, live, distinct and valid for the calls.
-    unsafe {
-        assert_eq!(
-            rm_dimensional_thiele_modulus_f32(
-                2.0_f32,
-                4.0_f32,
-                1.0_f32,
-                &raw mut single,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(
-            single,
-            ricemath_dimensional::mass::thiele_modulus::<f32>(2.0_f32, 4.0_f32, 1.0_f32).unwrap()
-        );
-        let plain = ricemath_dimensional::mass::thiele_modulus::<f64>(2.0, 4.0, 1.0).unwrap();
-        assert_eq!(
-            rm_dimensional_thiele_modulus_ratio(
-                RmRatio { num: 2, den: 1 },
-                RmRatio { num: 4, den: 1 },
-                RmRatio { num: 1, den: 1 },
-                &raw mut r,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        let expected = ricemath_dimensional::mass::thiele_modulus_ratio(
-            (2_i64, 1_i64),
-            (4_i64, 1_i64),
-            (1_i64, 1_i64),
-        )
-        .unwrap();
-        assert_eq!(r, expected);
-        let real = r;
-        assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
-        assert_eq!(
-            rm_dimensional_thiele_modulus_i64(2, 4, 1, &raw mut r, core::ptr::null_mut()),
-            0
-        );
-        let expected =
-            ricemath_dimensional::mass::thiele_modulus_ratio(2_i64, 4_i64, 1_i64).unwrap();
-        assert_eq!(r, expected);
-    }
+    assert_eq!(
+        call!(rm_dimensional_thiele_modulus_f32(
+            2.0_f32,
+            4.0_f32,
+            1.0_f32,
+            &raw mut single,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    assert_eq!(
+        single,
+        ricemath_dimensional::mass::thiele_modulus::<f32>(2.0_f32, 4.0_f32, 1.0_f32).unwrap()
+    );
+    let plain = ricemath_dimensional::mass::thiele_modulus::<f64>(2.0, 4.0, 1.0).unwrap();
+    assert_eq!(
+        call!(rm_dimensional_thiele_modulus_ratio(
+            RmRatio { num: 2, den: 1 },
+            RmRatio { num: 4, den: 1 },
+            RmRatio { num: 1, den: 1 },
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    let expected = ricemath_dimensional::mass::thiele_modulus_ratio(
+        (2_i64, 1_i64),
+        (4_i64, 1_i64),
+        (1_i64, 1_i64),
+    )
+    .unwrap();
+    assert_eq!(r, expected);
+    let real = r;
+    assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
+    assert_eq!(
+        call!(rm_dimensional_thiele_modulus_i64(
+            2,
+            4,
+            1,
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    let expected = ricemath_dimensional::mass::thiele_modulus_ratio(2_i64, 4_i64, 1_i64).unwrap();
+    assert_eq!(r, expected);
 }
 
 #[test]
 fn mass_stanton_forms() {
     let mut single = 0.0;
     let mut r = RmRatio { num: 0, den: 1 };
-    // SAFETY: local outputs are aligned, live, distinct and valid for the calls.
-    unsafe {
-        assert_eq!(
-            rm_dimensional_mass_stanton_f32(
-                2.0_f32,
-                4.0_f32,
-                &raw mut single,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(
-            single,
-            ricemath_dimensional::mass::mass_stanton::<f32>(2.0_f32, 4.0_f32).unwrap()
-        );
-        let plain = ricemath_dimensional::mass::mass_stanton::<f64>(2.0, 4.0).unwrap();
-        assert_eq!(
-            rm_dimensional_mass_stanton_ratio(
-                RmRatio { num: 2, den: 1 },
-                RmRatio { num: 4, den: 1 },
-                &raw mut r,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        let expected =
-            ricemath_dimensional::mass::mass_stanton_ratio((2_i64, 1_i64), (4_i64, 1_i64)).unwrap();
-        assert_eq!(
-            Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
-            expected
-        );
-        let real = Fraction::new(i128::from(r.num), i128::from(r.den))
-            .unwrap()
-            .to_float::<f64>()
-            .unwrap();
-        assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
-        assert_eq!(
-            rm_dimensional_mass_stanton_i64(2, 4, &raw mut r, core::ptr::null_mut()),
-            0
-        );
-        let expected = ricemath_dimensional::mass::mass_stanton_ratio(2_i64, 4_i64).unwrap();
-        assert_eq!(
-            Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
-            expected
-        );
-    }
+    assert_eq!(
+        call!(rm_dimensional_mass_stanton_f32(
+            2.0_f32,
+            4.0_f32,
+            &raw mut single,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    assert_eq!(
+        single,
+        ricemath_dimensional::mass::mass_stanton::<f32>(2.0_f32, 4.0_f32).unwrap()
+    );
+    let plain = ricemath_dimensional::mass::mass_stanton::<f64>(2.0, 4.0).unwrap();
+    assert_eq!(
+        call!(rm_dimensional_mass_stanton_ratio(
+            RmRatio { num: 2, den: 1 },
+            RmRatio { num: 4, den: 1 },
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    let expected =
+        ricemath_dimensional::mass::mass_stanton_ratio((2_i64, 1_i64), (4_i64, 1_i64)).unwrap();
+    assert_eq!(
+        Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
+        expected
+    );
+    let real = Fraction::new(i128::from(r.num), i128::from(r.den))
+        .unwrap()
+        .to_float::<f64>()
+        .unwrap();
+    assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
+    assert_eq!(
+        call!(rm_dimensional_mass_stanton_i64(
+            2,
+            4,
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    let expected = ricemath_dimensional::mass::mass_stanton_ratio(2_i64, 4_i64).unwrap();
+    assert_eq!(
+        Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
+        expected
+    );
 }
 
 #[test]
 fn mass_biot_forms() {
     let mut single = 0.0;
     let mut r = RmRatio { num: 0, den: 1 };
-    // SAFETY: local outputs are aligned, live, distinct and valid for the calls.
-    unsafe {
-        assert_eq!(
-            rm_dimensional_mass_biot_f32(
-                3.0_f32,
-                2.0_f32,
-                4.0_f32,
-                &raw mut single,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(
-            single,
-            ricemath_dimensional::mass::mass_biot::<f32>(3.0_f32, 2.0_f32, 4.0_f32).unwrap()
-        );
-        let plain = ricemath_dimensional::mass::mass_biot::<f64>(3.0, 2.0, 4.0).unwrap();
-        assert_eq!(
-            rm_dimensional_mass_biot_ratio(
-                RmRatio { num: 3, den: 1 },
-                RmRatio { num: 2, den: 1 },
-                RmRatio { num: 4, den: 1 },
-                &raw mut r,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        let expected = ricemath_dimensional::mass::mass_biot_ratio(
-            (3_i64, 1_i64),
-            (2_i64, 1_i64),
-            (4_i64, 1_i64),
-        )
-        .unwrap();
-        assert_eq!(
-            Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
-            expected
-        );
-        let real = Fraction::new(i128::from(r.num), i128::from(r.den))
-            .unwrap()
-            .to_float::<f64>()
+    assert_eq!(
+        call!(rm_dimensional_mass_biot_f32(
+            3.0_f32,
+            2.0_f32,
+            4.0_f32,
+            &raw mut single,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    assert_eq!(
+        single,
+        ricemath_dimensional::mass::mass_biot::<f32>(3.0_f32, 2.0_f32, 4.0_f32).unwrap()
+    );
+    let plain = ricemath_dimensional::mass::mass_biot::<f64>(3.0, 2.0, 4.0).unwrap();
+    assert_eq!(
+        call!(rm_dimensional_mass_biot_ratio(
+            RmRatio { num: 3, den: 1 },
+            RmRatio { num: 2, den: 1 },
+            RmRatio { num: 4, den: 1 },
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    let expected =
+        ricemath_dimensional::mass::mass_biot_ratio((3_i64, 1_i64), (2_i64, 1_i64), (4_i64, 1_i64))
             .unwrap();
-        assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
-        assert_eq!(
-            rm_dimensional_mass_biot_i64(3, 2, 4, &raw mut r, core::ptr::null_mut()),
-            0
-        );
-        let expected = ricemath_dimensional::mass::mass_biot_ratio(3_i64, 2_i64, 4_i64).unwrap();
-        assert_eq!(
-            Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
-            expected
-        );
-    }
+    assert_eq!(
+        Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
+        expected
+    );
+    let real = Fraction::new(i128::from(r.num), i128::from(r.den))
+        .unwrap()
+        .to_float::<f64>()
+        .unwrap();
+    assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
+    assert_eq!(
+        call!(rm_dimensional_mass_biot_i64(
+            3,
+            2,
+            4,
+            &raw mut r,
+            core::ptr::null_mut()
+        )),
+        0
+    );
+    let expected = ricemath_dimensional::mass::mass_biot_ratio(3_i64, 2_i64, 4_i64).unwrap();
+    assert_eq!(
+        Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
+        expected
+    );
 }

@@ -102,20 +102,17 @@ def tests(row: dict[str, str]) -> str:
 fn {name}_forms() {{
     let mut single = 0.0;
     let mut r = {initial};
-    // SAFETY: local outputs are aligned, live, distinct and valid for the calls.
-    unsafe {{
-        assert_eq!(rm_dimensional_{name}_f32({singles}, &raw mut single, core::ptr::null_mut()), 0);
+        assert_eq!(call!(rm_dimensional_{name}_f32({singles}, &raw mut single, core::ptr::null_mut())), 0);
         assert_eq!(single, ricemath_dimensional::{module}::{name}::<f32>({singles}).unwrap());
         let plain = ricemath_dimensional::{module}::{name}::<f64>({doubles}).unwrap();
-        assert_eq!(rm_dimensional_{name}_ratio({ratios}, &raw mut r, core::ptr::null_mut()), 0);
+        assert_eq!(call!(rm_dimensional_{name}_ratio({ratios}, &raw mut r, core::ptr::null_mut())), 0);
         let expected = ricemath_dimensional::{module}::{name}_ratio({core_ratios}).unwrap();
         {compare}
         let real = {real};
         assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
-        assert_eq!(rm_dimensional_{name}_i64({integers}, &raw mut r, core::ptr::null_mut()), 0);
+        assert_eq!(call!(rm_dimensional_{name}_i64({integers}, &raw mut r, core::ptr::null_mut())), 0);
         let expected = ricemath_dimensional::{module}::{name}_ratio({core_ints}).unwrap();
         {compare}
-    }}
 }}
 """
 
@@ -169,6 +166,7 @@ fn narrow(value: Fraction) -> Result<RmRatio, Error> {
 """
     test = (BANNER + "//! Index examples for the generated C number forms.\n"
             "use ricemath_dimensional_capi::*;\nuse ricemath_dimensional::Fraction;\n")
+    test += "\n// Each invocation checks pointers to live local outputs or deliberately passes null.\nmacro_rules! call {\n    ($function:ident($($arg:expr),* $(,)?)) => {{\n        // SAFETY: test outputs are aligned local storage with no overlap, or null as tested.\n        unsafe { $function($($arg),*) }\n    }};\n}\n"
     for row in entries:
         for form in ("ratio", "i64"):
             source += wrapper(row, form)
