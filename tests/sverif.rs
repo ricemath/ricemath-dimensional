@@ -1683,20 +1683,13 @@ fn d6_3_public_items_have_compiled_examples() {
             "{path}: pub fn {name} has no example"
         );
     }
-    // Types and constants: an example, or a name on the report line "D6.3 gaps".
+    // Every item needs an example; a report gap cannot exempt missing documentation.
     let items = public_items();
     assert!(items.len() > 10, "found only {} public items", items.len());
     for (path, name, doc) in &items {
-        let has = doc.contains("```");
-        let listed = gap_listed("D6.3", name);
         assert!(
-            has || listed,
-            "{path}: pub item {name} has no example and is not listed"
-        );
-        // The gaps line names no item that has an example (keeps the list honest).
-        assert!(
-            !(has && listed),
-            "{name} has an example; remove it from the D6.3 gaps line"
+            doc.contains("# Examples") && doc.matches("```").count() >= 2,
+            "{path}: pub item {name} has no example"
         );
     }
 }
@@ -1828,15 +1821,7 @@ fn d6_7_error_order_and_f32_overflow_documented() {
     for b in BINDINGS.replace("capi", "c-api").split(' ') {
         let doc = format!("docs/{b}.md");
         let states = repo_text(&doc).to_lowercase().contains("signature order");
-        let listed = gap_listed("D6.7", &doc);
-        assert!(
-            states || listed,
-            "{doc} does not state the signature order and is not listed"
-        );
-        assert!(
-            !(states && listed),
-            "{doc} states the order; remove it from the D6.7 gaps line"
-        );
+        assert!(states, "{doc} does not state the signature order");
     }
     // f32: an argument out of the f32 range is InvalidInput; a result overflow is NoValue.
     let float_docs = format!(
@@ -1848,14 +1833,14 @@ fn d6_7_error_order_and_f32_overflow_documented() {
         .lines()
         .any(|l| l.contains("f32") && l.contains("InvalidInput"));
     assert!(
-        arg || gap_listed("D6.7", "f32 argument overflow"),
+        arg,
         "f32 argument rule not documented and not listed"
     );
     let res = float_docs
         .lines()
         .any(|l| l.contains("NoValue") && l.to_lowercase().contains("overflow"));
     assert!(
-        res || gap_listed("D6.7", "result overflow"),
+        res,
         "result overflow rule not documented and not listed"
     );
 }
