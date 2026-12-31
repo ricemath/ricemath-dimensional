@@ -8,3 +8,4 @@ checks the folders, the header and this table, and the gate runs it.
 
 | language | function | reason |
 | --- | --- | --- |
+| excel | catalog_len | the name is CATALOG (exported as catalog); it returns the number of catalog entries |

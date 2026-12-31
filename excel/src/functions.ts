@@ -578,3 +578,92 @@ export function prototype_value(
     ),
   );
 }
+
+function oneDimension(range: number[][]): { exponents: number[] } {
+  if (range.length !== 1) throw badRange("dimension needs one row");
+  return dimensions(range)[0] ?? { exponents: [] };
+}
+function rationalParts(range: number[][]): number[] {
+  if (range.length !== 1) throw badRange("rational needs one row");
+  const value = rationals(range)[0];
+  if (!value) throw badRange("rational needs numerator and denominator");
+  return [value.num, value.den];
+}
+/** Multiply two dimensions.
+ * @customfunction DIMENSION_PRODUCT
+ * @param a One row of seven i32 exponents M, L, T, I, Θ, N, J (unitless).
+ * @param b One row of seven i32 exponents M, L, T, I, Θ, N, J (unitless).
+ * @returns One row of seven checked i32 exponents (unitless). */
+export function dimension_product(a: number[][], b: number[][]): number[][] {
+  return call(() => [Array.from(engine().f64.dimensionProduct(oneDimension(a), oneDimension(b)).exponents)]);
+}
+/** Divide two dimensions.
+ * @customfunction DIMENSION_QUOTIENT
+ * @param a One row of seven i32 exponents M, L, T, I, Θ, N, J (unitless).
+ * @param b One row of seven i32 exponents M, L, T, I, Θ, N, J (unitless).
+ * @returns One row of seven checked i32 exponents (unitless). */
+export function dimension_quotient(a: number[][], b: number[][]): number[][] {
+  return call(() => [Array.from(engine().f64.dimensionQuotient(oneDimension(a), oneDimension(b)).exponents)]);
+}
+/** Raise a dimension to an integer power.
+ * @customfunction DIMENSION_POWER
+ * @param d One row of seven i32 exponents M, L, T, I, Θ, N, J (unitless).
+ * @param exponent Integer power in the i32 range (unitless).
+ * @returns One row of seven checked i32 exponents (unitless). */
+export function dimension_power(d: number[][], exponent: number): number[][] {
+  return call(() => [Array.from(engine().f64.dimensionPower(oneDimension(d), integer(exponent, -2147483648, 2147483647)).exponents)]);
+}
+/** Compute the reduced row echelon form with pivot information.
+ * @customfunction ECHELON_FORM
+ * @param vars 1–16 rows of seven integer exponents M, L, T, I, Θ, N, J (unitless; ±16).
+ * @returns One row of the wasm echelon data (unitless): rank, width, pivots, then numerator/denominator pairs. */
+export function echelon_form(vars: number[][]): number[][] {
+  return call(() => [Array.from(engine().f64.call("echelon_form", dimensions(vars).flatMap((d) => d.exponents)))]);
+}
+/** Construct a reduced rational number.
+ * @customfunction RATIONAL_NEW
+ * @param num Numerator (unitless safe integer).
+ * @param den Nonzero denominator (unitless safe integer).
+ * @returns One row: reduced numerator and positive denominator (unitless). */
+export function rational_new(num: number, den: number): number[][] {
+  return call(() => [Array.from(engine().f64.call("rational_new", rationalParts([[num, den]])))]);
+}
+/** Add two rational numbers.
+ * @customfunction RATIONAL_CHECKED_ADD
+ * @param a One row: numerator, denominator (unitless safe integers; denominator nonzero).
+ * @param b One row: numerator, denominator (unitless safe integers; denominator nonzero).
+ * @returns One row: reduced numerator and positive denominator (unitless). */
+export function rational_checked_add(a: number[][], b: number[][]): number[][] {
+  return call(() => [Array.from(engine().f64.call("rational_checked_add", [...rationalParts(a), ...rationalParts(b)]))]);
+}
+/** Subtract two rational numbers.
+ * @customfunction RATIONAL_CHECKED_SUB
+ * @param a One row: numerator, denominator (unitless safe integers; denominator nonzero).
+ * @param b One row: numerator, denominator (unitless safe integers; denominator nonzero).
+ * @returns One row: reduced numerator and positive denominator (unitless). */
+export function rational_checked_sub(a: number[][], b: number[][]): number[][] {
+  return call(() => [Array.from(engine().f64.call("rational_checked_sub", [...rationalParts(a), ...rationalParts(b)]))]);
+}
+/** Multiply two rational numbers.
+ * @customfunction RATIONAL_CHECKED_MUL
+ * @param a One row: numerator, denominator (unitless safe integers; denominator nonzero).
+ * @param b One row: numerator, denominator (unitless safe integers; denominator nonzero).
+ * @returns One row: reduced numerator and positive denominator (unitless). */
+export function rational_checked_mul(a: number[][], b: number[][]): number[][] {
+  return call(() => [Array.from(engine().f64.call("rational_checked_mul", [...rationalParts(a), ...rationalParts(b)]))]);
+}
+/** Divide two rational numbers.
+ * @customfunction RATIONAL_CHECKED_DIV
+ * @param a One row: numerator, denominator (unitless safe integers; denominator nonzero).
+ * @param b One row: nonzero numerator, denominator (unitless safe integers; denominator nonzero).
+ * @returns One row: reduced numerator and positive denominator (unitless). */
+export function rational_checked_div(a: number[][], b: number[][]): number[][] {
+  return call(() => [Array.from(engine().f64.call("rational_checked_div", [...rationalParts(a), ...rationalParts(b)]))]);
+}
+/** Negate a rational number.
+ * @customfunction RATIONAL_CHECKED_NEG
+ * @param a One row: numerator, denominator (unitless safe integers; denominator nonzero).
+ * @returns One row: reduced numerator and positive denominator (unitless). */
+export function rational_checked_neg(a: number[][]): number[][] {
+  return call(() => [Array.from(engine().f64.call("rational_checked_neg", rationalParts(a)))]);
+}

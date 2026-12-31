@@ -1577,6 +1577,224 @@
       }
     },
     {
+      "id": "DIMENSION_PRODUCT",
+      "name": "DIMENSION_PRODUCT",
+      "description": "Multiply two dimensions.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "One row of seven i32 exponents M, L, T, I, Θ, N, J (unitless).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "b",
+          "description": "One row of seven i32 exponents M, L, T, I, Θ, N, J (unitless).",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "DIMENSION_QUOTIENT",
+      "name": "DIMENSION_QUOTIENT",
+      "description": "Divide two dimensions.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "One row of seven i32 exponents M, L, T, I, Θ, N, J (unitless).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "b",
+          "description": "One row of seven i32 exponents M, L, T, I, Θ, N, J (unitless).",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "DIMENSION_POWER",
+      "name": "DIMENSION_POWER",
+      "description": "Raise a dimension to an integer power.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "One row of seven i32 exponents M, L, T, I, Θ, N, J (unitless).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "exponent",
+          "description": "Integer power in the i32 range (unitless).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ECHELON_FORM",
+      "name": "ECHELON_FORM",
+      "description": "Compute the reduced row echelon form with pivot information.",
+      "parameters": [
+        {
+          "name": "vars",
+          "description": "1–16 rows of seven integer exponents M, L, T, I, Θ, N, J (unitless; ±16).",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RATIONAL_NEW",
+      "name": "RATIONAL_NEW",
+      "description": "Construct a reduced rational number.",
+      "parameters": [
+        {
+          "name": "num",
+          "description": "Numerator (unitless safe integer).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "den",
+          "description": "Nonzero denominator (unitless safe integer).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RATIONAL_CHECKED_ADD",
+      "name": "RATIONAL_CHECKED_ADD",
+      "description": "Add two rational numbers.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "One row: numerator, denominator (unitless safe integers; denominator nonzero).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "b",
+          "description": "One row: numerator, denominator (unitless safe integers; denominator nonzero).",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RATIONAL_CHECKED_SUB",
+      "name": "RATIONAL_CHECKED_SUB",
+      "description": "Subtract two rational numbers.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "One row: numerator, denominator (unitless safe integers; denominator nonzero).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "b",
+          "description": "One row: numerator, denominator (unitless safe integers; denominator nonzero).",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RATIONAL_CHECKED_MUL",
+      "name": "RATIONAL_CHECKED_MUL",
+      "description": "Multiply two rational numbers.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "One row: numerator, denominator (unitless safe integers; denominator nonzero).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "b",
+          "description": "One row: numerator, denominator (unitless safe integers; denominator nonzero).",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RATIONAL_CHECKED_DIV",
+      "name": "RATIONAL_CHECKED_DIV",
+      "description": "Divide two rational numbers.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "One row: numerator, denominator (unitless safe integers; denominator nonzero).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "b",
+          "description": "One row: nonzero numerator, denominator (unitless safe integers; denominator nonzero).",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RATIONAL_CHECKED_NEG",
+      "name": "RATIONAL_CHECKED_NEG",
+      "description": "Negate a rational number.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "One row: numerator, denominator (unitless safe integers; denominator nonzero).",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "GRASHOF_U",
       "name": "GRASHOF_U",
       "description": "Compute the Grashof number comparing thermal buoyancy with viscosity. With uncertainty: a row of value, std_dev and note.",
