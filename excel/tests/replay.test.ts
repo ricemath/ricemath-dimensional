@@ -8,8 +8,8 @@ import { setEngine, setErrorFactory } from "../src/engine.ts";
 import * as functions from "../src/functions.ts";
 import { bits, fixtures, numbers, results } from "./lib/fixtures.ts";
 
-// Unassigned wrapper members remain later work under the owner's coverage decision.
-const laterWork = new Set([
+// Unsupported engine dispatches are documented in docs/language-coverage.md and checked by coverage.test.ts.
+const unsupportedDispatches = new Set([
   "call",
   "echelonForm",
   "dimensionProduct",
@@ -26,7 +26,7 @@ const laterWork = new Set([
 function inventory(members: readonly string[], available: object): Set<string> {
   const assigned = new Set<string>();
   for (const member of members) {
-    if (laterWork.has(member)) continue;
+    if (unsupportedDispatches.has(member)) continue;
     const name = member.replace(/[A-Z]/g, (letter) => `_${letter.toLowerCase()}`);
     assert.ok(Object.hasOwn(available, name), `missing custom function: ${member}`);
     assigned.add(name);
