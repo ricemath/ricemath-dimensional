@@ -8,25 +8,11 @@ import { setEngine, setErrorFactory } from "../src/engine.ts";
 import * as functions from "../src/functions.ts";
 import { bits, fixtures, numbers, results } from "./lib/fixtures.ts";
 
-// Unassigned wrapper members remain later work under the owner's coverage decision.
-const laterWork = new Set([
-  "call",
-  "echelonForm",
-  "dimensionProduct",
-  "dimensionQuotient",
-  "dimensionPower",
-  "rationalNew",
-  "rationalCheckedAdd",
-  "rationalCheckedSub",
-  "rationalCheckedMul",
-  "rationalCheckedDiv",
-  "rationalCheckedNeg",
-]);
 
 function inventory(members: readonly string[], available: object): Set<string> {
   const assigned = new Set<string>();
   for (const member of members) {
-    if (laterWork.has(member)) continue;
+    if (member === "call") continue;
     const name = member.replace(/[A-Z]/g, (letter) => `_${letter.toLowerCase()}`);
     assert.ok(Object.hasOwn(available, name), `missing custom function: ${member}`);
     assigned.add(name);
