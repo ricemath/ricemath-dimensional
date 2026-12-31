@@ -55,12 +55,13 @@ This compares how quickly heat spreads with how quickly momentum spreads.
 Three measurements are length L in m, time t in s and speed v in m/s.
 
 ```rust
-use ricemath_dimensional::{Dimension, nullspace_basis, rank};
+use ricemath_dimensional::{Dimension, MAX_VARIABLES, nullspace_basis, rank};
 
 let variables = [Dimension::LENGTH, Dimension::TIME, Dimension::SPEED];
 let r = rank(&variables)?;
-let group = nullspace_basis(&variables, 1)?[0];
-println!("rank = {r}; powers = {group:?}");
+let mut groups = [[0_i64; MAX_VARIABLES]; 1];
+nullspace_basis(&variables, &mut groups)?;
+println!("rank = {r}; powers = {:?}", &groups[0][..variables.len()]);
 ```
 
 ```python
