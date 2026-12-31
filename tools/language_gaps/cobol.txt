@@ -9,17 +9,12 @@ bond_f32_u
 bond_u
 capillary_f32_u
 capillary_u
-catalog_len
 cauchy_f32_u
 cauchy_u
 damkohler_f32_u
 damkohler_u
 dean_f32_u
 dean_u
-dimension_power
-dimension_product
-dimension_quotient
-echelon_form
 eckert_f32_u
 eckert_u
 ekman_f32_u
@@ -62,12 +57,6 @@ peclet_f32_u
 peclet_u
 prandtl_f32_u
 prandtl_u
-rational_checked_add
-rational_checked_div
-rational_checked_mul
-rational_checked_neg
-rational_checked_sub
-rational_new
 rayleigh_f32_u
 rayleigh_u
 reynolds_f32_u
@@ -92,6 +81,5 @@ strouhal_f32_u
 strouhal_u
 thiele_modulus_f32_u
 thiele_modulus_u
-version
 weber_f32_u
 weber_u
