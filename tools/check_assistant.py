@@ -70,8 +70,9 @@ def build(kind: object, value: object) -> object:
 
 def simple(value: object) -> object:
     """Return a result as JSON data: a record is an object of names."""
-    if hasattr(value, "_asdict"):
-        return {k: simple(v) for k, v in value._asdict().items()}
+    fields = getattr(value, "_asdict", None)
+    if callable(fields):
+        return {k: simple(v) for k, v in fields().items()}
     if dataclasses.is_dataclass(value) and not isinstance(value, type):
         return {f.name: simple(getattr(value, f.name)) for f in dataclasses.fields(value)}
     if isinstance(value, list | tuple):
@@ -182,6 +183,17 @@ def self_test(data: Entry, questions: list[list[str]], functions: dict[str, Func
     ]
 
 
+def layout(data: Entry) -> str:
+    """Return the JSON text with one line for each entry, to keep the file short."""
+
+    def one(x: object) -> str:
+        return json.dumps(x, ensure_ascii=False)
+
+    head = ",\n".join(f" {one(k)}: {one(v)}" for k, v in data.items() if k != "functions")
+    body = ",\n".join(f"  {one(e)}" for e in data["functions"])
+    return "{\n" + head + ',\n "functions": [\n' + body + "\n ]\n}\n"
+
+
 def main() -> None:
     """Run the check that the arguments name."""
     package = importlib.import_module(sys.argv[1])
@@ -193,7 +205,7 @@ def main() -> None:
     if mode == "--write":
         for entry in data["functions"]:
             entry["example"]["result"] = run(functions[entry["function"]], entry)
-        text = json.dumps(data, indent=1, ensure_ascii=False) + "\n"
+        text = layout(data)
         source.write_text(text, encoding="utf-8")
         target.write_text(text, encoding="utf-8")
     errors = (self_test if mode == "--self-test" else check)(data, questions, functions)
