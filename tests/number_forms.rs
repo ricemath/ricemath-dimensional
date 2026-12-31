@@ -41,7 +41,7 @@ fn exact_forms_accept_integer_widths_and_keep_fractional_results() {
     assert_eq!(mach_ratio(1_i32, 3_i64), Ok(Fraction::new(1, 3).unwrap()));
     assert_eq!(mach_ratio(1_u32, 3_u64), Ok(Fraction::new(1, 3).unwrap()));
     assert_eq!(
-        reynolds_ratio((3_i32, 2_i32), 2_i64, (1_i64, 3_i64), 2_u64),
+        reynolds_ratio((3_i64, 2_i64), 2_i64, (1_i64, 3_i64), 2_u64),
         Ok(Fraction::new(1, 2).unwrap())
     );
     let wide = 9_007_199_254_740_993_i64;
@@ -56,19 +56,19 @@ fn exact_forms_keep_input_rules_and_detect_arithmetic_overflow() {
         Err(Error::InvalidInput { name: "v", .. })
     ));
     assert!(matches!(
-        mach_ratio((1_i32, 0_i32), 1_i32),
+        mach_ratio((1_i64, 0_i64), 1_i32),
         Err(Error::InvalidInput { name: "v", .. })
     ));
-    assert_eq!(
+    assert!(matches!(
         reynolds_ratio(i64::MAX, i64::MAX, i64::MAX, 1_i32),
-        Err(Error::NoValue)
-    );
+        Err(Error::NoValue { .. })
+    ));
 }
 
 #[test]
 fn rounded_forms_match_plain_bits_and_refuse_inexact_integers() {
     // Given a square-root definition, when ratios are converted, then plain result bits agree.
-    let ratio = froude_ratio((3_i32, 2_i32), 2_i64, (9_i64, 2_i64)).unwrap();
+    let ratio = froude_ratio((3_i64, 2_i64), 2_i64, (9_i64, 2_i64)).unwrap();
     assert_eq!(
         ratio.to_bits(),
         froude(1.5_f64, 2.0, 4.5).unwrap().to_bits()
