@@ -30,6 +30,16 @@ fn worked_examples_match_the_printed_results() -> Result<(), ricemath_dimensiona
             )
         },
     ];
+    let rust_inputs = [
+        "reynolds(1000.0_f64, 2.0, 0.05, 0.001)",
+        "prandtl(4.0_f64, 2.0, 8.0)",
+        "[Dimension::LENGTH, Dimension::TIME, Dimension::SPEED]",
+    ];
+    let python_inputs = [
+        "dim.reynolds(1000.0, 2.0, 0.05, 0.001)",
+        "dim.prandtl(4.0, 2.0, 8.0)",
+        "dim.nullspace_basis(variables, 1)[0]",
+    ];
     let sections: Vec<_> = page.split("\n## ").skip(1).collect();
     assert!(
         sections.len() >= 3,
@@ -44,6 +54,16 @@ fn worked_examples_match_the_printed_results() -> Result<(), ricemath_dimensiona
         assert!(
             section.contains("```python\n"),
             "example {} has no Python block",
+            index + 1
+        );
+        assert!(
+            section.contains(rust_inputs[index]),
+            "example {} Rust inputs differ from the checked calculation",
+            index + 1
+        );
+        assert!(
+            section.contains(python_inputs[index]),
+            "example {} Python inputs differ from the checked calculation",
             index + 1
         );
         let output = section
