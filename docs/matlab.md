@@ -2284,7 +2284,7 @@ fprintf('%.12g\n', ricemath.dimensional.prototype_value(group, [2 3 4 5], [2 3 6
 <!-- checked example -->
 ```matlab
 count = ricemath.dimensional.catalog_len();
-fprintf('%d\n', isempty(ricemath.dimensional.catalog(count - uint64(1)))));
+fprintf('%d\n', isempty(ricemath.dimensional.catalog(count - uint64(1))));
 ```
 
 ```text
