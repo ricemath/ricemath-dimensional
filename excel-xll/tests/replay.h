@@ -52,7 +52,7 @@ static XLOPER12 *invoke_similarity(HMODULE dll, const char *proc, const char *na
         v[2] = vector(storage[2], a+head+k, k); LOAD(Prototype, f, proc); return f(&v[0], &v[1], &v[2], a[n-1]);
 }
 static XLOPER12 *invoke_exact(HMODULE dll, const char *proc, const char *name, const double *a, size_t n) {
-    static XLOPER12 storage[2][1024]; XLOPER12 v[2];
+    static XLOPER12 storage[2][1024]; static XLOPER12 v[2];
     if (strcmp(name, "dimension_power") == 0) {
         if (n != 8) { return NULL; } v[0] = vector(storage[0], a, 7); LOAD(Format, f, proc); return f(&v[0], a[7]);
     }
