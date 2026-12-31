@@ -262,6 +262,13 @@ def outputs() -> dict[str, str]:
     readme = (ROOT / README).read_text(encoding="utf-8")
     readme = splice(readme, TABLE_BEGIN, TABLE_END, table_text(functions, pages))
     readme = splice(readme, SECTIONS_BEGIN, SECTIONS_END, sections_text(functions, pages))
+    left = (ROOT / "php/not-in-this-package.tsv").read_text(encoding="utf-8")
+    missing = "\n## Number forms supplied separately\n\n"
+    missing += "| C function | Reason |\n| --- | --- |\n"
+    missing += "".join(f"| `{name}` | {reason} |\n"
+                       for name, reason in (line.split("\t", 1) for line in left.splitlines())
+                       if name.endswith(("_ratio", "_i64")))
+    readme = readme.split("\n## Number forms supplied separately\n", 1)[0] + missing
     return {
         DECLARATIONS: declarations(types, functions),
         TRAIT: trait_text(functions),

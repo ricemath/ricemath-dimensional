@@ -131,7 +131,9 @@ def formatted(text: str) -> str:
 def main() -> int:
     """Write generated adapters and tests, or compare their exact bytes."""
     entries = rows()
-    source = BANNER + "use super::*;\n"
+    source = BANNER + ("use super::{Fraction, Error, RmDimensionalErrorDetail, Fail, "
+                       "RM_DIMENSIONAL_NULL_POINTER, finish, fail_fault, run, "
+                       "convection, put, flow, forces, heat, mass};\n")
     source += """
 /// A C ratio, with a signed numerator and a nonzero signed denominator.
 #[repr(C)]
