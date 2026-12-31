@@ -1,0 +1,4250 @@
+{
+ "library": "pyrmathdimensional",
+ "groups": [
+  {
+   "id": "flow",
+   "title": "Flow"
+  },
+  {
+   "id": "forces",
+   "title": "Forces and motion"
+  },
+  {
+   "id": "transfer",
+   "title": "Substance transfer and reaction"
+  },
+  {
+   "id": "heat",
+   "title": "Heat transfer"
+  },
+  {
+   "id": "convection",
+   "title": "Motion caused by heating"
+  },
+  {
+   "id": "dimensions",
+   "title": "Dimensions, groups and scaling"
+  }
+ ],
+ "functions": [
+  {
+   "function": "archimedes",
+   "summary": "Buoyancy-driven motion of a particle or bubble compared with viscous drag",
+   "other_names": [
+    "Ar",
+    "settling particle",
+    "fluidization",
+    "buoyancy and viscosity"
+   ],
+   "group": "forces",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "rho",
+     "unit": "kg/m³",
+     "meaning": "density"
+    },
+    {
+     "name": "drho",
+     "unit": "kg/m³",
+     "meaning": "signed density difference"
+    },
+    {
+     "name": "g",
+     "unit": "m/s²",
+     "meaning": "acceleration due to gravity"
+    },
+    {
+     "name": "l",
+     "unit": "m",
+     "meaning": "characteristic length"
+    },
+    {
+     "name": "mu",
+     "unit": "Pa s",
+     "meaning": "dynamic viscosity"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "the archimedes number, a pure number"
+    }
+   ],
+   "forms": [
+    "archimedes_f32"
+   ],
+   "example": {
+    "arguments": {
+     "rho": 1000,
+     "drho": 50,
+     "g": 9.81,
+     "l": 0.001,
+     "mu": 0.001
+    },
+    "result": 490.50000000000006
+   },
+   "source": "definition"
+  },
+  {
+   "function": "biot",
+   "summary": "Surface heat transfer resistance compared with conduction inside a solid",
+   "other_names": [
+    "Bi",
+    "lumped capacitance check",
+    "temperature gradient inside a body",
+    "quenching of a solid"
+   ],
+   "group": "heat",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "h",
+     "unit": "W/(m² K)",
+     "meaning": "heat transfer coefficient"
+    },
+    {
+     "name": "l",
+     "unit": "m",
+     "meaning": "characteristic length"
+    },
+    {
+     "name": "k",
+     "unit": "W/(m K)",
+     "meaning": "thermal conductivity of the solid"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "the biot number, a pure number"
+    }
+   ],
+   "forms": [
+    "biot_f32"
+   ],
+   "example": {
+    "arguments": {
+     "h": 50,
+     "l": 0.01,
+     "k": 200
+    },
+    "result": 0.0025
+   },
+   "source": "definition"
+  },
+  {
+   "function": "boiling",
+   "summary": "Heat flux at a surface compared with the heat needed to boil the flowing mass",
+   "other_names": [
+    "Bo boiling",
+    "boiling number",
+    "flow boiling",
+    "heat flux over latent heat"
+   ],
+   "group": "heat",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "q",
+     "unit": "W/m²",
+     "meaning": "heat flux at the surface"
+    },
+    {
+     "name": "mass_flux",
+     "unit": "kg/(m² s)",
+     "meaning": "mass flow per area"
+    },
+    {
+     "name": "h_fg",
+     "unit": "J/kg",
+     "meaning": "latent heat of vaporization"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "the boiling number, a pure number"
+    }
+   ],
+   "forms": [
+    "boiling_f32"
+   ],
+   "example": {
+    "arguments": {
+     "q": 100000.0,
+     "mass_flux": 500,
+     "h_fg": 2260000.0
+    },
+    "result": 8.849557522123894e-05
+   },
+   "source": "definition"
+  },
+  {
+   "function": "bond",
+   "summary": "Gravity compared with surface tension for a drop or bubble",
+   "other_names": [
+    "Bo",
+    "Eotvos number",
+    "Eo",
+    "drop shape",
+    "bubble size"
+   ],
+   "group": "forces",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "drho",
+     "unit": "kg/m³",
+     "meaning": "signed density difference"
+    },
+    {
+     "name": "g",
+     "unit": "m/s²",
+     "meaning": "acceleration due to gravity"
+    },
+    {
+     "name": "l",
+     "unit": "m",
+     "meaning": "characteristic length"
+    },
+    {
+     "name": "sigma",
+     "unit": "N/m",
+     "meaning": "surface tension"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "the bond number, a pure number"
+    }
+   ],
+   "forms": [
+    "bond_f32"
+   ],
+   "example": {
+    "arguments": {
+     "drho": 1000,
+     "g": 9.81,
+     "l": 0.002,
+     "sigma": 0.072
+    },
+    "result": 0.5450000000000002
+   },
+   "source": "definition"
+  },
+  {
+   "function": "capillary",
+   "summary": "Viscous force compared with surface tension for a moving liquid",
+   "other_names": [
+    "Ca",
+    "capillary number",
+    "liquid displacement in pores",
+    "coating flow"
+   ],
+   "group": "forces",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "mu",
+     "unit": "Pa s",
+     "meaning": "dynamic viscosity"
+    },
+    {
+     "name": "v",
+     "unit": "m/s",
+     "meaning": "flow speed"
+    },
+    {
+     "name": "sigma",
+     "unit": "N/m",
+     "meaning": "surface tension"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "the capillary number, a pure number"
+    }
+   ],
+   "forms": [
+    "capillary_f32"
+   ],
+   "example": {
+    "arguments": {
+     "mu": 0.001,
+     "v": 1,
+     "sigma": 0.072
+    },
+    "result": 0.01388888888888889
+   },
+   "source": "definition"
+  },
+  {
+   "function": "catalog",
+   "summary": "List of every named dimensionless number with its definition",
+   "other_names": [
+    "table of dimensionless numbers",
+    "all named numbers",
+    "list of symbols"
+   ],
+   "group": "dimensions",
+   "whole_task": true,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "list of the named definitions with their factors"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {},
+    "result": [
+     {
+      "symbol": "Re",
+      "name": "Reynolds number",
+      "function": "reynolds",
+      "definition": "rho v l / mu",
+      "denominator": 1,
+      "factors": [
+       {
+        "dimension": [
+         1,
+         -3,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "exponent": 1,
+        "name": "rho"
+       },
+       {
+        "dimension": [
+         0,
+         1,
+         -1,
+         0,
+         0,
+         0,
+         0
+        ],
+        "exponent": 1,
+        "name": "v"
+       },
+       {
+        "dimension": [
+         0,
+         1,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "exponent": 1,
+        "name": "l"
+       },
+       {
+        "dimension": [
+         1,
+         -1,
+         -1,
+         0,
+         0,
+         0,
+         0
+        ],
+        "exponent": -1,
+        "name": "mu"
+       }
+      ]
+     },
+     {
+      "symbol": "Ma",
+      "name": "Mach number",
+      "function": "mach",
+      "definition": "v / c",
+      "denominator": 1,
+      "factors": [
+       {
+        "dimension": [
+         0,
+         1,
+         -1,
+         0,
+         0,
+         0,
+         0
+        ],
+        "exponent": 1,
+        "name": "v"
+       },
+       {
+        "dimension": [
+         0,
+         1,
+         -1,
+         0,
+         0,
+         0,
+         0
+        ],
+        "exponent": -1,
+        "name": "c"
+       }
+      ]
+     },
+     {
+      "symbol": "Fr",
+      "name": "Froude number",
+      "function": "froude",
+      "definition": "v / sqrt(g l)",
+      "denominator": 2,
+      "factors": [
+       {
+        "dimension": [
+         0,
+         1,
+         -1,
+         0,
+         0,
+         0,
+         0
+        ],
+        "exponent": 2,
+        "name": "v"
+       },
+       {
+        "dimension": [
+         0,
+         1,
+         -2,
+         0,
+         0,
+         0,
+         0
+        ],
+        "exponent": -1,
+        "name": "g"
+       },
+       {
+        "dimension": [
+         0,
+         1,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "exponent": -1,
+        "name": "l"
+       }
+      ]
+     },
+     {
+      "symbol": "Eu",
+      "name": "Euler number",
+      "function": "euler",
+      "definition": "dp / (rho v^2)",
+      "denominator": 1,
+      "factors": [
+       {
+        "dimension": [
+         1,
+         -1,
+         -2,
+         0,
+         0,
+         0,
+         0
+        ],
+        "exponent": 1,
+        "name": "dp"
+       },
+       {
+        "dimension": [
+         1,
+         -3,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "exponent": -1,
+        "name": "rho"
+       },
+       {
+        "dimension": [
+         0,
+         1,
+         -1,
+         0,
+         0,
+         0,
+         0
+        ],
+        "exponent": -2,
+        "name": "v"
+       }
+      ]
+     },
+     {
+      "symbol": "Sr",
+      "name": "Strouhal number",
+      "function": "strouhal",
+      "definition": "f l / v",
+      "denominator": 1,
+      "factors": [
+       {
+        "dimension": [
+         0,
+         0,
+         -1,
+         0,
+         0,
+         0,
+         0
+        ],
+        "exponent": 1,
+        "name": "f"
+       },
+       {
+        "dimension": [
+         0,
+         1,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "exponent": 1,
+        "name": "l"
+       },
+       {
+        "dimension": [
+         0,
+         1,
+         -1,
+         0,
+         0,
+         0,
+         0
+        ],
+        "exponent": -1,
+        "name": "v"
+       }
+      ]
+     },
+     {
+      "symbol": "Kn",
+      "name": "Knudsen number",
+      "function": "knudsen",
+      "definition": "lambda / l",
+      "denominator": 1,
+      "factors": [
+       {
+        "dimension": [
+         0,
+         1,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "exponent": 1,
+        "name": "lambda"
+       },
+       {
+        "dimension": [
+         0,
+         1,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "exponent": -1,
+        "name": "l"
+       }
+      ]
+     },
+     {
+      "symbol": "We",
+      "name": "Weber number",
+      "function": "weber",
+      "definition": "rho v^2 l / sigma",
+      "denominator": 1,
+      "factors": [
+       {
+        "dimension": [
+         1,
+         -3,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "exponent": 1,
+        "name": "rho"
+       },
+       {
+        "dimension": [
+         0,
+         1,
+         -1,
+         0,
+         0,
+         0,
+         0
+        ],
+        "exponent": 2,
+        "name": "v"
+       },
+       {
+        "dimension": [
+         0,
+         1,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "exponent": 1,
+        "name": "l"
+       },
+       {
+        "dimension": [
+         1,
+         0,
+         -2,
+         0,
+         0,
+         0,
+         0
+        ],
+        "exponent": -1,
+        "name": "sigma"
+       }
+      ]
+     },
+     {
+      "symbol": "Ca",
+      "name": "capillary number",
+      "function": "capillary",
+      "definition": "mu v / sigma",
+      "denominator": 1,
+      "factors": [
+       {
+        "dimension": [
+         1,
+         -1,
+         -1,
+         0,
+         0,
+         0,
+         0
+        ],
+        "exponent": 1,
+        "name": "mu"
+       },
+       {
+        "dimension": [
+         0,
+         1,
+         -1,
+         0,
+         0,
+         0,
+         0
+        ],
+        "exponent": 1,
+        "name": "v"
+       },
+       {
+        "dimension": [
+         1,
+         0,
+         -2,
+         0,
+         0,
+         0,
+         0
+        ],
+        "exponent": -1,
+        "name": "sigma"
+       }
+      ]
+     },
+     {
+      "symbol": "Bo",
+      "name": "Bond number",
+      "function": "bond",
+      "definition": "drho g l^2 / sigma",
+      "denominator": 1,
+      "factors": [
+       {
+        "dimension": [
+         1,
+         -3,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "exponent": 1,
+        "name": "drho"
+       },
+       {
+        "dimension": [
+         0,
+         1,
+         -2,
+         0,
+         0,
+         0,
+         0
+        ],
+        "exponent": 1,
+        "name": "g"
+       },
+       {
+        "dimension": [
+         0,
+         1,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "exponent": 2,
+        "name": "l"
+       },
+       {
+        "dimension": [
+         1,
+         0,
+         -2,
+         0,
+         0,
+         0,
+         0
+        ],
+        "exponent": -1,
+        "name": "sigma"
+       }
+      ]
+     },
+     {
+      "symbol": "Sc",
+      "name": "Schmidt number",
+      "function": "schmidt",
+      "definition": "nu / d",
+      "denominator": 1,
+      "factors": [
+       {
+        "dimension": [
+         0,
+         2,
+         -1,
+         0,
+         0,
+         0,
+         0
+        ],
+        "exponent": 1,
+        "name": "nu"
+       },
+       {
+        "dimension": [
+         0,
+         2,
+         -1,
+         0,
+         0,
+         0,
+         0
+        ],
+        "exponent": -1,
+        "name": "d"
+       }
+      ]
+     },
+     {
+      "symbol": "Sh",
+      "name": "Sherwood number",
+      "function": "sherwood",
+      "definition": "hm l / d",
+      "denominator": 1,
+      "factors": [
+       {
+        "dimension": [
+         0,
+         1,
+         -1,
+         0,
+         0,
+         0,
+         0
+        ],
+        "exponent": 1,
+        "name": "hm"
+       },
+       {
+        "dimension": [
+         0,
+         1,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "exponent": 1,
+        "name": "l"
+       },
+       {
+        "dimension": [
+         0,
+         2,
+         -1,
+         0,
+         0,
+         0,
+         0
+        ],
+        "exponent": -1,
+        "name": "d"
+       }
+      ]
+     },
+     {
+      "symbol": "Le",
+      "name": "Lewis number",
+      "function": "lewis",
+      "definition": "alpha / d",
+      "denominator": 1,
+      "factors": [
+       {
+        "dimension": [
+         0,
+         2,
+         -1,
+         0,
+         0,
+         0,
+         0
+        ],
+        "exponent": 1,
+        "name": "alpha"
+       },
+       {
+        "dimension": [
+         0,
+         2,
+         -1,
+         0,
+         0,
+         0,
+         0
+        ],
+        "exponent": -1,
+        "name": "d"
+       }
+      ]
+     },
+     {
+      "symbol": "Pe_m",
+      "name": "mass transfer Peclet number",
+      "function": "mass_peclet",
+      "definition": "v l / d",
+      "denominator": 1,
+      "factors": [
+       {
+        "dimension": [
+         0,
+         1,
+         -1,
+         0,
+         0,
+         0,
+         0
+        ],
+        "exponent": 1,
+        "name": "v"
+       },
+       {
+        "dimension": [
+         0,
+         1,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "exponent": 1,
+        "name": "l"
+       },
+       {
+        "dimension": [
+         0,
+         2,
+         -1,
+         0,
+         0,
+         0,
+         0
+        ],
+        "exponent": -1,
+        "name": "d"
+       }
+      ]
+     },
+     {
+      "symbol": "Pr",
+      "name": "Prandtl number",
+      "function": "prandtl",
+      "definition": "cp mu / k",
+      "denominator": 1,
+      "factors": [
+       {
+        "dimension": [
+         0,
+         2,
+         -2,
+         0,
+         -1,
+         0,
+         0
+        ],
+        "exponent": 1,
+        "name": "cp"
+       },
+       {
+        "dimension": [
+         1,
+         -1,
+         -1,
+         0,
+         0,
+         0,
+         0
+        ],
+        "exponent": 1,
+        "name": "mu"
+       },
+       {
+        "dimension": [
+         1,
+         1,
+         -3,
+         0,
+         -1,
+         0,
+         0
+        ],
+        "exponent": -1,
+        "name": "k"
+       }
+      ]
+     },
+     {
+      "symbol": "Nu",
+      "name": "Nusselt number",
+      "function": "nusselt",
+      "definition": "h l / k",
+      "denominator": 1,
+      "factors": [
+       {
+        "dimension": [
+         1,
+         0,
+         -3,
+         0,
+         -1,
+         0,
+         0
+        ],
+        "exponent": 1,
+        "name": "h"
+       },
+       {
+        "dimension": [
+         0,
+         1,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "exponent": 1,
+        "name": "l"
+       },
+       {
+        "dimension": [
+         1,
+         1,
+         -3,
+         0,
+         -1,
+         0,
+         0
+        ],
+        "exponent": -1,
+        "name": "k"
+       }
+      ]
+     },
+     {
+      "symbol": "Bi",
+      "name": "Biot number",
+      "function": "biot",
+      "definition": "h l / k",
+      "denominator": 1,
+      "factors": [
+       {
+        "dimension": [
+         1,
+         0,
+         -3,
+         0,
+         -1,
+         0,
+         0
+        ],
+        "exponent": 1,
+        "name": "h"
+       },
+       {
+        "dimension": [
+         0,
+         1,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "exponent": 1,
+        "name": "l"
+       },
+       {
+        "dimension": [
+         1,
+         1,
+         -3,
+         0,
+         -1,
+         0,
+         0
+        ],
+        "exponent": -1,
+        "name": "k"
+       }
+      ]
+     },
+     {
+      "symbol": "Pe",
+      "name": "heat transfer Peclet number",
+      "function": "peclet",
+      "definition": "v l / alpha",
+      "denominator": 1,
+      "factors": [
+       {
+        "dimension": [
+         0,
+         1,
+         -1,
+         0,
+         0,
+         0,
+         0
+        ],
+        "exponent": 1,
+        "name": "v"
+       },
+       {
+        "dimension": [
+         0,
+         1,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "exponent": 1,
+        "name": "l"
+       },
+       {
+        "dimension": [
+         0,
+         2,
+         -1,
+         0,
+         0,
+         0,
+         0
+        ],
+        "exponent": -1,
+        "name": "alpha"
+       }
+      ]
+     },
+     {
+      "symbol": "St",
+      "name": "Stanton number",
+      "function": "stanton",
+      "definition": "h / (rho v cp)",
+      "denominator": 1,
+      "factors": [
+       {
+        "dimension": [
+         1,
+         0,
+         -3,
+         0,
+         -1,
+         0,
+         0
+        ],
+        "exponent": 1,
+        "name": "h"
+       },
+       {
+        "dimension": [
+         1,
+         -3,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "exponent": -1,
+        "name": "rho"
+       },
+       {
+        "dimension": [
+         0,
+         1,
+         -1,
+         0,
+         0,
+         0,
+         0
+        ],
+        "exponent": -1,
+        "name": "v"
+       },
+       {
+        "dimension": [
+         0,
+         2,
+         -2,
+         0,
+         -1,
+         0,
+         0
+        ],
+        "exponent": -1,
+        "name": "cp"
+       }
+      ]
+     },
+     {
+      "symbol": "Fo",
+      "name": "Fourier number",
+      "function": "fourier",
+      "definition": "alpha t / l^2",
+      "denominator": 1,
+      "factors": [
+       {
+        "dimension": [
+         0,
+         2,
+         -1,
+         0,
+         0,
+         0,
+         0
+        ],
+        "exponent": 1,
+        "name": "alpha"
+       },
+       {
+        "dimension": [
+         0,
+         0,
+         1,
+         0,
+         0,
+         0,
+         0
+        ],
+        "exponent": 1,
+        "name": "t"
+       },
+       {
+        "dimension": [
+         0,
+         1,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "exponent": -2,
+        "name": "l"
+       }
+      ]
+     },
+     {
+      "symbol": "Gr",
+      "name": "Grashof number",
+      "function": "grashof",
+      "definition": "g beta dt l^3 / nu^2",
+      "denominator": 1,
+      "factors": [
+       {
+        "dimension": [
+         0,
+         1,
+         -2,
+         0,
+         0,
+         0,
+         0
+        ],
+        "exponent": 1,
+        "name": "g"
+       },
+       {
+        "dimension": [
+         0,
+         0,
+         0,
+         0,
+         -1,
+         0,
+         0
+        ],
+        "exponent": 1,
+        "name": "beta"
+       },
+       {
+        "dimension": [
+         0,
+         0,
+         0,
+         0,
+         1,
+         0,
+         0
+        ],
+        "exponent": 1,
+        "name": "dt"
+       },
+       {
+        "dimension": [
+         0,
+         1,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "exponent": 3,
+        "name": "l"
+       },
+       {
+        "dimension": [
+         0,
+         2,
+         -1,
+         0,
+         0,
+         0,
+         0
+        ],
+        "exponent": -2,
+        "name": "nu"
+       }
+      ]
+     },
+     {
+      "symbol": "Ra",
+      "name": "Rayleigh number",
+      "function": "rayleigh",
+      "definition": "g beta dt l^3 / (nu alpha)",
+      "denominator": 1,
+      "factors": [
+       {
+        "dimension": [
+         0,
+         1,
+         -2,
+         0,
+         0,
+         0,
+         0
+        ],
+        "exponent": 1,
+        "name": "g"
+       },
+       {
+        "dimension": [
+         0,
+         0,
+         0,
+         0,
+         -1,
+         0,
+         0
+        ],
+        "exponent": 1,
+        "name": "beta"
+       },
+       {
+        "dimension": [
+         0,
+         0,
+         0,
+         0,
+         1,
+         0,
+         0
+        ],
+        "exponent": 1,
+        "name": "dt"
+       },
+       {
+        "dimension": [
+         0,
+         1,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "exponent": 3,
+        "name": "l"
+       },
+       {
+        "dimension": [
+         0,
+         2,
+         -1,
+         0,
+         0,
+         0,
+         0
+        ],
+        "exponent": -1,
+        "name": "nu"
+       },
+       {
+        "dimension": [
+         0,
+         2,
+         -1,
+         0,
+         0,
+         0,
+         0
+        ],
+        "exponent": -1,
+        "name": "alpha"
+       }
+      ]
+     },
+     {
+      "symbol": "Ri",
+      "name": "Richardson number",
+      "function": "richardson",
+      "definition": "g beta dt l / v^2",
+      "denominator": 1,
+      "factors": [
+       {
+        "dimension": [
+         0,
+         1,
+         -2,
+         0,
+         0,
+         0,
+         0
+        ],
+        "exponent": 1,
+        "name": "g"
+       },
+       {
+        "dimension": [
+         0,
+         0,
+         0,
+         0,
+         -1,
+         0,
+         0
+        ],
+        "exponent": 1,
+        "name": "beta"
+       },
+       {
+        "dimension": [
+         0,
+         0,
+         0,
+         0,
+         1,
+         0,
+         0
+        ],
+        "exponent": 1,
+        "name": "dt"
+       },
+       {
+        "dimension": [
+         0,
+         1,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "exponent": 1,
+        "name": "l"
+       },
+       {
+        "dimension": [
+         0,
+         1,
+         -1,
+         0,
+         0,
+         0,
+         0
+        ],
+        "exponent": -2,
+        "name": "v"
+       }
+      ]
+     },
+     {
+      "symbol": "Ec",
+      "name": "Eckert number",
+      "function": "eckert",
+      "definition": "v^2 / (cp dt)",
+      "denominator": 1,
+      "factors": [
+       {
+        "dimension": [
+         0,
+         1,
+         -1,
+         0,
+         0,
+         0,
+         0
+        ],
+        "exponent": 2,
+        "name": "v"
+       },
+       {
+        "dimension": [
+         0,
+         2,
+         -2,
+         0,
+         -1,
+         0,
+         0
+        ],
+        "exponent": -1,
+        "name": "cp"
+       },
+       {
+        "dimension": [
+         0,
+         0,
+         0,
+         0,
+         1,
+         0,
+         0
+        ],
+        "exponent": -1,
+        "name": "dt"
+       }
+      ]
+     }
+    ]
+   },
+   "source": "definition"
+  },
+  {
+   "function": "cauchy",
+   "summary": "Flow inertia compared with the compressibility of the material",
+   "other_names": [
+    "Ca elastic",
+    "compressibility",
+    "water hammer",
+    "bulk modulus ratio"
+   ],
+   "group": "forces",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "rho",
+     "unit": "kg/m³",
+     "meaning": "density"
+    },
+    {
+     "name": "v",
+     "unit": "m/s",
+     "meaning": "flow speed"
+    },
+    {
+     "name": "k_bulk",
+     "unit": "Pa",
+     "meaning": "bulk modulus"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "the cauchy number, a pure number"
+    }
+   ],
+   "forms": [
+    "cauchy_f32"
+   ],
+   "example": {
+    "arguments": {
+     "rho": 1000,
+     "v": 10,
+     "k_bulk": 2200000000.0
+    },
+    "result": 4.545454545454545e-05
+   },
+   "source": "definition"
+  },
+  {
+   "function": "damkohler",
+   "summary": "Speed of a first-order reaction compared with the flow through the reactor",
+   "other_names": [
+    "Da",
+    "reactor conversion",
+    "reaction time versus residence time",
+    "plug flow reactor"
+   ],
+   "group": "transfer",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "k",
+     "unit": "1/s",
+     "meaning": "first-order reaction rate constant"
+    },
+    {
+     "name": "l",
+     "unit": "m",
+     "meaning": "characteristic length"
+    },
+    {
+     "name": "v",
+     "unit": "m/s",
+     "meaning": "flow speed"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "the damkohler number, a pure number"
+    }
+   ],
+   "forms": [
+    "damkohler_f32"
+   ],
+   "example": {
+    "arguments": {
+     "k": 0.5,
+     "l": 2,
+     "v": 1
+    },
+    "result": 1.0
+   },
+   "source": "definition"
+  },
+  {
+   "function": "dean",
+   "summary": "Strength of secondary flow in a curved or coiled pipe",
+   "other_names": [
+    "De",
+    "coiled tube",
+    "helical pipe flow",
+    "curved pipe bend"
+   ],
+   "group": "forces",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "rho",
+     "unit": "kg/m³",
+     "meaning": "density"
+    },
+    {
+     "name": "v",
+     "unit": "m/s",
+     "meaning": "flow speed"
+    },
+    {
+     "name": "d",
+     "unit": "m",
+     "meaning": "pipe diameter"
+    },
+    {
+     "name": "mu",
+     "unit": "Pa s",
+     "meaning": "dynamic viscosity"
+    },
+    {
+     "name": "dc",
+     "unit": "m",
+     "meaning": "coil diameter"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "the dean number, a pure number"
+    }
+   ],
+   "forms": [
+    "dean_f32"
+   ],
+   "example": {
+    "arguments": {
+     "rho": 1000,
+     "v": 1,
+     "d": 0.01,
+     "mu": 0.001,
+     "dc": 0.1
+    },
+    "result": 3162.2776601683795
+   },
+   "source": "definition"
+  },
+  {
+   "function": "default_repeating",
+   "summary": "Which quantities to repeat when building dimensionless groups, picked without preference",
+   "other_names": [
+    "repeating variables",
+    "default choice of repeating set",
+    "Buckingham pi helper"
+   ],
+   "group": "dimensions",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "vars_",
+     "unit": "1",
+     "meaning": "list of dimensions, 1 to 16"
+    },
+    {
+     "name": "out",
+     "unit": "1",
+     "meaning": "capacity of the index list"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "indices of the repeating quantities, in input order"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "vars_": [
+      [
+       1,
+       -3,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       1,
+       -1,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       1,
+       -1,
+       -1,
+       0,
+       0,
+       0,
+       0
+      ]
+     ],
+     "out": 3
+    },
+    "result": [
+     0,
+     1,
+     2
+    ]
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "eckert",
+   "summary": "Kinetic energy of a flow compared with its heat content change, for fast flows",
+   "other_names": [
+    "Ec",
+    "viscous heating",
+    "high speed heating",
+    "dissipation heating"
+   ],
+   "group": "convection",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "v",
+     "unit": "m/s",
+     "meaning": "flow speed"
+    },
+    {
+     "name": "cp",
+     "unit": "J/(kg K)",
+     "meaning": "specific heat capacity"
+    },
+    {
+     "name": "dt",
+     "unit": "K",
+     "meaning": "signed temperature difference"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "the eckert number, a pure number"
+    }
+   ],
+   "forms": [
+    "eckert_f32"
+   ],
+   "example": {
+    "arguments": {
+     "v": 100,
+     "cp": 1005,
+     "dt": 10
+    },
+    "result": 0.9950248756218905
+   },
+   "source": "definition"
+  },
+  {
+   "function": "ekman",
+   "summary": "Viscous force compared with the Coriolis force of rotation",
+   "other_names": [
+    "Ek",
+    "rotating boundary layer",
+    "Ekman layer",
+    "viscosity in a rotating fluid"
+   ],
+   "group": "forces",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "nu",
+     "unit": "m²/s",
+     "meaning": "kinematic viscosity"
+    },
+    {
+     "name": "f",
+     "unit": "rad/s",
+     "meaning": "Coriolis parameter, supplied directly"
+    },
+    {
+     "name": "l",
+     "unit": "m",
+     "meaning": "characteristic length"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "the ekman number, a pure number"
+    }
+   ],
+   "forms": [
+    "ekman_f32"
+   ],
+   "example": {
+    "arguments": {
+     "nu": 1e-06,
+     "f": 0.0001,
+     "l": 10
+    },
+    "result": 9.999999999999998e-05
+   },
+   "source": "definition"
+  },
+  {
+   "function": "euler",
+   "summary": "Pressure drop compared with the kinetic energy of a flow",
+   "other_names": [
+    "Eu",
+    "pressure coefficient",
+    "pressure loss number",
+    "dynamic pressure ratio"
+   ],
+   "group": "flow",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "dp",
+     "unit": "Pa",
+     "meaning": "signed pressure difference"
+    },
+    {
+     "name": "rho",
+     "unit": "kg/m³",
+     "meaning": "density"
+    },
+    {
+     "name": "v",
+     "unit": "m/s",
+     "meaning": "flow speed"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "the euler number, a pure number"
+    }
+   ],
+   "forms": [
+    "euler_f32"
+   ],
+   "example": {
+    "arguments": {
+     "dp": 5000,
+     "rho": 1000,
+     "v": 2
+    },
+    "result": 1.25
+   },
+   "source": "definition"
+  },
+  {
+   "function": "find",
+   "summary": "Definition of one named dimensionless number looked up by its symbol",
+   "other_names": [
+    "look up a dimensionless number",
+    "symbol search",
+    "meaning of a symbol"
+   ],
+   "group": "dimensions",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "symbol",
+     "unit": "1",
+     "meaning": "exact symbol of a named number, such as Re"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "definition with name, function and factors"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "symbol": "Re"
+    },
+    "result": {
+     "symbol": "Re",
+     "name": "Reynolds number",
+     "function": "reynolds",
+     "definition": "rho v l / mu",
+     "denominator": 1,
+     "factors": [
+      {
+       "dimension": [
+        1,
+        -3,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       "exponent": 1,
+       "name": "rho"
+      },
+      {
+       "dimension": [
+        0,
+        1,
+        -1,
+        0,
+        0,
+        0,
+        0
+       ],
+       "exponent": 1,
+       "name": "v"
+      },
+      {
+       "dimension": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       "exponent": 1,
+       "name": "l"
+      },
+      {
+       "dimension": [
+        1,
+        -1,
+        -1,
+        0,
+        0,
+        0,
+        0
+       ],
+       "exponent": -1,
+       "name": "mu"
+      }
+     ]
+    }
+   },
+   "source": "definition"
+  },
+  {
+   "function": "format_dimension",
+   "summary": "Text such as M L^-1 T^-2 written from a dimension",
+   "other_names": [
+    "dimension to string",
+    "print units of a quantity",
+    "dimension as text"
+   ],
+   "group": "dimensions",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "d",
+     "unit": "1",
+     "meaning": "dimension, 7 integer exponents"
+    },
+    {
+     "name": "buf",
+     "unit": "bytes",
+     "meaning": "size of the text buffer"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "text such as M L^-1 T^-2; 1 means no units"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "d": [
+      1,
+      -1,
+      -2,
+      0,
+      0,
+      0,
+      0
+     ],
+     "buf": 32
+    },
+    "result": "M L^-1 T^-2"
+   },
+   "source": "definition"
+  },
+  {
+   "function": "fourier",
+   "summary": "Elapsed time compared with the time heat needs to spread through a body",
+   "other_names": [
+    "Fo",
+    "transient conduction",
+    "dimensionless time",
+    "heating or cooling time"
+   ],
+   "group": "heat",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "alpha",
+     "unit": "m²/s",
+     "meaning": "thermal diffusivity"
+    },
+    {
+     "name": "t",
+     "unit": "s",
+     "meaning": "elapsed time"
+    },
+    {
+     "name": "l",
+     "unit": "m",
+     "meaning": "characteristic length"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "the fourier number, a pure number"
+    }
+   ],
+   "forms": [
+    "fourier_f32"
+   ],
+   "example": {
+    "arguments": {
+     "alpha": 1.4e-07,
+     "t": 600,
+     "l": 0.01
+    },
+    "result": 0.8400000000000001
+   },
+   "source": "definition"
+  },
+  {
+   "function": "froude",
+   "summary": "Ratio of flow speed to gravity wave speed for flows with a free surface",
+   "other_names": [
+    "Fr",
+    "open channel flow",
+    "ship wave resistance",
+    "hydraulic jump"
+   ],
+   "group": "flow",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "v",
+     "unit": "m/s",
+     "meaning": "flow speed"
+    },
+    {
+     "name": "g",
+     "unit": "m/s²",
+     "meaning": "acceleration due to gravity"
+    },
+    {
+     "name": "l",
+     "unit": "m",
+     "meaning": "characteristic length"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "the froude number, a pure number"
+    }
+   ],
+   "forms": [
+    "froude_f32"
+   ],
+   "example": {
+    "arguments": {
+     "v": 2,
+     "g": 9.81,
+     "l": 1
+    },
+    "result": 0.638550856814101
+   },
+   "source": "definition"
+  },
+  {
+   "function": "galilei",
+   "summary": "Gravity compared with viscous force for a given length and kinematic viscosity",
+   "other_names": [
+    "Ga",
+    "gravity and viscosity",
+    "falling film",
+    "gravity viscous ratio"
+   ],
+   "group": "forces",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "g",
+     "unit": "m/s²",
+     "meaning": "acceleration due to gravity"
+    },
+    {
+     "name": "l",
+     "unit": "m",
+     "meaning": "characteristic length"
+    },
+    {
+     "name": "nu",
+     "unit": "m²/s",
+     "meaning": "kinematic viscosity"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "the galilei number, a pure number"
+    }
+   ],
+   "forms": [
+    "galilei_f32"
+   ],
+   "example": {
+    "arguments": {
+     "g": 9.81,
+     "l": 0.01,
+     "nu": 1e-06
+    },
+    "result": 9810000.000000002
+   },
+   "source": "definition"
+  },
+  {
+   "function": "graetz",
+   "summary": "Heat carried along a pipe compared with heat conduction across it, at a given distance",
+   "other_names": [
+    "Gz",
+    "heating in the entrance region",
+    "laminar pipe heat transfer",
+    "thermal entry length"
+   ],
+   "group": "heat",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "v",
+     "unit": "m/s",
+     "meaning": "flow speed"
+    },
+    {
+     "name": "d",
+     "unit": "m",
+     "meaning": "pipe diameter"
+    },
+    {
+     "name": "x",
+     "unit": "m",
+     "meaning": "distance from the entrance"
+    },
+    {
+     "name": "alpha",
+     "unit": "m²/s",
+     "meaning": "thermal diffusivity"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "the graetz number, a pure number"
+    }
+   ],
+   "forms": [
+    "graetz_f32"
+   ],
+   "example": {
+    "arguments": {
+     "v": 0.1,
+     "d": 0.02,
+     "x": 2,
+     "alpha": 1.4e-07
+    },
+    "result": 142.85714285714286
+   },
+   "source": "definition"
+  },
+  {
+   "function": "grashof",
+   "summary": "Buoyancy from heating compared with viscous force in natural convection",
+   "other_names": [
+    "Gr",
+    "free convection",
+    "natural convection strength",
+    "buoyancy driven flow"
+   ],
+   "group": "convection",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "g",
+     "unit": "m/s²",
+     "meaning": "acceleration due to gravity"
+    },
+    {
+     "name": "beta",
+     "unit": "1/K",
+     "meaning": "thermal expansion coefficient"
+    },
+    {
+     "name": "dt",
+     "unit": "K",
+     "meaning": "signed temperature difference"
+    },
+    {
+     "name": "l",
+     "unit": "m",
+     "meaning": "characteristic length"
+    },
+    {
+     "name": "nu",
+     "unit": "m²/s",
+     "meaning": "kinematic viscosity"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "the grashof number, a pure number"
+    }
+   ],
+   "forms": [
+    "grashof_f32"
+   ],
+   "example": {
+    "arguments": {
+     "g": 9.81,
+     "beta": 0.0002,
+     "dt": 10,
+     "l": 0.1,
+     "nu": 1e-06
+    },
+    "result": 19620000.000000004
+   },
+   "source": "definition"
+  },
+  {
+   "function": "hartmann",
+   "summary": "Magnetic force compared with viscous force in a conducting fluid",
+   "other_names": [
+    "Ha",
+    "magnetohydrodynamics",
+    "MHD flow",
+    "liquid metal in a magnetic field"
+   ],
+   "group": "forces",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "b",
+     "unit": "T",
+     "meaning": "magnetic flux density"
+    },
+    {
+     "name": "l",
+     "unit": "m",
+     "meaning": "characteristic length"
+    },
+    {
+     "name": "sigma_e",
+     "unit": "S/m",
+     "meaning": "electrical conductivity"
+    },
+    {
+     "name": "mu",
+     "unit": "Pa s",
+     "meaning": "dynamic viscosity"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "the hartmann number, a pure number"
+    }
+   ],
+   "forms": [
+    "hartmann_f32"
+   ],
+   "example": {
+    "arguments": {
+     "b": 1,
+     "l": 0.1,
+     "sigma_e": 1000000.0,
+     "mu": 0.001
+    },
+    "result": 3162.2776601683795
+   },
+   "source": "definition"
+  },
+  {
+   "function": "is_repeating_set",
+   "summary": "Whether a chosen set of quantities can cancel the units of all others",
+   "other_names": [
+    "valid repeating variables",
+    "independent set of dimensions",
+    "test repeating set"
+   ],
+   "group": "dimensions",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "vars_",
+     "unit": "1",
+     "meaning": "list of dimensions, 1 to 16"
+    },
+    {
+     "name": "repeating",
+     "unit": "1",
+     "meaning": "distinct indices of the chosen quantities"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "true when the set is independent and has the right size"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "vars_": [
+      [
+       1,
+       -3,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       1,
+       -1,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       1,
+       -1,
+       -1,
+       0,
+       0,
+       0,
+       0
+      ]
+     ],
+     "repeating": [
+      0,
+      1,
+      2
+     ]
+    },
+    "result": true
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "jakob",
+   "summary": "Sensible heat compared with latent heat of vaporization in boiling or condensation",
+   "other_names": [
+    "Ja",
+    "condensation film",
+    "superheat ratio",
+    "vapor bubble growth"
+   ],
+   "group": "heat",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "cp",
+     "unit": "J/(kg K)",
+     "meaning": "specific heat capacity"
+    },
+    {
+     "name": "dt",
+     "unit": "K",
+     "meaning": "wall temperature minus saturation temperature"
+    },
+    {
+     "name": "h_fg",
+     "unit": "J/kg",
+     "meaning": "latent heat of vaporization"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "the jakob number, a pure number"
+    }
+   ],
+   "forms": [
+    "jakob_f32"
+   ],
+   "example": {
+    "arguments": {
+     "cp": 4180,
+     "dt": 10,
+     "h_fg": 2260000.0
+    },
+    "result": 0.018495575221238937
+   },
+   "source": "definition"
+  },
+  {
+   "function": "knudsen",
+   "summary": "Molecular mean free path compared with the size of a passage",
+   "other_names": [
+    "Kn",
+    "rarefied gas",
+    "slip flow",
+    "continuum assumption check"
+   ],
+   "group": "forces",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "lambda_",
+     "unit": "m",
+     "meaning": "mean distance between molecular collisions"
+    },
+    {
+     "name": "l",
+     "unit": "m",
+     "meaning": "characteristic length"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "the knudsen number, a pure number"
+    }
+   ],
+   "forms": [
+    "knudsen_f32"
+   ],
+   "example": {
+    "arguments": {
+     "lambda_": 6.8e-08,
+     "l": 1e-06
+    },
+    "result": 0.068
+   },
+   "source": "definition"
+  },
+  {
+   "function": "lewis",
+   "summary": "Heat diffusion compared with mass diffusion",
+   "other_names": [
+    "Le",
+    "thermal over mass diffusivity",
+    "combined heat and mass transfer",
+    "evaporation cooling"
+   ],
+   "group": "transfer",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "alpha",
+     "unit": "m²/s",
+     "meaning": "thermal diffusivity"
+    },
+    {
+     "name": "d",
+     "unit": "m²/s",
+     "meaning": "mass diffusivity"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "the lewis number, a pure number"
+    }
+   ],
+   "forms": [
+    "lewis_f32"
+   ],
+   "example": {
+    "arguments": {
+     "alpha": 1.4e-07,
+     "d": 1e-09
+    },
+    "result": 140.0
+   },
+   "source": "definition"
+  },
+  {
+   "function": "mach",
+   "summary": "How fast a flow moves compared with the speed of sound",
+   "other_names": [
+    "Ma",
+    "mach number",
+    "supersonic or subsonic",
+    "speed relative to sound"
+   ],
+   "group": "flow",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "v",
+     "unit": "m/s",
+     "meaning": "flow speed"
+    },
+    {
+     "name": "c",
+     "unit": "m/s",
+     "meaning": "speed of sound"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "the mach number, a pure number"
+    }
+   ],
+   "forms": [
+    "mach_f32"
+   ],
+   "example": {
+    "arguments": {
+     "v": 100,
+     "c": 340
+    },
+    "result": 0.29411764705882354
+   },
+   "source": "definition"
+  },
+  {
+   "function": "mass_biot",
+   "summary": "Surface mass transfer resistance compared with diffusion resistance inside a solid",
+   "other_names": [
+    "Bi mass",
+    "drying of a solid",
+    "leaching from a particle",
+    "internal diffusion resistance"
+   ],
+   "group": "transfer",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "hm",
+     "unit": "m/s",
+     "meaning": "mass transfer coefficient"
+    },
+    {
+     "name": "l",
+     "unit": "m",
+     "meaning": "characteristic length"
+    },
+    {
+     "name": "d",
+     "unit": "m²/s",
+     "meaning": "diffusivity inside the solid"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "the mass biot number, a pure number"
+    }
+   ],
+   "forms": [
+    "mass_biot_f32"
+   ],
+   "example": {
+    "arguments": {
+     "hm": 1e-05,
+     "l": 0.01,
+     "d": 1e-09
+    },
+    "result": 100.0
+   },
+   "source": "definition"
+  },
+  {
+   "function": "mass_peclet",
+   "summary": "Transport of a substance by flow compared with diffusion",
+   "other_names": [
+    "Pe mass",
+    "advection and diffusion of a substance",
+    "mixing along a pipe",
+    "dispersion"
+   ],
+   "group": "transfer",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "v",
+     "unit": "m/s",
+     "meaning": "flow speed"
+    },
+    {
+     "name": "l",
+     "unit": "m",
+     "meaning": "characteristic length"
+    },
+    {
+     "name": "d",
+     "unit": "m²/s",
+     "meaning": "mass diffusivity"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "the mass peclet number, a pure number"
+    }
+   ],
+   "forms": [
+    "mass_peclet_f32"
+   ],
+   "example": {
+    "arguments": {
+     "v": 0.1,
+     "l": 1,
+     "d": 1e-09
+    },
+    "result": 100000000.0
+   },
+   "source": "definition"
+  },
+  {
+   "function": "mass_stanton",
+   "summary": "Mass transfer at a surface compared with the flow carrying the substance",
+   "other_names": [
+    "St mass",
+    "mass transfer coefficient over speed",
+    "Stanton number for mass"
+   ],
+   "group": "transfer",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "hm",
+     "unit": "m/s",
+     "meaning": "mass transfer coefficient"
+    },
+    {
+     "name": "v",
+     "unit": "m/s",
+     "meaning": "flow speed"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "the mass stanton number, a pure number"
+    }
+   ],
+   "forms": [
+    "mass_stanton_f32"
+   ],
+   "example": {
+    "arguments": {
+     "hm": 0.0001,
+     "v": 1
+    },
+    "result": 0.0001
+   },
+   "source": "definition"
+  },
+  {
+   "function": "morton",
+   "summary": "Property group that fixes the shape of a bubble or drop rising or falling in a liquid",
+   "other_names": [
+    "Mo",
+    "bubble rise shape",
+    "fluid property group",
+    "drop in a liquid"
+   ],
+   "group": "forces",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "g",
+     "unit": "m/s²",
+     "meaning": "acceleration due to gravity"
+    },
+    {
+     "name": "mu",
+     "unit": "Pa s",
+     "meaning": "dynamic viscosity"
+    },
+    {
+     "name": "drho",
+     "unit": "kg/m³",
+     "meaning": "signed density difference"
+    },
+    {
+     "name": "rho",
+     "unit": "kg/m³",
+     "meaning": "density"
+    },
+    {
+     "name": "sigma",
+     "unit": "N/m",
+     "meaning": "surface tension"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "the morton number, a pure number"
+    }
+   ],
+   "forms": [
+    "morton_f32"
+   ],
+   "example": {
+    "arguments": {
+     "g": 9.81,
+     "mu": 0.001,
+     "drho": 1000,
+     "rho": 1000,
+     "sigma": 0.072
+    },
+    "result": 2.6282793209876555e-11
+   },
+   "source": "definition"
+  },
+  {
+   "function": "nullspace_basis",
+   "summary": "Whole-number powers that make the units of several quantities cancel",
+   "other_names": [
+    "Buckingham pi basis",
+    "null space of the dimension matrix",
+    "dimensionless combinations",
+    "pi theorem"
+   ],
+   "group": "dimensions",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "vars_",
+     "unit": "1",
+     "meaning": "list of dimensions, 1 to 16"
+    },
+    {
+     "name": "out",
+     "unit": "1",
+     "meaning": "number of output rows that can be written"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "rows of integer powers that make the units cancel"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "vars_": [
+      [
+       1,
+       -3,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       1,
+       -1,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       1,
+       -1,
+       -1,
+       0,
+       0,
+       0,
+       0
+      ]
+     ],
+     "out": 1
+    },
+    "result": [
+     [
+      -1,
+      -1,
+      -1,
+      1
+     ]
+    ]
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "nusselt",
+   "summary": "Convective heat transfer compared with conduction through the fluid",
+   "other_names": [
+    "Nu",
+    "convection coefficient",
+    "dimensionless heat transfer coefficient",
+    "cooling by moving fluid"
+   ],
+   "group": "heat",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "h",
+     "unit": "W/(m² K)",
+     "meaning": "heat transfer coefficient"
+    },
+    {
+     "name": "l",
+     "unit": "m",
+     "meaning": "characteristic length"
+    },
+    {
+     "name": "k",
+     "unit": "W/(m K)",
+     "meaning": "thermal conductivity of the fluid"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "the nusselt number, a pure number"
+    }
+   ],
+   "forms": [
+    "nusselt_f32"
+   ],
+   "example": {
+    "arguments": {
+     "h": 500,
+     "l": 0.05,
+     "k": 0.6
+    },
+    "result": 41.66666666666667
+   },
+   "source": "definition"
+  },
+  {
+   "function": "ohnesorge",
+   "summary": "Viscous force compared with inertia and surface tension in drops and jets",
+   "other_names": [
+    "Oh",
+    "jet breakup",
+    "droplet formation",
+    "inkjet printing"
+   ],
+   "group": "forces",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "mu",
+     "unit": "Pa s",
+     "meaning": "dynamic viscosity"
+    },
+    {
+     "name": "rho",
+     "unit": "kg/m³",
+     "meaning": "density"
+    },
+    {
+     "name": "sigma",
+     "unit": "N/m",
+     "meaning": "surface tension"
+    },
+    {
+     "name": "l",
+     "unit": "m",
+     "meaning": "characteristic length"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "the ohnesorge number, a pure number"
+    }
+   ],
+   "forms": [
+    "ohnesorge_f32"
+   ],
+   "example": {
+    "arguments": {
+     "mu": 0.001,
+     "rho": 1000,
+     "sigma": 0.072,
+     "l": 0.001
+    },
+    "result": 0.0037267799624996494
+   },
+   "source": "definition"
+  },
+  {
+   "function": "parse_dimension",
+   "summary": "Dimension read from text such as M L^-1 T^-2",
+   "other_names": [
+    "string to dimension",
+    "read units from text",
+    "parse base units"
+   ],
+   "group": "dimensions",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "text",
+     "unit": "1",
+     "meaning": "1 alone, or symbols M L T I Θ N J with optional ^power"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "dimension, 7 integer exponents"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "text": "M L^-1 T^-2"
+    },
+    "result": [
+     1,
+     -1,
+     -2,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "source": "definition"
+  },
+  {
+   "function": "peclet",
+   "summary": "Heat carried by a flow compared with heat conducted through the fluid",
+   "other_names": [
+    "Pe",
+    "thermal advection and diffusion",
+    "heat transport along a flow",
+    "Reynolds times Prandtl"
+   ],
+   "group": "heat",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "v",
+     "unit": "m/s",
+     "meaning": "flow speed"
+    },
+    {
+     "name": "l",
+     "unit": "m",
+     "meaning": "characteristic length"
+    },
+    {
+     "name": "alpha",
+     "unit": "m²/s",
+     "meaning": "thermal diffusivity"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "the peclet number, a pure number"
+    }
+   ],
+   "forms": [
+    "peclet_f32"
+   ],
+   "example": {
+    "arguments": {
+     "v": 1,
+     "l": 0.1,
+     "alpha": 1.4e-07
+    },
+    "result": 714285.7142857143
+   },
+   "source": "definition"
+  },
+  {
+   "function": "pi_groups",
+   "summary": "Dimensionless groups built from quantities and a chosen set of repeating ones",
+   "other_names": [
+    "Buckingham pi groups",
+    "pi terms",
+    "dimensionless products",
+    "dimensional analysis"
+   ],
+   "group": "dimensions",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "vars_",
+     "unit": "1",
+     "meaning": "list of dimensions, 1 to 16"
+    },
+    {
+     "name": "repeating",
+     "unit": "1",
+     "meaning": "indices of the repeating quantities"
+    },
+    {
+     "name": "out",
+     "unit": "1",
+     "meaning": "number of output rows that can be written"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "one row of rational powers for each non-repeating quantity"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "vars_": [
+      [
+       1,
+       -3,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       1,
+       -1,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       1,
+       -1,
+       -1,
+       0,
+       0,
+       0,
+       0
+      ]
+     ],
+     "repeating": [
+      0,
+      1,
+      2
+     ],
+     "out": 1
+    },
+    "result": [
+     [
+      "-1",
+      "-1",
+      "-1",
+      "1"
+     ]
+    ]
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "pi_value",
+   "summary": "Number a dimensionless group takes for given measured values",
+   "other_names": [
+    "evaluate a pi group",
+    "value of a dimensionless product",
+    "group from measurements"
+   ],
+   "group": "dimensions",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "group",
+     "unit": "1",
+     "meaning": "1 to 16 rational powers"
+    },
+    {
+     "name": "values",
+     "unit": "coherent units matching the group",
+     "meaning": "one positive value for each power"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "value of the group, a pure number"
+    }
+   ],
+   "forms": [
+    "pi_value_f32"
+   ],
+   "example": {
+    "arguments": {
+     "group": [
+      1,
+      1,
+      1,
+      -1
+     ],
+     "values": [
+      1000,
+      2,
+      0.05,
+      0.001
+     ]
+    },
+    "result": 100000.0
+   },
+   "source": "definition"
+  },
+  {
+   "function": "prandtl",
+   "summary": "Momentum diffusion compared with heat diffusion in a fluid",
+   "other_names": [
+    "Pr",
+    "fluid property group for heat transfer",
+    "viscosity and conductivity ratio",
+    "thermal boundary layer"
+   ],
+   "group": "heat",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "cp",
+     "unit": "J/(kg K)",
+     "meaning": "specific heat capacity"
+    },
+    {
+     "name": "mu",
+     "unit": "Pa s",
+     "meaning": "dynamic viscosity"
+    },
+    {
+     "name": "k",
+     "unit": "W/(m K)",
+     "meaning": "thermal conductivity"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "the prandtl number, a pure number"
+    }
+   ],
+   "forms": [
+    "prandtl_f32"
+   ],
+   "example": {
+    "arguments": {
+     "cp": 4180,
+     "mu": 0.001,
+     "k": 0.6
+    },
+    "result": 6.966666666666667
+   },
+   "source": "definition"
+  },
+  {
+   "function": "product_dimension",
+   "summary": "Dimension that is left in a product of quantities raised to powers",
+   "other_names": [
+    "unit of a product",
+    "dimension of a combination",
+    "check that units cancel",
+    "dimensional homogeneity"
+   ],
+   "group": "dimensions",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "vars_",
+     "unit": "1",
+     "meaning": "list of dimensions, 1 to 16"
+    },
+    {
+     "name": "exponents",
+     "unit": "1",
+     "meaning": "one integer power for each quantity"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "dimension of the product, 7 exponents"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "vars_": [
+      [
+       1,
+       -3,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       1,
+       -1,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       1,
+       -1,
+       -1,
+       0,
+       0,
+       0,
+       0
+      ]
+     ],
+     "exponents": [
+      1,
+      1,
+      1,
+      -1
+     ]
+    },
+    "result": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "source": "definition"
+  },
+  {
+   "function": "prototype_value",
+   "summary": "Full-size measurement that matches a model test by keeping one group the same",
+   "other_names": [
+    "scale up a model",
+    "similarity scaling",
+    "model to prototype",
+    "dynamic similarity"
+   ],
+   "group": "dimensions",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "group",
+     "unit": "1",
+     "meaning": "1 to 16 rational powers"
+    },
+    {
+     "name": "model",
+     "unit": "coherent units",
+     "meaning": "one positive measurement of the model for each power"
+    },
+    {
+     "name": "prototype",
+     "unit": "same coherent units",
+     "meaning": "one positive measurement of the full-size system; a placeholder at the unknown index"
+    },
+    {
+     "name": "unknown",
+     "unit": "1",
+     "meaning": "index of the unknown quantity; its power is 1 or -1"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "same unit as the model entry",
+     "meaning": "the unknown measurement of the full-size system"
+    }
+   ],
+   "forms": [
+    "prototype_value_f32"
+   ],
+   "example": {
+    "arguments": {
+     "group": [
+      1,
+      1,
+      1,
+      -1
+     ],
+     "model": [
+      1000,
+      2,
+      0.05,
+      0.001
+     ],
+     "prototype": [
+      1000,
+      1,
+      0.5,
+      0.001
+     ],
+     "unknown": 1
+    },
+    "result": 0.2
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "rank",
+   "summary": "Number of independent base dimensions in a list of quantities",
+   "other_names": [
+    "dimension matrix rank",
+    "independent units",
+    "count of base units",
+    "matrix rank"
+   ],
+   "group": "dimensions",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "vars_",
+     "unit": "1",
+     "meaning": "list of dimensions, 1 to 16, each 7 exponents of M L T I Theta N J"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "number of independent base dimensions, 0 to 7"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "vars_": [
+      [
+       1,
+       -3,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       1,
+       -1,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       1,
+       -1,
+       -1,
+       0,
+       0,
+       0,
+       0
+      ]
+     ]
+    },
+    "result": 3
+   },
+   "source": "definition"
+  },
+  {
+   "function": "rayleigh",
+   "summary": "Whether heating makes a fluid layer circulate by natural convection",
+   "other_names": [
+    "Ra",
+    "onset of convection",
+    "heated plate air flow",
+    "Grashof times Prandtl",
+    "Benard cell"
+   ],
+   "group": "convection",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "g",
+     "unit": "m/s²",
+     "meaning": "acceleration due to gravity"
+    },
+    {
+     "name": "beta",
+     "unit": "1/K",
+     "meaning": "thermal expansion coefficient"
+    },
+    {
+     "name": "dt",
+     "unit": "K",
+     "meaning": "signed temperature difference"
+    },
+    {
+     "name": "l",
+     "unit": "m",
+     "meaning": "characteristic length"
+    },
+    {
+     "name": "nu",
+     "unit": "m²/s",
+     "meaning": "kinematic viscosity"
+    },
+    {
+     "name": "alpha",
+     "unit": "m²/s",
+     "meaning": "thermal diffusivity"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "the rayleigh number, a pure number"
+    }
+   ],
+   "forms": [
+    "rayleigh_f32"
+   ],
+   "example": {
+    "arguments": {
+     "g": 9.81,
+     "beta": 0.0002,
+     "dt": 10,
+     "l": 0.1,
+     "nu": 1e-06,
+     "alpha": 1.4e-07
+    },
+    "result": 140142857.14285716
+   },
+   "source": "definition"
+  },
+  {
+   "function": "repeating_by_preference",
+   "summary": "Which quantities to repeat when building dimensionless groups, in your order of preference",
+   "other_names": [
+    "preferred repeating variables",
+    "choose repeating variables",
+    "ordered repeating set"
+   ],
+   "group": "dimensions",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "vars_",
+     "unit": "1",
+     "meaning": "list of dimensions, 1 to 16"
+    },
+    {
+     "name": "order",
+     "unit": "1",
+     "meaning": "every index once, most preferred first"
+    },
+    {
+     "name": "out",
+     "unit": "1",
+     "meaning": "capacity of the index list"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "indices of the repeating quantities, in your order"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "vars_": [
+      [
+       1,
+       -3,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       1,
+       -1,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       1,
+       -1,
+       -1,
+       0,
+       0,
+       0,
+       0
+      ]
+     ],
+     "order": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "out": 3
+    },
+    "result": [
+     0,
+     1,
+     2
+    ]
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "reynolds",
+   "summary": "Reynolds number of a flow from density, speed, length and dynamic viscosity",
+   "other_names": [
+    "Re",
+    "turbulent or laminar flow",
+    "inertial to viscous forces",
+    "pipe flow regime"
+   ],
+   "group": "flow",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "rho",
+     "unit": "kg/m³",
+     "meaning": "density"
+    },
+    {
+     "name": "v",
+     "unit": "m/s",
+     "meaning": "flow speed"
+    },
+    {
+     "name": "l",
+     "unit": "m",
+     "meaning": "characteristic length"
+    },
+    {
+     "name": "mu",
+     "unit": "Pa s",
+     "meaning": "dynamic viscosity"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "the reynolds number, a pure number"
+    }
+   ],
+   "forms": [
+    "reynolds_f32"
+   ],
+   "example": {
+    "arguments": {
+     "rho": 1000,
+     "v": 2,
+     "l": 0.05,
+     "mu": 0.001
+    },
+    "result": 100000.0
+   },
+   "source": "definition"
+  },
+  {
+   "function": "reynolds_kinematic",
+   "summary": "Reynolds number of a flow from speed, length and kinematic viscosity",
+   "other_names": [
+    "Re from nu",
+    "laminar or turbulent check",
+    "flow regime kinematic viscosity"
+   ],
+   "group": "flow",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "v",
+     "unit": "m/s",
+     "meaning": "flow speed"
+    },
+    {
+     "name": "l",
+     "unit": "m",
+     "meaning": "characteristic length"
+    },
+    {
+     "name": "nu",
+     "unit": "m²/s",
+     "meaning": "kinematic viscosity"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "the reynolds kinematic number, a pure number"
+    }
+   ],
+   "forms": [
+    "reynolds_kinematic_f32"
+   ],
+   "example": {
+    "arguments": {
+     "v": 2,
+     "l": 0.05,
+     "nu": 1e-06
+    },
+    "result": 100000.00000000001
+   },
+   "source": "definition"
+  },
+  {
+   "function": "richardson",
+   "summary": "Buoyancy compared with the shear of a flow; mixed convection measure",
+   "other_names": [
+    "Ri",
+    "stratified flow stability",
+    "mixed convection",
+    "buoyancy versus forced flow"
+   ],
+   "group": "convection",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "g",
+     "unit": "m/s²",
+     "meaning": "acceleration due to gravity"
+    },
+    {
+     "name": "beta",
+     "unit": "1/K",
+     "meaning": "thermal expansion coefficient"
+    },
+    {
+     "name": "dt",
+     "unit": "K",
+     "meaning": "signed temperature difference"
+    },
+    {
+     "name": "l",
+     "unit": "m",
+     "meaning": "characteristic length"
+    },
+    {
+     "name": "v",
+     "unit": "m/s",
+     "meaning": "flow speed"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "the richardson number, a pure number"
+    }
+   ],
+   "forms": [
+    "richardson_f32"
+   ],
+   "example": {
+    "arguments": {
+     "g": 9.81,
+     "beta": 0.0034,
+     "dt": 10,
+     "l": 1,
+     "v": 1
+    },
+    "result": 0.33354
+   },
+   "source": "definition"
+  },
+  {
+   "function": "rossby",
+   "summary": "Flow inertia compared with the Coriolis force of rotation",
+   "other_names": [
+    "Ro",
+    "rotating flow",
+    "weather system",
+    "ocean current rotation",
+    "Coriolis effect"
+   ],
+   "group": "forces",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "v",
+     "unit": "m/s",
+     "meaning": "flow speed"
+    },
+    {
+     "name": "f",
+     "unit": "rad/s",
+     "meaning": "Coriolis parameter, supplied directly"
+    },
+    {
+     "name": "l",
+     "unit": "m",
+     "meaning": "characteristic length"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "the rossby number, a pure number"
+    }
+   ],
+   "forms": [
+    "rossby_f32"
+   ],
+   "example": {
+    "arguments": {
+     "v": 10,
+     "f": 0.0001,
+     "l": 100000.0
+    },
+    "result": 1.0
+   },
+   "source": "definition"
+  },
+  {
+   "function": "schmidt",
+   "summary": "Momentum diffusion compared with mass diffusion in a fluid",
+   "other_names": [
+    "Sc",
+    "mixing of a dissolved substance",
+    "kinematic viscosity over diffusivity",
+    "mass transfer analogue of Prandtl"
+   ],
+   "group": "transfer",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "nu",
+     "unit": "m²/s",
+     "meaning": "kinematic viscosity"
+    },
+    {
+     "name": "d",
+     "unit": "m²/s",
+     "meaning": "mass diffusivity"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "the schmidt number, a pure number"
+    }
+   ],
+   "forms": [
+    "schmidt_f32"
+   ],
+   "example": {
+    "arguments": {
+     "nu": 1e-06,
+     "d": 1e-09
+    },
+    "result": 999.9999999999999
+   },
+   "source": "definition"
+  },
+  {
+   "function": "sherwood",
+   "summary": "Mass transfer at a surface compared with diffusion",
+   "other_names": [
+    "Sh",
+    "mass transfer coefficient",
+    "dissolution rate",
+    "mass transfer Nusselt"
+   ],
+   "group": "transfer",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "hm",
+     "unit": "m/s",
+     "meaning": "mass transfer coefficient"
+    },
+    {
+     "name": "l",
+     "unit": "m",
+     "meaning": "characteristic length"
+    },
+    {
+     "name": "d",
+     "unit": "m²/s",
+     "meaning": "mass diffusivity"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "the sherwood number, a pure number"
+    }
+   ],
+   "forms": [
+    "sherwood_f32"
+   ],
+   "example": {
+    "arguments": {
+     "hm": 1e-05,
+     "l": 0.01,
+     "d": 1e-09
+    },
+    "result": 100.0
+   },
+   "source": "definition"
+  },
+  {
+   "function": "stanton",
+   "summary": "Heat transferred to a fluid compared with the heat it carries",
+   "other_names": [
+    "St",
+    "heat transfer coefficient over heat capacity flow",
+    "Nusselt over Reynolds Prandtl",
+    "friction and heat analogy"
+   ],
+   "group": "heat",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "h",
+     "unit": "W/(m² K)",
+     "meaning": "heat transfer coefficient"
+    },
+    {
+     "name": "rho",
+     "unit": "kg/m³",
+     "meaning": "density"
+    },
+    {
+     "name": "v",
+     "unit": "m/s",
+     "meaning": "flow speed"
+    },
+    {
+     "name": "cp",
+     "unit": "J/(kg K)",
+     "meaning": "specific heat capacity"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "the stanton number, a pure number"
+    }
+   ],
+   "forms": [
+    "stanton_f32"
+   ],
+   "example": {
+    "arguments": {
+     "h": 500,
+     "rho": 1000,
+     "v": 1,
+     "cp": 4180
+    },
+    "result": 0.00011961722488038278
+   },
+   "source": "definition"
+  },
+  {
+   "function": "stefan",
+   "summary": "Sensible heat compared with latent heat of melting or freezing",
+   "other_names": [
+    "Ste",
+    "phase change problem",
+    "ice melting",
+    "solidification front"
+   ],
+   "group": "heat",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "cp",
+     "unit": "J/(kg K)",
+     "meaning": "specific heat capacity"
+    },
+    {
+     "name": "dt",
+     "unit": "K",
+     "meaning": "signed temperature difference"
+    },
+    {
+     "name": "l_f",
+     "unit": "J/kg",
+     "meaning": "latent heat of melting"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "the stefan number, a pure number"
+    }
+   ],
+   "forms": [
+    "stefan_f32"
+   ],
+   "example": {
+    "arguments": {
+     "cp": 2100,
+     "dt": 10,
+     "l_f": 334000.0
+    },
+    "result": 0.06287425149700598
+   },
+   "source": "definition"
+  },
+  {
+   "function": "stokes_number",
+   "summary": "How well a particle follows the flow, from its response time and the flow time",
+   "other_names": [
+    "Stk",
+    "particle tracking",
+    "inertial impaction",
+    "aerosol particle in an air stream"
+   ],
+   "group": "forces",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "tau",
+     "unit": "s",
+     "meaning": "particle relaxation time"
+    },
+    {
+     "name": "v",
+     "unit": "m/s",
+     "meaning": "flow speed"
+    },
+    {
+     "name": "l",
+     "unit": "m",
+     "meaning": "characteristic length"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "the stokes number number, a pure number"
+    }
+   ],
+   "forms": [
+    "stokes_number_f32"
+   ],
+   "example": {
+    "arguments": {
+     "tau": 0.001,
+     "v": 5,
+     "l": 0.01
+    },
+    "result": 0.5
+   },
+   "source": "definition"
+  },
+  {
+   "function": "strouhal",
+   "summary": "Frequency of a repeated flow motion, such as vortex shedding, in dimensionless form",
+   "other_names": [
+    "St",
+    "vortex shedding frequency",
+    "oscillating flow",
+    "vibration behind a cylinder"
+   ],
+   "group": "forces",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "f",
+     "unit": "Hz",
+     "meaning": "frequency"
+    },
+    {
+     "name": "l",
+     "unit": "m",
+     "meaning": "characteristic length"
+    },
+    {
+     "name": "v",
+     "unit": "m/s",
+     "meaning": "flow speed"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "the strouhal number, a pure number"
+    }
+   ],
+   "forms": [
+    "strouhal_f32"
+   ],
+   "example": {
+    "arguments": {
+     "f": 10,
+     "l": 0.1,
+     "v": 5
+    },
+    "result": 0.2
+   },
+   "source": "definition"
+  },
+  {
+   "function": "thiele_modulus",
+   "summary": "Reaction rate compared with diffusion inside a catalyst or porous material",
+   "other_names": [
+    "phi",
+    "catalyst pellet",
+    "effectiveness factor",
+    "pore diffusion limit"
+   ],
+   "group": "transfer",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "l",
+     "unit": "m",
+     "meaning": "characteristic length"
+    },
+    {
+     "name": "k",
+     "unit": "1/s",
+     "meaning": "first-order reaction rate constant"
+    },
+    {
+     "name": "d",
+     "unit": "m²/s",
+     "meaning": "effective diffusivity inside the material"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "the thiele modulus number, a pure number"
+    }
+   ],
+   "forms": [
+    "thiele_modulus_f32"
+   ],
+   "example": {
+    "arguments": {
+     "l": 0.005,
+     "k": 0.1,
+     "d": 1e-06
+    },
+    "result": 1.5811388300841898
+   },
+   "source": "definition"
+  },
+  {
+   "function": "weber",
+   "summary": "Inertia of a moving liquid compared with its surface tension",
+   "other_names": [
+    "We",
+    "droplet breakup",
+    "spray atomization",
+    "bubble deformation"
+   ],
+   "group": "forces",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "rho",
+     "unit": "kg/m³",
+     "meaning": "density"
+    },
+    {
+     "name": "v",
+     "unit": "m/s",
+     "meaning": "flow speed"
+    },
+    {
+     "name": "l",
+     "unit": "m",
+     "meaning": "characteristic length"
+    },
+    {
+     "name": "sigma",
+     "unit": "N/m",
+     "meaning": "surface tension"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "1",
+     "meaning": "the weber number, a pure number"
+    }
+   ],
+   "forms": [
+    "weber_f32"
+   ],
+   "example": {
+    "arguments": {
+     "rho": 1000,
+     "v": 2,
+     "l": 0.01,
+     "sigma": 0.072
+    },
+    "result": 555.5555555555555
+   },
+   "source": "definition"
+  }
+ ]
+}
