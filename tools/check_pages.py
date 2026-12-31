@@ -92,6 +92,13 @@ def public_names() -> tuple[set[str], set[str]]:
         for n in b.strip("{}").split(",")
         if n.strip()[:1].islower()
     }
+    # Generated forms follow the documentation and language ports of their plain function.
+    generated = {
+        normalize(name)
+        for path in (ROOT / "src/generated").glob("*.rs")
+        for name in re.findall(r"^pub fn (\w+)\(", path.read_text(encoding="utf-8"), re.MULTILINE)
+    }
+    exports -= generated
     names = set()
     for path in (ROOT / "src").glob("*.rs"):
         if path.stem not in {"float", "dimension", "rational", "matrix"} and not re.search(

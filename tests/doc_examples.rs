@@ -692,6 +692,19 @@ fn readme_examples_print_the_block_after_them() {
 fn readme_indexes_every_root_function() {
     // Given root re-exports, each free function must have exactly one index row with units.
     let readme = include_str!("../README.md");
+    // Generated forms inherit the index entry of their plain function.
+    let generated: Vec<String> = std::fs::read_dir("src/generated")
+        .into_iter()
+        .flatten()
+        .flatten()
+        .filter_map(|entry| std::fs::read_to_string(entry.path()).ok())
+        .flat_map(|text| {
+            text.lines()
+                .filter_map(|line| line.strip_prefix("pub fn ")?.split_once('('))
+                .map(|(name, _)| name.to_owned())
+                .collect::<Vec<_>>()
+        })
+        .collect();
     let mut count = 0;
     for declaration in include_str!("../src/lib.rs").split("\npub use ").skip(1) {
         let declaration = declaration.split(';').next().unwrap_or_default();
@@ -704,6 +717,7 @@ fn readme_indexes_every_root_function() {
             if name.starts_with(char::is_lowercase)
                 && !name.ends_with("_u")
                 && !name.ends_with("_propagate")
+                && !generated.iter().any(|form| form == name)
             {
                 let prefix = format!("- [`{name}`](#{name}): ");
                 assert_eq!(

@@ -110,11 +110,21 @@ pub use pi::{default_repeating, pi_groups};
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
 // Integer and exact-ratio forms.
-pub use convection::{grashof_ratio, rayleigh_ratio, richardson_ratio, eckert_ratio};
-pub use flow::{reynolds_ratio, reynolds_kinematic_ratio, mach_ratio, froude_ratio, euler_ratio};
-pub use forces::{strouhal_ratio, weber_ratio, capillary_ratio, bond_ratio, archimedes_ratio, galilei_ratio, morton_ratio, ohnesorge_ratio, dean_ratio, rossby_ratio, ekman_ratio, cauchy_ratio, stokes_number_ratio, hartmann_ratio};
-pub use heat::{prandtl_ratio, nusselt_ratio, biot_ratio, peclet_ratio, stanton_ratio, fourier_ratio, jakob_ratio, stefan_ratio, graetz_ratio, boiling_ratio};
-pub use mass::{schmidt_ratio, sherwood_ratio, lewis_ratio, mass_peclet_ratio, damkohler_ratio, thiele_modulus_ratio, mass_stanton_ratio, mass_biot_ratio};
+pub use convection::{eckert_ratio, grashof_ratio, rayleigh_ratio, richardson_ratio};
+pub use flow::{euler_ratio, froude_ratio, mach_ratio, reynolds_kinematic_ratio, reynolds_ratio};
+pub use forces::{
+    archimedes_ratio, bond_ratio, capillary_ratio, cauchy_ratio, dean_ratio, ekman_ratio,
+    galilei_ratio, hartmann_ratio, morton_ratio, ohnesorge_ratio, rossby_ratio,
+    stokes_number_ratio, strouhal_ratio, weber_ratio,
+};
+pub use heat::{
+    biot_ratio, boiling_ratio, fourier_ratio, graetz_ratio, jakob_ratio, nusselt_ratio,
+    peclet_ratio, prandtl_ratio, stanton_ratio, stefan_ratio,
+};
+pub use mass::{
+    damkohler_ratio, lewis_ratio, mass_biot_ratio, mass_peclet_ratio, mass_stanton_ratio,
+    schmidt_ratio, sherwood_ratio, thiele_modulus_ratio,
+};
 
 // Optional uncertainty forms.
 pub use convection::{
