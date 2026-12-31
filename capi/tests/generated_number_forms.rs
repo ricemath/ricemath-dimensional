@@ -369,12 +369,12 @@ fn reynolds_forms() {
     let plain = ricemath_dimensional::flow::reynolds::<f64>(998.2, 1.5, 0.05, 1.002e-3).unwrap();
     assert_eq!(
         call!(rm_dimensional_reynolds_ratio(
-            RmRatio { num: 4991, den: 5 },
+            RmRatio { num: 4_991, den: 5 },
             RmRatio { num: 3, den: 2 },
             RmRatio { num: 1, den: 20 },
             RmRatio {
                 num: 501,
-                den: 500000
+                den: 500_000
             },
             &raw mut r,
             core::ptr::null_mut()
@@ -382,10 +382,10 @@ fn reynolds_forms() {
         0
     );
     let expected = ricemath_dimensional::flow::reynolds_ratio(
-        (4991_i64, 5_i64),
+        (4_991_i64, 5_i64),
         (3_i64, 2_i64),
         (1_i64, 20_i64),
-        (501_i64, 500000_i64),
+        (501_i64, 500_000_i64),
     )
     .unwrap();
     assert_eq!(
@@ -409,7 +409,7 @@ fn reynolds_forms() {
         0
     );
     let expected =
-        ricemath_dimensional::flow::reynolds_ratio(4991_i64, 3_i64, 1_i64, 501_i64).unwrap();
+        ricemath_dimensional::flow::reynolds_ratio(4_991_i64, 3_i64, 1_i64, 501_i64).unwrap();
     assert_eq!(
         Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(),
         expected
@@ -453,7 +453,7 @@ fn reynolds_kinematic_forms() {
             RmRatio { num: 1, den: 20 },
             RmRatio {
                 num: 1,
-                den: 1000000
+                den: 1_000_000
             },
             &raw mut r,
             core::ptr::null_mut()
@@ -463,7 +463,7 @@ fn reynolds_kinematic_forms() {
     let expected = ricemath_dimensional::flow::reynolds_kinematic_ratio(
         (3_i64, 2_i64),
         (1_i64, 20_i64),
-        (1_i64, 1000000_i64),
+        (1_i64, 1_000_000_i64),
     )
     .unwrap();
     assert_eq!(

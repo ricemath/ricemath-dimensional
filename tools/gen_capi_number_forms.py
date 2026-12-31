@@ -86,17 +86,17 @@ def tests(row: dict[str, str]) -> str:
     module = row["module"]
     values = [value.strip().replace("_f64", "") for value in row["example"].split(",")]
     fractions = [Fraction(value) for value in values]
-    ratios = ", ".join(f"RmRatio {{ num: {v.numerator}, den: {v.denominator} }}" for v in fractions)
+    ratios = ", ".join(f"RmRatio {{ num: {v.numerator:_}, den: {v.denominator:_} }}" for v in fractions)
     singles = ", ".join(f"{value}_f32" for value in values)
     doubles = ", ".join(values)
     integers = ", ".join(str(v.numerator) for v in fractions)
-    core_ratios = ", ".join(f"({v.numerator}_i64, {v.denominator}_i64)" for v in fractions)
+    core_ratios = ", ".join(f"({v.numerator:_}_i64, {v.denominator:_}_i64)" for v in fractions)
     exact = row["ratio"] == "exact"
     initial = "RmRatio { num: 0, den: 1 }" if exact else "0.0"
     fraction = "Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap()"
     compare = f"assert_eq!({fraction}, expected);" if exact else "assert_eq!(r, expected);"
     real = f"{fraction}.to_float::<f64>().unwrap()" if exact else "r"
-    core_ints = ", ".join(f"{v.numerator}_i64" for v in fractions)
+    core_ints = ", ".join(f"{v.numerator:_}_i64" for v in fractions)
     count = len(values)
     bad_ratio = ", ".join(["RmRatio { num: 1, den: 0 }"] +
                           ["RmRatio { num: 1, den: 1 }"] * (count - 1))
