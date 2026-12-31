@@ -21,7 +21,7 @@ the Python replay harness. These are existing repairs, not new numerical changes
 The C replay passes all three tests with
 `cargo test --offline --locked -j 2 -p ricemath-dimensional-capi --test replay`.
 The Python replay and part1/part2 tests pass through the ctypes library; the
-optional backend-specific parity check is reported separately below.
+explicit ctypes-backend check also passes.
 
 ## F3: repaired on the base
 
@@ -92,8 +92,10 @@ Rust witness passes. No upstream function or exclusion is invented here.
 - Python: after building the C library and generating replay lines with
   `cargo run --offline --locked -j 2 --quiet -p ricemath-dimensional-wasm
   --example fixture_results`, the existing `python/tests/test_replay.py`,
-  `test_part1.py` and `test_part2.py` pass through ctypes. Exact totals and the
-  optional-backend skip reason are recorded below. This is a binding harness,
+  `test_part1.py` and `test_part2.py` pass through ctypes: 85 passed, zero skipped, with
+  `RICEMATH_DIMENSIONAL_BACKEND=ctypes` explicitly selected. The first run passed
+  84 and skipped only the backend assertion because that variable was unset;
+  the explicit selection exercises that assertion too. This is a binding harness,
   not a new Python test added by this task.
 - `tools/gate.sh`: the owner prohibits a whole-gate run in this worker session.
   The factory must verify exit 0 and final line GATE GREEN on the repaired head.
