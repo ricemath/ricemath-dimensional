@@ -235,6 +235,11 @@ pub fn euler<T: Float>(dp: T, rho: T, v: T) -> Result<T, Error> {
     ratio(&[dp], &[rho, v, v])
 }
 
+#[rustfmt::skip]
+#[path = "generated/flow.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod tests {
     use super::{euler, froude, mach, reynolds, reynolds_kinematic};

@@ -236,3 +236,8 @@ crate::uncertain::uncertain_functions!(grashof, grashof_u, grashof_propagate, 5;
 crate::uncertain::uncertain_functions!(rayleigh, rayleigh_u, rayleigh_propagate, 6; g: 2, 'P'; beta: 2, 'F'; dt: 2, 'F'; l: 6, 'P'; nu: -2, 'P'; alpha: -2, 'P');
 crate::uncertain::uncertain_functions!(richardson, richardson_u, richardson_propagate, 5; g: 2, 'P'; beta: 2, 'F'; dt: 2, 'F'; l: 2, 'P'; v: -4, 'P');
 crate::uncertain::uncertain_functions!(eckert, eckert_u, eckert_propagate, 3; v: 4, 'N'; cp: -2, 'P'; dt: -2, 'Z');
+
+#[rustfmt::skip]
+#[path = "generated/convection.rs"]
+mod forms;
+pub use forms::*;

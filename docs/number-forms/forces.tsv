@@ -1,0 +1,16 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+strouhal	yes	native	yes	rounded	yes		3.0_f64, 2.0, 4.0	
+knudsen	yes	native	yes	rounded	yes		2.0_f64, 4.0	
+weber	yes	native	yes	rounded	yes		3.0_f64, 2.0, 4.0, 2.0	
+capillary	yes	native	yes	rounded	yes		3.0_f64, 2.0, 4.0	
+bond	yes	native	yes	rounded	yes		3.0_f64, 2.0, 4.0, 2.0	
+archimedes	yes	native	yes	rounded	yes		1.0_f64, 1.0, 1.0, 1.0, 1.0	
+galilei	yes	native	yes	rounded	yes		1.0_f64, 1.0, 1.0	
+morton	yes	native	yes	rounded	yes		1.0_f64, 1.0, 1.0, 1.0, 1.0	
+ohnesorge	yes	native	yes	rounded	yes		1.0_f64, 1.0, 1.0, 1.0	
+dean	yes	native	yes	rounded	yes		1.0_f64, 1.0, 1.0, 1.0, 1.0	
+rossby	yes	native	yes	rounded	yes		1.0_f64, 1.0, 1.0	
+ekman	yes	native	yes	rounded	yes		1.0_f64, 1.0, 1.0	
+cauchy	yes	native	yes	rounded	yes		1.0_f64, 1.0, 1.0	
+stokes_number	yes	native	yes	rounded	yes		1.0_f64, 1.0, 1.0	
+hartmann	yes	native	yes	rounded	yes		1.0_f64, 1.0, 1.0, 1.0	

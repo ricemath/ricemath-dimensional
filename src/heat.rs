@@ -475,3 +475,8 @@ crate::uncertain::uncertain_functions!(jakob, jakob_u, jakob_propagate, 3; cp: 2
 crate::uncertain::uncertain_functions!(stefan, stefan_u, stefan_propagate, 3; cp: 2, 'P'; dt: 2, 'F'; l_f: -2, 'P');
 crate::uncertain::uncertain_functions!(graetz, graetz_u, graetz_propagate, 4; v: 2, 'N'; d: 4, 'P'; x: -2, 'P'; alpha: -2, 'P');
 crate::uncertain::uncertain_functions!(boiling, boiling_u, boiling_propagate, 3; q: 2, 'N'; mass_flux: -2, 'P'; h_fg: -2, 'P');
+
+#[rustfmt::skip]
+#[path = "generated/heat.rs"]
+mod forms;
+pub use forms::*;

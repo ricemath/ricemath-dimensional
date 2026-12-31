@@ -1,0 +1,7 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+default_repeating	-	-	-	-	-			no real number
+repeating_by_preference	-	-	-	-	-			no real number
+is_repeating_set	-	-	-	-	-			no real number
+pi_groups	-	-	-	-	-			no real number
+pi_value	yes	native	-	rounded	yes		&[Fraction::from_int(-1)], &[4.0]	?
+prototype_value	yes	native	-	rounded	yes		?	?
