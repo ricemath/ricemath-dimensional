@@ -36,7 +36,7 @@ fn run(root: &Path, args: &[&str]) -> Output {
 fn gap(root: &Path, language: &str, names: &[&str]) {
     let dir = root.join("tools/language_gaps");
     fs::create_dir_all(&dir).unwrap();
-    let body: String = names.iter().map(|n| format!("{n}\n")).collect();
+    let body = names.join("\n") + "\n";
     fs::write(dir.join(format!("{language}.txt")), format!("{HEAD}{body}")).unwrap();
 }
 
@@ -69,7 +69,11 @@ fn write_takes_a_present_function_out_of_one_file_only() {
     gap(&root, "java", &["beta", "gamma"]);
     let java_before = read(&root, "java").unwrap();
     let out = run(&root, &[]);
-    assert!(err(&out).contains("go: beta is there: run --write"), "{}", err(&out));
+    assert!(
+        err(&out).contains("go: beta is there: run --write"),
+        "{}",
+        err(&out)
+    );
     let out = run(&root, &["--write"]);
     assert!(out.status.success(), "{}", err(&out));
     assert_eq!(read(&root, "go").unwrap(), format!("{HEAD}gamma\n"));
@@ -102,12 +106,20 @@ fn a_wrong_file_name_and_the_old_file_are_errors() {
     let root = tree("bad", &[("go", "alpha beta gamma")]);
     gap(&root, "klingon", &["beta"]);
     let out = run(&root, &[]);
-    assert!(!out.status.success() && err(&out).contains("klingon.txt"), "{}", err(&out));
+    assert!(
+        !out.status.success() && err(&out).contains("klingon.txt"),
+        "{}",
+        err(&out)
+    );
     let root = tree("old", &[("go", "alpha beta gamma")]);
     fs::write(root.join("tools/language_gaps.txt"), "beta: go\n").unwrap();
     let out = run(&root, &[]);
     assert!(!out.status.success());
-    assert!(err(&out).contains("git rm") && err(&out).contains("--write"), "{}", err(&out));
+    assert!(
+        err(&out).contains("git rm") && err(&out).contains("--write"),
+        "{}",
+        err(&out)
+    );
 }
 
 fn git(root: &Path, args: &[&str]) -> Option<Output> {
@@ -130,7 +142,12 @@ fn two_branches_in_two_languages_merge_without_a_conflict() {
     gap(&root, "java", &["beta", "gamma"]);
     git(&root, &["init", "-q", "-b", "base"]).unwrap();
     git(&root, &["add", "-A"]).unwrap();
-    assert!(git(&root, &["commit", "-qm", "base"]).unwrap().status.success());
+    assert!(
+        git(&root, &["commit", "-qm", "base"])
+            .unwrap()
+            .status
+            .success()
+    );
     git(&root, &["checkout", "-qb", "one"]).unwrap();
     assert!(run(&root, &["--write"]).status.success());
     git(&root, &["commit", "-qam", "one"]).unwrap();
@@ -140,7 +157,11 @@ fn two_branches_in_two_languages_merge_without_a_conflict() {
     assert!(run(&root, &["--write"]).status.success());
     git(&root, &["commit", "-qam", "two"]).unwrap();
     let merged = git(&root, &["merge", "-q", "--no-edit", "one"]).unwrap();
-    assert!(merged.status.success(), "{}", String::from_utf8_lossy(&merged.stdout));
+    assert!(
+        merged.status.success(),
+        "{}",
+        String::from_utf8_lossy(&merged.stdout)
+    );
     assert_eq!(read(&root, "go").unwrap(), format!("{HEAD}gamma\n"));
     assert_eq!(read(&root, "java").unwrap(), format!("{HEAD}gamma\n"));
 }

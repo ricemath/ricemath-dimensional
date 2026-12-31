@@ -3,8 +3,8 @@
 Usage: check_language_functions.py [--write | --self-test | --exports LIBRARY.so]
 docs/language-coverage.md has the exceptions: a table with rows `| language | function | reason |`.
 The function may be a pattern (`*_u`). A reason such as "later" is refused.
-tools/language_gaps/LANGUAGE.txt has the functions of one language that are not written yet: a comment
-line, then one function name on each line, sorted. The file name is the language.
+tools/language_gaps/LANGUAGE.txt has the functions of one language that are not written yet:
+a comment line, then one function name on each line, sorted. The file name is the language.
 This list only becomes shorter: --write changes only the file of a language whose list changes,
 removes a file whose list is empty, and makes the folder when there is none.
 --exports compares the header with the names in the compiled C library.
@@ -150,7 +150,8 @@ def read_gaps(folder: Path) -> set[tuple[str, str]]:
     for path in sorted(folder.iterdir()):
         language = path.stem if path.suffix == ".txt" else ""
         if language not in LANGUAGES or not path.is_file():
-            raise ValueError(f"{path.name}: this file name is not a language in {GAPS}/")
+            msg = f"{path.name}: this file name is not a language in {GAPS}/"
+            raise ValueError(msg)
         for line in path.read_text(encoding="utf-8").splitlines():
             if line.strip() and not line.startswith("#"):
                 out.add((language, line.strip()))
