@@ -1,6 +1,6 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-reynolds	yes	native	yes	exact	yes	rho * v * l / (mu)	998.2_f64, 1.5, 0.05, 1.002e-3	
-reynolds_kinematic	yes	native	yes	exact	yes	v * l / (nu)	1.5_f64, 0.05, 1.0e-6	
-mach	yes	native	yes	exact	yes	v / (c)	170.0_f64, 340.0	
-froude	yes	native	yes	rounded	yes		3.0_f64, 2.0, 4.5	
-euler	yes	native	yes	exact	yes	dp / (rho * v * v)	-8.0_f64, 2.0, 2.0	
+reynolds	yes	native	yes	exact	yes	rho * v * l / (mu)	998.2_f64, 1.5, 0.05, 1.002e-3	all forms available
+reynolds_kinematic	yes	native	yes	exact	yes	v * l / (nu)	1.5_f64, 0.05, 1.0e-6	all forms available
+mach	yes	native	yes	exact	yes	v / (c)	170.0_f64, 340.0	all forms available
+froude	yes	native	yes	rounded	yes		3.0_f64, 2.0, 4.5	ratio: square-root definition rounds each input to f64
+euler	yes	native	yes	exact	yes	dp / (rho * v * v)	-8.0_f64, 2.0, 2.0	all forms available
