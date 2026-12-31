@@ -9,3 +9,4 @@
 - Turn ~10: sha mismatch was 2-space docstring lines written as tab; fixed in scratch and re-expanded.
 - Turn ~15: CHANGELOG part written; ruff checked; committing.
 - Last line: tool sha matches de600d25; --check ok; --write ok in scratch copy (catalog, convection, flow, forces, heat, mass, matrix, notation, nullspace, pi); changelog part added; AGENTS section and gate step already present in HEAD. Committing.
+- 2026-12-31T14:16:13Z launcher: no commit for 60 s; 302 s elapsed. Files changed so far: CHANGELOG.d/dimen-number-forms-tool-2.md, docs/worker-notes/demand-d909fdff667c4fe58f8a6297ba50ac08.md, tools/gen_number_forms.py.
