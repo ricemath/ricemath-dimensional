@@ -1322,7 +1322,10 @@ fn rustdoc_across_multiline_attributes_stays_attached() {
     let doc = doc_block(&lines, lines.len() - 1);
     assert!(doc.contains("# Examples"));
     assert_eq!(doc.matches("```").count(), 2);
-    assert!(doc_block(&["/// Unrelated.", "", "pub type Other = i32;"], 2).is_empty());
+    assert_eq!(
+        doc_block(&["/// Unrelated.", "", "pub type Other = i32;"], 2),
+        ""
+    );
 }
 
 /// Every `pub fn` of `src/` as (path, name, doc block).
