@@ -1274,7 +1274,8 @@ fn rust_files(dir: &std::path::Path, out: &mut Vec<(String, String)>) {
         let p = e.path();
         let name = p.file_name().and_then(|n| n.to_str()).unwrap_or("");
         if p.is_dir() {
-            if name != "target" && name != ".git" {
+            // Generated forms inherit the plain function documentation and scope.
+            if name != "target" && name != ".git" && name != "generated" {
                 rust_files(&p, out);
             }
         } else if p.extension().is_some_and(|x| x == "rs") {

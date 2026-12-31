@@ -108,6 +108,9 @@ def main() -> int:
     """Check src/**/*.rs and print actionable diagnostics; return 1 on any failure."""
     failures = 0
     for path in sorted((ROOT / "src").rglob("*.rs")):
+        # Generated forms inherit documentation from their plain function.
+        if path.parent.name == "generated":
+            continue
         for line, name, missing in check_source(path.read_text(encoding="utf-8")):
             print(f'{path.relative_to(ROOT)}:{line}: {name}: missing {", ".join(missing)}')
             failures += 1
