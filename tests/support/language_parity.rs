@@ -7,7 +7,7 @@ use std::process::{Command, Output};
 const HEAD: &str =
     "# Functions of the C header that this language does not have yet. Write them; add no line.\n";
 
-/// Make a tree with the tool, a header of two functions and the language folders.
+/// Make a tree with the tool, a header of three functions and the language folders.
 fn tree(name: &str, have: &[(&str, &str)]) -> PathBuf {
     let root = std::env::temp_dir().join(format!("rm_gaps_{}_{name}", std::process::id()));
     let _ = fs::remove_dir_all(&root);
@@ -142,12 +142,10 @@ fn two_branches_in_two_languages_merge_without_a_conflict() {
     gap(&root, "java", &["beta", "gamma"]);
     git(&root, &["init", "-q", "-b", "base"]).unwrap();
     git(&root, &["add", "-A"]).unwrap();
-    assert!(
-        git(&root, &["commit", "-qm", "base"])
-            .unwrap()
-            .status
-            .success()
-    );
+    assert!(git(&root, &["commit", "-qm", "base"])
+        .unwrap()
+        .status
+        .success());
     git(&root, &["checkout", "-qb", "one"]).unwrap();
     assert!(run(&root, &["--write"]).status.success());
     git(&root, &["commit", "-qam", "one"]).unwrap();
@@ -164,4 +162,50 @@ fn two_branches_in_two_languages_merge_without_a_conflict() {
     );
     assert_eq!(read(&root, "go").unwrap(), format!("{HEAD}gamma\n"));
     assert_eq!(read(&root, "java").unwrap(), format!("{HEAD}gamma\n"));
+}
+
+// Given repository-only gap tests, when Cargo lists the crate, then neither their harness nor
+// their support module is shipped without the Python tool that they require.
+#[test]
+fn repository_gap_tests_are_left_out_of_the_crate() {
+    let out = Command::new(env!("CARGO"))
+        .args(["package", "--list", "--allow-dirty", "--offline"])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .output()
+        .expect("cargo package --list");
+    assert!(out.status.success(), "{}", err(&out));
+    let files = String::from_utf8(out.stdout).unwrap();
+    for path in [
+        "tests/language_parity.rs",
+        "tests/language_pages.rs",
+        "tests/support/language_parity.rs",
+        "tools/check_language_functions.py",
+    ] {
+        assert!(!files.lines().any(|line| line == path), "packaged {path}");
+    }
+}
+
+// Given a merge conflict in a gap list, when a contributor reads the rules, then the rules
+// name the base version, the deletion command and the command to rebuild proven gaps.
+#[test]
+fn gap_conflict_rules_name_the_rebuild_command() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let rules = fs::read_to_string(root.join("AGENTS.md")).unwrap();
+    let section = rules
+        .split("### The list of functions that a language does not have yet")
+        .nth(1)
+        .unwrap()
+        .split("## Number forms")
+        .next()
+        .unwrap();
+    for text in [
+        "tools/language_gaps/LANGUAGE.txt",
+        "python3 -I tools/check_language_functions.py --write",
+        "After a merge conflict",
+        "version of the base",
+        "git rm",
+        "Never join both sides",
+    ] {
+        assert!(section.contains(text), "missing conflict rule: {text}");
+    }
 }
