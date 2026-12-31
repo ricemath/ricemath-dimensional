@@ -14,7 +14,11 @@ The package calls the C library `ricemath_dimensional_capi` with the FFI extensi
 
 ## Install
 
-The package is not on Packagist. Copy the folder `php/` of the repository to your project and build the C library from the source. The package needs the PHP extension `ffi` and no other package.
+```sh
+composer require ricemath/dimensional
+```
+
+If the registry does not have this version, build it from the source. The package needs the PHP extension `ffi` and no other package.
 
 1. Build the C library from a checkout of the repository: `cargo build --release -p ricemath-dimensional-capi`. This makes `target/release/libricemath_dimensional_capi.so` (`.dylib` on macOS, `.dll` on Windows).
 2. Copy the folder `php/` into your project, for example to `libs/dimensional`.

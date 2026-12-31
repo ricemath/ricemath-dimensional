@@ -14,8 +14,8 @@ Every number in an example is a test number, not property data.
 
 ## Install
 
-The package `ricemath.dimensional` is in this repository only. It is not on Octave Packages, on MATLAB File Exchange or in another registry.
-Build it from a checkout. It needs Octave 8 or later (or MATLAB with a C compiler), Cargo and, for the Octave package index, Python 3.
+Install the Octave package with `pkg install -forge ricemath-dimensional`.
+If the registry does not have this version, build it from the source. It needs Octave 8 or later (or MATLAB with a C compiler), Cargo and, for the Octave package index, Python 3.
 The MEX file (a compiled MATLAB extension) is specific to its host platform and Octave version.
 After the build, use the `ricemath.dimensional` namespace directly. No import line is needed. Add the folders to the path:
 

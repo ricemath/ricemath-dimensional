@@ -131,6 +131,22 @@ def base_names(text: str) -> set[str]:
     }
 
 
+def install_errors(path: str, text: str) -> list[str]:
+    """Reject registry-availability claims in prose on user pages."""
+    registries = r"NuGet|Maven Central|npm|CPAN|PyPI|crates\.io"
+    errors = []
+    for line in text.splitlines():
+        if line.lstrip().startswith("|"):
+            continue
+        if re.search(
+            rf"\bnot\s+(?:yet\s+)?(?:on|in)\s+(?:{registries})\b",
+            line,
+            re.IGNORECASE,
+        ):
+            errors.append(f"{path}: registry availability claim: {line.strip()}")
+    return errors
+
+
 def check_page(
     path: str,
     text: str,
@@ -139,9 +155,9 @@ def check_page(
     aliases: dict[str, str] | None = None,
 ) -> list[str]:
     """Return page-specific faults; unmarked pages are not migrated yet."""
+    errors = install_errors(path, text)
     if "<!-- user-page -->" not in text.splitlines():
-        return []
-    errors = []
+        return errors
     if LANGUAGES not in text.splitlines():
         errors.append("missing Languages line")
     if FOOTER not in text:
@@ -208,6 +224,12 @@ def self_test() -> None:
     assert check_page(
         "test.md", page + "\n## Technical notes\nfixture\n## Later\n", reference, set(reference)
     )
+    stale = "The package is not on NuGet yet."
+    assert any(
+        error.startswith("csharp/README.md:") and "registry availability claim" in error
+        for error in check_page("csharp/README.md", stale, {}, set())
+    )
+    assert not install_errors("python/README.md", "| source package | not on PyPI yet |")
     waiting = page.replace(body, "<!-- package: in preparation -->\n")
     assert not check_page("kotlin/README.md", waiting, reference, set(reference))
     unmarked = waiting.replace("<!-- package", "<!-- x")
