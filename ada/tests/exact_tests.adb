@@ -113,6 +113,23 @@ package body Exact_Tests is
                 (Vars_Of (A (A'First .. A'First + 7 * N)),
                  A (A'First + 7 * N + 1 .. A'Last));
          begin
+            if R.Ok then
+               declare
+                  Vars : constant Dimension_Array := Vars_Of (A);
+                  D    : Dimension := Dimensionless;
+               begin
+                  for J in Vars'Range loop
+                     D :=
+                       Dimension_Product
+                         (D,
+                          Dimension_Power
+                            (Vars (J), Integer (A (A'First + 7 * N + J)))
+                            .Value)
+                         .Value;
+                  end loop;
+                  Assert (D = R.Value, "dimension operation fixture replay");
+               end;
+            end if;
             return
               (if R.Ok
                then "|" & Dim_Image (R.Value)
@@ -580,16 +597,15 @@ package body Exact_Tests is
            and then To_String (Row (3)) = "-"
          then
             declare
-               A : constant Integer_Array := Ints (To_String (Row (2)));
-               Vars : constant Dimension_Array := Vars_Of (A);
-               E : constant Echelon_Results.Result := Make_Echelon (Vars);
-               Expected : constant Integer_Array :=
-                 Ints (To_String (Row (4)));
+               A        : constant Integer_Array := Ints (To_String (Row (2)));
+               Vars     : constant Dimension_Array := Vars_Of (A);
+               E        : constant Echelon_Results.Result :=
+                 Make_Echelon (Vars);
+               Expected : constant Integer_Array := Ints (To_String (Row (4)));
             begin
                Rows := Rows + 1;
                Assert (E.Ok, "replayed echelon");
-               Assert
-                 (E.Value.Rank = Natural (Expected (1)), "replayed rank");
+               Assert (E.Value.Rank = Natural (Expected (1)), "replayed rank");
                for D of Vars loop
                   Assert
                     (Dimension_Product (D, D) = Dimension_Power (D, 2),
@@ -603,9 +619,8 @@ package body Exact_Tests is
                      "negative power");
                   for X of To_Array (D) loop
                      declare
-                        R : constant Rational :=
-                          Reduce (Wide (X), 3).Value;
-                        S : constant Rational :=
+                        R  : constant Rational := Reduce (Wide (X), 3).Value;
+                        S  : constant Rational :=
                           Reduce (Wide (X) + 1, 2).Value;
                         RN : constant Wide := Wide (R.Num);
                         RD : constant Wide := Wide (R.Den);
@@ -614,18 +629,19 @@ package body Exact_Tests is
                      begin
                         Assert
                           (Checked_Add (R, S)
-                           = Reduce (RN * SD + SN * RD, RD * SD), "add");
+                           = Reduce (RN * SD + SN * RD, RD * SD),
+                           "add");
                         Assert
                           (Checked_Sub (R, S)
-                           = Reduce (RN * SD - SN * RD, RD * SD), "sub");
+                           = Reduce (RN * SD - SN * RD, RD * SD),
+                           "sub");
                         Assert
-                          (Checked_Mul (R, S)
-                           = Reduce (RN * SN, RD * SD), "mul");
+                          (Checked_Mul (R, S) = Reduce (RN * SN, RD * SD),
+                           "mul");
+                        Assert (Checked_Neg (R) = Reduce (-RN, RD), "neg");
                         Assert
-                          (Checked_Neg (R) = Reduce (-RN, RD), "neg");
-                        Assert
-                          (Checked_Div (R, S)
-                           = Reduce (RN * SD, RD * SN), "div");
+                          (Checked_Div (R, S) = Reduce (RN * SD, RD * SN),
+                           "div");
                      end;
                   end loop;
                end loop;
@@ -642,9 +658,9 @@ package body Exact_Tests is
    is
       pragma Unreferenced (T);
       use type Rational_Results.Result;
-      High : constant Rational := (Long_Long_Integer'Last, 1);
-      Low : constant Rational := (Long_Long_Integer'First, 1);
-      Top : constant Dimension := (M => Integer'Last, others => 0);
+      High   : constant Rational := (Long_Long_Integer'Last, 1);
+      Low    : constant Rational := (Long_Long_Integer'First, 1);
+      Top    : constant Dimension := (M => Integer'Last, others => 0);
       Bottom : constant Dimension := (M => Integer'First, others => 0);
    begin
       Assert (Checked_Add (High, Rational_One).Err.Kind = No_Value, "add");
@@ -654,22 +670,18 @@ package body Exact_Tests is
       Assert
         (Checked_Mul (High, (1, High.Num)) = (True, Rational_One),
          "reduce before narrowing");
-      Assert
-        (Checked_Sub (Low, Low) = (True, Rational_Zero), "cancellation");
+      Assert (Checked_Sub (Low, Low) = (True, Rational_Zero), "cancellation");
       Assert (Reduce (0, -5) = (True, Rational_Zero), "zero reduction");
       Assert (Reduce (1, 0).Err.Kind = Invalid_Input, "zero denominator");
       Assert
         (Checked_Div (High, Rational_Zero).Err.Kind = Invalid_Input,
          "zero divisor");
-      Assert
-        (Dimension_Product (Top, Mass).Err.Kind = No_Value, "product");
+      Assert (Dimension_Product (Top, Mass).Err.Kind = No_Value, "product");
       Assert
         (Dimension_Quotient (Bottom, Mass).Err.Kind = No_Value, "quotient");
-      Assert
-        (Dimension_Power (Bottom, -1).Err.Kind = No_Value, "power");
+      Assert (Dimension_Power (Bottom, -1).Err.Kind = No_Value, "power");
       Assert (Dimension_Power (Top, 0) = (True, Dimensionless), "zero power");
-      Assert
-        (Dimension_Power (Top, 1) = (True, Top), "large valid exponent");
+      Assert (Dimension_Power (Top, 1) = (True, Top), "large valid exponent");
    end Test_Operation_Limits;
 
    overriding

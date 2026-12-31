@@ -56,8 +56,8 @@ is
    function Dimension_Product
      (A, B : Dimension) return Dimension_Results.Result
    is
-      Left : constant Exponent_Array := To_Array (A);
-      Right : constant Exponent_Array := To_Array (B);
+      Left   : constant Exponent_Array := To_Array (A);
+      Right  : constant Exponent_Array := To_Array (B);
       Output : Exponent_Array;
    begin
       for I in Output'Range loop
@@ -72,8 +72,8 @@ is
    function Dimension_Quotient
      (A, B : Dimension) return Dimension_Results.Result
    is
-      Left : constant Exponent_Array := To_Array (A);
-      Right : constant Exponent_Array := To_Array (B);
+      Left   : constant Exponent_Array := To_Array (A);
+      Right  : constant Exponent_Array := To_Array (B);
       Output : Exponent_Array;
    begin
       for I in Output'Range loop
@@ -88,7 +88,7 @@ is
    function Dimension_Power
      (A : Dimension; K : Integer) return Dimension_Results.Result
    is
-      Input : constant Exponent_Array := To_Array (A);
+      Input  : constant Exponent_Array := To_Array (A);
       Output : Exponent_Array;
    begin
       for I in Output'Range loop
