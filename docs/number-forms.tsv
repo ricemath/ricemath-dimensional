@@ -1,0 +1,56 @@
+module	function	f64	f32	uncertain	ratio	integer	formula	example	reason
+catalog	catalog	-	-	-	-	-			no real number
+catalog	find	-	-	-	-	-			no real number
+convection	grashof	yes	native	yes	exact	yes	g * beta * dt * l * l * l / (nu * nu)	2.0_f64, 0.5, 4.0, 2.0, 2.0	all forms available
+convection	rayleigh	yes	native	yes	exact	yes	g * beta * dt * l * l * l / (nu * alpha)	2.0_f64, 0.5, 4.0, 2.0, 2.0, 1.0	all forms available
+convection	richardson	yes	native	yes	exact	yes	g * beta * dt * l / (v * v)	2.0_f64, 0.5, 4.0, 2.0, 2.0	all forms available
+convection	eckert	yes	native	yes	exact	yes	v * v / (cp * dt)	2.0_f64, 2.0, 4.0	all forms available
+flow	reynolds	yes	native	yes	exact	yes	rho * v * l / (mu)	998.2_f64, 1.5, 0.05, 1.002e-3	all forms available
+flow	reynolds_kinematic	yes	native	yes	exact	yes	v * l / (nu)	1.5_f64, 0.05, 1.0e-6	all forms available
+flow	mach	yes	native	yes	exact	yes	v / (c)	170.0_f64, 340.0	all forms available
+flow	froude	yes	native	yes	rounded	yes		3.0_f64, 2.0, 4.5	ratio: square-root definition rounds each input to f64
+flow	euler	yes	native	yes	exact	yes	dp / (rho * v * v)	-8.0_f64, 2.0, 2.0	all forms available
+forces	strouhal	yes	native	yes	exact	yes	f * l / (v)	3.0_f64, 2.0, 4.0	all forms available
+forces	knudsen	yes	native	yes	-	-		2.0_f64, 4.0	ratio: generator formula parser treats parameter lambda as a keyword
+forces	weber	yes	native	yes	exact	yes	rho * v * v * l / (sigma)	3.0_f64, 2.0, 4.0, 2.0	all forms available
+forces	capillary	yes	native	yes	exact	yes	mu * v / (sigma)	3.0_f64, 2.0, 4.0	all forms available
+forces	bond	yes	native	yes	exact	yes	drho * g * l * l / (sigma)	3.0_f64, 2.0, 4.0, 2.0	all forms available
+forces	archimedes	yes	native	yes	exact	yes	rho * drho * g * l * l * l / (mu * mu)	1.0_f64, 1.0, 1.0, 1.0, 1.0	all forms available
+forces	galilei	yes	native	yes	exact	yes	g * l * l * l / (nu * nu)	1.0_f64, 1.0, 1.0	all forms available
+forces	morton	yes	native	yes	exact	yes	g * mu * mu * mu * mu * drho / (rho * rho * sigma * sigma * sigma)	1.0_f64, 1.0, 1.0, 1.0, 1.0	all forms available
+forces	ohnesorge	yes	native	yes	rounded	yes		1.0_f64, 1.0, 1.0, 1.0	ratio: square-root definition rounds each input to f64
+forces	dean	yes	native	yes	rounded	yes		1.0_f64, 1.0, 1.0, 1.0, 1.0	ratio: square-root definition rounds each input to f64
+forces	rossby	yes	native	yes	exact	yes	v / (f * l)	1.0_f64, 1.0, 1.0	all forms available
+forces	ekman	yes	native	yes	exact	yes	nu / (f * l * l)	1.0_f64, 1.0, 1.0	all forms available
+forces	cauchy	yes	native	yes	exact	yes	rho * v * v / (k_bulk)	1.0_f64, 1.0, 1.0	all forms available
+forces	stokes_number	yes	native	yes	exact	yes	tau * v / (l)	1.0_f64, 1.0, 1.0	all forms available
+forces	hartmann	yes	native	yes	rounded	yes		1.0_f64, 1.0, 1.0, 1.0	ratio: square-root definition rounds each input to f64
+heat	prandtl	yes	native	yes	exact	yes	cp * mu / (k)	2.0_f64, 3.0, 4.0	all forms available
+heat	nusselt	yes	native	yes	exact	yes	h * l / (k)	3.0_f64, 2.0, 4.0	all forms available
+heat	biot	yes	native	yes	exact	yes	h * l / (k)	3.0_f64, 2.0, 4.0	all forms available
+heat	peclet	yes	native	yes	exact	yes	v * l / (alpha)	3.0_f64, 2.0, 4.0	all forms available
+heat	stanton	yes	native	yes	exact	yes	h / (rho * v * cp)	3.0_f64, 2.0, 1.0, 4.0	all forms available
+heat	fourier	yes	native	yes	exact	yes	alpha * t / (l * l)	2.0_f64, 3.0, 4.0	all forms available
+heat	jakob	yes	native	yes	exact	yes	cp * dt / (h_fg)	2.0_f64, 3.0, 4.0	all forms available
+heat	stefan	yes	native	yes	exact	yes	cp * dt / (l_f)	2.0_f64, 3.0, 4.0	all forms available
+heat	graetz	yes	native	yes	exact	yes	v * d * d / (x * alpha)	2.0_f64, 4.0, 8.0, 2.0	all forms available
+heat	boiling	yes	native	yes	exact	yes	q / (mass_flux * h_fg)	8.0_f64, 2.0, 4.0	all forms available
+mass	schmidt	yes	native	yes	exact	yes	nu / (d)	2.0_f64, 4.0	all forms available
+mass	sherwood	yes	native	yes	exact	yes	hm * l / (d)	3.0_f64, 2.0, 4.0	all forms available
+mass	lewis	yes	native	yes	exact	yes	alpha / (d)	2.0_f64, 4.0	all forms available
+mass	mass_peclet	yes	native	yes	exact	yes	v * l / (d)	3.0_f64, 2.0, 4.0	all forms available
+mass	damkohler	yes	native	yes	exact	yes	k * l / (v)	2.0_f64, 4.0, 1.0	all forms available
+mass	thiele_modulus	yes	native	yes	rounded	yes		2.0_f64, 4.0, 1.0	ratio: square-root definition rounds each input to f64
+mass	mass_stanton	yes	native	yes	exact	yes	hm / (v)	2.0_f64, 4.0	all forms available
+mass	mass_biot	yes	native	yes	exact	yes	hm * l / (d)	3.0_f64, 2.0, 4.0	all forms available
+matrix	rank	-	-	-	-	-			no real number
+matrix	product_dimension	-	-	-	-	-			no real number
+notation	format_dimension	-	-	-	-	-			no real number
+notation	parse_dimension	-	-	-	-	-			no real number
+nullspace	nullspace_basis	-	-	-	-	-			no real number
+pi	default_repeating	-	-	-	-	-			no real number
+pi	repeating_by_preference	-	-	-	-	-			no real number
+pi	is_repeating_set	-	-	-	-	-			no real number
+pi	pi_groups	-	-	-	-	-			no real number
+pi	pi_value	yes	native	-	-	-		&[Fraction::from_int(-1)], &[4.0]	uncertain: to do; ratio: generator imports Fraction twice
+pi	prototype_value	yes	native	-	-	-		&[Fraction::from_int(1)], &[4.0], &[1.0], 0	uncertain: to do; ratio: generator imports Fraction twice
