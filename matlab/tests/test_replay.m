@@ -15,6 +15,9 @@ function test_replay()
         assert(any(strcmp(row{1}, {'R', 'B'})), 'Expected a result line');
         count = count + strcmp(row{1}, 'R');
         seen{end + 1} = row{3};
+        if strcmp(row{3}, 'catalog')
+            seen{end + 1} = 'catalog_len';
+        end
         try
             args = decode_hex(row{5});
             [inputs, width] = arguments_for(row{3}, args, row{2});
@@ -43,7 +46,7 @@ function test_replay()
     fprintf('%s\n', differences{1:min(10, numel(differences))});
     assert(strcmp(lines{end}, sprintf('END %d', count)), 'END count mismatch');
     names = ricemath_dimensional_mex('functions');
-    assert(isempty(setdiff(names, [seen {'version', 'catalog_len'}])), 'Missing bound function');
+    assert(isempty(setdiff(names, [seen {'version'}])), 'Missing bound function');
     assert(isempty(differences), 'Fixture replay differs');
 end
 

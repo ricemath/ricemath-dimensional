@@ -2275,7 +2275,7 @@ fprintf('%.12g\n', ricemath.dimensional.prototype_value(group, [2 3 4 5], [2 3 6
 
 ### `catalog_len`
 
-- **Call:** `count = ricemath.dimensional.catalog_len()` or `[count, err] = ricemath.dimensional.catalog_len()`.
+- **Call:** `ricemath.dimensional.catalog_len()` returns the count; `[count, err] = ricemath.dimensional.catalog_len()` also returns an empty error output.
 - **Inputs:** None.
 - **Result:** A `uint64` scalar giving the number of catalog entries. `err` is empty.
 - **Errors:** Extra inputs raise `ricemath:dimensional:invalid_input`.
