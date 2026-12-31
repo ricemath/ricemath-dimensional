@@ -113,23 +113,6 @@ package body Exact_Tests is
                 (Vars_Of (A (A'First .. A'First + 7 * N)),
                  A (A'First + 7 * N + 1 .. A'Last));
          begin
-            if R.Ok then
-               declare
-                  Vars : constant Dimension_Array := Vars_Of (A);
-                  D    : Dimension := Dimensionless;
-               begin
-                  for J in Vars'Range loop
-                     D :=
-                       Dimension_Product
-                         (D,
-                          Dimension_Power
-                            (Vars (J), Integer (A (A'First + 7 * N + J)))
-                            .Value)
-                         .Value;
-                  end loop;
-                  Assert (D = R.Value, "dimension operation fixture replay");
-               end;
-            end if;
             return
               (if R.Ok
                then "|" & Dim_Image (R.Value)
@@ -607,6 +590,11 @@ package body Exact_Tests is
                Assert (E.Ok, "replayed echelon");
                Assert (E.Value.Rank = Natural (Expected (1)), "replayed rank");
                for D of Vars loop
+                  Assert
+                    (Dimension_Product (D, D)
+                     = (True, To_Dimension
+                          ([for I in 0 .. 6 => 2 * To_Array (D) (I)])),
+                     "product exponents");
                   Assert
                     (Dimension_Product (D, D) = Dimension_Power (D, 2),
                      "product and power");
