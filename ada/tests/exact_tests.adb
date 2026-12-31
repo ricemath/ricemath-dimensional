@@ -592,7 +592,8 @@ package body Exact_Tests is
                for D of Vars loop
                   Assert
                     (Dimension_Product (D, D)
-                     = (True, To_Dimension
+                     = (True,
+                        To_Dimension
                           ([for I in 0 .. 6 => 2 * To_Array (D) (I)])),
                      "product exponents");
                   Assert
