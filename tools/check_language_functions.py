@@ -226,7 +226,7 @@ def main() -> None:
                 write_gaps(gap_file, lost, rows)
             errors = check(lost, rows, read_gaps(gap_file))
         except ValueError as error:
-            sys.exit(f"{error}. Run `python3 -I tools/check_language_functions.py --write` after you fix the name")
+            sys.exit(f"{error}: rename or `git rm` it, then run --write")
     if errors:
         sys.exit("\n".join(errors))
     print(f"languages: good, {len(all_names)} functions, {len(have)} languages")
