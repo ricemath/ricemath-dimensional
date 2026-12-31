@@ -8,3 +8,11 @@ checks the folders, the header and this table, and the gate runs it.
 
 | language | function | reason |
 | --- | --- | --- |
+| ada | catalog_len | the name is Ricemath_Dimensional.Catalog.Catalog'Length |
+| ada | echelon_form | the name is Ricemath_Dimensional.Matrix.Make_Echelon |
+| ada | rational_checked_add | the name is Ricemath_Dimensional.Matrix.Checked_Add |
+| ada | rational_checked_div | the name is Ricemath_Dimensional.Matrix.Checked_Div |
+| ada | rational_checked_mul | the name is Ricemath_Dimensional.Matrix.Checked_Mul |
+| ada | rational_checked_neg | the name is Ricemath_Dimensional.Matrix.Checked_Neg |
+| ada | rational_checked_sub | the name is Ricemath_Dimensional.Matrix.Checked_Sub |
+| ada | rational_new | the name is Ricemath_Dimensional.Matrix.Reduce |
