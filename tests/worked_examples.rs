@@ -1,3 +1,5 @@
+//! Checks the printed results on the worked examples page.
+
 use ricemath_dimensional::{Dimension, MAX_VARIABLES, nullspace_basis, prandtl, rank, reynolds};
 
 #[test]
@@ -11,7 +13,10 @@ fn worked_examples_match_the_printed_results() -> Result<(), ricemath_dimensiona
     let page = std::fs::read_to_string(folder.join("examples.md"))
         .expect("worked examples page must be present");
     let expected = [
-        format!("Re = {:.0} (unit 1)\n", reynolds(1000.0_f64, 2.0, 0.05, 0.001)?),
+        format!(
+            "Re = {:.0} (unit 1)\n",
+            reynolds(1000.0_f64, 2.0, 0.05, 0.001)?
+        ),
         format!("Pr = {:.1} (unit 1)\n", prandtl(4.0_f64, 2.0, 8.0)?),
         {
             let variables = [Dimension::LENGTH, Dimension::TIME, Dimension::SPEED];
@@ -26,15 +31,31 @@ fn worked_examples_match_the_printed_results() -> Result<(), ricemath_dimensiona
         },
     ];
     let sections: Vec<_> = page.split("\n## ").skip(1).collect();
-    assert!(sections.len() >= 3, "page must have at least three examples");
+    assert!(
+        sections.len() >= 3,
+        "page must have at least three examples"
+    );
     for (index, section) in sections.iter().take(3).enumerate() {
-        assert!(section.contains("```rust\n"), "example {} has no Rust block", index + 1);
-        assert!(section.contains("```python\n"), "example {} has no Python block", index + 1);
+        assert!(
+            section.contains("```rust\n"),
+            "example {} has no Rust block",
+            index + 1
+        );
+        assert!(
+            section.contains("```python\n"),
+            "example {} has no Python block",
+            index + 1
+        );
         let output = section
             .split_once("```text\n")
             .and_then(|(_, rest)| rest.split_once("```").map(|(text, _)| text))
             .expect("example must have a printed result");
-        assert_eq!(output, expected[index], "example {} printed result", index + 1);
+        assert_eq!(
+            output,
+            expected[index],
+            "example {} printed result",
+            index + 1
+        );
     }
     Ok(())
 }
