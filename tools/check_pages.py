@@ -131,7 +131,11 @@ def install_errors(path: str, text: str) -> list[str]:
     for line in text.splitlines():
         if line.lstrip().startswith("|"):
             continue
-        if re.search(rf"\bnot\s+(?:yet\s+)?(?:on|in)\s+(?:{registries})\b", line, re.I):
+        if re.search(
+            rf"\bnot\s+(?:yet\s+)?(?:on|in)\s+(?:{registries})\b",
+            line,
+            re.IGNORECASE,
+        ):
             errors.append(f"{path}: registry availability claim: {line.strip()}")
     return errors
 
