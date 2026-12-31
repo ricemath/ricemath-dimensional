@@ -1,5 +1,9 @@
 # SVERIF report: Dimensional release 0.1
 
+Repair addendum (2026-12-31): this task does not assign a grade. The grade and gate
+records below describe earlier checks. Current focused evidence is recorded in
+`docs/sverif/followups.md`; the factory must run the whole gate on the repaired head.
+
 Base commit 5691ea3, first check 2026-12-06; recheck 1 on base b499bf7, 2026-12-06. Statements come from docs/sverif/dod.md.
 Fresh points: tests/sverif/generated/fresh_points.tsv, made by tools/sverif/fresh_points.py
 (mpmath 1.4.1 at 60 digits, upstream 1.3.1 as route X). Tests: tests/sverif.rs.
@@ -103,11 +107,11 @@ SKIPPED statements are grouped in findings F4 and F5. Nothing is marked yes with
 | D5.15 | yes | capi/tests/replay.rs `replay_extensions_match_core_and_fixture_errors` runs in the gate; F1 and F2 closed |
 | D6.1 | yes | T: `d6_1_every_public_function_has_the_doc_sections` (`# Usage`, `# Examples`, `# See also` on every `pub fn` of src/) and `d6_1_float_functions_document_errors`; citation honesty not machine-checked |
 | D6.2 | yes | T: `d6_2_float_functions_document_the_f32_rule` passes with no D6.2 gaps line: every float `pub fn` rustdoc mentions `f32` (fix row R3-1 closed F3) |
-| D6.3 | PARTIAL | T: `d6_3_public_items_have_compiled_examples`: every `pub fn` of src/ has a fenced example under `# Examples` (compiled by `cargo test --doc`); the types and constants on the D6.3 gaps line have no example. Binding examples not compiled here |
+| D6.3 | yes | T: `d6_3_public_items_have_compiled_examples` requires fenced examples under `# Examples` on every discovered function, type and constant, with no gap exemptions; `cargo test --offline --locked -j 2 --doc -p ricemath-dimensional`: 193 passed, including the deprecated alias compile-fail example. Binding examples remain covered by their gate steps. |
 | D6.4 | yes | T: `d6_4_integer_dimension_and_half_integer_pi_exponents` (integer base exponents in the pi guide and the `Dimension` rustdoc, half-integer domain in the `pi_value` rustdoc, no guide claims rational base dimensions) |
-| D6.5 | PARTIAL | T: `d6_5_scope_docs_name_every_spec_and_binding`: every binding folder is named in README.md or PLAN.md; the specs on the D6.5 gaps line have functions that neither file names (a doc discrepancy, not proof that the functions are outside scope) |
+| D6.5 | yes | T: `d6_5_scope_docs_name_every_spec_and_binding` passes with no gap exemptions: every current spec function and binding folder is named in README.md or PLAN.md; the repair already exists on the task base. |
 | D6.6 | yes | T: `d6_6_examples_and_catalog_hold_no_conversion_factor_or_property_table` (word scan of examples/ and src/catalog.rs; no decimal number in the catalog code) |
-| D6.7 | PARTIAL | T: `d6_7_error_order_and_f32_overflow_documented`: README.md, docs/go.md, docs/perl.md and docs/excel.md state the signature order; src/error.rs documents result overflow as NoValue; the D6.7 gaps line lists the rest |
+| D6.7 | yes | T: `d6_7_error_order_and_f32_overflow_documented` passes with no gap exemptions. All eight binding guides state signature order; src/error.rs distinguishes f32 argument overflow (InvalidInput) from result overflow (NoValue). |
 | D7.1 | yes | M: `check_fixtures: 6 files match tests/fixtures/MANIFEST`; fresh points come from mpmath and upstream, never from the crate |
 | D7.2 | yes | T: `d7_2_every_spec_route_has_counted_rows`: for each of the 55 spec functions it counts the rows of tests/fixtures, tests/data and the fresh points by type; each has route O rows (f64 and f32 for float specs), route X rows or the named unavailable-X case (notation, catalog: 0 x rows), and each route names a test file with tests |
 | D7.3 | yes | T: `d7_3_d7_4_perturbed_results_are_rejected` (a result one unit past the bound, a 0.1 percent error and a sign flip are rejected) |
@@ -116,11 +120,8 @@ SKIPPED statements are grouped in findings F4 and F5. Nothing is marked yes with
 | D7.6 | yes | T: `fresh_points_are_not_fixtures`; the first line of the tsv names the script, date, mpmath 1.4.1 and upstream 1.3.1 |
 | D7.7 | yes | `#![forbid(unsafe_code)]` in src/lib.rs:51; `cargo build --offline --release --no-default-features` finishes; gate exit 0, last line GATE GREEN (no_std allocation and libm-only dependency not inspected line by line) |
 
-D6.3 gaps: these public types and constants have no example in their rustdoc: `Factor`, `Number`, `BASE_COUNT`, `BASE_SYMBOLS`, `Dimension`, `DIMENSIONLESS`, `MASS`, `LENGTH`, `TIME`, `CURRENT`, `TEMPERATURE`, `AMOUNT`, `LUMINOUS_INTENSITY`, `AREA`, `VOLUME`, `FREQUENCY`, `SPEED`, `ACCELERATION`, `FORCE`, `PRESSURE`, `ENERGY`, `POWER`, `DENSITY`, `DYNAMIC_VISCOSITY`, `DIFFUSIVITY`, `SURFACE_TENSION`, `SPECIFIC_HEAT`, `THERMAL_CONDUCTIVITY`, `HEAT_TRANSFER_COEFFICIENT`, `EXPANSION_COEFFICIENT`, `Error`, `Sealed`, `Float`, `VERSION`, `MAX_VARIABLES`, `MAX_EXPONENT`, `Echelon`, `Rational`, `ZERO`, `ONE`. Source files are outside this row; a later row adds the examples.
 
-D6.5 gaps: none. README.md and PLAN.md name every function of the current specs.
 
-D6.7 gaps: these binding docs do not state the first-invalid-argument signature order: `docs/c-api.md`, `docs/wasm.md`, `docs/python.md`, `docs/matlab.md`, `docs/excel-xll.md`; no doc states that an `f32 argument overflow` gives InvalidInput. A later document row adds them.
 
 Docs check (D6.1 partial): L reports that all public functions have the required rustdoc sections.
 
@@ -133,9 +134,9 @@ Docs check (D6.1 partial): L reports that all public functions have the required
   python/tests/test_replay.py runs in the pytest step of the gate. Both pass in the gate.
 - **F3 (closed, D6.2)**: fix row R3-1 added the f32 sentence to the rustdoc of the 18 listed functions
   (src/forces.rs, src/heat.rs, src/mass.rs) and removed the D6.2 gaps line; the D6.2 test now passes without it.
-- **F4 (grade B, D6.3, D6.5, D6.7)**: fix row R3-2 added named witness tests for D6.3 to D6.7 and D7.2 (see the statement rows). D6.4, D6.6 and D7.2 are yes. D6.3, D6.5 and D6.7 are PARTIAL: their tests pass only because the gaps lines list the missing examples and doc sentences, and a listed item that gets fixed makes the test fail until it is removed from the list. The fixes change src/ or docs outside this row, so they are follow-up rows.
+- **F4 (repaired, D6.3, D6.5, D6.7)**: compiled public-item examples, scope-name coverage and binding error documentation now pass strict witnesses without report exemptions. See the repair ledger in followups.md.
 - **F5 (grade B, D1.16; D1.17 closed)**: D1.16 needs the upstream documentation inventory (no network); recheck 3 tried again and it is still not available, so D1.16 stays SKIPPED. D1.17 is closed in recheck 3: the test `d1_17_later_numbers_are_covered_and_cuts_have_no_public_function` passes (58 passed, 0 ignored). Note: PLAN.md still lists the eight named numbers under Later although current specs cover them; that is a document discrepancy for a later row.
-- **F4 recheck 3**: the D6.3, D6.5 and D6.7 tests pass (58 passed, 0 ignored) and each still finds its gaps line needed: the test fails for a listed item that is fixed, so the lists are current. The fixes change src/, README.md, PLAN.md or docs/, outside this row. F4 stays open at grade B.
+- Historical recheck 3 used explicit D6 gap lists; the repair witnesses now reject missing documentation directly.
 - Closed in recheck 2 with evidence (51 passed, 0 ignored): D5.4 to D5.6, D5.9, D5.10, D5.12, D5.14 (fix row R2-1 witnesses), D7.3 to D7.5 (fix row R2-2).
 
 ## Tools missing

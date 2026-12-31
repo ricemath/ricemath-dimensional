@@ -10,8 +10,8 @@ use crate::float::Float;
 /// Why a function gave no value.
 ///
 /// The first invalid argument in signature order is reported, even if a numerator is zero.
-/// An argument that becomes nonfinite after conversion to f32 gives InvalidInput.
-/// With valid finite arguments, result overflow gives NoValue.
+/// An argument that becomes nonfinite after conversion to `f32` gives `InvalidInput`.
+/// With valid finite arguments, result overflow gives `NoValue`.
 ///
 /// # Examples
 /// ```
