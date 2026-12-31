@@ -17,30 +17,42 @@ static void exact_echelon(HMODULE dll, const double *values, size_t count) {
     }
     check(compare(actual, out, n, 0));
 }
+static void invalid_rational(One fn, const double *values, size_t n) {
+    XLOPER12 storage[2]; XLOPER12 input = vector(storage, values, n); error(fn(&input));
+}
+static void invalid_dimension(Pair fn, const double *values) {
+    XLOPER12 storage[7]; XLOPER12 input = vector(storage, values, 7); error(fn(&input, &input));
+}
+static void invalid_power(Format fn, double first, double exponent) {
+    const double values[7] = {first, 0, 0, 0, 0, 0, 0};
+    XLOPER12 storage[7]; XLOPER12 input = vector(storage, values, 7); error(fn(&input, exponent));
+}
 static void exact_edges(HMODULE dll) {
     LOAD(Zero, version, "xll_version"); check(same(version(), rm_dimensional_version()));
     LOAD(Two, make, "xll_rational_new"); LOAD(One, neg, "xll_rational_checked_neg");
     LOAD(Pair, add, "xll_rational_checked_add"); LOAD(Pair, div, "xll_rational_checked_div");
     LOAD(Pair, mul, "xll_rational_checked_mul");
-    double values[] = {2, 3}; double zero[] = {0, 1};
+    const double values[] = {2, 3}; const double zero[] = {0, 1};
     XLOPER12 ac[2]; XLOPER12 zc[2]; XLOPER12 a = vector(ac, values, 2); XLOPER12 z = vector(zc, zero, 2);
     error(make(1, 0)); error(make(0.5, 1)); error(make(DBL_MAX, 1));
     error(neg(NULL)); error(add(&a, NULL)); error(div(&a, &z));
-    ac[1].val.num = 0; error(neg(&a)); ac[1].val.num = 3;
-    a.val.array.columns = 1; error(neg(&a)); a.val.array.columns = 2;
-    ac[0].xltype = xltypeStr; error(neg(&a)); ac[0].xltype = xltypeNum;
-    ac[0].val.num = 9007199254740991.0; ac[1].val.num = 1;
-    error(add(&a, &a)); error(mul(&a, &a));
-    ac[0].val.num = 9007199254740992.0; error(neg(&a));
+    const double bad_den[] = {2, 0}; const double large[] = {9007199254740992.0, 1};
+    invalid_rational(neg, bad_den, 2); invalid_rational(neg, values, 1); invalid_rational(neg, large, 2);
+    XLOPER12 text = {.xltype = xltypeStr}; XLOPER12 text_input = {.xltype = xltypeMulti};
+    text_input.val.array.lparray = &text; text_input.val.array.rows = 1; text_input.val.array.columns = 1; error(neg(&text_input));
+    const double max[] = {9007199254740991.0, 1}; XLOPER12 mc[2]; XLOPER12 m = vector(mc, max, 2);
+    error(add(&m, &m)); error(mul(&m, &m));
     LOAD(Pair, product, "xll_dimension_product"); LOAD(Pair, quotient, "xll_dimension_quotient");
     LOAD(Format, power, "xll_dimension_power"); LOAD(One, form, "xll_echelon_form");
     double dims[112] = {0}; XLOPER12 dc[112]; XLOPER12 d = vector(dc, dims, 7);
     error(product(&d, NULL)); error(quotient(NULL, &d)); error(power(&d, 0.5)); error(power(&d, 2147483648.0));
-    dc[0].val.num = INT32_MAX; error(power(&d, 2)); error(product(&d, &d));
-    dc[0].val.num = INT32_MIN; dc[1].val.num = 0; error(power(&d, -1));
-    dc[0].val.num = 0.5; error(product(&d, &d)); dc[0].val.num = 0;
-    d.val.array.columns = 6; error(power(&d, 1)); d.val.array.columns = 7;
-    error(form(NULL)); dc[0].val.num = 17; error(form(&d));
+    const double max_dimension[7] = {INT32_MAX, 0, 0, 0, 0, 0, 0};
+    const double fractional_dimension[7] = {0.5, 0, 0, 0, 0, 0, 0};
+    invalid_power(power, INT32_MAX, 2); invalid_dimension(product, max_dimension);
+    invalid_power(power, INT32_MIN, -1); invalid_dimension(product, fractional_dimension);
+    XLOPER12 short_input = vector(dc, dims, 6); error(power(&short_input, 1));
+    const double large_dimension[7] = {17, 0, 0, 0, 0, 0, 0};
+    XLOPER12 large_input = vector(dc, large_dimension, 7); error(form(NULL)); error(form(&large_input));
     dims[1] = 2; dims[8] = 1; exact_echelon(dll, dims, 14);
     exact_echelon(dll, dims, 112);
 }

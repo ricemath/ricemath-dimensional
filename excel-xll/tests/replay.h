@@ -51,16 +51,8 @@ static XLOPER12 *invoke_similarity(HMODULE dll, const char *proc, const char *na
         if (n != head+2*k+1) { return NULL; }
         v[2] = vector(storage[2], a+head+k, k); LOAD(Prototype, f, proc); return f(&v[0], &v[1], &v[2], a[n-1]);
 }
-static XLOPER12 *invoke_list(HMODULE dll, const char *proc, const char *name, const double *a, size_t n) {
-    static XLOPER12 storage[3][1024]; static XLOPER12 v[3]; XCHAR text[1025] = {0};
-    if (strcmp(name, "parse_dimension") == 0 || strcmp(name, "find") == 0) {
-        char bytes[1024] = {0}; if (n > sizeof(bytes)) { return NULL; }
-        for (size_t i = 0; i < n; ++i) { bytes[i] = (char)(unsigned char)a[i]; }
-        int chars = MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, bytes, (int)n, (wchar_t *)(text+1), 1024);
-        if (chars == 0 && n != 0) { return NULL; }
-        text[0] = (XCHAR)chars; v[0].xltype = xltypeStr; v[0].val.str = text;
-        LOAD(One, f, proc); return f(&v[0]);
-    }
+static XLOPER12 *invoke_exact(HMODULE dll, const char *proc, const char *name, const double *a, size_t n) {
+    static XLOPER12 storage[2][1024]; XLOPER12 v[2];
     if (strcmp(name, "dimension_power") == 0) {
         if (n != 8) { return NULL; } v[0] = vector(storage[0], a, 7); LOAD(Format, f, proc); return f(&v[0], a[7]);
     }
@@ -77,6 +69,18 @@ static XLOPER12 *invoke_list(HMODULE dll, const char *proc, const char *name, co
     }
     if (strcmp(name, "echelon_form") == 0) {
         v[0] = vector(storage[0], a, n); LOAD(One, f, proc); return f(&v[0]);
+    }
+    return NULL;
+}
+static XLOPER12 *invoke_list(HMODULE dll, const char *proc, const char *name, const double *a, size_t n) {
+    static XLOPER12 storage[3][1024]; static XLOPER12 v[3]; XCHAR text[1025] = {0};
+    if (strcmp(name, "parse_dimension") == 0 || strcmp(name, "find") == 0) {
+        char bytes[1024] = {0}; if (n > sizeof(bytes)) { return NULL; }
+        for (size_t i = 0; i < n; ++i) { bytes[i] = (char)(unsigned char)a[i]; }
+        int chars = MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, bytes, (int)n, (wchar_t *)(text+1), 1024);
+        if (chars == 0 && n != 0) { return NULL; }
+        text[0] = (XCHAR)chars; v[0].xltype = xltypeStr; v[0].val.str = text;
+        LOAD(One, f, proc); return f(&v[0]);
     }
     if (strcmp(name, "format_dimension") == 0) {
         if (n != 8) { return NULL; } v[0] = vector(storage[0], a, 7); LOAD(Format, f, proc); return f(&v[0], a[7]);
@@ -98,6 +102,9 @@ static XLOPER12 *invoke(HMODULE dll, size_t row, const double *a, size_t n) {
     if (strcmp(rows[row].type, TYPE_FOUR) == 0 && n == 4) { LOAD(Four, f, proc); return f(a[0], a[1], a[2], a[3]); }
     if (strcmp(rows[row].type, TYPE_FIVE) == 0 && n == 5) { LOAD(Five, f, proc); return f(a[0], a[1], a[2], a[3], a[4]); }
     if (strcmp(rows[row].type, TYPE_SIX) == 0 && n == 6) { LOAD(Six, f, proc); return f(a[0], a[1], a[2], a[3], a[4], a[5]); }
+    if (strncmp(proc+4, "dimension_", 10) == 0 || strncmp(proc+4, "rational_", 9) == 0 || strcmp(proc+4, "echelon_form") == 0) {
+        return invoke_exact(dll, proc, proc+4, a, n);
+    }
     return invoke_list(dll, proc, proc+4, a, n);
 }
 static int bits_equal(double a, double b) {

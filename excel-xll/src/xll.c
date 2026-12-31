@@ -175,7 +175,7 @@ static int safe_integer(int64_t value) {
 static XLOPER12 *rational_result(int32_t code, rm_dimensional_rational value) {
     if (code != 0) { return finish(code, 0); }
     if (safe_integer(value.num) == 0 || safe_integer(value.den) == 0) { return finish(RM_DIMENSIONAL_NO_VALUE, 0); }
-    double out[] = {(double)value.num, (double)value.den};
+    const double out[] = {(double)value.num, (double)value.den};
     return spill(0, out, 2);
 }
 static int read_rational(XLOPER12 *input, rm_dimensional_rational *value) {
