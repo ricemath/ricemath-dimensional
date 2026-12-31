@@ -535,7 +535,3 @@ fn evaluate<T: Float>(h: &[i64], m: &[T], p: Option<(&[T], usize, i64)>) -> Resu
     crate::scaled::sqrt_ratio(num.get(..ni).unwrap_or(&[]), den.get(..di).unwrap_or(&[]))
 }
 
-#[rustfmt::skip]
-#[path = "generated/pi.rs"]
-mod forms;
-pub use forms::*;
