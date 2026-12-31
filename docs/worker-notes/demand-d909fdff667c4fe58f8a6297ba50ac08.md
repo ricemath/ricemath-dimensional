@@ -1,0 +1,5 @@
+# Worker notes demand-d909fdff667c4fe58f8a6297ba50ac08
+- Plan: replace tools/gen_number_forms.py with the full text (tabs written to scratch, expanded to 4 spaces), check sha256.
+- Then add gate step (tools/gate.d/12-number-forms.sh or gate.sh), AGENTS.md section '## Number forms', CHANGELOG entry.
+- Run only focused checks: the python --check and the lint script. Do not run the whole gate.
+- Turn ~5: gate step and AGENTS section already exist; main work = replace tools/gen_number_forms.py, then CHANGELOG.d part.
