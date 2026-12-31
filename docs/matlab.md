@@ -2273,6 +2273,24 @@ fprintf('%.12g\n', ricemath.dimensional.prototype_value(group, [2 3 4 5], [2 3 6
 
 - **Method:** Solves the equal group values with scaled products and a square root.
 
+### `catalog_len`
+
+- **Call:** `count = ricemath.dimensional.catalog_len()` or `[count, err] = ricemath.dimensional.catalog_len()`.
+- **Inputs:** None.
+- **Result:** A `uint64` scalar giving the number of catalog entries. `err` is empty.
+- **Errors:** Extra inputs raise `ricemath:dimensional:invalid_input`.
+- **Method:** Calls the C catalog length function. Use zero-based indices below this count with `ricemath.dimensional.catalog`.
+
+<!-- checked example -->
+```matlab
+count = ricemath.dimensional.catalog_len();
+fprintf('%d\n', isempty(ricemath.dimensional.catalog(count - uint64(1)))));
+```
+
+```text
+0
+```
+
 ### `version`
 
 - **In plain words:** Gives the version text of the library. Use it to check which library your program calls.

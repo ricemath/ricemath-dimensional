@@ -300,6 +300,18 @@ def generate() -> tuple[dict[Path, str], list[str], list[str]]:
             "% Errors: ricemath:dimensional:<kind>, with C field and reason.\n" + COPYRIGHT +
             f"    [varargout{{1:nargout}}] = ricemath_dimensional_call('{name}',"
             " varargin{:});\nend\n")
+    names.append("catalog_len")
+    code += ["static mxArray *call_catalog_len(int nrhs, const mxArray *args[], mxArray **fault) {",
+             "require_count(nrhs, 0);", "(void)args;", "(void)fault;",
+             "uint64_t result = (uint64_t)rm_dimensional_catalog_len();",
+             "mxArray *out = mxCreateNumericMatrix(1, 1, mxUINT64_CLASS, mxREAL);",
+             "memcpy(mxGetData(out), &result, sizeof(result));", "return out; }"]
+    files[DEST / "+ricemath/+dimensional/catalog_len.m"] = (
+        "function varargout = catalog_len(varargin)\n"
+        "% CATALOG_LEN Return the number of entries in the C catalog.\n"
+        "% Usage: count = ricemath.dimensional.catalog_len(); no inputs.\n"
+        "% Output: uint64 scalar; the optional second output is empty.\n" + COPYRIGHT +
+        "    [varargout{1:nargout}] = ricemath_dimensional_call('catalog_len', varargin{:});\nend\n")
     code += ["static const char *function_names[] = {" +
              ",".join(f'"{n}"' for n in [*names, "version"]) + "};",
              ("static mxArray *dispatch(const char *name, int nrhs, const mxArray *args[],"
