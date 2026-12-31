@@ -8,3 +8,5 @@ Ada build succeeds with warnings as errors; added README and function-page links
 All 26 AUnit tests pass. mw-test cannot run Rust tests because it injects the unsupported --collect-only option into Cargo; using the equivalent focused cargo test command instead.
 Final replay exposed a test-only mistake: sequential dimension products can overflow before later cancellation. Replaced that added cross-check with independent component checks on generated repeating rows; the production operations were correct.
 Focused Rust checks passed: 7 Ada coverage tests and 10 language-page/parity tests. Node Ada gate tests passed 9/9; Ada formatting and gnatcheck passed, with proof and final replay still running.
+Final AUnit rerun passes all 26 tests, plus literal and measured programs. Fixture hashes and bibliography checks pass; Ada proof step reported partial representation data and is still running.
+Final checks: 26 AUnit, 17 Rust and 9 Node tests pass; no fixture changes; checker confirms 181 to 170 Ada gaps. All task code and documentation are complete; awaiting focused Ada proof completion before handoff.
