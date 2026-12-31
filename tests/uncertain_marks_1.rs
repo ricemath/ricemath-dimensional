@@ -39,7 +39,9 @@ fn list_products_give_the_caller_monte_carlo_reason() {
     // Given list products, when no measured form is supplied, then the allowed reason explains why.
     let lists = Path::new(env!("CARGO_MANIFEST_DIR")).join("docs/number-forms");
     if !lists.is_dir() {
-        println!("number-form lists are absent in the unpacked package; skipping repository reasons");
+        println!(
+            "number-form lists are absent in the unpacked package; skipping repository reasons"
+        );
         return;
     }
     for (module, name) in FUNCTIONS {
