@@ -6,6 +6,8 @@ static int coverage(HMODULE dll) {
         "strouhal", "knudsen", "weber", "capillary", "bond", "archimedes", "galilei", "morton", "ohnesorge", "dean", "rossby", "ekman", "cauchy", "stokes_number", "hartmann",
         "prandtl", "nusselt", "biot", "peclet", "stanton", "fourier", "jakob", "stefan", "graetz", "boiling",
         "schmidt", "sherwood", "lewis", "mass_peclet", "damkohler", "thiele_modulus", "mass_stanton", "mass_biot",
+        "dimension_power", "dimension_product", "dimension_quotient", "echelon_form",
+        "rational_new", "rational_checked_add", "rational_checked_sub", "rational_checked_mul", "rational_checked_div", "rational_checked_neg", "version",
         "rank", "product_dimension", "format_dimension", "parse_dimension", "nullspace_basis", "default_repeating", "repeating_by_preference", "is_repeating_set", "pi_groups", "pi_value", "prototype_value"
     };
     int missing = 0;
