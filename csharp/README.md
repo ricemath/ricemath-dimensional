@@ -15,7 +15,7 @@ Each function has a form for `double` and a form for `float`. The assembly is `R
 ## Install
 
 ```text
-dotnet add package RiceMath.Dimensional
+dotnet add package RiceMath.Dimensional --version 0.1.2
 ```
 
 If the registry does not have this version, build it from the source:

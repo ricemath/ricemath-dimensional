@@ -17,7 +17,7 @@ Visual Basic has no separate package. It calls the assembly `RiceMath.Dimensiona
 ## Install
 
 ```text
-dotnet add package RiceMath.Dimensional
+dotnet add package RiceMath.Dimensional --version 0.1.2
 ```
 
 If the registry does not have this version, build it from the source:
