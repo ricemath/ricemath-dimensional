@@ -16,10 +16,16 @@ The library works with the seven base dimensions: mass, length, time, current, t
 
 ## Install
 
-The library is not in the Alire index yet. Use a copy of this repository:
+With Alire, install the crate with this command, using the path of your checkout:
+
+```sh
+alr with ricemath_dimensional --use=<path of the copy>/ada
+```
+
+If the registry does not have this version, build it from the source:
 
 1. Copy the repository: `git clone https://github.com/ricemath/ricemath-dimensional`.
-2. With Alire, add the crate `ricemath_dimensional` from the copy. In your crate, run this command with the path of the copy:
+2. Add the crate `ricemath_dimensional` from the copy:
 
 ```sh
 alr with ricemath_dimensional --use=<path of the copy>/ada
