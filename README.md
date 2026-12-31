@@ -2503,6 +2503,8 @@ Choose the type with a suffix, for example `2.0_f32` or `2.0_f64`.
 A result can overflow one type and fit the other.
 The other functions use `Dimension`, `Fraction` (exact fractions), `usize` (positions), `i64` (powers) and text.
 
+For a numeric function named `mach`, `mach(1.0, 2.0)` takes `f64` and returns `0.5`; `mach_f32(1.0_f32, 2.0_f32)` takes `f32` and rounds one time; and `mach_u(...)` takes measured numbers and returns `0.5` for exact measurements. `mach_ratio(1_i32, 2_i64)` takes integers or exact ratios and returns the exact fraction `1/2` when the formula has an exact result. A 64-bit integer that `f64` cannot hold exactly is an error. The full list is in `docs/number-forms.tsv`.
+
 ## Numbers with an uncertainty
 
 You can give a measured number (value, standard deviation) for each input. The call has the order of the plain call. The value of the result has the bits of the plain result.

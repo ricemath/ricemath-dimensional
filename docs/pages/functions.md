@@ -40,6 +40,8 @@ The pipe is 0.05 m wide and the dynamic <abbr title="Viscosity measures resistan
 [reynolds](#reynolds) gives 1000 × 2 × 0.05 / 0.001 = 100000, with unit 1.
 These numbers are test numbers, not property data.
 
+Each numeric function has four input forms: `name` takes `f64`, `name_f32` takes `f32` and rounds one time, `name_u` takes measured numbers, and `name_ratio` takes integers and exact ratios. For example, `mach(1.0, 2.0)` returns `0.5`, and `mach_ratio(1, 2)` returns the exact fraction `1/2`. Ratio results are exact when the function's formula is exact; a square root rounds. A 64-bit integer that `f64` cannot hold exactly is an error. See `docs/number-forms.tsv` for the complete list.
+
 ![Four measurements go into reynolds and give 100000, unit 1.](../images/worked-example-reynolds.svg)
 
 ## Words to know
