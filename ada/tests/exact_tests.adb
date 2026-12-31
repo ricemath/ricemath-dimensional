@@ -563,10 +563,123 @@ package body Exact_Tests is
    function Name (T : Case_Type) return AUnit.Message_String
    is (AUnit.Format ("Exact fixture rows and Rust tests"));
 
+   --  Given generated repeating rows, when exact operations are replayed,
+   --  then dimensions and fractions agree with independent wide arithmetic.
+   procedure Test_Exact_Operations
+     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+      use type Rational_Results.Result;
+      Data : constant Fixture_Reader.Parse_Result :=
+        Fixture_Reader.Read ("../tests/data/repeating.tsv");
+      Rows : Natural := 0;
+   begin
+      Assert (Data.Ok, "repeating data");
+      for Row of Data.Data.Rows loop
+         if To_String (Row (1)) = "repeating_by_preference"
+           and then To_String (Row (3)) = "-"
+         then
+            declare
+               A : constant Integer_Array := Ints (To_String (Row (2)));
+               Vars : constant Dimension_Array := Vars_Of (A);
+               E : constant Echelon_Results.Result := Make_Echelon (Vars);
+               Expected : constant Integer_Array :=
+                 Ints (To_String (Row (4)));
+            begin
+               Rows := Rows + 1;
+               Assert (E.Ok, "replayed echelon");
+               Assert
+                 (E.Value.Rank = Natural (Expected (1)), "replayed rank");
+               for D of Vars loop
+                  Assert
+                    (Dimension_Product (D, D) = Dimension_Power (D, 2),
+                     "product and power");
+                  Assert
+                    (Dimension_Quotient (D, D) = (True, Dimensionless),
+                     "quotient identity");
+                  Assert
+                    (Dimension_Power (D, -1)
+                     = Dimension_Quotient (Dimensionless, D),
+                     "negative power");
+                  for X of To_Array (D) loop
+                     declare
+                        R : constant Rational :=
+                          Reduce (Wide (X), 3).Value;
+                        S : constant Rational :=
+                          Reduce (Wide (X) + 1, 2).Value;
+                        RN : constant Wide := Wide (R.Num);
+                        RD : constant Wide := Wide (R.Den);
+                        SN : constant Wide := Wide (S.Num);
+                        SD : constant Wide := Wide (S.Den);
+                     begin
+                        Assert
+                          (Checked_Add (R, S)
+                           = Reduce (RN * SD + SN * RD, RD * SD), "add");
+                        Assert
+                          (Checked_Sub (R, S)
+                           = Reduce (RN * SD - SN * RD, RD * SD), "sub");
+                        Assert
+                          (Checked_Mul (R, S)
+                           = Reduce (RN * SN, RD * SD), "mul");
+                        Assert
+                          (Checked_Neg (R) = Reduce (-RN, RD), "neg");
+                        Assert
+                          (Checked_Div (R, S)
+                           = Reduce (RN * SD, RD * SN), "div");
+                     end;
+                  end loop;
+               end loop;
+            end;
+         end if;
+      end loop;
+      Assert (Rows > 0, "operation replay rows");
+   end Test_Exact_Operations;
+
+   --  Given integer limits, when checked operations overflow, then they
+   --  return No_Value while cancellation and zero powers remain valid.
+   procedure Test_Operation_Limits
+     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+      use type Rational_Results.Result;
+      High : constant Rational := (Long_Long_Integer'Last, 1);
+      Low : constant Rational := (Long_Long_Integer'First, 1);
+      Top : constant Dimension := (M => Integer'Last, others => 0);
+      Bottom : constant Dimension := (M => Integer'First, others => 0);
+   begin
+      Assert (Checked_Add (High, Rational_One).Err.Kind = No_Value, "add");
+      Assert (Checked_Sub (Low, Rational_One).Err.Kind = No_Value, "sub");
+      Assert (Checked_Mul (High, (2, 1)).Err.Kind = No_Value, "mul");
+      Assert (Checked_Neg (Low).Err.Kind = No_Value, "neg");
+      Assert
+        (Checked_Mul (High, (1, High.Num)) = (True, Rational_One),
+         "reduce before narrowing");
+      Assert
+        (Checked_Sub (Low, Low) = (True, Rational_Zero), "cancellation");
+      Assert (Reduce (0, -5) = (True, Rational_Zero), "zero reduction");
+      Assert (Reduce (1, 0).Err.Kind = Invalid_Input, "zero denominator");
+      Assert
+        (Checked_Div (High, Rational_Zero).Err.Kind = Invalid_Input,
+         "zero divisor");
+      Assert
+        (Dimension_Product (Top, Mass).Err.Kind = No_Value, "product");
+      Assert
+        (Dimension_Quotient (Bottom, Mass).Err.Kind = No_Value, "quotient");
+      Assert
+        (Dimension_Power (Bottom, -1).Err.Kind = No_Value, "power");
+      Assert (Dimension_Power (Top, 0) = (True, Dimensionless), "zero power");
+      Assert
+        (Dimension_Power (Top, 1) = (True, Top), "large valid exponent");
+   end Test_Operation_Limits;
+
    overriding
    procedure Register_Tests (T : in out Case_Type) is
       use AUnit.Test_Cases.Registration;
    begin
+      Register_Routine
+        (T, Test_Exact_Operations'Access, "exact operations replay");
+      Register_Routine
+        (T, Test_Operation_Limits'Access, "exact operation limits");
       Register_Routine (T, Test_Pipe_Flow'Access, "pipe-flow groups");
       Register_Routine
         (T, Test_Error_Order'Access, "error order and wide sums");
