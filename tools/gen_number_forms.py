@@ -1,17 +1,17 @@
 """Write the number forms of each public function: `name_f32` and `name_ratio`, and their list.
 
 usage, always with `python3 -I tools/gen_number_forms.py`:
-    --write MODULE...     write the files of these modules (`sizes` is src/sizes.rs)
-    --check [--complete]  compare the files with the code (complete: each module has a list)
-    --join                write docs/number-forms.tsv from the lists of the modules
+  --write MODULE...     write the files of these modules (`sizes` is src/sizes.rs)
+  --check [--complete]  compare the files with the code (complete: each module has a list)
+  --join                write docs/number-forms.tsv from the lists of the modules
 
 A person edits only docs/number-forms/MODULE.tsv, and there only these columns:
-    formula  the exact formula, when the function has only + - * / and whole powers and no cases:
+  formula  the exact formula, when the function has only + - * / and whole powers and no cases:
            `8 * size / (rate * use)`. `name_ratio` then gives a `Fraction`. Without a formula it
            gives the `f64` result of the plain function.
-    example  arguments of the plain function that give a result: `4e12, 1e9, 0.8`, `&[1.0, 2.0], 3`,
+  example  arguments of the plain function that give a result: `4e12, 1e9, 0.8`, `&[1.0, 2.0], 3`,
            `&mut [0.0; 3]`, `()` for no argument. The generated tests use them.
-    reason   why a form is missing, for example `uncertain: the result is a whole number`.
+  reason   why a form is missing, for example `uncertain: the result is a whole number`.
            To switch a form off, write `-` in its column and a reason.
 A line `# expect: clippy::similar_names` below the first line puts this lint exception in the file.
 A cell with `?` needs a person. The tool writes src/generated/MODULE.rs and the other columns.
