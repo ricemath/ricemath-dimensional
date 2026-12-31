@@ -607,3 +607,8 @@ crate::uncertain::uncertain_functions!(ekman, ekman_u, ekman_propagate, 3; nu: 2
 crate::uncertain::uncertain_functions!(cauchy, cauchy_u, cauchy_propagate, 3; rho: 2, 'P'; v: 4, 'N'; k_bulk: -2, 'P');
 crate::uncertain::uncertain_functions!(stokes_number, stokes_number_u, stokes_number_propagate, 3; tau: 2, 'N'; v: 2, 'N'; l: -2, 'P');
 crate::uncertain::uncertain_functions!(hartmann, hartmann_u, hartmann_propagate, 4; b: 2, 'N'; l: 2, 'P'; sigma_e: 1, 'N'; mu: -1, 'P');
+
+#[rustfmt::skip]
+#[path = "generated/forces.rs"]
+mod forms;
+pub use forms::*;

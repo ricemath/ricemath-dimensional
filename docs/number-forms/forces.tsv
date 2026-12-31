@@ -1,0 +1,16 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+strouhal	yes	native	yes	exact	yes	f * l / (v)	3.0_f64, 2.0, 4.0	all forms available
+knudsen	yes	native	yes	-	-		2.0_f64, 4.0	ratio: generator formula parser treats parameter lambda as a keyword
+weber	yes	native	yes	exact	yes	rho * v * v * l / (sigma)	3.0_f64, 2.0, 4.0, 2.0	all forms available
+capillary	yes	native	yes	exact	yes	mu * v / (sigma)	3.0_f64, 2.0, 4.0	all forms available
+bond	yes	native	yes	exact	yes	drho * g * l * l / (sigma)	3.0_f64, 2.0, 4.0, 2.0	all forms available
+archimedes	yes	native	yes	exact	yes	rho * drho * g * l * l * l / (mu * mu)	1.0_f64, 1.0, 1.0, 1.0, 1.0	all forms available
+galilei	yes	native	yes	exact	yes	g * l * l * l / (nu * nu)	1.0_f64, 1.0, 1.0	all forms available
+morton	yes	native	yes	exact	yes	g * mu * mu * mu * mu * drho / (rho * rho * sigma * sigma * sigma)	1.0_f64, 1.0, 1.0, 1.0, 1.0	all forms available
+ohnesorge	yes	native	yes	rounded	yes		1.0_f64, 1.0, 1.0, 1.0	ratio: square-root definition rounds each input to f64
+dean	yes	native	yes	rounded	yes		1.0_f64, 1.0, 1.0, 1.0, 1.0	ratio: square-root definition rounds each input to f64
+rossby	yes	native	yes	exact	yes	v / (f * l)	1.0_f64, 1.0, 1.0	all forms available
+ekman	yes	native	yes	exact	yes	nu / (f * l * l)	1.0_f64, 1.0, 1.0	all forms available
+cauchy	yes	native	yes	exact	yes	rho * v * v / (k_bulk)	1.0_f64, 1.0, 1.0	all forms available
+stokes_number	yes	native	yes	exact	yes	tau * v / (l)	1.0_f64, 1.0, 1.0	all forms available
+hartmann	yes	native	yes	rounded	yes		1.0_f64, 1.0, 1.0, 1.0	ratio: square-root definition rounds each input to f64

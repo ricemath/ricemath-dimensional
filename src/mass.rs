@@ -356,3 +356,8 @@ crate::uncertain::uncertain_functions!(damkohler, damkohler_u, damkohler_propaga
 crate::uncertain::uncertain_functions!(thiele_modulus, thiele_modulus_u, thiele_modulus_propagate, 3; l: 2, 'N'; k: 1, 'N'; d: -1, 'P');
 crate::uncertain::uncertain_functions!(mass_stanton, mass_stanton_u, mass_stanton_propagate, 2; hm: 2, 'N'; v: -2, 'P');
 crate::uncertain::uncertain_functions!(mass_biot, mass_biot_u, mass_biot_propagate, 3; hm: 2, 'N'; l: 2, 'P'; d: -2, 'P');
+
+#[rustfmt::skip]
+#[path = "generated/mass.rs"]
+mod forms;
+pub use forms::*;

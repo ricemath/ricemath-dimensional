@@ -157,7 +157,8 @@ import urllib.request
 from pathlib import Path
 
 page = Path('docs/pages/functions.md').read_text()
-page += '\n'.join(path.read_text() for path in Path('src').rglob('*.rs'))
+# Generated forms inherit their plain function documentation.
+page += '\n'.join(path.read_text() for path in Path('src').rglob('*.rs') if path.parent.name != 'generated')
 links = sorted(set(re.findall(r'https://en\.wikipedia\.org/wiki/(?:[^\s()]|\([^()\s]*\))+', page)))
 assert links
 

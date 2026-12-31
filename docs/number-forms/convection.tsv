@@ -1,0 +1,5 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+grashof	yes	native	yes	exact	yes	g * beta * dt * l * l * l / (nu * nu)	2.0_f64, 0.5, 4.0, 2.0, 2.0	all forms available
+rayleigh	yes	native	yes	exact	yes	g * beta * dt * l * l * l / (nu * alpha)	2.0_f64, 0.5, 4.0, 2.0, 2.0, 1.0	all forms available
+richardson	yes	native	yes	exact	yes	g * beta * dt * l / (v * v)	2.0_f64, 0.5, 4.0, 2.0, 2.0	all forms available
+eckert	yes	native	yes	exact	yes	v * v / (cp * dt)	2.0_f64, 2.0, 4.0	all forms available

@@ -1,0 +1,9 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+schmidt	yes	native	yes	exact	yes	nu / (d)	2.0_f64, 4.0	all forms available
+sherwood	yes	native	yes	exact	yes	hm * l / (d)	3.0_f64, 2.0, 4.0	all forms available
+lewis	yes	native	yes	exact	yes	alpha / (d)	2.0_f64, 4.0	all forms available
+mass_peclet	yes	native	yes	exact	yes	v * l / (d)	3.0_f64, 2.0, 4.0	all forms available
+damkohler	yes	native	yes	exact	yes	k * l / (v)	2.0_f64, 4.0, 1.0	all forms available
+thiele_modulus	yes	native	yes	rounded	yes		2.0_f64, 4.0, 1.0	ratio: square-root definition rounds each input to f64
+mass_stanton	yes	native	yes	exact	yes	hm / (v)	2.0_f64, 4.0	all forms available
+mass_biot	yes	native	yes	exact	yes	hm * l / (d)	3.0_f64, 2.0, 4.0	all forms available
