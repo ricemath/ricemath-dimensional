@@ -1,7 +1,8 @@
 # SVERIF report: Dimensional release 0.1
 
 Repair addendum (2026-12-31): this task does not assign a grade. The grade and gate
-records below describe earlier checks. Current focused evidence is recorded in
+records below describe earlier checks. Current focused evidence (60 SVERIF tests, 193 doctests, C replay and binding
+checks) is recorded in
 `docs/sverif/followups.md`; the factory must run the whole gate on the repaired head.
 
 Base commit 5691ea3, first check 2026-12-06; recheck 1 on base b499bf7, 2026-12-06. Statements come from docs/sverif/dod.md.
@@ -14,7 +15,7 @@ Grade: **B** (recheck 3, base 07fdc60). Findings F1, F2 and F3 are closed. F4 st
 
 Evidence key: T = `cargo test --offline --test sverif` (recheck 3: 58 passed, 0 ignored); S = stub search;
 L = `python3 -I tools/lint/check_fn_docs.py`; M = `python3 -I tools/check_fixtures.py`.
-SKIPPED statements are grouped in findings F4 and F5. Nothing is marked yes without evidence.
+The remaining SKIPPED statement is D1.16 in F5; F4 is repaired below. Nothing is marked yes without evidence.
 
 | Id | Result | Evidence |
 |---|---|---|
@@ -145,7 +146,8 @@ Docs check (D6.1 partial): L reports that all public functions have the required
 - `cargo llvm-cov --summary-only`: installed but not run in this row. SKIPPED (coverage is not correctness evidence).
 - Network and upstream documentation (D1.16): not available. The upstream code was used only as
   already present for route X (version 1.3.1).
-- Node, Go and pytest harnesses were not run in this row.
+- The historical row did not run Node, Go or Python harnesses. Current focused
+  runs and their limits are recorded in followups.md.
 
 ## Gate
 

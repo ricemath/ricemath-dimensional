@@ -8,15 +8,20 @@ The historical verification report is retained with an explicit repair addendum.
 
 The Go cgo surface includes the extension functions. Evidence:
 `tests/sverif.rs::cgo_binding_exports_every_function` passes with no ignore.
-The Go runtime and fixture harness remains a factory gate check; declaration
-coverage alone does not prove runtime parity.
+The pure-Go and cgo runtime and fixture harnesses also pass:
+`cd go && GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath
+CGO_ENABLED=1 GOMAXPROCS=2 go test -p 2 -tags ricemath_capi -count=1 ./...`.
+Both tested packages pass; the internal fixture helper has no tests of its own.
 
 ## F2: repaired on the base
 
 `capi/tests/replay.rs::replay_extensions_match_core_and_fixture_errors` covers the
 extension fixture rows in both float types. `python/tests/test_replay.py` contains
 the Python replay harness. These are existing repairs, not new numerical changes.
-The C replay and Python runtime checks remain factory checks for this task.
+The C replay passes all three tests with
+`cargo test --offline --locked -j 2 -p ricemath-dimensional-capi --test replay`.
+The Python replay and part1/part2 tests pass through the ctypes library; the
+optional backend-specific parity check is reported separately below.
 
 ## F3: repaired on the base
 
@@ -50,7 +55,7 @@ D6.2 gap line. Every checked float function documents the f32 rule.
 Before these documentation edits, the strengthened D6 witnesses returned
 6 passed and 2 failed: Error lacked an example and the C guide lacked signature
 order. After repair, `CARGO_BUILD_JOBS=2 mw-test --full tests/sverif.rs` passed
-59 tests, with zero ignored (before adding the ledger witness).
+60 tests, with zero ignored (including the ledger witness).
 `cargo test --offline --locked -j 2 --doc -p ricemath-dimensional` passed
 192 runnable examples and one compile-fail example. Reverting the documentation
 repairs makes the strengthened witnesses fail. No runtime formula, fixture,
@@ -76,10 +81,20 @@ Rust witness passes. No upstream function or exclusion is invented here.
 - `cargo llvm-cov --summary-only`: version 0.9.1 is installed. Coverage belongs
   to factory merge checks and is explicitly excluded from this worker run.
   Coverage is not claimed, and cannot establish numerical correctness alone.
-- Node, Go and Python runtime harnesses were not run by the historical independent
-  check. This task changes their guides only. Their existing fixture and example
-  gate steps must run in the factory; the passing Rust declaration witnesses do
-  not certify these unexecuted runtime checks.
+- Node: `node wasm/js/example.mjs` with the release WebAssembly module exits 0.
+  Its output matches the expected block in docs/wasm.md exactly, including the
+  f32 call, extension call, exact notation and invalid-input detail. This closes
+  the skipped example run, not the complete binding-fixture coverage claim;
+  the remaining package, fixture and uncertainty checks belong to the factory.
+- Go: the pure-Go and cgo tests now pass using the command recorded under F1.
+  The race detector, benchmarks and package-distribution checks remain factory
+  checks; no claim about those unexecuted checks is made here.
+- Python: after building the C library and generating replay lines with
+  `cargo run --offline --locked -j 2 --quiet -p ricemath-dimensional-wasm
+  --example fixture_results`, the existing `python/tests/test_replay.py`,
+  `test_part1.py` and `test_part2.py` pass through ctypes. Exact totals and the
+  optional-backend skip reason are recorded below. This is a binding harness,
+  not a new Python test added by this task.
 - `tools/gate.sh`: the owner prohibits a whole-gate run in this worker session.
   The factory must verify exit 0 and final line GATE GREEN on the repaired head.
   Earlier gate records in report.md apply only to their historical commits.
@@ -88,3 +103,9 @@ Rust witness passes. No upstream function or exclusion is invented here.
 repair record for F1 through F4, the concrete F5 limit, and dispositions for each
 unavailable tool and runtime harness. It also rejects obsolete D6 gap lines and
 requires the repaired statement rows in report.md.
+
+Additional focused checks passed: clippy with warnings as errors; rustdoc with
+warnings as errors; no_std host unit tests (64) and SVERIF tests (60); fixture
+MANIFEST verification; generated part joins; bibliography, page and function-doc
+checks; formatting and diff whitespace checks. All seven changed core source
+files contain only rustdoc edits; their executable code matches the task base.
