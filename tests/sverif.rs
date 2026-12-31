@@ -2031,3 +2031,20 @@ fn d1_17_later_numbers_are_covered_and_cuts_have_no_public_function() {
     assert_eq!(MAX_VARIABLES, 16, "variable limit");
     assert!(repo_text("PLAN.md").contains("`Dimension` exponents are integers"));
 }
+
+#[test]
+fn followups_record_repairs_and_unavailable_evidence() {
+    let followups = repo_text("docs/sverif/followups.md");
+    for finding in ["F1", "F2", "F3", "F4"] {
+        assert!(followups.contains(&format!("{finding}: repaired")), "missing repair record for {finding}");
+    }
+    assert!(followups.contains("F5: cannot close offline"));
+    for check in ["D1.16", "cargo public-api", "cargo llvm-cov", "Node", "Go", "Python", "tools/gate.sh"] {
+        assert!(followups.contains(check), "missing disposition for {check}");
+    }
+    let report = repo_text("docs/sverif/report.md");
+    for statement in ["D6.3", "D6.5", "D6.7"] {
+        assert!(!report.lines().any(|line| line.starts_with(&format!("{statement} gaps:"))), "obsolete gap line for {statement}");
+        assert!(report.contains(&format!("| {statement} | yes |")));
+    }
+}
