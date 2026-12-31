@@ -7,7 +7,7 @@ const LENGTHS: [usize; 6] = [0, 1, 63, 64, 65, 200];
 
 fn column(n: usize, seed: usize) -> Vec<f64> {
     (0..n)
-        .map(|i| 0.5 + ((i * 7 + seed * 13) % 29) as f64 * 0.375)
+        .map(|i| 0.5 + f64::from(u8::try_from((i * 7 + seed * 13) % 29).unwrap()) * 0.375)
         .collect()
 }
 
@@ -48,9 +48,7 @@ fn prandtl_and_nusselt_match_plain() {
         let (a, b, c) = (column(n, 5), column(n, 6), column(n, 7));
         let mut out = vec![0.0; n];
         assert_eq!(prandtl_batch(&a, &b, &c, &mut out), Ok(None));
-        let want: Vec<f64> = (0..n)
-            .map(|i| prandtl(a[i], b[i], c[i]).unwrap())
-            .collect();
+        let want: Vec<f64> = (0..n).map(|i| prandtl(a[i], b[i], c[i]).unwrap()).collect();
         same(&out, &want);
         assert_eq!(nusselt_batch(&a, &b, &c, &mut out), Ok(None));
         let want: Vec<f64> = (0..n).map(|i| nusselt(a[i], b[i], c[i]).unwrap()).collect();
