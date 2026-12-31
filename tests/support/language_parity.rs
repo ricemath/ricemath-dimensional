@@ -142,10 +142,12 @@ fn two_branches_in_two_languages_merge_without_a_conflict() {
     gap(&root, "java", &["beta", "gamma"]);
     git(&root, &["init", "-q", "-b", "base"]).unwrap();
     git(&root, &["add", "-A"]).unwrap();
-    assert!(git(&root, &["commit", "-qm", "base"])
-        .unwrap()
-        .status
-        .success());
+    assert!(
+        git(&root, &["commit", "-qm", "base"])
+            .unwrap()
+            .status
+            .success()
+    );
     git(&root, &["checkout", "-qb", "one"]).unwrap();
     assert!(run(&root, &["--write"]).status.success());
     git(&root, &["commit", "-qam", "one"]).unwrap();
