@@ -16,9 +16,8 @@ macro_rules! call {
 }
 
 #[test]
-fn grashof_forms() {
+fn grashof_f32_forms() {
     let mut single = 0.0;
-    let mut r = RmRatio { num: 0, den: 1 };
     assert_eq!(
         call!(rm_dimensional_grashof_f32(
             2.0_f32,
@@ -38,6 +37,11 @@ fn grashof_forms() {
         )
         .unwrap()
     );
+}
+
+#[test]
+fn grashof_forms() {
+    let mut r = RmRatio { num: 0, den: 1 };
     let plain = ricemath_dimensional::convection::grashof::<f64>(2.0, 0.5, 4.0, 2.0, 2.0).unwrap();
     assert_eq!(
         call!(rm_dimensional_grashof_ratio(
@@ -68,6 +72,11 @@ fn grashof_forms() {
         .to_float::<f64>()
         .unwrap();
     assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
+}
+
+#[test]
+fn grashof_i64_forms() {
+    let mut r = RmRatio { num: 0, den: 1 };
     assert_eq!(
         call!(rm_dimensional_grashof_i64(
             2,
@@ -101,9 +110,8 @@ fn grashof_forms() {
 }
 
 #[test]
-fn rayleigh_forms() {
+fn rayleigh_f32_forms() {
     let mut single = 0.0;
-    let mut r = RmRatio { num: 0, den: 1 };
     assert_eq!(
         call!(rm_dimensional_rayleigh_f32(
             2.0_f32,
@@ -124,6 +132,11 @@ fn rayleigh_forms() {
         )
         .unwrap()
     );
+}
+
+#[test]
+fn rayleigh_forms() {
+    let mut r = RmRatio { num: 0, den: 1 };
     let plain =
         ricemath_dimensional::convection::rayleigh::<f64>(2.0, 0.5, 4.0, 2.0, 2.0, 1.0).unwrap();
     assert_eq!(
@@ -157,6 +170,11 @@ fn rayleigh_forms() {
         .to_float::<f64>()
         .unwrap();
     assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
+}
+
+#[test]
+fn rayleigh_i64_forms() {
+    let mut r = RmRatio { num: 0, den: 1 };
     assert_eq!(
         call!(rm_dimensional_rayleigh_i64(
             2,
@@ -193,9 +211,8 @@ fn rayleigh_forms() {
 }
 
 #[test]
-fn richardson_forms() {
+fn richardson_f32_forms() {
     let mut single = 0.0;
-    let mut r = RmRatio { num: 0, den: 1 };
     assert_eq!(
         call!(rm_dimensional_richardson_f32(
             2.0_f32,
@@ -215,6 +232,11 @@ fn richardson_forms() {
         )
         .unwrap()
     );
+}
+
+#[test]
+fn richardson_forms() {
+    let mut r = RmRatio { num: 0, den: 1 };
     let plain =
         ricemath_dimensional::convection::richardson::<f64>(2.0, 0.5, 4.0, 2.0, 2.0).unwrap();
     assert_eq!(
@@ -246,6 +268,11 @@ fn richardson_forms() {
         .to_float::<f64>()
         .unwrap();
     assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
+}
+
+#[test]
+fn richardson_i64_forms() {
+    let mut r = RmRatio { num: 0, den: 1 };
     assert_eq!(
         call!(rm_dimensional_richardson_i64(
             2,
@@ -280,9 +307,8 @@ fn richardson_forms() {
 }
 
 #[test]
-fn eckert_forms() {
+fn eckert_f32_forms() {
     let mut single = 0.0;
-    let mut r = RmRatio { num: 0, den: 1 };
     assert_eq!(
         call!(rm_dimensional_eckert_f32(
             2.0_f32,
@@ -297,6 +323,11 @@ fn eckert_forms() {
         single,
         ricemath_dimensional::convection::eckert::<f32>(2.0_f32, 2.0_f32, 4.0_f32).unwrap()
     );
+}
+
+#[test]
+fn eckert_forms() {
+    let mut r = RmRatio { num: 0, den: 1 };
     let plain = ricemath_dimensional::convection::eckert::<f64>(2.0, 2.0, 4.0).unwrap();
     assert_eq!(
         call!(rm_dimensional_eckert_ratio(
@@ -323,6 +354,11 @@ fn eckert_forms() {
         .to_float::<f64>()
         .unwrap();
     assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
+}
+
+#[test]
+fn eckert_i64_forms() {
+    let mut r = RmRatio { num: 0, den: 1 };
     assert_eq!(
         call!(rm_dimensional_eckert_i64(
             2,
@@ -351,9 +387,8 @@ fn eckert_forms() {
 }
 
 #[test]
-fn reynolds_forms() {
+fn reynolds_f32_forms() {
     let mut single = 0.0;
-    let mut r = RmRatio { num: 0, den: 1 };
     assert_eq!(
         call!(rm_dimensional_reynolds_f32(
             998.2_f32,
@@ -370,6 +405,11 @@ fn reynolds_forms() {
         ricemath_dimensional::flow::reynolds::<f32>(998.2_f32, 1.5_f32, 0.05_f32, 1.002e-3_f32)
             .unwrap()
     );
+}
+
+#[test]
+fn reynolds_forms() {
+    let mut r = RmRatio { num: 0, den: 1 };
     let plain = ricemath_dimensional::flow::reynolds::<f64>(998.2, 1.5, 0.05, 1.002e-3).unwrap();
     assert_eq!(
         call!(rm_dimensional_reynolds_ratio(
@@ -398,6 +438,11 @@ fn reynolds_forms() {
         .to_float::<f64>()
         .unwrap();
     assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
+}
+
+#[test]
+fn reynolds_i64_forms() {
+    let mut r = RmRatio { num: 0, den: 1 };
     assert_eq!(
         call!(rm_dimensional_reynolds_i64(
             4991,
@@ -429,9 +474,8 @@ fn reynolds_forms() {
 }
 
 #[test]
-fn reynolds_kinematic_forms() {
+fn reynolds_kinematic_f32_forms() {
     let mut single = 0.0;
-    let mut r = RmRatio { num: 0, den: 1 };
     assert_eq!(
         call!(rm_dimensional_reynolds_kinematic_f32(
             1.5_f32,
@@ -447,6 +491,11 @@ fn reynolds_kinematic_forms() {
         ricemath_dimensional::flow::reynolds_kinematic::<f32>(1.5_f32, 0.05_f32, 1.0e-6_f32)
             .unwrap()
     );
+}
+
+#[test]
+fn reynolds_kinematic_forms() {
+    let mut r = RmRatio { num: 0, den: 1 };
     let plain = ricemath_dimensional::flow::reynolds_kinematic::<f64>(1.5, 0.05, 1.0e-6).unwrap();
     assert_eq!(
         call!(rm_dimensional_reynolds_kinematic_ratio(
@@ -473,6 +522,11 @@ fn reynolds_kinematic_forms() {
         .to_float::<f64>()
         .unwrap();
     assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
+}
+
+#[test]
+fn reynolds_kinematic_i64_forms() {
+    let mut r = RmRatio { num: 0, den: 1 };
     assert_eq!(
         call!(rm_dimensional_reynolds_kinematic_i64(
             3,
@@ -502,9 +556,8 @@ fn reynolds_kinematic_forms() {
 }
 
 #[test]
-fn mach_forms() {
+fn mach_f32_forms() {
     let mut single = 0.0;
-    let mut r = RmRatio { num: 0, den: 1 };
     assert_eq!(
         call!(rm_dimensional_mach_f32(
             170.0_f32,
@@ -518,6 +571,11 @@ fn mach_forms() {
         single,
         ricemath_dimensional::flow::mach::<f32>(170.0_f32, 340.0_f32).unwrap()
     );
+}
+
+#[test]
+fn mach_forms() {
+    let mut r = RmRatio { num: 0, den: 1 };
     let plain = ricemath_dimensional::flow::mach::<f64>(170.0, 340.0).unwrap();
     assert_eq!(
         call!(rm_dimensional_mach_ratio(
@@ -539,6 +597,11 @@ fn mach_forms() {
         .to_float::<f64>()
         .unwrap();
     assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
+}
+
+#[test]
+fn mach_i64_forms() {
+    let mut r = RmRatio { num: 0, den: 1 };
     assert_eq!(
         call!(rm_dimensional_mach_i64(
             170,
@@ -565,9 +628,8 @@ fn mach_forms() {
 }
 
 #[test]
-fn froude_forms() {
+fn froude_f32_forms() {
     let mut single = 0.0;
-    let mut r = 0.0;
     assert_eq!(
         call!(rm_dimensional_froude_f32(
             3.0_f32,
@@ -582,6 +644,11 @@ fn froude_forms() {
         single,
         ricemath_dimensional::flow::froude::<f32>(3.0_f32, 2.0_f32, 4.5_f32).unwrap()
     );
+}
+
+#[test]
+fn froude_forms() {
+    let mut r = 0.0;
     let plain = ricemath_dimensional::flow::froude::<f64>(3.0, 2.0, 4.5).unwrap();
     assert_eq!(
         call!(rm_dimensional_froude_ratio(
@@ -599,6 +666,11 @@ fn froude_forms() {
     assert_eq!(r, expected);
     let real = r;
     assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
+}
+
+#[test]
+fn froude_i64_forms() {
+    let mut r = 0.0;
     assert_eq!(
         call!(rm_dimensional_froude_i64(
             3,
@@ -645,9 +717,8 @@ fn froude_forms() {
 }
 
 #[test]
-fn euler_forms() {
+fn euler_f32_forms() {
     let mut single = 0.0;
-    let mut r = RmRatio { num: 0, den: 1 };
     assert_eq!(
         call!(rm_dimensional_euler_f32(
             -8.0_f32,
@@ -662,6 +733,11 @@ fn euler_forms() {
         single,
         ricemath_dimensional::flow::euler::<f32>(-8.0_f32, 2.0_f32, 2.0_f32).unwrap()
     );
+}
+
+#[test]
+fn euler_forms() {
+    let mut r = RmRatio { num: 0, den: 1 };
     let plain = ricemath_dimensional::flow::euler::<f64>(-8.0, 2.0, 2.0).unwrap();
     assert_eq!(
         call!(rm_dimensional_euler_ratio(
@@ -685,6 +761,11 @@ fn euler_forms() {
         .to_float::<f64>()
         .unwrap();
     assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
+}
+
+#[test]
+fn euler_i64_forms() {
+    let mut r = RmRatio { num: 0, den: 1 };
     assert_eq!(
         call!(rm_dimensional_euler_i64(
             -8,
@@ -713,9 +794,8 @@ fn euler_forms() {
 }
 
 #[test]
-fn strouhal_forms() {
+fn strouhal_f32_forms() {
     let mut single = 0.0;
-    let mut r = RmRatio { num: 0, den: 1 };
     assert_eq!(
         call!(rm_dimensional_strouhal_f32(
             3.0_f32,
@@ -730,6 +810,11 @@ fn strouhal_forms() {
         single,
         ricemath_dimensional::forces::strouhal::<f32>(3.0_f32, 2.0_f32, 4.0_f32).unwrap()
     );
+}
+
+#[test]
+fn strouhal_forms() {
+    let mut r = RmRatio { num: 0, den: 1 };
     let plain = ricemath_dimensional::forces::strouhal::<f64>(3.0, 2.0, 4.0).unwrap();
     assert_eq!(
         call!(rm_dimensional_strouhal_ratio(
@@ -756,6 +841,11 @@ fn strouhal_forms() {
         .to_float::<f64>()
         .unwrap();
     assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
+}
+
+#[test]
+fn strouhal_i64_forms() {
+    let mut r = RmRatio { num: 0, den: 1 };
     assert_eq!(
         call!(rm_dimensional_strouhal_i64(
             3,
@@ -784,9 +874,8 @@ fn strouhal_forms() {
 }
 
 #[test]
-fn weber_forms() {
+fn weber_f32_forms() {
     let mut single = 0.0;
-    let mut r = RmRatio { num: 0, den: 1 };
     assert_eq!(
         call!(rm_dimensional_weber_f32(
             3.0_f32,
@@ -802,6 +891,11 @@ fn weber_forms() {
         single,
         ricemath_dimensional::forces::weber::<f32>(3.0_f32, 2.0_f32, 4.0_f32, 2.0_f32).unwrap()
     );
+}
+
+#[test]
+fn weber_forms() {
+    let mut r = RmRatio { num: 0, den: 1 };
     let plain = ricemath_dimensional::forces::weber::<f64>(3.0, 2.0, 4.0, 2.0).unwrap();
     assert_eq!(
         call!(rm_dimensional_weber_ratio(
@@ -830,6 +924,11 @@ fn weber_forms() {
         .to_float::<f64>()
         .unwrap();
     assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
+}
+
+#[test]
+fn weber_i64_forms() {
+    let mut r = RmRatio { num: 0, den: 1 };
     assert_eq!(
         call!(rm_dimensional_weber_i64(
             3,
@@ -860,9 +959,8 @@ fn weber_forms() {
 }
 
 #[test]
-fn capillary_forms() {
+fn capillary_f32_forms() {
     let mut single = 0.0;
-    let mut r = RmRatio { num: 0, den: 1 };
     assert_eq!(
         call!(rm_dimensional_capillary_f32(
             3.0_f32,
@@ -877,6 +975,11 @@ fn capillary_forms() {
         single,
         ricemath_dimensional::forces::capillary::<f32>(3.0_f32, 2.0_f32, 4.0_f32).unwrap()
     );
+}
+
+#[test]
+fn capillary_forms() {
+    let mut r = RmRatio { num: 0, den: 1 };
     let plain = ricemath_dimensional::forces::capillary::<f64>(3.0, 2.0, 4.0).unwrap();
     assert_eq!(
         call!(rm_dimensional_capillary_ratio(
@@ -903,6 +1006,11 @@ fn capillary_forms() {
         .to_float::<f64>()
         .unwrap();
     assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
+}
+
+#[test]
+fn capillary_i64_forms() {
+    let mut r = RmRatio { num: 0, den: 1 };
     assert_eq!(
         call!(rm_dimensional_capillary_i64(
             3,
@@ -931,9 +1039,8 @@ fn capillary_forms() {
 }
 
 #[test]
-fn bond_forms() {
+fn bond_f32_forms() {
     let mut single = 0.0;
-    let mut r = RmRatio { num: 0, den: 1 };
     assert_eq!(
         call!(rm_dimensional_bond_f32(
             3.0_f32,
@@ -949,6 +1056,11 @@ fn bond_forms() {
         single,
         ricemath_dimensional::forces::bond::<f32>(3.0_f32, 2.0_f32, 4.0_f32, 2.0_f32).unwrap()
     );
+}
+
+#[test]
+fn bond_forms() {
+    let mut r = RmRatio { num: 0, den: 1 };
     let plain = ricemath_dimensional::forces::bond::<f64>(3.0, 2.0, 4.0, 2.0).unwrap();
     assert_eq!(
         call!(rm_dimensional_bond_ratio(
@@ -977,6 +1089,11 @@ fn bond_forms() {
         .to_float::<f64>()
         .unwrap();
     assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
+}
+
+#[test]
+fn bond_i64_forms() {
+    let mut r = RmRatio { num: 0, den: 1 };
     assert_eq!(
         call!(rm_dimensional_bond_i64(
             3,
@@ -1007,9 +1124,8 @@ fn bond_forms() {
 }
 
 #[test]
-fn archimedes_forms() {
+fn archimedes_f32_forms() {
     let mut single = 0.0;
-    let mut r = RmRatio { num: 0, den: 1 };
     assert_eq!(
         call!(rm_dimensional_archimedes_f32(
             1.0_f32,
@@ -1029,6 +1145,11 @@ fn archimedes_forms() {
         )
         .unwrap()
     );
+}
+
+#[test]
+fn archimedes_forms() {
+    let mut r = RmRatio { num: 0, den: 1 };
     let plain = ricemath_dimensional::forces::archimedes::<f64>(1.0, 1.0, 1.0, 1.0, 1.0).unwrap();
     assert_eq!(
         call!(rm_dimensional_archimedes_ratio(
@@ -1059,6 +1180,11 @@ fn archimedes_forms() {
         .to_float::<f64>()
         .unwrap();
     assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
+}
+
+#[test]
+fn archimedes_i64_forms() {
+    let mut r = RmRatio { num: 0, den: 1 };
     assert_eq!(
         call!(rm_dimensional_archimedes_i64(
             1,
@@ -1092,9 +1218,8 @@ fn archimedes_forms() {
 }
 
 #[test]
-fn galilei_forms() {
+fn galilei_f32_forms() {
     let mut single = 0.0;
-    let mut r = RmRatio { num: 0, den: 1 };
     assert_eq!(
         call!(rm_dimensional_galilei_f32(
             1.0_f32,
@@ -1109,6 +1234,11 @@ fn galilei_forms() {
         single,
         ricemath_dimensional::forces::galilei::<f32>(1.0_f32, 1.0_f32, 1.0_f32).unwrap()
     );
+}
+
+#[test]
+fn galilei_forms() {
+    let mut r = RmRatio { num: 0, den: 1 };
     let plain = ricemath_dimensional::forces::galilei::<f64>(1.0, 1.0, 1.0).unwrap();
     assert_eq!(
         call!(rm_dimensional_galilei_ratio(
@@ -1132,6 +1262,11 @@ fn galilei_forms() {
         .to_float::<f64>()
         .unwrap();
     assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
+}
+
+#[test]
+fn galilei_i64_forms() {
+    let mut r = RmRatio { num: 0, den: 1 };
     assert_eq!(
         call!(rm_dimensional_galilei_i64(
             1,
@@ -1160,9 +1295,8 @@ fn galilei_forms() {
 }
 
 #[test]
-fn morton_forms() {
+fn morton_f32_forms() {
     let mut single = 0.0;
-    let mut r = RmRatio { num: 0, den: 1 };
     assert_eq!(
         call!(rm_dimensional_morton_f32(
             1.0_f32,
@@ -1180,6 +1314,11 @@ fn morton_forms() {
         ricemath_dimensional::forces::morton::<f32>(1.0_f32, 1.0_f32, 1.0_f32, 1.0_f32, 1.0_f32)
             .unwrap()
     );
+}
+
+#[test]
+fn morton_forms() {
+    let mut r = RmRatio { num: 0, den: 1 };
     let plain = ricemath_dimensional::forces::morton::<f64>(1.0, 1.0, 1.0, 1.0, 1.0).unwrap();
     assert_eq!(
         call!(rm_dimensional_morton_ratio(
@@ -1210,6 +1349,11 @@ fn morton_forms() {
         .to_float::<f64>()
         .unwrap();
     assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
+}
+
+#[test]
+fn morton_i64_forms() {
+    let mut r = RmRatio { num: 0, den: 1 };
     assert_eq!(
         call!(rm_dimensional_morton_i64(
             1,
@@ -1243,9 +1387,8 @@ fn morton_forms() {
 }
 
 #[test]
-fn ohnesorge_forms() {
+fn ohnesorge_f32_forms() {
     let mut single = 0.0;
-    let mut r = 0.0;
     assert_eq!(
         call!(rm_dimensional_ohnesorge_f32(
             1.0_f32,
@@ -1261,6 +1404,11 @@ fn ohnesorge_forms() {
         single,
         ricemath_dimensional::forces::ohnesorge::<f32>(1.0_f32, 1.0_f32, 1.0_f32, 1.0_f32).unwrap()
     );
+}
+
+#[test]
+fn ohnesorge_forms() {
+    let mut r = 0.0;
     let plain = ricemath_dimensional::forces::ohnesorge::<f64>(1.0, 1.0, 1.0, 1.0).unwrap();
     assert_eq!(
         call!(rm_dimensional_ohnesorge_ratio(
@@ -1283,6 +1431,11 @@ fn ohnesorge_forms() {
     assert_eq!(r, expected);
     let real = r;
     assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
+}
+
+#[test]
+fn ohnesorge_i64_forms() {
+    let mut r = 0.0;
     assert_eq!(
         call!(rm_dimensional_ohnesorge_i64(
             1,
@@ -1334,9 +1487,8 @@ fn ohnesorge_forms() {
 }
 
 #[test]
-fn dean_forms() {
+fn dean_f32_forms() {
     let mut single = 0.0;
-    let mut r = 0.0;
     assert_eq!(
         call!(rm_dimensional_dean_f32(
             1.0_f32,
@@ -1354,6 +1506,11 @@ fn dean_forms() {
         ricemath_dimensional::forces::dean::<f32>(1.0_f32, 1.0_f32, 1.0_f32, 1.0_f32, 1.0_f32)
             .unwrap()
     );
+}
+
+#[test]
+fn dean_forms() {
+    let mut r = 0.0;
     let plain = ricemath_dimensional::forces::dean::<f64>(1.0, 1.0, 1.0, 1.0, 1.0).unwrap();
     assert_eq!(
         call!(rm_dimensional_dean_ratio(
@@ -1378,6 +1535,11 @@ fn dean_forms() {
     assert_eq!(r, expected);
     let real = r;
     assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
+}
+
+#[test]
+fn dean_i64_forms() {
+    let mut r = 0.0;
     assert_eq!(
         call!(rm_dimensional_dean_i64(
             1,
@@ -1433,9 +1595,8 @@ fn dean_forms() {
 }
 
 #[test]
-fn rossby_forms() {
+fn rossby_f32_forms() {
     let mut single = 0.0;
-    let mut r = RmRatio { num: 0, den: 1 };
     assert_eq!(
         call!(rm_dimensional_rossby_f32(
             1.0_f32,
@@ -1450,6 +1611,11 @@ fn rossby_forms() {
         single,
         ricemath_dimensional::forces::rossby::<f32>(1.0_f32, 1.0_f32, 1.0_f32).unwrap()
     );
+}
+
+#[test]
+fn rossby_forms() {
+    let mut r = RmRatio { num: 0, den: 1 };
     let plain = ricemath_dimensional::forces::rossby::<f64>(1.0, 1.0, 1.0).unwrap();
     assert_eq!(
         call!(rm_dimensional_rossby_ratio(
@@ -1473,6 +1639,11 @@ fn rossby_forms() {
         .to_float::<f64>()
         .unwrap();
     assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
+}
+
+#[test]
+fn rossby_i64_forms() {
+    let mut r = RmRatio { num: 0, den: 1 };
     assert_eq!(
         call!(rm_dimensional_rossby_i64(
             1,
@@ -1501,9 +1672,8 @@ fn rossby_forms() {
 }
 
 #[test]
-fn ekman_forms() {
+fn ekman_f32_forms() {
     let mut single = 0.0;
-    let mut r = RmRatio { num: 0, den: 1 };
     assert_eq!(
         call!(rm_dimensional_ekman_f32(
             1.0_f32,
@@ -1518,6 +1688,11 @@ fn ekman_forms() {
         single,
         ricemath_dimensional::forces::ekman::<f32>(1.0_f32, 1.0_f32, 1.0_f32).unwrap()
     );
+}
+
+#[test]
+fn ekman_forms() {
+    let mut r = RmRatio { num: 0, den: 1 };
     let plain = ricemath_dimensional::forces::ekman::<f64>(1.0, 1.0, 1.0).unwrap();
     assert_eq!(
         call!(rm_dimensional_ekman_ratio(
@@ -1541,6 +1716,11 @@ fn ekman_forms() {
         .to_float::<f64>()
         .unwrap();
     assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
+}
+
+#[test]
+fn ekman_i64_forms() {
+    let mut r = RmRatio { num: 0, den: 1 };
     assert_eq!(
         call!(rm_dimensional_ekman_i64(
             1,
@@ -1569,9 +1749,8 @@ fn ekman_forms() {
 }
 
 #[test]
-fn cauchy_forms() {
+fn cauchy_f32_forms() {
     let mut single = 0.0;
-    let mut r = RmRatio { num: 0, den: 1 };
     assert_eq!(
         call!(rm_dimensional_cauchy_f32(
             1.0_f32,
@@ -1586,6 +1765,11 @@ fn cauchy_forms() {
         single,
         ricemath_dimensional::forces::cauchy::<f32>(1.0_f32, 1.0_f32, 1.0_f32).unwrap()
     );
+}
+
+#[test]
+fn cauchy_forms() {
+    let mut r = RmRatio { num: 0, den: 1 };
     let plain = ricemath_dimensional::forces::cauchy::<f64>(1.0, 1.0, 1.0).unwrap();
     assert_eq!(
         call!(rm_dimensional_cauchy_ratio(
@@ -1609,6 +1793,11 @@ fn cauchy_forms() {
         .to_float::<f64>()
         .unwrap();
     assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
+}
+
+#[test]
+fn cauchy_i64_forms() {
+    let mut r = RmRatio { num: 0, den: 1 };
     assert_eq!(
         call!(rm_dimensional_cauchy_i64(
             1,
@@ -1637,9 +1826,8 @@ fn cauchy_forms() {
 }
 
 #[test]
-fn stokes_number_forms() {
+fn stokes_number_f32_forms() {
     let mut single = 0.0;
-    let mut r = RmRatio { num: 0, den: 1 };
     assert_eq!(
         call!(rm_dimensional_stokes_number_f32(
             1.0_f32,
@@ -1654,6 +1842,11 @@ fn stokes_number_forms() {
         single,
         ricemath_dimensional::forces::stokes_number::<f32>(1.0_f32, 1.0_f32, 1.0_f32).unwrap()
     );
+}
+
+#[test]
+fn stokes_number_forms() {
+    let mut r = RmRatio { num: 0, den: 1 };
     let plain = ricemath_dimensional::forces::stokes_number::<f64>(1.0, 1.0, 1.0).unwrap();
     assert_eq!(
         call!(rm_dimensional_stokes_number_ratio(
@@ -1680,6 +1873,11 @@ fn stokes_number_forms() {
         .to_float::<f64>()
         .unwrap();
     assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
+}
+
+#[test]
+fn stokes_number_i64_forms() {
+    let mut r = RmRatio { num: 0, den: 1 };
     assert_eq!(
         call!(rm_dimensional_stokes_number_i64(
             1,
@@ -1708,9 +1906,8 @@ fn stokes_number_forms() {
 }
 
 #[test]
-fn hartmann_forms() {
+fn hartmann_f32_forms() {
     let mut single = 0.0;
-    let mut r = 0.0;
     assert_eq!(
         call!(rm_dimensional_hartmann_f32(
             1.0_f32,
@@ -1726,6 +1923,11 @@ fn hartmann_forms() {
         single,
         ricemath_dimensional::forces::hartmann::<f32>(1.0_f32, 1.0_f32, 1.0_f32, 1.0_f32).unwrap()
     );
+}
+
+#[test]
+fn hartmann_forms() {
+    let mut r = 0.0;
     let plain = ricemath_dimensional::forces::hartmann::<f64>(1.0, 1.0, 1.0, 1.0).unwrap();
     assert_eq!(
         call!(rm_dimensional_hartmann_ratio(
@@ -1748,6 +1950,11 @@ fn hartmann_forms() {
     assert_eq!(r, expected);
     let real = r;
     assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
+}
+
+#[test]
+fn hartmann_i64_forms() {
+    let mut r = 0.0;
     assert_eq!(
         call!(rm_dimensional_hartmann_i64(
             1,
@@ -1799,9 +2006,8 @@ fn hartmann_forms() {
 }
 
 #[test]
-fn prandtl_forms() {
+fn prandtl_f32_forms() {
     let mut single = 0.0;
-    let mut r = RmRatio { num: 0, den: 1 };
     assert_eq!(
         call!(rm_dimensional_prandtl_f32(
             2.0_f32,
@@ -1816,6 +2022,11 @@ fn prandtl_forms() {
         single,
         ricemath_dimensional::heat::prandtl::<f32>(2.0_f32, 3.0_f32, 4.0_f32).unwrap()
     );
+}
+
+#[test]
+fn prandtl_forms() {
+    let mut r = RmRatio { num: 0, den: 1 };
     let plain = ricemath_dimensional::heat::prandtl::<f64>(2.0, 3.0, 4.0).unwrap();
     assert_eq!(
         call!(rm_dimensional_prandtl_ratio(
@@ -1839,6 +2050,11 @@ fn prandtl_forms() {
         .to_float::<f64>()
         .unwrap();
     assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
+}
+
+#[test]
+fn prandtl_i64_forms() {
+    let mut r = RmRatio { num: 0, den: 1 };
     assert_eq!(
         call!(rm_dimensional_prandtl_i64(
             2,
@@ -1867,9 +2083,8 @@ fn prandtl_forms() {
 }
 
 #[test]
-fn nusselt_forms() {
+fn nusselt_f32_forms() {
     let mut single = 0.0;
-    let mut r = RmRatio { num: 0, den: 1 };
     assert_eq!(
         call!(rm_dimensional_nusselt_f32(
             3.0_f32,
@@ -1884,6 +2099,11 @@ fn nusselt_forms() {
         single,
         ricemath_dimensional::heat::nusselt::<f32>(3.0_f32, 2.0_f32, 4.0_f32).unwrap()
     );
+}
+
+#[test]
+fn nusselt_forms() {
+    let mut r = RmRatio { num: 0, den: 1 };
     let plain = ricemath_dimensional::heat::nusselt::<f64>(3.0, 2.0, 4.0).unwrap();
     assert_eq!(
         call!(rm_dimensional_nusselt_ratio(
@@ -1907,6 +2127,11 @@ fn nusselt_forms() {
         .to_float::<f64>()
         .unwrap();
     assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
+}
+
+#[test]
+fn nusselt_i64_forms() {
+    let mut r = RmRatio { num: 0, den: 1 };
     assert_eq!(
         call!(rm_dimensional_nusselt_i64(
             3,
@@ -1935,9 +2160,8 @@ fn nusselt_forms() {
 }
 
 #[test]
-fn biot_forms() {
+fn biot_f32_forms() {
     let mut single = 0.0;
-    let mut r = RmRatio { num: 0, den: 1 };
     assert_eq!(
         call!(rm_dimensional_biot_f32(
             3.0_f32,
@@ -1952,6 +2176,11 @@ fn biot_forms() {
         single,
         ricemath_dimensional::heat::biot::<f32>(3.0_f32, 2.0_f32, 4.0_f32).unwrap()
     );
+}
+
+#[test]
+fn biot_forms() {
+    let mut r = RmRatio { num: 0, den: 1 };
     let plain = ricemath_dimensional::heat::biot::<f64>(3.0, 2.0, 4.0).unwrap();
     assert_eq!(
         call!(rm_dimensional_biot_ratio(
@@ -1975,6 +2204,11 @@ fn biot_forms() {
         .to_float::<f64>()
         .unwrap();
     assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
+}
+
+#[test]
+fn biot_i64_forms() {
+    let mut r = RmRatio { num: 0, den: 1 };
     assert_eq!(
         call!(rm_dimensional_biot_i64(
             3,
@@ -2003,9 +2237,8 @@ fn biot_forms() {
 }
 
 #[test]
-fn peclet_forms() {
+fn peclet_f32_forms() {
     let mut single = 0.0;
-    let mut r = RmRatio { num: 0, den: 1 };
     assert_eq!(
         call!(rm_dimensional_peclet_f32(
             3.0_f32,
@@ -2020,6 +2253,11 @@ fn peclet_forms() {
         single,
         ricemath_dimensional::heat::peclet::<f32>(3.0_f32, 2.0_f32, 4.0_f32).unwrap()
     );
+}
+
+#[test]
+fn peclet_forms() {
+    let mut r = RmRatio { num: 0, den: 1 };
     let plain = ricemath_dimensional::heat::peclet::<f64>(3.0, 2.0, 4.0).unwrap();
     assert_eq!(
         call!(rm_dimensional_peclet_ratio(
@@ -2043,6 +2281,11 @@ fn peclet_forms() {
         .to_float::<f64>()
         .unwrap();
     assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
+}
+
+#[test]
+fn peclet_i64_forms() {
+    let mut r = RmRatio { num: 0, den: 1 };
     assert_eq!(
         call!(rm_dimensional_peclet_i64(
             3,
@@ -2071,9 +2314,8 @@ fn peclet_forms() {
 }
 
 #[test]
-fn stanton_forms() {
+fn stanton_f32_forms() {
     let mut single = 0.0;
-    let mut r = RmRatio { num: 0, den: 1 };
     assert_eq!(
         call!(rm_dimensional_stanton_f32(
             3.0_f32,
@@ -2089,6 +2331,11 @@ fn stanton_forms() {
         single,
         ricemath_dimensional::heat::stanton::<f32>(3.0_f32, 2.0_f32, 1.0_f32, 4.0_f32).unwrap()
     );
+}
+
+#[test]
+fn stanton_forms() {
+    let mut r = RmRatio { num: 0, den: 1 };
     let plain = ricemath_dimensional::heat::stanton::<f64>(3.0, 2.0, 1.0, 4.0).unwrap();
     assert_eq!(
         call!(rm_dimensional_stanton_ratio(
@@ -2117,6 +2364,11 @@ fn stanton_forms() {
         .to_float::<f64>()
         .unwrap();
     assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
+}
+
+#[test]
+fn stanton_i64_forms() {
+    let mut r = RmRatio { num: 0, den: 1 };
     assert_eq!(
         call!(rm_dimensional_stanton_i64(
             3,
@@ -2147,9 +2399,8 @@ fn stanton_forms() {
 }
 
 #[test]
-fn fourier_forms() {
+fn fourier_f32_forms() {
     let mut single = 0.0;
-    let mut r = RmRatio { num: 0, den: 1 };
     assert_eq!(
         call!(rm_dimensional_fourier_f32(
             2.0_f32,
@@ -2164,6 +2415,11 @@ fn fourier_forms() {
         single,
         ricemath_dimensional::heat::fourier::<f32>(2.0_f32, 3.0_f32, 4.0_f32).unwrap()
     );
+}
+
+#[test]
+fn fourier_forms() {
+    let mut r = RmRatio { num: 0, den: 1 };
     let plain = ricemath_dimensional::heat::fourier::<f64>(2.0, 3.0, 4.0).unwrap();
     assert_eq!(
         call!(rm_dimensional_fourier_ratio(
@@ -2187,6 +2443,11 @@ fn fourier_forms() {
         .to_float::<f64>()
         .unwrap();
     assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
+}
+
+#[test]
+fn fourier_i64_forms() {
+    let mut r = RmRatio { num: 0, den: 1 };
     assert_eq!(
         call!(rm_dimensional_fourier_i64(
             2,
@@ -2215,9 +2476,8 @@ fn fourier_forms() {
 }
 
 #[test]
-fn jakob_forms() {
+fn jakob_f32_forms() {
     let mut single = 0.0;
-    let mut r = RmRatio { num: 0, den: 1 };
     assert_eq!(
         call!(rm_dimensional_jakob_f32(
             2.0_f32,
@@ -2232,6 +2492,11 @@ fn jakob_forms() {
         single,
         ricemath_dimensional::heat::jakob::<f32>(2.0_f32, 3.0_f32, 4.0_f32).unwrap()
     );
+}
+
+#[test]
+fn jakob_forms() {
+    let mut r = RmRatio { num: 0, den: 1 };
     let plain = ricemath_dimensional::heat::jakob::<f64>(2.0, 3.0, 4.0).unwrap();
     assert_eq!(
         call!(rm_dimensional_jakob_ratio(
@@ -2255,6 +2520,11 @@ fn jakob_forms() {
         .to_float::<f64>()
         .unwrap();
     assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
+}
+
+#[test]
+fn jakob_i64_forms() {
+    let mut r = RmRatio { num: 0, den: 1 };
     assert_eq!(
         call!(rm_dimensional_jakob_i64(
             2,
@@ -2283,9 +2553,8 @@ fn jakob_forms() {
 }
 
 #[test]
-fn stefan_forms() {
+fn stefan_f32_forms() {
     let mut single = 0.0;
-    let mut r = RmRatio { num: 0, den: 1 };
     assert_eq!(
         call!(rm_dimensional_stefan_f32(
             2.0_f32,
@@ -2300,6 +2569,11 @@ fn stefan_forms() {
         single,
         ricemath_dimensional::heat::stefan::<f32>(2.0_f32, 3.0_f32, 4.0_f32).unwrap()
     );
+}
+
+#[test]
+fn stefan_forms() {
+    let mut r = RmRatio { num: 0, den: 1 };
     let plain = ricemath_dimensional::heat::stefan::<f64>(2.0, 3.0, 4.0).unwrap();
     assert_eq!(
         call!(rm_dimensional_stefan_ratio(
@@ -2323,6 +2597,11 @@ fn stefan_forms() {
         .to_float::<f64>()
         .unwrap();
     assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
+}
+
+#[test]
+fn stefan_i64_forms() {
+    let mut r = RmRatio { num: 0, den: 1 };
     assert_eq!(
         call!(rm_dimensional_stefan_i64(
             2,
@@ -2351,9 +2630,8 @@ fn stefan_forms() {
 }
 
 #[test]
-fn graetz_forms() {
+fn graetz_f32_forms() {
     let mut single = 0.0;
-    let mut r = RmRatio { num: 0, den: 1 };
     assert_eq!(
         call!(rm_dimensional_graetz_f32(
             2.0_f32,
@@ -2369,6 +2647,11 @@ fn graetz_forms() {
         single,
         ricemath_dimensional::heat::graetz::<f32>(2.0_f32, 4.0_f32, 8.0_f32, 2.0_f32).unwrap()
     );
+}
+
+#[test]
+fn graetz_forms() {
+    let mut r = RmRatio { num: 0, den: 1 };
     let plain = ricemath_dimensional::heat::graetz::<f64>(2.0, 4.0, 8.0, 2.0).unwrap();
     assert_eq!(
         call!(rm_dimensional_graetz_ratio(
@@ -2397,6 +2680,11 @@ fn graetz_forms() {
         .to_float::<f64>()
         .unwrap();
     assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
+}
+
+#[test]
+fn graetz_i64_forms() {
+    let mut r = RmRatio { num: 0, den: 1 };
     assert_eq!(
         call!(rm_dimensional_graetz_i64(
             2,
@@ -2427,9 +2715,8 @@ fn graetz_forms() {
 }
 
 #[test]
-fn boiling_forms() {
+fn boiling_f32_forms() {
     let mut single = 0.0;
-    let mut r = RmRatio { num: 0, den: 1 };
     assert_eq!(
         call!(rm_dimensional_boiling_f32(
             8.0_f32,
@@ -2444,6 +2731,11 @@ fn boiling_forms() {
         single,
         ricemath_dimensional::heat::boiling::<f32>(8.0_f32, 2.0_f32, 4.0_f32).unwrap()
     );
+}
+
+#[test]
+fn boiling_forms() {
+    let mut r = RmRatio { num: 0, den: 1 };
     let plain = ricemath_dimensional::heat::boiling::<f64>(8.0, 2.0, 4.0).unwrap();
     assert_eq!(
         call!(rm_dimensional_boiling_ratio(
@@ -2467,6 +2759,11 @@ fn boiling_forms() {
         .to_float::<f64>()
         .unwrap();
     assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
+}
+
+#[test]
+fn boiling_i64_forms() {
+    let mut r = RmRatio { num: 0, den: 1 };
     assert_eq!(
         call!(rm_dimensional_boiling_i64(
             8,
@@ -2495,9 +2792,8 @@ fn boiling_forms() {
 }
 
 #[test]
-fn schmidt_forms() {
+fn schmidt_f32_forms() {
     let mut single = 0.0;
-    let mut r = RmRatio { num: 0, den: 1 };
     assert_eq!(
         call!(rm_dimensional_schmidt_f32(
             2.0_f32,
@@ -2511,6 +2807,11 @@ fn schmidt_forms() {
         single,
         ricemath_dimensional::mass::schmidt::<f32>(2.0_f32, 4.0_f32).unwrap()
     );
+}
+
+#[test]
+fn schmidt_forms() {
+    let mut r = RmRatio { num: 0, den: 1 };
     let plain = ricemath_dimensional::mass::schmidt::<f64>(2.0, 4.0).unwrap();
     assert_eq!(
         call!(rm_dimensional_schmidt_ratio(
@@ -2532,6 +2833,11 @@ fn schmidt_forms() {
         .to_float::<f64>()
         .unwrap();
     assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
+}
+
+#[test]
+fn schmidt_i64_forms() {
+    let mut r = RmRatio { num: 0, den: 1 };
     assert_eq!(
         call!(rm_dimensional_schmidt_i64(
             2,
@@ -2558,9 +2864,8 @@ fn schmidt_forms() {
 }
 
 #[test]
-fn sherwood_forms() {
+fn sherwood_f32_forms() {
     let mut single = 0.0;
-    let mut r = RmRatio { num: 0, den: 1 };
     assert_eq!(
         call!(rm_dimensional_sherwood_f32(
             3.0_f32,
@@ -2575,6 +2880,11 @@ fn sherwood_forms() {
         single,
         ricemath_dimensional::mass::sherwood::<f32>(3.0_f32, 2.0_f32, 4.0_f32).unwrap()
     );
+}
+
+#[test]
+fn sherwood_forms() {
+    let mut r = RmRatio { num: 0, den: 1 };
     let plain = ricemath_dimensional::mass::sherwood::<f64>(3.0, 2.0, 4.0).unwrap();
     assert_eq!(
         call!(rm_dimensional_sherwood_ratio(
@@ -2598,6 +2908,11 @@ fn sherwood_forms() {
         .to_float::<f64>()
         .unwrap();
     assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
+}
+
+#[test]
+fn sherwood_i64_forms() {
+    let mut r = RmRatio { num: 0, den: 1 };
     assert_eq!(
         call!(rm_dimensional_sherwood_i64(
             3,
@@ -2626,9 +2941,8 @@ fn sherwood_forms() {
 }
 
 #[test]
-fn lewis_forms() {
+fn lewis_f32_forms() {
     let mut single = 0.0;
-    let mut r = RmRatio { num: 0, den: 1 };
     assert_eq!(
         call!(rm_dimensional_lewis_f32(
             2.0_f32,
@@ -2642,6 +2956,11 @@ fn lewis_forms() {
         single,
         ricemath_dimensional::mass::lewis::<f32>(2.0_f32, 4.0_f32).unwrap()
     );
+}
+
+#[test]
+fn lewis_forms() {
+    let mut r = RmRatio { num: 0, den: 1 };
     let plain = ricemath_dimensional::mass::lewis::<f64>(2.0, 4.0).unwrap();
     assert_eq!(
         call!(rm_dimensional_lewis_ratio(
@@ -2662,6 +2981,11 @@ fn lewis_forms() {
         .to_float::<f64>()
         .unwrap();
     assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
+}
+
+#[test]
+fn lewis_i64_forms() {
+    let mut r = RmRatio { num: 0, den: 1 };
     assert_eq!(
         call!(rm_dimensional_lewis_i64(
             2,
@@ -2688,9 +3012,8 @@ fn lewis_forms() {
 }
 
 #[test]
-fn mass_peclet_forms() {
+fn mass_peclet_f32_forms() {
     let mut single = 0.0;
-    let mut r = RmRatio { num: 0, den: 1 };
     assert_eq!(
         call!(rm_dimensional_mass_peclet_f32(
             3.0_f32,
@@ -2705,6 +3028,11 @@ fn mass_peclet_forms() {
         single,
         ricemath_dimensional::mass::mass_peclet::<f32>(3.0_f32, 2.0_f32, 4.0_f32).unwrap()
     );
+}
+
+#[test]
+fn mass_peclet_forms() {
+    let mut r = RmRatio { num: 0, den: 1 };
     let plain = ricemath_dimensional::mass::mass_peclet::<f64>(3.0, 2.0, 4.0).unwrap();
     assert_eq!(
         call!(rm_dimensional_mass_peclet_ratio(
@@ -2731,6 +3059,11 @@ fn mass_peclet_forms() {
         .to_float::<f64>()
         .unwrap();
     assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
+}
+
+#[test]
+fn mass_peclet_i64_forms() {
+    let mut r = RmRatio { num: 0, den: 1 };
     assert_eq!(
         call!(rm_dimensional_mass_peclet_i64(
             3,
@@ -2759,9 +3092,8 @@ fn mass_peclet_forms() {
 }
 
 #[test]
-fn damkohler_forms() {
+fn damkohler_f32_forms() {
     let mut single = 0.0;
-    let mut r = RmRatio { num: 0, den: 1 };
     assert_eq!(
         call!(rm_dimensional_damkohler_f32(
             2.0_f32,
@@ -2776,6 +3108,11 @@ fn damkohler_forms() {
         single,
         ricemath_dimensional::mass::damkohler::<f32>(2.0_f32, 4.0_f32, 1.0_f32).unwrap()
     );
+}
+
+#[test]
+fn damkohler_forms() {
+    let mut r = RmRatio { num: 0, den: 1 };
     let plain = ricemath_dimensional::mass::damkohler::<f64>(2.0, 4.0, 1.0).unwrap();
     assert_eq!(
         call!(rm_dimensional_damkohler_ratio(
@@ -2799,6 +3136,11 @@ fn damkohler_forms() {
         .to_float::<f64>()
         .unwrap();
     assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
+}
+
+#[test]
+fn damkohler_i64_forms() {
+    let mut r = RmRatio { num: 0, den: 1 };
     assert_eq!(
         call!(rm_dimensional_damkohler_i64(
             2,
@@ -2827,9 +3169,8 @@ fn damkohler_forms() {
 }
 
 #[test]
-fn thiele_modulus_forms() {
+fn thiele_modulus_f32_forms() {
     let mut single = 0.0;
-    let mut r = 0.0;
     assert_eq!(
         call!(rm_dimensional_thiele_modulus_f32(
             2.0_f32,
@@ -2844,6 +3185,11 @@ fn thiele_modulus_forms() {
         single,
         ricemath_dimensional::mass::thiele_modulus::<f32>(2.0_f32, 4.0_f32, 1.0_f32).unwrap()
     );
+}
+
+#[test]
+fn thiele_modulus_forms() {
+    let mut r = 0.0;
     let plain = ricemath_dimensional::mass::thiele_modulus::<f64>(2.0, 4.0, 1.0).unwrap();
     assert_eq!(
         call!(rm_dimensional_thiele_modulus_ratio(
@@ -2864,6 +3210,11 @@ fn thiele_modulus_forms() {
     assert_eq!(r, expected);
     let real = r;
     assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
+}
+
+#[test]
+fn thiele_modulus_i64_forms() {
+    let mut r = 0.0;
     assert_eq!(
         call!(rm_dimensional_thiele_modulus_i64(
             2,
@@ -2910,9 +3261,8 @@ fn thiele_modulus_forms() {
 }
 
 #[test]
-fn mass_stanton_forms() {
+fn mass_stanton_f32_forms() {
     let mut single = 0.0;
-    let mut r = RmRatio { num: 0, den: 1 };
     assert_eq!(
         call!(rm_dimensional_mass_stanton_f32(
             2.0_f32,
@@ -2926,6 +3276,11 @@ fn mass_stanton_forms() {
         single,
         ricemath_dimensional::mass::mass_stanton::<f32>(2.0_f32, 4.0_f32).unwrap()
     );
+}
+
+#[test]
+fn mass_stanton_forms() {
+    let mut r = RmRatio { num: 0, den: 1 };
     let plain = ricemath_dimensional::mass::mass_stanton::<f64>(2.0, 4.0).unwrap();
     assert_eq!(
         call!(rm_dimensional_mass_stanton_ratio(
@@ -2947,6 +3302,11 @@ fn mass_stanton_forms() {
         .to_float::<f64>()
         .unwrap();
     assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
+}
+
+#[test]
+fn mass_stanton_i64_forms() {
+    let mut r = RmRatio { num: 0, den: 1 };
     assert_eq!(
         call!(rm_dimensional_mass_stanton_i64(
             2,
@@ -2973,9 +3333,8 @@ fn mass_stanton_forms() {
 }
 
 #[test]
-fn mass_biot_forms() {
+fn mass_biot_f32_forms() {
     let mut single = 0.0;
-    let mut r = RmRatio { num: 0, den: 1 };
     assert_eq!(
         call!(rm_dimensional_mass_biot_f32(
             3.0_f32,
@@ -2990,6 +3349,11 @@ fn mass_biot_forms() {
         single,
         ricemath_dimensional::mass::mass_biot::<f32>(3.0_f32, 2.0_f32, 4.0_f32).unwrap()
     );
+}
+
+#[test]
+fn mass_biot_forms() {
+    let mut r = RmRatio { num: 0, den: 1 };
     let plain = ricemath_dimensional::mass::mass_biot::<f64>(3.0, 2.0, 4.0).unwrap();
     assert_eq!(
         call!(rm_dimensional_mass_biot_ratio(
@@ -3013,6 +3377,11 @@ fn mass_biot_forms() {
         .to_float::<f64>()
         .unwrap();
     assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
+}
+
+#[test]
+fn mass_biot_i64_forms() {
+    let mut r = RmRatio { num: 0, den: 1 };
     assert_eq!(
         call!(rm_dimensional_mass_biot_i64(
             3,

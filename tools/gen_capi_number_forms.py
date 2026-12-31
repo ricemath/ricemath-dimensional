@@ -106,19 +106,23 @@ def tests(row: dict[str, str]) -> str:
     boundary = ""
     if not exact:
         boundary = f"""
-+        assert_eq!(call!(rm_dimensional_{name}_i64(
-+            {large}, &raw mut r, core::ptr::null_mut())), 257);
-+        assert_eq!(call!(rm_dimensional_{name}_ratio(
-+            {large_ratio}, &raw mut r, core::ptr::null_mut())), 257);
-+""".replace("\n+", "\n")
+        assert_eq!(call!(rm_dimensional_{name}_i64(
+            {large}, &raw mut r, core::ptr::null_mut())), 257);
+        assert_eq!(call!(rm_dimensional_{name}_ratio(
+            {large_ratio}, &raw mut r, core::ptr::null_mut())), 257);
+"""
     return f"""
 #[test]
-fn {name}_forms() {{
+fn {name}_f32_forms() {{
     let mut single = 0.0;
-    let mut r = {initial};
         assert_eq!(call!(rm_dimensional_{name}_f32(
             {singles}, &raw mut single, core::ptr::null_mut())), 0);
         assert_eq!(single, ricemath_dimensional::{module}::{name}::<f32>({singles}).unwrap());
+}}
+
+#[test]
+fn {name}_forms() {{
+    let mut r = {initial};
         let plain = ricemath_dimensional::{module}::{name}::<f64>({doubles}).unwrap();
         assert_eq!(call!(rm_dimensional_{name}_ratio(
             {ratios}, &raw mut r, core::ptr::null_mut())), 0);
@@ -126,6 +130,11 @@ fn {name}_forms() {{
         {compare}
         let real = {real};
         assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
+}}
+
+#[test]
+fn {name}_i64_forms() {{
+    let mut r = {initial};
         assert_eq!(call!(rm_dimensional_{name}_i64(
             {integers}, &raw mut r, core::ptr::null_mut())), 0);
         let expected = ricemath_dimensional::{module}::{name}_ratio({core_ints}).unwrap();
