@@ -18,7 +18,7 @@ fn ratio_input(value: RmRatio, name: &'static str, rounded: bool) -> Result<Frac
     };
     let value = Fraction::new(i128::from(value.num), i128::from(value.den)).ok_or_else(invalid)?;
     if rounded && value.denom() == 1 {
-        let integer = i64::try_from(value.numer()).map_err(|_| invalid())?;
+        let integer = u64::try_from(value.numer().unsigned_abs()).map_err(|_| invalid())?;
         if ricemath_dimensional::ExactNumber::to_f64(integer).is_none() {
             return Err(invalid());
         }
@@ -53,13 +53,8 @@ pub unsafe extern "C" fn rm_dimensional_grashof_ratio(
 ) -> i32 {
     let names = &["g", "beta", "dt", "l", "nu", "out"];
     if out.is_null() {
-        return finish(
-            Err(fail_fault(
-                &Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null"),
-                names,
-            )),
-            detail,
-        );
+        let fail = Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null");
+        return finish(Err(fail_fault(&fail, names)), detail);
     }
     let result = run(names, || {
         let g = ratio_input(g, "g", false).map_err(Fail::Core)?;
@@ -93,13 +88,8 @@ pub unsafe extern "C" fn rm_dimensional_grashof_i64(
 ) -> i32 {
     let names = &["g", "beta", "dt", "l", "nu", "out"];
     if out.is_null() {
-        return finish(
-            Err(fail_fault(
-                &Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null"),
-                names,
-            )),
-            detail,
-        );
+        let fail = Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null");
+        return finish(Err(fail_fault(&fail, names)), detail);
     }
     let result = run(names, || {
         let value = narrow(convection::grashof_ratio(g, beta, dt, l, nu).map_err(Fail::Core)?)
@@ -129,13 +119,8 @@ pub unsafe extern "C" fn rm_dimensional_rayleigh_ratio(
 ) -> i32 {
     let names = &["g", "beta", "dt", "l", "nu", "alpha", "out"];
     if out.is_null() {
-        return finish(
-            Err(fail_fault(
-                &Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null"),
-                names,
-            )),
-            detail,
-        );
+        let fail = Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null");
+        return finish(Err(fail_fault(&fail, names)), detail);
     }
     let result = run(names, || {
         let g = ratio_input(g, "g", false).map_err(Fail::Core)?;
@@ -172,13 +157,8 @@ pub unsafe extern "C" fn rm_dimensional_rayleigh_i64(
 ) -> i32 {
     let names = &["g", "beta", "dt", "l", "nu", "alpha", "out"];
     if out.is_null() {
-        return finish(
-            Err(fail_fault(
-                &Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null"),
-                names,
-            )),
-            detail,
-        );
+        let fail = Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null");
+        return finish(Err(fail_fault(&fail, names)), detail);
     }
     let result = run(names, || {
         let value =
@@ -208,13 +188,8 @@ pub unsafe extern "C" fn rm_dimensional_richardson_ratio(
 ) -> i32 {
     let names = &["g", "beta", "dt", "l", "v", "out"];
     if out.is_null() {
-        return finish(
-            Err(fail_fault(
-                &Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null"),
-                names,
-            )),
-            detail,
-        );
+        let fail = Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null");
+        return finish(Err(fail_fault(&fail, names)), detail);
     }
     let result = run(names, || {
         let g = ratio_input(g, "g", false).map_err(Fail::Core)?;
@@ -248,13 +223,8 @@ pub unsafe extern "C" fn rm_dimensional_richardson_i64(
 ) -> i32 {
     let names = &["g", "beta", "dt", "l", "v", "out"];
     if out.is_null() {
-        return finish(
-            Err(fail_fault(
-                &Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null"),
-                names,
-            )),
-            detail,
-        );
+        let fail = Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null");
+        return finish(Err(fail_fault(&fail, names)), detail);
     }
     let result = run(names, || {
         let value = narrow(convection::richardson_ratio(g, beta, dt, l, v).map_err(Fail::Core)?)
@@ -281,13 +251,8 @@ pub unsafe extern "C" fn rm_dimensional_eckert_ratio(
 ) -> i32 {
     let names = &["v", "cp", "dt", "out"];
     if out.is_null() {
-        return finish(
-            Err(fail_fault(
-                &Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null"),
-                names,
-            )),
-            detail,
-        );
+        let fail = Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null");
+        return finish(Err(fail_fault(&fail, names)), detail);
     }
     let result = run(names, || {
         let v = ratio_input(v, "v", false).map_err(Fail::Core)?;
@@ -317,13 +282,8 @@ pub unsafe extern "C" fn rm_dimensional_eckert_i64(
 ) -> i32 {
     let names = &["v", "cp", "dt", "out"];
     if out.is_null() {
-        return finish(
-            Err(fail_fault(
-                &Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null"),
-                names,
-            )),
-            detail,
-        );
+        let fail = Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null");
+        return finish(Err(fail_fault(&fail, names)), detail);
     }
     let result = run(names, || {
         let value =
@@ -351,13 +311,8 @@ pub unsafe extern "C" fn rm_dimensional_reynolds_ratio(
 ) -> i32 {
     let names = &["rho", "v", "l", "mu", "out"];
     if out.is_null() {
-        return finish(
-            Err(fail_fault(
-                &Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null"),
-                names,
-            )),
-            detail,
-        );
+        let fail = Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null");
+        return finish(Err(fail_fault(&fail, names)), detail);
     }
     let result = run(names, || {
         let rho = ratio_input(rho, "rho", false).map_err(Fail::Core)?;
@@ -389,13 +344,8 @@ pub unsafe extern "C" fn rm_dimensional_reynolds_i64(
 ) -> i32 {
     let names = &["rho", "v", "l", "mu", "out"];
     if out.is_null() {
-        return finish(
-            Err(fail_fault(
-                &Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null"),
-                names,
-            )),
-            detail,
-        );
+        let fail = Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null");
+        return finish(Err(fail_fault(&fail, names)), detail);
     }
     let result = run(names, || {
         let value =
@@ -422,13 +372,8 @@ pub unsafe extern "C" fn rm_dimensional_reynolds_kinematic_ratio(
 ) -> i32 {
     let names = &["v", "l", "nu", "out"];
     if out.is_null() {
-        return finish(
-            Err(fail_fault(
-                &Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null"),
-                names,
-            )),
-            detail,
-        );
+        let fail = Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null");
+        return finish(Err(fail_fault(&fail, names)), detail);
     }
     let result = run(names, || {
         let v = ratio_input(v, "v", false).map_err(Fail::Core)?;
@@ -458,13 +403,8 @@ pub unsafe extern "C" fn rm_dimensional_reynolds_kinematic_i64(
 ) -> i32 {
     let names = &["v", "l", "nu", "out"];
     if out.is_null() {
-        return finish(
-            Err(fail_fault(
-                &Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null"),
-                names,
-            )),
-            detail,
-        );
+        let fail = Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null");
+        return finish(Err(fail_fault(&fail, names)), detail);
     }
     let result = run(names, || {
         let value = narrow(flow::reynolds_kinematic_ratio(v, l, nu).map_err(Fail::Core)?)
@@ -490,13 +430,8 @@ pub unsafe extern "C" fn rm_dimensional_mach_ratio(
 ) -> i32 {
     let names = &["v", "c", "out"];
     if out.is_null() {
-        return finish(
-            Err(fail_fault(
-                &Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null"),
-                names,
-            )),
-            detail,
-        );
+        let fail = Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null");
+        return finish(Err(fail_fault(&fail, names)), detail);
     }
     let result = run(names, || {
         let v = ratio_input(v, "v", false).map_err(Fail::Core)?;
@@ -523,13 +458,8 @@ pub unsafe extern "C" fn rm_dimensional_mach_i64(
 ) -> i32 {
     let names = &["v", "c", "out"];
     if out.is_null() {
-        return finish(
-            Err(fail_fault(
-                &Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null"),
-                names,
-            )),
-            detail,
-        );
+        let fail = Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null");
+        return finish(Err(fail_fault(&fail, names)), detail);
     }
     let result = run(names, || {
         let value = narrow(flow::mach_ratio(v, c).map_err(Fail::Core)?).map_err(Fail::Core)?;
@@ -555,13 +485,8 @@ pub unsafe extern "C" fn rm_dimensional_froude_ratio(
 ) -> i32 {
     let names = &["v", "g", "l", "out"];
     if out.is_null() {
-        return finish(
-            Err(fail_fault(
-                &Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null"),
-                names,
-            )),
-            detail,
-        );
+        let fail = Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null");
+        return finish(Err(fail_fault(&fail, names)), detail);
     }
     let result = run(names, || {
         let v = ratio_input(v, "v", true).map_err(Fail::Core)?;
@@ -590,13 +515,8 @@ pub unsafe extern "C" fn rm_dimensional_froude_i64(
 ) -> i32 {
     let names = &["v", "g", "l", "out"];
     if out.is_null() {
-        return finish(
-            Err(fail_fault(
-                &Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null"),
-                names,
-            )),
-            detail,
-        );
+        let fail = Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null");
+        return finish(Err(fail_fault(&fail, names)), detail);
     }
     let result = run(names, || {
         let value = flow::froude_ratio(v, g, l).map_err(Fail::Core)?;
@@ -622,13 +542,8 @@ pub unsafe extern "C" fn rm_dimensional_euler_ratio(
 ) -> i32 {
     let names = &["dp", "rho", "v", "out"];
     if out.is_null() {
-        return finish(
-            Err(fail_fault(
-                &Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null"),
-                names,
-            )),
-            detail,
-        );
+        let fail = Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null");
+        return finish(Err(fail_fault(&fail, names)), detail);
     }
     let result = run(names, || {
         let dp = ratio_input(dp, "dp", false).map_err(Fail::Core)?;
@@ -658,13 +573,8 @@ pub unsafe extern "C" fn rm_dimensional_euler_i64(
 ) -> i32 {
     let names = &["dp", "rho", "v", "out"];
     if out.is_null() {
-        return finish(
-            Err(fail_fault(
-                &Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null"),
-                names,
-            )),
-            detail,
-        );
+        let fail = Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null");
+        return finish(Err(fail_fault(&fail, names)), detail);
     }
     let result = run(names, || {
         let value =
@@ -691,13 +601,8 @@ pub unsafe extern "C" fn rm_dimensional_strouhal_ratio(
 ) -> i32 {
     let names = &["f", "l", "v", "out"];
     if out.is_null() {
-        return finish(
-            Err(fail_fault(
-                &Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null"),
-                names,
-            )),
-            detail,
-        );
+        let fail = Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null");
+        return finish(Err(fail_fault(&fail, names)), detail);
     }
     let result = run(names, || {
         let f = ratio_input(f, "f", false).map_err(Fail::Core)?;
@@ -727,13 +632,8 @@ pub unsafe extern "C" fn rm_dimensional_strouhal_i64(
 ) -> i32 {
     let names = &["f", "l", "v", "out"];
     if out.is_null() {
-        return finish(
-            Err(fail_fault(
-                &Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null"),
-                names,
-            )),
-            detail,
-        );
+        let fail = Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null");
+        return finish(Err(fail_fault(&fail, names)), detail);
     }
     let result = run(names, || {
         let value =
@@ -761,13 +661,8 @@ pub unsafe extern "C" fn rm_dimensional_weber_ratio(
 ) -> i32 {
     let names = &["rho", "v", "l", "sigma", "out"];
     if out.is_null() {
-        return finish(
-            Err(fail_fault(
-                &Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null"),
-                names,
-            )),
-            detail,
-        );
+        let fail = Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null");
+        return finish(Err(fail_fault(&fail, names)), detail);
     }
     let result = run(names, || {
         let rho = ratio_input(rho, "rho", false).map_err(Fail::Core)?;
@@ -799,13 +694,8 @@ pub unsafe extern "C" fn rm_dimensional_weber_i64(
 ) -> i32 {
     let names = &["rho", "v", "l", "sigma", "out"];
     if out.is_null() {
-        return finish(
-            Err(fail_fault(
-                &Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null"),
-                names,
-            )),
-            detail,
-        );
+        let fail = Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null");
+        return finish(Err(fail_fault(&fail, names)), detail);
     }
     let result = run(names, || {
         let value = narrow(forces::weber_ratio(rho, v, l, sigma).map_err(Fail::Core)?)
@@ -832,13 +722,8 @@ pub unsafe extern "C" fn rm_dimensional_capillary_ratio(
 ) -> i32 {
     let names = &["mu", "v", "sigma", "out"];
     if out.is_null() {
-        return finish(
-            Err(fail_fault(
-                &Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null"),
-                names,
-            )),
-            detail,
-        );
+        let fail = Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null");
+        return finish(Err(fail_fault(&fail, names)), detail);
     }
     let result = run(names, || {
         let mu = ratio_input(mu, "mu", false).map_err(Fail::Core)?;
@@ -868,13 +753,8 @@ pub unsafe extern "C" fn rm_dimensional_capillary_i64(
 ) -> i32 {
     let names = &["mu", "v", "sigma", "out"];
     if out.is_null() {
-        return finish(
-            Err(fail_fault(
-                &Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null"),
-                names,
-            )),
-            detail,
-        );
+        let fail = Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null");
+        return finish(Err(fail_fault(&fail, names)), detail);
     }
     let result = run(names, || {
         let value = narrow(forces::capillary_ratio(mu, v, sigma).map_err(Fail::Core)?)
@@ -902,13 +782,8 @@ pub unsafe extern "C" fn rm_dimensional_bond_ratio(
 ) -> i32 {
     let names = &["drho", "g", "l", "sigma", "out"];
     if out.is_null() {
-        return finish(
-            Err(fail_fault(
-                &Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null"),
-                names,
-            )),
-            detail,
-        );
+        let fail = Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null");
+        return finish(Err(fail_fault(&fail, names)), detail);
     }
     let result = run(names, || {
         let drho = ratio_input(drho, "drho", false).map_err(Fail::Core)?;
@@ -940,13 +815,8 @@ pub unsafe extern "C" fn rm_dimensional_bond_i64(
 ) -> i32 {
     let names = &["drho", "g", "l", "sigma", "out"];
     if out.is_null() {
-        return finish(
-            Err(fail_fault(
-                &Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null"),
-                names,
-            )),
-            detail,
-        );
+        let fail = Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null");
+        return finish(Err(fail_fault(&fail, names)), detail);
     }
     let result = run(names, || {
         let value = narrow(forces::bond_ratio(drho, g, l, sigma).map_err(Fail::Core)?)
@@ -975,13 +845,8 @@ pub unsafe extern "C" fn rm_dimensional_archimedes_ratio(
 ) -> i32 {
     let names = &["rho", "drho", "g", "l", "mu", "out"];
     if out.is_null() {
-        return finish(
-            Err(fail_fault(
-                &Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null"),
-                names,
-            )),
-            detail,
-        );
+        let fail = Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null");
+        return finish(Err(fail_fault(&fail, names)), detail);
     }
     let result = run(names, || {
         let rho = ratio_input(rho, "rho", false).map_err(Fail::Core)?;
@@ -1015,13 +880,8 @@ pub unsafe extern "C" fn rm_dimensional_archimedes_i64(
 ) -> i32 {
     let names = &["rho", "drho", "g", "l", "mu", "out"];
     if out.is_null() {
-        return finish(
-            Err(fail_fault(
-                &Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null"),
-                names,
-            )),
-            detail,
-        );
+        let fail = Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null");
+        return finish(Err(fail_fault(&fail, names)), detail);
     }
     let result = run(names, || {
         let value = narrow(forces::archimedes_ratio(rho, drho, g, l, mu).map_err(Fail::Core)?)
@@ -1048,13 +908,8 @@ pub unsafe extern "C" fn rm_dimensional_galilei_ratio(
 ) -> i32 {
     let names = &["g", "l", "nu", "out"];
     if out.is_null() {
-        return finish(
-            Err(fail_fault(
-                &Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null"),
-                names,
-            )),
-            detail,
-        );
+        let fail = Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null");
+        return finish(Err(fail_fault(&fail, names)), detail);
     }
     let result = run(names, || {
         let g = ratio_input(g, "g", false).map_err(Fail::Core)?;
@@ -1084,13 +939,8 @@ pub unsafe extern "C" fn rm_dimensional_galilei_i64(
 ) -> i32 {
     let names = &["g", "l", "nu", "out"];
     if out.is_null() {
-        return finish(
-            Err(fail_fault(
-                &Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null"),
-                names,
-            )),
-            detail,
-        );
+        let fail = Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null");
+        return finish(Err(fail_fault(&fail, names)), detail);
     }
     let result = run(names, || {
         let value =
@@ -1119,13 +969,8 @@ pub unsafe extern "C" fn rm_dimensional_morton_ratio(
 ) -> i32 {
     let names = &["g", "mu", "drho", "rho", "sigma", "out"];
     if out.is_null() {
-        return finish(
-            Err(fail_fault(
-                &Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null"),
-                names,
-            )),
-            detail,
-        );
+        let fail = Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null");
+        return finish(Err(fail_fault(&fail, names)), detail);
     }
     let result = run(names, || {
         let g = ratio_input(g, "g", false).map_err(Fail::Core)?;
@@ -1159,13 +1004,8 @@ pub unsafe extern "C" fn rm_dimensional_morton_i64(
 ) -> i32 {
     let names = &["g", "mu", "drho", "rho", "sigma", "out"];
     if out.is_null() {
-        return finish(
-            Err(fail_fault(
-                &Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null"),
-                names,
-            )),
-            detail,
-        );
+        let fail = Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null");
+        return finish(Err(fail_fault(&fail, names)), detail);
     }
     let result = run(names, || {
         let value = narrow(forces::morton_ratio(g, mu, drho, rho, sigma).map_err(Fail::Core)?)
@@ -1193,13 +1033,8 @@ pub unsafe extern "C" fn rm_dimensional_ohnesorge_ratio(
 ) -> i32 {
     let names = &["mu", "rho", "sigma", "l", "out"];
     if out.is_null() {
-        return finish(
-            Err(fail_fault(
-                &Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null"),
-                names,
-            )),
-            detail,
-        );
+        let fail = Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null");
+        return finish(Err(fail_fault(&fail, names)), detail);
     }
     let result = run(names, || {
         let mu = ratio_input(mu, "mu", true).map_err(Fail::Core)?;
@@ -1230,13 +1065,8 @@ pub unsafe extern "C" fn rm_dimensional_ohnesorge_i64(
 ) -> i32 {
     let names = &["mu", "rho", "sigma", "l", "out"];
     if out.is_null() {
-        return finish(
-            Err(fail_fault(
-                &Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null"),
-                names,
-            )),
-            detail,
-        );
+        let fail = Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null");
+        return finish(Err(fail_fault(&fail, names)), detail);
     }
     let result = run(names, || {
         let value = forces::ohnesorge_ratio(mu, rho, sigma, l).map_err(Fail::Core)?;
@@ -1264,13 +1094,8 @@ pub unsafe extern "C" fn rm_dimensional_dean_ratio(
 ) -> i32 {
     let names = &["rho", "v", "d", "mu", "dc", "out"];
     if out.is_null() {
-        return finish(
-            Err(fail_fault(
-                &Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null"),
-                names,
-            )),
-            detail,
-        );
+        let fail = Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null");
+        return finish(Err(fail_fault(&fail, names)), detail);
     }
     let result = run(names, || {
         let rho = ratio_input(rho, "rho", true).map_err(Fail::Core)?;
@@ -1303,13 +1128,8 @@ pub unsafe extern "C" fn rm_dimensional_dean_i64(
 ) -> i32 {
     let names = &["rho", "v", "d", "mu", "dc", "out"];
     if out.is_null() {
-        return finish(
-            Err(fail_fault(
-                &Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null"),
-                names,
-            )),
-            detail,
-        );
+        let fail = Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null");
+        return finish(Err(fail_fault(&fail, names)), detail);
     }
     let result = run(names, || {
         let value = forces::dean_ratio(rho, v, d, mu, dc).map_err(Fail::Core)?;
@@ -1335,13 +1155,8 @@ pub unsafe extern "C" fn rm_dimensional_rossby_ratio(
 ) -> i32 {
     let names = &["v", "f", "l", "out"];
     if out.is_null() {
-        return finish(
-            Err(fail_fault(
-                &Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null"),
-                names,
-            )),
-            detail,
-        );
+        let fail = Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null");
+        return finish(Err(fail_fault(&fail, names)), detail);
     }
     let result = run(names, || {
         let v = ratio_input(v, "v", false).map_err(Fail::Core)?;
@@ -1371,13 +1186,8 @@ pub unsafe extern "C" fn rm_dimensional_rossby_i64(
 ) -> i32 {
     let names = &["v", "f", "l", "out"];
     if out.is_null() {
-        return finish(
-            Err(fail_fault(
-                &Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null"),
-                names,
-            )),
-            detail,
-        );
+        let fail = Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null");
+        return finish(Err(fail_fault(&fail, names)), detail);
     }
     let result = run(names, || {
         let value =
@@ -1404,13 +1214,8 @@ pub unsafe extern "C" fn rm_dimensional_ekman_ratio(
 ) -> i32 {
     let names = &["nu", "f", "l", "out"];
     if out.is_null() {
-        return finish(
-            Err(fail_fault(
-                &Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null"),
-                names,
-            )),
-            detail,
-        );
+        let fail = Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null");
+        return finish(Err(fail_fault(&fail, names)), detail);
     }
     let result = run(names, || {
         let nu = ratio_input(nu, "nu", false).map_err(Fail::Core)?;
@@ -1440,13 +1245,8 @@ pub unsafe extern "C" fn rm_dimensional_ekman_i64(
 ) -> i32 {
     let names = &["nu", "f", "l", "out"];
     if out.is_null() {
-        return finish(
-            Err(fail_fault(
-                &Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null"),
-                names,
-            )),
-            detail,
-        );
+        let fail = Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null");
+        return finish(Err(fail_fault(&fail, names)), detail);
     }
     let result = run(names, || {
         let value =
@@ -1473,13 +1273,8 @@ pub unsafe extern "C" fn rm_dimensional_cauchy_ratio(
 ) -> i32 {
     let names = &["rho", "v", "k_bulk", "out"];
     if out.is_null() {
-        return finish(
-            Err(fail_fault(
-                &Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null"),
-                names,
-            )),
-            detail,
-        );
+        let fail = Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null");
+        return finish(Err(fail_fault(&fail, names)), detail);
     }
     let result = run(names, || {
         let rho = ratio_input(rho, "rho", false).map_err(Fail::Core)?;
@@ -1509,13 +1304,8 @@ pub unsafe extern "C" fn rm_dimensional_cauchy_i64(
 ) -> i32 {
     let names = &["rho", "v", "k_bulk", "out"];
     if out.is_null() {
-        return finish(
-            Err(fail_fault(
-                &Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null"),
-                names,
-            )),
-            detail,
-        );
+        let fail = Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null");
+        return finish(Err(fail_fault(&fail, names)), detail);
     }
     let result = run(names, || {
         let value = narrow(forces::cauchy_ratio(rho, v, k_bulk).map_err(Fail::Core)?)
@@ -1542,13 +1332,8 @@ pub unsafe extern "C" fn rm_dimensional_stokes_number_ratio(
 ) -> i32 {
     let names = &["tau", "v", "l", "out"];
     if out.is_null() {
-        return finish(
-            Err(fail_fault(
-                &Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null"),
-                names,
-            )),
-            detail,
-        );
+        let fail = Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null");
+        return finish(Err(fail_fault(&fail, names)), detail);
     }
     let result = run(names, || {
         let tau = ratio_input(tau, "tau", false).map_err(Fail::Core)?;
@@ -1578,13 +1363,8 @@ pub unsafe extern "C" fn rm_dimensional_stokes_number_i64(
 ) -> i32 {
     let names = &["tau", "v", "l", "out"];
     if out.is_null() {
-        return finish(
-            Err(fail_fault(
-                &Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null"),
-                names,
-            )),
-            detail,
-        );
+        let fail = Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null");
+        return finish(Err(fail_fault(&fail, names)), detail);
     }
     let result = run(names, || {
         let value = narrow(forces::stokes_number_ratio(tau, v, l).map_err(Fail::Core)?)
@@ -1612,13 +1392,8 @@ pub unsafe extern "C" fn rm_dimensional_hartmann_ratio(
 ) -> i32 {
     let names = &["b", "l", "sigma_e", "mu", "out"];
     if out.is_null() {
-        return finish(
-            Err(fail_fault(
-                &Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null"),
-                names,
-            )),
-            detail,
-        );
+        let fail = Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null");
+        return finish(Err(fail_fault(&fail, names)), detail);
     }
     let result = run(names, || {
         let b = ratio_input(b, "b", true).map_err(Fail::Core)?;
@@ -1649,13 +1424,8 @@ pub unsafe extern "C" fn rm_dimensional_hartmann_i64(
 ) -> i32 {
     let names = &["b", "l", "sigma_e", "mu", "out"];
     if out.is_null() {
-        return finish(
-            Err(fail_fault(
-                &Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null"),
-                names,
-            )),
-            detail,
-        );
+        let fail = Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null");
+        return finish(Err(fail_fault(&fail, names)), detail);
     }
     let result = run(names, || {
         let value = forces::hartmann_ratio(b, l, sigma_e, mu).map_err(Fail::Core)?;
@@ -1681,13 +1451,8 @@ pub unsafe extern "C" fn rm_dimensional_prandtl_ratio(
 ) -> i32 {
     let names = &["cp", "mu", "k", "out"];
     if out.is_null() {
-        return finish(
-            Err(fail_fault(
-                &Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null"),
-                names,
-            )),
-            detail,
-        );
+        let fail = Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null");
+        return finish(Err(fail_fault(&fail, names)), detail);
     }
     let result = run(names, || {
         let cp = ratio_input(cp, "cp", false).map_err(Fail::Core)?;
@@ -1717,13 +1482,8 @@ pub unsafe extern "C" fn rm_dimensional_prandtl_i64(
 ) -> i32 {
     let names = &["cp", "mu", "k", "out"];
     if out.is_null() {
-        return finish(
-            Err(fail_fault(
-                &Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null"),
-                names,
-            )),
-            detail,
-        );
+        let fail = Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null");
+        return finish(Err(fail_fault(&fail, names)), detail);
     }
     let result = run(names, || {
         let value =
@@ -1750,13 +1510,8 @@ pub unsafe extern "C" fn rm_dimensional_nusselt_ratio(
 ) -> i32 {
     let names = &["h", "l", "k", "out"];
     if out.is_null() {
-        return finish(
-            Err(fail_fault(
-                &Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null"),
-                names,
-            )),
-            detail,
-        );
+        let fail = Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null");
+        return finish(Err(fail_fault(&fail, names)), detail);
     }
     let result = run(names, || {
         let h = ratio_input(h, "h", false).map_err(Fail::Core)?;
@@ -1786,13 +1541,8 @@ pub unsafe extern "C" fn rm_dimensional_nusselt_i64(
 ) -> i32 {
     let names = &["h", "l", "k", "out"];
     if out.is_null() {
-        return finish(
-            Err(fail_fault(
-                &Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null"),
-                names,
-            )),
-            detail,
-        );
+        let fail = Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null");
+        return finish(Err(fail_fault(&fail, names)), detail);
     }
     let result = run(names, || {
         let value =
@@ -1819,13 +1569,8 @@ pub unsafe extern "C" fn rm_dimensional_biot_ratio(
 ) -> i32 {
     let names = &["h", "l", "k", "out"];
     if out.is_null() {
-        return finish(
-            Err(fail_fault(
-                &Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null"),
-                names,
-            )),
-            detail,
-        );
+        let fail = Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null");
+        return finish(Err(fail_fault(&fail, names)), detail);
     }
     let result = run(names, || {
         let h = ratio_input(h, "h", false).map_err(Fail::Core)?;
@@ -1854,13 +1599,8 @@ pub unsafe extern "C" fn rm_dimensional_biot_i64(
 ) -> i32 {
     let names = &["h", "l", "k", "out"];
     if out.is_null() {
-        return finish(
-            Err(fail_fault(
-                &Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null"),
-                names,
-            )),
-            detail,
-        );
+        let fail = Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null");
+        return finish(Err(fail_fault(&fail, names)), detail);
     }
     let result = run(names, || {
         let value = narrow(heat::biot_ratio(h, l, k).map_err(Fail::Core)?).map_err(Fail::Core)?;
@@ -1886,13 +1626,8 @@ pub unsafe extern "C" fn rm_dimensional_peclet_ratio(
 ) -> i32 {
     let names = &["v", "l", "alpha", "out"];
     if out.is_null() {
-        return finish(
-            Err(fail_fault(
-                &Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null"),
-                names,
-            )),
-            detail,
-        );
+        let fail = Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null");
+        return finish(Err(fail_fault(&fail, names)), detail);
     }
     let result = run(names, || {
         let v = ratio_input(v, "v", false).map_err(Fail::Core)?;
@@ -1922,13 +1657,8 @@ pub unsafe extern "C" fn rm_dimensional_peclet_i64(
 ) -> i32 {
     let names = &["v", "l", "alpha", "out"];
     if out.is_null() {
-        return finish(
-            Err(fail_fault(
-                &Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null"),
-                names,
-            )),
-            detail,
-        );
+        let fail = Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null");
+        return finish(Err(fail_fault(&fail, names)), detail);
     }
     let result = run(names, || {
         let value =
@@ -1956,13 +1686,8 @@ pub unsafe extern "C" fn rm_dimensional_stanton_ratio(
 ) -> i32 {
     let names = &["h", "rho", "v", "cp", "out"];
     if out.is_null() {
-        return finish(
-            Err(fail_fault(
-                &Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null"),
-                names,
-            )),
-            detail,
-        );
+        let fail = Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null");
+        return finish(Err(fail_fault(&fail, names)), detail);
     }
     let result = run(names, || {
         let h = ratio_input(h, "h", false).map_err(Fail::Core)?;
@@ -1994,13 +1719,8 @@ pub unsafe extern "C" fn rm_dimensional_stanton_i64(
 ) -> i32 {
     let names = &["h", "rho", "v", "cp", "out"];
     if out.is_null() {
-        return finish(
-            Err(fail_fault(
-                &Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null"),
-                names,
-            )),
-            detail,
-        );
+        let fail = Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null");
+        return finish(Err(fail_fault(&fail, names)), detail);
     }
     let result = run(names, || {
         let value =
@@ -2027,13 +1747,8 @@ pub unsafe extern "C" fn rm_dimensional_fourier_ratio(
 ) -> i32 {
     let names = &["alpha", "t", "l", "out"];
     if out.is_null() {
-        return finish(
-            Err(fail_fault(
-                &Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null"),
-                names,
-            )),
-            detail,
-        );
+        let fail = Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null");
+        return finish(Err(fail_fault(&fail, names)), detail);
     }
     let result = run(names, || {
         let alpha = ratio_input(alpha, "alpha", false).map_err(Fail::Core)?;
@@ -2063,13 +1778,8 @@ pub unsafe extern "C" fn rm_dimensional_fourier_i64(
 ) -> i32 {
     let names = &["alpha", "t", "l", "out"];
     if out.is_null() {
-        return finish(
-            Err(fail_fault(
-                &Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null"),
-                names,
-            )),
-            detail,
-        );
+        let fail = Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null");
+        return finish(Err(fail_fault(&fail, names)), detail);
     }
     let result = run(names, || {
         let value =
@@ -2096,13 +1806,8 @@ pub unsafe extern "C" fn rm_dimensional_jakob_ratio(
 ) -> i32 {
     let names = &["cp", "dt", "h_fg", "out"];
     if out.is_null() {
-        return finish(
-            Err(fail_fault(
-                &Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null"),
-                names,
-            )),
-            detail,
-        );
+        let fail = Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null");
+        return finish(Err(fail_fault(&fail, names)), detail);
     }
     let result = run(names, || {
         let cp = ratio_input(cp, "cp", false).map_err(Fail::Core)?;
@@ -2132,13 +1837,8 @@ pub unsafe extern "C" fn rm_dimensional_jakob_i64(
 ) -> i32 {
     let names = &["cp", "dt", "h_fg", "out"];
     if out.is_null() {
-        return finish(
-            Err(fail_fault(
-                &Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null"),
-                names,
-            )),
-            detail,
-        );
+        let fail = Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null");
+        return finish(Err(fail_fault(&fail, names)), detail);
     }
     let result = run(names, || {
         let value =
@@ -2165,13 +1865,8 @@ pub unsafe extern "C" fn rm_dimensional_stefan_ratio(
 ) -> i32 {
     let names = &["cp", "dt", "l_f", "out"];
     if out.is_null() {
-        return finish(
-            Err(fail_fault(
-                &Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null"),
-                names,
-            )),
-            detail,
-        );
+        let fail = Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null");
+        return finish(Err(fail_fault(&fail, names)), detail);
     }
     let result = run(names, || {
         let cp = ratio_input(cp, "cp", false).map_err(Fail::Core)?;
@@ -2201,13 +1896,8 @@ pub unsafe extern "C" fn rm_dimensional_stefan_i64(
 ) -> i32 {
     let names = &["cp", "dt", "l_f", "out"];
     if out.is_null() {
-        return finish(
-            Err(fail_fault(
-                &Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null"),
-                names,
-            )),
-            detail,
-        );
+        let fail = Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null");
+        return finish(Err(fail_fault(&fail, names)), detail);
     }
     let result = run(names, || {
         let value =
@@ -2235,13 +1925,8 @@ pub unsafe extern "C" fn rm_dimensional_graetz_ratio(
 ) -> i32 {
     let names = &["v", "d", "x", "alpha", "out"];
     if out.is_null() {
-        return finish(
-            Err(fail_fault(
-                &Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null"),
-                names,
-            )),
-            detail,
-        );
+        let fail = Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null");
+        return finish(Err(fail_fault(&fail, names)), detail);
     }
     let result = run(names, || {
         let v = ratio_input(v, "v", false).map_err(Fail::Core)?;
@@ -2273,13 +1958,8 @@ pub unsafe extern "C" fn rm_dimensional_graetz_i64(
 ) -> i32 {
     let names = &["v", "d", "x", "alpha", "out"];
     if out.is_null() {
-        return finish(
-            Err(fail_fault(
-                &Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null"),
-                names,
-            )),
-            detail,
-        );
+        let fail = Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null");
+        return finish(Err(fail_fault(&fail, names)), detail);
     }
     let result = run(names, || {
         let value =
@@ -2306,13 +1986,8 @@ pub unsafe extern "C" fn rm_dimensional_boiling_ratio(
 ) -> i32 {
     let names = &["q", "mass_flux", "h_fg", "out"];
     if out.is_null() {
-        return finish(
-            Err(fail_fault(
-                &Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null"),
-                names,
-            )),
-            detail,
-        );
+        let fail = Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null");
+        return finish(Err(fail_fault(&fail, names)), detail);
     }
     let result = run(names, || {
         let q = ratio_input(q, "q", false).map_err(Fail::Core)?;
@@ -2342,13 +2017,8 @@ pub unsafe extern "C" fn rm_dimensional_boiling_i64(
 ) -> i32 {
     let names = &["q", "mass_flux", "h_fg", "out"];
     if out.is_null() {
-        return finish(
-            Err(fail_fault(
-                &Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null"),
-                names,
-            )),
-            detail,
-        );
+        let fail = Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null");
+        return finish(Err(fail_fault(&fail, names)), detail);
     }
     let result = run(names, || {
         let value = narrow(heat::boiling_ratio(q, mass_flux, h_fg).map_err(Fail::Core)?)
@@ -2374,13 +2044,8 @@ pub unsafe extern "C" fn rm_dimensional_schmidt_ratio(
 ) -> i32 {
     let names = &["nu", "d", "out"];
     if out.is_null() {
-        return finish(
-            Err(fail_fault(
-                &Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null"),
-                names,
-            )),
-            detail,
-        );
+        let fail = Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null");
+        return finish(Err(fail_fault(&fail, names)), detail);
     }
     let result = run(names, || {
         let nu = ratio_input(nu, "nu", false).map_err(Fail::Core)?;
@@ -2407,13 +2072,8 @@ pub unsafe extern "C" fn rm_dimensional_schmidt_i64(
 ) -> i32 {
     let names = &["nu", "d", "out"];
     if out.is_null() {
-        return finish(
-            Err(fail_fault(
-                &Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null"),
-                names,
-            )),
-            detail,
-        );
+        let fail = Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null");
+        return finish(Err(fail_fault(&fail, names)), detail);
     }
     let result = run(names, || {
         let value = narrow(mass::schmidt_ratio(nu, d).map_err(Fail::Core)?).map_err(Fail::Core)?;
@@ -2439,13 +2099,8 @@ pub unsafe extern "C" fn rm_dimensional_sherwood_ratio(
 ) -> i32 {
     let names = &["hm", "l", "d", "out"];
     if out.is_null() {
-        return finish(
-            Err(fail_fault(
-                &Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null"),
-                names,
-            )),
-            detail,
-        );
+        let fail = Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null");
+        return finish(Err(fail_fault(&fail, names)), detail);
     }
     let result = run(names, || {
         let hm = ratio_input(hm, "hm", false).map_err(Fail::Core)?;
@@ -2475,13 +2130,8 @@ pub unsafe extern "C" fn rm_dimensional_sherwood_i64(
 ) -> i32 {
     let names = &["hm", "l", "d", "out"];
     if out.is_null() {
-        return finish(
-            Err(fail_fault(
-                &Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null"),
-                names,
-            )),
-            detail,
-        );
+        let fail = Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null");
+        return finish(Err(fail_fault(&fail, names)), detail);
     }
     let result = run(names, || {
         let value =
@@ -2507,13 +2157,8 @@ pub unsafe extern "C" fn rm_dimensional_lewis_ratio(
 ) -> i32 {
     let names = &["alpha", "d", "out"];
     if out.is_null() {
-        return finish(
-            Err(fail_fault(
-                &Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null"),
-                names,
-            )),
-            detail,
-        );
+        let fail = Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null");
+        return finish(Err(fail_fault(&fail, names)), detail);
     }
     let result = run(names, || {
         let alpha = ratio_input(alpha, "alpha", false).map_err(Fail::Core)?;
@@ -2540,13 +2185,8 @@ pub unsafe extern "C" fn rm_dimensional_lewis_i64(
 ) -> i32 {
     let names = &["alpha", "d", "out"];
     if out.is_null() {
-        return finish(
-            Err(fail_fault(
-                &Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null"),
-                names,
-            )),
-            detail,
-        );
+        let fail = Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null");
+        return finish(Err(fail_fault(&fail, names)), detail);
     }
     let result = run(names, || {
         let value = narrow(mass::lewis_ratio(alpha, d).map_err(Fail::Core)?).map_err(Fail::Core)?;
@@ -2572,13 +2212,8 @@ pub unsafe extern "C" fn rm_dimensional_mass_peclet_ratio(
 ) -> i32 {
     let names = &["v", "l", "d", "out"];
     if out.is_null() {
-        return finish(
-            Err(fail_fault(
-                &Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null"),
-                names,
-            )),
-            detail,
-        );
+        let fail = Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null");
+        return finish(Err(fail_fault(&fail, names)), detail);
     }
     let result = run(names, || {
         let v = ratio_input(v, "v", false).map_err(Fail::Core)?;
@@ -2608,13 +2243,8 @@ pub unsafe extern "C" fn rm_dimensional_mass_peclet_i64(
 ) -> i32 {
     let names = &["v", "l", "d", "out"];
     if out.is_null() {
-        return finish(
-            Err(fail_fault(
-                &Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null"),
-                names,
-            )),
-            detail,
-        );
+        let fail = Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null");
+        return finish(Err(fail_fault(&fail, names)), detail);
     }
     let result = run(names, || {
         let value =
@@ -2641,13 +2271,8 @@ pub unsafe extern "C" fn rm_dimensional_damkohler_ratio(
 ) -> i32 {
     let names = &["k", "l", "v", "out"];
     if out.is_null() {
-        return finish(
-            Err(fail_fault(
-                &Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null"),
-                names,
-            )),
-            detail,
-        );
+        let fail = Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null");
+        return finish(Err(fail_fault(&fail, names)), detail);
     }
     let result = run(names, || {
         let k = ratio_input(k, "k", false).map_err(Fail::Core)?;
@@ -2677,13 +2302,8 @@ pub unsafe extern "C" fn rm_dimensional_damkohler_i64(
 ) -> i32 {
     let names = &["k", "l", "v", "out"];
     if out.is_null() {
-        return finish(
-            Err(fail_fault(
-                &Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null"),
-                names,
-            )),
-            detail,
-        );
+        let fail = Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null");
+        return finish(Err(fail_fault(&fail, names)), detail);
     }
     let result = run(names, || {
         let value =
@@ -2710,13 +2330,8 @@ pub unsafe extern "C" fn rm_dimensional_thiele_modulus_ratio(
 ) -> i32 {
     let names = &["l", "k", "d", "out"];
     if out.is_null() {
-        return finish(
-            Err(fail_fault(
-                &Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null"),
-                names,
-            )),
-            detail,
-        );
+        let fail = Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null");
+        return finish(Err(fail_fault(&fail, names)), detail);
     }
     let result = run(names, || {
         let l = ratio_input(l, "l", true).map_err(Fail::Core)?;
@@ -2745,13 +2360,8 @@ pub unsafe extern "C" fn rm_dimensional_thiele_modulus_i64(
 ) -> i32 {
     let names = &["l", "k", "d", "out"];
     if out.is_null() {
-        return finish(
-            Err(fail_fault(
-                &Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null"),
-                names,
-            )),
-            detail,
-        );
+        let fail = Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null");
+        return finish(Err(fail_fault(&fail, names)), detail);
     }
     let result = run(names, || {
         let value = mass::thiele_modulus_ratio(l, k, d).map_err(Fail::Core)?;
@@ -2776,13 +2386,8 @@ pub unsafe extern "C" fn rm_dimensional_mass_stanton_ratio(
 ) -> i32 {
     let names = &["hm", "v", "out"];
     if out.is_null() {
-        return finish(
-            Err(fail_fault(
-                &Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null"),
-                names,
-            )),
-            detail,
-        );
+        let fail = Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null");
+        return finish(Err(fail_fault(&fail, names)), detail);
     }
     let result = run(names, || {
         let hm = ratio_input(hm, "hm", false).map_err(Fail::Core)?;
@@ -2810,13 +2415,8 @@ pub unsafe extern "C" fn rm_dimensional_mass_stanton_i64(
 ) -> i32 {
     let names = &["hm", "v", "out"];
     if out.is_null() {
-        return finish(
-            Err(fail_fault(
-                &Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null"),
-                names,
-            )),
-            detail,
-        );
+        let fail = Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null");
+        return finish(Err(fail_fault(&fail, names)), detail);
     }
     let result = run(names, || {
         let value =
@@ -2843,13 +2443,8 @@ pub unsafe extern "C" fn rm_dimensional_mass_biot_ratio(
 ) -> i32 {
     let names = &["hm", "l", "d", "out"];
     if out.is_null() {
-        return finish(
-            Err(fail_fault(
-                &Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null"),
-                names,
-            )),
-            detail,
-        );
+        let fail = Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null");
+        return finish(Err(fail_fault(&fail, names)), detail);
     }
     let result = run(names, || {
         let hm = ratio_input(hm, "hm", false).map_err(Fail::Core)?;
@@ -2879,13 +2474,8 @@ pub unsafe extern "C" fn rm_dimensional_mass_biot_i64(
 ) -> i32 {
     let names = &["hm", "l", "d", "out"];
     if out.is_null() {
-        return finish(
-            Err(fail_fault(
-                &Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null"),
-                names,
-            )),
-            detail,
-        );
+        let fail = Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null");
+        return finish(Err(fail_fault(&fail, names)), detail);
     }
     let result = run(names, || {
         let value =

@@ -2,6 +2,7 @@
 
 import csv
 import re
+import shutil
 import subprocess
 import sys
 from fractions import Fraction
@@ -26,7 +27,8 @@ def rows() -> list[dict[str, str]]:
                 source,
             )
             if match is None:
-                raise ValueError(f"no scalar C binding: {row['function']}")
+                message = f"no scalar C binding: {row['function']}"
+                raise ValueError(message)
             row["args"] = ",".join(re.findall(r"(\w+): value", match[1]))
             result.append(row)
     return result
@@ -44,22 +46,27 @@ def wrapper(row: dict[str, str], form: str) -> str:
     convert = ""
     if form == "ratio":
         convert = "\n".join(
-            f'        let {arg} = ratio_input({arg}, "{arg}", {str(not exact).lower()}).map_err(Fail::Core)?;'
+            f'        let {arg} = ratio_input({arg}, "{arg}", {str(not exact).lower()})'
+            '.map_err(Fail::Core)?;'
             for arg in args
         )
     call = f"{row['module']}::{name}_ratio({', '.join(args)}).map_err(Fail::Core)?"
     value = f"narrow({call}).map_err(Fail::Core)?" if exact else call
-    return f'''
+    return f"""
 /// The `{form}` number form of `{name}`.
 ///
 /// # Safety
 /// `out` is null or valid for one aligned write. `detail` is null or valid for one
 /// aligned write and overlaps no other argument.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_dimensional_{name}_{form}({params}, out: *mut {output}, detail: *mut RmDimensionalErrorDetail) -> i32 {{
+pub unsafe extern "C" fn rm_dimensional_{name}_{form}(
+    {params}, out: *mut {output},
+    detail: *mut RmDimensionalErrorDetail,
+) -> i32 {{
     let names = &[{names}];
     if out.is_null() {{
-        return finish(Err(fail_fault(&Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null"), names)), detail);
+        let fail = Fail::At(RM_DIMENSIONAL_NULL_POINTER, "out", "the pointer is null");
+        return finish(Err(fail_fault(&fail, names)), detail);
     }}
     let result = run(names, || {{
 {convert}
@@ -70,7 +77,7 @@ pub unsafe extern "C" fn rm_dimensional_{name}_{form}({params}, out: *mut {outpu
     }});
     finish(result, detail)
 }}
-'''
+"""
 
 
 def tests(row: dict[str, str]) -> str:
@@ -86,8 +93,11 @@ def tests(row: dict[str, str]) -> str:
     core_ratios = ", ".join(f"({v.numerator}_i64, {v.denominator}_i64)" for v in fractions)
     exact = row["ratio"] == "exact"
     initial = "RmRatio { num: 0, den: 1 }" if exact else "0.0"
-    compare = "assert_eq!(Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap(), expected);" if exact else "assert_eq!(r, expected);"
-    return f'''
+    fraction = "Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap()"
+    compare = f"assert_eq!({fraction}, expected);" if exact else "assert_eq!(r, expected);"
+    real = f"{fraction}.to_float::<f64>().unwrap()" if exact else "r"
+    core_ints = ", ".join(f"{v.numerator}_i64" for v in fractions)
+    return f"""
 #[test]
 fn {name}_forms() {{
     let mut single = 0.0;
@@ -100,20 +110,20 @@ fn {name}_forms() {{
         assert_eq!(rm_dimensional_{name}_ratio({ratios}, &raw mut r, core::ptr::null_mut()), 0);
         let expected = ricemath_dimensional::{module}::{name}_ratio({core_ratios}).unwrap();
         {compare}
-        let real = {'Fraction::new(i128::from(r.num), i128::from(r.den)).unwrap().to_float::<f64>().unwrap()' if exact else 'r'};
+        let real = {real};
         assert!((real - plain).abs() <= 1.0e-12 * plain.abs().max(1.0));
         assert_eq!(rm_dimensional_{name}_i64({integers}, &raw mut r, core::ptr::null_mut()), 0);
-        let expected = ricemath_dimensional::{module}::{name}_ratio({', '.join(f'{v.numerator}_i64' for v in fractions)}).unwrap();
+        let expected = ricemath_dimensional::{module}::{name}_ratio({core_ints}).unwrap();
         {compare}
     }}
 }}
-'''
+"""
 
 
 def formatted(text: str) -> str:
     """Use the same formatter as the Rust gate without changing unrelated files."""
     return subprocess.run(
-        ["rustfmt", "--edition", "2024"], input=text, text=True,
+        [str(shutil.which("rustfmt")), "--edition", "2024"], input=text, text=True,
         capture_output=True, check=True,
     ).stdout
 
@@ -134,10 +144,12 @@ pub struct RmRatio {
 }
 
 fn ratio_input(value: RmRatio, name: &'static str, rounded: bool) -> Result<Fraction, Error> {
-    let invalid = || Error::InvalidInput { name, reason: "zero denominator or integer not exactly representable in f64" };
+    let invalid = || Error::InvalidInput {
+        name, reason: "zero denominator or integer not exactly representable in f64",
+    };
     let value = Fraction::new(i128::from(value.num), i128::from(value.den)).ok_or_else(invalid)?;
     if rounded && value.denom() == 1 {
-        let integer = i64::try_from(value.numer()).map_err(|_| invalid())?;
+        let integer = u64::try_from(value.numer().unsigned_abs()).map_err(|_| invalid())?;
         if ricemath_dimensional::ExactNumber::to_f64(integer).is_none() {
             return Err(invalid());
         }
@@ -153,7 +165,8 @@ fn narrow(value: Fraction) -> Result<RmRatio, Error> {
     })
 }
 """
-    test = BANNER + "//! Index examples for the generated C number forms.\nuse ricemath_dimensional_capi::*;\nuse ricemath_dimensional::Fraction;\n"
+    test = (BANNER + "//! Index examples for the generated C number forms.\n"
+            "use ricemath_dimensional_capi::*;\nuse ricemath_dimensional::Fraction;\n")
     for row in entries:
         for form in ("ratio", "i64"):
             source += wrapper(row, form)
