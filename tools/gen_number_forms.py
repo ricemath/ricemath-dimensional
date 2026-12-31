@@ -9,7 +9,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 LISTS = ROOT / "docs/number-forms"
 FUNCTION = re.compile(r"^pub (?:const )?fn (\w+)", re.MULTILINE)
-FORM = re.compile(r"_(?:u|propagate|budget|f32|ratio)$")
 
 
 def modules() -> list[str]:
