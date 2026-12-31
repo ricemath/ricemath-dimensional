@@ -64,7 +64,12 @@ impl Probe {
         }
         for name in tools {
             fs::write(bin.join(name), fake).unwrap();
-            run(&dir, "chmod", &["+x", &format!("bin/{name}")], Path::new("/usr/bin:/bin"));
+            run(
+                &dir,
+                "chmod",
+                &["+x", &format!("bin/{name}")],
+                Path::new("/usr/bin:/bin"),
+            );
         }
         fs::create_dir_all(dir.join("tools")).unwrap();
         fs::create_dir_all(dir.join("capi")).unwrap();
