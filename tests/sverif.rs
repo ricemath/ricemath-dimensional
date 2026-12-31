@@ -1290,12 +1290,17 @@ fn rust_files(dir: &std::path::Path, out: &mut Vec<(String, String)>) {
 fn doc_block(lines: &[&str], i: usize) -> String {
     let mut docs = Vec::new();
     let mut j = i;
+    let mut attribute = false;
     while j > 0 {
         j -= 1;
         let t = lines[j].trim();
-        if t.starts_with("///") {
+        if t.starts_with("///") && !attribute {
             docs.push(t);
-        } else if !t.starts_with("#[") {
+        } else if t.starts_with("#[") {
+            attribute = false;
+        } else if t.ends_with(']') || attribute {
+            attribute = true;
+        } else {
             break;
         }
     }

@@ -1,19 +1,3 @@
-///
-/// # Examples
-/// ```
-/// use ricemath_dimensional::{find, Number};
-/// let number: &Number = find("Fr")?;
-/// assert_eq!(number.function, "froude");
-/// assert_eq!(number.denominator, 2);
-/// # Ok::<(), ricemath_dimensional::Error>(())
-/// ```
-///
-/// # Examples
-/// ```
-/// use ricemath_dimensional::{Dimension, Factor};
-/// let factor = Factor { name: "l", dimension: Dimension::LENGTH, exponent: 1 };
-/// assert_eq!(factor.dimension, Dimension::LENGTH);
-/// ```
 //! The catalog of the named dimensionless numbers of the crate: symbol, name, function,
 //! definition and the dimensions of the factors.
 //!
@@ -79,6 +63,13 @@ use crate::dimension::Dimension;
 use crate::error::{Error, invalid};
 
 /// One factor in `prod factor.name^(factor.exponent / denominator)`.
+///
+/// # Examples
+/// ```
+/// use ricemath_dimensional::{Dimension, Factor};
+/// let factor = Factor { name: "l", dimension: Dimension::LENGTH, exponent: 1 };
+/// assert_eq!(factor.dimension, Dimension::LENGTH);
+/// ```
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Factor {
     /// The argument name in the computing function.
@@ -90,6 +81,15 @@ pub struct Factor {
 }
 
 /// A named dimensionless number, defined by a product of powers of its factors.
+///
+/// # Examples
+/// ```
+/// use ricemath_dimensional::{find, Number};
+/// let number: &Number = find("Fr")?;
+/// assert_eq!(number.function, "froude");
+/// assert_eq!(number.denominator, 2);
+/// # Ok::<(), ricemath_dimensional::Error>(())
+/// ```
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Number {
     /// The exact, case-sensitive symbol.
@@ -233,15 +233,5 @@ pub fn catalog() -> &'static [Number] {
 /// [`catalog`] returns all definitions; [`crate::reynolds`] computes the value for `Re`.
 ///
 /// # References
-/// Method: [docs/methods/catalog.md#find](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/methods/catalog.md#find).
-/// Sources: no outside source (a definition of this library). Status: complete.
-///
-/// # How it fits
-/// Use [`crate::catalog::catalog()`] to list the symbols accepted by this lookup.
-/// Read about [linear search](https://en.wikipedia.org/wiki/Linear_search) on Wikipedia.
-pub fn find(symbol: &str) -> Result<&'static Number, Error> {
-    catalog()
-        .iter()
-        .find(|number| number.symbol == symbol)
-        .ok_or_else(|| invalid("symbol", "must be a known catalog symbol"))
-}
+/// Method: [docs/methods/catalog.md#find](https://github.com/ricemath/ricemath-dimensional/blob/main/docs/methods/catalog.m
+KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 503 bytes)
