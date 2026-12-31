@@ -56,8 +56,7 @@ BAD_REASON = re.compile(
 )
 Row = tuple[str, str, str]
 HEAD = (
-    "# Functions of the C header that this language does not have yet. "
-    "Write them; add no line.\n"
+    "# Functions of the C header that this language does not have yet. Write them; add no line.\n"
 )
 
 
