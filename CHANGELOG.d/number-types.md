@@ -1,0 +1,1 @@
+- New input types ExactNumber: integers of 32 and 64 bits, exact ratios and pairs of i64 can be given to the `_ratio` forms; an integer that f64 cannot hold is refused, not rounded.

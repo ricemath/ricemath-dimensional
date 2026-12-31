@@ -11,6 +11,8 @@
 //! definition and the dimensions of the factors of each named number. Every float function is
 //! generic over the sealed trait [`Float`] and returns a value or an [`Error`].
 //!
+//! The `_f32` forms take `f32`. The `_ratio` forms take integers and exact ratios ([`ExactNumber`]).
+//!
 //! Every analysis function and the catalog types are available at the crate root:
 //!
 //! ```
@@ -53,6 +55,7 @@
 
 mod error;
 mod float;
+mod number;
 mod scaled;
 
 pub mod dimension;
@@ -75,6 +78,7 @@ pub use error::Error;
 pub use float::Float;
 pub use matrix::{Echelon, MAX_EXPONENT, MAX_VARIABLES};
 pub use num_core::Fraction;
+pub use number::ExactNumber;
 
 /// The old name of [`Fraction`], the shared exact fraction type. Use `Fraction`.
 ///

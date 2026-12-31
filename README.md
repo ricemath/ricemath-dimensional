@@ -10,6 +10,8 @@ The library gives you numbers that help you compare the two flows.
 Engineers, scientists and students can use it in their own programs.
 The Ada port is in the `ada/` folder; read the [Ada page](docs/ada.md).
 
+See [worked examples](docs/pages/examples.md) for short Rust and Python calculations.
+
 This Rust crate does dimensional analysis. It finds Buckingham pi (π) groups with exact rational Gauss-Jordan elimination.
 It also calculates named dimensionless numbers, for example Reynolds, Prandtl and Nusselt.
 
