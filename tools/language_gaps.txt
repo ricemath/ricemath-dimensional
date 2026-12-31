@@ -122,7 +122,6 @@ prandtl_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wa
 prandtl_propagate: ada excel excel-xll matlab perl
 prandtl_u: ada cobol csharp java matlab perl r wasm
 prototype_value_f32: ada excel excel-xll matlab perl wasm
-rational: matlab
 rational_checked_add: ada cobol excel excel-xll go perl
 rational_checked_div: ada cobol excel excel-xll go perl
 rational_checked_mul: ada cobol excel excel-xll go perl

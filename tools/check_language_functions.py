@@ -8,6 +8,7 @@ This list only becomes shorter: --write takes lines away, and makes the file whe
 --exports compares the header with the names in the compiled C library.
 """
 
+import os
 import re
 import subprocess
 import sys
@@ -35,7 +36,8 @@ LANGUAGES = {  # folder: the endings of its source files
 }
 SKIP = re.compile(r"(^|/)(tests?|t|examples?|package-tests|target|node_modules|build|obj|man)/")
 TEST = re.compile(r"_test\.go$|Test\.java$|(^|/)test_|\.test\.")
-NAME = re.compile(r"\b(rm_\w+)\s*\(")
+NAME = re.compile(r"\b(rm_\w+)\s*\((?!\s*\*)")
+INLINE = re.compile(r"\bstatic\s+inline\b[^;{]*\{")
 WORD = re.compile(r"[A-Za-z0-9_]+")
 HELPER = re.compile(
     r"((status|detail|note|error)_?(message|text|name|kind|kind_name)|status|abi_version"
@@ -63,7 +65,7 @@ def c_names(root: Path) -> set[str]:
     for path in root.glob("capi/include/*.h"):
         text = path.read_text(encoding="utf-8")
         text = re.sub(r"/\*.*?\*/|//[^\n]*|^\s*#.*?$", " ", text, flags=re.DOTALL | re.MULTILINE)
-        found |= set(NAME.findall(text))
+        found |= set(NAME.findall(INLINE.sub(" ", text)))  # an inline helper is not exported
     return found
 
 
@@ -171,7 +173,8 @@ def self_test(all_names: list[str], have: dict[str, set[str]]) -> list[str]:
 def exports(root: Path, library: str) -> list[str]:
     """Compare the names in the header with the names in the compiled library."""
     done = subprocess.run(
-        ["/usr/bin/env", "nm", "--dynamic", "--defined-only", "--format=posix", library],
+        ["/bin/sh", "-c", 'exec nm --dynamic --defined-only --format=posix "$LIBRARY"'],
+        env={"LIBRARY": library, "PATH": os.environ.get("PATH", "")},
         capture_output=True,
         text=True,
         check=True,
