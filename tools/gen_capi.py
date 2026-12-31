@@ -6,7 +6,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 HEADER = Path("capi/include/ricemath_dimensional.h")
-TYPES = {"i32": "int32_t", "i64": "int64_t", "u32": "uint32_t", "u64": "uint64_t",
+TYPES = {"RmRatio": "rm_ratio", "i32": "int32_t", "i64": "int64_t", "u32": "uint32_t", "u64": "uint64_t",
          "usize": "size_t", "f64": "double", "f32": "float", "c_char": "char"}
 CONSTANTS = {"RM_DIMENSIONAL_BASE_COUNT": "7", "RM_DIMENSIONAL_MAX_VARIABLES": "16"}
 KINDS = {
@@ -92,7 +92,7 @@ def structure(lines: list[str], start: int) -> tuple[str, int]:
     index = start + 1
     while lines[index].strip().startswith("#[derive("):
         index += 1
-    match = require(r"pub struct (RmDimensional\w+) \{", lines[index])
+    match = require(r"pub struct (RmDimensional\w+|RmRatio) \{", lines[index])
     name = re.sub(r"(?<!^)([A-Z])", r"_\1", match[1]).lower()
     TYPES[match[1]] = name
     fields = []
@@ -192,7 +192,9 @@ def main() -> int:
         print("usage: python3 -I tools/gen_capi.py [--check]", file=sys.stderr)
         return 2
     try:
-        content = generate((ROOT / "capi/src/lib.rs").read_text(encoding="utf-8"))
+        source = (ROOT / "capi/src/lib.rs").read_text(encoding="utf-8").split("#[cfg(test)]", 1)[0]
+        source += (ROOT / "capi/src/number_forms.rs").read_text(encoding="utf-8")
+        content = generate(source)
     except ValueError as error:
         print(f"cannot parse: {error}", file=sys.stderr)
         return 2

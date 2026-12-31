@@ -9,6 +9,9 @@
 //! Each named number has a `double` function and a `float` function (suffix `_f32`).
 #![cfg_attr(not(feature = "std"), no_std)]
 
+mod number_forms;
+pub use number_forms::*;
+
 use core::ffi::c_char;
 use ricemath_dimensional::{
     Dimension, Echelon, Error, Float, Fraction, catalog, convection, flow, forces, heat, mass,
