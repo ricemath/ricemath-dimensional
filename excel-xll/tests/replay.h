@@ -134,6 +134,7 @@ typedef struct { size_t total; size_t checked; size_t skipped; size_t difference
 static size_t registered_row(const char *name) {
     size_t row = 0; for (; row < sizeof(rows)/sizeof(rows[0]); ++row) { if (strcmp(rows[row].proc+4, name) == 0) { break; } } return row;
 }
+static void exact_echelon(HMODULE dll, const double *values, size_t count);
 static void replay_line(HMODULE dll, char *line, Replay *r) {
     char *fields[8]; char *context = NULL; size_t count = 0;
     for (char *part = strtok_s(line, "\t\r\n", &context); part != NULL && count < 8; part = strtok_s(NULL, "\t\r\n", &context)) { fields[count++] = part; }
@@ -144,6 +145,7 @@ static void replay_line(HMODULE dll, char *line, Replay *r) {
     double a[1024] = {0}; double expected[1024] = {0}; size_t an = unhex(fields[4], a); size_t en = unhex(fields[5], expected);
     int32_t status = (int32_t)strtol(fields[6], NULL, 10); int ok = 0;
     if (an <= 1024 && en <= 1024) { ok = compare(invoke(dll, row, a, an), expected, en, status); }
+    if (status == 0 && an <= 112 && strcmp(fields[2], "rank") == 0) { exact_echelon(dll, a, an); }
     ++r->checked; if (status == 0 && ok != 0) { ++r->hits[row]; }
     if (ok == 0) {
         if (r->differences < 10) { (void)fprintf(stderr, "Replay differs: %s %s status %ld\n", fields[2], fields[3], (long)status); } ++r->differences;
@@ -159,6 +161,7 @@ static int replay(HMODULE dll, const char *path) {
     }
     if (ferror(file) != 0 || ended == 0 || r.total != end_count || r.checked == 0) { ++r.differences; }
     (void)fclose(file);
+    /* Version is checked against C metadata; echelon is checked for every valid rank replay. */
     for (size_t i = 0; i < sizeof(rows)/sizeof(rows[0]); ++i) { if (r.hits[i] == 0 && strcmp(rows[i].proc, "xll_version") != 0 && strcmp(rows[i].proc, "xll_echelon_form") != 0) { (void)fprintf(stderr, "No valid replay for %s\n", rows[i].proc); ++r.differences; } }
     (void)printf("XLL replay: %llu lines, %llu f64 checked, %llu unregistered, %llu differences\n", (unsigned long long)r.total, (unsigned long long)r.checked, (unsigned long long)r.skipped, (unsigned long long)r.differences);
     return r.differences == 0 ? 0 : 1;
