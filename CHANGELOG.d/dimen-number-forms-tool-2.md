@@ -1,0 +1,1 @@
+- Number forms tool: `tools/gen_number_forms.py` is replaced by the full tool (`--write`, `--check`, `--join`); `--check` passes and `--write` runs in a scratch copy.
