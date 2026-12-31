@@ -38,7 +38,11 @@ fn tool(root: &std::path::Path, args: &[&str]) -> (bool, String) {
 fn the_check_finds_a_new_function_and_an_open_cell() {
     // Given a new function, when checked, then the missing row and its open cells are named.
     let here = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
-    if !tool_present::tool_present("python3", "--version") || !here.join("tools").is_dir() {
+    if !here.join("tools").is_dir() {
+        println!("SKIPPED: tools/ is absent from the package");
+        return;
+    }
+    if !tool_present::tool_present("python3", "--version") {
         return;
     }
     let root = std::path::PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("number-forms");
