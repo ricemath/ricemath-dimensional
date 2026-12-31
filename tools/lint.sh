@@ -51,7 +51,7 @@ lint_go() {
 }
 
 lint_ada() {
-    for p in $(files ada '*.gpr'); do
+    for p in $(files ada '*.gpr' | grep -v '^ada/tests/'); do # the test project needs AUnit
         gnatcheck -P "$p" -rules -from="$PWD/ada/gnatcheck.rules" || return 1
     done
 }
