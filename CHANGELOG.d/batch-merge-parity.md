@@ -1,0 +1,1 @@
+- Preserve the Python number forms alongside the C batch buffer wrappers when generating type hints, and record the four batch aliases in the assistant index. Keep the wasm export parity test aligned with its pending batch calls.
