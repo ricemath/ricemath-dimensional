@@ -9,6 +9,13 @@ use core::fmt::{Debug, Display};
 use core::ops::{Add, Div, Mul, Neg, Sub};
 
 mod private {
+    /// The private marker that prevents external implementations.
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_dimensional::Float;
+    /// assert_eq!(<f64 as Float>::ONE, 1.0);
+    /// ```
     pub trait Sealed {}
     impl Sealed for f32 {}
     impl Sealed for f64 {}
@@ -17,6 +24,13 @@ mod private {
 /// A binary floating-point type that the functions accept: `f32` or `f64`.
 ///
 /// The trait is sealed: other crates cannot implement it.
+///
+/// # Examples
+/// ```
+/// use ricemath_dimensional::Float;
+/// let value = <f32 as Float>::from_f64(4.0);
+/// assert_eq!(Float::sqrt(value), 2.0_f32);
+/// ```
 pub trait Float:
     Copy
     + Debug
