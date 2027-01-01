@@ -2069,7 +2069,8 @@ mu must be finite and greater than 0 3
 - Each function has one name. The name looks at the types of the real arguments and picks a form.
 - Only `float`: the plain form. The result is the same `float` as always.
 - A `float` with an `int` or a `fractions.Fraction`: the plain form. Each `int` is checked, and an
-  `int` that a float cannot hold (above 2**53) is a `ValueError`.
+  `int` that a float cannot hold exactly is a `ValueError`. For example, `2**53 + 1`
+  fails, while `2**54` is exact.
 - Only `int` and `Fraction`: the ratio form. An exact result is a `fractions.Fraction`. A function
   with a rounded ratio form (`froude`, `ohnesorge`, `dean`, `hartmann`, `thiele_modulus`) gives a `float`, and an
   integer above 2**53 is an `InvalidInputError`.
@@ -2077,7 +2078,8 @@ mu must be finite and greater than 0 3
 - A `bool` is refused with a `TypeError`.
 - `name_ratio` and `name_i64` call the ratio form and the 64-bit integer form directly. The ratio
   form also takes `(numerator, denominator)` pairs; a denominator of 0 is an `InvalidInputError`.
-  A value that does not fit in 64 bits is an `OverflowError`.
+  A value that does not fit in 64 bits is an `OverflowError`. The `_i64` form accepts
+  only Python `int` values, and refuses a `Fraction`, pair or `bool`.
 - Text is not a number. A numeric function does not accept it.
 - `pi_groups` gives rows of `fractions.Fraction`.
 - Matrix functions accept 1 to 16 variables.

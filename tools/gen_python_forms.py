@@ -18,7 +18,7 @@ TABLE = ROOT / "docs/number-forms.tsv"
 CAPI = ROOT / "capi/src/lib.rs"
 FORMS = ROOT / "python/pyrmathdimensional/_forms.py"
 STUB = ROOT / "python/pyrmathdimensional/__init__.pyi"
-BEGIN, END = "# forms:begin\n", "# forms:end\n"
+BEGIN, END = "# Begin generated number forms.\n", "# End generated number forms.\n"
 KEYWORDS = {"lambda": "lambda_"}
 
 
@@ -71,7 +71,8 @@ def stub_block(found: list[tuple[str, list[str], str, bool]]) -> str:
         args = ", ".join(f"{p}: float" for p in params)
         out += ["@overload", f"def {name}({args}) -> float: ..."]
         args = ", ".join(f"{p}: float | Fraction" for p in params)
-        out += ["@overload", f"def {name}({args}) -> {result} | float: ..."]
+        mixed_result = "Fraction | float" if ratio == "exact" else "float"
+        out += ["@overload", f"def {name}({args}) -> {mixed_result}: ..."]
         args = ", ".join(f"{p}: _Num | Fraction" for p in params)
         out += ["@overload", f"def {name}({args}) -> _Num | Fraction: ..."]
         if ratio != "-":
@@ -80,7 +81,15 @@ def stub_block(found: list[tuple[str, list[str], str, bool]]) -> str:
         if integer:
             args = ", ".join(f"{p}: int" for p in params)
             out.append(f"def {name}_i64({args}) -> {result}: ...")
-    return "\n".join([*out, END.rstrip("\n"), ""])
+    lines = []
+    for line in out:
+        if line.startswith("def ") and len(line) > 100:
+            start, _, rest = line.partition("(")
+            args, _, result = rest.partition(")")
+            lines += [start + "(", *(f"    {arg}," for arg in args.split(", ")), ")" + result]
+        else:
+            lines.append(line)
+    return "\n".join([*lines, "", END.rstrip("\n"), ""])
 
 
 def stub_text(current: str, found: list[tuple[str, list[str], str, bool]]) -> str:

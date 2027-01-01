@@ -36,7 +36,7 @@ def _pair(value: object) -> tuple[int, int]:
     return num, den
 
 
-def _call(name: str, suffix: str, values: Sequence, whole: bool) -> Fraction | float:
+def _call(name: str, suffix: str, values: Sequence, *, whole: bool) -> Fraction | float:
     """Call the C function `rm_dimensional_<name>_<suffix>` with ratio or integer arguments."""
     _, ratio, _ = FORMS[name]
     native = getattr(LIB, f"rm_dimensional_{name}_{suffix}")
@@ -73,14 +73,14 @@ def _form(name: str, suffix: str) -> Callable:
 
     def call(*args: object, **kwargs: object) -> Fraction | float:
         bound = signature.bind(*args, **kwargs)
-        return _call(name, suffix, list(bound.arguments.values()), suffix == "i64")
+        return _call(name, suffix, list(bound.arguments.values()), whole=suffix == "i64")
 
     for key, value in {
         "__name__": f"{name}_{suffix}",
         "__qualname__": f"{name}_{suffix}",
         "__doc__": f"The `{suffix}` number form of `{name}`; see the Number types page.",
         "__signature__": signature,
-        "__annotations__": {p: kind for p in params} | {"return": signature.return_annotation},
+        "__annotations__": dict.fromkeys(params, kind) | {"return": signature.return_annotation},
     }.items():
         setattr(call, key, value)
     return call

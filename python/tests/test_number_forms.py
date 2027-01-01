@@ -68,7 +68,7 @@ def test_forms_match_plain(row: dict[str, str]) -> None:
 
 
 def test_big_integer_is_error_or_exact() -> None:
-    """Given 2^53 + 1, when a function gets it, then a rounded form errors and an exact one holds."""
+    """Given 2^53 + 1, then a rounded form errors and an exact form holds."""
     big = 2**53 + 1
     with pytest.raises(dim.InvalidInputError):
         dim.froude_ratio(big, 1, 1)
@@ -83,7 +83,7 @@ def test_zero_denominator_and_bool() -> None:
     with pytest.raises(dim.InvalidInputError):
         dim.reynolds_ratio((1, 0), 1, 1, 1)
     with pytest.raises(TypeError):
-        dim.reynolds(True, 1, 1, 1)
+        dim.reynolds(bool(1), 1, 1, 1)
     with pytest.raises(OverflowError):
         dim.reynolds_i64(2**63, 1, 1, 1)
 

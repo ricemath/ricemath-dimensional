@@ -35,7 +35,7 @@ from ._uncertain import UncertainResult as UncertainResult
 
 def generate(text: str) -> str:
     """Return the stub text with the overload pairs."""
-    head, marker, forms = text.partition("# forms:begin\n")
+    head, marker, forms = text.partition("# Begin generated number forms.\n")
     lines = [
         line
         for line in head.splitlines()
