@@ -6,13 +6,14 @@ import array
 import ctypes as ct
 import inspect
 import sys
-from typing import TYPE_CHECKING, Any, cast
+from typing import TYPE_CHECKING, cast
 
 from ._errors import DimensionalError, check
 from ._native import LIB, PROTOTYPES, TYPES, ctype
 
 if TYPE_CHECKING:
     from collections.abc import Callable
+    from typing import Any
 
 
 def _column(value: object) -> array.array[float]:
@@ -89,8 +90,7 @@ FUNCTIONS: dict[str, Callable] = {
     for function in (reynolds_batch, mach_batch, prandtl_batch, nusselt_batch)
 }
 for _name, _function in FUNCTIONS.items():
-    _function.__signature__ = inspect.signature(_function)
-    _count = len(_function.__signature__.parameters)
+    _count = len(inspect.signature(_function).parameters)
     _layout = "f64* size " * (_count + 1) + "size* ErrorDetail*"
     _prototype = (ct.c_int32, [ctype(kind) for kind in _layout.split()])
     PROTOTYPES[_name] = _prototype
