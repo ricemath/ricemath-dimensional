@@ -71,9 +71,11 @@ def test_forms_match_plain(row: dict[str, str]) -> None:
                 assert ratio == exact_formula(row, exact)
             assert getattr(dim, name)(*exact) == ratio
     if row["integer"] == "yes":
-        whole = list(range(1, len(args) + 1))
-        assert getattr(dim, name + "_i64")(*whole) == getattr(dim, name + "_ratio")(*whole)
-        assert getattr(dim, name)(*whole) == getattr(dim, name + "_i64")(*whole)
+        whole = [Fraction(repr(x)).numerator for x in args]
+        result = getattr(dim, name + "_i64")(*whole)
+        assert result == getattr(dim, name + "_ratio")(*whole)
+        assert float(result) == pytest.approx(getattr(dim, name)(*map(float, whole)))
+        assert getattr(dim, name)(*whole) == result
 
 
 def test_big_integer_is_error_or_exact() -> None:

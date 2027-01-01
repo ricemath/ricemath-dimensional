@@ -54,7 +54,7 @@ def native() -> ModuleType:
 
 def functions() -> list[str]:
     """Give the public function names of the ctypes layer."""
-    return [n for n in dim.__all__ if inspect.isfunction(getattr(dim, n))]
+    return [n for n in dim.__all__ if n.islower() and callable(getattr(dim, n))]
 
 
 def shape(function: object) -> list[tuple[str, object, object]]:
