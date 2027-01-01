@@ -56,10 +56,8 @@ ohnesorge_f32_u
 ohnesorge_u
 peclet_f32_u
 peclet_u
-pi_value_f32
 prandtl_f32_u
 prandtl_u
-prototype_value_f32
 rayleigh_f32_u
 rayleigh_u
 reynolds_f32_u

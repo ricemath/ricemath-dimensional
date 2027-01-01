@@ -8,3 +8,4 @@ Implemented generated suffix metadata/types and a lossless wasm ratio route; the
 Added number-type examples and explicit structured-form exceptions, package files, the gate step, and the Excel inventory reason. Running focused coverage now; fixed the first compile lifetime error.
 Catalog coverage passes for all scalar suffix forms; corrected a boundary test that incorrectly used a negative speed in mach. Language coverage passes after removing obsolete wasm exceptions and updating only its gap file.
 Focused Node tests pass. Clippy found two unchecked slices; replaced them with a checked split. Added structured F32 aliases through the existing single-precision bindings, so no available index form needs an exception.
+Workspace Clippy and Rust wasm tests pass. Running the Node README examples and measured-input tests, script type checks, and full Python lint scope from the gate.
