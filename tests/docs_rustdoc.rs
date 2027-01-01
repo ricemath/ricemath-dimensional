@@ -78,6 +78,8 @@ fn source_files() -> Vec<std::path::PathBuf> {
         .map(|entry| entry.unwrap().path())
         .filter(|path| path.extension().is_some_and(|extension| extension == "rs"))
         .filter(|path| !path.ends_with("uncertain.rs"))
+        // Batch calls are macro-made wrappers described in docs/benchmarks.md, not page sections.
+        .filter(|path| !path.ends_with("batch.rs"))
         .collect()
 }
 

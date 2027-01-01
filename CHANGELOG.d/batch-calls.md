@@ -1,0 +1,1 @@
+- Batch calls: `reynolds_batch`, `mach_batch`, `prandtl_batch` and `nusselt_batch` apply a plain `f64` function to each row of a table and give the bits of the plain function. `docs/benchmarks.md` says for each one if SIMD can help.

@@ -18,6 +18,17 @@ checks the folders, the header and this table, and the gate runs it.
 | go | rational_checked_neg | the name is Rational.CheckedNeg |
 | go | rational_checked_sub | the name is Rational.CheckedSub |
 | go | rational_new | the name is NewRational |
+| perl | catalog_len | the name is `scalar Math::RiceMath::Dimensional::Catalog::catalog()` |
+| perl | dimension_power | the name is `Math::RiceMath::Dimensional::Dimension->power` |
+| perl | dimension_product | the name is `Math::RiceMath::Dimensional::Dimension->product` |
+| perl | dimension_quotient | the name is `Math::RiceMath::Dimensional::Dimension->quotient` |
+| perl | echelon_form | the name is `Math::RiceMath::Dimensional::Matrix::Echelon->new` |
+| perl | rational_checked_add | the name is `Math::RiceMath::Dimensional::Rational->checked_add` |
+| perl | rational_checked_div | the name is `Math::RiceMath::Dimensional::Rational->checked_div` |
+| perl | rational_checked_mul | the name is `Math::RiceMath::Dimensional::Rational->checked_mul` |
+| perl | rational_checked_neg | the name is `Math::RiceMath::Dimensional::Rational->checked_neg` |
+| perl | rational_checked_sub | the name is `Math::RiceMath::Dimensional::Rational->checked_sub` |
+| perl | rational_new | the name is `Math::RiceMath::Dimensional::Rational->new` |
 | excel | catalog_len | the name is CATALOG (exported as catalog); it returns the number of catalog entries |
 | excel | dimension_power | Office.js uses the WebAssembly engine; its `dimension_power` dispatch has no implementation and returns `BAD_CALL` for valid inputs. |
 | excel | dimension_product | Office.js uses the WebAssembly engine; its `dimension_product` dispatch has no implementation and returns `BAD_CALL` for valid inputs. |

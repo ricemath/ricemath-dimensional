@@ -1,8 +1,10 @@
 # Independent verification repair ledger
 
-The statements in `dod.md` are unchanged. This ledger records repairs and the
-limits of the evidence available in this offline checkout. It assigns no grade.
-The historical verification report is retained with an explicit repair addendum.
+The statements in `dod.md` are unchanged. Recheck 4 (base 4c1dbad, 2026-12-31) re-ran the
+tests named below; report.md holds the grade (B, from F5 only). Open: F5 (D1.16),
+which needs the owner to supply the pinned upstream documentation inventory and its
+provenance. Follow-up row needed: one row, "supply upstream documentation inventory for D1.16".
+No other finding is open. The whole gate is not run here; the factory runs it on the head.
 
 ## F1: repaired on the base
 
