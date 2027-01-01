@@ -106,3 +106,23 @@ def test_exact_ratio_value() -> None:
     """Given whole numbers, when a ratio form runs, then the result is the exact Fraction."""
     assert dim.reynolds(2, 3, 5, 7) == Fraction(30, 7)
     assert dim.reynolds_ratio(Fraction(1, 2), 3, 5, 7) == Fraction(15, 14)
+
+
+def test_integer_form_refuses_fraction_and_pair() -> None:
+    """Given a non-int whole value, when the integer form runs, then it refuses the value."""
+    for value in (Fraction(2), (2, 1), True):
+        with pytest.raises(TypeError):
+            dim.reynolds_i64(value, 3, 5, 7)
+
+
+def test_representable_large_integer_in_mixed_call() -> None:
+    """Given an exactly representable integer, when mixed with floats, then it stays exact."""
+    big = 2**54
+    assert dim.mach(big, 1.0) == float(big)
+
+
+def test_generated_dispatch_hints() -> None:
+    """Given a same-name ratio call, when hints are read, then they include its exact result."""
+    stub = (ROOT / "python/pyrmathdimensional/__init__.pyi").read_text(encoding="utf-8")
+    assert "def mach(v: int | Fraction, c: int | Fraction) -> Fraction:" in stub
+    assert stub.startswith("# @generated")
