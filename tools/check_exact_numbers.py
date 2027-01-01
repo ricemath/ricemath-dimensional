@@ -161,7 +161,7 @@ def self_test() -> None:
         "pair.\n0.1; 0xDEAD_u32; 7usize; 3_isize; 1..=2; 1u128",
         "'x'; '\\n'; b'x'; '\\u{31}'; b'\\x31'",
         'b"0.1"; c"0.2"; br##"0.3"##; cr#"0.4"#',
-        'r##"0.1 \" 0.2"##; "escaped \\" 0.3"',
+        'r##"0.1 " 0.2"##; "escaped \\" 0.3"',
         "// cited: source\n0.5",
         "/* #[cfg(test)] */\n0.5",
         "#[cfg(test)]\n// cited:",
