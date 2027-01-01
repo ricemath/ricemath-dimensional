@@ -3,9 +3,17 @@ use std::path::Path;
 use std::process::Command;
 
 const SCRIPT: &str = r"
-import array, ctypes, importlib.util, inspect, math, struct
+import array, ctypes, importlib.util, inspect, math, runpy, struct
 from pathlib import Path
 import pyrmathdimensional as dim
+# Both generators must preserve batch signatures and the number-form overloads.
+stub = Path('python/pyrmathdimensional/__init__.pyi').read_text()
+stubs = runpy.run_path('tools/gen_python_stubs.py')
+forms = runpy.run_path('tools/gen_python_forms.py')
+assert stubs['generate'](stub) == stub
+assert forms['stub_text'](stub, forms['rows']()) == stub
+for name in ('reynolds', 'mach', 'prandtl', 'nusselt'):
+    assert f'def {name}_batch(' in stub and f'def {name}_ratio(' in stub
 from pyrmathdimensional import _native
 for name, count in [('reynolds', 4), ('mach', 2), ('prandtl', 3), ('nusselt', 3)]:
     batch, scalar = getattr(dim, name + '_batch'), getattr(dim, name)

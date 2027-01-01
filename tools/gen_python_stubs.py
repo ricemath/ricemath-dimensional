@@ -66,6 +66,8 @@ def generate(text: str) -> str:
             out += ["@overload", line, "@overload", f"def {name}({wide}) -> _Num: ..."]
         else:
             out.append(line)
+    while out and not out[-1]:
+        out.pop()
     for name, params in (
         ("reynolds", "rho v length mu"),
         ("mach", "v c"),
@@ -76,7 +78,8 @@ def generate(text: str) -> str:
         result = "tuple[array[float], tuple[int, DimensionalError] | None]"
         out.append(f"def {name}_batch(\n    {arguments}\n) -> {result}: ...")
     if "from array import array" not in out:
-        out.insert(0, "from array import array")
+        position = next((i for i, line in enumerate(out) if line.startswith("from ")), 0)
+        out.insert(position, "from array import array")
     body = re.sub(r"\n{3,}", "\n\n", "\n".join(out)) + "\n"
     if "class _Measured" not in body:
         body = body.replace("\n__version__: str\n", PROTOCOL + "\n__version__: str\n", 1)
