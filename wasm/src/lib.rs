@@ -4,6 +4,8 @@
 //! gives, calls `rm_dimensional_wasm_call` (or the `_f32` form, which rounds each argument to
 //! f32), and reads the result list and, after an error, the detail struct of the C library.
 //! `call` is the safe core of the module and has no formula of its own.
+mod number_forms;
+
 use core::cell::RefCell;
 use core::ffi::{CStr, c_char};
 use ricemath_dimensional::{
@@ -600,7 +602,10 @@ fn address<T>(p: *const T) -> u32 {
 }
 
 /// Runs `call` on the state and gives the status.
-fn run<T: Float>(function: u32) -> i32 {
+fn run_with(
+    function: u32,
+    invoke: impl FnOnce(u32, &[f64], &mut Vec<f64>) -> Result<(), Fault>,
+) -> i32 {
     STATE.with(|cell| {
         let mut state = cell.borrow_mut();
         let State {
@@ -610,7 +615,7 @@ fn run<T: Float>(function: u32) -> i32 {
         } = &mut *state;
         result.clear();
         *detail = ZERO_DETAIL;
-        match call::<T>(function, args, result) {
+        match invoke(function, args, result) {
             Ok(()) => 0,
             Err(Fault::BadCall(reason)) => {
                 result.clear();
@@ -660,13 +665,23 @@ pub extern "C" fn rm_dimensional_wasm_args(count: u32) -> u32 {
 /// Calls function number `function` with f64 arithmetic; gives the status.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_dimensional_wasm_call(function: u32) -> i32 {
-    run::<f64>(function)
+    run_with(function, call::<f64>)
 }
 
 /// Calls function number `function` with f32 arithmetic; gives the status.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_dimensional_wasm_call_f32(function: u32) -> i32 {
-    run::<f32>(function)
+    run_with(function, call::<f32>)
+}
+
+/// Calls a scalar ratio form with lossless i64 limbs; gives the status.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_dimensional_wasm_call_ratio(function: u32) -> i32 {
+    run_with(function, |number, args, out| {
+        let name = usize::try_from(number).ok().and_then(|i| FUNCTION_NAMES.get(i))
+            .ok_or(Fault::BadCall("the function number is unknown"))?;
+        number_forms::call(name.to_bytes(), args, out)
+    })
 }
 
 /// The address of the result list of the last call.
