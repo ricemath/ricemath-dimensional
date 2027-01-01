@@ -13,12 +13,12 @@ from ._native import LIB, PROTOTYPES, TYPES, ctype
 
 if TYPE_CHECKING:
     from collections.abc import Callable
-    from typing import Any
 
 
 def _column(value: object) -> array.array[float]:
     """Copy a double buffer into aligned, owned storage, including read-only buffers."""
-    view = memoryview(cast("Any", value))
+    # Python 3.11 has no public buffer protocol type; memoryview validates the object.
+    view = memoryview(cast("bytes", value))
     if view.ndim != 1:
         message = "batch inputs must be one-dimensional double buffers"
         raise ValueError(message)
