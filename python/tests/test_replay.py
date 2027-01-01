@@ -301,4 +301,6 @@ def test_backend_is_pyo3_when_required() -> None:
         pytest.skip("RICEMATH_DIMENSIONAL_BACKEND is not set")
     assert required == vars(dim)["BACKEND"]
     if required == "pyo3":
-        assert dim.reynolds is sys.modules["pyrmathdimensional._native_pyo3"].reynolds
+        native = sys.modules["pyrmathdimensional._native_pyo3"]
+        assert vars(dim.reynolds)["__wrapped__"] is native.reynolds
+        assert vars(dim.reynolds_f32)["__wrapped__"] is native.reynolds_f32

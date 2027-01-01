@@ -193,9 +193,12 @@ def test_stubs_and_batch() -> None:
     """Given the stubs, each plain overload precedes its uncertain one; batch elements fail."""
     tree = ast.parse((ROOT / "python/pyrmathdimensional/__init__.pyi").read_text())
     defs = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "mach"]
-    assert len(defs) == 2
+    assert len(defs) == 4
+    assert defs[0].returns is not None
+    assert ast.unparse(defs[0].returns) == "Fraction"
+    defs = defs[1:]
     assert ast.unparse(defs[0].args.args[0].annotation or ast.Pass()) == "float"
-    assert "_Num" in ast.unparse(defs[1].args.args[0].annotation or ast.Pass())
+    assert "_Num" in ast.unparse(defs[-1].args.args[0].annotation or ast.Pass())
     for node in defs:
         assert [ast.unparse(d) for d in node.decorator_list] == ["overload"]
     with pytest.raises(TypeError, match="uncertain array elements"):

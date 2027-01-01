@@ -35,15 +35,19 @@ from ._uncertain import UncertainResult as UncertainResult
 
 def generate(text: str) -> str:
     """Return the stub text with the overload pairs."""
+<<<<<<< HEAD
     text = re.sub(
         r"^def (?:reynolds|mach|prandtl|nusselt)_batch\([\s\S]*?\.\.\.\n",
         "",
         text,
         flags=re.MULTILINE,
     )
+=======
+    head, marker, forms = text.partition("# Begin generated number forms.\n")
+>>>>>>> d507ab2983023186025738d7f584478f4cdb99f7
     lines = [
         line
-        for line in text.splitlines()
+        for line in head.splitlines()
         if not line.startswith("@overload")
         and "_Num" not in line
         and not line.startswith("from ._uncertain")
@@ -79,7 +83,7 @@ def generate(text: str) -> str:
     body = re.sub(r"\n{3,}", "\n\n", "\n".join(out)) + "\n"
     if "class _Measured" not in body:
         body = body.replace("\n__version__: str\n", PROTOCOL + "\n__version__: str\n", 1)
-    return body
+    return body.rstrip("\n") + ("\n\n" + marker + forms if marker else "\n")
 
 
 def main() -> int:

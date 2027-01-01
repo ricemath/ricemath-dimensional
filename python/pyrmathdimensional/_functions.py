@@ -7,7 +7,11 @@ from fractions import Fraction
 from inspect import Parameter, Signature
 from operator import attrgetter
 
+<<<<<<< HEAD
 from . import _batches, _uncertain
+=======
+from . import _number_forms, _uncertain
+>>>>>>> d507ab2983023186025738d7f584478f4cdb99f7
 from ._errors import ERRORS, check
 from ._native import LIB, PROTOTYPES, SCALARS, TYPES, LibraryNotFoundError, ctype
 
@@ -39,7 +43,17 @@ def factory(name: str, parameters: str) -> Callable:
     """Build a checked wrapper with the C order and a Python signature."""
     result_type = ({"catalog": tuple[Number, ...], "find": Number} | _RETURNS).get(name, float)
     annotations: dict[str, object] = dict.fromkeys(
-        ["vars", "exponents", "d", "group", "values", "model", "prototype", "order", "repeating"],
+        [
+            "vars",
+            "exponents",
+            "d",
+            "group",
+            "values",
+            "model",
+            "prototype",
+            "order",
+            "repeating",
+        ],
         Sequence,
     )
     annotations.update(symbol=str, index=int, text=str, out=int, buf=int, unknown=int)
@@ -85,9 +99,17 @@ def factory(name: str, parameters: str) -> Callable:
             ),
         )
 
+<<<<<<< HEAD
     call.__name__, call.__doc__ = name, f"Call {name} through C; out and buf give capacity."
     # inspect.signature reads this protocol attribute for generated wrappers.
     call.__dict__["__signature__"] = signature
+=======
+    call.__name__, call.__doc__ = (
+        name,
+        f"Call {name} through C; out and buf give capacity.",
+    )
+    call.__signature__ = signature
+>>>>>>> d507ab2983023186025738d7f584478f4cdb99f7
     call.__annotations__ = params | {"return": result_type}
     return call
 
@@ -172,11 +194,17 @@ def exact_arguments(name: str, values: list, count: ct.c_size_t) -> tuple[list, 
             result = TYPES["Dimension"]()
         elif name in {"pi_groups", "repeating_by_preference", "is_repeating_set"}:
             args.extend((array(ct.c_size_t, rest[0]), len(rest[0])))
-        if name in {"pi_groups", "nullspace_basis", "default_repeating", "repeating_by_preference"}:
+        if name in {
+            "pi_groups",
+            "nullspace_basis",
+            "default_repeating",
+            "repeating_by_preference",
+        }:
             capacity = rest[-1]
-            kind = {"pi_groups": TYPES["Rational"] * 16, "nullspace_basis": ct.c_int64 * 16}.get(
-                name, ct.c_size_t
-            )
+            kind = {
+                "pi_groups": TYPES["Rational"] * 16,
+                "nullspace_basis": ct.c_int64 * 16,
+            }.get(name, ct.c_size_t)
             result = array(kind, capacity=capacity)
             args.extend((result, capacity, ct.byref(count)))
     if not isinstance(result, ct.Array):
@@ -233,10 +261,17 @@ globals().update(
     ERRORS
     | {n: getattr(_uncertain, n) for n in _UNCERTAIN_NAMES}
     | {name: factory(name, params) for name, params in FUNCTIONS.items()}
+<<<<<<< HEAD
     | _batches.FUNCTIONS,
     __all__=[
         *FUNCTIONS,
         *_batches.FUNCTIONS,
+=======
+    | _number_forms.forms(),
+    __all__=[
+        *FUNCTIONS,
+        *_number_forms.forms(),
+>>>>>>> d507ab2983023186025738d7f584478f4cdb99f7
         *ERRORS,
         *_UNCERTAIN_NAMES,
         *(t.__name__ for t in _public_types),
