@@ -12,9 +12,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[2]
 ROWS = [
     r
-    for r in csv.DictReader(
-        (ROOT / "docs/number-forms.tsv").open(encoding="utf-8"), delimiter="\t"
-    )
+    for r in csv.DictReader((ROOT / "docs/number-forms.tsv").open(encoding="utf-8"), delimiter="\t")
     if r["f64"] == "yes"
 ]
 SCALARS = [r for r in ROWS if "&" not in r["example"]]
@@ -65,9 +63,7 @@ def test_forms_match_plain(row: dict[str, str]) -> None:
         assert getattr(dim, name)(*exact) == ratio
     if row["integer"] == "yes":
         whole = list(range(1, len(args) + 1))
-        assert getattr(dim, name + "_i64")(*whole) == getattr(dim, name + "_ratio")(
-            *whole
-        )
+        assert getattr(dim, name + "_i64")(*whole) == getattr(dim, name + "_ratio")(*whole)
         assert getattr(dim, name)(*whole) == getattr(dim, name + "_i64")(*whole)
 
 

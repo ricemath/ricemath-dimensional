@@ -13,7 +13,6 @@ from ._forms import FORMS
 from ._native import LIB, TYPES
 
 LIMIT = 2**63
-EXACT_FLOAT = 2**53
 
 
 def _pair(value: object) -> tuple[int, int]:
@@ -44,11 +43,11 @@ def _call(name: str, suffix: str, values: Sequence, whole: bool) -> Fraction | f
     output = TYPES["Rational"] if ratio == "exact" else ct.c_double
     arguments: list = []
     for value in values:
+        if whole and (isinstance(value, bool) or not isinstance(value, int)):
+            message = "an integer form takes int arguments"
+            raise TypeError(message)
         num, den = _pair(value)
         if whole:
-            if den != 1:
-                message = "an integer form takes whole numbers"
-                raise ValueError(message)
             arguments.append(ct.c_int64(num))
         else:
             arguments.append(TYPES["Rational"](num, den))
@@ -68,10 +67,7 @@ def _form(name: str, suffix: str) -> Callable:
     params, ratio, _ = FORMS[name]
     kind = int if suffix == "i64" else int | Fraction | tuple[int, int]
     signature = Signature(
-        [
-            Parameter(p, Parameter.POSITIONAL_OR_KEYWORD, annotation=kind)
-            for p in params
-        ],
+        [Parameter(p, Parameter.POSITIONAL_OR_KEYWORD, annotation=kind) for p in params],
         return_annotation=Fraction if ratio == "exact" else float,
     )
 
@@ -84,8 +80,7 @@ def _form(name: str, suffix: str) -> Callable:
         "__qualname__": f"{name}_{suffix}",
         "__doc__": f"The `{suffix}` number form of `{name}`; see the Number types page.",
         "__signature__": signature,
-        "__annotations__": {p: kind for p in params}
-        | {"return": signature.return_annotation},
+        "__annotations__": {p: kind for p in params} | {"return": signature.return_annotation},
     }.items():
         setattr(call, key, value)
     return call
@@ -105,10 +100,11 @@ def forms() -> dict[str, Callable]:
 def _checked_float(value: object) -> object:
     """Return an int or Fraction as a float; an int that a float cannot hold is an error."""
     if isinstance(value, int):
-        if abs(value) > EXACT_FLOAT:
+        converted = float(value)
+        if int(converted) != value:
             message = f"the integer {value} is not exactly a float; use a ratio form"
             raise ValueError(message)
-        return float(value)
+        return converted
     if isinstance(value, Fraction):
         return float(value)
     return value
@@ -128,9 +124,7 @@ def dispatch(
     @functools.wraps(plain)
     def call(*args: object, **kwargs: object) -> object:
         if kwargs:
-            if len(args) + len(kwargs) != len(params) or set(kwargs) - set(
-                params[len(args) :]
-            ):
+            if len(args) + len(kwargs) != len(params) or set(kwargs) - set(params[len(args) :]):
                 return plain(*args, **kwargs)
             args = (*args, *(kwargs[p] for p in params[len(args) :]))
         if any(isinstance(a, bool) for a in args):
