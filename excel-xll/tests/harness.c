@@ -84,6 +84,7 @@ static void numeric(const XLOPER12 *v, double expected) {
 static void error(const XLOPER12 *v) { check(v != NULL && v->xltype == xltypeErr && v->val.err == xlerrNum); }
 /* The gate compiles one translation unit, so the replay is included here. */
 #include "replay.h"
+#include "exact.h"
 #include "docs.h"
 #include "uncertain.h"
 int main(int argc, char **argv) {
@@ -127,6 +128,7 @@ int main(int argc, char **argv) {
     check(strcmp(TYPE_CATALOG, "Q$") == 0 && strcmp(TYPE_FIND, "QQ$") == 0);
     check(strcmp(TYPE_FIVE, "QBBBBB$") == 0 && strcmp(TYPE_SIX, "QBBBBBB$") == 0);
     reject_registration = 1; check(open_xll() == 0); check(frees == 3);
+    exact_edges(dll);
     check(close_xll() == 1); failures += replay(dll, argc > 2 ? argv[2] : ""); replay_edges(dll); check(FreeLibrary(dll) != 0);
     (void)printf("XLL: %u registrations, all UDFs, %d failures\n", (unsigned int)(sizeof(rows) / sizeof(rows[0])), failures);
     return failures == 0 ? 0 : 1;

@@ -19,7 +19,6 @@ capillary_f32
 capillary_f32_u
 capillary_propagate
 capillary_u
-catalog_len
 cauchy_f32
 cauchy_f32_u
 cauchy_propagate

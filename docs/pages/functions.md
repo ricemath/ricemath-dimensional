@@ -3101,3 +3101,11 @@ keep their plain errors. All-exact `_u` inputs give zero standard deviation.
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-dimensional/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-dimensional/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Ada exact API names
+
+The [Ada exact operations](../../ada/README.md) page lists the calls for
+`dimension_product`, `dimension_quotient`, `dimension_power`, `echelon_form`,
+`rational_new`, `rational_checked_add`, `rational_checked_sub`,
+`rational_checked_mul`, `rational_checked_div`, `rational_checked_neg` and
+`catalog_len`, including their checked integer ranges and error results.
