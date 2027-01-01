@@ -1,0 +1,1 @@
+- Generate JavaScript F32, Ratio and I64 scalar forms from the shared index, with lossless bigint transport, declarations and catalog coverage tests.

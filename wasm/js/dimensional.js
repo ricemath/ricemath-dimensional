@@ -1,4 +1,4 @@
-import {installNumberForms} from "./number_forms.js";
+import {installNumberForms} from "./install_number_forms.js";
 
 /** Status kinds shared with the C library. Core statuses also encode the argument position. */
 export const STATUS = Object.freeze({ OK: 0, INVALID_INPUT: 1, NO_VALUE: 2,

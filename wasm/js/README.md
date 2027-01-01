@@ -2163,12 +2163,49 @@ Ten functions are reserved: `echelonForm`, `dimensionProduct`, `dimensionQuotien
 
 ## Number types
 
-- A scalar function takes and gives a JavaScript number.
-- `f32` functions round each argument to f32 and widen the result to f64.
-- An integer input must fit the safe integer range (at most 53 bits).
-- A rational has `num` and `den`. Rationals that the module gives have BigInt `num` and `den`.
-- A dimension is an object with `exponents`: seven integers in the order M L T I Theta N J.
-- A list has at most 16777216 values.
+Plain scalar calls take and return JavaScript numbers. The existing `m.f32` group
+rounds inputs and results to single precision. The suffix forms below are available
+in both precision groups; the suffix chooses the number type.
+
+- `nameF32` takes numbers, rounds each input with `Math.fround`, and returns a
+  number rounded to single precision.
+- `nameRatio` accepts `bigint` integers and `{num, den}` records with `bigint`
+  parts, mixed in one call. Exact formulas return a reduced `{num, den}` record;
+  square-root formulas return a number. A zero denominator is an error.
+- `nameI64` accepts only `bigint` integers and returns the same type as `nameRatio`.
+  Each input integer or ratio part must fit a signed 64-bit integer. Exact outputs
+  have up to 128-bit parts. A rounded form refuses an integer such as 2^53 + 1
+  that cannot be represented exactly as a JavaScript number.
+
+```js
+console.log(m.f64.mach(6, 2));
+console.log(m.f64.machF32(1, 3));
+console.log(m.f64.machI64(6n, 2n));
+console.log(m.f64.machRatio({num: 1n, den: 3n}, 2n));
+console.log(m.f64.froudeRatio(3n, 2n, {num: 9n, den: 2n}));
+```
+
+Printed result:
+
+```text
+3
+0.3333333432674408
+{ num: 3n, den: 1n }
+{ num: 1n, den: 6n }
+1
+```
+
+The shared index marks `knudsenRatio` and `knudsenI64` unavailable because its
+formula parser treats the parameter `lambda` as a keyword. `piValueRatio`,
+`piValueI64`, `prototypeValueRatio` and `prototypeValueI64` are absent in the index:
+the ratio generator cannot yet handle their fraction and value lists.
+`piValueF32` and `prototypeValueF32` have no suffix adapter: their structured
+argument transport allocates lists in the wasm binding. Use the existing
+`m.f32.piValue` and `m.f32.prototypeValue` bindings for these structured calls.
+Other functions without real parameters keep their existing types and have no
+number suffix. A dimension has seven integer `exponents` in M L T I Theta N J
+order. Existing fraction and dimension operations keep their safe integer input
+limit of 53 bits. Lists hold at most 16777216 values.
 
 ## Measured inputs
 

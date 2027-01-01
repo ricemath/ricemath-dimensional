@@ -26,7 +26,8 @@ const laterWork = new Set([
 function inventory(members: readonly string[], available: object): Set<string> {
   const assigned = new Set<string>();
   for (const member of members) {
-    if (laterWork.has(member)) continue;
+    // Excel cells cannot carry BigInt ratios; F32 suffixes duplicate the existing numeric functions.
+    if (laterWork.has(member) || /(?:F32|Ratio|I64)$/.test(member)) continue;
     const name = member.replace(/[A-Z]/g, (letter) => `_${letter.toLowerCase()}`);
     assert.ok(Object.hasOwn(available, name), `missing custom function: ${member}`);
     assigned.add(name);
