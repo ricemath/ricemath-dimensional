@@ -83,3 +83,7 @@ thiele_modulus_f32_u
 thiele_modulus_u
 weber_f32_u
 weber_u
+mach_batch
+nusselt_batch
+prandtl_batch
+reynolds_batch

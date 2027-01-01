@@ -127,3 +127,7 @@ thiele_modulus_propagate
 weber_f32
 weber_f32_u
 weber_propagate
+mach_batch
+nusselt_batch
+prandtl_batch
+reynolds_batch

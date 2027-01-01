@@ -1,0 +1,1 @@
+- Add C and Python Reynolds, Mach, Prandtl and Nusselt batch calls, with scalar result bits, NaN error rows and the first failing row's index and error.

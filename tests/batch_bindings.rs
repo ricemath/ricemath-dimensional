@@ -1,0 +1,75 @@
+//! Given the Python package and C library, batch buffers preserve scalar bits and errors.
+use std::path::Path;
+use std::process::Command;
+
+#[test]
+fn python_batch_buffers_and_errors() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    if !root.join("python/pyrmathdimensional").is_dir() {
+        println!("Python folder absent; binding test skipped");
+        return;
+    }
+    let script = r#"
+import array, inspect, math, struct
+import pyrmathdimensional as dim
+from pyrmathdimensional import _native
+for name, count in [('reynolds', 4), ('mach', 2), ('prandtl', 3), ('nusselt', 3)]:
+    batch, scalar = getattr(dim, name + '_batch'), getattr(dim, name)
+    assert len(inspect.signature(batch).parameters) == count
+    for n in (0, 1, 64, 65):
+        columns = [array.array('d', (0.5 + i * 0.375 + j for i in range(n))) for j in range(count)]
+        for make in (lambda x: x, memoryview, lambda x: x.tobytes(), lambda x: bytearray(x.tobytes()), lambda x: memoryview(x)[::-1]):
+            given = [make(x) for x in columns]
+            values, failure = batch(*given)
+            assert isinstance(values, array.array) and values.typecode == 'd'
+            assert failure is None and len(values) == n
+            expected_columns = [list(x)[::-1] if isinstance(given[0], memoryview) and given[0].strides == (-8,) else list(x) for x in columns]
+            for i, result in enumerate(values):
+                expected = scalar(*(x[i] for x in expected_columns))
+                assert struct.pack('d', result) == struct.pack('d', expected)
+    columns = [array.array('d', [1.25] * 65) for _ in range(count)]
+    for bad in (-1.0, float('inf'), float('nan')):
+        columns[-1][40] = bad
+        columns[-1][50] = bad
+        values, failure = batch(*columns)
+        index, error = failure
+        assert index == 40 and isinstance(error, dim.DimensionalError)
+        try:
+            scalar(*(x[40] for x in columns))
+        except dim.DimensionalError as expected:
+            assert (error.name, error.reason) == (expected.name, expected.reason)
+        else:
+            raise AssertionError('scalar must reject invalid input')
+        assert math.isnan(values[40]) and math.isnan(values[50])
+        assert values[64] == scalar(*(x[64] for x in columns))
+    columns[-1] = array.array('d', [1.0])
+    try:
+        batch(*columns)
+    except dim.InvalidInputError:
+        pass
+    else:
+        raise AssertionError('unequal lengths must fail')
+    for bad in (array.array('i', [1, 2]), b'x', None, 'text'):
+        try:
+            batch(*([bad] * count))
+        except (TypeError, ValueError):
+            pass
+        else:
+            raise AssertionError('invalid buffer accepted')
+    assert name + '_batch' in _native.PROTOTYPES
+print('four Python batch calls: buffers, bits, errors, lengths PASS')
+"#;
+    let result = Command::new("python3")
+        .args(["-c", script])
+        .current_dir(root)
+        .env("PYTHONPATH", root.join("python"))
+        .env("PYTHONDONTWRITEBYTECODE", "1")
+        .output()
+        .unwrap();
+    assert!(
+        result.status.success(),
+        "{}{}",
+        String::from_utf8_lossy(&result.stdout),
+        String::from_utf8_lossy(&result.stderr)
+    );
+}
