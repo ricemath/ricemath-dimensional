@@ -13,3 +13,6 @@ All 15 focused Node tests and both wrapper Rust integration tests pass; generate
 The npm tarball tests pass, including offline installation and both load forms. mw-test does not dispatch TypeScript files in this repository, so I ran the exact focused Node strip-types command from the gate for Excel.
 All 33 Excel tests pass, including inventory checks and 1,394 native f64 fixture lines. All 10 wasm Rust tests and 10 npm package tests pass; full gate remains reserved for the factory.
 Final review found that the Excel build copies wrapper runtime files explicitly; extended that list and its assertions for the two new JS helper files. Added direct f64/f32 fixture replay to the new Node test.
+The gate-configured JavaScript toolchain passes prettier and ESLint. Rechecking Excel builds and type checking after adding the helper assets to the build list.
+Finished: all requested forms, generated declarations, documentation, coverage and build asset lists are written. Focused tests and all applicable lint checks pass; no fixtures changed. The factory must run the full gate.
+Final verification complete: catalog and boundary tests, both precision fixture replays, npm packaging, all 33 Excel tests, Rust wrapper tests, formatting, Clippy, lint checkers, TypeScript, ESLint and Prettier pass. Full GATE GREEN verification is deferred to the factory as required.
