@@ -1,3 +1,5 @@
+import {installNumberForms} from "./install_number_forms.js";
+
 /** Status kinds shared with the C library. Core statuses also encode the argument position. */
 export const STATUS = Object.freeze({ OK: 0, INVALID_INPUT: 1, NO_VALUE: 2,
   NULL_POINTER: 3, PANIC: 4, UNKNOWN_ERROR: 5, BAD_CALL: 100 });
@@ -165,17 +167,17 @@ export async function load(given) {
   const count = invoke("function_count");
   const functionNames = Object.freeze(Array.from({length: count}, (_, i) => text(invoke("function_name", i))));
   const version = text(invoke("version"));
-  /** @param {boolean} single @returns {Functions} */
-  const precision = (single) => {
-    /** @param {string} name @param {ArrayLike<number>} args @returns {readonly number[]} */
-    const call = (name, args) => {
+  /** @param {boolean} single @param {Functions} [singles] @returns {Functions} */
+  const precision = (single, singles) => {
+    /** @param {string} name @param {ArrayLike<number>} args @param {string} [mode] @returns {readonly number[]} */
+    const call = (name, args, mode = single ? "call_f32" : "call") => {
       const number = functionNames.indexOf(name);
       if (number < 0) throw bad("unknown function name");
       if (!Number.isInteger(args.length) || args.length < 0 || args.length > 16777216) throw bad("invalid argument count");
       const ptr = invoke("args", args.length);
       if (!ptr && args.length) throw bad("argument buffer unavailable");
       new Float64Array(memory.buffer, ptr, args.length).set(args);
-      const status = invoke(single ? "call_f32" : "call", number);
+      const status = invoke(mode, number);
       if (status !== STATUS.OK) {
         const detail = invoke("error_ptr");
         const kind = status === STATUS.BAD_CALL ? status : status & 255;
@@ -248,7 +250,9 @@ export async function load(given) {
         return result[0];
       };
     }
+    installNumberForms(functions, call, bad, singles ?? functions);
     return Object.freeze(functions);
   };
-  return Object.freeze({version, exports, functionNames, f64: precision(false), f32: precision(true)});
+  const f32 = precision(true);
+  return Object.freeze({version, exports, functionNames, f64: precision(false, f32), f32});
 }

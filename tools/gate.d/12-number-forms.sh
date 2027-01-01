@@ -8,3 +8,8 @@ cargo build --offline --locked $J --release -p ricemath-dimensional-capi
 mkdir -p target/capi
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/number_forms.c target/release/libricemath_dimensional_capi.a -ldl -lpthread -lm -o target/capi/number-forms
 target/capi/number-forms
+
+step "JavaScript number forms: generated adapters and index coverage"
+python3 -I tools/gen_wasm_number_forms.py --check
+cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-dimensional-wasm
+node --test wasm/tests/number_forms.mjs

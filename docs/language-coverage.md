@@ -37,8 +37,6 @@ checks the folders, the header and this table, and the gate runs it.
 | ada | rational_checked_neg | the name is Ricemath_Dimensional.Matrix.Checked_Neg |
 | ada | rational_checked_sub | the name is Ricemath_Dimensional.Matrix.Checked_Sub |
 | ada | rational_new | the name is Ricemath_Dimensional.Matrix.Reduce |
-| wasm | *_ratio | the forms of this language come with its own task |
-| wasm | *_i64 | the forms of this language come with its own task |
 | go | *_ratio | the forms of this language come with its own task |
 | go | *_i64 | the forms of this language come with its own task |
 | ada | *_ratio | the forms of this language come with its own task |
