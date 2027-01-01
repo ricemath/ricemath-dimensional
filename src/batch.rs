@@ -10,6 +10,13 @@
 use crate::error::{Error, invalid};
 
 /// The first failing row of a batch: its index and the error of the plain function.
+///
+/// # Examples
+/// ```
+/// use ricemath_dimensional::batch::FirstFailure;
+/// let none: FirstFailure = None;
+/// assert!(none.is_none());
+/// ```
 pub type FirstFailure = Option<(usize, Error)>;
 
 macro_rules! batch_fn {
