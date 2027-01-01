@@ -65,9 +65,6 @@ def generate(text: str) -> str:
             out += ["@overload", line, "@overload", f"def {name}({wide}) -> _Num: ..."]
         else:
             out.append(line)
-    out = [
-        line for line in out if not re.match(r"^def (reynolds|mach|prandtl|nusselt)_batch\(", line)
-    ]
     for name, params in (
         ("reynolds", "rho v length mu"),
         ("mach", "v c"),

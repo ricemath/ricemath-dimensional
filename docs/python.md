@@ -39,6 +39,28 @@ pip install ../wheelhouse/*.whl
 On macOS, copy `libricemath_dimensional_capi.dylib` instead.
 On Windows, copy `ricemath_dimensional_capi.dll` instead.
 
+
+## Batch tables
+
+Use `reynolds_batch`, `mach_batch`, `prandtl_batch` and `nusselt_batch` for a table
+of double buffers in one C call; use the plain name for one number.
+Inputs follow scalar argument order (`length` names the length column in Python).
+Each input is a one-dimensional native double buffer: arrays, memoryviews,
+ctypes double arrays, or packed native double bytes. Read-only and strided buffers
+are copied to aligned storage. All columns must have the same length.
+The result is `(values, failure)`, with an owned `array('d')` and either `None`
+or the first `(index, error)`. Invalid rows get NaN and valid rows keep scalar bits.
+Unequal lengths raise `InvalidInputError`. Both Python backends use the C batch ABI.
+See `python/examples/batch.py` for a working example.
+
+```python
+from array import array
+import pyrmathdimensional as dim
+values, failure = dim.mach_batch(array('d', [2.0, 6.0]), array('d', [4.0, 4.0]))
+assert values.tolist() == [0.5, 1.5]
+assert failure is None
+```
+
 ## Status
 
 The package `pyrmathdimensional` in `python/` is built with maturin as abi3 wheels (`cp311-abi3-<platform>`,
