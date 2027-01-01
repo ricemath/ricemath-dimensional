@@ -35,16 +35,13 @@ from ._uncertain import UncertainResult as UncertainResult
 
 def generate(text: str) -> str:
     """Return the stub text with the overload pairs."""
-<<<<<<< HEAD
     text = re.sub(
         r"^def (?:reynolds|mach|prandtl|nusselt)_batch\([\s\S]*?\.\.\.\n",
         "",
         text,
         flags=re.MULTILINE,
     )
-=======
     head, marker, forms = text.partition("# Begin generated number forms.\n")
->>>>>>> d507ab2983023186025738d7f584478f4cdb99f7
     lines = [
         line
         for line in head.splitlines()

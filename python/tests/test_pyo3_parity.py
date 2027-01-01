@@ -19,19 +19,15 @@ ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / "python/pyo3/src"
 # The public names whose source modules (catalog, nullspace and the exact part of pi) the
 # continuation row adds to the pyo3 module.
-<<<<<<< HEAD
-REMAINING = {
+# Ratio and integer forms use the C ABI on both backends. Their numerical coverage
+# lives in test_number_forms.py, and the test below checks their translated errors.
+C_FORMS = {n for n in dim.__all__ if n.endswith(("_ratio", "_i64"))}
+REMAINING = C_FORMS | {
     # The batch calls of this language come with its own task.
     "reynolds_batch",
     "mach_batch",
     "prandtl_batch",
     "nusselt_batch",
-=======
-# Ratio and integer forms use the C ABI on both backends. Their numerical coverage
-# lives in test_number_forms.py, and the test below checks their translated errors.
-C_FORMS = {n for n in dim.__all__ if n.endswith(("_ratio", "_i64"))}
-REMAINING = C_FORMS | {
->>>>>>> d507ab2983023186025738d7f584478f4cdb99f7
     "catalog",
     "find",
     "nullspace_basis",
