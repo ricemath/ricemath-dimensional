@@ -3,8 +3,8 @@
 Usage: python3 -I tools/gen_python_forms.py [--check]
 
 It writes python/pyrmathdimensional/_forms.py (the table of forms) and the block between
-`# Begin generated number forms.` and `# End generated number forms.` in python/pyrmathdimensional/__init__.pyi (the typed
-`name_ratio` and `name_i64`). A form with `-` in the list does not exist here.
+`# Begin generated number forms.` and `# End generated number forms.` in
+python/pyrmathdimensional/__init__.pyi (the typed dispatch, `name_ratio` and `name_i64`). A form with `-` in the list does not exist here.
 `--check` exits 1 when a file differs from the generated text.
 """
 
