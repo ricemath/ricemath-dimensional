@@ -164,6 +164,8 @@ def forms_of(methods: list[Method]) -> dict[str, set[str]]:
 
 def reason_missing(bare: str, forms: dict[str, set[str]]) -> str | None:
     """Return why the wrapper lacks a C function, or None when the wrapper has it."""
+    if bare.endswith(("_ratio", "_i64")):
+        return "the forms of this language come with its own task"
     if bare.endswith("_f32_u"):
         return NO_F32_U
     if bare.endswith("_u"):
