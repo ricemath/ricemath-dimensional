@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING, cast
 
 import pyrmathdimensional as dim
 import pytest
+from pyrmathdimensional import _functions
 from pyrmathdimensional._forms import FORMS
 
 if TYPE_CHECKING:
@@ -91,6 +92,17 @@ def test_big_integer_is_error_or_exact() -> None:
         dim.reynolds(big, 1.0, 1.0, 1.0)
     assert dim.reynolds_ratio(big, 1, 1, 1) == big
     assert dim.reynolds(big, 1, 1, 1) == big
+
+
+@pytest.mark.parametrize("row", SCALARS, ids=itemgetter("function"))
+def test_float_dispatch_preserves_plain_bits(row: dict[str, str]) -> None:
+    """Given float inputs, when dispatched by name or keyword, then the original bits remain."""
+    name, args = row["function"], example(row)
+    original = getattr(_functions, name)(*args)
+    dispatched = getattr(dim, name)
+    assert dispatched(*args).hex() == original.hex()
+    keywords = dict(zip(FORMS[name][0], args, strict=True))
+    assert dispatched(**keywords).hex() == original.hex()
 
 
 def test_zero_denominator_and_bool() -> None:
