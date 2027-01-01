@@ -32,7 +32,7 @@ fn assistant_groups_number_forms_under_the_plain_function() {
     // Given generated form aliases, when the assistant indexes them, then only their base needs an entry.
     let Some(output) = python(&[
         "-c",
-        r#"import runpy
+        r"import runpy
 from types import ModuleType
 checker = runpy.run_path('tools/check_assistant.py')
 public = checker['public']
@@ -46,7 +46,7 @@ assert checker['check_forms'](data, package) == []
 for aliases in (['mach_f32'], ['mach_f32', 'mach_ratio', 'mach_i64', 'mach_exact']):
     entry['forms'] = aliases
     assert checker['check_forms'](data, package)
-"#,
+",
     ]) else {
         return;
     };
