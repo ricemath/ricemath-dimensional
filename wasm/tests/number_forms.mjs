@@ -84,3 +84,24 @@ test("Given exact and rounded inputs, when transported, then integers are exact 
   assert.throws(() => m.f64.machRatio(1n), DimensionalError);
   assert.equal(m.f64.machF32(1.00000006, 3.0000002), m.f32.mach(Math.fround(1.00000006), Math.fround(3.0000002)));
 });
+
+
+test("Given the plain bindings, when f64 and f32 fixtures replay, then results and errors keep their expected values", () => {
+  let count = 0;
+  for (const [file, group, eps, tiny] of [["values.tsv", m.f64, 2 ** -52, 2 ** -1022], ["values_f32.tsv", m.f32, 2 ** -23, 2 ** -126]]) {
+    const lines = readFileSync(new URL(`tests/fixtures/${file}`, root), "utf8").split("\n").filter((line) => line && !line.startsWith("#"));
+    for (const line of lines.slice(1)) {
+      const [name, args, error, oracle, scale, k] = line.split("\t");
+      const values = args.split(",").map(Number);
+      if (error !== "-") {
+        const [kind, field] = error.split(":");
+        assert.throws(() => group.call(name, values), (e) => e instanceof DimensionalError && e.code === (kind === "NoValue" ? "no_value" : "invalid_input") && (!field || e.input === field));
+      } else {
+        const [actual] = group.call(name, values);
+        assert.ok(Math.abs(actual - Number(oracle)) <= Number(k) * (eps * Number(scale) + tiny), `${file}: ${name}`);
+      }
+      count += 1;
+    }
+  }
+  assert.ok(count > 1000);
+});

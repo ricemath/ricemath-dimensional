@@ -12,3 +12,4 @@ Workspace Clippy and Rust wasm tests pass. Running the Node README examples and 
 All 15 focused Node tests and both wrapper Rust integration tests pass; generated files, language coverage, workspace Clippy, formatting and lint checks are clean. Checking the npm tarball and Excel fixture replay next.
 The npm tarball tests pass, including offline installation and both load forms. mw-test does not dispatch TypeScript files in this repository, so I ran the exact focused Node strip-types command from the gate for Excel.
 All 33 Excel tests pass, including inventory checks and 1,394 native f64 fixture lines. All 10 wasm Rust tests and 10 npm package tests pass; full gate remains reserved for the factory.
+Final review found that the Excel build copies wrapper runtime files explicitly; extended that list and its assertions for the two new JS helper files. Added direct f64/f32 fixture replay to the new Node test.
