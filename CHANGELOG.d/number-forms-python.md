@@ -1,1 +1,2 @@
 - Complete Python number-form dispatch hints and catalog-driven example coverage; check exact mixed integers, refuse non-integer i64 arguments and booleans in f32 calls, and retain C ratio forms with the pyo3 backend.
+- Verify that both Python precision dispatchers wrap the native pyo3 functions during installed-wheel fixture replay.
