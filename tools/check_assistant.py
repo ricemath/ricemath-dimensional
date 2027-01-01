@@ -19,7 +19,7 @@ from types import ModuleType
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA, QUESTIONS = "docs/assistant/functions.json", "docs/assistant/questions.tsv"
-FORMS = ("_u", "_propagate", "_f32", "_batch", "_exact")
+FORMS = ("_u", "_propagate", "_f32", "_batch", "_exact", "_ratio", "_i64")
 FIELDS = {  # each field of an entry and its type
     "function": str,
     "summary": str,
@@ -57,6 +57,20 @@ def public(package: ModuleType) -> dict[str, Function]:
     every = {n: f for n, f in vars(package).items() if inspect.isfunction(f) and n[0] != "_"}
     bases = {n: next((n.removesuffix(e) for e in FORMS if n.endswith(e)), "") for n in every}
     return {n: f for n, f in every.items() if bases[n] not in every}
+
+
+def form_names(package: ModuleType, name: str) -> list[str]:
+    """Return the available aliases of a plain function in the fixed suffix order."""
+    return [name + suffix for suffix in FORMS if callable(getattr(package, name + suffix, None))]
+
+
+def check_forms(data: Entry, package: ModuleType) -> list[str]:
+    """Require each entry to list exactly the aliases supplied by the package."""
+    return [
+        f"{entry['function']}: the forms are {form_names(package, entry['function'])}"
+        for entry in data["functions"]
+        if entry["forms"] != form_names(package, entry["function"])
+    ]
 
 
 def build(kind: object, value: object) -> object:
@@ -205,10 +219,12 @@ def main() -> None:
     if mode == "--write":
         for entry in data["functions"]:
             entry["example"]["result"] = run(functions[entry["function"]], entry)
+            entry["forms"] = form_names(package, entry["function"])
         text = layout(data)
         source.write_text(text, encoding="utf-8")
         target.write_text(text, encoding="utf-8")
     errors = (self_test if mode == "--self-test" else check)(data, questions, functions)
+    errors += check_forms(data, package)
     if not target.is_file() or target.read_bytes() != source.read_bytes():
         errors.append(f"{target.name} in the package differs from {DATA}: run --write")
     if errors:
