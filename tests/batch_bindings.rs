@@ -9,8 +9,8 @@ fn python_batch_buffers_and_errors() {
         println!("Python folder absent; binding test skipped");
         return;
     }
-    let script = r#"
-import array, inspect, math, struct
+    let script = r"
+import array, ctypes, inspect, math, struct
 import pyrmathdimensional as dim
 from pyrmathdimensional import _native
 for name, count in [('reynolds', 4), ('mach', 2), ('prandtl', 3), ('nusselt', 3)]:
@@ -18,7 +18,7 @@ for name, count in [('reynolds', 4), ('mach', 2), ('prandtl', 3), ('nusselt', 3)
     assert len(inspect.signature(batch).parameters) == count
     for n in (0, 1, 64, 65):
         columns = [array.array('d', (0.5 + i * 0.375 + j for i in range(n))) for j in range(count)]
-        for make in (lambda x: x, memoryview, lambda x: x.tobytes(), lambda x: bytearray(x.tobytes()), lambda x: memoryview(x)[::-1]):
+        for make in (lambda x: x, memoryview, lambda x: x.tobytes(), lambda x: bytearray(x.tobytes()), lambda x: (ctypes.c_double * len(x))(*x), lambda x: memoryview(x)[::-1]):
             given = [make(x) for x in columns]
             values, failure = batch(*given)
             assert isinstance(values, array.array) and values.typecode == 'd'
@@ -58,7 +58,7 @@ for name, count in [('reynolds', 4), ('mach', 2), ('prandtl', 3), ('nusselt', 3)
             raise AssertionError('invalid buffer accepted')
     assert name + '_batch' in _native.PROTOTYPES
 print('four Python batch calls: buffers, bits, errors, lengths PASS')
-"#;
+";
     let result = Command::new("python3")
         .args(["-c", script])
         .current_dir(root)

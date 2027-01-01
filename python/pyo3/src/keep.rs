@@ -5,7 +5,7 @@ use core::sync::atomic::AtomicPtr;
 
 /// One pointer to each exported C function, so the linker keeps them in the module file.
 #[used]
-pub(crate) static KEEP: [AtomicPtr<()>; 321] = [
+pub(crate) static KEEP: [AtomicPtr<()>; 325] = [
     AtomicPtr::new(ricemath_dimensional_capi::rm_dimensional_archimedes as *mut ()),
     AtomicPtr::new(ricemath_dimensional_capi::rm_dimensional_archimedes_f32 as *mut ()),
     AtomicPtr::new(ricemath_dimensional_capi::rm_dimensional_archimedes_f32_u as *mut ()),
@@ -157,6 +157,7 @@ pub(crate) static KEEP: [AtomicPtr<()>; 321] = [
     AtomicPtr::new(ricemath_dimensional_capi::rm_dimensional_lewis_ratio as *mut ()),
     AtomicPtr::new(ricemath_dimensional_capi::rm_dimensional_lewis_u as *mut ()),
     AtomicPtr::new(ricemath_dimensional_capi::rm_dimensional_mach as *mut ()),
+    AtomicPtr::new(ricemath_dimensional_capi::rm_dimensional_mach_batch as *mut ()),
     AtomicPtr::new(ricemath_dimensional_capi::rm_dimensional_mach_f32 as *mut ()),
     AtomicPtr::new(ricemath_dimensional_capi::rm_dimensional_mach_f32_u as *mut ()),
     AtomicPtr::new(ricemath_dimensional_capi::rm_dimensional_mach_i64 as *mut ()),
@@ -193,6 +194,7 @@ pub(crate) static KEEP: [AtomicPtr<()>; 321] = [
     AtomicPtr::new(ricemath_dimensional_capi::rm_dimensional_morton_u as *mut ()),
     AtomicPtr::new(ricemath_dimensional_capi::rm_dimensional_nullspace_basis as *mut ()),
     AtomicPtr::new(ricemath_dimensional_capi::rm_dimensional_nusselt as *mut ()),
+    AtomicPtr::new(ricemath_dimensional_capi::rm_dimensional_nusselt_batch as *mut ()),
     AtomicPtr::new(ricemath_dimensional_capi::rm_dimensional_nusselt_f32 as *mut ()),
     AtomicPtr::new(ricemath_dimensional_capi::rm_dimensional_nusselt_f32_u as *mut ()),
     AtomicPtr::new(ricemath_dimensional_capi::rm_dimensional_nusselt_i64 as *mut ()),
@@ -218,6 +220,7 @@ pub(crate) static KEEP: [AtomicPtr<()>; 321] = [
     AtomicPtr::new(ricemath_dimensional_capi::rm_dimensional_pi_value as *mut ()),
     AtomicPtr::new(ricemath_dimensional_capi::rm_dimensional_pi_value_f32 as *mut ()),
     AtomicPtr::new(ricemath_dimensional_capi::rm_dimensional_prandtl as *mut ()),
+    AtomicPtr::new(ricemath_dimensional_capi::rm_dimensional_prandtl_batch as *mut ()),
     AtomicPtr::new(ricemath_dimensional_capi::rm_dimensional_prandtl_f32 as *mut ()),
     AtomicPtr::new(ricemath_dimensional_capi::rm_dimensional_prandtl_f32_u as *mut ()),
     AtomicPtr::new(ricemath_dimensional_capi::rm_dimensional_prandtl_i64 as *mut ()),
@@ -243,6 +246,7 @@ pub(crate) static KEEP: [AtomicPtr<()>; 321] = [
     AtomicPtr::new(ricemath_dimensional_capi::rm_dimensional_rayleigh_u as *mut ()),
     AtomicPtr::new(ricemath_dimensional_capi::rm_dimensional_repeating_by_preference as *mut ()),
     AtomicPtr::new(ricemath_dimensional_capi::rm_dimensional_reynolds as *mut ()),
+    AtomicPtr::new(ricemath_dimensional_capi::rm_dimensional_reynolds_batch as *mut ()),
     AtomicPtr::new(ricemath_dimensional_capi::rm_dimensional_reynolds_f32 as *mut ()),
     AtomicPtr::new(ricemath_dimensional_capi::rm_dimensional_reynolds_f32_u as *mut ()),
     AtomicPtr::new(ricemath_dimensional_capi::rm_dimensional_reynolds_i64 as *mut ()),

@@ -5,6 +5,7 @@ from __future__ import annotations
 import array
 import ctypes as ct
 import inspect
+import sys
 from typing import TYPE_CHECKING, Any, cast
 
 from ._errors import DimensionalError, check
@@ -22,10 +23,11 @@ def _column(value: object) -> array.array[float]:
         raise ValueError(message)
     if view.format in {"B", "b", "c"}:
         view = memoryview(view.tobytes()).cast("d")
-    if view.format not in {"d", "@d", "=d"} or view.itemsize != ct.sizeof(ct.c_double):
+    native = "<d" if sys.byteorder == "little" else ">d"
+    if view.format not in {"d", "@d", "=d", native} or view.itemsize != ct.sizeof(ct.c_double):
         message = "batch inputs must contain native doubles"
         raise TypeError(message)
-    return array.array("d", view.tolist())
+    return array.array("d", memoryview(view.tobytes()).cast("d").tolist())
 
 
 def _call(

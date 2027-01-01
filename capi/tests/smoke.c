@@ -1,5 +1,6 @@
 #include "ricemath_dimensional.h"
 #include <float.h>
+#include <math.h>
 #include <stdio.h>
 #include <string.h>
 #include <stddef.h>
@@ -223,6 +224,12 @@ static void batch_##name(size_t n) { \
         double expected = 0; \
         CHECK(rm_dimensional_##name scalar_params == 0); \
         CHECK(memcmp(&out[i], &expected, sizeof(double)) == 0); \
+    } \
+    if (n > 1) { \
+        a[1] = -1; \
+        CHECK(rm_dimensional_##name##_batch params == 257); \
+        CHECK(index == 1); CHECK(isnan(out[1])); \
+        CHECK(!isnan(out[0])); \
     } \
 }
 BATCH_TEST(reynolds, (a,n,b,n,c,n,d,n,out,n,&index,NULL), (a[i],b[i],c[i],d[i],&expected,NULL))
