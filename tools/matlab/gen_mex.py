@@ -281,6 +281,8 @@ def generate() -> tuple[dict[Path, str], list[str], list[str]]:
         (ROOT / "capi/include/ricemath_dimensional_uncertain.h").read_text())
     code += measured_code
     for name, params in re.findall(r"int32_t rm_dimensional_(\w+)\(([^;]+)\);", header):
+        if name.endswith(("_ratio", "_i64")):
+            continue  # The forms of this language come with its own task.
         if name.endswith("_f32") or name == "error_kind":
             continue
         make_binding = slice_binding if "_len" in params else binding
