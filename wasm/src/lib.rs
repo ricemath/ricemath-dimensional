@@ -1137,13 +1137,14 @@ mod tests {
     fn function_names_follow_the_c_export_lines() {
         let source = include_str!("../../capi/src/lib.rs");
         // The batch calls of this language come with its own task.
-        let pending = ["reynolds_batch", "mach_batch", "prandtl_batch", "nusselt_batch"];
+        let pending = ["reynolds", "mach", "prandtl", "nusselt"]
+            .map(|name| format!("{name}_batch"));
         let names: Vec<&str> = source
             .lines()
             .filter(|l| l.starts_with("export"))
             .filter_map(|l| l.split(", rm_dimensional_").nth(1))
             .filter_map(|rest| rest.split(',').next())
-            .filter(|name| !pending.contains(name))
+            .filter(|name| !pending.iter().any(|p| p.as_str() == *name))
             .collect();
         assert_eq!(names.len(), 65);
         for (name, c_name) in FUNCTION_NAMES.iter().zip(&names) {
