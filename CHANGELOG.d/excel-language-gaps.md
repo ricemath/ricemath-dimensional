@@ -1,0 +1,1 @@
+- Record the Excel CATALOG alias for catalog_len and ten technical exclusions for unsupported WebAssembly dispatches; test the alias against generated catalog fixtures and each exclusion with valid inputs.

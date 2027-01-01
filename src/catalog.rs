@@ -63,6 +63,13 @@ use crate::dimension::Dimension;
 use crate::error::{Error, invalid};
 
 /// One factor in `prod factor.name^(factor.exponent / denominator)`.
+///
+/// # Examples
+/// ```
+/// use ricemath_dimensional::{Dimension, Factor};
+/// let factor = Factor { name: "l", dimension: Dimension::LENGTH, exponent: 1 };
+/// assert_eq!(factor.dimension, Dimension::LENGTH);
+/// ```
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Factor {
     /// The argument name in the computing function.
@@ -74,6 +81,15 @@ pub struct Factor {
 }
 
 /// A named dimensionless number, defined by a product of powers of its factors.
+///
+/// # Examples
+/// ```
+/// use ricemath_dimensional::{find, Number};
+/// let number: &Number = find("Fr")?;
+/// assert_eq!(number.function, "froude");
+/// assert_eq!(number.denominator, 2);
+/// # Ok::<(), ricemath_dimensional::Error>(())
+/// ```
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Number {
     /// The exact, case-sensitive symbol.

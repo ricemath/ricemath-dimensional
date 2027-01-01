@@ -1,0 +1,2 @@
+- Add compiled rustdoc examples for public types and constants, and document argument validation order and float overflow errors across binding guides.
+- Require SVERIF documentation witnesses to pass without report gap exemptions, handle multiline rustdoc attributes, and record repaired findings and unavailable independent evidence.

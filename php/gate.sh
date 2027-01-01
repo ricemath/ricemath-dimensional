@@ -3,7 +3,7 @@
 # the test programs and the example of php/README.md.
 set -euo pipefail
 cd "${BASH_SOURCE[0]%/*}/.."
-command -v php >/dev/null 2>&1 || { echo "SKIPPED: PHP: php is not installed, nothing was tested"; exit 0; }
+command -v php >/dev/null 2>&1 || { echo "MISSING TOOL: php" >&2; exit 1; }
 
 echo "== PHP: version and FFI extension"
 php -r 'exit(PHP_VERSION_ID >= 80200 ? 0 : 1);' || { echo "PHP is older than 8.2: $(php -r 'echo PHP_VERSION;')" >&2; exit 1; }

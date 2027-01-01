@@ -1,0 +1,1 @@
+- Add the MATLAB and Octave `catalog_len` binding, fixture replay and catalog boundary checks.
