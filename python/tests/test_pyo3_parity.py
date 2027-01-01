@@ -13,12 +13,16 @@ from types import ModuleType
 
 import pyrmathdimensional as dim
 import pytest
+from pyrmathdimensional._forms import FORMS
 
 ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / "python/pyo3/src"
 # The public names whose source modules (catalog, nullspace and the exact part of pi) the
 # continuation row adds to the pyo3 module.
-REMAINING = {
+# Ratio and integer forms use the C ABI on both backends. Their numerical coverage
+# lives in test_number_forms.py, and the test below checks their translated errors.
+C_FORMS = {n for n in dim.__all__ if n.endswith(("_ratio", "_i64"))}
+REMAINING = C_FORMS | {
     "catalog",
     "find",
     "nullspace_basis",
@@ -51,7 +55,7 @@ def native() -> ModuleType:
 
 def functions() -> list[str]:
     """Give the public function names of the ctypes layer."""
-    return [n for n in dim.__all__ if inspect.isfunction(getattr(dim, n))]
+    return [n for n in dim.__all__ if n.islower() and callable(getattr(dim, n))]
 
 
 def shape(function: object) -> list[tuple[str, object, object]]:
@@ -81,6 +85,19 @@ def test_public_name_and_signature_parity(native: ModuleType) -> None:
     assert public <= set(functions())
     for name in ("InvalidInputError", "NoValueError", "DimensionalError"):
         assert getattr(native, name).__name__ == getattr(dim, name).__name__
+
+
+@pytest.mark.parametrize("name", FORMS)
+def test_number_forms_keep_native_backend(native: ModuleType, name: str) -> None:
+    """Given pyo3, when number forms wrap a scalar, then floats still call its native form."""
+    public = vars(dim)["_public"](native)
+    args = [1.25] * len(FORMS[name][0])
+    for suffix in ("", "_f32"):
+        function = public[name + suffix]
+        original = getattr(native, name + suffix)
+        assert function.__wrapped__ is original
+        assert shape(function) == shape(original)
+        assert outcome(function, *args) == outcome(original, *args)
 
 
 SCALARS = [
@@ -200,3 +217,13 @@ def test_stubs_match(native: ModuleType) -> None:
         assert [a.arg for a in args.args] == [p.name for p in params], name
         assert not args.defaults
         assert all(p.default is inspect.Parameter.empty for p in params)
+
+
+def test_number_forms_with_native_backend(native: ModuleType) -> None:
+    """Given pyo3, then C number forms remain available with translated native errors."""
+    names = vars(dim)["_public"](native)
+    assert names.keys() >= C_FORMS
+    assert names["mach"](2, 3) == Fraction(2, 3)
+    assert names["mach_ratio"](2, 3) == Fraction(2, 3)
+    with pytest.raises(native.InvalidInputError):
+        names["mach_ratio"]((1, 0), 1)

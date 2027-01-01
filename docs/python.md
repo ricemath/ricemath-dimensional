@@ -84,7 +84,7 @@ raises `LibraryNotFoundError`, and its message names all three places.
 ## API
 
 Every function has the C argument order. Float functions give a `float`; the `_f32` functions use the
-`float` C ABI. Sequences stand for the pointer and length pair of C. `out` and `buf` give a capacity.
+`float` C ABI. The `_ratio` and `_i64` forms give a `fractions.Fraction` (or a `float` for a rounded form); the plain name chooses the form from the types of its arguments. Sequences stand for the pointer and length pair of C. `out` and `buf` give a capacity.
 Result types: `rank` gives `int`; `format_dimension` gives `str`; `is_repeating_set` gives `bool`;
 `product_dimension`, `nullspace_basis`, `default_repeating`, `repeating_by_preference`, `parse_dimension`
 and `pi_groups` give tuples (`pi_groups` gives rows of `fractions.Fraction`); `catalog` gives a tuple of
@@ -192,6 +192,88 @@ and `pi_groups` give tuples (`pi_groups` gives rows of `fractions.Fraction`); `c
 | `prototype_value_f32` | `rm_dimensional_prototype_value_f32` |
 | `catalog` | `rm_dimensional_catalog` |
 | `find` | `rm_dimensional_find` |
+| `grashof_ratio` | `rm_dimensional_grashof_ratio` |
+| `grashof_i64` | `rm_dimensional_grashof_i64` |
+| `rayleigh_ratio` | `rm_dimensional_rayleigh_ratio` |
+| `rayleigh_i64` | `rm_dimensional_rayleigh_i64` |
+| `richardson_ratio` | `rm_dimensional_richardson_ratio` |
+| `richardson_i64` | `rm_dimensional_richardson_i64` |
+| `eckert_ratio` | `rm_dimensional_eckert_ratio` |
+| `eckert_i64` | `rm_dimensional_eckert_i64` |
+| `reynolds_ratio` | `rm_dimensional_reynolds_ratio` |
+| `reynolds_i64` | `rm_dimensional_reynolds_i64` |
+| `reynolds_kinematic_ratio` | `rm_dimensional_reynolds_kinematic_ratio` |
+| `reynolds_kinematic_i64` | `rm_dimensional_reynolds_kinematic_i64` |
+| `mach_ratio` | `rm_dimensional_mach_ratio` |
+| `mach_i64` | `rm_dimensional_mach_i64` |
+| `froude_ratio` | `rm_dimensional_froude_ratio` |
+| `froude_i64` | `rm_dimensional_froude_i64` |
+| `euler_ratio` | `rm_dimensional_euler_ratio` |
+| `euler_i64` | `rm_dimensional_euler_i64` |
+| `strouhal_ratio` | `rm_dimensional_strouhal_ratio` |
+| `strouhal_i64` | `rm_dimensional_strouhal_i64` |
+| `weber_ratio` | `rm_dimensional_weber_ratio` |
+| `weber_i64` | `rm_dimensional_weber_i64` |
+| `capillary_ratio` | `rm_dimensional_capillary_ratio` |
+| `capillary_i64` | `rm_dimensional_capillary_i64` |
+| `bond_ratio` | `rm_dimensional_bond_ratio` |
+| `bond_i64` | `rm_dimensional_bond_i64` |
+| `archimedes_ratio` | `rm_dimensional_archimedes_ratio` |
+| `archimedes_i64` | `rm_dimensional_archimedes_i64` |
+| `galilei_ratio` | `rm_dimensional_galilei_ratio` |
+| `galilei_i64` | `rm_dimensional_galilei_i64` |
+| `morton_ratio` | `rm_dimensional_morton_ratio` |
+| `morton_i64` | `rm_dimensional_morton_i64` |
+| `ohnesorge_ratio` | `rm_dimensional_ohnesorge_ratio` |
+| `ohnesorge_i64` | `rm_dimensional_ohnesorge_i64` |
+| `dean_ratio` | `rm_dimensional_dean_ratio` |
+| `dean_i64` | `rm_dimensional_dean_i64` |
+| `rossby_ratio` | `rm_dimensional_rossby_ratio` |
+| `rossby_i64` | `rm_dimensional_rossby_i64` |
+| `ekman_ratio` | `rm_dimensional_ekman_ratio` |
+| `ekman_i64` | `rm_dimensional_ekman_i64` |
+| `cauchy_ratio` | `rm_dimensional_cauchy_ratio` |
+| `cauchy_i64` | `rm_dimensional_cauchy_i64` |
+| `stokes_number_ratio` | `rm_dimensional_stokes_number_ratio` |
+| `stokes_number_i64` | `rm_dimensional_stokes_number_i64` |
+| `hartmann_ratio` | `rm_dimensional_hartmann_ratio` |
+| `hartmann_i64` | `rm_dimensional_hartmann_i64` |
+| `prandtl_ratio` | `rm_dimensional_prandtl_ratio` |
+| `prandtl_i64` | `rm_dimensional_prandtl_i64` |
+| `nusselt_ratio` | `rm_dimensional_nusselt_ratio` |
+| `nusselt_i64` | `rm_dimensional_nusselt_i64` |
+| `biot_ratio` | `rm_dimensional_biot_ratio` |
+| `biot_i64` | `rm_dimensional_biot_i64` |
+| `peclet_ratio` | `rm_dimensional_peclet_ratio` |
+| `peclet_i64` | `rm_dimensional_peclet_i64` |
+| `stanton_ratio` | `rm_dimensional_stanton_ratio` |
+| `stanton_i64` | `rm_dimensional_stanton_i64` |
+| `fourier_ratio` | `rm_dimensional_fourier_ratio` |
+| `fourier_i64` | `rm_dimensional_fourier_i64` |
+| `jakob_ratio` | `rm_dimensional_jakob_ratio` |
+| `jakob_i64` | `rm_dimensional_jakob_i64` |
+| `stefan_ratio` | `rm_dimensional_stefan_ratio` |
+| `stefan_i64` | `rm_dimensional_stefan_i64` |
+| `graetz_ratio` | `rm_dimensional_graetz_ratio` |
+| `graetz_i64` | `rm_dimensional_graetz_i64` |
+| `boiling_ratio` | `rm_dimensional_boiling_ratio` |
+| `boiling_i64` | `rm_dimensional_boiling_i64` |
+| `schmidt_ratio` | `rm_dimensional_schmidt_ratio` |
+| `schmidt_i64` | `rm_dimensional_schmidt_i64` |
+| `sherwood_ratio` | `rm_dimensional_sherwood_ratio` |
+| `sherwood_i64` | `rm_dimensional_sherwood_i64` |
+| `lewis_ratio` | `rm_dimensional_lewis_ratio` |
+| `lewis_i64` | `rm_dimensional_lewis_i64` |
+| `mass_peclet_ratio` | `rm_dimensional_mass_peclet_ratio` |
+| `mass_peclet_i64` | `rm_dimensional_mass_peclet_i64` |
+| `damkohler_ratio` | `rm_dimensional_damkohler_ratio` |
+| `damkohler_i64` | `rm_dimensional_damkohler_i64` |
+| `thiele_modulus_ratio` | `rm_dimensional_thiele_modulus_ratio` |
+| `thiele_modulus_i64` | `rm_dimensional_thiele_modulus_i64` |
+| `mass_stanton_ratio` | `rm_dimensional_mass_stanton_ratio` |
+| `mass_stanton_i64` | `rm_dimensional_mass_stanton_i64` |
+| `mass_biot_ratio` | `rm_dimensional_mass_biot_ratio` |
+| `mass_biot_i64` | `rm_dimensional_mass_biot_i64` |
 
 Error classes: `DimensionalError` is the base class. `InvalidInputError` is also a `ValueError`,
 `NoValueError` is also an `ArithmeticError`; `NullPointerError`, `PanicError` and `UnknownError` follow the

@@ -23,7 +23,7 @@ def test_wheel_uses_the_pyo3_module() -> None:
     assert vars(dim)["BACKEND"] == "pyo3"
     assert native.__file__ is not None
     assert Path(native.__file__).name.startswith("_native_pyo3.")
-    assert dim.reynolds is native.reynolds
+    assert vars(dim.reynolds)["__wrapped__"] is native.reynolds
     assert dim.DimensionalError is native.DimensionalError
     with pytest.raises(dim.DimensionalError) as raised:
         dim.find("no such number")
@@ -38,7 +38,13 @@ def test_ctypes_fallback(monkeypatch: pytest.MonkeyPatch) -> None:
         importlib.reload(dim)
         assert vars(dim)["BACKEND"] == "ctypes"
         assert dim.__all__ == _functions.__all__
-        missing = [n for n in _functions.__all__ if getattr(dim, n) is not getattr(_functions, n)]
+        missing = [
+            n
+            for n in _functions.__all__
+            if getattr(getattr(dim, n), "__wrapped__", getattr(dim, n))
+            is not getattr(_functions, n)
+            and getattr(dim, n) is not getattr(_functions, n)
+        ]
         assert not missing, missing
         with pytest.raises(_errors.InvalidInputError):
             dim.reynolds(-1.0, 1.0, 1.0, 1.0)
@@ -68,7 +74,13 @@ def test_wheel_contents() -> None:
     assert "-abi3-" in Path(name).name
     files = zipfile.ZipFile(name).namelist()
     assert any(f.startswith("pyrmathdimensional/_native_pyo3.") for f in files)
-    layer = ("_functions.py", "_native.py", "_errors.py", "__init__.py", "_lib/libricemath")
+    layer = (
+        "_functions.py",
+        "_native.py",
+        "_errors.py",
+        "__init__.py",
+        "_lib/libricemath",
+    )
     for part in layer:
         assert any(f.startswith("pyrmathdimensional/" + part) for f in files), part
 

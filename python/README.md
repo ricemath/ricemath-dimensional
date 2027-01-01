@@ -2066,12 +2066,58 @@ mu must be finite and greater than 0 3
 
 ## Number types
 
-- Numeric arguments accept real numbers, for example `int`, `float`, `Fraction` and `Decimal`.
+- Each function has one name. The name looks at the types of the real arguments and picks a form.
+- Only `float`: the plain form. The result is the same `float` as always.
+- A `float` with an `int` or a `fractions.Fraction`: the plain form. Each `int` is checked, and an
+  `int` that a float cannot hold exactly is a `ValueError`. For example, `2**53 + 1`
+  fails, while `2**54` is exact.
+- Only `int` and `Fraction`: the ratio form. An exact result is a `fractions.Fraction`. A function
+  with a rounded ratio form (`froude`, `ohnesorge`, `dean`, `hartmann`, `thiele_modulus`) gives a `float`, and an
+  integer above 2**53 is an `InvalidInputError`.
+- `numpy.float32` in all arguments: the `f32` form. The package does not import numpy.
+- A `bool` is refused with a `TypeError`.
+- `name_ratio` and `name_i64` call the ratio form and the 64-bit integer form directly. The ratio
+  form also takes `(numerator, denominator)` pairs; a denominator of 0 is an `InvalidInputError`.
+  A value that does not fit in 64 bits is an `OverflowError`. The `_i64` form accepts
+  only Python `int` values, and refuses a `Fraction`, pair or `bool`.
 - Text is not a number. A numeric function does not accept it.
-- A numeric result is a `float`. The `_f32` functions calculate in single precision.
 - `pi_groups` gives rows of `fractions.Fraction`.
 - Matrix functions accept 1 to 16 variables.
 - Each base exponent has a magnitude of at most 16.
+
+```python
+import pyrmathdimensional as dim
+from fractions import Fraction
+
+print(dim.reynolds(998.2, 1.5, 0.05, 1.002e-3))
+print(dim.reynolds(2, 3, 5, 7))
+print(dim.reynolds_i64(2, 3, 5, 7))
+print(dim.reynolds_ratio(Fraction(1, 2), 3, 5, 7))
+print(dim.reynolds(2.0, 3, 5, 7))
+print(dim.reynolds_f32(2.0, 3.0, 5.0, 7.0))
+```
+
+Output:
+
+```text
+74715.56886227545
+30/7
+30/7
+15/14
+4.285714285714286
+4.285714149475098
+```
+
+With numpy, `dim.reynolds(*map(numpy.float32, (2, 3, 5, 7)))` gives `np.float32(4.285714)`.
+
+These functions have no ratio or integer form in Python:
+
+- `knudsen`: the generator formula parser treats the parameter `lambda` as a keyword.
+- `pi_value` and `prototype_value`: they take lists; the ratio form needs a list of ratios that
+  the present binding cannot carry without an allocation by the library.
+- `catalog`, `find`, `rank`, `product_dimension`, `format_dimension`, `parse_dimension`,
+  `nullspace_basis`, `default_repeating`, `repeating_by_preference`, `is_repeating_set` and
+  `pi_groups`: no real number.
 
 ## Uncertain inputs
 

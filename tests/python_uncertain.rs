@@ -33,3 +33,6 @@ fn binding_depends_on_no_uncertainty_package() {
         }
     }
 }
+
+#[path = "support/python_number_forms.rs"]
+mod number_forms;
