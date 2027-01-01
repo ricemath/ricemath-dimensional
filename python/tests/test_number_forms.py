@@ -3,6 +3,7 @@
 import csv
 import sys
 from fractions import Fraction
+from operator import itemgetter
 from pathlib import Path
 
 import pyrmathdimensional as dim
@@ -34,7 +35,7 @@ def names(row: dict[str, str]) -> list[str]:
     return found
 
 
-@pytest.mark.parametrize("row", ROWS, ids=lambda r: r["function"])
+@pytest.mark.parametrize("row", ROWS, ids=itemgetter("function"))
 def test_coverage(row: dict[str, str]) -> None:
     """Given a form of the list, when the package is read, then it has it or the page says why."""
     name = row["function"]
@@ -46,7 +47,7 @@ def test_coverage(row: dict[str, str]) -> None:
         assert name in README
 
 
-@pytest.mark.parametrize("row", SCALARS, ids=lambda r: r["function"])
+@pytest.mark.parametrize("row", SCALARS, ids=itemgetter("function"))
 def test_forms_match_plain(row: dict[str, str]) -> None:
     """Given the example of a row, when each form runs, then it equals the plain function."""
     name, args = row["function"], example(row)
@@ -63,7 +64,7 @@ def test_forms_match_plain(row: dict[str, str]) -> None:
         assert isinstance(ratio, Fraction) == (row["ratio"] == "exact")
         assert getattr(dim, name)(*exact) == ratio
     if row["integer"] == "yes":
-        whole = [int(x) for x in range(1, len(args) + 1)]
+        whole = list(range(1, len(args) + 1))
         assert getattr(dim, name + "_i64")(*whole) == getattr(dim, name + "_ratio")(
             *whole
         )
