@@ -28,6 +28,29 @@ fn generated_python_forms_are_current() {
 }
 
 #[test]
+fn assistant_groups_number_forms_under_the_plain_function() {
+    // Given generated form aliases, when the assistant indexes them, then only their base needs an entry.
+    let Some(output) = python(&[
+        "-c",
+        r#"import runpy
+from types import ModuleType
+public = runpy.run_path('tools/check_assistant.py')['public']
+package = ModuleType('example')
+for name in ('mach', 'mach_f32', 'mach_ratio', 'mach_i64', 'standalone_ratio'):
+    exec(f'def {name}(): pass', vars(package))
+assert set(public(package)) == {'mach', 'standalone_ratio'}
+"#,
+    ]) else {
+        return;
+    };
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+}
+
+#[test]
 fn each_form_of_the_list_is_in_the_table_or_on_the_page() {
     // Given a form in the list, when the coverage test runs, then Python has it or says why not.
     let list = fs::read_to_string(root().join("docs/number-forms.tsv")).unwrap();
