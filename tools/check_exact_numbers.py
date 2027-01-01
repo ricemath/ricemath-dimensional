@@ -79,11 +79,15 @@ def rust_code(text: str) -> tuple[str, dict[int, str]]:
     return "".join(chunks), comments
 
 
-def decimal_literals(code: str) -> list[str]:
+def decimal_literals(code: str) -> dict[int, list[str]]:
     """Extract decimal float tokens, excluding integers, radices and tuple fields."""
-    literals: list[str] = []
+    literals: dict[int, list[str]] = {}
     previous = ""
+    line = 1
+    cursor = 0
     for match in _TOKEN.finditer(code):
+        line += code.count("\n", cursor, match.start())
+        cursor = match.end()
         token = match.group()
         if token[0].isdigit() and previous != "." and not token.startswith(("0x", "0o", "0b")):
             if re.search(r"[ui](?:8|16|32|64|128|size)$", token):
@@ -91,7 +95,7 @@ def decimal_literals(code: str) -> list[str]:
                 continue
             value = token.removesuffix("f32").removesuffix("f64")
             if any(char in value for char in ".eE") or value != token:
-                literals.append(token)
+                literals.setdefault(line, []).append(token)
         previous = token
     return literals
 
@@ -122,6 +126,7 @@ def mark_state(comment: str, active: set[str]) -> tuple[bool, bool]:
 def check_text(text: str, path: str) -> list[str]:
     """Return diagnostics for inexact literals and empty marks in Rust text."""
     code, comments = rust_code(text)
+    literals = decimal_literals(code)
     errors: list[str] = []
     active: set[str] = set()
     for line, content in enumerate(code.splitlines(), 1):
@@ -132,7 +137,7 @@ def check_text(text: str, path: str) -> list[str]:
             errors.append(f"{path}:{line}: mark requires text after the colon")
         errors.extend(
             f"{path}:{line}: literal {literal} is not exact; use a fraction or mark"
-            for literal in decimal_literals(content)
+            for literal in literals.get(line, ())
             if not marked and not is_exact(literal)
         )
     return errors
@@ -153,6 +158,13 @@ def self_test() -> None:
         "3f64 + 2_f32 + 1_000.5",
         "#[cfg(test)]\n0.3",
         "fn f<'a>(x: &'a f64) {}",
+        "pair.\n0.1; 0xDEAD_u32; 7usize; 3_isize; 1..=2; 1u128",
+        "'x'; '\\n'; b'x'; '\\u{31}'; b'\\x31'",
+        'b"0.1"; c"0.2"; br##"0.3"##; cr#"0.4"#',
+        'r##"0.1 \" 0.2"##; "escaped \\" 0.3"',
+        "// cited: source\n0.5",
+        "/* #[cfg(test)] */\n0.5",
+        "#[cfg(test)]\n// cited:",
     )
     failing = (
         "0.3333333333333333",
@@ -168,6 +180,19 @@ def self_test() -> None:
         "// cited-begin:",
         "// cited-begin: source\n0.2\n// cited-end\n0.1",
         "0.1; // note: cited: x",
+        "// exact-ok-begin:",
+        "// exact-ok-begin: table\n0.1\n// exact-ok-end\n0.2",
+        "// cited: source\n0.1",
+        "// 0.2\n0.1",
+        '"0.2"; 0.1',
+        'r#"0.2"#; 0.1',
+        "/* 0.2 /* 0.3 */ 0.4 */ 0.1",
+        "// cited:    ",
+        "// exact-ok:    ",
+        "// cited-begin:    ",
+        "// exact-ok-begin:    ",
+        "1..0.1; 1..=0.2",
+        "fn f<'a>(x: &'a f64) { 0.1; }",
     )
     for text in passing:
         assert not check_text(text, "memory.rs"), text
@@ -175,6 +200,9 @@ def self_test() -> None:
         assert check_text(text, "memory.rs"), text
     assert check_text("fn f() {\n0.3333333333333333;\n}", "memory.rs") == [
         "memory.rs:2: literal 0.3333333333333333 is not exact; use a fraction or mark"
+    ]
+    assert check_text('/* first\n/* nested */\n*/ "0.2";\n0.1', "memory.rs") == [
+        "memory.rs:4: literal 0.1 is not exact; use a fraction or mark"
     ]
     print("check_exact_numbers self-test: ok")
 
