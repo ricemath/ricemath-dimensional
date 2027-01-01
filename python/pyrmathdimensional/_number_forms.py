@@ -3,10 +3,10 @@
 import ctypes as ct
 import functools
 import sys
-from typing import Any
 from collections.abc import Callable, Sequence
 from fractions import Fraction
 from inspect import Parameter, Signature
+from typing import Any
 
 from ._errors import check
 from ._forms import FORMS
