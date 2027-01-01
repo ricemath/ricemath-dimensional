@@ -1,5 +1,11 @@
 # Excel XLL
 
+## Argument errors
+
+For numeric domain errors, the first invalid argument in signature order is reported,
+even when a numerator is zero. All arguments must pass validation before evaluation.
+The worksheet shows the mapped Excel error value; it does not expose argument detail.
+
 ## Install
 
 The XLL supports **64-bit Excel for Windows desktop only**. It is not signed and
