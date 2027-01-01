@@ -146,7 +146,7 @@ def dispatch(
             return ratio(*args)
         return plain(*(_checked_float(a) for a in args))
 
-    call.__annotations__ = dict(plain.__annotations__)
+    call.__annotations__ = dict(getattr(plain, "__annotations__", {}))
     return call
 
 
