@@ -17,7 +17,12 @@ extern "C" {
  * outcome: all zero on success; else code, core field name and reason.
  * Use one detail struct for each call in progress, with no overlap with any
  * other argument. The same struct type serves double and float calls.
- * Outputs other than detail are written only on code 0. Each pointer argument
+ * Scalar outputs other than detail are written only on code 0.
+ * Batch calls write all rows (NaN for errors) and out_index on a completed call,
+ * returning the first row error; out_index is SIZE_MAX on success. Each input
+ * length must equal out_len and fit in an addressable double slice. Pointer or
+ * length errors leave both outputs unchanged. Batch outputs must overlap no
+ * input or other output. Each pointer argument
  * except detail must be non-null, even for length 0; the first null wins.
  * Pointers must be aligned and valid for the stated access.
  * No state is stored: calls with separate outputs can run concurrently on any
@@ -88,6 +93,11 @@ int32_t rm_dimensional_richardson(double g, double beta, double dt, double l, do
 int32_t rm_dimensional_richardson_f32(float g, float beta, float dt, float l, float v, float *out, rm_dimensional_error_detail *detail);
 int32_t rm_dimensional_eckert(double v, double cp, double dt, double *out, rm_dimensional_error_detail *detail);
 int32_t rm_dimensional_eckert_f32(float v, float cp, float dt, float *out, rm_dimensional_error_detail *detail);
+/* C group: Batch f64 calls. Each input has its own length; all must equal out_len. */
+int32_t rm_dimensional_reynolds_batch(const double *rho, size_t rho_len, const double *v, size_t v_len, const double *l, size_t l_len, const double *mu, size_t mu_len, double *out, size_t out_len, size_t *out_index, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_mach_batch(const double *v, size_t v_len, const double *c, size_t c_len, double *out, size_t out_len, size_t *out_index, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_prandtl_batch(const double *cp, size_t cp_len, const double *mu, size_t mu_len, const double *k, size_t k_len, double *out, size_t out_len, size_t *out_index, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_nusselt_batch(const double *h, size_t h_len, const double *l, size_t l_len, const double *k, size_t k_len, double *out, size_t out_len, size_t *out_index, rm_dimensional_error_detail *detail);
 #define RM_DIMENSIONAL_BASE_COUNT 7
 #define RM_DIMENSIONAL_MAX_VARIABLES 16
 typedef struct rm_dimensional_dimension { int32_t exponents[RM_DIMENSIONAL_BASE_COUNT]; } rm_dimensional_dimension;

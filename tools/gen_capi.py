@@ -43,7 +43,12 @@ extern "C" {
  * outcome: all zero on success; else code, core field name and reason.
  * Use one detail struct for each call in progress, with no overlap with any
  * other argument. The same struct type serves double and float calls.
- * Outputs other than detail are written only on code 0. Each pointer argument
+ * Scalar outputs other than detail are written only on code 0.
+ * Batch calls write all rows (NaN for errors) and out_index on a completed call,
+ * returning the first row error; out_index is SIZE_MAX on success. Each input
+ * length must equal out_len and fit in an addressable double slice. Pointer or
+ * length errors leave both outputs unchanged. Batch outputs must overlap no
+ * input or other output. Each pointer argument
  * except detail must be non-null, even for length 0; the first null wins.
  * Pointers must be aligned and valid for the stated access.
  * No state is stored: calls with separate outputs can run concurrently on any

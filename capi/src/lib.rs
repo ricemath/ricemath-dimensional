@@ -4,7 +4,7 @@
 //! pointer. The code is 0 on success. Else it is `kind + 256 * (position + 1)`, where `position`
 //! is the 0-based place of the argument in the C parameter list, or the kind alone when no
 //! argument applies. The library keeps no state, so a caller may change the OS thread between two
-//! calls. An output changes only on success.
+//! calls. Scalar outputs change only on success; completed batches also write NaN rows on error.
 //!
 //! Each named number has a `double` function and a `float` function (suffix `_f32`).
 #![cfg_attr(not(feature = "std"), no_std)]
@@ -373,6 +373,43 @@ export!("The Grashof number `g beta dt l^3 / nu^2`.", rm_dimensional_grashof, rm
 export!("The Rayleigh number `g beta dt l^3 / (nu alpha)`.", rm_dimensional_rayleigh, rm_dimensional_rayleigh_f32, rayleigh, (g: value, beta: value, dt: value, l: value, nu: value, alpha: value, out: out));
 export!("The Richardson number `g beta dt l / v^2`.", rm_dimensional_richardson, rm_dimensional_richardson_f32, richardson, (g: value, beta: value, dt: value, l: value, v: value, out: out));
 export!("The Eckert number `v^2 / (cp dt)`.", rm_dimensional_eckert, rm_dimensional_eckert_f32, eckert, (v: value, cp: value, dt: value, out: out));
+
+/// Adapt a batch after checking every length, before constructing any slice.
+macro_rules! batch_adapter {
+    ($name:ident, $core:path, ($( $arg:ident: $len:ident ),+)) => {
+        unsafe fn $name($($arg: *const f64, $len: usize,)+ out: *mut f64,
+            out_len: usize, out_index: *mut usize) -> Result<(), Fail> {
+            if out_len > (isize::MAX as usize) / core::mem::size_of::<f64>() {
+                return Err(Fail::At(RM_DIMENSIONAL_INVALID_INPUT, "out_len", "length exceeds the addressable slice"));
+            }
+            $(if $len != out_len {
+                return Err(Fail::At(RM_DIMENSIONAL_INVALID_INPUT, stringify!($len), "length differs from the result slice"));
+            })+
+            // SAFETY: null checks precede this adapter, lengths fit, and the caller provides
+            // aligned readable inputs and a disjoint writable result of the stated lengths.
+            let first = unsafe {
+                $core($(core::slice::from_raw_parts($arg, $len),)+
+                    core::slice::from_raw_parts_mut(out, out_len))
+            }.map_err(Fail::Core)?;
+            // SAFETY: the caller provides a separate writable index, checked non-null.
+            unsafe { put(out_index, first.map_or(usize::MAX, |(index, _)| index)) };
+            first.map_or(Ok(()), |(_, error)| Err(Fail::Core(error)))
+        }
+    };
+}
+
+// C group: Batch f64 calls. Each input has its own length; all must equal out_len.
+// Completed batches write every result, including NaN for errors, and out_index (SIZE_MAX
+// on success). A bad pointer or length writes neither output. All outputs are disjoint
+// from inputs and each other. detail may be null; each other pointer is required at length 0.
+batch_adapter!(reynolds_batch, ricemath_dimensional::batch::reynolds_batch, (rho: rho_len, v: v_len, l: l_len, mu: mu_len));
+export_one!("Batch reynolds: scalar bits per row, NaN on error, first failing index or SIZE_MAX.", rm_dimensional_reynolds_batch, f64, reynolds_batch, (rho: in_values, rho_len: size, v: in_values, v_len: size, l: in_values, l_len: size, mu: in_values, mu_len: size, out: out, out_len: size, out_index: out_size));
+batch_adapter!(mach_batch, ricemath_dimensional::batch::mach_batch, (v: v_len, c: c_len));
+export_one!("Batch mach: scalar bits per row, NaN on error, first failing index or SIZE_MAX.", rm_dimensional_mach_batch, f64, mach_batch, (v: in_values, v_len: size, c: in_values, c_len: size, out: out, out_len: size, out_index: out_size));
+batch_adapter!(prandtl_batch, ricemath_dimensional::batch::prandtl_batch, (cp: cp_len, mu: mu_len, k: k_len));
+export_one!("Batch prandtl: scalar bits per row, NaN on error, first failing index or SIZE_MAX.", rm_dimensional_prandtl_batch, f64, prandtl_batch, (cp: in_values, cp_len: size, mu: in_values, mu_len: size, k: in_values, k_len: size, out: out, out_len: size, out_index: out_size));
+batch_adapter!(nusselt_batch, ricemath_dimensional::batch::nusselt_batch, (h: h_len, l: l_len, k: k_len));
+export_one!("Batch nusselt: scalar bits per row, NaN on error, first failing index or SIZE_MAX.", rm_dimensional_nusselt_batch, f64, nusselt_batch, (h: in_values, h_len: size, l: in_values, l_len: size, k: in_values, k_len: size, out: out, out_len: size, out_index: out_size));
 
 /// The C parameter names of every propagation export, in order.
 const PROPAGATE_NAMES: &[&str] = &[
