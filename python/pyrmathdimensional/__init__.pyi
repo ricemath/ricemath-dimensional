@@ -231,7 +231,6 @@ def pi_groups(
     vars_: _Dims, repeating: Sequence[int], out: int
 ) -> tuple[tuple[Fraction, ...], ...]: ...
 
-
 # Begin generated number forms.
 @overload
 def grashof(
@@ -260,16 +259,11 @@ def grashof(
     nu: _Num | Fraction,
 ) -> _Num | Fraction: ...
 def grashof_ratio(
-    g: int | Fraction | tuple[int,
-    int],
-    beta: int | Fraction | tuple[int,
-    int],
-    dt: int | Fraction | tuple[int,
-    int],
-    l: int | Fraction | tuple[int,
-    int],
-    nu: int | Fraction | tuple[int,
-    int],
+    g: int | Fraction | tuple[int, int],
+    beta: int | Fraction | tuple[int, int],
+    dt: int | Fraction | tuple[int, int],
+    l: int | Fraction | tuple[int, int],
+    nu: int | Fraction | tuple[int, int],
 ) -> Fraction: ...
 def grashof_i64(g: int, beta: int, dt: int, l: int, nu: int) -> Fraction: ...
 @overload
@@ -302,18 +296,12 @@ def rayleigh(
     alpha: _Num | Fraction,
 ) -> _Num | Fraction: ...
 def rayleigh_ratio(
-    g: int | Fraction | tuple[int,
-    int],
-    beta: int | Fraction | tuple[int,
-    int],
-    dt: int | Fraction | tuple[int,
-    int],
-    l: int | Fraction | tuple[int,
-    int],
-    nu: int | Fraction | tuple[int,
-    int],
-    alpha: int | Fraction | tuple[int,
-    int],
+    g: int | Fraction | tuple[int, int],
+    beta: int | Fraction | tuple[int, int],
+    dt: int | Fraction | tuple[int, int],
+    l: int | Fraction | tuple[int, int],
+    nu: int | Fraction | tuple[int, int],
+    alpha: int | Fraction | tuple[int, int],
 ) -> Fraction: ...
 def rayleigh_i64(g: int, beta: int, dt: int, l: int, nu: int, alpha: int) -> Fraction: ...
 @overload
@@ -343,16 +331,11 @@ def richardson(
     v: _Num | Fraction,
 ) -> _Num | Fraction: ...
 def richardson_ratio(
-    g: int | Fraction | tuple[int,
-    int],
-    beta: int | Fraction | tuple[int,
-    int],
-    dt: int | Fraction | tuple[int,
-    int],
-    l: int | Fraction | tuple[int,
-    int],
-    v: int | Fraction | tuple[int,
-    int],
+    g: int | Fraction | tuple[int, int],
+    beta: int | Fraction | tuple[int, int],
+    dt: int | Fraction | tuple[int, int],
+    l: int | Fraction | tuple[int, int],
+    v: int | Fraction | tuple[int, int],
 ) -> Fraction: ...
 def richardson_i64(g: int, beta: int, dt: int, l: int, v: int) -> Fraction: ...
 @overload
@@ -364,12 +347,9 @@ def eckert(v: float | Fraction, cp: float | Fraction, dt: float | Fraction) -> F
 @overload
 def eckert(v: _Num | Fraction, cp: _Num | Fraction, dt: _Num | Fraction) -> _Num | Fraction: ...
 def eckert_ratio(
-    v: int | Fraction | tuple[int,
-    int],
-    cp: int | Fraction | tuple[int,
-    int],
-    dt: int | Fraction | tuple[int,
-    int],
+    v: int | Fraction | tuple[int, int],
+    cp: int | Fraction | tuple[int, int],
+    dt: int | Fraction | tuple[int, int],
 ) -> Fraction: ...
 def eckert_i64(v: int, cp: int, dt: int) -> Fraction: ...
 @overload
@@ -396,14 +376,10 @@ def reynolds(
     mu: _Num | Fraction,
 ) -> _Num | Fraction: ...
 def reynolds_ratio(
-    rho: int | Fraction | tuple[int,
-    int],
-    v: int | Fraction | tuple[int,
-    int],
-    l: int | Fraction | tuple[int,
-    int],
-    mu: int | Fraction | tuple[int,
-    int],
+    rho: int | Fraction | tuple[int, int],
+    v: int | Fraction | tuple[int, int],
+    l: int | Fraction | tuple[int, int],
+    mu: int | Fraction | tuple[int, int],
 ) -> Fraction: ...
 def reynolds_i64(rho: int, v: int, l: int, mu: int) -> Fraction: ...
 @overload
@@ -423,12 +399,9 @@ def reynolds_kinematic(
     nu: _Num | Fraction,
 ) -> _Num | Fraction: ...
 def reynolds_kinematic_ratio(
-    v: int | Fraction | tuple[int,
-    int],
-    l: int | Fraction | tuple[int,
-    int],
-    nu: int | Fraction | tuple[int,
-    int],
+    v: int | Fraction | tuple[int, int],
+    l: int | Fraction | tuple[int, int],
+    nu: int | Fraction | tuple[int, int],
 ) -> Fraction: ...
 def reynolds_kinematic_i64(v: int, l: int, nu: int) -> Fraction: ...
 @overload
@@ -440,10 +413,8 @@ def mach(v: float | Fraction, c: float | Fraction) -> Fraction | float: ...
 @overload
 def mach(v: _Num | Fraction, c: _Num | Fraction) -> _Num | Fraction: ...
 def mach_ratio(
-    v: int | Fraction | tuple[int,
-    int],
-    c: int | Fraction | tuple[int,
-    int],
+    v: int | Fraction | tuple[int, int],
+    c: int | Fraction | tuple[int, int],
 ) -> Fraction: ...
 def mach_i64(v: int, c: int) -> Fraction: ...
 @overload
@@ -453,12 +424,9 @@ def froude(v: float | Fraction, g: float | Fraction, l: float | Fraction) -> flo
 @overload
 def froude(v: _Num | Fraction, g: _Num | Fraction, l: _Num | Fraction) -> _Num | Fraction: ...
 def froude_ratio(
-    v: int | Fraction | tuple[int,
-    int],
-    g: int | Fraction | tuple[int,
-    int],
-    l: int | Fraction | tuple[int,
-    int],
+    v: int | Fraction | tuple[int, int],
+    g: int | Fraction | tuple[int, int],
+    l: int | Fraction | tuple[int, int],
 ) -> float: ...
 def froude_i64(v: int, g: int, l: int) -> float: ...
 @overload
@@ -470,12 +438,9 @@ def euler(dp: float | Fraction, rho: float | Fraction, v: float | Fraction) -> F
 @overload
 def euler(dp: _Num | Fraction, rho: _Num | Fraction, v: _Num | Fraction) -> _Num | Fraction: ...
 def euler_ratio(
-    dp: int | Fraction | tuple[int,
-    int],
-    rho: int | Fraction | tuple[int,
-    int],
-    v: int | Fraction | tuple[int,
-    int],
+    dp: int | Fraction | tuple[int, int],
+    rho: int | Fraction | tuple[int, int],
+    v: int | Fraction | tuple[int, int],
 ) -> Fraction: ...
 def euler_i64(dp: int, rho: int, v: int) -> Fraction: ...
 @overload
@@ -487,12 +452,9 @@ def strouhal(f: float | Fraction, l: float | Fraction, v: float | Fraction) -> F
 @overload
 def strouhal(f: _Num | Fraction, l: _Num | Fraction, v: _Num | Fraction) -> _Num | Fraction: ...
 def strouhal_ratio(
-    f: int | Fraction | tuple[int,
-    int],
-    l: int | Fraction | tuple[int,
-    int],
-    v: int | Fraction | tuple[int,
-    int],
+    f: int | Fraction | tuple[int, int],
+    l: int | Fraction | tuple[int, int],
+    v: int | Fraction | tuple[int, int],
 ) -> Fraction: ...
 def strouhal_i64(f: int, l: int, v: int) -> Fraction: ...
 @overload
@@ -525,14 +487,10 @@ def weber(
     sigma: _Num | Fraction,
 ) -> _Num | Fraction: ...
 def weber_ratio(
-    rho: int | Fraction | tuple[int,
-    int],
-    v: int | Fraction | tuple[int,
-    int],
-    l: int | Fraction | tuple[int,
-    int],
-    sigma: int | Fraction | tuple[int,
-    int],
+    rho: int | Fraction | tuple[int, int],
+    v: int | Fraction | tuple[int, int],
+    l: int | Fraction | tuple[int, int],
+    sigma: int | Fraction | tuple[int, int],
 ) -> Fraction: ...
 def weber_i64(rho: int, v: int, l: int, sigma: int) -> Fraction: ...
 @overload
@@ -552,12 +510,9 @@ def capillary(
     sigma: _Num | Fraction,
 ) -> _Num | Fraction: ...
 def capillary_ratio(
-    mu: int | Fraction | tuple[int,
-    int],
-    v: int | Fraction | tuple[int,
-    int],
-    sigma: int | Fraction | tuple[int,
-    int],
+    mu: int | Fraction | tuple[int, int],
+    v: int | Fraction | tuple[int, int],
+    sigma: int | Fraction | tuple[int, int],
 ) -> Fraction: ...
 def capillary_i64(mu: int, v: int, sigma: int) -> Fraction: ...
 @overload
@@ -584,14 +539,10 @@ def bond(
     sigma: _Num | Fraction,
 ) -> _Num | Fraction: ...
 def bond_ratio(
-    drho: int | Fraction | tuple[int,
-    int],
-    g: int | Fraction | tuple[int,
-    int],
-    l: int | Fraction | tuple[int,
-    int],
-    sigma: int | Fraction | tuple[int,
-    int],
+    drho: int | Fraction | tuple[int, int],
+    g: int | Fraction | tuple[int, int],
+    l: int | Fraction | tuple[int, int],
+    sigma: int | Fraction | tuple[int, int],
 ) -> Fraction: ...
 def bond_i64(drho: int, g: int, l: int, sigma: int) -> Fraction: ...
 @overload
@@ -621,16 +572,11 @@ def archimedes(
     mu: _Num | Fraction,
 ) -> _Num | Fraction: ...
 def archimedes_ratio(
-    rho: int | Fraction | tuple[int,
-    int],
-    drho: int | Fraction | tuple[int,
-    int],
-    g: int | Fraction | tuple[int,
-    int],
-    l: int | Fraction | tuple[int,
-    int],
-    mu: int | Fraction | tuple[int,
-    int],
+    rho: int | Fraction | tuple[int, int],
+    drho: int | Fraction | tuple[int, int],
+    g: int | Fraction | tuple[int, int],
+    l: int | Fraction | tuple[int, int],
+    mu: int | Fraction | tuple[int, int],
 ) -> Fraction: ...
 def archimedes_i64(rho: int, drho: int, g: int, l: int, mu: int) -> Fraction: ...
 @overload
@@ -642,12 +588,9 @@ def galilei(g: float | Fraction, l: float | Fraction, nu: float | Fraction) -> F
 @overload
 def galilei(g: _Num | Fraction, l: _Num | Fraction, nu: _Num | Fraction) -> _Num | Fraction: ...
 def galilei_ratio(
-    g: int | Fraction | tuple[int,
-    int],
-    l: int | Fraction | tuple[int,
-    int],
-    nu: int | Fraction | tuple[int,
-    int],
+    g: int | Fraction | tuple[int, int],
+    l: int | Fraction | tuple[int, int],
+    nu: int | Fraction | tuple[int, int],
 ) -> Fraction: ...
 def galilei_i64(g: int, l: int, nu: int) -> Fraction: ...
 @overload
@@ -677,16 +620,11 @@ def morton(
     sigma: _Num | Fraction,
 ) -> _Num | Fraction: ...
 def morton_ratio(
-    g: int | Fraction | tuple[int,
-    int],
-    mu: int | Fraction | tuple[int,
-    int],
-    drho: int | Fraction | tuple[int,
-    int],
-    rho: int | Fraction | tuple[int,
-    int],
-    sigma: int | Fraction | tuple[int,
-    int],
+    g: int | Fraction | tuple[int, int],
+    mu: int | Fraction | tuple[int, int],
+    drho: int | Fraction | tuple[int, int],
+    rho: int | Fraction | tuple[int, int],
+    sigma: int | Fraction | tuple[int, int],
 ) -> Fraction: ...
 def morton_i64(g: int, mu: int, drho: int, rho: int, sigma: int) -> Fraction: ...
 @overload
@@ -706,14 +644,10 @@ def ohnesorge(
     l: _Num | Fraction,
 ) -> _Num | Fraction: ...
 def ohnesorge_ratio(
-    mu: int | Fraction | tuple[int,
-    int],
-    rho: int | Fraction | tuple[int,
-    int],
-    sigma: int | Fraction | tuple[int,
-    int],
-    l: int | Fraction | tuple[int,
-    int],
+    mu: int | Fraction | tuple[int, int],
+    rho: int | Fraction | tuple[int, int],
+    sigma: int | Fraction | tuple[int, int],
+    l: int | Fraction | tuple[int, int],
 ) -> float: ...
 def ohnesorge_i64(mu: int, rho: int, sigma: int, l: int) -> float: ...
 @overload
@@ -735,16 +669,11 @@ def dean(
     dc: _Num | Fraction,
 ) -> _Num | Fraction: ...
 def dean_ratio(
-    rho: int | Fraction | tuple[int,
-    int],
-    v: int | Fraction | tuple[int,
-    int],
-    d: int | Fraction | tuple[int,
-    int],
-    mu: int | Fraction | tuple[int,
-    int],
-    dc: int | Fraction | tuple[int,
-    int],
+    rho: int | Fraction | tuple[int, int],
+    v: int | Fraction | tuple[int, int],
+    d: int | Fraction | tuple[int, int],
+    mu: int | Fraction | tuple[int, int],
+    dc: int | Fraction | tuple[int, int],
 ) -> float: ...
 def dean_i64(rho: int, v: int, d: int, mu: int, dc: int) -> float: ...
 @overload
@@ -756,12 +685,9 @@ def rossby(v: float | Fraction, f: float | Fraction, l: float | Fraction) -> Fra
 @overload
 def rossby(v: _Num | Fraction, f: _Num | Fraction, l: _Num | Fraction) -> _Num | Fraction: ...
 def rossby_ratio(
-    v: int | Fraction | tuple[int,
-    int],
-    f: int | Fraction | tuple[int,
-    int],
-    l: int | Fraction | tuple[int,
-    int],
+    v: int | Fraction | tuple[int, int],
+    f: int | Fraction | tuple[int, int],
+    l: int | Fraction | tuple[int, int],
 ) -> Fraction: ...
 def rossby_i64(v: int, f: int, l: int) -> Fraction: ...
 @overload
@@ -773,12 +699,9 @@ def ekman(nu: float | Fraction, f: float | Fraction, l: float | Fraction) -> Fra
 @overload
 def ekman(nu: _Num | Fraction, f: _Num | Fraction, l: _Num | Fraction) -> _Num | Fraction: ...
 def ekman_ratio(
-    nu: int | Fraction | tuple[int,
-    int],
-    f: int | Fraction | tuple[int,
-    int],
-    l: int | Fraction | tuple[int,
-    int],
+    nu: int | Fraction | tuple[int, int],
+    f: int | Fraction | tuple[int, int],
+    l: int | Fraction | tuple[int, int],
 ) -> Fraction: ...
 def ekman_i64(nu: int, f: int, l: int) -> Fraction: ...
 @overload
@@ -798,12 +721,9 @@ def cauchy(
     k_bulk: _Num | Fraction,
 ) -> _Num | Fraction: ...
 def cauchy_ratio(
-    rho: int | Fraction | tuple[int,
-    int],
-    v: int | Fraction | tuple[int,
-    int],
-    k_bulk: int | Fraction | tuple[int,
-    int],
+    rho: int | Fraction | tuple[int, int],
+    v: int | Fraction | tuple[int, int],
+    k_bulk: int | Fraction | tuple[int, int],
 ) -> Fraction: ...
 def cauchy_i64(rho: int, v: int, k_bulk: int) -> Fraction: ...
 @overload
@@ -823,12 +743,9 @@ def stokes_number(
     l: _Num | Fraction,
 ) -> _Num | Fraction: ...
 def stokes_number_ratio(
-    tau: int | Fraction | tuple[int,
-    int],
-    v: int | Fraction | tuple[int,
-    int],
-    l: int | Fraction | tuple[int,
-    int],
+    tau: int | Fraction | tuple[int, int],
+    v: int | Fraction | tuple[int, int],
+    l: int | Fraction | tuple[int, int],
 ) -> Fraction: ...
 def stokes_number_i64(tau: int, v: int, l: int) -> Fraction: ...
 @overload
@@ -848,14 +765,10 @@ def hartmann(
     mu: _Num | Fraction,
 ) -> _Num | Fraction: ...
 def hartmann_ratio(
-    b: int | Fraction | tuple[int,
-    int],
-    l: int | Fraction | tuple[int,
-    int],
-    sigma_e: int | Fraction | tuple[int,
-    int],
-    mu: int | Fraction | tuple[int,
-    int],
+    b: int | Fraction | tuple[int, int],
+    l: int | Fraction | tuple[int, int],
+    sigma_e: int | Fraction | tuple[int, int],
+    mu: int | Fraction | tuple[int, int],
 ) -> float: ...
 def hartmann_i64(b: int, l: int, sigma_e: int, mu: int) -> float: ...
 @overload
@@ -871,12 +784,9 @@ def prandtl(
 @overload
 def prandtl(cp: _Num | Fraction, mu: _Num | Fraction, k: _Num | Fraction) -> _Num | Fraction: ...
 def prandtl_ratio(
-    cp: int | Fraction | tuple[int,
-    int],
-    mu: int | Fraction | tuple[int,
-    int],
-    k: int | Fraction | tuple[int,
-    int],
+    cp: int | Fraction | tuple[int, int],
+    mu: int | Fraction | tuple[int, int],
+    k: int | Fraction | tuple[int, int],
 ) -> Fraction: ...
 def prandtl_i64(cp: int, mu: int, k: int) -> Fraction: ...
 @overload
@@ -888,12 +798,9 @@ def nusselt(h: float | Fraction, l: float | Fraction, k: float | Fraction) -> Fr
 @overload
 def nusselt(h: _Num | Fraction, l: _Num | Fraction, k: _Num | Fraction) -> _Num | Fraction: ...
 def nusselt_ratio(
-    h: int | Fraction | tuple[int,
-    int],
-    l: int | Fraction | tuple[int,
-    int],
-    k: int | Fraction | tuple[int,
-    int],
+    h: int | Fraction | tuple[int, int],
+    l: int | Fraction | tuple[int, int],
+    k: int | Fraction | tuple[int, int],
 ) -> Fraction: ...
 def nusselt_i64(h: int, l: int, k: int) -> Fraction: ...
 @overload
@@ -905,12 +812,9 @@ def biot(h: float | Fraction, l: float | Fraction, k: float | Fraction) -> Fract
 @overload
 def biot(h: _Num | Fraction, l: _Num | Fraction, k: _Num | Fraction) -> _Num | Fraction: ...
 def biot_ratio(
-    h: int | Fraction | tuple[int,
-    int],
-    l: int | Fraction | tuple[int,
-    int],
-    k: int | Fraction | tuple[int,
-    int],
+    h: int | Fraction | tuple[int, int],
+    l: int | Fraction | tuple[int, int],
+    k: int | Fraction | tuple[int, int],
 ) -> Fraction: ...
 def biot_i64(h: int, l: int, k: int) -> Fraction: ...
 @overload
@@ -926,12 +830,9 @@ def peclet(
 @overload
 def peclet(v: _Num | Fraction, l: _Num | Fraction, alpha: _Num | Fraction) -> _Num | Fraction: ...
 def peclet_ratio(
-    v: int | Fraction | tuple[int,
-    int],
-    l: int | Fraction | tuple[int,
-    int],
-    alpha: int | Fraction | tuple[int,
-    int],
+    v: int | Fraction | tuple[int, int],
+    l: int | Fraction | tuple[int, int],
+    alpha: int | Fraction | tuple[int, int],
 ) -> Fraction: ...
 def peclet_i64(v: int, l: int, alpha: int) -> Fraction: ...
 @overload
@@ -958,14 +859,10 @@ def stanton(
     cp: _Num | Fraction,
 ) -> _Num | Fraction: ...
 def stanton_ratio(
-    h: int | Fraction | tuple[int,
-    int],
-    rho: int | Fraction | tuple[int,
-    int],
-    v: int | Fraction | tuple[int,
-    int],
-    cp: int | Fraction | tuple[int,
-    int],
+    h: int | Fraction | tuple[int, int],
+    rho: int | Fraction | tuple[int, int],
+    v: int | Fraction | tuple[int, int],
+    cp: int | Fraction | tuple[int, int],
 ) -> Fraction: ...
 def stanton_i64(h: int, rho: int, v: int, cp: int) -> Fraction: ...
 @overload
@@ -981,12 +878,9 @@ def fourier(
 @overload
 def fourier(alpha: _Num | Fraction, t: _Num | Fraction, l: _Num | Fraction) -> _Num | Fraction: ...
 def fourier_ratio(
-    alpha: int | Fraction | tuple[int,
-    int],
-    t: int | Fraction | tuple[int,
-    int],
-    l: int | Fraction | tuple[int,
-    int],
+    alpha: int | Fraction | tuple[int, int],
+    t: int | Fraction | tuple[int, int],
+    l: int | Fraction | tuple[int, int],
 ) -> Fraction: ...
 def fourier_i64(alpha: int, t: int, l: int) -> Fraction: ...
 @overload
@@ -1002,12 +896,9 @@ def jakob(
 @overload
 def jakob(cp: _Num | Fraction, dt: _Num | Fraction, h_fg: _Num | Fraction) -> _Num | Fraction: ...
 def jakob_ratio(
-    cp: int | Fraction | tuple[int,
-    int],
-    dt: int | Fraction | tuple[int,
-    int],
-    h_fg: int | Fraction | tuple[int,
-    int],
+    cp: int | Fraction | tuple[int, int],
+    dt: int | Fraction | tuple[int, int],
+    h_fg: int | Fraction | tuple[int, int],
 ) -> Fraction: ...
 def jakob_i64(cp: int, dt: int, h_fg: int) -> Fraction: ...
 @overload
@@ -1023,12 +914,9 @@ def stefan(
 @overload
 def stefan(cp: _Num | Fraction, dt: _Num | Fraction, l_f: _Num | Fraction) -> _Num | Fraction: ...
 def stefan_ratio(
-    cp: int | Fraction | tuple[int,
-    int],
-    dt: int | Fraction | tuple[int,
-    int],
-    l_f: int | Fraction | tuple[int,
-    int],
+    cp: int | Fraction | tuple[int, int],
+    dt: int | Fraction | tuple[int, int],
+    l_f: int | Fraction | tuple[int, int],
 ) -> Fraction: ...
 def stefan_i64(cp: int, dt: int, l_f: int) -> Fraction: ...
 @overload
@@ -1055,14 +943,10 @@ def graetz(
     alpha: _Num | Fraction,
 ) -> _Num | Fraction: ...
 def graetz_ratio(
-    v: int | Fraction | tuple[int,
-    int],
-    d: int | Fraction | tuple[int,
-    int],
-    x: int | Fraction | tuple[int,
-    int],
-    alpha: int | Fraction | tuple[int,
-    int],
+    v: int | Fraction | tuple[int, int],
+    d: int | Fraction | tuple[int, int],
+    x: int | Fraction | tuple[int, int],
+    alpha: int | Fraction | tuple[int, int],
 ) -> Fraction: ...
 def graetz_i64(v: int, d: int, x: int, alpha: int) -> Fraction: ...
 @overload
@@ -1082,12 +966,9 @@ def boiling(
     h_fg: _Num | Fraction,
 ) -> _Num | Fraction: ...
 def boiling_ratio(
-    q: int | Fraction | tuple[int,
-    int],
-    mass_flux: int | Fraction | tuple[int,
-    int],
-    h_fg: int | Fraction | tuple[int,
-    int],
+    q: int | Fraction | tuple[int, int],
+    mass_flux: int | Fraction | tuple[int, int],
+    h_fg: int | Fraction | tuple[int, int],
 ) -> Fraction: ...
 def boiling_i64(q: int, mass_flux: int, h_fg: int) -> Fraction: ...
 @overload
@@ -1099,10 +980,8 @@ def schmidt(nu: float | Fraction, d: float | Fraction) -> Fraction | float: ...
 @overload
 def schmidt(nu: _Num | Fraction, d: _Num | Fraction) -> _Num | Fraction: ...
 def schmidt_ratio(
-    nu: int | Fraction | tuple[int,
-    int],
-    d: int | Fraction | tuple[int,
-    int],
+    nu: int | Fraction | tuple[int, int],
+    d: int | Fraction | tuple[int, int],
 ) -> Fraction: ...
 def schmidt_i64(nu: int, d: int) -> Fraction: ...
 @overload
@@ -1118,12 +997,9 @@ def sherwood(
 @overload
 def sherwood(hm: _Num | Fraction, l: _Num | Fraction, d: _Num | Fraction) -> _Num | Fraction: ...
 def sherwood_ratio(
-    hm: int | Fraction | tuple[int,
-    int],
-    l: int | Fraction | tuple[int,
-    int],
-    d: int | Fraction | tuple[int,
-    int],
+    hm: int | Fraction | tuple[int, int],
+    l: int | Fraction | tuple[int, int],
+    d: int | Fraction | tuple[int, int],
 ) -> Fraction: ...
 def sherwood_i64(hm: int, l: int, d: int) -> Fraction: ...
 @overload
@@ -1135,10 +1011,8 @@ def lewis(alpha: float | Fraction, d: float | Fraction) -> Fraction | float: ...
 @overload
 def lewis(alpha: _Num | Fraction, d: _Num | Fraction) -> _Num | Fraction: ...
 def lewis_ratio(
-    alpha: int | Fraction | tuple[int,
-    int],
-    d: int | Fraction | tuple[int,
-    int],
+    alpha: int | Fraction | tuple[int, int],
+    d: int | Fraction | tuple[int, int],
 ) -> Fraction: ...
 def lewis_i64(alpha: int, d: int) -> Fraction: ...
 @overload
@@ -1154,12 +1028,9 @@ def mass_peclet(
 @overload
 def mass_peclet(v: _Num | Fraction, l: _Num | Fraction, d: _Num | Fraction) -> _Num | Fraction: ...
 def mass_peclet_ratio(
-    v: int | Fraction | tuple[int,
-    int],
-    l: int | Fraction | tuple[int,
-    int],
-    d: int | Fraction | tuple[int,
-    int],
+    v: int | Fraction | tuple[int, int],
+    l: int | Fraction | tuple[int, int],
+    d: int | Fraction | tuple[int, int],
 ) -> Fraction: ...
 def mass_peclet_i64(v: int, l: int, d: int) -> Fraction: ...
 @overload
@@ -1175,12 +1046,9 @@ def damkohler(
 @overload
 def damkohler(k: _Num | Fraction, l: _Num | Fraction, v: _Num | Fraction) -> _Num | Fraction: ...
 def damkohler_ratio(
-    k: int | Fraction | tuple[int,
-    int],
-    l: int | Fraction | tuple[int,
-    int],
-    v: int | Fraction | tuple[int,
-    int],
+    k: int | Fraction | tuple[int, int],
+    l: int | Fraction | tuple[int, int],
+    v: int | Fraction | tuple[int, int],
 ) -> Fraction: ...
 def damkohler_i64(k: int, l: int, v: int) -> Fraction: ...
 @overload
@@ -1194,12 +1062,9 @@ def thiele_modulus(
     d: _Num | Fraction,
 ) -> _Num | Fraction: ...
 def thiele_modulus_ratio(
-    l: int | Fraction | tuple[int,
-    int],
-    k: int | Fraction | tuple[int,
-    int],
-    d: int | Fraction | tuple[int,
-    int],
+    l: int | Fraction | tuple[int, int],
+    k: int | Fraction | tuple[int, int],
+    d: int | Fraction | tuple[int, int],
 ) -> float: ...
 def thiele_modulus_i64(l: int, k: int, d: int) -> float: ...
 @overload
@@ -1211,10 +1076,8 @@ def mass_stanton(hm: float | Fraction, v: float | Fraction) -> Fraction | float:
 @overload
 def mass_stanton(hm: _Num | Fraction, v: _Num | Fraction) -> _Num | Fraction: ...
 def mass_stanton_ratio(
-    hm: int | Fraction | tuple[int,
-    int],
-    v: int | Fraction | tuple[int,
-    int],
+    hm: int | Fraction | tuple[int, int],
+    v: int | Fraction | tuple[int, int],
 ) -> Fraction: ...
 def mass_stanton_i64(hm: int, v: int) -> Fraction: ...
 @overload
@@ -1230,12 +1093,9 @@ def mass_biot(
 @overload
 def mass_biot(hm: _Num | Fraction, l: _Num | Fraction, d: _Num | Fraction) -> _Num | Fraction: ...
 def mass_biot_ratio(
-    hm: int | Fraction | tuple[int,
-    int],
-    l: int | Fraction | tuple[int,
-    int],
-    d: int | Fraction | tuple[int,
-    int],
+    hm: int | Fraction | tuple[int, int],
+    l: int | Fraction | tuple[int, int],
+    d: int | Fraction | tuple[int, int],
 ) -> Fraction: ...
 def mass_biot_i64(hm: int, l: int, d: int) -> Fraction: ...
 

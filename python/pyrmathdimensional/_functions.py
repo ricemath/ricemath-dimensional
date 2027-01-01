@@ -11,15 +11,7 @@ from . import _number_forms, _uncertain
 from ._errors import ERRORS, check
 from ._native import LIB, PROTOTYPES, SCALARS, TYPES, LibraryNotFoundError, ctype
 
-Native = (
-    ct.Array
-    | ct.Structure
-    | ct.c_int64
-    | ct.c_size_t
-    | ct.c_float
-    | ct.c_double
-    | ct.c_char
-)
+Native = ct.Array | ct.Structure | ct.c_int64 | ct.c_size_t | ct.c_float | ct.c_double | ct.c_char
 
 
 @dataclass(frozen=True)
@@ -45,9 +37,7 @@ class Number:
 
 def factory(name: str, parameters: str) -> Callable:
     """Build a checked wrapper with the C order and a Python signature."""
-    result_type = ({"catalog": tuple[Number, ...], "find": Number} | _RETURNS).get(
-        name, float
-    )
+    result_type = ({"catalog": tuple[Number, ...], "find": Number} | _RETURNS).get(name, float)
     annotations: dict[str, object] = dict.fromkeys(
         [
             "vars",
@@ -68,10 +58,7 @@ def factory(name: str, parameters: str) -> Callable:
         for p in parameters.split()
     }
     signature = Signature(
-        [
-            Parameter(p, Parameter.POSITIONAL_OR_KEYWORD, annotation=t)
-            for p, t in params.items()
-        ],
+        [Parameter(p, Parameter.POSITIONAL_OR_KEYWORD, annotation=t) for p, t in params.items()],
         return_annotation=result_type,
     )
     output = TYPES["Number"] if name in {"find", "entry"} else ct.c_double
@@ -84,9 +71,7 @@ def factory(name: str, parameters: str) -> Callable:
         detail = TYPES["ErrorDetail"]()
         if name == "catalog":
             return tuple(_ENTRY(i) for i in range(LIB.rm_dimensional_catalog_len()))
-        native = getattr(
-            LIB, "rm_dimensional_" + ("catalog" if name == "entry" else name)
-        )
+        native = getattr(LIB, "rm_dimensional_" + ("catalog" if name == "entry" else name))
         result = output()
         values = list(bound.arguments.values())
         if name == "find":
@@ -95,19 +80,14 @@ def factory(name: str, parameters: str) -> Callable:
         try:
             code = native(*values, ct.byref(result), ct.byref(detail))
         except ct.ArgumentError:
-            if name.removesuffix("_f32") in SCALARS and any(
-                map(_uncertain.is_measured, values)
-            ):
+            if name.removesuffix("_f32") in SCALARS and any(map(_uncertain.is_measured, values)):
                 return _uncertain.propagate(name, list(params), values)
             raise
         check(code, detail)
         if not isinstance(result, ct.Structure):
             return result.value
         return Number(
-            *(
-                getattr(result, n).decode()
-                for n in ("symbol", "name", "function", "definition")
-            ),
+            *(getattr(result, n).decode() for n in ("symbol", "name", "function", "definition")),
             denominator=result.denominator,
             factors=tuple(
                 Factor(tuple(f.dimension.exponents), f.exponent, f.name.decode())
@@ -143,13 +123,10 @@ pi_groups vars repeating out;pi_value group values;prototype_value group model p
 _EXACT = rows(_exact_rows)
 _EXACT.update({name + "_f32": _EXACT[name] for name in ("pi_value", "prototype_value")})
 _RETURNS: dict[str, object] = {
-    name: float if name.startswith(("pi_value", "prototype_value")) else tuple
-    for name in _EXACT
+    name: float if name.startswith(("pi_value", "prototype_value")) else tuple for name in _EXACT
 }
 _RETURNS.update(rank=int, format_dimension=str, is_repeating_set=bool)
-_layouts = {
-    name: "f64 " * len(params.split()) + "f64*" for name, params in extra.items()
-}
+_layouts = {name: "f64 " * len(params.split()) + "f64*" for name, params in extra.items()}
 _layouts.update(
     repeating_by_preference="Dimension* size size* size size* size size*",
     is_repeating_set="Dimension* size size* size size*",
@@ -181,9 +158,7 @@ def exact_arguments(name: str, values: list, count: ct.c_size_t) -> tuple[list, 
     """Convert slices, scalars and capacities into C argument order."""
     if name.startswith(("pi_value", "prototype_value")):
         group, *rest = values
-        fractions = [
-            TYPES["Rational"](x.numerator, x.denominator) for x in map(Fraction, group)
-        ]
+        fractions = [TYPES["Rational"](x.numerator, x.denominator) for x in map(Fraction, group)]
         args = [array(TYPES["Rational"], fractions), len(group)]
         kind = ct.c_float if name.endswith("_f32") else ct.c_double
         for vector in rest[: 1 if name.startswith("pi_value") else 2]:
@@ -251,9 +226,7 @@ def exact(name: str, values: list) -> object:
     if isinstance(result, ct.Array):
         rows = result[: count.value]
         if name == "pi_groups":
-            return tuple(
-                tuple(Fraction(x.num, x.den) for x in row[:width]) for row in rows
-            )
+            return tuple(tuple(Fraction(x.num, x.den) for x in row[:width]) for row in rows)
         if name == "nullspace_basis":
             return tuple(tuple(row[:width]) for row in rows)
         return tuple(rows)
@@ -261,9 +234,7 @@ def exact(name: str, values: list) -> object:
 
 
 _selected = list(SCALARS)
-FUNCTIONS = {
-    name + suffix: SCALARS[name] for name in _selected for suffix in ("", "_f32")
-}
+FUNCTIONS = {name + suffix: SCALARS[name] for name in _selected for suffix in ("", "_f32")}
 FUNCTIONS.update(_EXACT, catalog="", find="symbol")
 _UNCERTAIN_NAMES = (
     "NearLimitWarning",

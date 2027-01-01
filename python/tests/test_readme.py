@@ -20,9 +20,7 @@ FIELDS = ("In plain words", "Call", "Inputs", "Result", "Errors", "Example", "Me
 def public_functions() -> list[str]:
     """Return the public function names of the package, without the `_f32` suffix."""
     names = [n for n in dim.__all__ if n.islower() and not n.startswith("_")]
-    names = [
-        n for n in names if not n.endswith(("_ratio", "_i64"))
-    ]  # see `Number types`
+    names = [n for n in names if not n.endswith(("_ratio", "_i64"))]  # see `Number types`
     return sorted({n.removesuffix("_f32") for n in names})
 
 

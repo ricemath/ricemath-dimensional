@@ -18,9 +18,7 @@ ROOT = Path(__file__).resolve().parents[2]
 def test_wheel_uses_the_pyo3_module() -> None:
     """Given the installed wheel, when the package is imported, then pyo3 is in use."""
     if os.environ.get("RICEMATH_DIMENSIONAL_BACKEND") != "pyo3":
-        pytest.skip(
-            "not the installed wheel (RICEMATH_DIMENSIONAL_BACKEND is not pyo3)"
-        )
+        pytest.skip("not the installed wheel (RICEMATH_DIMENSIONAL_BACKEND is not pyo3)")
     native = sys.modules["pyrmathdimensional._native_pyo3"]
     assert vars(dim)["BACKEND"] == "pyo3"
     assert native.__file__ is not None
@@ -57,9 +55,7 @@ def test_ctypes_fallback(monkeypatch: pytest.MonkeyPatch) -> None:
 
 def test_pyproject_uses_maturin() -> None:
     """Given python/pyproject.toml, then maturin builds the pyo3 module with abi3."""
-    project = tomllib.loads(
-        (ROOT / "python/pyproject.toml").read_text(encoding="utf-8")
-    )
+    project = tomllib.loads((ROOT / "python/pyproject.toml").read_text(encoding="utf-8"))
     assert project["build-system"]["build-backend"] == "maturin"
     maturin = project["tool"]["maturin"]
     assert maturin["bindings"] == "pyo3"
@@ -117,9 +113,7 @@ def test_workflow_publishes_only_on_py_tag() -> None:
     publishers = [
         n
         for n, job in jobs.items()
-        if any(
-            s.get("uses", "").startswith(publish_action) for s in job.get("steps", [])
-        )
+        if any(s.get("uses", "").startswith(publish_action) for s in job.get("steps", []))
     ]
     assert publishers == ["publish"]
     publish = jobs["publish"]
@@ -128,9 +122,7 @@ def test_workflow_publishes_only_on_py_tag() -> None:
     assert publish["environment"]["name"] == "pypi"
     assert publish["permissions"]["id-token"] == "write"
     assert all(
-        "id-token" not in job.get("permissions", {})
-        for n, job in jobs.items()
-        if n != "publish"
+        "id-token" not in job.get("permissions", {}) for n, job in jobs.items() if n != "publish"
     )
     on = workflow.get("on", workflow.get(True))
     assert on["push"]["tags"] == ["py-v*"]

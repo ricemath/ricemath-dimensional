@@ -63,7 +63,7 @@ def generate(text: str) -> str:
     body = re.sub(r"\n{3,}", "\n\n", "\n".join(out)) + "\n"
     if "class _Measured" not in body:
         body = body.replace("\n__version__: str\n", PROTOCOL + "\n__version__: str\n", 1)
-    return body + ("\n" + marker + forms if marker else "")
+    return body.rstrip("\n") + ("\n\n" + marker + forms if marker else "\n")
 
 
 def main() -> int:
