@@ -1,3 +1,0 @@
-DIMEN-LANGUAGE-GAPS-COBOL-1: add shared plain-words text to COBOL page sections
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
