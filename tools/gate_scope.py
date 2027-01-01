@@ -289,6 +289,7 @@ def self_test() -> int:
             errors.append(f"{lang}: its folder is not recognized")
             continue
         errors.extend(selection_errors(text, langs))
+    errors.extend(execution_errors())
     print("\n".join(errors) or "gate_scope self-test: ok")
     return 1 if errors else 0
 
@@ -314,6 +315,40 @@ def selection_errors(text: str, langs: set[str]) -> list[str]:
         errors.append(f"{langs}: it does not print GATE GREEN (SCOPED)")
     if "for part in tools/gate.d/" in short:
         errors.append(f"{langs}: gate parts are not scoped")
+    return errors
+
+
+def execution_errors() -> list[str]:
+    """Execute a harmless sample gate to prove omitted steps do not run."""
+    text = """set -eu
+step() { printf '%s\\n' "$1"; }
+step "repository check"
+:
+step "cargo test"
+:
+step "Fortran: sample"
+export PATH="$PATH"
+:
+step "PHP: sample"
+:
+step "WebAssembly: sample"
+:
+step "Excel: sample"
+:
+printf '\\nGATE GREEN\\n'
+"""
+    errors = []
+    for langs, expected in (
+        ({"php"}, {"repository check", "PHP: sample"}),
+        ({"rust"}, {"repository check", "cargo test"}),
+        ({"excel", "wasm"}, {"repository check", "WebAssembly: sample", "Excel: sample"}),
+        (set(), {"repository check"}),
+    ):
+        short, _ = shorten(text, langs)
+        code, output = asyncio.run(_run("bash", text=short))
+        lines = set(output.splitlines()) - {"", "GATE GREEN (SCOPED)"}
+        if code or lines != expected:
+            errors.append(f"{langs}: sample gate ran the wrong steps: {output}")
     return errors
 
 
