@@ -1,3 +1,5 @@
+import type {NumberForms} from "./number_forms.js";
+export type {ExactInput} from "./number_forms.js";
 /** A dimension in M, L, T, I, Theta, N, J order. */
 export type Dimension = Readonly<{exponents: readonly number[]}>;
 export type Rational = Readonly<{num: bigint; den: bigint}>;
@@ -24,7 +26,7 @@ export type Uncertain = Readonly<{
   unavailable?: Readonly<{stdDev: string; gradient: string}>;
 }>;
 /** Named members marshal structured arguments; call uses the flat module ABI. */
-export interface Functions {
+export interface Functions extends NumberForms {
   call(name: string, args: ArrayLike<number>): readonly number[];
   reynolds(rho: number, v: number, l: number, mu: number): number;
   reynolds(rho: number | Measured, v: number | Measured, l: number | Measured, mu: number | Measured): Uncertain;

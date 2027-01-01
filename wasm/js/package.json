@@ -9,6 +9,9 @@
   "files": [
     "dimensional.js",
     "dimensional.d.ts",
+    "install_number_forms.js",
+    "number_forms_generated.js",
+    "number_forms.d.ts",
     "dimensional.wasm",
     "README.md",
     "LICENSE-MIT",

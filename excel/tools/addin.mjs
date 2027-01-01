@@ -171,6 +171,8 @@ function build(out) {
   };
   for (const path of [
     "wasm/js/dimensional.js",
+    "wasm/js/install_number_forms.js",
+    "wasm/js/number_forms_generated.js",
     "excel/src/functions.html",
     "excel/generated/functions.json",
   ])
