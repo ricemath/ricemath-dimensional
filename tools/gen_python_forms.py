@@ -28,8 +28,8 @@ def rows() -> list[tuple[str, list[str], str, bool]]:
     found = []
     with TABLE.open(encoding="utf-8") as stream:
         for row in csv.DictReader(stream, delimiter="\t"):
-            if row["f64"] != "yes":
-                continue
+            if row["f64"] != "yes" or "&" in row["example"]:
+                continue  # a list, a structure or an array input has no such form here
             name = row["function"]
             match = re.search(rf"export!\([^\n]*rm_dimensional_{name},[^\n]*\(([^\n]*)\)\);", source)
             if match is None:

@@ -38,7 +38,12 @@ def test_ctypes_fallback(monkeypatch: pytest.MonkeyPatch) -> None:
         importlib.reload(dim)
         assert vars(dim)["BACKEND"] == "ctypes"
         assert dim.__all__ == _functions.__all__
-        missing = [n for n in _functions.__all__ if getattr(dim, n) is not getattr(_functions, n)]
+        missing = [
+            n
+            for n in _functions.__all__
+            if getattr(getattr(dim, n), "__wrapped__", getattr(dim, n)) is not getattr(_functions, n)
+            and getattr(dim, n) is not getattr(_functions, n)
+        ]
         assert not missing, missing
         with pytest.raises(_errors.InvalidInputError):
             dim.reynolds(-1.0, 1.0, 1.0, 1.0)

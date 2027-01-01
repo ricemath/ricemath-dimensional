@@ -131,6 +131,7 @@ def dispatch(name: str, plain: Callable, single: Callable | None, ratio: Callabl
             return ratio(*args)
         return plain(*(_checked_float(a) for a in args))
 
+    call.__annotations__ = dict(plain.__annotations__)
     return call
 
 

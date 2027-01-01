@@ -48,6 +48,4 @@ FORMS: dict[str, tuple[tuple[str, ...], str, bool]] = {
     "thiele_modulus": (('l', 'k', 'd'), "rounded", True),
     "mass_stanton": (('hm', 'v'), "exact", True),
     "mass_biot": (('hm', 'l', 'd'), "exact", True),
-    "pi_value": ((), "-", False),
-    "prototype_value": ((), "-", False),
 }
