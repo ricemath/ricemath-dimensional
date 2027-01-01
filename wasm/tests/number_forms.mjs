@@ -72,7 +72,8 @@ test("Given the index, when coverage and examples run, then every form exists or
 test("Given exact and rounded inputs, when transported, then integers are exact or rejected", () => {
   assert.deepEqual(m.f64.machRatio(9007199254740993n, 1n), {num: 9007199254740993n, den: 1n});
   assert.deepEqual(m.f64.machRatio({num: -2n, den: -4n}, 1n), {num: 1n, den: 2n});
-  assert.deepEqual(m.f64.machRatio(-(1n << 63n), -1n), {num: 1n << 63n, den: 1n});
+  assert.deepEqual(m.f64.eulerRatio(-(1n << 63n), 1n, 1n), {num: -(1n << 63n), den: 1n});
+  assert.deepEqual(m.f64.machRatio(1n << 62n, {num: 1n, den: 4n}), {num: 1n << 64n, den: 1n});
   assert.throws(() => m.f64.froudeRatio(9007199254740993n, 1n, 1n), DimensionalError);
   assert.throws(() => m.f64.froudeRatio({num: 9007199254740993n, den: 1n}, 1n, 1n), DimensionalError);
   assert.throws(() => m.f64.machRatio(1, 1n), DimensionalError);
