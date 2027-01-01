@@ -9,3 +9,5 @@ Added number-type examples and explicit structured-form exceptions, package file
 Catalog coverage passes for all scalar suffix forms; corrected a boundary test that incorrectly used a negative speed in mach. Language coverage passes after removing obsolete wasm exceptions and updating only its gap file.
 Focused Node tests pass. Clippy found two unchecked slices; replaced them with a checked split. Added structured F32 aliases through the existing single-precision bindings, so no available index form needs an exception.
 Workspace Clippy and Rust wasm tests pass. Running the Node README examples and measured-input tests, script type checks, and full Python lint scope from the gate.
+All 15 focused Node tests and both wrapper Rust integration tests pass; generated files, language coverage, workspace Clippy, formatting and lint checks are clean. Checking the npm tarball and Excel fixture replay next.
+The npm tarball tests pass, including offline installation and both load forms. mw-test does not dispatch TypeScript files in this repository, so I ran the exact focused Node strip-types command from the gate for Excel.
