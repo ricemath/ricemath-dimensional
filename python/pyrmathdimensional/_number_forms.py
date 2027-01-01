@@ -3,6 +3,7 @@
 import ctypes as ct
 import functools
 import sys
+from typing import Any
 from collections.abc import Callable, Sequence
 from fractions import Fraction
 from inspect import Parameter, Signature
@@ -51,7 +52,8 @@ def _call(name: str, suffix: str, values: Sequence, whole: bool) -> Fraction | f
             arguments.append(ct.c_int64(num))
         else:
             arguments.append(TYPES["Rational"](num, den))
-    result, detail = output(), TYPES["ErrorDetail"]()
+    result: Any = output()
+    detail = TYPES["ErrorDetail"]()
     native.restype = ct.c_int32
     native.argtypes = [type(a) for a in arguments] + [
         ct.POINTER(output),
@@ -77,12 +79,15 @@ def _form(name: str, suffix: str) -> Callable:
         bound = signature.bind(*args, **kwargs)
         return _call(name, suffix, list(bound.arguments.values()), suffix == "i64")
 
-    call.__name__ = call.__qualname__ = f"{name}_{suffix}"
-    call.__doc__ = f"The `{suffix}` number form of `{name}`; see the Number types page."
-    call.__signature__ = signature  # type: ignore[attr-defined]
-    call.__annotations__ = {p: kind for p in params} | {
-        "return": signature.return_annotation
-    }
+    for key, value in {
+        "__name__": f"{name}_{suffix}",
+        "__qualname__": f"{name}_{suffix}",
+        "__doc__": f"The `{suffix}` number form of `{name}`; see the Number types page.",
+        "__signature__": signature,
+        "__annotations__": {p: kind for p in params}
+        | {"return": signature.return_annotation},
+    }.items():
+        setattr(call, key, value)
     return call
 
 
@@ -139,7 +144,7 @@ def dispatch(
             and single is not None
             and all(isinstance(a, numpy.float32) for a in args)
         ):
-            return numpy.float32(single(*(float(a) for a in args)))
+            return numpy.float32(single(*(float(a) for a in args)))  # type: ignore[arg-type]
         reals = all(_is_number(a) or type(a) is float for a in args)
         if not reals or not any(_is_number(a) for a in args):
             return plain(*args)
