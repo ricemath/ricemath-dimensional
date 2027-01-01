@@ -8,8 +8,8 @@ import { setEngine, setErrorFactory } from "../src/engine.ts";
 import * as functions from "../src/functions.ts";
 import { bits, fixtures, numbers, results } from "./lib/fixtures.ts";
 
-// Unassigned wrapper members remain later work under the owner's coverage decision.
-const laterWork = new Set([
+// Unsupported engine dispatches are documented in docs/language-coverage.md and checked by coverage.test.ts.
+const unsupportedDispatches = new Set([
   "call",
   "echelonForm",
   "dimensionProduct",
@@ -27,7 +27,7 @@ function inventory(members: readonly string[], available: object): Set<string> {
   const assigned = new Set<string>();
   for (const member of members) {
     // Excel cells cannot carry BigInt ratios; F32 suffixes duplicate the existing numeric functions.
-    if (laterWork.has(member) || /(?:F32|Ratio|I64)$/.test(member)) continue;
+    if (/(?:F32|Ratio|I64)$/.test(member) || unsupportedDispatches.has(member)) continue;
     const name = member.replace(/[A-Z]/g, (letter) => `_${letter.toLowerCase()}`);
     assert.ok(Object.hasOwn(available, name), `missing custom function: ${member}`);
     assigned.add(name);

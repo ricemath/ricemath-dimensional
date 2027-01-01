@@ -15,6 +15,9 @@ function test_replay()
         assert(any(strcmp(row{1}, {'R', 'B'})), 'Expected a result line');
         count = count + strcmp(row{1}, 'R');
         seen{end + 1} = row{3};
+        if strcmp(row{3}, 'catalog')
+            seen{end + 1} = 'catalog_len';
+        end
         try
             args = decode_hex(row{5});
             [inputs, width] = arguments_for(row{3}, args, row{2});
@@ -127,7 +130,7 @@ function values = result_values(name, value, width)
     if isempty(value)
         values = [];
     elseif strcmp(name, 'catalog')
-        values = catalog_count();
+        values = double(ricemath.dimensional.catalog_len());
     elseif strcmp(name, 'find')
         values = 0;
         while true
@@ -166,18 +169,6 @@ end
 %! unwind_protect_cleanup
 %!     setenv('RICEMATH_DIMENSIONAL_RESULTS', previous);
 %! end_unwind_protect
-
-function count = catalog_count()
-    % CATALOG_COUNT Traverse the indexed C catalog until the first invalid index.
-    count = 0;
-    while true
-        [~, err] = ricemath.dimensional.catalog(uint64(count));
-        if ~isempty(err)
-            return
-        end
-        count = count + 1;
-    end
-end
 
 function status = c_status(name, status)
     % C_STATUS Account for C slice lengths in parameter positions.

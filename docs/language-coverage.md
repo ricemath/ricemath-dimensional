@@ -8,6 +8,25 @@ checks the folders, the header and this table, and the gate runs it.
 
 | language | function | reason |
 | --- | --- | --- |
+| excel | catalog_len | the name is CATALOG (exported as catalog); it returns the number of catalog entries |
+| excel | dimension_power | Office.js uses the WebAssembly engine; its `dimension_power` dispatch has no implementation and returns `BAD_CALL` for valid inputs. |
+| excel | dimension_product | Office.js uses the WebAssembly engine; its `dimension_product` dispatch has no implementation and returns `BAD_CALL` for valid inputs. |
+| excel | dimension_quotient | Office.js uses the WebAssembly engine; its `dimension_quotient` dispatch has no implementation and returns `BAD_CALL` for valid inputs. |
+| excel | echelon_form | Office.js uses the WebAssembly engine; its `echelon_form` dispatch has no implementation and returns `BAD_CALL` for valid inputs. |
+| excel | rational_checked_add | Office.js uses the WebAssembly engine; its `rational_checked_add` dispatch has no implementation and returns `BAD_CALL` for valid inputs. |
+| excel | rational_checked_div | Office.js uses the WebAssembly engine; its `rational_checked_div` dispatch has no implementation and returns `BAD_CALL` for valid inputs. |
+| excel | rational_checked_mul | Office.js uses the WebAssembly engine; its `rational_checked_mul` dispatch has no implementation and returns `BAD_CALL` for valid inputs. |
+| excel | rational_checked_neg | Office.js uses the WebAssembly engine; its `rational_checked_neg` dispatch has no implementation and returns `BAD_CALL` for valid inputs. |
+| excel | rational_checked_sub | Office.js uses the WebAssembly engine; its `rational_checked_sub` dispatch has no implementation and returns `BAD_CALL` for valid inputs. |
+| excel | rational_new | Office.js uses the WebAssembly engine; its `rational_new` dispatch has no implementation and returns `BAD_CALL` for valid inputs. |
+| ada | catalog_len | the name is Ricemath_Dimensional.Catalog.Catalog'Length |
+| ada | echelon_form | the name is Ricemath_Dimensional.Matrix.Make_Echelon |
+| ada | rational_checked_add | the name is Ricemath_Dimensional.Matrix.Checked_Add |
+| ada | rational_checked_div | the name is Ricemath_Dimensional.Matrix.Checked_Div |
+| ada | rational_checked_mul | the name is Ricemath_Dimensional.Matrix.Checked_Mul |
+| ada | rational_checked_neg | the name is Ricemath_Dimensional.Matrix.Checked_Neg |
+| ada | rational_checked_sub | the name is Ricemath_Dimensional.Matrix.Checked_Sub |
+| ada | rational_new | the name is Ricemath_Dimensional.Matrix.Reduce |
 | go | *_ratio | the forms of this language come with its own task |
 | go | *_i64 | the forms of this language come with its own task |
 | ada | *_ratio | the forms of this language come with its own task |

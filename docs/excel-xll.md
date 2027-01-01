@@ -1,5 +1,11 @@
 # Excel XLL
 
+## Argument errors
+
+For numeric domain errors, the first invalid argument in signature order is reported,
+even when a numerator is zero. All arguments must pass validation before evaluation.
+The worksheet shows the mapped Excel error value; it does not expose argument detail.
+
 ## Install
 
 The XLL supports **64-bit Excel for Windows desktop only**. It is not signed and
@@ -90,6 +96,17 @@ Safe integers have magnitude at most 9007199254740991; i32 exponents range from
 | `DIMENSIONAL.THIELE_MODULUS` | `l`: Length (m); finite, not negative.; `k`: Reaction rate (s⁻¹); finite, not negative.; `d`: Diffusivity (m²/s); finite, greater than 0. | `rm_dimensional_thiele_modulus` |
 | `DIMENSIONAL.MASS_STANTON` | `hm`: Mass transfer coefficient (m/s); finite, not negative.; `v`: Speed (m/s); finite, greater than 0. | `rm_dimensional_mass_stanton` |
 | `DIMENSIONAL.MASS_BIOT` | `hm`: Mass transfer coefficient (m/s); finite, not negative.; `l`: Length (m); finite, greater than 0.; `d`: Diffusivity (m²/s); finite, greater than 0. | `rm_dimensional_mass_biot` |
+| `DIMENSIONAL.DIMENSION_PRODUCT` | Two dimensions, each seven i32 SI exponents; returns their seven product exponents. | `rm_dimensional_dimension_product` |
+| `DIMENSIONAL.DIMENSION_QUOTIENT` | Two dimensions, each seven i32 SI exponents; returns their seven quotient exponents. | `rm_dimensional_dimension_quotient` |
+| `DIMENSIONAL.DIMENSION_POWER` | Seven i32 SI exponents and one i32 power; returns seven exponents. | `rm_dimensional_dimension_power` |
+| `DIMENSIONAL.ECHELON_FORM` | 1–16 dimensions, each seven integer exponents in ±16; returns rank, variable count, seven zero-based pivots (-1 when unused), then seven matrix rows as numerator,denominator pairs for each variable. | `rm_dimensional_echelon_form` |
+| `DIMENSIONAL.RATIONAL_NEW` | Integer numerator and nonzero denominator; returns a reduced numerator,denominator pair. | `rm_dimensional_rational_new` |
+| `DIMENSIONAL.RATIONAL_CHECKED_NEG` | A numerator,denominator pair; returns its reduced negation. | `rm_dimensional_rational_checked_neg` |
+| `DIMENSIONAL.RATIONAL_CHECKED_ADD` | Two numerator,denominator pairs; returns their reduced sum. | `rm_dimensional_rational_checked_add` |
+| `DIMENSIONAL.RATIONAL_CHECKED_SUB` | Two numerator,denominator pairs; returns their reduced difference. | `rm_dimensional_rational_checked_sub` |
+| `DIMENSIONAL.RATIONAL_CHECKED_MUL` | Two numerator,denominator pairs; returns their reduced product. | `rm_dimensional_rational_checked_mul` |
+| `DIMENSIONAL.RATIONAL_CHECKED_DIV` | Two numerator,denominator pairs; returns their reduced quotient (nonzero divisor). | `rm_dimensional_rational_checked_div` |
+| `DIMENSIONAL.VERSION` | No arguments; returns the C library version text. | `rm_dimensional_version` |
 | `DIMENSIONAL.RANK` | `vars`: 1–16 rows of seven integer exponents M, L, T, I, Θ, N, J (unitless; ±16). | `rm_dimensional_rank` |
 | `DIMENSIONAL.PRODUCT_DIMENSION` | `vars`: 1–16 rows of seven integer exponents M, L, T, I, Θ, N, J (unitless; ±16).; `exponents`: Integer powers (unitless; safe integers), one per variable, row by row. | `rm_dimensional_product_dimension` |
 | `DIMENSIONAL.FORMAT_DIMENSION` | `d`: One row of seven i32 exponents, M, L, T, I, Θ, N, J (unitless).; `buf`: UTF-8 byte capacity (unitless integer 0–1024); excludes the final zero byte; must fit text. | `rm_dimensional_format_dimension` |
@@ -239,3 +256,9 @@ root with a private Wine prefix at `target/xll/wine`, a runtime directory at
 cargo run --offline --locked -j 2 --quiet -p ricemath-dimensional-wasm --example fixture_results > target/xll/fixture_results.tsv
 XDG_RUNTIME_DIR="$PWD/target/xll/runtime" WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_dimensional.xll target/xll/fixture_results.tsv tests/data/uncertain_reference.tsv
 ```
+
+Exact rational inputs and outputs use integers between −9007199254740991 and
+9007199254740991. Fractional, nonfinite, or larger input cells give `#NUM!`.
+A result outside that range also gives `#NUM!`, so integer rounding is never silent.
+Dimension operations accept the full i32 exponent range; overflow gives `#NUM!`.
+All arrays are flattened row by row, using the same spill convention as pi groups.

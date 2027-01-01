@@ -52,5 +52,5 @@ pi	default_repeating	-	-	-	-	-			no real number
 pi	repeating_by_preference	-	-	-	-	-			no real number
 pi	is_repeating_set	-	-	-	-	-			no real number
 pi	pi_groups	-	-	-	-	-			no real number
-pi	pi_value	yes	native	-	-	-		&[Fraction::from_int(-1)], &[4.0]	uncertain: to do; ratio: generator imports Fraction twice
-pi	prototype_value	yes	native	-	-	-		&[Fraction::from_int(1)], &[4.0], &[1.0], 0	uncertain: to do; ratio: generator imports Fraction twice
+pi	pi_value	yes	native	-	-	-		&[Fraction::from_int(-1)], &[4.0]	uncertain: list input, use Monte Carlo of the caller; ratio: generator imports Fraction twice
+pi	prototype_value	yes	native	-	-	-		&[Fraction::from_int(1)], &[4.0], &[1.0], 0	uncertain: list input, use Monte Carlo of the caller; ratio: generator imports Fraction twice
