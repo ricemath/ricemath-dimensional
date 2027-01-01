@@ -2071,7 +2071,7 @@ mu must be finite and greater than 0 3
 - A `float` with an `int` or a `fractions.Fraction`: the plain form. Each `int` is checked, and an
   `int` that a float cannot hold (above 2**53) is a `ValueError`.
 - Only `int` and `Fraction`: the ratio form. An exact result is a `fractions.Fraction`. A function
-  with a rounded ratio form (`froude`, `ohnesorge`, `dean`, `hartmann`) gives a `float`, and an
+  with a rounded ratio form (`froude`, `ohnesorge`, `dean`, `hartmann`, `thiele_modulus`) gives a `float`, and an
   integer above 2**53 is an `InvalidInputError`.
 - `numpy.float32` in all arguments: the `f32` form. The package does not import numpy.
 - A `bool` is refused with a `TypeError`.

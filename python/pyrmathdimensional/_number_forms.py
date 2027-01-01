@@ -53,7 +53,10 @@ def _call(name: str, suffix: str, values: Sequence, whole: bool) -> Fraction | f
             arguments.append(TYPES["Rational"](num, den))
     result, detail = output(), TYPES["ErrorDetail"]()
     native.restype = ct.c_int32
-    native.argtypes = [type(a) for a in arguments] + [ct.POINTER(output), ct.POINTER(type(detail))]
+    native.argtypes = [type(a) for a in arguments] + [
+        ct.POINTER(output),
+        ct.POINTER(type(detail)),
+    ]
     check(native(*arguments, ct.byref(result), ct.byref(detail)), detail)
     return Fraction(result.num, result.den) if ratio == "exact" else result.value
 
@@ -63,7 +66,10 @@ def _form(name: str, suffix: str) -> Callable:
     params, ratio, _ = FORMS[name]
     kind = int if suffix == "i64" else int | Fraction | tuple[int, int]
     signature = Signature(
-        [Parameter(p, Parameter.POSITIONAL_OR_KEYWORD, annotation=kind) for p in params],
+        [
+            Parameter(p, Parameter.POSITIONAL_OR_KEYWORD, annotation=kind)
+            for p in params
+        ],
         return_annotation=Fraction if ratio == "exact" else float,
     )
 
@@ -74,7 +80,9 @@ def _form(name: str, suffix: str) -> Callable:
     call.__name__ = call.__qualname__ = f"{name}_{suffix}"
     call.__doc__ = f"The `{suffix}` number form of `{name}`; see the Number types page."
     call.__signature__ = signature  # type: ignore[attr-defined]
-    call.__annotations__ = {p: kind for p in params} | {"return": signature.return_annotation}
+    call.__annotations__ = {p: kind for p in params} | {
+        "return": signature.return_annotation
+    }
     return call
 
 
@@ -106,14 +114,18 @@ def _is_number(value: object) -> bool:
     return isinstance(value, int | Fraction) and not isinstance(value, bool)
 
 
-def dispatch(name: str, plain: Callable, single: Callable | None, ratio: Callable | None) -> Callable:
+def dispatch(
+    name: str, plain: Callable, single: Callable | None, ratio: Callable | None
+) -> Callable:
     """Return `name`: it picks the form from the types of the real arguments."""
     params = FORMS[name][0]
 
     @functools.wraps(plain)
     def call(*args: object, **kwargs: object) -> object:
         if kwargs:
-            if len(args) + len(kwargs) != len(params) or set(kwargs) - set(params[len(args) :]):
+            if len(args) + len(kwargs) != len(params) or set(kwargs) - set(
+                params[len(args) :]
+            ):
                 return plain(*args, **kwargs)
             args = (*args, *(kwargs[p] for p in params[len(args) :]))
         if any(isinstance(a, bool) for a in args):
@@ -122,7 +134,11 @@ def dispatch(name: str, plain: Callable, single: Callable | None, ratio: Callabl
         if len(args) != len(params) or all(type(a) is float for a in args):
             return plain(*args)
         numpy = sys.modules.get("numpy")
-        if numpy is not None and single is not None and all(isinstance(a, numpy.float32) for a in args):
+        if (
+            numpy is not None
+            and single is not None
+            and all(isinstance(a, numpy.float32) for a in args)
+        ):
             return numpy.float32(single(*(float(a) for a in args)))
         reals = all(_is_number(a) or type(a) is float for a in args)
         if not reals or not any(_is_number(a) for a in args):

@@ -11,7 +11,8 @@ import pytest
 ROOT = Path(__file__).resolve().parents[2]
 README = (ROOT / "python/README.md").read_text(encoding="utf-8")
 PAIR = re.compile(
-    r"```python\n((?:(?!```).)*)```\n\nOutput:\n\n```text\n((?:(?!```).)*)```", re.DOTALL
+    r"```python\n((?:(?!```).)*)```\n\nOutput:\n\n```text\n((?:(?!```).)*)```",
+    re.DOTALL,
 )
 FIELDS = ("In plain words", "Call", "Inputs", "Result", "Errors", "Example", "Method")
 
@@ -19,7 +20,9 @@ FIELDS = ("In plain words", "Call", "Inputs", "Result", "Errors", "Example", "Me
 def public_functions() -> list[str]:
     """Return the public function names of the package, without the `_f32` suffix."""
     names = [n for n in dim.__all__ if n.islower() and not n.startswith("_")]
-    names = [n for n in names if not n.endswith(("_ratio", "_i64"))]  # see `Number types`
+    names = [
+        n for n in names if not n.endswith(("_ratio", "_i64"))
+    ]  # see `Number types`
     return sorted({n.removesuffix("_f32") for n in names})
 
 
@@ -96,7 +99,13 @@ def test_pyproject_metadata() -> None:
     assert project["keywords"]
     assert not any(c.startswith("License ::") for c in project["classifiers"])
     urls = project["urls"]
-    assert {"Homepage", "Documentation", "Repository", "Issues", "Changelog"} <= urls.keys()
+    assert {
+        "Homepage",
+        "Documentation",
+        "Repository",
+        "Issues",
+        "Changelog",
+    } <= urls.keys()
     assert urls["Repository"] == "https://github.com/ricemath/ricemath-dimensional"
     assert urls["Issues"].endswith("/ricemath-dimensional/issues")
 
