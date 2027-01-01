@@ -52,6 +52,6 @@ fn given_no_review_base_when_scope_is_requested_then_the_whole_gate_is_required(
         }
         let out = command.output().expect("run the review scope selector");
         assert_eq!(out.status.code(), Some(3));
-        assert!(out.stdout.is_empty());
+        assert_eq!(out.stdout, []);
     }
 }
