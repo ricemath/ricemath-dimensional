@@ -1,0 +1,1 @@
+- Complete the eleven Ada exact API gaps with checked dimension operations and rational addition, subtraction and multiplication; document existing Ada names and replay generated exact data with integer boundary tests.

@@ -12,6 +12,11 @@ Engineers, scientists and students can use it in their own programs.
 This page is for MATLAB and Octave. It gives the call, the inputs, the result, the errors and an example for every function.
 Every number in an example is a test number, not property data.
 
+## Argument errors
+
+For numeric domain errors, the first invalid argument in signature order is reported,
+even when a numerator is zero. All arguments must pass validation before evaluation.
+
 ## Install
 
 Install the Octave package with `pkg install -forge ricemath-dimensional`.
@@ -2272,6 +2277,24 @@ fprintf('%.12g\n', ricemath.dimensional.prototype_value(group, [2 3 4 5], [2 3 6
 ```
 
 - **Method:** Solves the equal group values with scaled products and a square root.
+
+### `catalog_len`
+
+- **Call:** `ricemath.dimensional.catalog_len()` returns the count; `[count, err] = ricemath.dimensional.catalog_len()` also returns an empty error output.
+- **Inputs:** None.
+- **Result:** A `uint64` scalar giving the number of catalog entries. `err` is empty.
+- **Errors:** Extra inputs raise `ricemath:dimensional:invalid_input`.
+- **Method:** Calls the C catalog length function. Use zero-based indices below this count with `ricemath.dimensional.catalog`.
+
+<!-- checked example -->
+```matlab
+count = ricemath.dimensional.catalog_len();
+fprintf('%d\n', isempty(ricemath.dimensional.catalog(count - uint64(1))));
+```
+
+```text
+0
+```
 
 ### `version`
 

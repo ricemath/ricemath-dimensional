@@ -44,6 +44,62 @@ is
    function V (R : Rational) return Wide
    is (Wide (R.Den));
 
+   function Checked_Add (A, B : Rational) return Result
+   is (Reduce (W (A) * V (B) + W (B) * V (A), V (A) * V (B)));
+
+   function Checked_Sub (A, B : Rational) return Result
+   is (Reduce (W (A) * V (B) - W (B) * V (A), V (A) * V (B)));
+
+   function Checked_Mul (A, B : Rational) return Result
+   is (Reduce (W (A) * W (B), V (A) * V (B)));
+
+   function Dimension_Product
+     (A, B : Dimension) return Dimension_Results.Result
+   is
+      Left   : constant Exponent_Array := To_Array (A);
+      Right  : constant Exponent_Array := To_Array (B);
+      Output : Exponent_Array;
+   begin
+      for I in Output'Range loop
+         Output (I) := Integer (Wide (Left (I)) + Wide (Right (I)));
+      end loop;
+      return (True, To_Dimension (Output));
+   exception
+      when Constraint_Error =>
+         return (False, Too_Large);
+   end Dimension_Product;
+
+   function Dimension_Quotient
+     (A, B : Dimension) return Dimension_Results.Result
+   is
+      Left   : constant Exponent_Array := To_Array (A);
+      Right  : constant Exponent_Array := To_Array (B);
+      Output : Exponent_Array;
+   begin
+      for I in Output'Range loop
+         Output (I) := Integer (Wide (Left (I)) - Wide (Right (I)));
+      end loop;
+      return (True, To_Dimension (Output));
+   exception
+      when Constraint_Error =>
+         return (False, Too_Large);
+   end Dimension_Quotient;
+
+   function Dimension_Power
+     (A : Dimension; K : Integer) return Dimension_Results.Result
+   is
+      Input  : constant Exponent_Array := To_Array (A);
+      Output : Exponent_Array;
+   begin
+      for I in Output'Range loop
+         Output (I) := Integer (Wide (Input (I)) * Wide (K));
+      end loop;
+      return (True, To_Dimension (Output));
+   exception
+      when Constraint_Error =>
+         return (False, Too_Large);
+   end Dimension_Power;
+
    function Checked_Div (A, B : Rational) return Result
    is (Reduce (W (A) * V (B), V (A) * W (B)));
 
