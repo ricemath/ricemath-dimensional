@@ -244,25 +244,3 @@ pressure: M L^-1 T^-2
 catalog: Reynolds number; reynolds; rho v l / mu
 error: 1025; kind 1; invalid_input; position 3; field mu
 ```
-
-## Batch tables
-
-Use `reynolds_batch`, `mach_batch`, `prandtl_batch` or `nusselt_batch` for a table of
-native double buffers in one C call; use the plain name for one number.
-Each accepts one one-dimensional buffer per scalar input, in scalar argument order
-(`length` names the length column in Python). Arrays, memoryviews (including strided
-views), and packed native double bytes are accepted; input buffers are copied into
-aligned storage and may be read-only. All columns must have the same length.
-The result is `(values, failure)`: `values` is an owned `array('d')`, and `failure`
-is `None` or `(index, error)` for the first invalid row. Invalid rows contain NaN;
-other rows retain the exact scalar bits. Unequal lengths raise `InvalidInputError`.
-The C ABI serves these calls with either Python backend.
-
-```python
-from array import array
-import pyrmathdimensional as dim
-values, failure = dim.mach_batch(array('d', [2.0, 6.0]), array('d', [4.0, 4.0]))
-assert values.tolist() == [0.5, 1.5] and failure is None
-```
-
-See `python/examples/batch.py` for first-error handling.

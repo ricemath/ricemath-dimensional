@@ -137,6 +137,18 @@ def exports(line: str) -> list[str]:
     return result
 
 
+def batch_export(line: str) -> str:
+    """Translate a batch macro with one independently checked length per input."""
+    match = require(r'export_batch!\("[^"\n]*", (rm_dimensional_\w+), [\w:]+, \((.+)\)\);', line)
+    args = []
+    for arg in match[2].split(", "):
+        name, length = require(r"(\w+): (\w+)", arg).groups()
+        args.extend((f"const double *{name}", f"size_t {length}"))
+    args.extend(("double *out", "size_t out_len", "size_t *out_index",
+                 "rm_dimensional_error_detail *detail"))
+    return f"int32_t {match[1]}({', '.join(args)});"
+
+
 def function(text: str) -> str:
     """Translate a written-out C signature, requiring detail on fallible calls."""
     match = require(
@@ -178,6 +190,8 @@ def generate(text: str) -> str:
                 output.append(item)
             elif line.startswith("// C group:"):
                 output.append("/* " + line.removeprefix("// ") + " */")
+            elif line.startswith("export_batch!"):
+                output.append(batch_export(line))
             elif re.match(r"export(?:_exact|_one)?!", line):
                 output.extend(exports(line))
             elif 'extern "C" fn' in line:

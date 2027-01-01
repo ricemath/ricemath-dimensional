@@ -5,11 +5,13 @@ from __future__ import annotations
 import array
 import ctypes as ct
 import inspect
-from collections.abc import Callable
-from typing import Any, cast
+from typing import TYPE_CHECKING, Any, cast
 
 from ._errors import DimensionalError, check
 from ._native import LIB, PROTOTYPES, TYPES, ctype
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 
 def _column(value: object) -> array.array[float]:

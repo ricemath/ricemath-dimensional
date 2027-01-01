@@ -43,9 +43,10 @@ def _translated(function: Callable, native: ModuleType) -> Callable:
             if function.__name__.endswith("_batch") and result[1] is not None:
                 values, (index, error) = result
                 return values, (index, translated_error(error))
-            return result
         except _CtypesError as error:
             raise translated_error(error) from None
+        else:
+            return result
 
     return call
 

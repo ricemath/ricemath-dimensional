@@ -35,6 +35,12 @@ from ._uncertain import UncertainResult as UncertainResult
 
 def generate(text: str) -> str:
     """Return the stub text with the overload pairs."""
+    text = re.sub(
+        r"^def (?:reynolds|mach|prandtl|nusselt)_batch\([\s\S]*?\.\.\.\n",
+        "",
+        text,
+        flags=re.MULTILINE,
+    )
     lines = [
         line
         for line in text.splitlines()
@@ -70,7 +76,7 @@ def generate(text: str) -> str:
     ):
         arguments = ", ".join(f"{p}: object" for p in params.split())
         result = "tuple[array[float], tuple[int, DimensionalError] | None]"
-        out.append(f"def {name}_batch({arguments}) -> {result}: ...")
+        out.append(f"def {name}_batch(\n    {arguments}\n) -> {result}: ...")
     if "from array import array" not in out:
         out.insert(0, "from array import array")
     body = re.sub(r"\n{3,}", "\n\n", "\n".join(out)) + "\n"
