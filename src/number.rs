@@ -6,6 +6,13 @@ use num_core::Fraction;
 use crate::error::{Error, invalid};
 
 mod sealed {
+    /// The private marker that prevents external implementations.
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_dimensional::ExactNumber;
+    /// assert_eq!(2_i32.to_f64(), Some(2.0));
+    /// ```
     pub trait Sealed {}
 }
 

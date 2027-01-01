@@ -1,0 +1,1 @@
+- Add XLL dimension arithmetic, echelon form, checked rational arithmetic, and version exports with exact integer validation and replay tests.

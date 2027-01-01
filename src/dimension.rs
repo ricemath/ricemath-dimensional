@@ -8,12 +8,33 @@
 use crate::error::{Error, too_large};
 
 /// The number of base quantities (7).
+///
+/// # Examples
+/// ```
+/// use ricemath_dimensional::{BASE_COUNT, Dimension};
+/// assert_eq!(Dimension::LENGTH.exponents.len(), BASE_COUNT);
+/// ```
 pub const BASE_COUNT: usize = 7;
 
 /// The symbols of the base quantities, in the order of the exponents.
+///
+/// # Examples
+/// ```
+/// use ricemath_dimensional::{BASE_SYMBOLS, BASE_COUNT};
+/// assert_eq!(BASE_SYMBOLS.len(), BASE_COUNT);
+/// assert_eq!(BASE_SYMBOLS[4], "Θ");
+/// ```
 pub const BASE_SYMBOLS: [&str; BASE_COUNT] = ["M", "L", "T", "I", "Θ", "N", "J"];
 
 /// The dimension of a quantity: `M^e0 L^e1 T^e2 I^e3 Θ^e4 N^e5 J^e6`.
+///
+/// # Examples
+/// ```
+/// use ricemath_dimensional::Dimension;
+/// let speed = Dimension::LENGTH.quotient(Dimension::TIME)?;
+/// assert_eq!(speed, Dimension::SPEED);
+/// # Ok::<(), ricemath_dimensional::Error>(())
+/// ```
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub struct Dimension {
     /// The exponents of `M, L, T, I, Θ, N, J`, in this order.
@@ -22,54 +43,204 @@ pub struct Dimension {
 
 impl Dimension {
     /// The dimension of a pure number.
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_dimensional::Dimension;
+    /// assert_eq!(Dimension::DIMENSIONLESS.exponents, [0, 0, 0, 0, 0, 0, 0]);
+    /// ```
     pub const DIMENSIONLESS: Self = Self::new(0, 0, 0, 0, 0, 0, 0);
     /// Mass, `M`.
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_dimensional::Dimension;
+    /// assert_eq!(Dimension::MASS.exponents, [1, 0, 0, 0, 0, 0, 0]);
+    /// ```
     pub const MASS: Self = Self::new(1, 0, 0, 0, 0, 0, 0);
     /// Length, `L`.
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_dimensional::Dimension;
+    /// assert_eq!(Dimension::LENGTH.exponents, [0, 1, 0, 0, 0, 0, 0]);
+    /// ```
     pub const LENGTH: Self = Self::new(0, 1, 0, 0, 0, 0, 0);
     /// Time, `T`.
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_dimensional::Dimension;
+    /// assert_eq!(Dimension::TIME.exponents, [0, 0, 1, 0, 0, 0, 0]);
+    /// ```
     pub const TIME: Self = Self::new(0, 0, 1, 0, 0, 0, 0);
     /// Electric current, `I`.
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_dimensional::Dimension;
+    /// assert_eq!(Dimension::CURRENT.exponents, [0, 0, 0, 1, 0, 0, 0]);
+    /// ```
     pub const CURRENT: Self = Self::new(0, 0, 0, 1, 0, 0, 0);
     /// Thermodynamic temperature (and a temperature difference), `Θ`.
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_dimensional::Dimension;
+    /// assert_eq!(Dimension::TEMPERATURE.exponents, [0, 0, 0, 0, 1, 0, 0]);
+    /// ```
     pub const TEMPERATURE: Self = Self::new(0, 0, 0, 0, 1, 0, 0);
     /// Amount of substance, `N`.
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_dimensional::Dimension;
+    /// assert_eq!(Dimension::AMOUNT.exponents, [0, 0, 0, 0, 0, 1, 0]);
+    /// ```
     pub const AMOUNT: Self = Self::new(0, 0, 0, 0, 0, 1, 0);
     /// Luminous intensity, `J`.
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_dimensional::Dimension;
+    /// assert_eq!(Dimension::LUMINOUS_INTENSITY.exponents, [0, 0, 0, 0, 0, 0, 1]);
+    /// ```
     pub const LUMINOUS_INTENSITY: Self = Self::new(0, 0, 0, 0, 0, 0, 1);
     /// Area, `L^2`.
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_dimensional::Dimension;
+    /// assert_eq!(Dimension::AREA.exponents, [0, 2, 0, 0, 0, 0, 0]);
+    /// ```
     pub const AREA: Self = Self::new(0, 2, 0, 0, 0, 0, 0);
     /// Volume, `L^3`.
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_dimensional::Dimension;
+    /// assert_eq!(Dimension::VOLUME.exponents, [0, 3, 0, 0, 0, 0, 0]);
+    /// ```
     pub const VOLUME: Self = Self::new(0, 3, 0, 0, 0, 0, 0);
     /// Frequency, `T^-1`.
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_dimensional::Dimension;
+    /// assert_eq!(Dimension::FREQUENCY.exponents, [0, 0, -1, 0, 0, 0, 0]);
+    /// ```
     pub const FREQUENCY: Self = Self::new(0, 0, -1, 0, 0, 0, 0);
     /// Speed (and a mass transfer coefficient), `L T^-1`.
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_dimensional::Dimension;
+    /// assert_eq!(Dimension::SPEED.exponents, [0, 1, -1, 0, 0, 0, 0]);
+    /// ```
     pub const SPEED: Self = Self::new(0, 1, -1, 0, 0, 0, 0);
     /// Acceleration, `L T^-2`.
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_dimensional::Dimension;
+    /// assert_eq!(Dimension::ACCELERATION.exponents, [0, 1, -2, 0, 0, 0, 0]);
+    /// ```
     pub const ACCELERATION: Self = Self::new(0, 1, -2, 0, 0, 0, 0);
     /// Force, `M L T^-2`.
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_dimensional::Dimension;
+    /// assert_eq!(Dimension::FORCE.exponents, [1, 1, -2, 0, 0, 0, 0]);
+    /// ```
     pub const FORCE: Self = Self::new(1, 1, -2, 0, 0, 0, 0);
     /// Pressure and stress, `M L^-1 T^-2`.
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_dimensional::Dimension;
+    /// assert_eq!(Dimension::PRESSURE.exponents, [1, -1, -2, 0, 0, 0, 0]);
+    /// ```
     pub const PRESSURE: Self = Self::new(1, -1, -2, 0, 0, 0, 0);
     /// Energy, `M L^2 T^-2`.
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_dimensional::Dimension;
+    /// assert_eq!(Dimension::ENERGY.exponents, [1, 2, -2, 0, 0, 0, 0]);
+    /// ```
     pub const ENERGY: Self = Self::new(1, 2, -2, 0, 0, 0, 0);
     /// Power, `M L^2 T^-3`.
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_dimensional::Dimension;
+    /// assert_eq!(Dimension::POWER.exponents, [1, 2, -3, 0, 0, 0, 0]);
+    /// ```
     pub const POWER: Self = Self::new(1, 2, -3, 0, 0, 0, 0);
     /// Density, `M L^-3`.
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_dimensional::Dimension;
+    /// assert_eq!(Dimension::DENSITY.exponents, [1, -3, 0, 0, 0, 0, 0]);
+    /// ```
     pub const DENSITY: Self = Self::new(1, -3, 0, 0, 0, 0, 0);
     /// Dynamic viscosity, `M L^-1 T^-1`.
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_dimensional::Dimension;
+    /// assert_eq!(Dimension::DYNAMIC_VISCOSITY.exponents, [1, -1, -1, 0, 0, 0, 0]);
+    /// ```
     pub const DYNAMIC_VISCOSITY: Self = Self::new(1, -1, -1, 0, 0, 0, 0);
     /// Kinematic viscosity and every diffusivity, `L^2 T^-1`.
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_dimensional::Dimension;
+    /// assert_eq!(Dimension::DIFFUSIVITY.exponents, [0, 2, -1, 0, 0, 0, 0]);
+    /// ```
     pub const DIFFUSIVITY: Self = Self::new(0, 2, -1, 0, 0, 0, 0);
     /// Surface tension, `M T^-2`.
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_dimensional::Dimension;
+    /// assert_eq!(Dimension::SURFACE_TENSION.exponents, [1, 0, -2, 0, 0, 0, 0]);
+    /// ```
     pub const SURFACE_TENSION: Self = Self::new(1, 0, -2, 0, 0, 0, 0);
     /// Specific heat capacity, `L^2 T^-2 Θ^-1`.
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_dimensional::Dimension;
+    /// assert_eq!(Dimension::SPECIFIC_HEAT.exponents, [0, 2, -2, 0, -1, 0, 0]);
+    /// ```
     pub const SPECIFIC_HEAT: Self = Self::new(0, 2, -2, 0, -1, 0, 0);
     /// Thermal conductivity, `M L T^-3 Θ^-1`.
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_dimensional::Dimension;
+    /// assert_eq!(Dimension::THERMAL_CONDUCTIVITY.exponents, [1, 1, -3, 0, -1, 0, 0]);
+    /// ```
     pub const THERMAL_CONDUCTIVITY: Self = Self::new(1, 1, -3, 0, -1, 0, 0);
     /// Heat transfer coefficient, `M T^-3 Θ^-1`.
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_dimensional::Dimension;
+    /// assert_eq!(Dimension::HEAT_TRANSFER_COEFFICIENT.exponents, [1, 0, -3, 0, -1, 0, 0]);
+    /// ```
     pub const HEAT_TRANSFER_COEFFICIENT: Self = Self::new(1, 0, -3, 0, -1, 0, 0);
     /// Volumetric thermal expansion coefficient, `Θ^-1`.
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_dimensional::Dimension;
+    /// assert_eq!(Dimension::EXPANSION_COEFFICIENT.exponents, [0, 0, 0, 0, -1, 0, 0]);
+    /// ```
     pub const EXPANSION_COEFFICIENT: Self = Self::new(0, 0, 0, 0, -1, 0, 0);
 
     /// Records which kinds of measurement a quantity contains. Use it to describe a quantity before you combine it with others.

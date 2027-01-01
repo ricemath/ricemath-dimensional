@@ -1,4 +1,9 @@
 #ifndef TYPE_TWO
+#define TYPE_RATIONAL "QBB$"
+#define TYPE_EXACT2 "QQQ$"
+#define TYPE_EXACT1 "QQ$"
+#define TYPE_POWER "QQB$"
+#define TYPE_VERSION "Q$"
 #define TYPE_TWO "QBB$"
 #define TYPE_THREE "QBBB$"
 #define TYPE_FOUR "QBBBB$"
@@ -64,3 +69,14 @@ ROW(is_repeating_set, IS_REPEATING_SET, LIST2, "Dimensions: rows of seven SI exp
 ROW(pi_groups, PI_GROUPS, LIST2, "Dimensions: rows of seven SI exponents; repeating indices; flattened numerator,denominator pairs.")
 ROW(pi_value, PI_VALUE, SIM, "Group: numerator,denominator pairs; values in coherent SI units; dimensionless result.")
 ROW(prototype_value, PROTOTYPE_VALUE, PROTO, "Group: numerator,denominator pairs; model and prototype in coherent SI units; zero-based unknown index.")
+ROW(dimension_product, DIMENSION_PRODUCT, EXACT2, "Two dimensions of seven i32 exponents; result: seven exponents.")
+ROW(dimension_quotient, DIMENSION_QUOTIENT, EXACT2, "Two dimensions of seven i32 exponents; result: seven exponents.")
+ROW(dimension_power, DIMENSION_POWER, POWER, "Seven i32 exponents and an i32 power; result: seven exponents.")
+ROW(echelon_form, ECHELON_FORM, EXACT1, "Dimensions: rows of seven exponents (1 to 16 variables, +/-16); result: rank, variable count, seven pivots, then seven rows of numerator,denominator pairs.")
+ROW(rational_new, RATIONAL_NEW, RATIONAL, "Integer numerator and nonzero denominator; result: reduced numerator,denominator pair.")
+ROW(rational_checked_neg, RATIONAL_CHECKED_NEG, EXACT1, "A numerator,denominator pair; result: its reduced negation.")
+ROW(rational_checked_add, RATIONAL_CHECKED_ADD, EXACT2, "Two numerator,denominator pairs; result: reduced numerator,denominator pair.")
+ROW(rational_checked_sub, RATIONAL_CHECKED_SUB, EXACT2, "Two numerator,denominator pairs; result: reduced numerator,denominator pair.")
+ROW(rational_checked_mul, RATIONAL_CHECKED_MUL, EXACT2, "Two numerator,denominator pairs; result: reduced numerator,denominator pair.")
+ROW(rational_checked_div, RATIONAL_CHECKED_DIV, EXACT2, "Two numerator,denominator pairs; result: reduced numerator,denominator pair.")
+ROW(version, VERSION, VERSION, "Return the C library version as text.")

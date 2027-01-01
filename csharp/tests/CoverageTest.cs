@@ -28,6 +28,12 @@ internal static class CoverageTest
         foreach (string name in names)
         {
             string short_ = name["rm_dimensional_".Length..];
+            // The forms of this language come with its own task.
+            if ((short_.EndsWith("_ratio", StringComparison.Ordinal) || short_.EndsWith("_i64", StringComparison.Ordinal))
+                && names.Contains(name[..name.LastIndexOf('_')]))
+            {
+                continue;
+            }
             if (short_.EndsWith("_f32", StringComparison.Ordinal))
             {
                 short_ = short_[..^4];

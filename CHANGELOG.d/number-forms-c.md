@@ -1,0 +1,1 @@
+- Add generated C ratio and integer forms from the shared number-form index, with checked 64-bit outputs and explicit errors for inexact integer inputs to rounded forms.
