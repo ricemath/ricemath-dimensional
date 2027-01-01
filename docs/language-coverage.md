@@ -8,6 +8,16 @@ checks the folders, the header and this table, and the gate runs it.
 
 | language | function | reason |
 | --- | --- | --- |
+| go | dimension_power | the name is Dimension.Power |
+| go | dimension_product | the name is Dimension.Product |
+| go | dimension_quotient | the name is Dimension.Quotient |
+| go | echelon_form | the name is NewEchelon |
+| go | rational_checked_add | the name is Rational.CheckedAdd |
+| go | rational_checked_div | the name is Rational.CheckedDiv |
+| go | rational_checked_mul | the name is Rational.CheckedMul |
+| go | rational_checked_neg | the name is Rational.CheckedNeg |
+| go | rational_checked_sub | the name is Rational.CheckedSub |
+| go | rational_new | the name is NewRational |
 | excel | catalog_len | the name is CATALOG (exported as catalog); it returns the number of catalog entries |
 | excel | dimension_power | Office.js uses the WebAssembly engine; its `dimension_power` dispatch has no implementation and returns `BAD_CALL` for valid inputs. |
 | excel | dimension_product | Office.js uses the WebAssembly engine; its `dimension_product` dispatch has no implementation and returns `BAD_CALL` for valid inputs. |

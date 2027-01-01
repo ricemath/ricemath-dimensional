@@ -7,10 +7,6 @@ capillary_f32_u
 cauchy_f32_u
 damkohler_f32_u
 dean_f32_u
-dimension_power
-dimension_product
-dimension_quotient
-echelon_form
 eckert_f32_u
 ekman_f32_u
 euler_f32_u
@@ -32,12 +28,6 @@ nusselt_f32_u
 ohnesorge_f32_u
 peclet_f32_u
 prandtl_f32_u
-rational_checked_add
-rational_checked_div
-rational_checked_mul
-rational_checked_neg
-rational_checked_sub
-rational_new
 rayleigh_f32_u
 reynolds_f32_u
 reynolds_kinematic_f32_u
