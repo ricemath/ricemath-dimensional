@@ -90,21 +90,20 @@ Output:
 mu must be finite and greater than 0
 ```
 
-## Batch tables
-
 Use `reynolds_batch`, `mach_batch`, `prandtl_batch` and `nusselt_batch` for a table
 of double buffers in one C call; use the plain name for one number.
 They return `(values, failure)`, where values is an `array('d')` and failure is
 `None` or the first `(index, error)`. Invalid rows get NaN; other rows are still evaluated.
-All columns must have the same length. See [the example](examples/batch.py).
+All columns must have the same length. See [the example](https://github.com/ricemath/ricemath-dimensional/blob/main/python/examples/batch.py).
 
 ## Functions
 
 Each function has a section below.
-Each numeric function also has a form with the suffix `_f32`, for example `reynolds_f32`.
+Each scalar numeric function also has a form with the suffix `_f32`, for example `reynolds_f32`.
 The `_f32` form has the same inputs and calculates in single precision.
 The package does not supply property data or correlations.
 
+- **Batch tables:** [`reynolds_batch`](#reynolds_batch), [`mach_batch`](#mach_batch), [`prandtl_batch`](#prandtl_batch), [`nusselt_batch`](#nusselt_batch)
 - **Flow:** [`reynolds`](#reynolds), [`reynolds_kinematic`](#reynolds_kinematic), [`mach`](#mach), [`froude`](#froude), [`euler`](#euler)
 - **Forces and motion:** [`strouhal`](#strouhal), [`knudsen`](#knudsen), [`weber`](#weber), [`capillary`](#capillary), [`bond`](#bond), [`archimedes`](#archimedes), [`galilei`](#galilei), [`morton`](#morton), [`ohnesorge`](#ohnesorge), [`dean`](#dean), [`rossby`](#rossby), [`ekman`](#ekman), [`cauchy`](#cauchy), [`stokes_number`](#stokes_number), [`hartmann`](#hartmann)
 - **Substance transfer and reaction:** [`schmidt`](#schmidt), [`sherwood`](#sherwood), [`lewis`](#lewis), [`mass_peclet`](#mass_peclet), [`damkohler`](#damkohler), [`thiele_modulus`](#thiele_modulus), [`mass_stanton`](#mass_stanton), [`mass_biot`](#mass_biot)
@@ -2033,6 +2032,106 @@ Factor(dimension=(1, -3, 0, 0, 0, 0, 0), exponent=1, name='rho')
 ```
 
 - **Method:** Looks the symbol up in the fixed table of definitions.
+
+### `reynolds_batch`
+
+- **In plain words:** Calculates a table of Reynolds numbers with one native call. Use `reynolds` for one number.
+- **Call:** `reynolds_batch(rho, v, length, mu) -> (values, failure)`
+- **Inputs:** `rho, v, length, mu` are one-dimensional buffers of native doubles of equal length. Read-only and strided buffers are accepted. Each element uses the units and limits of [`reynolds`](#reynolds); `length` is the scalar input `l`. Empty buffers are accepted.
+- **Result:** `(values, failure)`, where `values` is an owned `array('d')` with the scalar result bits for each valid row. Invalid rows contain NaN. `failure` is `None` on success, otherwise `(index, error)` for the first invalid row, with a zero-based index and the scalar error. Later rows are still evaluated.
+- **Errors:** Unequal lengths raise `InvalidInputError`. An unsupported buffer type or format raises `TypeError` or `ValueError`. Invalid elements return their scalar error through `failure`.
+- **Example:**
+
+```python
+from array import array
+import pyrmathdimensional as dim
+
+values, failure = dim.reynolds_batch(array("d", [2.0]), array("d", [3.0]), array("d", [4.0]), array("d", [2.0]))
+print(list(values), failure)
+```
+
+Output:
+
+```text
+[12.0] None
+```
+
+- **Method:** Applies [`reynolds`](#reynolds) independently to each row, preserving its calculation and validation rules.
+
+### `mach_batch`
+
+- **In plain words:** Calculates a table of Mach numbers with one native call. Use `mach` for one number.
+- **Call:** `mach_batch(v, c) -> (values, failure)`
+- **Inputs:** `v, c` are one-dimensional buffers of native doubles of equal length. Read-only and strided buffers are accepted. Each element uses the units and limits of [`mach`](#mach). Empty buffers are accepted.
+- **Result:** `(values, failure)`, where `values` is an owned `array('d')` with the scalar result bits for each valid row. Invalid rows contain NaN. `failure` is `None` on success, otherwise `(index, error)` for the first invalid row, with a zero-based index and the scalar error. Later rows are still evaluated.
+- **Errors:** Unequal lengths raise `InvalidInputError`. An unsupported buffer type or format raises `TypeError` or `ValueError`. Invalid elements return their scalar error through `failure`.
+- **Example:**
+
+```python
+from array import array
+import pyrmathdimensional as dim
+
+values, failure = dim.mach_batch(array("d", [2.0]), array("d", [4.0]))
+print(list(values), failure)
+```
+
+Output:
+
+```text
+[0.5] None
+```
+
+- **Method:** Applies [`mach`](#mach) independently to each row, preserving its calculation and validation rules.
+
+### `prandtl_batch`
+
+- **In plain words:** Calculates a table of Prandtl numbers with one native call. Use `prandtl` for one number.
+- **Call:** `prandtl_batch(cp, mu, k) -> (values, failure)`
+- **Inputs:** `cp, mu, k` are one-dimensional buffers of native doubles of equal length. Read-only and strided buffers are accepted. Each element uses the units and limits of [`prandtl`](#prandtl). Empty buffers are accepted.
+- **Result:** `(values, failure)`, where `values` is an owned `array('d')` with the scalar result bits for each valid row. Invalid rows contain NaN. `failure` is `None` on success, otherwise `(index, error)` for the first invalid row, with a zero-based index and the scalar error. Later rows are still evaluated.
+- **Errors:** Unequal lengths raise `InvalidInputError`. An unsupported buffer type or format raises `TypeError` or `ValueError`. Invalid elements return their scalar error through `failure`.
+- **Example:**
+
+```python
+from array import array
+import pyrmathdimensional as dim
+
+values, failure = dim.prandtl_batch(array("d", [2.0]), array("d", [3.0]), array("d", [4.0]))
+print(list(values), failure)
+```
+
+Output:
+
+```text
+[1.5] None
+```
+
+- **Method:** Applies [`prandtl`](#prandtl) independently to each row, preserving its calculation and validation rules.
+
+### `nusselt_batch`
+
+- **In plain words:** Calculates a table of Nusselt numbers with one native call. Use `nusselt` for one number.
+- **Call:** `nusselt_batch(h, length, k) -> (values, failure)`
+- **Inputs:** `h, length, k` are one-dimensional buffers of native doubles of equal length. Read-only and strided buffers are accepted. Each element uses the units and limits of [`nusselt`](#nusselt); `length` is the scalar input `l`. Empty buffers are accepted.
+- **Result:** `(values, failure)`, where `values` is an owned `array('d')` with the scalar result bits for each valid row. Invalid rows contain NaN. `failure` is `None` on success, otherwise `(index, error)` for the first invalid row, with a zero-based index and the scalar error. Later rows are still evaluated.
+- **Errors:** Unequal lengths raise `InvalidInputError`. An unsupported buffer type or format raises `TypeError` or `ValueError`. Invalid elements return their scalar error through `failure`.
+- **Example:**
+
+```python
+from array import array
+import pyrmathdimensional as dim
+
+values, failure = dim.nusselt_batch(array("d", [2.0]), array("d", [3.0]), array("d", [4.0]))
+print(list(values), failure)
+```
+
+Output:
+
+```text
+[1.5] None
+```
+
+- **Method:** Applies [`nusselt`](#nusselt) independently to each row, preserving its calculation and validation rules.
 
 ## Errors
 
