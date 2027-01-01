@@ -576,6 +576,7 @@ Every method is safe to call from more than one thread. Each call uses its own m
 ## Functions that C# does not have
 
 - `rm_dimensional_error_kind` and `rm_dimensional_error_kind_name` turn a status code into a kind and a name. C# has no use for them, because the assembly turns each status code into `DimensionalException` with an enum `Kind`.
+- `rm_dimensional_reynolds_batch`, `rm_dimensional_mach_batch`, `rm_dimensional_prandtl_batch` and `rm_dimensional_nusselt_batch`: the batch calls of this language come with its own task.
 - No C function takes a callback, so no method takes a delegate.
 
 ## Functions

@@ -1,0 +1,1 @@
+- Keep the C batch smoke tests lint clean with separate array declarations and explicit byte comparisons for scalar bit equality.

@@ -219,7 +219,9 @@ def render_tsv(decls: list[Declaration], generated: str) -> str:
     for decl in decls:
         if f"{PREFIX}{decl.name}(" in covered:
             continue
-        reason = ("the forms of this language come with its own task"
+        reason = ("the batch calls of this language come with its own task"
+                  if decl.name.endswith("_batch") else
+                  "the forms of this language come with its own task"
                   if decl.name.endswith(("_ratio", "_i64")) else REASONS.get(decl.name))
         if reason is None:
             message = f"no wrapper and no reason for {PREFIX}{decl.name}"

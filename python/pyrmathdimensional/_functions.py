@@ -7,7 +7,7 @@ from fractions import Fraction
 from inspect import Parameter, Signature
 from operator import attrgetter
 
-from . import _number_forms, _uncertain
+from . import _batches, _number_forms, _uncertain
 from ._errors import ERRORS, check
 from ._native import LIB, PROTOTYPES, SCALARS, TYPES, LibraryNotFoundError, ctype
 
@@ -95,11 +95,9 @@ def factory(name: str, parameters: str) -> Callable:
             ),
         )
 
-    call.__name__, call.__doc__ = (
-        name,
-        f"Call {name} through C; out and buf give capacity.",
-    )
-    call.__signature__ = signature
+    call.__name__, call.__doc__ = name, f"Call {name} through C; out and buf give capacity."
+    # inspect.signature reads this protocol attribute for generated wrappers.
+    call.__dict__["__signature__"] = signature
     call.__annotations__ = params | {"return": result_type}
     return call
 
@@ -251,9 +249,11 @@ globals().update(
     ERRORS
     | {n: getattr(_uncertain, n) for n in _UNCERTAIN_NAMES}
     | {name: factory(name, params) for name, params in FUNCTIONS.items()}
+    | _batches.FUNCTIONS
     | _number_forms.forms(),
     __all__=[
         *FUNCTIONS,
+        *_batches.FUNCTIONS,
         *_number_forms.forms(),
         *ERRORS,
         *_UNCERTAIN_NAMES,

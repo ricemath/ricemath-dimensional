@@ -23,6 +23,11 @@ SRC = ROOT / "python/pyo3/src"
 # lives in test_number_forms.py, and the test below checks their translated errors.
 C_FORMS = {n for n in dim.__all__ if n.endswith(("_ratio", "_i64"))}
 REMAINING = C_FORMS | {
+    # The batch calls of this language come with its own task.
+    "reynolds_batch",
+    "mach_batch",
+    "prandtl_batch",
+    "nusselt_batch",
     "catalog",
     "find",
     "nullspace_basis",

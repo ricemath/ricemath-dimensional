@@ -281,7 +281,7 @@ def generate() -> tuple[dict[Path, str], list[str], list[str]]:
         (ROOT / "capi/include/ricemath_dimensional_uncertain.h").read_text())
     code += measured_code
     for name, params in re.findall(r"int32_t rm_dimensional_(\w+)\(([^;]+)\);", header):
-        if name.endswith(("_ratio", "_i64")):
+        if name.endswith(("_ratio", "_i64", "_batch")):
             continue  # The forms of this language come with its own task.
         if name.endswith("_f32") or name == "error_kind":
             continue
@@ -316,7 +316,7 @@ def generate() -> tuple[dict[Path, str], list[str], list[str]]:
         "    [varargout{1:nargout}] = ricemath_dimensional_call('catalog_len',"
         " varargin{:});\nend\n")
     code += ["static const char *function_names[] = {" +
-             ",".join(f'"{n}"' for n in [*names, "version"]) + "};",
+             ",".join(f'"{n}"' for n in (*names, "version")) + "};",
              ("static mxArray *dispatch(const char *name, int nrhs, const mxArray *args[],"
              " mxArray **fault) {")]
     for name in names:

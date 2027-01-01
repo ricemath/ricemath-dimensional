@@ -176,6 +176,10 @@ Every function is safe to call from more than one thread. Each call uses its own
 
 | C function | Reason |
 | --- | --- |
+| `rm_dimensional_reynolds_batch` | the batch calls of this language come with its own task |
+| `rm_dimensional_mach_batch` | the batch calls of this language come with its own task |
+| `rm_dimensional_prandtl_batch` | the batch calls of this language come with its own task |
+| `rm_dimensional_nusselt_batch` | the batch calls of this language come with its own task |
 | `rm_dimensional_error_kind` | the package turns each status code into DimensionalException with a kind |
 | `rm_dimensional_error_kind_name` | the package turns each status code into DimensionalException with a kind |
 | `rm_dimensional_grashof_ratio` | the forms of this language come with its own task |

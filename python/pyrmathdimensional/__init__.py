@@ -28,16 +28,25 @@ _ATTRIBUTES += " expected_value found_value"
 def _translated(function: Callable, native: ModuleType) -> Callable:
     """Wrap a ctypes function so that its errors are raised as the pyo3 class of the same name."""
 
+    def translated_error(error: _CtypesError) -> Exception:
+        """Copy a scalar or returned batch error into the active backend's class."""
+        raised = getattr(native, type(error).__name__)(str(error))
+        for attribute in _ATTRIBUTES.split():
+            if hasattr(error, attribute):
+                setattr(raised, attribute, getattr(error, attribute))
+        return raised
+
     @functools.wraps(function)
     def call(*args: object, **kwargs: object) -> object:
         try:
-            return function(*args, **kwargs)
+            result = function(*args, **kwargs)
+            if function.__name__.endswith("_batch") and result[1] is not None:
+                values, (index, error) = result
+                return values, (index, translated_error(error))
         except _CtypesError as error:
-            raised = getattr(native, type(error).__name__)(str(error))
-            for attribute in _ATTRIBUTES.split():
-                if hasattr(error, attribute):
-                    setattr(raised, attribute, getattr(error, attribute))
-            raise raised from None
+            raise translated_error(error) from None
+        else:
+            return result
 
     return call
 

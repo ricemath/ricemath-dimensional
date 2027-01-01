@@ -1,0 +1,1 @@
+- Keep generated Python wrapper signatures available to inspection through explicit protocol metadata assignment.

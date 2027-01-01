@@ -233,7 +233,7 @@ def table_text(functions: list[Function], pages: dict[str, dict[str, str]]) -> s
     rows = ["| Function | Inputs, with units | Result, with unit |", "| --- | --- | --- |"]
     names = {f.name for f in functions}
     for function in functions:
-        if function.name.endswith("_f32") or "_f32_u" in function.name:
+        if function.name.endswith(("_f32", "_batch")) or "_f32_u" in function.name:
             continue
         fields = pages.get(short(function), {})
         text, result = units(fields, function)
@@ -267,7 +267,7 @@ def outputs() -> dict[str, str]:
     missing += "| C function | Reason |\n| --- | --- |\n"
     missing += "".join(f"| `{name}` | {reason} |\n"
                        for name, reason in (line.split("\t", 1) for line in left.splitlines())
-                       if name.endswith(("_ratio", "_i64")))
+                       if name.endswith(("_ratio", "_i64", "_batch")))
     readme = readme.split("\n## Number forms supplied separately\n", 1)[0] + missing
     return {
         DECLARATIONS: declarations(types, functions),

@@ -41,3 +41,7 @@ stokes_number_f32_u
 strouhal_f32_u
 thiele_modulus_f32_u
 weber_f32_u
+mach_batch
+nusselt_batch
+prandtl_batch
+reynolds_batch

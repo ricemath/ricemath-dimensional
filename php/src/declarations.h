@@ -59,6 +59,10 @@ int32_t rm_dimensional_richardson(double g, double beta, double dt, double l, do
 int32_t rm_dimensional_richardson_f32(float g, float beta, float dt, float l, float v, float *out, rm_dimensional_error_detail *detail);
 int32_t rm_dimensional_eckert(double v, double cp, double dt, double *out, rm_dimensional_error_detail *detail);
 int32_t rm_dimensional_eckert_f32(float v, float cp, float dt, float *out, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_reynolds_batch(const double *rho, size_t rho_len, const double *v, size_t v_len, const double *l, size_t l_len, const double *mu, size_t mu_len, double *out, size_t out_len, size_t *out_index, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_mach_batch(const double *v, size_t v_len, const double *c, size_t c_len, double *out, size_t out_len, size_t *out_index, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_prandtl_batch(const double *cp, size_t cp_len, const double *mu, size_t mu_len, const double *k, size_t k_len, double *out, size_t out_len, size_t *out_index, rm_dimensional_error_detail *detail);
+int32_t rm_dimensional_nusselt_batch(const double *h, size_t h_len, const double *l, size_t l_len, const double *k, size_t k_len, double *out, size_t out_len, size_t *out_index, rm_dimensional_error_detail *detail);
 int32_t rm_dimensional_echelon_form(const rm_dimensional_dimension *vars, size_t vars_len, rm_dimensional_echelon *out, rm_dimensional_error_detail *detail);
 int32_t rm_dimensional_rank(const rm_dimensional_dimension *vars, size_t vars_len, size_t *out, rm_dimensional_error_detail *detail);
 int32_t rm_dimensional_product_dimension(const rm_dimensional_dimension *vars, size_t vars_len, const int64_t *exponents, size_t exponents_len, rm_dimensional_dimension *out, rm_dimensional_error_detail *detail);

@@ -2726,6 +2726,19 @@ note: near_limit, input 0
 propagate: code 0 value 0.333333 std_dev 0.200000 gradient 0.333333 -0.111111 note near_limit
 ```
 
+## Batch tables
+
+`rm_dimensional_reynolds_batch`, `rm_dimensional_mach_batch`,
+`rm_dimensional_prandtl_batch` and `rm_dimensional_nusselt_batch` take each
+`const double *` input followed by its `size_t` length, then `double *out`,
+`size_t out_len`, `size_t *out_index`, and the optional error detail pointer.
+Every input length must equal `out_len`. All pointers except detail must be
+non-null, including at length zero. Outputs must overlap no input or other output.
+A completed batch writes every row, with scalar bits for valid rows and NaN for
+invalid rows, and returns the first row's error status and index. On success,
+`*out_index` is `SIZE_MAX`. A null pointer or invalid length leaves out and
+out_index unchanged. The error detail follows the scalar status conventions.
+
 ## Technical notes
 
 The gate builds the no_std static library with this command (target must be installed):

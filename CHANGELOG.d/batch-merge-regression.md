@@ -1,0 +1,1 @@
+- Check extreme batch values against scalar bits and verify all four Python batch calls preserve empty results and translate row and length errors with the native backend.

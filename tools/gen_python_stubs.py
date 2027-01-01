@@ -33,8 +33,29 @@ from ._uncertain import UncertainResult as UncertainResult
 """
 
 
+def batch_stubs() -> list[str]:
+    """Return the four buffer signatures shared with the C batch interface."""
+    out: list[str] = []
+    for name, params in (
+        ("reynolds", "rho v length mu"),
+        ("mach", "v c"),
+        ("prandtl", "cp mu k"),
+        ("nusselt", "h length k"),
+    ):
+        arguments = ", ".join(f"{p}: object" for p in params.split())
+        result = "tuple[array[float], tuple[int, DimensionalError] | None]"
+        out.append(f"def {name}_batch(\n    {arguments}\n) -> {result}: ...")
+    return out
+
+
 def generate(text: str) -> str:
     """Return the stub text with the overload pairs."""
+    text = re.sub(
+        r"^def (?:reynolds|mach|prandtl|nusselt)_batch\([\s\S]*?\.\.\.\n",
+        "",
+        text,
+        flags=re.MULTILINE,
+    )
     head, marker, forms = text.partition("# Begin generated number forms.\n")
     lines = [
         line
@@ -60,7 +81,11 @@ def generate(text: str) -> str:
             out += ["@overload", line, "@overload", f"def {name}({wide}) -> _Num: ..."]
         else:
             out.append(line)
-    body = re.sub(r"\n{3,}", "\n\n", "\n".join(out)) + "\n"
+    if "from array import array" not in out:
+        position = next((i for i, line in enumerate(out) if line.startswith("from ")), 0)
+        out.insert(position, "from array import array")
+    body = "\n".join(out).rstrip("\n") + "\n" + "\n".join(batch_stubs()) + "\n"
+    body = re.sub(r"\n{3,}", "\n\n", body)
     if "class _Measured" not in body:
         body = body.replace("\n__version__: str\n", PROTOCOL + "\n__version__: str\n", 1)
     return body.rstrip("\n") + ("\n\n" + marker + forms if marker else "\n")

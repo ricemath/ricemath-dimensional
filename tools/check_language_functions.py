@@ -49,6 +49,7 @@ HELPER = re.compile(
 ENDINGS = {
     "_u": ("u", "uncertain", "uncertainty", "withuncertainty", "measured"),
     "_propagate": ("propagate", "propagated", "p"),
+    "_batch": ("batch",),
     "_f32": ("f32", "float32", "single", "f"),
 }
 BAD_REASON = re.compile(

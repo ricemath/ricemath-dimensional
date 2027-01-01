@@ -204,6 +204,10 @@ A call keeps no state. You can call the functions from many threads at the same 
 
 | C function | Reason |
 | --- | --- |
+| `rm_dimensional_reynolds_batch` | the batch calls of this language come with its own task |
+| `rm_dimensional_mach_batch` | the batch calls of this language come with its own task |
+| `rm_dimensional_prandtl_batch` | the batch calls of this language come with its own task |
+| `rm_dimensional_nusselt_batch` | the batch calls of this language come with its own task |
 | `rm_dimensional_grashof_ratio` | the forms of this language come with its own task |
 | `rm_dimensional_grashof_i64` | the forms of this language come with its own task |
 | `rm_dimensional_rayleigh_ratio` | the forms of this language come with its own task |

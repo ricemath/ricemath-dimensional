@@ -43,7 +43,12 @@ extern "C" {
  * outcome: all zero on success; else code, core field name and reason.
  * Use one detail struct for each call in progress, with no overlap with any
  * other argument. The same struct type serves double and float calls.
- * Outputs other than detail are written only on code 0. Each pointer argument
+ * Scalar outputs other than detail are written only on code 0.
+ * Batch calls write all rows (NaN for errors) and out_index on a completed call,
+ * returning the first row error; out_index is SIZE_MAX on success. Each input
+ * length must equal out_len and fit in an addressable double slice. Pointer or
+ * length errors leave both outputs unchanged. Batch outputs must overlap no
+ * input or other output. Each pointer argument
  * except detail must be non-null, even for length 0; the first null wins.
  * Pointers must be aligned and valid for the stated access.
  * No state is stored: calls with separate outputs can run concurrently on any
@@ -109,6 +114,8 @@ def structure(lines: list[str], start: int) -> tuple[str, int]:
 
 def exports(line: str) -> list[str]:
     """Expand each supported export macro, including its implicit detail argument."""
+    if line.startswith("export_batch!"):
+        return [batch_export(line)]
     match = require(r'export(_exact|_one)?!\("(?:[^"\\]|\\.)*", (.+), \((.+)\)\);', line)
     parts = match[2].split(", ")
     variant = match[1]
@@ -130,6 +137,18 @@ def exports(line: str) -> list[str]:
         args.append("rm_dimensional_error_detail *detail")
         result.append(f"int32_t {name}({', '.join(args)});")
     return result
+
+
+def batch_export(line: str) -> str:
+    """Translate a batch macro with one independently checked length per input."""
+    match = require(r'export_batch!\("[^"\n]*", (rm_dimensional_\w+), [\w:]+, \((.+)\)\);', line)
+    args = []
+    for arg in match[2].split(", "):
+        name, length = require(r"(\w+): (\w+)", arg).groups()
+        args.extend((f"const double *{name}", f"size_t {length}"))
+    args.extend(("double *out", "size_t out_len", "size_t *out_index",
+                 "rm_dimensional_error_detail *detail"))
+    return f"int32_t {match[1]}({', '.join(args)});"
 
 
 def function(text: str) -> str:
@@ -173,7 +192,7 @@ def generate(text: str) -> str:
                 output.append(item)
             elif line.startswith("// C group:"):
                 output.append("/* " + line.removeprefix("// ") + " */")
-            elif re.match(r"export(?:_exact|_one)?!", line):
+            elif re.match(r"export(?:_exact|_one|_batch)?!", line):
                 output.extend(exports(line))
             elif 'extern "C" fn' in line:
                 signature = line
