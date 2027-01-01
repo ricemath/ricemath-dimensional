@@ -80,6 +80,7 @@ fn bad_rows_lengths_and_pointers() {
     index = 99;
     // SAFETY: the short input remains valid for its stated length.
     assert_ne!(
+        // SAFETY: pointers address live local buffers, or the null input being tested.
         unsafe {
             rm_dimensional_mach_batch(
                 a.as_ptr(),
@@ -98,6 +99,7 @@ fn bad_rows_lengths_and_pointers() {
     assert_eq!(index, 99);
     // SAFETY: deliberately null input is rejected before any access.
     assert_eq!(
+        // SAFETY: pointers address live local buffers, or the null input being tested.
         unsafe {
             rm_dimensional_mach_batch(
                 core::ptr::null(),

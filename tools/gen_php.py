@@ -233,7 +233,7 @@ def table_text(functions: list[Function], pages: dict[str, dict[str, str]]) -> s
     rows = ["| Function | Inputs, with units | Result, with unit |", "| --- | --- | --- |"]
     names = {f.name for f in functions}
     for function in functions:
-        if function.name.endswith("_f32") or "_f32_u" in function.name:
+        if function.name.endswith(("_f32", "_batch")) or "_f32_u" in function.name:
             continue
         fields = pages.get(short(function), {})
         text, result = units(fields, function)

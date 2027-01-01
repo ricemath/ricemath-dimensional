@@ -90,6 +90,14 @@ Output:
 mu must be finite and greater than 0
 ```
 
+## Batch tables
+
+Use `reynolds_batch`, `mach_batch`, `prandtl_batch` and `nusselt_batch` for a table
+of double buffers in one C call; use the plain name for one number.
+They return `(values, failure)`, where values is an `array('d')` and failure is
+`None` or the first `(index, error)`. Invalid rows get NaN; other rows are still evaluated.
+All columns must have the same length. See [the example](examples/batch.py).
+
 ## Functions
 
 Each function has a section below.

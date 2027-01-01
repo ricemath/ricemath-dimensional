@@ -114,6 +114,8 @@ def structure(lines: list[str], start: int) -> tuple[str, int]:
 
 def exports(line: str) -> list[str]:
     """Expand each supported export macro, including its implicit detail argument."""
+    if line.startswith("export_batch!"):
+        return [batch_export(line)]
     match = require(r'export(_exact|_one)?!\("(?:[^"\\]|\\.)*", (.+), \((.+)\)\);', line)
     parts = match[2].split(", ")
     variant = match[1]
@@ -190,9 +192,7 @@ def generate(text: str) -> str:
                 output.append(item)
             elif line.startswith("// C group:"):
                 output.append("/* " + line.removeprefix("// ") + " */")
-            elif line.startswith("export_batch!"):
-                output.append(batch_export(line))
-            elif re.match(r"export(?:_exact|_one)?!", line):
+            elif re.match(r"export(?:_exact|_one|_batch)?!", line):
                 output.extend(exports(line))
             elif 'extern "C" fn' in line:
                 signature = line
