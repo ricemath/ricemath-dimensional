@@ -2046,7 +2046,9 @@ Factor(dimension=(1, -3, 0, 0, 0, 0, 0), exponent=1, name='rho')
 from array import array
 import pyrmathdimensional as dim
 
-values, failure = dim.reynolds_batch(array("d", [2.0]), array("d", [3.0]), array("d", [4.0]), array("d", [2.0]))
+values, failure = dim.reynolds_batch(
+    array("d", [2.0]), array("d", [3.0]), array("d", [4.0]), array("d", [2.0])
+)
 print(list(values), failure)
 ```
 

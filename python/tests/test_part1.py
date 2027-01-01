@@ -24,7 +24,9 @@ def test_public_contract(tmp_path: Path) -> None:
     assert set(dim.__all__) <= declared
     for declaration in (node for node in stub.body if isinstance(node, ast.FunctionDef)):
         function = getattr(dim, declaration.name)
-        assert list(inspect.signature(function).parameters) == [a.arg for a in declaration.args.args]
+        assert list(inspect.signature(function).parameters) == [
+            a.arg for a in declaration.args.args
+        ]
         assert function.__doc__
         assert function.__annotations__
     assert f'version = "{dim.__version__}"' in (ROOT / "Cargo.toml").read_text()
