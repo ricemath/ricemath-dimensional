@@ -3002,7 +3002,15 @@ mxArray *out = mxCreateNumericMatrix((mwSize)(1), 1,
 mxSINGLE_CLASS, mxREAL);
 memcpy(mxGetData(out), &result, (1) * sizeof(float));
 return out; }
-static const char *function_names[] = {"reynolds","reynolds_kinematic","mach","froude","euler","strouhal","knudsen","weber","capillary","bond","prandtl","nusselt","biot","peclet","stanton","fourier","schmidt","sherwood","lewis","mass_peclet","grashof","rayleigh","richardson","eckert","echelon_form","rank","product_dimension","nullspace_basis","default_repeating","pi_groups","dimension_product","dimension_quotient","dimension_power","rational_new","rational_checked_add","rational_checked_sub","rational_checked_mul","rational_checked_div","rational_checked_neg","format_dimension","parse_dimension","find","catalog","archimedes","galilei","morton","ohnesorge","dean","rossby","ekman","cauchy","stokes_number","hartmann","jakob","stefan","graetz","boiling","damkohler","thiele_modulus","mass_stanton","mass_biot","repeating_by_preference","is_repeating_set","pi_value","prototype_value","version"};
+static mxArray *call_catalog_len(int nrhs, const mxArray *args[], mxArray **fault) {
+require_count(nrhs, 0);
+(void)args;
+(void)fault;
+uint64_t result = (uint64_t)rm_dimensional_catalog_len();
+mxArray *out = mxCreateNumericMatrix(1, 1, mxUINT64_CLASS, mxREAL);
+memcpy(mxGetData(out), &result, sizeof(result));
+return out; }
+static const char *function_names[] = {"reynolds","reynolds_kinematic","mach","froude","euler","strouhal","knudsen","weber","capillary","bond","prandtl","nusselt","biot","peclet","stanton","fourier","schmidt","sherwood","lewis","mass_peclet","grashof","rayleigh","richardson","eckert","echelon_form","rank","product_dimension","nullspace_basis","default_repeating","pi_groups","dimension_product","dimension_quotient","dimension_power","rational_new","rational_checked_add","rational_checked_sub","rational_checked_mul","rational_checked_div","rational_checked_neg","format_dimension","parse_dimension","find","catalog","archimedes","galilei","morton","ohnesorge","dean","rossby","ekman","cauchy","stokes_number","hartmann","jakob","stefan","graetz","boiling","damkohler","thiele_modulus","mass_stanton","mass_biot","repeating_by_preference","is_repeating_set","pi_value","prototype_value","catalog_len","version"};
 static mxArray *dispatch(const char *name, int nrhs, const mxArray *args[], mxArray **fault) {
 if (strcmp(name, "reynolds") == 0) { return call_reynolds(nrhs, args, fault); }
 if (strcmp(name, "reynolds_f32") == 0) { return call_reynolds_f32(nrhs, args, fault); }
@@ -3113,6 +3121,7 @@ if (strcmp(name, "pi_value") == 0) { return call_pi_value(nrhs, args, fault); }
 if (strcmp(name, "pi_value_f32") == 0) { return call_pi_value_f32(nrhs, args, fault); }
 if (strcmp(name, "prototype_value") == 0) { return call_prototype_value(nrhs, args, fault); }
 if (strcmp(name, "prototype_value_f32") == 0) { return call_prototype_value_f32(nrhs, args, fault); }
+if (strcmp(name, "catalog_len") == 0) { return call_catalog_len(nrhs, args, fault); }
 if (strcmp(name, "reynolds_u") == 0) { return call_reynolds_u(nrhs, args, fault); }
 if (strcmp(name, "reynolds_kinematic_u") == 0) { return call_reynolds_kinematic_u(nrhs, args, fault); }
 if (strcmp(name, "mach_u") == 0) { return call_mach_u(nrhs, args, fault); }
