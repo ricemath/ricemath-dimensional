@@ -8,6 +8,16 @@ checks the folders, the header and this table, and the gate runs it.
 
 | language | function | reason |
 | --- | --- | --- |
+| go | dimension_power | the name is Dimension.Power |
+| go | dimension_product | the name is Dimension.Product |
+| go | dimension_quotient | the name is Dimension.Quotient |
+| go | echelon_form | the name is NewEchelon |
+| go | rational_checked_add | the name is Rational.CheckedAdd |
+| go | rational_checked_div | the name is Rational.CheckedDiv |
+| go | rational_checked_mul | the name is Rational.CheckedMul |
+| go | rational_checked_neg | the name is Rational.CheckedNeg |
+| go | rational_checked_sub | the name is Rational.CheckedSub |
+| go | rational_new | the name is NewRational |
 | perl | catalog_len | the name is `scalar Math::RiceMath::Dimensional::Catalog::catalog()` |
 | perl | dimension_power | the name is `Math::RiceMath::Dimensional::Dimension->power` |
 | perl | dimension_product | the name is `Math::RiceMath::Dimensional::Dimension->product` |
