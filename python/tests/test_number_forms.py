@@ -1,0 +1,103 @@
+"""Given the list of number forms, verify each form of each function in the Python package."""
+
+import csv
+import sys
+from fractions import Fraction
+from pathlib import Path
+
+import pyrmathdimensional as dim
+import pytest
+
+ROOT = Path(__file__).resolve().parents[2]
+ROWS = [
+    r
+    for r in csv.DictReader((ROOT / "docs/number-forms.tsv").open(encoding="utf-8"), delimiter="\t")
+    if r["f64"] == "yes"
+]
+SCALARS = [r for r in ROWS if "&" not in r["example"]]
+README = (ROOT / "python/README.md").read_text(encoding="utf-8")
+
+
+def example(row: dict[str, str]) -> list[float]:
+    """Return the example of a row as floats."""
+    return [float(x.strip().removesuffix("_f64")) for x in row["example"].split(",")]
+
+
+def names(row: dict[str, str]) -> list[str]:
+    """Return the form names that the list keeps for a row."""
+    name = row["function"]
+    found = [name, name + "_f32"]
+    found += [name + "_ratio"] if row["ratio"] != "-" else []
+    found += [name + "_i64"] if row["integer"] == "yes" else []
+    return found
+
+
+@pytest.mark.parametrize("row", ROWS, ids=lambda r: r["function"])
+def test_coverage(row: dict[str, str]) -> None:
+    """Given a form of the list, when the package is read, then it has it or the page says why."""
+    name = row["function"]
+    for form in ("ratio", "i64"):
+        kept = row["ratio"] != "-" if form == "ratio" else row["integer"] == "yes"
+        assert hasattr(dim, f"{name}_{form}") == kept
+        assert f"{name}_{form}" in dim.__all__ or not kept
+    if "-" in (row["ratio"], row["integer"]):
+        assert name in README
+
+
+@pytest.mark.parametrize("row", SCALARS, ids=lambda r: r["function"])
+def test_forms_match_plain(row: dict[str, str]) -> None:
+    """Given the example of a row, when each form runs, then it equals the plain function."""
+    name, args = row["function"], example(row)
+    plain = getattr(dim, name)(*args)
+    assert plain == getattr(dim, name)(*map(float, args))
+    assert getattr(dim, name + "_f32")(*args) == pytest.approx(plain, rel=1e-5)
+    if row["ratio"] != "-":
+        exact = [Fraction(repr(x)) for x in args]
+        try:
+            ratio = getattr(dim, name + "_ratio")(*exact)
+        except dim.NoValueError:  # the exact result does not fit in a C ratio
+            return
+        assert float(ratio) == pytest.approx(plain, rel=1e-12)
+        assert isinstance(ratio, Fraction) == (row["ratio"] == "exact")
+        assert getattr(dim, name)(*exact) == ratio
+    if row["integer"] == "yes":
+        whole = [int(x) for x in range(1, len(args) + 1)]
+        assert getattr(dim, name + "_i64")(*whole) == getattr(dim, name + "_ratio")(*whole)
+        assert getattr(dim, name)(*whole) == getattr(dim, name + "_i64")(*whole)
+
+
+def test_big_integer_is_error_or_exact() -> None:
+    """Given 2^53 + 1, when a function gets it, then a rounded form errors and an exact one holds."""
+    big = 2**53 + 1
+    with pytest.raises(dim.InvalidInputError):
+        dim.froude_ratio(big, 1, 1)
+    with pytest.raises(ValueError, match="not exactly a float"):
+        dim.reynolds(big, 1.0, 1.0, 1.0)
+    assert dim.reynolds_ratio(big, 1, 1, 1) == big
+    assert dim.reynolds(big, 1, 1, 1) == big
+
+
+def test_zero_denominator_and_bool() -> None:
+    """Given a denominator of 0 or a bool, when a form runs, then the result is an error."""
+    with pytest.raises(dim.InvalidInputError):
+        dim.reynolds_ratio((1, 0), 1, 1, 1)
+    with pytest.raises(TypeError):
+        dim.reynolds(True, 1, 1, 1)
+    with pytest.raises(OverflowError):
+        dim.reynolds_i64(2**63, 1, 1, 1)
+
+
+def test_float32_range_and_numpy() -> None:
+    """Given a value above the f32 range, then the f32 form errors; numpy.float32 picks it."""
+    with pytest.raises(dim.InvalidInputError):
+        dim.reynolds_f32(3.5e38, 1.0, 1.0, 1.0)
+    numpy = pytest.importorskip("numpy")
+    args = [numpy.float32(x) for x in (2, 3, 5, 7)]
+    assert dim.reynolds(*args) == numpy.float32(dim.reynolds_f32(2.0, 3.0, 5.0, 7.0))
+    assert "numpy" in sys.modules
+
+
+def test_exact_ratio_value() -> None:
+    """Given whole numbers, when a ratio form runs, then the result is the exact Fraction."""
+    assert dim.reynolds(2, 3, 5, 7) == Fraction(30, 7)
+    assert dim.reynolds_ratio(Fraction(1, 2), 3, 5, 7) == Fraction(15, 14)
