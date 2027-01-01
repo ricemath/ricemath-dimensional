@@ -76,7 +76,7 @@ def stub_block(found: list[tuple[str, list[str], str, bool]]) -> str:
 
 def stub_text(current: str, found: list[tuple[str, list[str], str, bool]]) -> str:
     """Return the stub file with the generated block in place."""
-    head = current.split(BEGIN)[0].rstrip("\n") + "\n"
+    head = current.partition(BEGIN)[0].rstrip("\n") + "\n"
     if "from fractions import Fraction" not in head:
         head = "from fractions import Fraction\n" + head
     return head + "\n" + stub_block(found)
