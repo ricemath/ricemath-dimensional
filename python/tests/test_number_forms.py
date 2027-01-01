@@ -1,6 +1,8 @@
 """Given the list of number forms, verify each form of each function in the Python package."""
 
+import ast
 import csv
+import operator
 import sys
 from fractions import Fraction
 from operator import itemgetter
@@ -8,6 +10,7 @@ from pathlib import Path
 
 import pyrmathdimensional as dim
 import pytest
+from pyrmathdimensional._forms import FORMS
 
 ROOT = Path(__file__).resolve().parents[2]
 ROWS = [
@@ -27,7 +30,8 @@ def example(row: dict[str, str]) -> list[float]:
 def names(row: dict[str, str]) -> list[str]:
     """Return the form names that the list keeps for a row."""
     name = row["function"]
-    found = [name, name + "_f32"]
+    found = [name]
+    found += [name + "_f32"] if row["f32"] != "-" else []
     found += [name + "_ratio"] if row["ratio"] != "-" else []
     found += [name + "_i64"] if row["integer"] == "yes" else []
     return found
@@ -37,6 +41,7 @@ def names(row: dict[str, str]) -> list[str]:
 def test_coverage(row: dict[str, str]) -> None:
     """Given a form of the list, when the package is read, then it has it or the page says why."""
     name = row["function"]
+    assert hasattr(dim, name + "_f32") == (row["f32"] != "-")
     for form in ("ratio", "i64"):
         kept = row["ratio"] != "-" if form == "ratio" else row["integer"] == "yes"
         assert hasattr(dim, f"{name}_{form}") == kept
@@ -56,11 +61,15 @@ def test_forms_match_plain(row: dict[str, str]) -> None:
         exact = [Fraction(repr(x)) for x in args]
         try:
             ratio = getattr(dim, name + "_ratio")(*exact)
-        except dim.NoValueError:  # the exact result does not fit in a C ratio
-            return
-        assert float(ratio) == pytest.approx(plain, rel=1e-12)
-        assert isinstance(ratio, Fraction) == (row["ratio"] == "exact")
-        assert getattr(dim, name)(*exact) == ratio
+        except dim.NoValueError:
+            expected = exact_formula(row, exact)
+            assert max(abs(expected.numerator), expected.denominator) >= 2**63
+        else:
+            assert float(ratio) == pytest.approx(plain, rel=1e-12)
+            assert isinstance(ratio, Fraction) == (row["ratio"] == "exact")
+            if row["ratio"] == "exact":
+                assert ratio == exact_formula(row, exact)
+            assert getattr(dim, name)(*exact) == ratio
     if row["integer"] == "yes":
         whole = list(range(1, len(args) + 1))
         assert getattr(dim, name + "_i64")(*whole) == getattr(dim, name + "_ratio")(*whole)
@@ -122,3 +131,56 @@ def test_generated_dispatch_hints() -> None:
     stub = (ROOT / "python/pyrmathdimensional/__init__.pyi").read_text(encoding="utf-8")
     assert "def mach(v: int | Fraction, c: int | Fraction) -> Fraction:" in stub
     assert stub.startswith("# @generated")
+
+
+def exact_formula(row: dict[str, str], args: list[Fraction]) -> Fraction:
+    """Evaluate the catalog formula independently with exact Python arithmetic."""
+    values = dict(zip(FORMS[row["function"]][0], args, strict=True))
+    operations = {ast.Mult: operator.mul, ast.Div: operator.truediv}
+
+    def visit(node: ast.AST) -> Fraction:
+        if isinstance(node, ast.Name):
+            return values[node.id]
+        assert isinstance(node, ast.BinOp)
+        return operations[type(node.op)](visit(node.left), visit(node.right))
+
+    return visit(ast.parse(row["formula"], mode="eval").body)
+
+
+@pytest.mark.parametrize("row", SCALARS, ids=itemgetter("function"))
+def test_numpy_dispatch_each_example(row: dict[str, str]) -> None:
+    """Given each scalar example in float32, then its name selects the f32 calculation."""
+    numpy = pytest.importorskip("numpy")
+    args = [numpy.float32(x) for x in example(row)]
+    result = getattr(dim, row["function"])(*args)
+    expected = getattr(dim, row["function"] + "_f32")(*map(float, args))
+    assert isinstance(result, numpy.float32)
+    assert result.tobytes() == numpy.float32(expected).tobytes()
+
+
+def test_list_examples_keep_f32() -> None:
+    """Given the list-input examples, then both existing precisions stay available."""
+    for suffix in ("", "_f32"):
+        assert getattr(dim, "pi_value" + suffix)([Fraction(-1)], [4.0]) == 0.25
+        assert getattr(dim, "prototype_value" + suffix)([Fraction(1)], [4.0], [1.0], 0) == 4.0
+
+
+def test_dispatch_does_not_import_numpy(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Given no loaded numpy, when dispatch runs, then numpy remains unloaded."""
+    monkeypatch.delitem(sys.modules, "numpy", raising=False)
+    assert dim.mach(2.0, 4.0) == 0.5
+    assert dim.mach(2, 4) == Fraction(1, 2)
+    assert "numpy" not in sys.modules
+
+
+@pytest.mark.parametrize(
+    "row", [r for r in SCALARS if r["ratio"] == "rounded"], ids=itemgetter("function")
+)
+def test_rounded_forms_reject_inexact_integer(row: dict[str, str]) -> None:
+    """Given 2^53 + 1, when any rounded form runs, then it reports invalid input."""
+    name = row["function"]
+    args = [1] * len(FORMS[name][0])
+    args[0] = 2**53 + 1
+    for suffix in ("", "_ratio", "_i64"):
+        with pytest.raises(dim.InvalidInputError):
+            getattr(dim, name + suffix)(*args)
