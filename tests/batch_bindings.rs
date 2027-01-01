@@ -10,7 +10,8 @@ fn python_batch_buffers_and_errors() {
         return;
     }
     let script = r"
-import array, ctypes, inspect, math, struct
+import array, ctypes, importlib.util, inspect, math, struct
+from pathlib import Path
 import pyrmathdimensional as dim
 from pyrmathdimensional import _native
 for name, count in [('reynolds', 4), ('mach', 2), ('prandtl', 3), ('nusselt', 3)]:
@@ -57,6 +58,15 @@ for name, count in [('reynolds', 4), ('mach', 2), ('prandtl', 3), ('nusselt', 3)
         else:
             raise AssertionError('invalid buffer accepted')
     assert name + '_batch' in _native.PROTOTYPES
+native_path = Path('python/pyo3/target/debug/lib_native_pyo3.so')
+if native_path.exists():
+    spec = importlib.util.spec_from_file_location('pyrmathdimensional._native_pyo3', native_path)
+    native = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(native)
+    hybrid = dim._public(native)
+    values, failure = hybrid['mach_batch'](array.array('d', [-1.0, 2.0]), array.array('d', [1.0, 1.0]))
+    assert failure[0] == 0 and isinstance(failure[1], native.DimensionalError)
+    assert math.isnan(values[0]) and values[1] == 2.0
 print('four Python batch calls: buffers, bits, errors, lengths PASS')
 ";
     let result = Command::new("python3")
@@ -64,6 +74,10 @@ print('four Python batch calls: buffers, bits, errors, lengths PASS')
         .current_dir(root)
         .env("PYTHONPATH", root.join("python"))
         .env("PYTHONDONTWRITEBYTECODE", "1")
+        .env(
+            "RICEMATH_DIMENSIONAL_LIB",
+            root.join("target/release/libricemath_dimensional_capi.so"),
+        )
         .output()
         .unwrap();
     assert!(
