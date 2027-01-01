@@ -46,6 +46,7 @@ def _public(native: ModuleType | None) -> dict[str, object]:
     """Give every public name: the pyo3 object if the module has it, else the ctypes object."""
     names = {name: getattr(_functions, name) for name in __all__}
     if native is None:
+        _number_forms.install(names)
         return names
     for name, value in names.items():
         if hasattr(native, name):
