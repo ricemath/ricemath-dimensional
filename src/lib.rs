@@ -61,6 +61,7 @@ mod scaled;
 pub mod dimension;
 pub mod rational;
 
+pub mod batch;
 pub mod catalog;
 pub mod convection;
 pub mod flow;
