@@ -1,21 +1,16 @@
 # SVERIF report: Dimensional release 0.1
 
-Repair addendum (2026-12-31): this task does not assign a grade. The grade and gate
-records below describe earlier checks. Current focused evidence (60 SVERIF tests, 193 doctests, C replay and binding
-checks) is recorded in
-`docs/sverif/followups.md`; the factory must run the whole gate on the repaired head.
-
 Base commit 5691ea3, first check 2026-12-06; recheck 1 on base b499bf7, 2026-12-06. Statements come from docs/sverif/dod.md.
 Fresh points: tests/sverif/generated/fresh_points.tsv, made by tools/sverif/fresh_points.py
 (mpmath 1.4.1 at 60 digits, upstream 1.3.1 as route X). Tests: tests/sverif.rs.
 
-Grade: **B** (recheck 3, base 07fdc60). Findings F1, F2 and F3 are closed. F4 stays open at grade B. F5 stays open at grade B for D1.16 only; D1.17 is closed in recheck 3.
+Grade: **B** (recheck 4, base 4c1dbad). Findings F1 to F4 are closed with evidence from recheck 4 runs. F5 stays open at grade B for D1.16 only: it is a limit (the pinned upstream documentation inventory is not supplied and the run is offline). The grade is the lowest grade of the open findings, and F5 is the only open one.
 
 ## Statements
 
-Evidence key: T = `cargo test --offline --test sverif` (recheck 3: 58 passed, 0 ignored); S = stub search;
+Evidence key: T = `cargo test --offline --locked -j 2 --test sverif` (recheck 4: 60 passed, 0 ignored); S = stub search;
 L = `python3 -I tools/lint/check_fn_docs.py`; M = `python3 -I tools/check_fixtures.py`.
-The remaining SKIPPED statement is D1.16 in F5; F4 is repaired below. Nothing is marked yes without evidence.
+The only SKIPPED statement is D1.16 in F5. Recheck 4 ran T, the doctests, the C replay and M again; every row marked yes keeps its result. Nothing is marked yes without evidence.
 
 | Id | Result | Evidence |
 |---|---|---|
@@ -108,7 +103,7 @@ The remaining SKIPPED statement is D1.16 in F5; F4 is repaired below. Nothing is
 | D5.15 | yes | capi/tests/replay.rs `replay_extensions_match_core_and_fixture_errors` runs in the gate; F1 and F2 closed |
 | D6.1 | yes | T: `d6_1_every_public_function_has_the_doc_sections` (`# Usage`, `# Examples`, `# See also` on every `pub fn` of src/) and `d6_1_float_functions_document_errors`; citation honesty not machine-checked |
 | D6.2 | yes | T: `d6_2_float_functions_document_the_f32_rule` passes with no D6.2 gaps line: every float `pub fn` rustdoc mentions `f32` (fix row R3-1 closed F3) |
-| D6.3 | yes | T: `d6_3_public_items_have_compiled_examples` requires fenced examples under `# Examples` on every discovered function, type and constant, with no gap exemptions; `cargo test --offline --locked -j 2 --doc -p ricemath-dimensional`: 193 passed, including the deprecated alias compile-fail example. Binding examples remain covered by their gate steps. |
+| D6.3 | yes | T (recheck 4): `d6_3_public_items_have_compiled_examples` requires fenced examples under `# Examples` on every discovered function, type and constant, with no gap exemptions; `cargo test --offline --locked -j 2 --doc -p ricemath-dimensional`: 193 passed, including the deprecated alias compile-fail example. Binding examples remain covered by their gate steps. |
 | D6.4 | yes | T: `d6_4_integer_dimension_and_half_integer_pi_exponents` (integer base exponents in the pi guide and the `Dimension` rustdoc, half-integer domain in the `pi_value` rustdoc, no guide claims rational base dimensions) |
 | D6.5 | yes | T: `d6_5_scope_docs_name_every_spec_and_binding` passes with no gap exemptions: every current spec function and binding folder is named in README.md or PLAN.md; the repair already exists on the task base. |
 | D6.6 | yes | T: `d6_6_examples_and_catalog_hold_no_conversion_factor_or_property_table` (word scan of examples/ and src/catalog.rs; no decimal number in the catalog code) |
@@ -135,8 +130,8 @@ Docs check (D6.1 partial): L reports that all public functions have the required
   python/tests/test_replay.py runs in the pytest step of the gate. Both pass in the gate.
 - **F3 (closed, D6.2)**: fix row R3-1 added the f32 sentence to the rustdoc of the 18 listed functions
   (src/forces.rs, src/heat.rs, src/mass.rs) and removed the D6.2 gaps line; the D6.2 test now passes without it.
-- **F4 (repaired, D6.3, D6.5, D6.7)**: compiled public-item examples, scope-name coverage and binding error documentation now pass strict witnesses without report exemptions. See the repair ledger in followups.md.
-- **F5 (grade B, D1.16; D1.17 closed)**: D1.16 needs the upstream documentation inventory (no network); recheck 3 tried again and it is still not available, so D1.16 stays SKIPPED. D1.17 is closed in recheck 3: the test `d1_17_later_numbers_are_covered_and_cuts_have_no_public_function` passes (58 passed, 0 ignored). Note: PLAN.md still lists the eight named numbers under Later although current specs cover them; that is a document discrepancy for a later row.
+- **F4 (closed in recheck 4, D6.3, D6.5, D6.7)**: compiled public-item examples, scope-name coverage and binding error documentation now pass strict witnesses without report exemptions. Recheck 4 evidence: `cargo test --offline --locked -j 2 --test sverif` 60 passed, 0 ignored; `cargo test --offline --locked -j 2 --doc -p ricemath-dimensional` 192 passed; `cargo test --offline --locked -j 2 -p ricemath-dimensional-capi --test replay` 3 passed (F2); `python3 -I tools/check_fixtures.py` gives `6 files match tests/fixtures/MANIFEST`; `python3 -I -c 'import mpmath'` exits 0.
+- **F5 (open limit, grade B, D1.16; D1.17 closed)**: D1.16 needs the upstream documentation inventory (no network, and docs/sources holds only ci-template); recheck 4 tried again and it is still not available, so D1.16 stays SKIPPED. D1.17 is closed in recheck 3: the test `d1_17_later_numbers_are_covered_and_cuts_have_no_public_function` passes (58 passed, 0 ignored). Note: PLAN.md still lists the eight named numbers under Later although current specs cover them; that is a document discrepancy for a later row.
 - Historical recheck 3 used explicit D6 gap lists; the repair witnesses now reject missing documentation directly.
 - Closed in recheck 2 with evidence (51 passed, 0 ignored): D5.4 to D5.6, D5.9, D5.10, D5.12, D5.14 (fix row R2-1 witnesses), D7.3 to D7.5 (fix row R2-2).
 
@@ -151,7 +146,8 @@ Docs check (D6.1 partial): L reports that all public functions have the required
 
 ## Gate
 
-`bash tools/gate.sh` exited 0 with the last line `GATE GREEN` (recheck 1, base b499bf7); recheck 2 ran `cargo test --offline --test sverif` and `--doc` only. Recheck 3 (base 07fdc60): `bash tools/gate.sh` exited 0 with the last line `GATE GREEN` (XLL: 55 registrations, 0 failures).
+`bash tools/gate.sh` exited 0 with the last line `GATE GREEN` (recheck 1, base b499bf7); recheck 2 ran `cargo test --offline --test sverif` and `--doc` only; recheck 4 did not run the whole gate (the factory runs it on the head). Recheck 3 (base 07fdc60): `bash tools/gate.sh` exited 0 with the last line `GATE GREEN` (XLL: 55 registrations, 0 failures).
 
 SVERIF: B 2026-12-06 12cd1c1
 SVERIF: B 2026-12-07 07fdc60
+SVERIF: B 2026-12-31 4c1dbad

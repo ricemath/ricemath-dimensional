@@ -1,0 +1,1 @@
+- Recheck the open SVERIF findings on the repaired base: F1 to F4 closed with test evidence, F5 (D1.16) kept as a limit, grade B.
