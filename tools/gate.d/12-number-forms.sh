@@ -11,6 +11,7 @@ target/capi/number-forms
 
 step "Python number forms: generated table and stubs"
 python3 -I tools/gen_python_forms.py --check
+
 step "JavaScript number forms: generated adapters and index coverage"
 python3 -I tools/gen_wasm_number_forms.py --check
 cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-dimensional-wasm
