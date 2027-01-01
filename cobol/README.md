@@ -1359,20 +1359,28 @@ These calls take and give the records of the copybooks `RMDIM`, `RMRATIONAL` and
 
 ### `dimension_product`
 
+**In plain words:** Finds the kind of measurement you get when you multiply two quantities. Use it to check the units of a calculation.
+
 - **Call:** `CALL "rm_dimensional_dimension_product" USING BY REFERENCE DIM-A BY REFERENCE DIM-B BY REFERENCE DIM-OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
 - **Result:** `DIM-OUT` (copybook `RMDIM`) holds the sum of the exponents of `DIM-A` and `DIM-B`. An exponent that overflows gives a status other than 0.
 
 ### `dimension_quotient`
+
+**In plain words:** Finds the kind of measurement you get when you divide two quantities. Use it to check the units of a calculation.
 
 - **Call:** `CALL "rm_dimensional_dimension_quotient" USING BY REFERENCE DIM-A BY REFERENCE DIM-B BY REFERENCE DIM-OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
 - **Result:** `DIM-OUT` holds the exponents of `DIM-A` minus those of `DIM-B`.
 
 ### `dimension_power`
 
+**In plain words:** Finds the kind of measurement you get when you raise a quantity to a whole-number power. Use it for squares, cubes or inverse quantities.
+
 - **Call:** `CALL "rm_dimensional_dimension_power" USING BY REFERENCE DIM-A BY VALUE K BY REFERENCE DIM-OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
 - **Result:** `DIM-OUT` holds the exponents of `DIM-A` times the integer `K` (`BINARY-LONG`).
 
 ### `rational_new`
+
+**In plain words:** Makes an exact fraction from two whole numbers. Use it when rounding would lose information.
 
 - **Call:** `CALL "rm_dimensional_rational_new" USING BY VALUE NUM BY VALUE DEN BY REFERENCE RAT-OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
 - **Result:** `RAT-OUT` (copybook `RMRATIONAL`) holds the reduced fraction; `DEN` must not be 0.
