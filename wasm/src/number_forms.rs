@@ -3,14 +3,20 @@ use super::{COUNT, Fault, core, int};
 use ricemath_dimensional::{Error, ExactNumber, Fraction, convection, flow, forces, heat, mass};
 
 fn integer(parts: &[f64]) -> Result<i64, Fault> {
-    let [low, high] = parts else { return Err(COUNT) };
+    let [low, high] = parts else {
+        return Err(COUNT);
+    };
     let low = u32::try_from(int(*low)?).map_err(|_| COUNT)?;
     let high = u32::try_from(int(*high)?).map_err(|_| COUNT)?;
     let bytes = (u64::from(low) | (u64::from(high) << 32)).to_le_bytes();
     Ok(i64::from_le_bytes(bytes))
 }
 
-fn inputs<const N: usize>(args: &[f64], rounded: bool, names: &[&str]) -> Result<[Fraction; N], Fault> {
+fn inputs<const N: usize>(
+    args: &[f64],
+    rounded: bool,
+    names: &[&'static str],
+) -> Result<[Fraction; N], Fault> {
     if args.len() != N * 4 {
         return Err(COUNT);
     }
@@ -21,9 +27,13 @@ fn inputs<const N: usize>(args: &[f64], rounded: bool, names: &[&str]) -> Result
             name,
             reason: "zero denominator or integer not exactly representable in f64",
         };
-        let fraction = core(Fraction::new(i128::from(num), i128::from(den)).ok_or_else(invalid), names)?;
+        let fraction = core(
+            Fraction::new(i128::from(num), i128::from(den)).ok_or_else(invalid),
+            names,
+        )?;
         if rounded && fraction.denom() == 1 {
-            let whole = u64::try_from(fraction.numer().unsigned_abs()).map_err(|_| Fault::Core(super::fault_of(&invalid(), names)))?;
+            let whole = u64::try_from(fraction.numer().unsigned_abs())
+                .map_err(|_| Fault::Core(super::fault_of(&invalid(), names)))?;
             if whole.to_f64().is_none() {
                 return core(Err(invalid()), names);
             }

@@ -50,6 +50,7 @@ def outputs() -> dict[str, str]:
     dispatch += "}\n"
     return {
         "wasm/js/number_forms_generated.js": BANNER + "export const forms = "
+        + "/** @type {{name: string, args: string[], member: string, f32?: string, ratio?: string, integer?: string}[]} */\n"
         + json.dumps(metadata, indent=2) + ";\n",
         "wasm/js/number_forms.d.ts": BANNER
         + 'import type {Rational} from "./dimensional.js";\n'

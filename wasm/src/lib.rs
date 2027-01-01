@@ -678,7 +678,9 @@ pub extern "C" fn rm_dimensional_wasm_call_f32(function: u32) -> i32 {
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_dimensional_wasm_call_ratio(function: u32) -> i32 {
     run_with(function, |number, args, out| {
-        let name = usize::try_from(number).ok().and_then(|i| FUNCTION_NAMES.get(i))
+        let name = usize::try_from(number)
+            .ok()
+            .and_then(|i| FUNCTION_NAMES.get(i))
             .ok_or(Fault::BadCall("the function number is unknown"))?;
         number_forms::call(name.to_bytes(), args, out)
     })
