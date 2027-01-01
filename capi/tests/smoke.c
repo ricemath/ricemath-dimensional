@@ -210,9 +210,35 @@ static void metadata(void) {
     CHECK(strcmp(rm_dimensional_error_kind_name(99), "unknown") == 0);
     CHECK(rm_dimensional_version()[0] != '\0');
 }
+/* Given double columns, each batch preserves scalar bits and its first error. */
+#define BATCH_TEST(name, params, scalar_params) \
+static void batch_##name(size_t n) { \
+    double a[65], b[65], c[65], d[65], out[65]; \
+    size_t index = 99; \
+    for (size_t i = 0; i < 65; ++i) { a[i] = (double)i + 0.5; b[i] = 2; c[i] = 4; d[i] = 8; } \
+    (void)c; (void)d; \
+    CHECK(rm_dimensional_##name##_batch params == 0); \
+    CHECK(index == SIZE_MAX); \
+    for (size_t i = 0; i < n; ++i) { \
+        double expected = 0; \
+        CHECK(rm_dimensional_##name scalar_params == 0); \
+        CHECK(memcmp(&out[i], &expected, sizeof(double)) == 0); \
+    } \
+}
+BATCH_TEST(reynolds, (a,n,b,n,c,n,d,n,out,n,&index,NULL), (a[i],b[i],c[i],d[i],&expected,NULL))
+BATCH_TEST(mach, (a,n,b,n,out,n,&index,NULL), (a[i],b[i],&expected,NULL))
+BATCH_TEST(prandtl, (a,n,b,n,c,n,out,n,&index,NULL), (a[i],b[i],c[i],&expected,NULL))
+BATCH_TEST(nusselt, (a,n,b,n,c,n,out,n,&index,NULL), (a[i],b[i],c[i],&expected,NULL))
+static void batches(void) {
+    const size_t lengths[] = {0, 1, 64, 65};
+    for (size_t i = 0; i < 4; ++i) {
+        batch_reynolds(lengths[i]); batch_mach(lengths[i]);
+        batch_prandtl(lengths[i]); batch_nusselt(lengths[i]);
+    }
+}
 int main(void) {
     layouts(); numbers(); matrices(); arithmetic(); text_and_catalog(); errors(); metadata();
-    details();
+    details(); batches();
     printf("%zu checks\n", checks);
     return failed;
 }

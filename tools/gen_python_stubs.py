@@ -59,10 +59,18 @@ def generate(text: str) -> str:
             out += ["@overload", line, "@overload", f"def {name}({wide}) -> _Num: ..."]
         else:
             out.append(line)
-    out = [line for line in out if not re.match(r"^def (reynolds|mach|prandtl|nusselt)_batch\(", line)]
-    for name, params in (("reynolds", "rho v l mu"), ("mach", "v c"), ("prandtl", "cp mu k"), ("nusselt", "h l k")):
+    out = [
+        line for line in out if not re.match(r"^def (reynolds|mach|prandtl|nusselt)_batch\(", line)
+    ]
+    for name, params in (
+        ("reynolds", "rho v length mu"),
+        ("mach", "v c"),
+        ("prandtl", "cp mu k"),
+        ("nusselt", "h length k"),
+    ):
         arguments = ", ".join(f"{p}: object" for p in params.split())
-        out.append(f"def {name}_batch({arguments}) -> tuple[array[float], tuple[int, DimensionalError] | None]: ...")
+        result = "tuple[array[float], tuple[int, DimensionalError] | None]"
+        out.append(f"def {name}_batch({arguments}) -> {result}: ...")
     if "from array import array" not in out:
         out.insert(0, "from array import array")
     body = re.sub(r"\n{3,}", "\n\n", "\n".join(out)) + "\n"

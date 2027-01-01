@@ -1,9 +1,12 @@
 """One C call per table, with caller-visible row errors and owned double arrays."""
 
+from __future__ import annotations
+
 import array
 import ctypes as ct
 import inspect
 from collections.abc import Callable
+from typing import Any, cast
 
 from ._errors import DimensionalError, check
 from ._native import LIB, PROTOTYPES, TYPES, ctype
@@ -11,13 +14,15 @@ from ._native import LIB, PROTOTYPES, TYPES, ctype
 
 def _column(value: object) -> array.array[float]:
     """Copy a double buffer into aligned, owned storage, including read-only buffers."""
-    view = memoryview(value)
+    view = memoryview(cast("Any", value))
     if view.ndim != 1:
-        raise ValueError("batch inputs must be one-dimensional double buffers")
+        message = "batch inputs must be one-dimensional double buffers"
+        raise ValueError(message)
     if view.format in {"B", "b", "c"}:
         view = memoryview(view.tobytes()).cast("d")
     if view.format not in {"d", "@d", "=d"} or view.itemsize != ct.sizeof(ct.c_double):
-        raise TypeError("batch inputs must contain native doubles")
+        message = "batch inputs must contain native doubles"
+        raise TypeError(message)
     return array.array("d", view.tolist())
 
 
@@ -27,7 +32,7 @@ def _call(
     """Keep buffers alive for one C call and return the first element error as data."""
     columns = [_column(value) for value in values]
     result = array.array("d", [0.0]) * len(columns[0])
-    owned = columns + [result]
+    owned = [*columns, result]
     pointers = [
         (ct.c_double * len(column)).from_buffer(column) if column else (ct.c_double * 1)()
         for column in owned
@@ -48,10 +53,10 @@ def _call(
 
 
 def reynolds_batch(
-    rho: object, v: object, l: object, mu: object
+    rho: object, v: object, length: object, mu: object
 ) -> tuple[array.array[float], tuple[int, DimensionalError] | None]:
     """Apply Reynolds to double buffers; return (values, first_failure)."""
-    return _call("reynolds_batch", (rho, v, l, mu))
+    return _call("reynolds_batch", (rho, v, length, mu))
 
 
 def mach_batch(
@@ -69,10 +74,10 @@ def prandtl_batch(
 
 
 def nusselt_batch(
-    h: object, l: object, k: object
+    h: object, length: object, k: object
 ) -> tuple[array.array[float], tuple[int, DimensionalError] | None]:
     """Apply Nusselt to double buffers; return (values, first_failure)."""
-    return _call("nusselt_batch", (h, l, k))
+    return _call("nusselt_batch", (h, length, k))
 
 
 FUNCTIONS: dict[str, Callable] = {
