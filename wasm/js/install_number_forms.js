@@ -27,9 +27,15 @@ function whole(parts) {
 /** Install the generated suffix forms before the precision group is frozen.
  * @param {Record<string, (...args: any[]) => any>} functions
  * @param {(name: string, args: number[], mode: string) => readonly number[]} call
- * @param {(reason: string) => Error} bad */
-export function installNumberForms(functions, call, bad) {
+ * @param {(reason: string) => Error} bad
+ * @param {Record<string, (...args: any[]) => any>} singles */
+export function installNumberForms(functions, call, bad, singles) {
   for (const form of forms) {
+    if (form.structured && form.f32) {
+      const single = singles[form.member];
+      functions[form.f32] = (...args) => single(...args);
+      continue;
+    }
     if (form.f32) functions[form.f32] = (...args) => {
       if (args.length !== form.args.length || args.some((v) => typeof v !== "number")) throw bad("wrong f32 arguments");
       return Math.fround(call(form.name, args.map(Math.fround), "call_f32")[0]);

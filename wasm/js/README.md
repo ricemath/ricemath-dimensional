@@ -2199,9 +2199,9 @@ The shared index marks `knudsenRatio` and `knudsenI64` unavailable because its
 formula parser treats the parameter `lambda` as a keyword. `piValueRatio`,
 `piValueI64`, `prototypeValueRatio` and `prototypeValueI64` are absent in the index:
 the ratio generator cannot yet handle their fraction and value lists.
-`piValueF32` and `prototypeValueF32` have no suffix adapter: their structured
-argument transport allocates lists in the wasm binding. Use the existing
-`m.f32.piValue` and `m.f32.prototypeValue` bindings for these structured calls.
+`piValueF32` and `prototypeValueF32` accept the same structured arguments as
+their plain functions and use the existing single-precision bindings. The ratio
+suffix forms for these list inputs have no implementation in the shared index.
 Other functions without real parameters keep their existing types and have no
 number suffix. A dimension has seven integer `exponents` in M L T I Theta N J
 order. Existing fraction and dimension operations keep their safe integer input

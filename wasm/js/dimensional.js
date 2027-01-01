@@ -167,8 +167,8 @@ export async function load(given) {
   const count = invoke("function_count");
   const functionNames = Object.freeze(Array.from({length: count}, (_, i) => text(invoke("function_name", i))));
   const version = text(invoke("version"));
-  /** @param {boolean} single @returns {Functions} */
-  const precision = (single) => {
+  /** @param {boolean} single @param {Functions} [singles] @returns {Functions} */
+  const precision = (single, singles) => {
     /** @param {string} name @param {ArrayLike<number>} args @param {string} [mode] @returns {readonly number[]} */
     const call = (name, args, mode = single ? "call_f32" : "call") => {
       const number = functionNames.indexOf(name);
@@ -250,8 +250,9 @@ export async function load(given) {
         return result[0];
       };
     }
-    installNumberForms(functions, call, bad);
+    installNumberForms(functions, call, bad, singles ?? functions);
     return Object.freeze(functions);
   };
-  return Object.freeze({version, exports, functionNames, f64: precision(false), f32: precision(true)});
+  const f32 = precision(true);
+  return Object.freeze({version, exports, functionNames, f64: precision(false, f32), f32});
 }

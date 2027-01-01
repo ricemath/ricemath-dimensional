@@ -22,7 +22,8 @@ fn inputs<const N: usize>(
     }
     let mut values = [Fraction::from_int(0); N];
     for ((value, parts), name) in values.iter_mut().zip(args.chunks_exact(4)).zip(names) {
-        let (num, den) = (integer(&parts[..2])?, integer(&parts[2..])?);
+        let (numerator, denominator) = parts.split_at_checked(2).ok_or(COUNT)?;
+        let (num, den) = (integer(numerator)?, integer(denominator)?);
         let invalid = || Error::InvalidInput {
             name,
             reason: "zero denominator or integer not exactly representable in f64",

@@ -11,7 +11,7 @@ const lines = readFileSync(new URL("docs/number-forms.tsv", root), "utf8").trim(
 const columns = lines.shift().split("\t");
 const rows = lines.map((line) => Object.fromEntries(line.split("\t").map((value, i) => [columns[i], value])));
 const member = (name) => name.replace(/_(\w)/g, (_, c) => c.toUpperCase());
-const page = readFileSync(new URL("wasm/js/README.md", root), "utf8");
+
 const declarations = readFileSync(new URL("wasm/js/number_forms.d.ts", root), "utf8");
 const close = (a, b) => assert.ok(Math.abs(a - b) <= 1e-12 * Math.abs(b) + Number.MIN_VALUE, `${a} != ${b}`);
 
@@ -34,7 +34,11 @@ test("Given the index, when coverage and examples run, then every form exists or
         continue;
       }
       if (!scalar) {
-        assert.ok(page.includes(`\`${name}${suffix}\``), `no reason for ${name}${suffix}`);
+        assert.equal(typeof m.f64[name + suffix], "function", name + suffix);
+        assert.ok(declarations.includes(`${name}${suffix}(`), name + suffix);
+        const args = name === "piValue" ? [[{num: -1n, den: 1n}], [4]] : [[{num: 1n, den: 1n}], [4], [1], 0];
+        assert.equal(m.f64[name + suffix](...args), m.f32[name](...args));
+        assert.equal(m.f32[name + suffix](...args), m.f32[name](...args));
         continue;
       }
       assert.equal(typeof m.f64[name + suffix], "function", name + suffix);
