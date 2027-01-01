@@ -34,15 +34,45 @@ fn assistant_groups_number_forms_under_the_plain_function() {
         "-c",
         r#"import runpy
 from types import ModuleType
-public = runpy.run_path('tools/check_assistant.py')['public']
+checker = runpy.run_path('tools/check_assistant.py')
+public = checker['public']
 package = ModuleType('example')
 for name in ('mach', 'mach_f32', 'mach_ratio', 'mach_i64', 'standalone_ratio'):
     exec(f'def {name}(): pass', vars(package))
 assert set(public(package)) == {'mach', 'standalone_ratio'}
+entry = {'function': 'mach', 'forms': ['mach_f32', 'mach_ratio', 'mach_i64']}
+data = {'functions': [entry]}
+assert checker['check_forms'](data, package) == []
+for aliases in (['mach_f32'], ['mach_f32', 'mach_ratio', 'mach_i64', 'mach_exact']):
+    entry['forms'] = aliases
+    assert checker['check_forms'](data, package)
 "#,
     ]) else {
         return;
     };
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+}
+
+#[test]
+fn assistant_examples_and_form_index_are_current() {
+    // Given the new integer dispatch, when catalogue examples run, then their recorded results and aliases agree.
+    let library = root().join("target/release/libricemath_dimensional_capi.so");
+    if !library.exists() {
+        eprintln!("SKIP: needs the release C library");
+        return;
+    }
+    let output = Command::new("python3")
+        .args(["tools/check_assistant.py", "pyrmathdimensional"])
+        .current_dir(root())
+        .env("PYTHONPATH", root().join("python"))
+        .env("PYTHONDONTWRITEBYTECODE", "1")
+        .env("RICEMATH_DIMENSIONAL_LIB", library)
+        .output()
+        .unwrap();
     assert!(
         output.status.success(),
         "{}",
