@@ -17,7 +17,11 @@ public final class CoverageTest {
   private static final Map<String, String> EXCEPTIONS =
       Map.of(
           "rm_dimensional_error_kind", "status codes",
-          "rm_dimensional_error_kind_name", "status codes");
+          "rm_dimensional_error_kind_name", "status codes",
+          "rm_dimensional_reynolds_batch", "the batch calls of this language come with its own task",
+          "rm_dimensional_mach_batch", "the batch calls of this language come with its own task",
+          "rm_dimensional_prandtl_batch", "the batch calls of this language come with its own task",
+          "rm_dimensional_nusselt_batch", "the batch calls of this language come with its own task");
 
   private CoverageTest() {}
 
@@ -44,7 +48,7 @@ public final class CoverageTest {
     while (m.find()) {
       names.add(m.group(1));
     }
-    Check.equal(195, names.size(), "count of functions in the header");
+    Check.equal(199, names.size(), "count of functions in the header");
     int covered = 0;
     for (String name : names) {
       String bare = name.substring("rm_dimensional_".length());

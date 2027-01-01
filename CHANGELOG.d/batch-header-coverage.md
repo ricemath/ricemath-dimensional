@@ -1,0 +1,1 @@
+- Record the four C batch exports in the Java and C# coverage exceptions and pages, and check the updated Java header count.
