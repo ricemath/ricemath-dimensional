@@ -3,6 +3,14 @@
 The workspace member `wasm/` builds a WebAssembly module with a plain C ABI: no wasm-bindgen and no
 import. It uses the code and the detail struct of the C library `capi/`. The package `@ricemath/dimensional` is on npm.
 
+## Argument errors
+
+For numeric domain errors, the first invalid argument in signature order is reported,
+even when a numerator is zero. All arguments must pass validation before evaluation.
+An argument that becomes nonfinite after conversion to `f32` gives `InvalidInput`
+(`invalid_input` in the C status). A result overflow with valid finite inputs gives
+`NoValue` (`no_value` in the C status).
+
 ## Status
 
 | Part | Content | State |

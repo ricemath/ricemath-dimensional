@@ -19,3 +19,35 @@ checks the folders, the header and this table, and the gate runs it.
 | perl | rational_checked_neg | the name is `Math::RiceMath::Dimensional::Rational->checked_neg` |
 | perl | rational_checked_sub | the name is `Math::RiceMath::Dimensional::Rational->checked_sub` |
 | perl | rational_new | the name is `Math::RiceMath::Dimensional::Rational->new` |
+| ada | catalog_len | the name is Ricemath_Dimensional.Catalog.Catalog'Length |
+| ada | echelon_form | the name is Ricemath_Dimensional.Matrix.Make_Echelon |
+| ada | rational_checked_add | the name is Ricemath_Dimensional.Matrix.Checked_Add |
+| ada | rational_checked_div | the name is Ricemath_Dimensional.Matrix.Checked_Div |
+| ada | rational_checked_mul | the name is Ricemath_Dimensional.Matrix.Checked_Mul |
+| ada | rational_checked_neg | the name is Ricemath_Dimensional.Matrix.Checked_Neg |
+| ada | rational_checked_sub | the name is Ricemath_Dimensional.Matrix.Checked_Sub |
+| ada | rational_new | the name is Ricemath_Dimensional.Matrix.Reduce |
+| wasm | *_ratio | the forms of this language come with its own task |
+| wasm | *_i64 | the forms of this language come with its own task |
+| go | *_ratio | the forms of this language come with its own task |
+| go | *_i64 | the forms of this language come with its own task |
+| ada | *_ratio | the forms of this language come with its own task |
+| ada | *_i64 | the forms of this language come with its own task |
+| r | *_ratio | the forms of this language come with its own task |
+| r | *_i64 | the forms of this language come with its own task |
+| java | *_ratio | the forms of this language come with its own task |
+| java | *_i64 | the forms of this language come with its own task |
+| csharp | *_ratio | the forms of this language come with its own task |
+| csharp | *_i64 | the forms of this language come with its own task |
+| fortran | *_ratio | the forms of this language come with its own task |
+| fortran | *_i64 | the forms of this language come with its own task |
+| cobol | *_ratio | the forms of this language come with its own task |
+| cobol | *_i64 | the forms of this language come with its own task |
+| perl | *_ratio | the forms of this language come with its own task |
+| perl | *_i64 | the forms of this language come with its own task |
+| matlab | *_ratio | the forms of this language come with its own task |
+| matlab | *_i64 | the forms of this language come with its own task |
+| excel | *_ratio | the forms of this language come with its own task |
+| excel | *_i64 | the forms of this language come with its own task |
+| excel-xll | *_ratio | the forms of this language come with its own task |
+| excel-xll | *_i64 | the forms of this language come with its own task |

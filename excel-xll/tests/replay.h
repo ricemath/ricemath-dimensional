@@ -6,6 +6,8 @@ static int coverage(HMODULE dll) {
         "strouhal", "knudsen", "weber", "capillary", "bond", "archimedes", "galilei", "morton", "ohnesorge", "dean", "rossby", "ekman", "cauchy", "stokes_number", "hartmann",
         "prandtl", "nusselt", "biot", "peclet", "stanton", "fourier", "jakob", "stefan", "graetz", "boiling",
         "schmidt", "sherwood", "lewis", "mass_peclet", "damkohler", "thiele_modulus", "mass_stanton", "mass_biot",
+        "dimension_power", "dimension_product", "dimension_quotient", "echelon_form",
+        "rational_new", "rational_checked_add", "rational_checked_sub", "rational_checked_mul", "rational_checked_div", "rational_checked_neg", "version",
         "rank", "product_dimension", "format_dimension", "parse_dimension", "nullspace_basis", "default_repeating", "repeating_by_preference", "is_repeating_set", "pi_groups", "pi_value", "prototype_value"
     };
     int missing = 0;
@@ -49,6 +51,27 @@ static XLOPER12 *invoke_similarity(HMODULE dll, const char *proc, const char *na
         if (n != head+2*k+1) { return NULL; }
         v[2] = vector(storage[2], a+head+k, k); LOAD(Prototype, f, proc); return f(&v[0], &v[1], &v[2], a[n-1]);
 }
+static XLOPER12 *invoke_exact(HMODULE dll, const char *proc, const char *name, const double *a, size_t n) {
+    static XLOPER12 storage[2][1024]; static XLOPER12 v[2];
+    if (strcmp(name, "dimension_power") == 0) {
+        if (n != 8) { return NULL; } v[0] = vector(storage[0], a, 7); LOAD(Format, f, proc); return f(&v[0], a[7]);
+    }
+    if (strcmp(name, "dimension_product") == 0 || strcmp(name, "dimension_quotient") == 0) {
+        if (n != 14) { return NULL; }
+        v[0] = vector(storage[0], a, 7); v[1] = vector(storage[1], a+7, 7);
+        LOAD(Pair, f, proc); return f(&v[0], &v[1]);
+    }
+    if (strncmp(name, "rational_checked_", 17) == 0) {
+        v[0] = vector(storage[0], a, n >= 2 ? 2 : n);
+        if (strcmp(name, "rational_checked_neg") == 0) { LOAD(One, f, proc); return f(&v[0]); }
+        if (n != 4) { return NULL; } v[1] = vector(storage[1], a+2, 2);
+        LOAD(Pair, f, proc); return f(&v[0], &v[1]);
+    }
+    if (strcmp(name, "echelon_form") == 0) {
+        v[0] = vector(storage[0], a, n); LOAD(One, f, proc); return f(&v[0]);
+    }
+    return NULL;
+}
 static XLOPER12 *invoke_list(HMODULE dll, const char *proc, const char *name, const double *a, size_t n) {
     static XLOPER12 storage[3][1024]; static XLOPER12 v[3]; XCHAR text[1025] = {0};
     if (strcmp(name, "parse_dimension") == 0 || strcmp(name, "find") == 0) {
@@ -79,6 +102,9 @@ static XLOPER12 *invoke(HMODULE dll, size_t row, const double *a, size_t n) {
     if (strcmp(rows[row].type, TYPE_FOUR) == 0 && n == 4) { LOAD(Four, f, proc); return f(a[0], a[1], a[2], a[3]); }
     if (strcmp(rows[row].type, TYPE_FIVE) == 0 && n == 5) { LOAD(Five, f, proc); return f(a[0], a[1], a[2], a[3], a[4]); }
     if (strcmp(rows[row].type, TYPE_SIX) == 0 && n == 6) { LOAD(Six, f, proc); return f(a[0], a[1], a[2], a[3], a[4], a[5]); }
+    if (strncmp(proc+4, "dimension_", 10) == 0 || strncmp(proc+4, "rational_", 9) == 0 || strcmp(proc+4, "echelon_form") == 0) {
+        return invoke_exact(dll, proc, proc+4, a, n);
+    }
     return invoke_list(dll, proc, proc+4, a, n);
 }
 static int bits_equal(double a, double b) {
@@ -108,6 +134,7 @@ typedef struct { size_t total; size_t checked; size_t skipped; size_t difference
 static size_t registered_row(const char *name) {
     size_t row = 0; for (; row < sizeof(rows)/sizeof(rows[0]); ++row) { if (strcmp(rows[row].proc+4, name) == 0) { break; } } return row;
 }
+static void exact_echelon(HMODULE dll, const double *values, size_t count);
 static void replay_line(HMODULE dll, char *line, Replay *r) {
     char *fields[8]; char *context = NULL; size_t count = 0;
     for (char *part = strtok_s(line, "\t\r\n", &context); part != NULL && count < 8; part = strtok_s(NULL, "\t\r\n", &context)) { fields[count++] = part; }
@@ -118,6 +145,7 @@ static void replay_line(HMODULE dll, char *line, Replay *r) {
     double a[1024] = {0}; double expected[1024] = {0}; size_t an = unhex(fields[4], a); size_t en = unhex(fields[5], expected);
     int32_t status = (int32_t)strtol(fields[6], NULL, 10); int ok = 0;
     if (an <= 1024 && en <= 1024) { ok = compare(invoke(dll, row, a, an), expected, en, status); }
+    if (status == 0 && an <= 112 && strcmp(fields[2], "rank") == 0) { exact_echelon(dll, a, an); }
     ++r->checked; if (status == 0 && ok != 0) { ++r->hits[row]; }
     if (ok == 0) {
         if (r->differences < 10) { (void)fprintf(stderr, "Replay differs: %s %s status %ld\n", fields[2], fields[3], (long)status); } ++r->differences;
@@ -129,10 +157,12 @@ static int replay(HMODULE dll, const char *path) {
     while (fgets(line, (int)sizeof(line), file) != NULL) {
         if (strncmp(line, "END ", 4) == 0) { end_count = (size_t)strtoull(line+4, NULL, 10); ended = 1; continue; }
         if (strncmp(line, "R\t", 2) == 0) { ++r.total; replay_line(dll, line, &r); }
+        if (strncmp(line, "B\t", 2) == 0) { replay_line(dll, line, &r); }
     }
     if (ferror(file) != 0 || ended == 0 || r.total != end_count || r.checked == 0) { ++r.differences; }
     (void)fclose(file);
-    for (size_t i = 0; i < sizeof(rows)/sizeof(rows[0]); ++i) { if (r.hits[i] == 0) { (void)fprintf(stderr, "No valid replay for %s\n", rows[i].proc); ++r.differences; } }
+    /* Version is checked against C metadata; echelon is checked for every valid rank replay. */
+    for (size_t i = 0; i < sizeof(rows)/sizeof(rows[0]); ++i) { if (r.hits[i] == 0 && strcmp(rows[i].proc, "xll_version") != 0 && strcmp(rows[i].proc, "xll_echelon_form") != 0) { (void)fprintf(stderr, "No valid replay for %s\n", rows[i].proc); ++r.differences; } }
     (void)printf("XLL replay: %llu lines, %llu f64 checked, %llu unregistered, %llu differences\n", (unsigned long long)r.total, (unsigned long long)r.checked, (unsigned long long)r.skipped, (unsigned long long)r.differences);
     return r.differences == 0 ? 0 : 1;
 }

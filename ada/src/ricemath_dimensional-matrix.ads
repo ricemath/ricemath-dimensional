@@ -38,12 +38,26 @@ is
    --  Num / Den in lowest terms, Den > 0.
    --  Invalid_Input "divisor" when Den = 0; No_Value when it does not fit.
    function Reduce (Num, Den : Wide) return Rational_Results.Result;
+   --  Reduced sum, difference and product; No_Value on overflow.
+   --  Inputs are reduced rationals with positive denominators.
+   function Checked_Add (A, B : Rational) return Rational_Results.Result;
+   function Checked_Sub (A, B : Rational) return Rational_Results.Result;
+   function Checked_Mul (A, B : Rational) return Rational_Results.Result;
    --  A / B. Errors as Reduce.
    function Checked_Div (A, B : Rational) return Rational_Results.Result;
    --  -A. No_Value when it does not fit.
    function Checked_Neg (A : Rational) return Rational_Results.Result;
    --  A - F * P with one reduction. Errors as Reduce.
    function Sub_Mul (A, F, P : Rational) return Rational_Results.Result;
+
+   --  Combine all seven base exponents without the matrix input bound.
+   --  No_Value when any result exponent does not fit Integer.
+   function Dimension_Product
+     (A, B : Dimension) return Dimension_Results.Result;
+   function Dimension_Quotient
+     (A, B : Dimension) return Dimension_Results.Result;
+   function Dimension_Power
+     (A : Dimension; K : Integer) return Dimension_Results.Result;
 
    --  Invalid_Input "vars" unless 1 to Max_Variables variables, each
    --  exponent at most Max_Exponent in magnitude. Value = Vars'Length.
