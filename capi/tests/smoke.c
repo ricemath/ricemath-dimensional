@@ -214,7 +214,11 @@ static void metadata(void) {
 /* Given double columns, each batch preserves scalar bits and its first error. */
 #define BATCH_TEST(name, params, scalar_params) \
 static void batch_##name(size_t n) { \
-    double a[65], b[65], c[65], d[65], out[65]; \
+    double a[65]; \
+    double b[65]; \
+    double c[65]; \
+    double d[65]; \
+    double out[65]; \
     size_t index = 99; \
     for (size_t i = 0; i < 65; ++i) { a[i] = (double)i + 0.5; b[i] = 2; c[i] = 4; d[i] = 8; } \
     (void)c; (void)d; \
@@ -223,7 +227,7 @@ static void batch_##name(size_t n) { \
     for (size_t i = 0; i < n; ++i) { \
         double expected = 0; \
         CHECK(rm_dimensional_##name scalar_params == 0); \
-        CHECK(memcmp(&out[i], &expected, sizeof(double)) == 0); \
+        CHECK(memcmp((const unsigned char *)&out[i], (const unsigned char *)&expected, sizeof(double)) == 0); \
     } \
     if (n > 1) { \
         a[1] = -1; \
