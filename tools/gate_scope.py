@@ -84,7 +84,7 @@ def support_owner(name: str) -> str | None:
     # Longest aliases first: excel-xll is XLL, rather than Excel.
     aliases = {stem: lang for lang, (_, _, stems) in LANGUAGES.items() for stem in stems}
     tokens = "|".join(re.escape(stem) for stem in sorted(aliases, key=len, reverse=True))
-    found = re.findall(rf"(?:^|[-_.])({tokens})(?=$|[-_.])", Path(name).name)
+    found = re.findall(rf"(?:^|[-_./])({tokens})(?=$|[-_./])", name.split("/", 2)[-1])
     owners = {aliases[stem] for stem in found}
     return owners.pop() if len(owners) == 1 else None
 
@@ -219,7 +219,7 @@ def shorten_parts(text: str, langs: set[str]) -> tuple[str, list[str]]:
     bodies, titles = [], []
     for part in sorted((ROOT / "tools/gate.d").glob("[0-9][0-9]-*.sh")):
         body, left_out = shorten(part.read_text(), langs)
-        bodies.append(f"(\n{body}\n)\n")
+        bodies.append(f"(\n:\n{body}\n)\n")
         titles.extend(left_out)
     return loop.sub(lambda _: "".join(bodies), text), titles
 
@@ -263,6 +263,12 @@ def self_test() -> int:
             (["tools/gate.d/70-shared.sh"], None),
             (["tools/language_gaps/go.txt"], {"go"}),
             (["tools/lint/php.toml"], {"php"}),
+            (["tools/lint/php/config.toml"], {"php"}),
+            (["tools/gate.d/70-excel-xll.sh"], {"xll", "excel", "wasm"}),
+            (["tools/gate.d/70-java-kotlin.sh"], None),
+            (["tools/language_gaps/not-a-language.txt"], None),
+            (["docs/validation-report.json"], None),
+            (["docs/design.md", "unknown/file"], None),
             (["tools/lint/clippy.toml"], None),
             (["docs/go.md"], {"go"}),
             (["excel/src/functions.ts"], {"excel", "wasm", "xll"}),
