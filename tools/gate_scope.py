@@ -72,16 +72,21 @@ def owner(name: str) -> str | None:
             own = rf"(docs/{stem}\.md|docs/{stem}/.+|tools/{stem}/.+|tools/gen_{stem}\.\w+)"
             if re.fullmatch(own, name):
                 return lang
-    if name.startswith(("tools/gate.d/", "tools/language_gaps/", "tools/lint/")):
-        # Longest aliases first: excel-xll is XLL, rather than Excel.
-        aliases = {stem: lang for lang, (_, _, stems) in LANGUAGES.items() for stem in stems}
-        tokens = "|".join(re.escape(stem) for stem in sorted(aliases, key=len, reverse=True))
-        found = re.findall(rf"(?:^|[-_.])({tokens})(?=$|[-_.])", Path(name).name)
-        owners = {aliases[stem] for stem in found}
-        return owners.pop() if len(owners) == 1 else None
     if name.startswith("docs/") and Path(name).suffix in {".md", ".txt"}:
         return ""
-    return None
+    return support_owner(name)
+
+
+def support_owner(name: str) -> str | None:
+    """Recognize language names in gate parts, gap lists and lint configuration names."""
+    if not name.startswith(("tools/gate.d/", "tools/language_gaps/", "tools/lint/")):
+        return None
+    # Longest aliases first: excel-xll is XLL, rather than Excel.
+    aliases = {stem: lang for lang, (_, _, stems) in LANGUAGES.items() for stem in stems}
+    tokens = "|".join(re.escape(stem) for stem in sorted(aliases, key=len, reverse=True))
+    found = re.findall(rf"(?:^|[-_.])({tokens})(?=$|[-_.])", Path(name).name)
+    owners = {aliases[stem] for stem in found}
+    return owners.pop() if len(owners) == 1 else None
 
 
 def kept(changed: list[str]) -> set[str] | None:
@@ -99,6 +104,8 @@ def kept(changed: list[str]) -> set[str] | None:
 
 def language(title: str) -> str | None:
     """Return the language of a step title; a title that names two languages belongs to none."""
+    if title in {"Python lint v1", "JavaScript lint v1"}:
+        return None
     found = [
         k for k, (words, _, _) in LANGUAGES.items() if re.match(rf"(?:{words})(?![\w+#])", title)
     ]
@@ -185,9 +192,28 @@ def shorten(text: str, langs: set[str]) -> tuple[str, list[str]]:
         if i in out and (shared or any(uses(later, name) for name in names(body))):
             out.remove(i)
     short = "".join(body for i, (_, body) in enumerate(parts) if i not in out)
-    return short.replace("GATE GREEN", "GATE GREEN (SCOPED)"), [
-        parts[i][0] for i in sorted(out) if parts[i][0]
-    ]
+    left_out = [parts[i][0] for i in sorted(out) if parts[i][0]]
+    short, part_titles = shorten_parts(short, langs)
+    return short.replace("GATE GREEN", "GATE GREEN (SCOPED)"), left_out + part_titles
+
+
+def shorten_parts(text: str, langs: set[str]) -> tuple[str, list[str]]:
+    """Scope each gate part in its original subshell; keep repository checks in mixed parts."""
+    loop = re.compile(
+        r"^for part in tools/gate\.d/\[0-9\]\[0-9\]-\*\.sh; do\n"
+        r"    \[ -f \"\$part\" \] \|\| continue\n"
+        r"    \(\. \"\./\$part\"\)\n"
+        r"done$",
+        re.MULTILINE,
+    )
+    if not loop.search(text):
+        return text, []
+    bodies, titles = [], []
+    for part in sorted((ROOT / "tools/gate.d").glob("[0-9][0-9]-*.sh")):
+        body, left_out = shorten(part.read_text(), langs)
+        bodies.append(f"(\n{body}\n)\n")
+        titles.extend(left_out)
+    return loop.sub(lambda _: "".join(bodies), text), titles
 
 
 async def _run(program: str, *args: str, text: str = "") -> tuple[int, str]:
