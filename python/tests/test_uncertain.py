@@ -194,6 +194,7 @@ def test_stubs_and_batch() -> None:
     tree = ast.parse((ROOT / "python/pyrmathdimensional/__init__.pyi").read_text())
     defs = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "mach"]
     assert len(defs) == 4
+    assert defs[0].returns is not None
     assert ast.unparse(defs[0].returns) == "Fraction"
     defs = defs[1:]
     assert ast.unparse(defs[0].args.args[0].annotation or ast.Pass()) == "float"

@@ -120,7 +120,7 @@ def test_integer_form_refuses_fraction_and_pair() -> None:
     """Given a non-int whole value, when the integer form runs, then it refuses the value."""
     for value in (Fraction(2), (2, 1), True):
         with pytest.raises(TypeError):
-            dim.reynolds_i64(value, 3, 5, 7)
+            getattr(dim, "reynolds_i64")(value, 3, 5, 7)
 
 
 def test_representable_large_integer_in_mixed_call() -> None:

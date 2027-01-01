@@ -23,7 +23,7 @@ def test_wheel_uses_the_pyo3_module() -> None:
     assert vars(dim)["BACKEND"] == "pyo3"
     assert native.__file__ is not None
     assert Path(native.__file__).name.startswith("_native_pyo3.")
-    assert dim.reynolds.__wrapped__ is native.reynolds
+    assert getattr(dim.reynolds, "__wrapped__") is native.reynolds
     assert dim.DimensionalError is native.DimensionalError
     with pytest.raises(dim.DimensionalError) as raised:
         dim.find("no such number")
