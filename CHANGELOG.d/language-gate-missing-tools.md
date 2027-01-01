@@ -1,0 +1,1 @@
+- Kotlin, PHP, Swift and Visual Basic gates now fail with a named missing-tool message instead of reporting that their checks were skipped.

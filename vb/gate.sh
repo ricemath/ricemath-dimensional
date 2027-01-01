@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "${BASH_SOURCE[0]%/*}/.."
 
-command -v dotnet >/dev/null 2>&1 || { echo "SKIPPED: Visual Basic: dotnet is not installed, nothing was tested"; exit 0; }
+command -v dotnet >/dev/null 2>&1 || { echo "MISSING TOOL: dotnet" >&2; exit 1; }
 
 VB_OUT=target/vb
 mkdir -p "$VB_OUT/nosrc"
