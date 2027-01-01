@@ -1353,6 +1353,68 @@ eckert status +0000000000 value 1
 
 <!-- functions:end -->
 
+## Dimension, rational and catalog functions
+
+These calls take and give the records of the copybooks `RMDIM`, `RMRATIONAL` and `RMECHELON`. Each call returns the status code in `STATUS-CODE`; 0 is success. The tests in `cobol/tests/api.cob` call them.
+
+### `dimension_product`
+
+**In plain words:** Finds the kind of measurement you get when you multiply two quantities. Use it to check the units of a calculation.
+
+- **Call:** `CALL "rm_dimensional_dimension_product" USING BY REFERENCE DIM-A BY REFERENCE DIM-B BY REFERENCE DIM-OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
+- **Result:** `DIM-OUT` (copybook `RMDIM`) holds the sum of the exponents of `DIM-A` and `DIM-B`. An exponent that overflows gives a status other than 0.
+
+### `dimension_quotient`
+
+**In plain words:** Finds the kind of measurement you get when you divide two quantities. Use it to check the units of a calculation.
+
+- **Call:** `CALL "rm_dimensional_dimension_quotient" USING BY REFERENCE DIM-A BY REFERENCE DIM-B BY REFERENCE DIM-OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
+- **Result:** `DIM-OUT` holds the exponents of `DIM-A` minus those of `DIM-B`.
+
+### `dimension_power`
+
+**In plain words:** Finds the kind of measurement you get when you raise a quantity to a whole-number power. Use it for squares, cubes or inverse quantities.
+
+- **Call:** `CALL "rm_dimensional_dimension_power" USING BY REFERENCE DIM-A BY VALUE K BY REFERENCE DIM-OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
+- **Result:** `DIM-OUT` holds the exponents of `DIM-A` times the integer `K` (`BINARY-LONG`).
+
+### `rational_new`
+
+**In plain words:** Makes an exact fraction from two whole numbers. Use it when rounding would lose information.
+
+- **Call:** `CALL "rm_dimensional_rational_new" USING BY VALUE NUM BY VALUE DEN BY REFERENCE RAT-OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
+- **Result:** `RAT-OUT` (copybook `RMRATIONAL`) holds the reduced fraction; `DEN` must not be 0.
+
+### `rational_checked_add`, `rational_checked_sub`, `rational_checked_mul`, `rational_checked_div`
+
+- **Call:** `CALL "rm_dimensional_rational_checked_add" USING BY REFERENCE RAT-A BY REFERENCE RAT-B BY REFERENCE RAT-OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
+- **Call:** `CALL "rm_dimensional_rational_checked_sub" USING BY REFERENCE RAT-A BY REFERENCE RAT-B BY REFERENCE RAT-OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
+- **Call:** `CALL "rm_dimensional_rational_checked_mul" USING BY REFERENCE RAT-A BY REFERENCE RAT-B BY REFERENCE RAT-OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
+- **Call:** `CALL "rm_dimensional_rational_checked_div" USING BY REFERENCE RAT-A BY REFERENCE RAT-B BY REFERENCE RAT-OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
+- **Result:** `RAT-OUT` holds the result. An overflow, or a division by a zero fraction, gives a status other than 0.
+
+### `rational_checked_neg`
+
+**In plain words:** Reverses the sign of an exact fraction. Use it when changing the direction of a signed result.
+
+- **Call:** `CALL "rm_dimensional_rational_checked_neg" USING BY REFERENCE RAT-A BY REFERENCE RAT-OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
+- **Result:** `RAT-OUT` holds the negated fraction; an overflow gives a status other than 0.
+
+### `echelon_form`
+
+- **Call:** `CALL "rm_dimensional_echelon_form" USING BY REFERENCE VARS BY VALUE VARS-LEN BY REFERENCE RM-ECHELON BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
+- **Result:** `RM-ECHELON` (copybook `RMECHELON`) holds the rational rows, the pivots, `RM-E-RANK` and `RM-E-VARIABLES`.
+
+### `catalog_len`
+
+- **Call:** `CALL "rm_dimensional_catalog_len" RETURNING CATALOG-LEN`
+- **Result:** The number of entries of the catalog, in a `BINARY-DOUBLE UNSIGNED` item. There is no status code.
+
+### `version`
+
+- **Call:** `CALL "rm_dimensional_version" RETURNING VERSION-PTR`
+- **Result:** A `POINTER` to the version text, ended by a null byte. There is no status code.
+
 ## Functions with arrays
 
 Four C functions take arrays: `rm_dimensional_pi_value`, `rm_dimensional_prototype_value`,
