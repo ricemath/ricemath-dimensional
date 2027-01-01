@@ -11,7 +11,7 @@ import importlib
 from collections.abc import Callable
 from types import ModuleType
 
-from . import _functions
+from . import _functions, _number_forms
 from ._errors import DimensionalError as _CtypesError
 from ._functions import __all__ as __all__
 
@@ -52,6 +52,7 @@ def _public(native: ModuleType | None) -> dict[str, object]:
             names[name] = getattr(native, name)
         elif callable(value) and not isinstance(value, type):
             names[name] = _translated(value, native)
+    _number_forms.install(names)
     return names
 
 
