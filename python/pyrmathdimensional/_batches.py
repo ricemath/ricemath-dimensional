@@ -1,0 +1,89 @@
+"""One C call per table, with caller-visible row errors and owned double arrays."""
+
+import array
+import ctypes as ct
+import inspect
+from collections.abc import Callable
+
+from ._errors import DimensionalError, check
+from ._native import LIB, PROTOTYPES, TYPES, ctype
+
+
+def _column(value: object) -> array.array[float]:
+    """Copy a double buffer into aligned, owned storage, including read-only buffers."""
+    view = memoryview(value)
+    if view.ndim != 1:
+        raise ValueError("batch inputs must be one-dimensional double buffers")
+    if view.format in {"B", "b", "c"}:
+        view = memoryview(view.tobytes()).cast("d")
+    if view.format not in {"d", "@d", "=d"} or view.itemsize != ct.sizeof(ct.c_double):
+        raise TypeError("batch inputs must contain native doubles")
+    return array.array("d", view.tolist())
+
+
+def _call(
+    name: str, values: tuple[object, ...]
+) -> tuple[array.array[float], tuple[int, DimensionalError] | None]:
+    """Keep buffers alive for one C call and return the first element error as data."""
+    columns = [_column(value) for value in values]
+    result = array.array("d", [0.0]) * len(columns[0])
+    owned = columns + [result]
+    pointers = [
+        (ct.c_double * len(column)).from_buffer(column) if column else (ct.c_double * 1)()
+        for column in owned
+    ]
+    arguments: list[object] = []
+    for pointer, column in zip(pointers, owned, strict=True):
+        arguments.extend((pointer, len(column)))
+    index = ct.c_size_t()
+    detail = TYPES["ErrorDetail"]()
+    code = getattr(LIB, "rm_dimensional_" + name)(*arguments, ct.byref(index), ct.byref(detail))
+    try:
+        check(code, detail)
+    except DimensionalError as error:
+        if any(len(column) != len(result) for column in columns):
+            raise
+        return result, (index.value, error)
+    return result, None
+
+
+def reynolds_batch(
+    rho: object, v: object, l: object, mu: object
+) -> tuple[array.array[float], tuple[int, DimensionalError] | None]:
+    """Apply Reynolds to double buffers; return (values, first_failure)."""
+    return _call("reynolds_batch", (rho, v, l, mu))
+
+
+def mach_batch(
+    v: object, c: object
+) -> tuple[array.array[float], tuple[int, DimensionalError] | None]:
+    """Apply Mach to double buffers; return (values, first_failure)."""
+    return _call("mach_batch", (v, c))
+
+
+def prandtl_batch(
+    cp: object, mu: object, k: object
+) -> tuple[array.array[float], tuple[int, DimensionalError] | None]:
+    """Apply Prandtl to double buffers; return (values, first_failure)."""
+    return _call("prandtl_batch", (cp, mu, k))
+
+
+def nusselt_batch(
+    h: object, l: object, k: object
+) -> tuple[array.array[float], tuple[int, DimensionalError] | None]:
+    """Apply Nusselt to double buffers; return (values, first_failure)."""
+    return _call("nusselt_batch", (h, l, k))
+
+
+FUNCTIONS: dict[str, Callable] = {
+    function.__name__: function
+    for function in (reynolds_batch, mach_batch, prandtl_batch, nusselt_batch)
+}
+for _name, _function in FUNCTIONS.items():
+    _function.__signature__ = inspect.signature(_function)
+    _count = len(_function.__signature__.parameters)
+    _layout = "f64* size " * (_count + 1) + "size* ErrorDetail*"
+    _prototype = (ct.c_int32, [ctype(kind) for kind in _layout.split()])
+    PROTOTYPES[_name] = _prototype
+    _native = getattr(LIB, "rm_dimensional_" + _name)
+    _native.restype, _native.argtypes = _prototype

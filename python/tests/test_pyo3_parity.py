@@ -19,6 +19,11 @@ SRC = ROOT / "python/pyo3/src"
 # The public names whose source modules (catalog, nullspace and the exact part of pi) the
 # continuation row adds to the pyo3 module.
 REMAINING = {
+    # The batch calls of this language come with its own task.
+    "reynolds_batch",
+    "mach_batch",
+    "prandtl_batch",
+    "nusselt_batch",
     "catalog",
     "find",
     "nullspace_basis",

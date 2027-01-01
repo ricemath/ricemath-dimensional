@@ -7,7 +7,7 @@ from fractions import Fraction
 from inspect import Parameter, Signature
 from operator import attrgetter
 
-from . import _uncertain
+from . import _batches, _uncertain
 from ._errors import ERRORS, check
 from ._native import LIB, PROTOTYPES, SCALARS, TYPES, LibraryNotFoundError, ctype
 
@@ -231,9 +231,11 @@ _public_types = (Factor, LibraryNotFoundError, Number)
 globals().update(
     ERRORS
     | {n: getattr(_uncertain, n) for n in _UNCERTAIN_NAMES}
-    | {name: factory(name, params) for name, params in FUNCTIONS.items()},
+    | {name: factory(name, params) for name, params in FUNCTIONS.items()}
+    | _batches.FUNCTIONS,
     __all__=[
         *FUNCTIONS,
+        *_batches.FUNCTIONS,
         *ERRORS,
         *_UNCERTAIN_NAMES,
         *(t.__name__ for t in _public_types),
