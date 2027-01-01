@@ -34,3 +34,24 @@ fn gate_scope_self_test_passes() {
         "unexpected output: {text}"
     );
 }
+
+#[test]
+fn given_no_review_base_when_scope_is_requested_then_the_whole_gate_is_required() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    if !root.join("tools/gate_scope.py").is_file() {
+        return;
+    }
+    for base in [None, Some("invalid-base")] {
+        let mut command = Command::new("python3");
+        command
+            .current_dir(root)
+            .args(["-I", "tools/gate_scope.py", "target/unused-scoped-gate.sh"])
+            .env_remove("SKYBUILD_REVIEW_BASE");
+        if let Some(value) = base {
+            command.env("SKYBUILD_REVIEW_BASE", value);
+        }
+        let out = command.output().expect("run the review scope selector");
+        assert_eq!(out.status.code(), Some(3));
+        assert!(out.stdout.is_empty());
+    }
+}

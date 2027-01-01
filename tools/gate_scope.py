@@ -272,16 +272,43 @@ def self_test() -> int:
         )
         if kept(files) != want
     ]
-    for lang in LANGUAGES:
-        short, left_out = shorten(text, {lang})
-        if not valid(short):
-            errors.append(f"{lang}: the shell cannot read the shorter gate")
-        if any(language(title) == lang for title in left_out):
-            errors.append(f"{lang}: its own step is left out")
-        if "GATE GREEN (SCOPED)" not in short:
-            errors.append(f"{lang}: it does not print GATE GREEN (SCOPED)")
+    for lang in [*LANGUAGES, "rust", ""]:
+        files = (
+            [f"{LANGUAGES[lang][1][0]}example"]
+            if lang in LANGUAGES
+            else ["tests/example.rs" if lang else "README.md"]
+        )
+        langs = kept(files)
+        if langs is None:
+            errors.append(f"{lang}: its folder is not recognized")
+            continue
+        errors.extend(selection_errors(text, langs))
     print("\n".join(errors) or "gate_scope self-test: ok")
     return 1 if errors else 0
+
+
+def selection_errors(text: str, langs: set[str]) -> list[str]:
+    """Check actual step selection, shell syntax and repository checks for one scope."""
+    short, left_out = shorten(text, langs)
+    errors = []
+    if not valid(short):
+        errors.append(f"{langs}: the shell cannot read the shorter gate")
+    if any(language(title) in langs for title in left_out):
+        errors.append(f"{langs}: its own step is left out")
+    titles = [match[1] for line in short.splitlines() if (match := STEP.match(line))]
+    if any(language(title) not in {None, *langs} for title in titles):
+        errors.append(f"{langs}: an unrelated language step remains")
+    if ("cargo test" in titles) != ("rust" in langs):
+        errors.append(f"{langs}: wrong Rust test selection")
+    if not {"user pages: shared words and public function coverage", "Python lint v1"} <= set(
+        titles
+    ):
+        errors.append(f"{langs}: repository checks are missing")
+    if "GATE GREEN (SCOPED)" not in short:
+        errors.append(f"{langs}: it does not print GATE GREEN (SCOPED)")
+    if "for part in tools/gate.d/" in short:
+        errors.append(f"{langs}: gate parts are not scoped")
+    return errors
 
 
 def main() -> int:
