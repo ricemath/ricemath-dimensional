@@ -54,7 +54,7 @@ CORE = re.compile(
 )
 NEUTRAL = ("CHANGELOG.d/", "PROVENANCE.d/")
 STEP = re.compile(r'^step "([^"]*)"')
-PATH = re.compile(r"^(export )?PATH=", re.MULTILINE)
+PATH = re.compile(r"^(?:export )?PATH=(?:\"[^\"\n]*\"|'[^'\n]*'|[^\s]+)[ \t]*$", re.MULTILINE)
 SETUP = re.compile(r"\s*(#.*|(export\s+)?[A-Za-z_]\w*=.*|export( \w+)+)?$")
 END = re.compile(r"^(# A step of a task|for \w+ in tools/gate\.d/|printf '\\nGATE GREEN)")
 
@@ -106,6 +106,8 @@ def language(title: str) -> str | None:
     """Return the language of a step title; a title that names two languages belongs to none."""
     if title in {"Python lint v1", "JavaScript lint v1"}:
         return None
+    if title.startswith("JavaScript number forms:"):
+        return "wasm"
     found = [
         k for k, (words, _, _) in LANGUAGES.items() if re.match(rf"(?:{words})(?![\w+#])", title)
     ]
@@ -182,16 +184,22 @@ def shorten(text: str, langs: set[str]) -> tuple[str, list[str]]:
     }
     # The setup lines before a step belong to it.
     out |= {i for i, (title, _) in enumerate(parts) if i and not title and i + 1 in out}
-    # A program of a later step can need a change of PATH, and no text shows that.
-    out -= {i for i in out if PATH.search(parts[i][1])}
     # A step that sets a name or fills a build folder for a later step stays in the gate.
     for i in reversed(range(len(parts))):
         later = "".join(body for k, (_, body) in enumerate(parts) if k > i and k not in out)
         body = parts[i][1]
         shared = folders(body) & folders(later)
-        if i in out and (shared or any(uses(later, name) for name in names(body))):
+        if (
+            i in out
+            and language(parts[i][0]) is None
+            and (shared or any(uses(later, name) for name in names(body)))
+        ):
             out.remove(i)
-    short = "".join(body for i, (_, body) in enumerate(parts) if i not in out)
+    # Keep standalone PATH setup without retaining an unrelated language's tests.
+    short = "".join(
+        body if i not in out else "".join(f"{line}\n" for line in PATH.findall(body))
+        for i, (_, body) in enumerate(parts)
+    )
     left_out = [parts[i][0] for i in sorted(out) if parts[i][0]]
     short, part_titles = shorten_parts(short, langs)
     return short.replace("GATE GREEN", "GATE GREEN (SCOPED)"), left_out + part_titles
