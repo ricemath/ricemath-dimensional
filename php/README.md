@@ -1280,3 +1280,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 | `rm_dimensional_mass_stanton_i64` | the forms of this language come with its own task |
 | `rm_dimensional_mass_biot_ratio` | the forms of this language come with its own task |
 | `rm_dimensional_mass_biot_i64` | the forms of this language come with its own task |
+| `rm_dimensional_reynolds_batch` | the batch calls of this language come with its own task |
+| `rm_dimensional_mach_batch` | the batch calls of this language come with its own task |
+| `rm_dimensional_prandtl_batch` | the batch calls of this language come with its own task |
+| `rm_dimensional_nusselt_batch` | the batch calls of this language come with its own task |

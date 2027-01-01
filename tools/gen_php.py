@@ -267,7 +267,7 @@ def outputs() -> dict[str, str]:
     missing += "| C function | Reason |\n| --- | --- |\n"
     missing += "".join(f"| `{name}` | {reason} |\n"
                        for name, reason in (line.split("\t", 1) for line in left.splitlines())
-                       if name.endswith(("_ratio", "_i64")))
+                       if name.endswith(("_ratio", "_i64", "_batch")))
     readme = readme.split("\n## Number forms supplied separately\n", 1)[0] + missing
     return {
         DECLARATIONS: declarations(types, functions),
