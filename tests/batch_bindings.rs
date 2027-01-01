@@ -59,15 +59,44 @@ for name, count in [('reynolds', 4), ('mach', 2), ('prandtl', 3), ('nusselt', 3)
         else:
             raise AssertionError('invalid buffer accepted')
     assert name + '_batch' in _native.PROTOTYPES
+    columns = [array.array('d', [0.0, 2.0**-500, 2.0**500, 1.25])]
+    columns += [array.array('d', [1.0, 2.0**500, 2.0**-500, 1.25]) for _ in range(count - 1)]
+    values, failure = batch(*columns)
+    for i, value in enumerate(values):
+        try:
+            expected = scalar(*(column[i] for column in columns))
+        except dim.DimensionalError:
+            assert math.isnan(value)
+            assert failure is not None and failure[0] <= i
+        else:
+            assert struct.pack('d', value) == struct.pack('d', expected)
 native_path = Path('python/pyo3/target/debug/lib_native_pyo3.so')
 if native_path.exists():
     spec = importlib.util.spec_from_file_location('pyrmathdimensional._native_pyo3', native_path)
     native = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(native)
     hybrid = dim._public(native)
-    values, failure = hybrid['mach_batch'](array.array('d', [-1.0, 2.0]), array.array('d', [1.0, 1.0]))
-    assert failure[0] == 0 and isinstance(failure[1], native.DimensionalError)
-    assert math.isnan(values[0]) and values[1] == 2.0
+    for name, count in [('reynolds', 4), ('mach', 2), ('prandtl', 3), ('nusselt', 3)]:
+        batch = hybrid[name + '_batch']
+        columns = [array.array('d', [-1.0, 2.0])]
+        columns += [array.array('d', [1.0, 1.0]) for _ in range(count - 1)]
+        values, failure = batch(*columns)
+        assert failure[0] == 0 and isinstance(failure[1], native.InvalidInputError)
+        assert math.isnan(values[0]) and values[1] == 2.0
+        try:
+            hybrid[name](*(column[0] for column in columns))
+        except native.InvalidInputError as expected:
+            assert (failure[1].name, failure[1].reason) == (expected.name, expected.reason)
+        else:
+            raise AssertionError('native scalar must reject invalid input')
+        assert batch(*([array.array('d')] * count)) == (array.array('d'), None)
+        columns[-1] = array.array('d', [1.0])
+        try:
+            batch(*columns)
+        except native.InvalidInputError:
+            pass
+        else:
+            raise AssertionError('unequal lengths must raise the active backend error')
 print('four Python batch calls: buffers, bits, errors, lengths PASS')
 ";
 
