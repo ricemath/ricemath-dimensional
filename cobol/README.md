@@ -1395,6 +1395,8 @@ These calls take and give the records of the copybooks `RMDIM`, `RMRATIONAL` and
 
 ### `rational_checked_neg`
 
+**In plain words:** Reverses the sign of an exact fraction. Use it when changing the direction of a signed result.
+
 - **Call:** `CALL "rm_dimensional_rational_checked_neg" USING BY REFERENCE RAT-A BY REFERENCE RAT-OUT BY REFERENCE RM-DETAIL RETURNING STATUS-CODE`
 - **Result:** `RAT-OUT` holds the negated fraction; an overflow gives a status other than 0.
 
