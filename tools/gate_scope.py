@@ -278,7 +278,7 @@ def self_test() -> int:
         )
         if kept(files) != want
     ]
-    for lang in [*LANGUAGES, "rust", ""]:
+    for lang in (*LANGUAGES, "rust", ""):
         files = (
             [f"{LANGUAGES[lang][1][0]}example"]
             if lang in LANGUAGES
