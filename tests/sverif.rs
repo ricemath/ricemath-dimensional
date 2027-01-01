@@ -1290,16 +1290,42 @@ fn rust_files(dir: &std::path::Path, out: &mut Vec<(String, String)>) {
 fn doc_block(lines: &[&str], i: usize) -> String {
     let mut docs = Vec::new();
     let mut j = i;
+    let mut attribute = false;
     while j > 0 {
         j -= 1;
         let t = lines[j].trim();
-        if t.starts_with("///") {
+        if t.starts_with("///") && !attribute {
             docs.push(t);
-        } else if !t.starts_with("#[") {
+        } else if t.starts_with("#[") {
+            attribute = false;
+        } else if t.ends_with(']') || attribute {
+            attribute = true;
+        } else {
             break;
         }
     }
     docs.join("\n")
+}
+
+#[test]
+fn rustdoc_across_multiline_attributes_stays_attached() {
+    let lines = [
+        "/// # Examples",
+        "/// ```",
+        "/// let value = 1;",
+        "/// ```",
+        "#[deprecated(",
+        "    since = \"0.2.0\",",
+        ")]",
+        "pub type Example = i32;",
+    ];
+    let doc = doc_block(&lines, lines.len() - 1);
+    assert!(doc.contains("# Examples"));
+    assert_eq!(doc.matches("```").count(), 2);
+    assert_eq!(
+        doc_block(&["/// Unrelated.", "", "pub type Other = i32;"], 2),
+        ""
+    );
 }
 
 /// Every `pub fn` of `src/` as (path, name, doc block).
@@ -1631,15 +1657,6 @@ fn d5_14_python_error_types_are_distinct() {
 /// The binding folders; each has a guide `docs/<name>.md`.
 const BINDINGS: &str = "capi wasm go python perl matlab excel excel-xll";
 
-/// True when the report line that starts `<stmt> gaps:` names `key` in backticks.
-fn gap_listed(stmt: &str, key: &str) -> bool {
-    let line_start = format!("{stmt} gaps:");
-    let quoted = format!("`{key}`");
-    repo_text("docs/sverif/report.md")
-        .lines()
-        .any(|l| l.starts_with(&line_start) && l.contains(&quoted))
-}
-
 /// Every public item of `src/` that is not a function, as (path, name, doc block).
 fn public_items() -> Vec<(String, String, String)> {
     let mut files = Vec::new();
@@ -1683,20 +1700,13 @@ fn d6_3_public_items_have_compiled_examples() {
             "{path}: pub fn {name} has no example"
         );
     }
-    // Types and constants: an example, or a name on the report line "D6.3 gaps".
+    // Every item needs an example; a report gap cannot exempt missing documentation.
     let items = public_items();
     assert!(items.len() > 10, "found only {} public items", items.len());
     for (path, name, doc) in &items {
-        let has = doc.contains("```");
-        let listed = gap_listed("D6.3", name);
         assert!(
-            has || listed,
-            "{path}: pub item {name} has no example and is not listed"
-        );
-        // The gaps line names no item that has an example (keeps the list honest).
-        assert!(
-            !(has && listed),
-            "{name} has an example; remove it from the D6.3 gaps line"
+            doc.contains("# Examples") && doc.matches("```").count() >= 2,
+            "{path}: pub item {name} has no example"
         );
     }
 }
@@ -1759,16 +1769,11 @@ fn d6_5_scope_docs_name_every_spec_and_binding() {
         let name = file.trim_end_matches(".yaml");
         let (fns, _) = spec_routes(&std::fs::read_to_string(e.path()).expect("spec"));
         specs += 1;
-        // Each function of the spec is named in the scope docs, or the spec is a listed gap.
+        // Each function of the spec is named in the scope docs.
         let missing: Vec<&String> = fns.iter().filter(|f| !scope.contains(f.as_str())).collect();
-        let listed = gap_listed("D6.5", name);
         assert!(
-            missing.is_empty() || listed,
-            "spec {name}: {missing:?} not named in README.md or PLAN.md and not listed"
-        );
-        assert!(
-            !(missing.is_empty() && listed),
-            "spec {name} is fully named; remove it from the D6.5 gaps line"
+            missing.is_empty(),
+            "spec {name}: {missing:?} not named in README.md or PLAN.md"
         );
     }
     assert!(specs >= 10, "only {specs} specs");
@@ -1777,7 +1782,7 @@ fn d6_5_scope_docs_name_every_spec_and_binding() {
             let dir = format!("{b}/");
             let doc = format!("docs/{b}.md");
             assert!(
-                scope.contains(&dir) || scope.contains(&doc) || gap_listed("D6.5", b),
+                scope.contains(&dir) || scope.contains(&doc),
                 "binding {b} not named in README.md or PLAN.md and not listed"
             );
         }
@@ -1828,15 +1833,7 @@ fn d6_7_error_order_and_f32_overflow_documented() {
     for b in BINDINGS.replace("capi", "c-api").split(' ') {
         let doc = format!("docs/{b}.md");
         let states = repo_text(&doc).to_lowercase().contains("signature order");
-        let listed = gap_listed("D6.7", &doc);
-        assert!(
-            states || listed,
-            "{doc} does not state the signature order and is not listed"
-        );
-        assert!(
-            !(states && listed),
-            "{doc} states the order; remove it from the D6.7 gaps line"
-        );
+        assert!(states, "{doc} does not state the signature order");
     }
     // f32: an argument out of the f32 range is InvalidInput; a result overflow is NoValue.
     let float_docs = format!(
@@ -1847,17 +1844,11 @@ fn d6_7_error_order_and_f32_overflow_documented() {
     let arg = float_docs
         .lines()
         .any(|l| l.contains("f32") && l.contains("InvalidInput"));
-    assert!(
-        arg || gap_listed("D6.7", "f32 argument overflow"),
-        "f32 argument rule not documented and not listed"
-    );
+    assert!(arg, "f32 argument rule not documented and not listed");
     let res = float_docs
         .lines()
         .any(|l| l.contains("NoValue") && l.to_lowercase().contains("overflow"));
-    assert!(
-        res || gap_listed("D6.7", "result overflow"),
-        "result overflow rule not documented and not listed"
-    );
+    assert!(res, "result overflow rule not documented and not listed");
 }
 
 /// Rows of a tsv file as (function, x column value); `#` lines and the header are skipped.
@@ -2042,4 +2033,37 @@ fn d1_17_later_numbers_are_covered_and_cuts_have_no_public_function() {
     // At most 16 variables; base dimension exponents are integers.
     assert_eq!(MAX_VARIABLES, 16, "variable limit");
     assert!(repo_text("PLAN.md").contains("`Dimension` exponents are integers"));
+}
+
+#[test]
+fn followups_record_repairs_and_unavailable_evidence() {
+    let followups = repo_text("docs/sverif/followups.md");
+    for finding in ["F1", "F2", "F3", "F4"] {
+        assert!(
+            followups.contains(&format!("{finding}: repaired")),
+            "missing repair record for {finding}"
+        );
+    }
+    assert!(followups.contains("F5: cannot close offline"));
+    for check in [
+        "D1.16",
+        "cargo public-api",
+        "cargo llvm-cov",
+        "Node",
+        "Go",
+        "Python",
+        "tools/gate.sh",
+    ] {
+        assert!(followups.contains(check), "missing disposition for {check}");
+    }
+    let report = repo_text("docs/sverif/report.md");
+    for statement in ["D6.3", "D6.5", "D6.7"] {
+        assert!(
+            !report
+                .lines()
+                .any(|line| line.starts_with(&format!("{statement} gaps:"))),
+            "obsolete gap line for {statement}"
+        );
+        assert!(report.contains(&format!("| {statement} | yes |")));
+    }
 }

@@ -12,6 +12,11 @@ Engineers, scientists and students can use it in their own programs.
 This page is for MATLAB and Octave. It gives the call, the inputs, the result, the errors and an example for every function.
 Every number in an example is a test number, not property data.
 
+## Argument errors
+
+For numeric domain errors, the first invalid argument in signature order is reported,
+even when a numerator is zero. All arguments must pass validation before evaluation.
+
 ## Install
 
 Install the Octave package with `pkg install -forge ricemath-dimensional`.
