@@ -13,6 +13,7 @@ _IGNORED = re.compile(
     r'|(?:b|c)?"(?:\\[\s\S]|[^"\\])*"'
     r"|b?'(?:\\(?:x[0-9a-fA-F]{2}|u\{[0-9a-fA-F_]+\}|[^\n])|[^'\\\n])'"
 )
+_IDENTIFIER = re.compile(r"[a-zA-Z_][a-zA-Z_0-9]*")
 _TOKEN = re.compile(
     r"[a-zA-Z_][a-zA-Z_0-9]*"
     r"|0[xob][a-zA-Z_0-9]+"
@@ -64,10 +65,11 @@ def rust_code(text: str) -> tuple[str, dict[int, str]]:
             end = match.end()
         else:
             # Consume whole identifiers so their trailing r cannot start a raw string.
-            match = re.match(r"[a-zA-Z_][a-zA-Z_0-9]*", text[cursor:])
+            match = _IDENTIFIER.match(text, cursor)
             if match:
-                end = cursor + match.end()
+                end = match.end()
             chunks.append(text[cursor:end])
+            line += text[cursor:end].count("\n")
             cursor = end
             continue
         chunk = text[cursor:end]
@@ -84,6 +86,9 @@ def decimal_literals(code: str) -> list[str]:
     for match in _TOKEN.finditer(code):
         token = match.group()
         if token[0].isdigit() and previous != "." and not token.startswith(("0x", "0o", "0b")):
+            if re.search(r"[ui](?:8|16|32|64|128|size)$", token):
+                previous = token
+                continue
             value = token.removesuffix("f32").removesuffix("f64")
             if any(char in value for char in ".eE") or value != token:
                 literals.append(token)
@@ -125,11 +130,11 @@ def check_text(text: str, path: str) -> list[str]:
         marked, malformed = mark_state(comments.get(line, ""), active)
         if malformed:
             errors.append(f"{path}:{line}: mark requires text after the colon")
-        for literal in decimal_literals(content):
-            if not marked and not is_exact(literal):
-                errors.append(
-                    f"{path}:{line}: literal {literal} is not exact; use a fraction or mark"
-                )
+        errors.extend(
+            f"{path}:{line}: literal {literal} is not exact; use a fraction or mark"
+            for literal in decimal_literals(content)
+            if not marked and not is_exact(literal)
+        )
     return errors
 
 
@@ -144,7 +149,7 @@ def self_test() -> None:
         "// exact-ok-begin: formula 4/405\n0.3\n// exact-ok-end",
         "7; 0xFF; 0b1; 0o7; 1_000",
         "pair.0 + pair.1.0; 1..2; 1.max(2); 3u8",
-        '\"0.1\"; // 0.1\n/* 0.1 /* 0.2 */ 0.3 */ r#"0.3"#',
+        '"0.1"; // 0.1\n/* 0.1 /* 0.2 */ 0.3 */ r#"0.3"#',
         "3f64 + 2_f32 + 1_000.5",
         "#[cfg(test)]\n0.3",
         "fn f<'a>(x: &'a f64) {}",
