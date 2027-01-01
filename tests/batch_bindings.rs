@@ -2,14 +2,7 @@
 use std::path::Path;
 use std::process::Command;
 
-#[test]
-fn python_batch_buffers_and_errors() {
-    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
-    if !root.join("python/pyrmathdimensional").is_dir() {
-        println!("Python folder absent; binding test skipped");
-        return;
-    }
-    let script = r"
+const SCRIPT: &str = r"
 import array, ctypes, importlib.util, inspect, math, struct
 from pathlib import Path
 import pyrmathdimensional as dim
@@ -69,8 +62,17 @@ if native_path.exists():
     assert math.isnan(values[0]) and values[1] == 2.0
 print('four Python batch calls: buffers, bits, errors, lengths PASS')
 ";
+
+#[test]
+fn python_batch_buffers_and_errors() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    if !root.join("python/pyrmathdimensional").is_dir() {
+        println!("Python folder absent; binding test skipped");
+        return;
+    }
+
     let result = Command::new("python3")
-        .args(["-c", script])
+        .args(["-c", SCRIPT])
         .current_dir(root)
         .env("PYTHONPATH", root.join("python"))
         .env("PYTHONDONTWRITEBYTECODE", "1")
