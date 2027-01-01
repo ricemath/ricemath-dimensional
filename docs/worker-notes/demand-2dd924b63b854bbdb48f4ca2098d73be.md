@@ -3,3 +3,4 @@ I will preserve the public plain bindings and generate any missing forms from th
 I will run focused JavaScript/Rust checks and the relevant gate lint commands.
 The full gate is reserved for the factory by the session instructions.
 - 2027-01-01T00:09:31Z launcher: no commit for 61 s; 91 s elapsed. Files changed so far: docs/worker-notes/demand-2dd924b63b854bbdb48f4ca2098d73be.md.
+The shared catalog and C ratio exports exist; added catalog-driven Node coverage before the implementation. The initial run fails because the wasm artifact has not been built.
