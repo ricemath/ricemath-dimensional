@@ -168,6 +168,106 @@ static XLOPER12 *notation(XLOPER12 *input, double capacity, int parse) {
     int chars = MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, text, (int)n, (wchar_t *)(wide + 1), 255);
     if (chars == 0) { return finish(5, 0); } wide[0] = (XCHAR)chars; result.xltype = xltypeStr; result.val.str = wide; return &result;
 }
+/* Exact results must remain within the spreadsheet's safe integer range. */
+static int safe_integer(int64_t value) {
+    return value >= -INT64_C(9007199254740991) && value <= INT64_C(9007199254740991);
+}
+static XLOPER12 *rational_result(int32_t code, rm_dimensional_rational value) {
+    if (code != 0) { return finish(code, 0); }
+    if (safe_integer(value.num) == 0 || safe_integer(value.den) == 0) { return finish(RM_DIMENSIONAL_NO_VALUE, 0); }
+    const double out[] = {(double)value.num, (double)value.den};
+    return spill(0, out, 2);
+}
+static int read_rational(XLOPER12 *input, rm_dimensional_rational *value) {
+    double numbers[2] = {0}; size_t n = 0;
+    return slice(input, numbers, 2, &n) != 0 && n == 2 && integer_value(numbers[0], &value->num) != 0 && integer_value(numbers[1], &value->den) != 0;
+}
+static int read_dimension(XLOPER12 *input, rm_dimensional_dimension *value) {
+    double numbers[7] = {0}; size_t n = 0;
+    return slice(input, numbers, 7, &n) != 0 && n == 7 && dimensions(numbers, n, value) != 0;
+}
+typedef int32_t (*DimensionPair)(const rm_dimensional_dimension *, const rm_dimensional_dimension *, rm_dimensional_dimension *, rm_dimensional_error_detail *);
+typedef int32_t (*RationalPair)(const rm_dimensional_rational *, const rm_dimensional_rational *, rm_dimensional_rational *, rm_dimensional_error_detail *);
+static XLOPER12 *dimension_result(int32_t code, rm_dimensional_dimension value) {
+    double out[7];
+    for (size_t i = 0; i < 7; ++i) { out[i] = (double)value.exponents[i]; }
+    return spill(code, out, 7);
+}
+static XLOPER12 *dimension_pair(DimensionPair fn, XLOPER12 *a, XLOPER12 *b) {
+    rm_dimensional_dimension left = {0}; rm_dimensional_dimension right = {0}; rm_dimensional_dimension out = {0};
+    if (read_dimension(a, &left) == 0 || read_dimension(b, &right) == 0) { return finish(RM_DIMENSIONAL_INVALID_INPUT, 0); }
+    int32_t code = fn(&left, &right, &out, NULL);
+    return dimension_result(code, out);
+}
+static XLOPER12 *rational_pair(RationalPair fn, XLOPER12 *a, XLOPER12 *b) {
+    rm_dimensional_rational left = {0}; rm_dimensional_rational right = {0}; rm_dimensional_rational out = {0};
+    if (read_rational(a, &left) == 0 || read_rational(b, &right) == 0) { return finish(RM_DIMENSIONAL_INVALID_INPUT, 0); }
+    int32_t code = fn(&left, &right, &out, NULL);
+    return rational_result(code, out);
+}
+static XLOPER12 *echelon(XLOPER12 *input) {
+    double numbers[112] = {0}; double out[233] = {0}; size_t n = 0;
+    rm_dimensional_dimension vars[16] = {0}; rm_dimensional_echelon form = {0};
+    if (slice(input, numbers, 112, &n) == 0 || dimensions(numbers, n, vars) == 0) { return finish(RM_DIMENSIONAL_INVALID_INPUT, 0); }
+    int32_t code = rm_dimensional_echelon_form(vars, n / 7, &form, NULL);
+    if (code != 0) { return finish(code, 0); }
+    out[0] = (double)form.rank; out[1] = (double)form.variables;
+    for (size_t i = 0; i < 7; ++i) { out[2+i] = (double)form.pivots[i]; }
+    size_t count = 9;
+    for (size_t row = 0; row < 7; ++row) {
+        for (size_t col = 0; col < n / 7; ++col) {
+            rm_dimensional_rational q = form.entries[row][col];
+            if (safe_integer(q.num) == 0 || safe_integer(q.den) == 0) { return finish(RM_DIMENSIONAL_NO_VALUE, 0); }
+            out[count++] = (double)q.num; out[count++] = (double)q.den;
+        }
+    }
+    return spill(0, out, count);
+}
+__declspec(dllexport) XLOPER12 *WINAPI xll_dimension_product(XLOPER12 *a, XLOPER12 *b);
+XLOPER12 *WINAPI xll_dimension_product(XLOPER12 *a, XLOPER12 *b) { return dimension_pair(rm_dimensional_dimension_product, a, b); }
+__declspec(dllexport) XLOPER12 *WINAPI xll_dimension_quotient(XLOPER12 *a, XLOPER12 *b);
+XLOPER12 *WINAPI xll_dimension_quotient(XLOPER12 *a, XLOPER12 *b) { return dimension_pair(rm_dimensional_dimension_quotient, a, b); }
+__declspec(dllexport) XLOPER12 *WINAPI xll_dimension_power(XLOPER12 *a, double power);
+XLOPER12 *WINAPI xll_dimension_power(XLOPER12 *a, double power) {
+    rm_dimensional_dimension value = {0}; rm_dimensional_dimension out = {0}; int64_t k = 0;
+    if (read_dimension(a, &value) == 0 || integer_value(power, &k) == 0 || k < INT32_MIN || k > INT32_MAX) { return finish(RM_DIMENSIONAL_INVALID_INPUT, 0); }
+    int32_t code = rm_dimensional_dimension_power(&value, (int32_t)k, &out, NULL);
+    return dimension_result(code, out);
+}
+__declspec(dllexport) XLOPER12 *WINAPI xll_rational_new(double num, double den);
+XLOPER12 *WINAPI xll_rational_new(double num, double den) {
+    int64_t numerator = 0; int64_t denominator = 0; rm_dimensional_rational out = {0};
+    if (integer_value(num, &numerator) == 0 || integer_value(den, &denominator) == 0) { return finish(RM_DIMENSIONAL_INVALID_INPUT, 0); }
+    int32_t code = rm_dimensional_rational_new(numerator, denominator, &out, NULL);
+    return rational_result(code, out);
+}
+__declspec(dllexport) XLOPER12 *WINAPI xll_rational_checked_neg(XLOPER12 *a);
+XLOPER12 *WINAPI xll_rational_checked_neg(XLOPER12 *a) {
+    rm_dimensional_rational value = {0}; rm_dimensional_rational out = {0};
+    if (read_rational(a, &value) == 0) { return finish(RM_DIMENSIONAL_INVALID_INPUT, 0); }
+    int32_t code = rm_dimensional_rational_checked_neg(&value, &out, NULL);
+    return rational_result(code, out);
+}
+__declspec(dllexport) XLOPER12 *WINAPI xll_echelon_form(XLOPER12 *a);
+XLOPER12 *WINAPI xll_echelon_form(XLOPER12 *a) { return echelon(a); }
+__declspec(dllexport) XLOPER12 *WINAPI xll_version(void);
+XLOPER12 *WINAPI xll_version(void) {
+    static _Thread_local XCHAR text[256];
+    if (make_string(&result, text, rm_dimensional_version()) == 0) { return finish(RM_DIMENSIONAL_NO_VALUE, 0); }
+    return &result;
+}
+#define DEFINE_RATIONAL(fn) __declspec(dllexport) XLOPER12 *WINAPI xll_##fn(XLOPER12 *a, XLOPER12 *b); XLOPER12 *WINAPI xll_##fn(XLOPER12 *a, XLOPER12 *b) { return rational_pair(rm_dimensional_##fn, a, b); }
+DEFINE_RATIONAL(rational_checked_add)
+DEFINE_RATIONAL(rational_checked_sub)
+DEFINE_RATIONAL(rational_checked_mul)
+DEFINE_RATIONAL(rational_checked_div)
+/* These shapes are exported above, with distinct argument and result layouts. */
+#undef DEFINE_RATIONAL
+#define DEFINE_RATIONAL(fn)
+#define DEFINE_EXACT1(fn)
+#define DEFINE_EXACT2(fn)
+#define DEFINE_POWER(fn)
+#define DEFINE_VERSION(fn)
 #define DEFINE_LIST(fn) __declspec(dllexport) XLOPER12 *WINAPI xll_##fn(XLOPER12 *a); XLOPER12 *WINAPI xll_##fn(XLOPER12 *a) { return matrix_call(#fn, a, NULL); }
 #define DEFINE_LIST2(fn) __declspec(dllexport) XLOPER12 *WINAPI xll_##fn(XLOPER12 *a, XLOPER12 *b); XLOPER12 *WINAPI xll_##fn(XLOPER12 *a, XLOPER12 *b) { return b == NULL ? finish(1, 0) : matrix_call(#fn, a, b); }
 #define DEFINE_FORMAT(fn) __declspec(dllexport) XLOPER12 *WINAPI xll_##fn(XLOPER12 *a, double b); XLOPER12 *WINAPI xll_##fn(XLOPER12 *a, double b) { return notation(a, b, 0); }

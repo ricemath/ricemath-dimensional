@@ -23,10 +23,6 @@ damkohler_propagate
 dean_f32
 dean_f32_u
 dean_propagate
-dimension_power
-dimension_product
-dimension_quotient
-echelon_form
 eckert_f32
 eckert_f32_u
 eckert_propagate
@@ -92,12 +88,6 @@ prandtl_f32
 prandtl_f32_u
 prandtl_propagate
 prototype_value_f32
-rational_checked_add
-rational_checked_div
-rational_checked_mul
-rational_checked_neg
-rational_checked_sub
-rational_new
 rayleigh_f32
 rayleigh_f32_u
 rayleigh_propagate
@@ -134,7 +124,6 @@ strouhal_propagate
 thiele_modulus_f32
 thiele_modulus_f32_u
 thiele_modulus_propagate
-version
 weber_f32
 weber_f32_u
 weber_propagate
