@@ -316,7 +316,7 @@ def generate() -> tuple[dict[Path, str], list[str], list[str]]:
         "    [varargout{1:nargout}] = ricemath_dimensional_call('catalog_len',"
         " varargin{:});\nend\n")
     code += ["static const char *function_names[] = {" +
-             ",".join(f'"{n}"' for n in [*names, "version"]) + "};",
+             ",".join(f'"{n}"' for n in (*names, "version")) + "};",
              ("static mxArray *dispatch(const char *name, int nrhs, const mxArray *args[],"
              " mxArray **fault) {")]
     for name in names:
