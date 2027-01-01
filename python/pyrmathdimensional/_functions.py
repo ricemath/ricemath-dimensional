@@ -86,7 +86,8 @@ def factory(name: str, parameters: str) -> Callable:
         )
 
     call.__name__, call.__doc__ = name, f"Call {name} through C; out and buf give capacity."
-    call.__signature__ = signature
+    # inspect.signature reads this protocol attribute for generated wrappers.
+    call.__dict__["__signature__"] = signature
     call.__annotations__ = params | {"return": result_type}
     return call
 
