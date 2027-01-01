@@ -1137,8 +1137,8 @@ mod tests {
     fn function_names_follow_the_c_export_lines() {
         let source = include_str!("../../capi/src/lib.rs");
         // The batch calls of this language come with its own task.
-        let pending = ["reynolds", "mach", "prandtl", "nusselt"]
-            .map(|name| format!("{name}_batch"));
+        let pending =
+            ["reynolds", "mach", "prandtl", "nusselt"].map(|name| format!("{name}_batch"));
         let names: Vec<&str> = source
             .lines()
             .filter(|l| l.starts_with("export"))
