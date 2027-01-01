@@ -91,8 +91,9 @@ def test_zero_denominator_and_bool() -> None:
     """Given a denominator of 0 or a bool, when a form runs, then the result is an error."""
     with pytest.raises(dim.InvalidInputError):
         dim.reynolds_ratio((1, 0), 1, 1, 1)
-    with pytest.raises(TypeError):
-        dim.reynolds(bool(1), 1, 1, 1)
+    for suffix in ("", "_f32", "_ratio", "_i64"):
+        with pytest.raises(TypeError):
+            getattr(dim, "reynolds" + suffix)(bool(1), 1, 1, 1)
     with pytest.raises(OverflowError):
         dim.reynolds_i64(2**63, 1, 1, 1)
 

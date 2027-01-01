@@ -153,6 +153,9 @@ def dispatch(
 def install(names: dict[str, object]) -> None:
     """Replace each name of the list in `names` by its type-choosing form."""
     for name, (_, ratio, _) in FORMS.items():
+        single = names.get(f"{name}_f32")
+        if callable(single):
+            names[f"{name}_f32"] = dispatch(name, single, None, None)
         if name in names and callable(names[name]):
             names[name] = dispatch(
                 name,

@@ -18,7 +18,10 @@ ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / "python/pyo3/src"
 # The public names whose source modules (catalog, nullspace and the exact part of pi) the
 # continuation row adds to the pyo3 module.
-REMAINING = {
+# Ratio and integer forms use the C ABI on both backends. Their numerical coverage
+# lives in test_number_forms.py, and the test below checks their translated errors.
+C_FORMS = {n for n in dim.__all__ if n.endswith(("_ratio", "_i64"))}
+REMAINING = C_FORMS | {
     "catalog",
     "find",
     "nullspace_basis",
@@ -200,3 +203,13 @@ def test_stubs_match(native: ModuleType) -> None:
         assert [a.arg for a in args.args] == [p.name for p in params], name
         assert not args.defaults
         assert all(p.default is inspect.Parameter.empty for p in params)
+
+
+def test_number_forms_with_native_backend(native: ModuleType) -> None:
+    """Given pyo3, then C number forms remain available with translated native errors."""
+    names = vars(dim)["_public"](native)
+    assert names.keys() >= C_FORMS
+    assert names["mach"](2, 3) == Fraction(2, 3)
+    assert names["mach_ratio"](2, 3) == Fraction(2, 3)
+    with pytest.raises(native.InvalidInputError):
+        names["mach_ratio"]((1, 0), 1)
