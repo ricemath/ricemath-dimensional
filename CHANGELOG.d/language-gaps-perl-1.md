@@ -1,0 +1,1 @@
+- Record the existing Perl names for eleven C header functions, document their call forms, and remove those names from the generated Perl gap list.
