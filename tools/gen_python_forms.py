@@ -1,11 +1,11 @@
-"""Write the ratio and integer forms of the Python package from docs/number-forms.tsv.
+"""Write Python number forms from docs/number-forms.tsv.
 
 Usage: python3 -I tools/gen_python_forms.py [--check]
 
-It writes python/pyrmathdimensional/_forms.py (the table of forms) and the block between
-`# Begin generated number forms.` and `# End generated number forms.` in
-python/pyrmathdimensional/__init__.pyi (the typed dispatch, `name_ratio` and `name_i64`). A form with `-` in the list does not exist here.
-`--check` exits 1 when a file differs from the generated text.
+Write the scalar table and the generated number-form block in __init__.pyi.
+The block contains typed dispatch, ratio forms and integer forms.
+A form with `-` in the list does not exist here.
+The --check option exits 1 when a file differs from the generated text.
 """
 
 import csv
