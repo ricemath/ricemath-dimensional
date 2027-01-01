@@ -13,6 +13,7 @@ from types import ModuleType
 
 import pyrmathdimensional as dim
 import pytest
+from pyrmathdimensional._forms import FORMS
 
 ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / "python/pyo3/src"
@@ -84,6 +85,19 @@ def test_public_name_and_signature_parity(native: ModuleType) -> None:
     assert public <= set(functions())
     for name in ("InvalidInputError", "NoValueError", "DimensionalError"):
         assert getattr(native, name).__name__ == getattr(dim, name).__name__
+
+
+@pytest.mark.parametrize("name", FORMS)
+def test_number_forms_keep_native_backend(native: ModuleType, name: str) -> None:
+    """Given pyo3, when number forms wrap a scalar, then floats still call its native form."""
+    public = vars(dim)["_public"](native)
+    args = [1.25] * len(FORMS[name][0])
+    for suffix in ("", "_f32"):
+        function = public[name + suffix]
+        original = getattr(native, name + suffix)
+        assert function.__wrapped__ is original
+        assert shape(function) == shape(original)
+        assert outcome(function, *args) == outcome(original, *args)
 
 
 SCALARS = [
