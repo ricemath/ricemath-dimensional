@@ -34,7 +34,6 @@ include = [
     "!/tests/perl_uncertain.rs",
     "!/tests/plain_api_unchanged.rs",
     "!/tests/python_uncertain.rs",
-    "!/tests/python_number_forms.rs",
     "!/tests/validation_report_coverage.rs",
     "!/tests/wasm_js_types.rs",
     "!/tests/wasm_js_uncertain.rs",
